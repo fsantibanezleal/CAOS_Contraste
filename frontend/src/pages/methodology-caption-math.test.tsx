@@ -170,6 +170,21 @@ describe('E13-F3b no caption and no drawing label of a methodology page writes m
   }
 });
 
+/** The captions whose markup closes a subscript and goes on with a comma and a letter or a digit: "ES<sub>R</sub>,S" sets the first letter of the index only. */
+function splitSubscripts(markup: string): string[] {
+  const caps = [...elements(markup, /<(figcaption)\b[^>]*>/), ...elements(markup, /<(\w+)\b[^>]*class="[^"]*\bequation-caption\b[^"]*"[^>]*>/)];
+  return [...new Set(caps.flatMap((c) => [...c.matchAll(/.{0,25}<\/sub>,[A-Za-z0-9].{0,25}/g)].map((m) => m[0].replace(/<[^>]+>/g, '|'))))];
+}
+
+describe('capture pass: a subscript with two parts is typeset whole in every caption (M9)', () => {
+  afterEach(() => setLang('en'));
+  for (const lang of LANGS) {
+    it(`no caption of the whole methodology closes a subscript and continues it after a comma (${lang})`, () => {
+      expect(splitSubscripts(page(lang))).toEqual([]);
+    });
+  }
+});
+
 describe('E13-F3b no paragraph and no list item of a methodology page writes mathematics as ASCII (R4 P21, the rule that a symbol is typeset the same way wherever it is met)', () => {
   afterEach(() => setLang('en'));
   for (const lang of LANGS) {
