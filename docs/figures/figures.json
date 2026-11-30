@@ -911,6 +911,51 @@
         {"label": "Mean-adjusted, Cramer-von Mises", "document": "data/derived/C17/xi-0-96.json", "x": "/outputs/cells/*/id", "y": "/outputs/cells/*/capital/sla_cvm/summary/ratio_to_truth/median"},
         {"label": "Mean-adjusted, bias-robust", "document": "data/derived/C17/xi-0-96.json", "x": "/outputs/cells/*/id", "y": "/outputs/cells/*/capital/sla_obre/summary/ratio_to_truth/median"}
       ]
+    },
+    {
+      "id": "c18-marginals-var-es-ec",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C18: value at risk, shortfall and capital of the four marginals",
+      "derived_only": "The figure draws the value at risk, the expected shortfall and the economic capital of the four risk marginals (credit, market, interest rate and operational), in CLP million, which are aggregate results of the case's own simulations read from data/derived/C18/baseline.json; it draws no series and no value of the NGFS scenario, the one derived-only source that document lists, and the class allows derived aggregates; for a reviewer to confirm.",
+      "alt": "Value at risk, expected shortfall and economic capital (value at risk less expected loss) of the four marginals of the aggregation of C18 at one year and 99.9 percent, in CLP million. Credit has the largest value at risk (298,227; shortfall 346,949; capital 260,607); market has the largest shortfall and capital (283,435 value at risk, 355,803 and 283,435, the capital equal to the value at risk because its expected loss is zero); interest rate risk follows (100,746, 106,382 and 72,824) and operational risk is the smallest (42,367, 171,091 and 41,179), whose shortfall is about four times its value at risk.",
+      "x": {"label": "Risk"},
+      "y": {"label": "CLP million, one year, 99.9 percent"},
+      "series": [
+        {"label": "Value at risk", "document": "data/derived/C18/baseline.json", "x": "/outputs/aggregation/marginals/*/risk", "y": "/outputs/aggregation/marginals/*/var_clp_m"},
+        {"label": "Expected shortfall", "document": "data/derived/C18/baseline.json", "x": "/outputs/aggregation/marginals/*/risk", "y": "/outputs/aggregation/marginals/*/es_clp_m"},
+        {"label": "Economic capital", "document": "data/derived/C18/baseline.json", "x": "/outputs/aggregation/marginals/*/risk", "y": "/outputs/aggregation/marginals/*/ec_clp_m"}
+      ]
+    },
+    {
+      "id": "c18-cet1-path-by-scenario",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C18: CET1 ratio over three years under each scenario",
+      "derived_only": "The figure draws the loss-only CET1 ratio (percent of RWA, as a decimal) of Banco Andino at the end of each of the three years under the Fed baseline path of the baseline document and under the three scenario documents, including the NGFS delayed transition; these are results computed by the case (a capital ratio after the scenario losses), not a series or an extract of the NGFS scenario, and the derived-only class allows derived results; for a reviewer to confirm.",
+      "alt": "Loss-only CET1 ratio of Banco Andino, as a decimal share of the risk-weighted assets, at the end of years 1, 2 and 3 under four scenarios, from the 11 percent jump-off: the Fed baseline falls to 0.0942, the NGFS delayed transition to 0.0917, the EBA adverse to 0.0709 and the Fed severely adverse to 0.0736. No earnings are credited, so even the baseline ends below the jump-off.",
+      "x": {"label": "Year of the planning horizon"},
+      "y": {"label": "CET1 ratio (decimal of RWA)"},
+      "series": [
+        {"label": "Fed baseline", "document": "data/derived/C18/baseline.json", "x": "/outputs/headline_cet1/rows/*/year", "y": "/outputs/headline_cet1/rows/*/cet1_ratio"},
+        {"label": "NGFS delayed transition", "document": "data/derived/C18/ngfs-delayed-transition.json", "x": "/outputs/headline_cet1/rows/*/year", "y": "/outputs/headline_cet1/rows/*/cet1_ratio"},
+        {"label": "EBA adverse", "document": "data/derived/C18/eba-2025-adverse.json", "x": "/outputs/headline_cet1/rows/*/year", "y": "/outputs/headline_cet1/rows/*/cet1_ratio"},
+        {"label": "Fed severely adverse", "document": "data/derived/C18/fed-2026-severely-adverse.json", "x": "/outputs/headline_cet1/rows/*/year", "y": "/outputs/headline_cet1/rows/*/cet1_ratio"}
+      ]
+    },
+    {
+      "id": "c18-backcast-credit-cards",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C18: credit-card charge-off rate, back-cast against realised",
+      "derived_only": "The figure draws the quarterly net charge-off rate of credit cards predicted by the satellite fitted to 2019 and the rate realised in 2020 to 2025, both read from the back-cast block of data/derived/C18/baseline.json; the realised rates are the Federal Reserve Board's charge-off series, a mirror-allowed source, and the NGFS scenario, the one derived-only source the document lists, is neither drawn nor used in this block; for a reviewer to confirm.",
+      "alt": "Net charge-off rate of credit cards by quarter, 2020 to 2025, as a decimal share of the balance: the rate predicted out of time by the satellite fitted to 2019 and the realised rate. The prediction peaks at 0.2018 in 2020 Q2 while the realised rate peaks at 0.0469 in 2024 Q3, 17 quarters later; the realised rate stays under 0.05.",
+      "x": {"label": "Quarter end"},
+      "y": {"label": "Net charge-off rate (decimal)"},
+      "series": [
+        {"label": "Predicted by the satellite", "document": "data/derived/C18/baseline.json", "x": "/outputs/backcast/per_loan_type/3/quarters/*/quarter_end", "y": "/outputs/backcast/per_loan_type/3/quarters/*/predicted"},
+        {"label": "Realised", "document": "data/derived/C18/baseline.json", "x": "/outputs/backcast/per_loan_type/3/quarters/*/quarter_end", "y": "/outputs/backcast/per_loan_type/3/quarters/*/realised"}
+      ]
     }
   ]
 }
