@@ -151,7 +151,7 @@ x_{t_i}=x_{t_{i-1}}\,e^{-a\Delta_i}+\sigma\sqrt{\frac{1-e^{-2a\Delta_i}}{2a}}\;z
 ```
 
 so that the law of the path does not depend on the step. The antithetic pairing sets path $`i+P/2`$ equal to minus path $`i`$, which fixes the sample mean
-of the state at zero. Mapping: $`t_i`$ is `grid[i]`, $`K+1`$ is `len(grid)`, $`a`$ is `a`, $`\sigma`$ is `sigma`, $`z_i`$ is the standard normal draw of the seeded
+of the state at zero. Mapping: $`t_i`$ is `grid[i]`, the report's $`K+1`$ grid points are the contract's `K = len(grid)` columns, $`a`$ is `a`, $`\sigma`$ is `sigma`, $`z_i`$ is the standard normal draw of the seeded
 generator (`seed`; paired when `antithetic`), and $`x_{t_i}`$ is the column `i` of the `(P, K)` return, with $`P`$ equal to `n_paths`. The page's
 `x(t_i) = x(t_{i-1}) e^{-a dt} + sigma sqrt((1 - e^{-2 a dt}) / (2 a)) z` is this equation with `dt` for $`\Delta_i`$.
 
@@ -308,7 +308,8 @@ V^{\mathrm{float}}(t)&=N\big(P(t,T_{0}')-P(t,T_n)\big),\quad t\text{ on or befor
 
 where the second case needs the fixing $`L_j`$ of the same path; its absence is an error and is never approximated. The value to the bank of a payer swap
 is $`V^{\mathrm{float}}-\sum_i c_i P(t,T_i)`$ over the remaining payments, and a receiver swap has the opposite sign. Mapping: $`N`$ is `swap.notional`, $`K`$ is
-`swap.fixed_rate`, $`\tau`$ is `1 / swap.fixed_frequency`, $`T_i`$ are the `cash_flow_times(swap)`, $`t`$ is `t`, $`P(t,T;r_t)`$ is the `bond_price` at the path's
+`swap.fixed_rate`, $`\tau_i`$ (and the $`\tau`$ of the floating coupon of period $`j`$) is the accrual of the period, the entry of `cash_flow_times(swap)` minus the reset date before it
+(`1 / swap.fixed_frequency` except for a short last period that ends at the maturity), $`T_i`$ are the `cash_flow_times(swap)`, $`t`$ is `t`, $`P(t,T;r_t)`$ is the `bond_price` at the path's
 short rate `r`, $`L_j`$ is `last_fixing` (decimal per year, one per path), and the return is the value of the swap per path, a payer when `swap.is_payer` and
 minus it for a receiver. The page's two cases of the floating leg are these two lines.
 
@@ -396,18 +397,16 @@ def effective_epe(grid: np.ndarray, eff_ee: np.ndarray, horizon: float = 1.0) ->
 - Golden: grid `[0.25, 0.5, 1.0]`, effective EE `[1, 3, 3]` gives `(1 x 0.25 + 3 x 0.25 + 3 x 0.5) / 1 = 2.5`.
 
 Equation (technical report, `12-ccr.tex`, subsubsection "Exposure measures"; the first expression of the second line of the numbered equation of the
-effective measures). The effective expected positive exposure is the time sum of the running maximum over the first year:
+effective measures). The effective expected positive exposure is the time average of the running maximum over the first year:
 
 ```math
-\mathrm{EEPE}=\sum_{t_k\le\min(1,\,T_{\max})}\mathrm{EEE}_{t_k}\,\Delta t_k
+\mathrm{EEPE}=\frac{\sum_{t_k\le\min(1,\,T_{\max})}\mathrm{EEE}_{t_k}\,\Delta t_k}{\sum_{t_k\le\min(1,\,T_{\max})}\Delta t_k}
 ```
 
-with $`T_{\max}`$ the longest maturity. Mapping: $`t_k`$ is `grid[k]`, $`\Delta t_k=t_k-t_{k-1}`$ with $`t_0=0`$, $`\mathrm{EEE}_{t_k}`$ is `eff_ee[k]`, the bound
-$`\min(1,T_{\max})`$ is the `horizon` (default 1) capped at the end of the profile, and the return is $`\mathrm{EEPE}`$. The contract's invariant above
-divides this sum by the covered time, `sum_{t_k <= min(1, maturity)} EffectiveEE_k dt_k` normalised so that a constant profile returns its value; the
-report's equation carries no such division, and the two coincide when the covered time is one year (the golden of this function: the grid ends at 1.0).
-For a profile that ends before one year the two differ by the covered time; the contract is unchanged (an open point, listed in the last section of this
-page).
+with $`T_{\max}`$ the longest maturity; it is the weighted average of CRE53.13, whose denominator is the time the profile covers, and it equals the plain
+sum when the profile covers one year. Mapping: $`t_k`$ is `grid[k]`, $`\Delta t_k=t_k-t_{k-1}`$ with $`t_0=0`$, $`\mathrm{EEE}_{t_k}`$ is `eff_ee[k]`, the bound
+$`\min(1,T_{\max})`$ is the `horizon` (default 1) capped at the end of the profile, the denominator is the covered time of the invariant above, and the return
+is $`\mathrm{EEPE}`$.
 
 ### `riskvalidation.ccr.exposure.epe`
 
@@ -711,7 +710,7 @@ DVA). The unilateral, discretised CVA with independence between exposure and def
 
 with the discounted expectation $`\mathrm{EE}`$ of the exposure equation under `expected_exposure`. This is the advanced discretisation of ORE; CVA is a cost
 and is exactly zero at a zero spread, and for given default probabilities it is linear in the loss given default and in the exposure. Mapping: $`LGD`$ is `lgd`,
-$`\mathrm{PD}(t_{i-1},t_i)`$ is `pd[i]`, $`\mathrm{EE}(t_i)`$ is `epe_discounted[i]`, and $`\mathrm{CVA}`$ is the first return; the terms of the sum are the second
+$`\mathrm{PD}(t_{i-1},t_i)`$ is `pd[i - 1]`, $`\mathrm{EE}(t_i)`$ is `epe_discounted[i - 1]` (for $`i`$ counted from 1 as in the report), and $`\mathrm{CVA}`$ is the first return; the terms of the sum are the second
 return `terms`. The page's `CVA = sum PD(t_{i-1}, t_i) LGD EPE(t_i)` is this equation.
 
 ### `riskvalidation.ccr.cva.dva`
@@ -732,8 +731,8 @@ DVA). The unilateral DVA is
 ```
 
 with the subscript $`B`$ for the bank's own curve and loss given default; DVA is a benefit, and the simple bilateral value is $`\mathrm{CVA}-\mathrm{DVA}`$ (the
-first-to-default form is not implemented). Mapping: $`LGD_B`$ is `lgd_bank`, $`\mathrm{PD}_B(t_{i-1},t_i)`$ is `pd_bank[i]`, $`\mathrm{ENE}(t_i)`$ is
-`ene_discounted[i]`, and $`\mathrm{DVA}`$ is the first return.
+first-to-default form is not implemented). Mapping: $`LGD_B`$ is `lgd_bank`, $`\mathrm{PD}_B(t_{i-1},t_i)`$ is `pd_bank[i - 1]`, $`\mathrm{ENE}(t_i)`$ is
+`ene_discounted[i - 1]` (for $`i`$ counted from 1 as in the report), and $`\mathrm{DVA}`$ is the first return.
 
 ### `riskvalidation.ccr.cva.b_from_two_points`
 
@@ -766,8 +765,8 @@ h(t)=\exp\big[a(t)+b\,w(t)\big],\qquad \frac{1}{m}\sum_{j=1}^{m}\exp\Big(-\sum_{
 
 where $`b`$ in units of 1/USD million measures the wrong-way ($`b\gt 0`$) or right-way ($`b\lt 0`$) dependence, $`h_{ij}`$ is the hazard on path $`j`$ at step $`i`$, $`m`$ the
 number of paths and $`s_k`$ the spread to maturity $`t_k`$. This keeps the unconditional default probability of the counterparty unchanged and moves only its
-dependence on the value. Mapping: $`w_{ij}`$ is `w[j, i]` (paths by grid points), $`m`$ is `w.shape[0]`, $`\Delta t_i`$ is `dt[i]`, $`b`$ is `b`, $`a_k`$ is the entry
-`k` of the first return `a`, $`h_{ij}`$ is the second return `h`, and the right side $`\exp(-s_kt_k/LGD)`$ is `survival_target[k]` (the page writes it
+dependence on the value. Mapping: $`w_{ij}`$ is `w[j - 1, i - 1]` (paths by grid points), $`m`$ is `w.shape[0]`, $`\Delta t_i`$ is `dt[i - 1]`, $`b`$ is `b`, $`a_k`$ is the entry
+`k - 1` of the first return `a`, $`h_{ij}`$ is the second return `h`, with $`i`$, $`j`$, $`k`$ counted from 1 as in the report, and the right side $`\exp(-s_kt_k/LGD)`$ is `survival_target[k - 1]` (the page writes it
 `exp(-s_k t_k / (1 - R))`, with $`LGD=1-R`$). The report adds that the noise term of the original paper's model makes little difference unless it is large
 relative to $`w`$ and that its working model is the form above; the function carries the noise as the optional `sigma_noise` and `eps`, which at their default
 (`sigma_noise = 0.0`) give the equation exactly. With $`b=0`$ the hazard does not depend on the path.
@@ -983,11 +982,9 @@ sections, unchanged: `bank_account` (the closed-form integral of the fitting fun
 (its law is the first equation under `phi`), `Swap`, `cash_flow_times`, `par_fixed_rate` (the par rate is inline), `swap_values_on_grid`, `epe`,
 `net_values` and `netting_benefit` (the netting inequality is the second expression of the equation under `pfe`), `rung1_ead` (a wrapper of
 `netting_set_ead`, whose equation is on the page of the regulatory contract), `mpor_floor` and `mpor_with_remargining` (rules of CRE53.24 to CRE53.26
-stated in words), `collateralised_exposure` (the equation under it), `variation_margin_exposure`, `apply_initial_margin` (the report writes
+stated in words), `variation_margin_exposure`, `apply_initial_margin` (the report writes
 `E = max(E_VM - DIM, 0)` inline), `b_from_two_points`, and the validation functions `ee_analytic_vs_simulated`, `martingale_discounted_bonds`,
 `eepe_recomputed`, `cva_recomputed`, `path_convergence`, `CriticalValues` and `simulate_pit_critical_values` (the thresholds are described in words).
 
-Two open points of the transcription, with the contract unchanged: (1) the report's equation of the effective expected positive exposure is the plain sum
-$`\sum\mathrm{EEE}_{t_k}\Delta t_k`$ over the first year, while the contract's invariant of `effective_epe` normalises by the covered time; they coincide for a
-profile that reaches one year and differ for a shorter one; (2) the report writes $`E_t^2[X]`$ in the dynamic initial margin without saying how it is
+One open point of the transcription, with the contract unchanged: the report writes $`E_t^2[X]`$ in the dynamic initial margin without saying how it is
 estimated, and the contract fixes it as the sample mean.
