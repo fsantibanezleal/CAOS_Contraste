@@ -114,7 +114,7 @@ $$
 
 with $R$ the asset correlation of the class, $M$ the effective maturity in years, $\Phi$ the standard normal distribution
 function and $\mathrm{RWA}=12.5\,K\cdot\mathrm{EAD}$. The retail classes carry no maturity adjustment, so for them the
-factor $(1+(M-5/2)b)/(1-1.5b)$ is absent, and the bracket is linear in the LGD, which is why the capital view multiplies
+factor $(1+(M - 2.5)\,b)/(1-1.5\,b)$ is absent, and the bracket is linear in the LGD, which is why the capital view multiplies
 the capital at unit LGD by the reader's LGD. Full treatment: `10-credit-capital.tex` (equation `cc-irb`).
 
 **Low-default portfolios (C05).** The PD curve of the approaches for a new period is smoothed by quasi moment matching,
