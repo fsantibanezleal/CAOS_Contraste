@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 454" width="720" height="454" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C16: survival period against the run-off multiplier</title>
+  <desc id="de">Survival period in relevant days against the multiplier applied to every daily run-off rate, both axes logarithmic, for the Adverse and Extreme bases of the reverse stress of C16 at 2022-12-31. The Adverse base survives to day 62 at a multiplier of 1 and to day 32 at 2; the Extreme base survives to day 41 at 1 and to day 21 at 2; both reach day 1 at a multiplier of 21. The threshold multipliers at which the survival period first falls to 30 days are 2.118175 and 1.383141. The fast-run base survives its 5-day horizon at every multiplier and is not drawn.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
+  <text class="tt" x="16" y="26">C16: survival period against the run-off multiplier</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">1e0</text>
+  <line class="gr" x1="74" y1="200" x2="696" y2="200"/>
+  <text class="tk" x="66" y="203.5" text-anchor="end">1e1</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">1e2</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">1e0</text>
+  <line class="gr" x1="281.33" y1="50" x2="281.33" y2="350"/>
+  <text class="tk" x="281.33" y="366" text-anchor="middle">1e1</text>
+  <line class="gr" x1="488.67" y1="50" x2="488.67" y2="350"/>
+  <text class="tk" x="488.67" y="366" text-anchor="middle">1e2</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">1e3</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Multiplier on the daily run-off rates</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Survival period (relevant days)</text>
+  <g clip-path="url(#pl)">
+  <path class="ls0" fill="none" stroke-width="2" stroke-linejoin="round" d="M74 81.14 L94.09 95.15 L110.51 106.51 L136.41 124.23 L172.92 148.64 L218.92 182.91 L261.24 206.86 L304.96 245.15 L348.14 350 L391.53 350 L434.84 350 L478.17 350 L521.5 350"/>
+  <circle class="fs0" cx="74" cy="81.14" r="2.6"/>
+  <circle class="fs0" cx="94.09" cy="95.15" r="2.6"/>
+  <circle class="fs0" cx="110.51" cy="106.51" r="2.6"/>
+  <circle class="fs0" cx="136.41" cy="124.23" r="2.6"/>
+  <circle class="fs0" cx="172.92" cy="148.64" r="2.6"/>
+  <circle class="fs0" cx="218.92" cy="182.91" r="2.6"/>
+  <circle class="fs0" cx="261.24" cy="206.86" r="2.6"/>
+  <circle class="fs0" cx="304.96" cy="245.15" r="2.6"/>
+  <circle class="fs0" cx="348.14" cy="350" r="2.6"/>
+  <circle class="fs0" cx="391.53" cy="350" r="2.6"/>
+  <circle class="fs0" cx="434.84" cy="350" r="2.6"/>
+  <circle class="fs0" cx="478.17" cy="350" r="2.6"/>
+  <circle class="fs0" cx="521.5" cy="350" r="2.6"/>
+  <path class="ls1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4" d="M74 108.08 L94.09 120.28 L110.51 132.93 L136.41 151.67 L172.92 173.59 L218.92 206.86 L261.24 233.28 L304.96 259.69 L348.14 350 L391.53 350 L434.84 350 L478.17 350"/>
+  <circle class="fs1" cx="74" cy="108.08" r="2.6"/>
+  <circle class="fs1" cx="94.09" cy="120.28" r="2.6"/>
+  <circle class="fs1" cx="110.51" cy="132.93" r="2.6"/>
+  <circle class="fs1" cx="136.41" cy="151.67" r="2.6"/>
+  <circle class="fs1" cx="172.92" cy="173.59" r="2.6"/>
+  <circle class="fs1" cx="218.92" cy="206.86" r="2.6"/>
+  <circle class="fs1" cx="261.24" cy="233.28" r="2.6"/>
+  <circle class="fs1" cx="304.96" cy="259.69" r="2.6"/>
+  <circle class="fs1" cx="348.14" cy="350" r="2.6"/>
+  <circle class="fs1" cx="391.53" cy="350" r="2.6"/>
+  <circle class="fs1" cx="434.84" cy="350" r="2.6"/>
+  <circle class="fs1" cx="478.17" cy="350" r="2.6"/>
+  </g>
+  <line class="ls0" stroke-width="2" x1="74" y1="402" x2="96" y2="402"/>
+  <text class="lb lg" x="102" y="406">LiST Adverse base</text>
+  <line class="ls1" stroke-width="2" stroke-dasharray="7 4" x1="236.2" y1="402" x2="258.2" y2="402"/>
+  <text class="lb lg" x="264.2" y="406">LiST Extreme base</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C16/reverse-stress.json, sha256 ebd7b20f96c3</text>
+</svg>
