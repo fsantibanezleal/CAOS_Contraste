@@ -744,7 +744,7 @@ Mathematics (technical report, `13-alm.tex`, paragraph "The liquidity coverage r
 \mathrm{NCO}=O-\min(I,\,0.75\,O)
 ```
 
-where $`O`$ and $`I`$ are the outflows and inflows by category at the standard rates. Mapping to the signature: $`O`$ is `outflows`, $`I`$ is `inflows`, the constant $`0.75`$ is `cap` (its default, in $`(0,0.75]`$), $`\min(I,0.75\,O)`$ is `inflows_counted`, $`\mathrm{NCO}`$ is `net` and `cap_binds` is the truth value of $`I\gt 0.75\,O`$.
+where $`O`$ and $`I`$ are the outflows and inflows by category at the standard rates. Mapping to the signature: $`O`$ is `outflows`, $`I`$ is `inflows`, the constant $`0.75`$ is `cap` (its default, in $`(0,0.75]`$), $`\min(I,0.75\,O)`$ is `inflows_counted`, $`\mathrm{NCO}`$ is `net` and `cap_binds` is the truth value of $`I\gt \mathrm{cap}\cdot O`$ (with the default cap, $`I\gt 0.75\,O`$).
 
 ### `riskvalidation.regulatory.lcr_nsfr.lcr_ratio`
 
