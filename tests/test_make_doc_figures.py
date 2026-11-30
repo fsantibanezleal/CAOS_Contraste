@@ -605,3 +605,71 @@ def test_the_palette_equals_the_installed_shell_when_it_is_present():
         assert set(mine) == {k for k in shell}, f"the shell {name} theme has tokens the palette lacks"
     for font in ("sans", "mono"):
         assert re.search(rf"--font-{font}:\s*([^;]+);", css).group(1).strip() == pal["fonts"][font]
+
+
+# ------------------------------------------------------------------- selectors and kinds (E16-0c, BL-131, ADR-0056)
+
+DOC2_REL = "data/derived/T/doc2.json"
+DOC2 = {"provenance": {"licence_classes": {"uci-taiwan": "mirror-allowed"}}, "total": 7.5, "none": None, "list": [1.0, 2.0]}
+
+
+def add_doc(tmp: Path, rel: str, doc: object) -> None:
+    path = tmp / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(doc), encoding="utf-8")
+
+
+def each_bar(fid="e1", **over):
+    fig = chart(fid=fid, chart_kind="bar", x={"label": "model"}, series=[{"label": "loss", "each": [
+        {"document": DOC_REL, "x": "Model A", "y": "/rows/1/y"},
+        {"document": DOC2_REL, "x": "Model B", "y": "/total"}]}])
+    fig.update(over)
+    return fig
+
+
+def test_each_draws_one_value_from_each_of_several_documents_with_a_caption_and_a_licence_check_per_document(tmp_path):
+    tree(tmp_path, [each_bar()])
+    add_doc(tmp_path, DOC2_REL, DOC2)
+    text = build(tmp_path)["e1"]
+    root = ET.fromstring(text)
+    texts = [t.text for t in root.iter(f"{SVG}text")]
+    assert "Model A" in texts and "Model B" in texts
+    bars = [r for r in root.iter(f"{SVG}rect") if (r.get("class") or "") == "fs0"]
+    assert len(bars) == 2 + 1  # two values and the legend swatch
+    for rel in (DOC_REL, DOC2_REL):
+        digest = GEN.hashlib.sha256((tmp_path / rel).read_bytes()).hexdigest()[:12]
+        assert f"Source: {rel}, sha256 {digest}" in texts, texts
+    assert build(tmp_path)["e1"] == text
+
+
+def test_each_refuses_a_document_of_a_barred_licence_class_and_a_missing_one(tmp_path):
+    tree(tmp_path, [each_bar()])
+    add_doc(tmp_path, DOC2_REL, {**DOC2, "provenance": {"licence_classes": {"s": "link-only"}}})
+    err = fail_of(tmp_path)
+    assert err.fid == "e1" and "link-only" in err.reason and DOC2_REL in err.reason
+    other = tmp_path / "o"
+    other.mkdir()
+    tree(other, [each_bar()])
+    assert "does not exist" in fail_of(other).reason and DOC2_REL in fail_of(other).reason
+
+
+@pytest.mark.parametrize("series,needle", [
+    ({"label": "m", "document": DOC_REL, "x": "/names", "y": "/counts", "each": [{"document": DOC_REL, "x": "A", "y": "/total"}]}, "mixes 'each'"),
+    ({"label": "m", "each": []}, "non-empty list"),
+    ({"label": "m", "each": [{"document": DOC_REL, "x": 3, "y": "/total"}]}, "category"),
+    ({"label": "m", "each": [{"document": DOC_REL, "x": "A", "y": "/list/*"}]}, "one number"),
+    ({"label": "m", "each": [{"document": DOC_REL, "x": "A", "y": "/names/0"}]}, "non-numeric"),
+    ({"label": "m", "each": [{"document": DOC_REL, "x": "A", "y": "/total"}, {"document": DOC_REL, "x": "A", "y": "/total"}]}, "duplicate"),
+])
+def test_each_failures_name_the_figure_and_the_reason(tmp_path, series, needle):
+    doc = {**DOC, "total": 2.0, "list": [1.0]}
+    tree(tmp_path, [each_bar(fid="e2", series=[series])], doc)
+    err = fail_of(tmp_path)
+    assert err.fid == "e2" and needle in err.reason, err
+
+
+def test_each_with_a_null_value_leaves_no_bar_and_says_so(tmp_path):
+    doc = {**DOC, "total": 2.0}
+    tree(tmp_path, [each_bar(series=[{"label": "m", "each": [{"document": DOC_REL, "x": "A", "y": "/total"}, {"document": DOC_REL, "x": "B", "y": "/rows/2/y"}]}])], doc)
+    text = build(tmp_path)["e1"]
+    assert "Series 'm' has 1 missing value (null in the document); no bar is drawn there." in text

@@ -33,6 +33,15 @@ Three kinds of figure:
   line does not fit: in a box at 12 px text and 0.6 em per character within the width less 12 px (and the lines within the height
   less 8 px), in a diamond within the width inscribed at that line.
 
+Forms of a chart entry added in E16-0c (each keeps every older entry as it was; none computes a number: a figure draws committed
+values only):
+
+1. ``each``: a series ``{label, each: [{document, x, y}, ...]}`` draws one value from each of several documents. ``x`` is the literal
+   category of the point (a string; a number on a numeric chart) and ``y`` a pointer to ONE number (no ``*``; null leaves no bar).
+   Every document gets its caption line and its licence check. ``each`` beside ``document``, ``x`` or ``y`` fails (series mixes
+   'each'), as do an empty ``each``, a category that is not a string, a ``y`` that names a list or a non-number, and a category
+   that repeats.
+
 The output is deterministic: UTF-8, LF endings, no trailing space, the same bytes on every run and machine. ``--check`` writes
 nothing and fails (exit 1) when a committed figure differs from what the specification and the documents give today, when one is
 missing, or when ``docs/figures/`` holds an SVG the specification does not list: a re-baked document cannot leave a stale figure.
@@ -369,16 +378,37 @@ def marker(shape: int, cx: float, cy: float, cls: str) -> str:
     return f'<path class="{cls}" d="{d}"/>'
 
 
+def one_number(fid: str, label: str, pointer: str, doc: object) -> float | None:
+    """The single number (or null) a pointer without a '*' names."""
+    value = resolve(fid, doc, pointer)
+    if isinstance(value, list):
+        raise FigureError(fid, f"{label} pointer {pointer} must name one number, not a list (no '*' here)")
+    if value is None:
+        return None
+    if not number(value):
+        raise FigureError(fid, f"{label} pointer {pointer} holds a non-numeric value {value!r}")
+    return float(value)
+
+
 class Series:
     def __init__(self, fid: str, idx: int, spec: dict, docs: Documents, fig: dict, categorical: bool) -> None:
         if not isinstance(spec, dict):
             raise FigureError(fid, f"series {idx + 1} is not an object")
         self.label = check_text(fid, f"series {idx + 1} label", spec.get("label"), 60)
-        self.doc_rel = spec.get("document")
-        doc, digest = docs.get(fid, self.doc_rel)
-        licence_check(fid, self.doc_rel, doc, fig)
-        self.digest = digest
         self.idx = idx
+        self.docs: list[tuple[str, str]] = []   # every document this series reads, with its hash, in first-use order
+
+        def read(rel: object) -> object:
+            doc, digest = docs.get(fid, rel)
+            licence_check(fid, rel, doc, fig)
+            if (rel, digest) not in self.docs:
+                self.docs.append((rel, digest))
+            return doc
+
+        if "each" in spec:
+            self.from_each(fid, spec, read, categorical)
+            return
+        doc = read(spec.get("document"))
         xp, yp = spec.get("x"), spec.get("y")
         if categorical:
             cats = resolve(fid, doc, xp)
@@ -397,6 +427,39 @@ class Series:
         else:
             self.points = []
             self.missing = sum(1 for y in self.ys if y is None)
+
+    def from_each(self, fid: str, spec: dict, read, categorical: bool) -> None:
+        """One value from each of several documents: each point is {document, x (its literal category), y (a pointer to one number)}."""
+        if any(k in spec for k in ("document", "x", "y")):
+            raise FigureError(fid, f"series {self.label} mixes 'each' with document, x or y: use one form")
+        items = spec["each"]
+        if not isinstance(items, list) or not items:
+            raise FigureError(fid, f"series {self.label}: 'each' must be a non-empty list of {{document, x, y}}")
+        xs: list[object] = []
+        ys: list[float | None] = []
+        for i, item in enumerate(items):
+            if not isinstance(item, dict):
+                raise FigureError(fid, f"series {self.label}: each[{i}] is not an object")
+            doc = read(item.get("document"))
+            x = item.get("x")
+            if categorical:
+                x = check_text(fid, f"series {self.label} each[{i}] category (x)", x, 60)
+            elif not number(x):
+                raise FigureError(fid, f"series {self.label} each[{i}]: x must be a number on a numeric chart")
+            xs.append(x)
+            ys.append(one_number(fid, f"series {self.label} each[{i}] y", item.get("y"), doc))
+        if categorical:
+            dup = sorted({c for c in xs if xs.count(c) > 1})
+            if dup:
+                raise FigureError(fid, f"series {self.label}: duplicate category {dup[0]!r} (each category is one bar)")
+            self.cats = [str(x) for x in xs]
+            self.points = []
+            self.missing = sum(1 for y in ys if y is None)
+        else:
+            self.xs = [float(x) for x in xs]
+            self.points = list(zip(self.xs, ys))
+            self.missing = sum(1 for y in ys if y is None)
+        self.ys = ys
 
 
 def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
@@ -464,8 +527,9 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
         cursor += width + 18
     docs_used: list[tuple[str, str]] = []
     for s in series:
-        if (s.doc_rel, s.digest) not in docs_used:
-            docs_used.append((s.doc_rel, s.digest))
+        for used in s.docs:
+            if used not in docs_used:
+                docs_used.append(used)
     captions = [f"Source: {rel}, sha256 {digest[:12]}" for rel, digest in docs_used]
     for c in captions:
         if tw(c, 10) > W - left - 12:

@@ -1,0 +1,1 @@
+- The wiki figure generator reads one value from each of several documents: a series `{label, each: [{document, x, y}]}` draws one bar or point per document, each with its caption line and licence check (E16-0c, BL-131).

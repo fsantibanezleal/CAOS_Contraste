@@ -203,3 +203,59 @@ def test_the_gate_diagram_states_the_tests_the_order_and_the_thresholds_that_gat
     for key in ("lane", "pure_python", "wheels", "trace_bytes", "run_ms_budget", "trace_bytes_budget", "reasons"):
         assert key in text["verdict-dict"], key
     assert "run_ms" not in text["verdict-dict"].replace("run_ms_budget", "")  # the measured run time is deliberately not stored
+
+
+# ------------------------------------------------------------------- selectors and kinds (E16-0c, BL-131): one plant per reason
+
+D1, D2 = "data/derived/P/doc.json", "data/derived/P/doc2.json"
+PDOC = {
+    "provenance": {"licence_classes": {"src": "mirror-allowed"}},
+    "names": ["g1", "g2", "g3"], "vals": [1.0, 2.0, 3.0], "total": 2.5, "list": [1.0, 2.0],
+}
+PDOC2 = {"provenance": {"licence_classes": {"src": "mirror-allowed"}}, "total": 4.5}
+
+
+def pchart(kind, **over):
+    fig = {"id": "p1", "kind": "chart", "chart": kind, "title": "A planted chart", "alt": "A chart used to plant one defect.",
+           "x": {"label": "x axis"}, "y": {"label": "y axis"}}
+    fig.update(over)
+    return fig
+
+
+BASES = {
+    "each-bar": pchart("bar", series=[{"label": "loss", "each": [{"document": D1, "x": "Model A", "y": "/total"},
+                                                                   {"document": D2, "x": "Model B", "y": "/total"}]}]),
+}
+
+# (name, base, patch, needle): the patch replaces keys of the base figure; "@doc" and "@doc2" replace a document
+PLANTS = [
+    ("each-mixed-with-document", "each-bar", {"series": [{"label": "m", "document": D1, "x": "/names", "y": "/vals", "each": [{"document": D1, "x": "A", "y": "/total"}]}]}, "mixes 'each'"),
+    ("each-barred-licence", "each-bar", {"@doc2": {**PDOC2, "provenance": {"licence_classes": {"src": "link-only"}}}}, "link-only"),
+    ("each-pointer-with-a-wildcard", "each-bar", {"series": [{"label": "m", "each": [{"document": D1, "x": "A", "y": "/list/*"}]}]}, "one number"),
+    ("each-duplicate-category", "each-bar", {"series": [{"label": "m", "each": [{"document": D1, "x": "A", "y": "/total"}, {"document": D2, "x": "A", "y": "/total"}]}]}, "duplicate"),
+]
+
+
+def planted_tree(dest: Path, fig: dict, doc2: dict, doc: dict) -> Path:
+    for rel in (SCRIPT, "scripts/doc_figures_palette.json"):
+        (dest / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / rel, dest / rel)
+    for rel, body in ((D1, doc), (D2, doc2)):
+        (dest / rel).parent.mkdir(parents=True, exist_ok=True)
+        (dest / rel).write_text(json.dumps(body), encoding="utf-8")
+    (dest / "docs/figures").mkdir(parents=True, exist_ok=True)
+    (dest / "docs/figures/figures.json").write_text(json.dumps({"figures": [fig]}), encoding="utf-8")
+    return dest
+
+
+@pytest.mark.parametrize("name,base,patch,needle", PLANTS, ids=[p[0] for p in PLANTS])
+def test_a_planted_defect_of_a_new_form_is_refused_naming_the_figure_and_the_reason_and_nothing_is_written(tmp_path, name, base, patch, needle):
+    control = planted_tree(tmp_path / "control", json.loads(json.dumps(BASES[base])), PDOC2, PDOC)
+    assert run(control, "--out", str(tmp_path / "control-out")).returncode == 0, "the control must draw"
+    fig = {**json.loads(json.dumps(BASES[base])), **{k: v for k, v in patch.items() if not k.startswith("@")}}
+    planted = planted_tree(tmp_path / "plant", fig, patch.get("@doc2", PDOC2), patch.get("@doc", PDOC))
+    out = tmp_path / "out"
+    r = run(planted, "--out", str(out))
+    assert r.returncode == 1 and "p1" in r.stderr and needle in r.stderr, r.stderr
+    assert "nothing was written" in r.stdout
+    assert not out.exists() or not list(out.glob("*.svg"))

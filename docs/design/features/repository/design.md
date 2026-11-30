@@ -58,3 +58,18 @@ the guarded `readiness_check` in the product checkout. The provider receives the
 judged. Template-only manifest-index, `contracts` inventory and catalog-hash assumptions are skipped for that lane;
 required-path, source-identity, payload-hash, contract-metadata and configured validator checks remain active. The
 default template lane retains its strict manifest and contract inventory checks. RP-032 covers the integration.
+
+## The wiki figure specification (E16-0c)
+
+`docs/figures/figures.json` lists the figures of the documentation wiki and `scripts/make_doc_figures.py` writes them (RP-034 to
+RP-037, RP-044). The script's module docstring is the contract; this section gives one small example of each form of a chart entry
+added in E16-0c. Every form draws committed numbers only: the generator computes no statistic, so a ratio, a difference, a sum or a
+rank a figure needs is a field the document's producer writes first.
+
+**One value from each of several documents (`each`).** The series lists its points; `x` is the literal category and `y` a pointer
+to one number of that point's document. Each document is licence-checked and printed as a caption line.
+
+```json
+{"label": "Loss", "each": [{"document": "data/derived/C04/a.json", "x": "Model A", "y": "/outputs/loss"},
+                           {"document": "data/derived/C04/b.json", "x": "Model B", "y": "/outputs/loss"}]}
+```
