@@ -50,20 +50,22 @@
     }
   </style>
   <title id="ti">C18: CET1 ratio over three years under each scenario</title>
-  <desc id="de">Loss-only CET1 ratio of Banco Andino, as a decimal share of the risk-weighted assets, at the end of years 1, 2 and 3 under four scenarios, from the 11 percent jump-off: the Fed baseline falls to 0.0942, the NGFS delayed transition to 0.0917, the EBA adverse to 0.0709 and the Fed severely adverse to 0.0736. No earnings are credited, so even the baseline ends below the jump-off. The dashed lines mark the jump-off ratio of 0.11 and the legal minimum stack of 0.0906. A dashed reference line, CET1 ratio at the jump-off, lies at y = 0.11. A dashed reference line, Legal minimum stack, lies at y = 0.09.</desc>
+  <desc id="de">Loss-only CET1 ratio of Banco Andino, as a decimal share of the risk-weighted assets, at the end of years 1, 2 and 3 under four scenarios, from the 11 percent jump-off: the Fed baseline falls to 0.0942, the NGFS delayed transition to 0.0917, the EBA adverse to 0.0709 and the Fed severely adverse to 0.0736. No earnings are credited, so even the baseline ends below the jump-off. The dotted line marks the jump-off ratio of 0.11 and the dashed line the legal minimum stack of 0.0906, with the case's assumed Pillar 2 share. A dashed reference line, CET1 ratio at the jump-off, lies at y = 0.11. A dashed reference line, Legal minimum stack, lies at y = 0.09.</desc>
   <rect class="bg" x="0.5" y="0.5" width="719" height="527" rx="6"/>
   <text class="tt" x="16" y="26">C18: CET1 ratio over three years under each scenario</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
   <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
   <text class="tk" x="66" y="353.5" text-anchor="end">0.07</text>
-  <line class="gr" x1="74" y1="275" x2="696" y2="275"/>
-  <text class="tk" x="66" y="278.5" text-anchor="end">0.08</text>
-  <line class="gr" x1="74" y1="200" x2="696" y2="200"/>
-  <text class="tk" x="66" y="203.5" text-anchor="end">0.09</text>
-  <line class="gr" x1="74" y1="125" x2="696" y2="125"/>
-  <text class="tk" x="66" y="128.5" text-anchor="end">0.10</text>
+  <line class="gr" x1="74" y1="290" x2="696" y2="290"/>
+  <text class="tk" x="66" y="293.5" text-anchor="end">0.08</text>
+  <line class="gr" x1="74" y1="230" x2="696" y2="230"/>
+  <text class="tk" x="66" y="233.5" text-anchor="end">0.09</text>
+  <line class="gr" x1="74" y1="170" x2="696" y2="170"/>
+  <text class="tk" x="66" y="173.5" text-anchor="end">0.10</text>
+  <line class="gr" x1="74" y1="110" x2="696" y2="110"/>
+  <text class="tk" x="66" y="113.5" text-anchor="end">0.11</text>
   <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
-  <text class="tk" x="66" y="53.5" text-anchor="end">0.11</text>
+  <text class="tk" x="66" y="53.5" text-anchor="end">0.12</text>
   <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
   <text class="tk" x="74" y="366" text-anchor="middle">1.0</text>
   <line class="gr" x1="229.5" y1="50" x2="229.5" y2="350"/>
@@ -79,24 +81,24 @@
   <text class="lb" x="385" y="388" text-anchor="middle">Year of the planning horizon</text>
   <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">CET1 ratio (decimal of RWA)</text>
   <g clip-path="url(#pl)">
-  <line class="rf" x1="74" y1="50" x2="696" y2="50"/>
-  <line class="rf" style="stroke-dasharray: 9 3" x1="74" y1="195.31" x2="696" y2="195.31"/>
-  <path class="ls0" fill="none" stroke-width="2" stroke-linejoin="round" d="M74 86.76 L385 125.42 L696 168.44"/>
-  <circle class="fs0" cx="74" cy="86.76" r="2.6"/>
-  <circle class="fs0" cx="385" cy="125.42" r="2.6"/>
-  <circle class="fs0" cx="696" cy="168.44" r="2.6"/>
-  <path class="ls1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4" d="M74 87.81 L385 135.26 L696 187.2"/>
-  <circle class="fs1" cx="74" cy="87.81" r="2.6"/>
-  <circle class="fs1" cx="385" cy="135.26" r="2.6"/>
-  <circle class="fs1" cx="696" cy="187.2" r="2.6"/>
-  <path class="ls2" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="2 3" d="M74 136.67 L385 257.13 L696 343.21"/>
-  <circle class="fs2" cx="74" cy="136.67" r="2.6"/>
-  <circle class="fs2" cx="385" cy="257.13" r="2.6"/>
-  <circle class="fs2" cx="696" cy="343.21" r="2.6"/>
-  <path class="ls3" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 3 2 3" d="M74 137.79 L385 251.07 L696 323.33"/>
-  <circle class="fs3" cx="74" cy="137.79" r="2.6"/>
-  <circle class="fs3" cx="385" cy="251.07" r="2.6"/>
-  <circle class="fs3" cx="696" cy="323.33" r="2.6"/>
+  <line class="rf" x1="74" y1="110" x2="696" y2="110"/>
+  <line class="rf" style="stroke-dasharray: 9 3" x1="74" y1="226.25" x2="696" y2="226.25"/>
+  <path class="ls0" fill="none" stroke-width="2" stroke-linejoin="round" d="M74 139.41 L385 170.34 L696 204.75"/>
+  <circle class="fs0" cx="74" cy="139.41" r="2.6"/>
+  <circle class="fs0" cx="385" cy="170.34" r="2.6"/>
+  <circle class="fs0" cx="696" cy="204.75" r="2.6"/>
+  <path class="ls1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4" d="M74 140.24 L385 178.21 L696 219.76"/>
+  <circle class="fs1" cx="74" cy="140.24" r="2.6"/>
+  <circle class="fs1" cx="385" cy="178.21" r="2.6"/>
+  <circle class="fs1" cx="696" cy="219.76" r="2.6"/>
+  <path class="ls2" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="2 3" d="M74 179.33 L385 275.7 L696 344.57"/>
+  <circle class="fs2" cx="74" cy="179.33" r="2.6"/>
+  <circle class="fs2" cx="385" cy="275.7" r="2.6"/>
+  <circle class="fs2" cx="696" cy="344.57" r="2.6"/>
+  <path class="ls3" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 3 2 3" d="M74 180.23 L385 270.86 L696 328.67"/>
+  <circle class="fs3" cx="74" cy="180.23" r="2.6"/>
+  <circle class="fs3" cx="385" cy="270.86" r="2.6"/>
+  <circle class="fs3" cx="696" cy="328.67" r="2.6"/>
   </g>
   <line class="ls0" stroke-width="2" x1="74" y1="402" x2="96" y2="402"/>
   <text class="lb lg" x="102" y="406">Fed baseline</text>
