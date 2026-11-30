@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 472" width="720" height="472" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bd { fill-opacity: 0.18; stroke: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C22: rejection rate of the grade and year tests under clustering</title>
+  <desc id="de">Rejection rate at the 5 percent level of the chi-square over grades, Hosmer-Lemeshow, Spiegelhalter, normal several-year and traffic-lights tests when the PDs are right and the defaults cluster, against the asset correlation of the generator (0 to 0.2), with Wilson intervals as bands. At correlation 0.2 they reject 86.0, 86.5, 33.0, 3.5, 6.2 percent of the time in that order. A dashed reference line, Nominal level 0.05, lies at y = 0.05.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="471" rx="6"/>
+  <text class="tt" x="16" y="26">C22: rejection rate of the grade and year tests under clustering</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="290" x2="696" y2="290"/>
+  <text class="tk" x="66" y="293.5" text-anchor="end">0.2</text>
+  <line class="gr" x1="74" y1="230" x2="696" y2="230"/>
+  <text class="tk" x="66" y="233.5" text-anchor="end">0.4</text>
+  <line class="gr" x1="74" y1="170" x2="696" y2="170"/>
+  <text class="tk" x="66" y="173.5" text-anchor="end">0.6</text>
+  <line class="gr" x1="74" y1="110" x2="696" y2="110"/>
+  <text class="tk" x="66" y="113.5" text-anchor="end">0.8</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">1.0</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">0</text>
+  <line class="gr" x1="229.5" y1="50" x2="229.5" y2="350"/>
+  <text class="tk" x="229.5" y="366" text-anchor="middle">0.05</text>
+  <line class="gr" x1="385" y1="50" x2="385" y2="350"/>
+  <text class="tk" x="385" y="366" text-anchor="middle">0.10</text>
+  <line class="gr" x1="540.5" y1="50" x2="540.5" y2="350"/>
+  <text class="tk" x="540.5" y="366" text-anchor="middle">0.15</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">0.20</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Asset correlation of the generator</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Rejection rate at the 5 percent level</text>
+  <g clip-path="url(#pl)">
+  <line class="rf" x1="74" y1="335" x2="696" y2="335"/>
+  <path class="fs0 bd" d="M74 332.52 L136.2 203.03 L229.5 147.05 L385 119.75 L540.5 96.4 L696 87.79 L696 96.93 L540.5 106.28 L385 131.14 L229.5 159.53 L136.2 216.14 L74 338.16 Z"/>
+  <path class="ls0" fill="none" stroke-width="2" stroke-linejoin="round" d="M74 335.6 L136.2 209.6 L229.5 153.2 L385 125.3 L540.5 101.15 L696 92.15"/>
+  <circle class="fs0" cx="74" cy="335.6" r="2.6"/>
+  <circle class="fs0" cx="136.2" cy="209.6" r="2.6"/>
+  <circle class="fs0" cx="229.5" cy="153.2" r="2.6"/>
+  <circle class="fs0" cx="385" cy="125.3" r="2.6"/>
+  <circle class="fs0" cx="540.5" cy="101.15" r="2.6"/>
+  <circle class="fs0" cx="696" cy="92.15" r="2.6"/>
+  <path class="fs1 bd" d="M74 330.4 L136.2 193.28 L229.5 151.04 L385 111.44 L540.5 93.66 L696 86.22 L696 95.2 L540.5 103.33 L385 122.38 L229.5 163.63 L136.2 206.42 L74 336.39 Z"/>
+  <path class="ls1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4" d="M74 333.65 L136.2 199.85 L229.5 157.25 L385 116.75 L540.5 98.3 L696 90.5"/>
+  <circle class="fs1" cx="74" cy="333.65" r="2.6"/>
+  <circle class="fs1" cx="136.2" cy="199.85" r="2.6"/>
+  <circle class="fs1" cx="229.5" cy="157.25" r="2.6"/>
+  <circle class="fs1" cx="385" cy="116.75" r="2.6"/>
+  <circle class="fs1" cx="540.5" cy="98.3" r="2.6"/>
+  <circle class="fs1" cx="696" cy="90.5" r="2.6"/>
+  <path class="fs2 bd" d="M74 333.17 L136.2 250.51 L229.5 240.01 L385 245.33 L540.5 241.38 L696 244.88 L696 257.23 L540.5 253.84 L385 257.67 L229.5 252.51 L136.2 262.67 L74 338.7 Z"/>
+  <path class="ls2" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="2 3" d="M74 336.2 L136.2 256.7 L229.5 246.35 L385 251.6 L540.5 247.7 L696 251.15"/>
+  <circle class="fs2" cx="74" cy="336.2" r="2.6"/>
+  <circle class="fs2" cx="136.2" cy="256.7" r="2.6"/>
+  <circle class="fs2" cx="229.5" cy="246.35" r="2.6"/>
+  <circle class="fs2" cx="385" cy="251.6" r="2.6"/>
+  <circle class="fs2" cx="540.5" cy="247.7" r="2.6"/>
+  <circle class="fs2" cx="696" cy="251.15" r="2.6"/>
+  <path class="fs3 bd" d="M74 321.55 L136.2 318.84 L229.5 324.11 L385 331.38 L540.5 333.34 L696 336.8 L696 341.66 L540.5 338.84 L385 337.21 L229.5 331 L136.2 326.39 L74 328.77 Z"/>
+  <path class="ls3" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 3 2 3" d="M74 325.4 L136.2 322.85 L229.5 327.8 L385 334.55 L540.5 336.35 L696 339.5"/>
+  <circle class="fs3" cx="74" cy="325.4" r="2.6"/>
+  <circle class="fs3" cx="136.2" cy="322.85" r="2.6"/>
+  <circle class="fs3" cx="229.5" cy="327.8" r="2.6"/>
+  <circle class="fs3" cx="385" cy="334.55" r="2.6"/>
+  <circle class="fs3" cx="540.5" cy="336.35" r="2.6"/>
+  <circle class="fs3" cx="696" cy="339.5" r="2.6"/>
+  <path class="fs4 bd" d="M74 333.17 L136.2 315.66 L229.5 313.29 L385 318.36 L540.5 326.2 L696 328.13 L696 334.46 L540.5 332.81 L385 325.97 L229.5 321.46 L136.2 323.58 L74 338.7 Z"/>
+  <path class="ls4" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="12 4" d="M74 336.2 L136.2 319.85 L229.5 317.6 L385 322.4 L540.5 329.75 L696 331.55"/>
+  <circle class="fs4" cx="74" cy="336.2" r="2.6"/>
+  <circle class="fs4" cx="136.2" cy="319.85" r="2.6"/>
+  <circle class="fs4" cx="229.5" cy="317.6" r="2.6"/>
+  <circle class="fs4" cx="385" cy="322.4" r="2.6"/>
+  <circle class="fs4" cx="540.5" cy="329.75" r="2.6"/>
+  <circle class="fs4" cx="696" cy="331.55" r="2.6"/>
+  </g>
+  <line class="ls0" stroke-width="2" x1="74" y1="402" x2="96" y2="402"/>
+  <text class="lb lg" x="102" y="406">Chi-square over grades</text>
+  <line class="ls1" stroke-width="2" stroke-dasharray="7 4" x1="269.2" y1="402" x2="291.2" y2="402"/>
+  <text class="lb lg" x="297.2" y="406">Hosmer-Lemeshow</text>
+  <line class="ls2" stroke-width="2" stroke-dasharray="2 3" x1="418.2" y1="402" x2="440.2" y2="402"/>
+  <text class="lb lg" x="446.2" y="406">Spiegelhalter</text>
+  <line class="ls3" stroke-width="2" stroke-dasharray="8 3 2 3" x1="74" y1="420" x2="96" y2="420"/>
+  <text class="lb lg" x="102" y="424">Normal, several years</text>
+  <line class="ls4" stroke-width="2" stroke-dasharray="12 4" x1="262.6" y1="420" x2="284.6" y2="420"/>
+  <text class="lb lg" x="290.6" y="424">Traffic lights</text>
+  <line class="rf" x1="405" y1="420" x2="427" y2="420"/>
+  <text class="lb lg" x="433" y="424">Nominal level 0.05</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C22/clustering.json, sha256 1d7c3f0e690b</text>
+</svg>

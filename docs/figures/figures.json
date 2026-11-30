@@ -2384,10 +2384,123 @@
       "x": {"label": "Rate printed in the published study"},
       "y": {"label": "Rate measured by the rerun"},
       "diagonal": "Rerun equals the print",
-      "derived_only": "Draws the published rejection rates of the two simulation tables beside the rates measured by the product's own harness, one point per cell: rates of simulation runs, that is test statistics and aggregates, which the derived-only class of both sources allows and which their artifacts already carry in data/derived/C22/clustering.json and drift.json (the PDFs and their tables as laid out are not reproduced). For a reviewer to confirm.",
+      "derived_only": "Draws the rate printed in each cell of the two published simulation tables (bcbs-wp14 in clustering.json, yurdakul-naranjo-2020 in drift.json, both derived-only) beside the rate the product's own harness measures for the same cell, read from `/outputs/golden/0/cells/*/published` and `/measured`: one pair of rates per cell, test statistics and aggregates of simulation runs, which the derived-only class allows; the tables as laid out and their text are not reproduced.",
       "series": [
         {"label": "BCBS WP14 Tables 7 and 8 (144 cells)", "document": "data/derived/C22/clustering.json", "x": "/outputs/golden/0/cells/*/published", "y": "/outputs/golden/0/cells/*/measured"},
         {"label": "Yurdakul and Naranjo Table 4 (54 cells)", "document": "data/derived/C22/drift.json", "x": "/outputs/golden/0/cells/*/published", "y": "/outputs/golden/0/cells/*/measured"}
+      ]
+    },
+    {
+      "id": "c22-clustering-count-tests",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C22: rejection rate of the count tests under default clustering",
+      "alt": "Rejection rate at the 5 percent level of the binomial, Jeffreys and Vasicek-corrected count tests on 1,000 obligors with a right PD of 1 percent, against the asset correlation of the generator (0 to 0.2), with the Wilson interval of each rate as a band, the exact rate of the binomial test and the nominal level 0.05. At correlation 0.05 the binomial test rejects 17.5 percent of the time, at 0.2 18.6; the Vasicek-corrected test 1.7 and 5.9.",
+      "x": {"label": "Asset correlation of the generator"},
+      "y": {"label": "Rejection rate at the 5 percent level"},
+      "series": [
+        {"label": "Binomial", "document": "data/derived/C22/clustering.json", "x": "/outputs/simulations/*[test_id=pd.binomial]/x", "y": "/outputs/simulations/*[test_id=pd.binomial]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[test_id=pd.binomial]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[test_id=pd.binomial]/rates/p<0.05/wilson_high"},
+        {"label": "Jeffreys", "document": "data/derived/C22/clustering.json", "x": "/outputs/simulations/*[test_id=pd.jeffreys]/x", "y": "/outputs/simulations/*[test_id=pd.jeffreys]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[test_id=pd.jeffreys]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[test_id=pd.jeffreys]/rates/p<0.05/wilson_high"},
+        {"label": "Vasicek-corrected binomial", "document": "data/derived/C22/clustering.json", "x": "/outputs/simulations/*[test_id=pd.binomial_vasicek]/x", "y": "/outputs/simulations/*[test_id=pd.binomial_vasicek]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[test_id=pd.binomial_vasicek]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[test_id=pd.binomial_vasicek]/rates/p<0.05/wilson_high"},
+        {"label": "Binomial, exact", "document": "data/derived/C22/clustering.json", "x": "/outputs/simulations/*[test_id=pd.binomial]/x", "y": "/outputs/simulations/*[test_id=pd.binomial]/exact/p<0.05"}
+      ],
+      "refs": [
+        {"axis": "y", "value": 0.05, "label": "Nominal level 0.05"}
+      ],
+      "derived_only": "Draws only rejection rates, their Wilson intervals and exact sizes of the product's own simulation runs, read from `/outputs/simulations` of data/derived/C22/clustering.json; the `golden` block, which holds the rates printed in the BCBS working paper 14 (bcbs-wp14, derived-only), is not read by this figure."
+    },
+    {
+      "id": "c22-clustering-grade-tests",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C22: rejection rate of the grade and year tests under clustering",
+      "alt": "Rejection rate at the 5 percent level of the chi-square over grades, Hosmer-Lemeshow, Spiegelhalter, normal several-year and traffic-lights tests when the PDs are right and the defaults cluster, against the asset correlation of the generator (0 to 0.2), with Wilson intervals as bands. At correlation 0.2 they reject 86.0, 86.5, 33.0, 3.5, 6.2 percent of the time in that order.",
+      "x": {"label": "Asset correlation of the generator"},
+      "y": {"label": "Rejection rate at the 5 percent level"},
+      "series": [
+        {"label": "Chi-square over grades", "document": "data/derived/C22/clustering.json", "x": "/outputs/simulations/*[test_id=pd.chi2_grades]/x", "y": "/outputs/simulations/*[test_id=pd.chi2_grades]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[test_id=pd.chi2_grades]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[test_id=pd.chi2_grades]/rates/p<0.05/wilson_high"},
+        {"label": "Hosmer-Lemeshow", "document": "data/derived/C22/clustering.json", "x": "/outputs/simulations/*[test_id=pd.hosmer_lemeshow]/x", "y": "/outputs/simulations/*[test_id=pd.hosmer_lemeshow]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[test_id=pd.hosmer_lemeshow]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[test_id=pd.hosmer_lemeshow]/rates/p<0.05/wilson_high"},
+        {"label": "Spiegelhalter", "document": "data/derived/C22/clustering.json", "x": "/outputs/simulations/*[test_id=pd.spiegelhalter]/x", "y": "/outputs/simulations/*[test_id=pd.spiegelhalter]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[test_id=pd.spiegelhalter]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[test_id=pd.spiegelhalter]/rates/p<0.05/wilson_high"},
+        {"label": "Normal, several years", "document": "data/derived/C22/clustering.json", "x": "/outputs/simulations/*[test_id=pd.normal_multiperiod]/x", "y": "/outputs/simulations/*[test_id=pd.normal_multiperiod]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[test_id=pd.normal_multiperiod]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[test_id=pd.normal_multiperiod]/rates/p<0.05/wilson_high"},
+        {"label": "Traffic lights", "document": "data/derived/C22/clustering.json", "x": "/outputs/simulations/*[test_id=pd.traffic_lights]/x", "y": "/outputs/simulations/*[test_id=pd.traffic_lights]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[test_id=pd.traffic_lights]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[test_id=pd.traffic_lights]/rates/p<0.05/wilson_high"}
+      ],
+      "refs": [
+        {"axis": "y", "value": 0.05, "label": "Nominal level 0.05"}
+      ],
+      "derived_only": "Draws only rejection rates, their Wilson intervals and exact sizes of the product's own simulation runs, read from `/outputs/simulations` of data/derived/C22/clustering.json; the `golden` block, which holds the rates printed in the BCBS working paper 14 (bcbs-wp14, derived-only), is not read by this figure."
+    },
+    {
+      "id": "c22-power-independent-tests",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C22: power of the tests that assume independent defaults",
+      "alt": "Power at the 5 percent level of the binomial, Jeffreys, chi-square over grades, Hosmer-Lemeshow and Spiegelhalter tests against a probability applied that is lower than the true one by a factor of 1 to 3, with Wilson intervals as bands. At a factor of 1.25 they reject 76.0, 79.8, 66.1, 64.9, 94.6 percent of the time in that order, and all are above 99 percent at 1.5.",
+      "x": {"label": "Factor on the probability applied", "min": 1, "max": 3},
+      "y": {"label": "Rejection rate at the 5 percent level"},
+      "series": [
+        {"label": "Binomial", "document": "data/derived/C22/miscalibration.json", "x": "/outputs/simulations/*[test_id=pd.binomial]/x", "y": "/outputs/simulations/*[test_id=pd.binomial]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[test_id=pd.binomial]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[test_id=pd.binomial]/rates/p<0.05/wilson_high"},
+        {"label": "Jeffreys", "document": "data/derived/C22/miscalibration.json", "x": "/outputs/simulations/*[test_id=pd.jeffreys]/x", "y": "/outputs/simulations/*[test_id=pd.jeffreys]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[test_id=pd.jeffreys]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[test_id=pd.jeffreys]/rates/p<0.05/wilson_high"},
+        {"label": "Chi-square over grades", "document": "data/derived/C22/miscalibration.json", "x": "/outputs/simulations/*[test_id=pd.chi2_grades]/x", "y": "/outputs/simulations/*[test_id=pd.chi2_grades]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[test_id=pd.chi2_grades]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[test_id=pd.chi2_grades]/rates/p<0.05/wilson_high"},
+        {"label": "Hosmer-Lemeshow", "document": "data/derived/C22/miscalibration.json", "x": "/outputs/simulations/*[test_id=pd.hosmer_lemeshow]/x", "y": "/outputs/simulations/*[test_id=pd.hosmer_lemeshow]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[test_id=pd.hosmer_lemeshow]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[test_id=pd.hosmer_lemeshow]/rates/p<0.05/wilson_high"},
+        {"label": "Spiegelhalter", "document": "data/derived/C22/miscalibration.json", "x": "/outputs/simulations/*[test_id=pd.spiegelhalter]/x", "y": "/outputs/simulations/*[test_id=pd.spiegelhalter]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[test_id=pd.spiegelhalter]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[test_id=pd.spiegelhalter]/rates/p<0.05/wilson_high"}
+      ],
+      "refs": [
+        {"axis": "y", "value": 0.05, "label": "Nominal level 0.05"}
+      ]
+    },
+    {
+      "id": "c22-power-correlation-and-shape-tests",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C22: power of the correlation-aware and shape tests",
+      "alt": "Power at the 5 percent level of the Vasicek-corrected binomial, traffic-lights, default-profile and normal several-year tests against a probability applied lower than the true one by a factor of 1 to 3, with the exact rate of the traffic-lights test. At a factor of 3 they reject 79.0, 100.0, 2.4, 100.0 percent in that order: the default-profile test stays at its size and the Vasicek-corrected test sees nothing until the factor passes 2.",
+      "x": {"label": "Factor on the probability applied", "min": 1, "max": 3},
+      "y": {"label": "Rejection rate at the 5 percent level"},
+      "series": [
+        {"label": "Vasicek-corrected binomial", "document": "data/derived/C22/miscalibration.json", "x": "/outputs/simulations/*[test_id=pd.binomial_vasicek]/x", "y": "/outputs/simulations/*[test_id=pd.binomial_vasicek]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[test_id=pd.binomial_vasicek]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[test_id=pd.binomial_vasicek]/rates/p<0.05/wilson_high"},
+        {"label": "Traffic lights", "document": "data/derived/C22/miscalibration.json", "x": "/outputs/simulations/*[test_id=pd.traffic_lights]/x", "y": "/outputs/simulations/*[test_id=pd.traffic_lights]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[test_id=pd.traffic_lights]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[test_id=pd.traffic_lights]/rates/p<0.05/wilson_high"},
+        {"label": "Default profile", "document": "data/derived/C22/miscalibration.json", "x": "/outputs/simulations/*[test_id=pd.default_profile]/x", "y": "/outputs/simulations/*[test_id=pd.default_profile]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[test_id=pd.default_profile]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[test_id=pd.default_profile]/rates/p<0.05/wilson_high"},
+        {"label": "Normal, several years", "document": "data/derived/C22/miscalibration.json", "x": "/outputs/simulations/*[test_id=pd.normal_multiperiod]/x", "y": "/outputs/simulations/*[test_id=pd.normal_multiperiod]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[test_id=pd.normal_multiperiod]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[test_id=pd.normal_multiperiod]/rates/p<0.05/wilson_high"},
+        {"label": "Traffic lights, exact", "document": "data/derived/C22/miscalibration.json", "x": "/outputs/simulations/*[test_id=pd.traffic_lights]/x", "y": "/outputs/simulations/*[test_id=pd.traffic_lights]/exact/p<0.05"}
+      ],
+      "refs": [
+        {"axis": "y", "value": 0.05, "label": "Nominal level 0.05"}
+      ]
+    },
+    {
+      "id": "c22-drift-population-tests",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C22: rejection rate of the stability and calibration tests under drift",
+      "alt": "Rejection rate at the 5 percent level of the PSI, chi-square of homogeneity, Kolmogorov-Smirnov, Hosmer-Lemeshow and Spiegelhalter tests against a mean shift of the covariate of 0 to 0.5 standard deviations (samples of 1,000), with Wilson intervals as bands. At a shift of 0.2 they reject 89.6, 88.5, 97.3, 5.9, 5.2 percent in that order: the two calibration tests stay near their level, since drift is not miscalibration.",
+      "x": {"label": "Mean shift of the covariate (standard deviations)"},
+      "y": {"label": "Rejection rate at the 5 percent level"},
+      "series": [
+        {"label": "PSI", "document": "data/derived/C22/drift.json", "x": "/outputs/simulations/*[test_id=stability.psi]/x", "y": "/outputs/simulations/*[test_id=stability.psi]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[test_id=stability.psi]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[test_id=stability.psi]/rates/p<0.05/wilson_high"},
+        {"label": "Chi-square of homogeneity", "document": "data/derived/C22/drift.json", "x": "/outputs/simulations/*[test_id=stability.chi2]/x", "y": "/outputs/simulations/*[test_id=stability.chi2]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[test_id=stability.chi2]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[test_id=stability.chi2]/rates/p<0.05/wilson_high"},
+        {"label": "Kolmogorov-Smirnov", "document": "data/derived/C22/drift.json", "x": "/outputs/simulations/*[test_id=stability.ks]/x", "y": "/outputs/simulations/*[test_id=stability.ks]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[test_id=stability.ks]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[test_id=stability.ks]/rates/p<0.05/wilson_high"},
+        {"label": "Hosmer-Lemeshow", "document": "data/derived/C22/drift.json", "x": "/outputs/simulations/*[test_id=pd.hosmer_lemeshow]/x", "y": "/outputs/simulations/*[test_id=pd.hosmer_lemeshow]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[test_id=pd.hosmer_lemeshow]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[test_id=pd.hosmer_lemeshow]/rates/p<0.05/wilson_high"},
+        {"label": "Spiegelhalter", "document": "data/derived/C22/drift.json", "x": "/outputs/simulations/*[test_id=pd.spiegelhalter]/x", "y": "/outputs/simulations/*[test_id=pd.spiegelhalter]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[test_id=pd.spiegelhalter]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[test_id=pd.spiegelhalter]/rates/p<0.05/wilson_high"}
+      ],
+      "refs": [
+        {"axis": "y", "value": 0.05, "label": "Nominal level 0.05"}
+      ],
+      "derived_only": "Draws only rejection rates and their Wilson intervals of the product's own simulation runs, read from `/outputs/simulations` of data/derived/C22/drift.json; the `golden` block, which holds the rates printed by Yurdakul and Naranjo (yurdakul-naranjo-2020, derived-only), is not read by this figure."
+    },
+    {
+      "id": "c22-discrimination-decay-tests",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C22: power of the discrimination tests against the loss of AUC",
+      "alt": "Power at the 5 percent level of the AUC test against the development AUC and of DeLong's test against a challenger, for a loss of AUC of 0 to 0.08 (150 defaulters), with Wilson intervals as bands. At a loss of 0.02 they reject 25.4 and 18.0 percent, at 0.05 81.5 and 71.6, at 0.08 99.1 and 97.8.",
+      "x": {"label": "Loss of AUC"},
+      "y": {"label": "Rejection rate at the 5 percent level"},
+      "series": [
+        {"label": "AUC against development", "document": "data/derived/C22/discrimination-decay.json", "x": "/outputs/simulations/*[test_id=disc.auc_vs_initial][panel=ecb]/x", "y": "/outputs/simulations/*[test_id=disc.auc_vs_initial][panel=ecb]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[test_id=disc.auc_vs_initial][panel=ecb]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[test_id=disc.auc_vs_initial][panel=ecb]/rates/p<0.05/wilson_high"},
+        {"label": "DeLong", "document": "data/derived/C22/discrimination-decay.json", "x": "/outputs/simulations/*[test_id=disc.delong][panel=delong]/x", "y": "/outputs/simulations/*[test_id=disc.delong][panel=delong]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[test_id=disc.delong][panel=delong]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[test_id=disc.delong][panel=delong]/rates/p<0.05/wilson_high"}
+      ],
+      "refs": [
+        {"axis": "y", "value": 0.05, "label": "Nominal level 0.05"}
       ]
     }
   ]
