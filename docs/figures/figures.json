@@ -960,7 +960,7 @@
       "kind": "chart",
       "chart": "line",
       "title": "C22: the concentration statistic against the current CV, exact",
-      "alt": "Exact value of the ECB concentration statistic S(c) against the current coefficient of variation c of the grade frequencies, for ten grades with an initial coefficient of 0.3, 0.6 and 1 and for 26 grades with 0.6. The curve is not defined where the document holds no value and the line breaks there. For ten grades its largest value is 1.756 with the initial 0.3, 1.094 with 0.6 and 0.709 with 1, so only the first passes the 5 percent critical value 1.645 (not drawn); for 26 grades with 0.6 it reaches 1.823.",
+      "alt": "Exact value of the ECB concentration statistic S(c) against the current coefficient of variation c of the grade frequencies, for ten grades with an initial coefficient of 0.3, 0.6 and 1 and for 26 grades with 0.6. Each curve starts at its initial coefficient and stops where the document holds no further value. For ten grades its largest value is 1.756 with the initial 0.3, 1.094 with 0.6 and 0.709 with 1, so only the first passes the 5 percent critical value 1.645 (not drawn); for 26 grades with 0.6 it reaches 1.823.",
       "x": {"label": "Current coefficient of variation c"},
       "y": {"label": "Statistic S(c) (reject at 5% above 1.645)"},
       "series": [
