@@ -50,7 +50,7 @@
     }
   </style>
   <title id="ti">C07: steps of the B-1 to IFRS 9 bridge in the six variants</title>
-  <desc id="de">Steps of the bridge from the CMF B-1 provision to the IFRS 9 expected credit loss in each of the six variants of C07, in thousand million Chilean pesos (the B-1 minimum top-up step is exactly zero in every variant and is not drawn). The measurement basis is -92.5, -90.5, -97.1, -88.3, -95.5 and -59.6 in the order base, recession, consumer arrears shock, house price fall, UF inflation spike and combined severe; the lifetime horizon on Stage 2 is 17.1, 27.2, 19.1, 22.4, 19.0 and 54.9.</desc>
+  <desc id="de">Steps of the bridge from the CMF B-1 provision to the IFRS 9 expected credit loss in each of the six variants of C07, in billion Chilean pesos (the B-1 minimum top-up step is exactly zero in every variant and is not drawn). The measurement basis is -92.5, -90.5, -97.1, -88.3, -95.5 and -59.6 in the order base, recession, consumer arrears shock, house price fall, UF inflation spike and combined severe; the lifetime horizon on Stage 2 is 17.1, 27.2, 19.1, 22.4, 19.0 and 54.9.</desc>
   <rect class="bg" x="0.5" y="0.5" width="719" height="572" rx="6"/>
   <text class="tt" x="16" y="26">C07: steps of the B-1 to IFRS 9 bridge in the six variants</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
@@ -73,7 +73,7 @@
   <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
   <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
   <text class="lb" x="385" y="401" text-anchor="middle">Variant</text>
-  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Amount of the step (CLP thousand million)</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Amount of the step (CLP billion)</text>
   <g clip-path="url(#pl)">
   <rect class="fs0" x="84.37" y="200" width="15.59" height="138.82"/>
   <rect class="fs0" x="188.03" y="200" width="15.59" height="135.73"/>

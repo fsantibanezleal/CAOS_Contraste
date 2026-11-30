@@ -71,7 +71,7 @@
   <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
   <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
   <text class="lb" x="385" y="487" text-anchor="middle">Segment</text>
-  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Provision (CLP thousand million)</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Provision (CLP billion)</text>
   <g clip-path="url(#pl)">
   <rect class="fs0" x="84.37" y="341.87" width="26.64" height="8.13"/>
   <rect class="fs0" x="188.03" y="293.85" width="26.64" height="56.15"/>

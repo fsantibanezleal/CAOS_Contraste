@@ -804,9 +804,9 @@
       "kind": "chart",
       "chart": "bar",
       "title": "C07: bridge from the B-1 provision to IFRS 9, base variant",
-      "alt": "Steps of the bridge from the CMF B-1 provision to the IFRS 9 expected credit loss in the base variant of C07, in Chilean pesos: the measurement basis -92.5 thousand million, the lifetime horizon on Stage 2 +17.1 thousand million, the probability weighting of the scenarios +11.6 thousand million, discounting at the original effective rate +9.1 thousand million, the B-1 minimum top-up 0.0 and the IFRS 9 overlays +0.3 thousand million. The measurement basis is the one large negative step.",
+      "alt": "Steps of the bridge from the CMF B-1 provision to the IFRS 9 expected credit loss in the base variant of C07, in Chilean pesos: the measurement basis -92.5 billion, the lifetime horizon on Stage 2 +17.1 billion, the probability weighting of the scenarios +11.6 billion, discounting at the original effective rate +9.1 billion, the B-1 minimum top-up 0.0 and the IFRS 9 overlays +0.3 billion. The measurement basis is the one large negative step.",
       "x": {"label": "Step of the bridge"},
-      "y": {"label": "Amount of the step (CLP thousand million)", "tick_factor": 1e-09},
+      "y": {"label": "Amount of the step (CLP billion)", "tick_factor": 1e-09},
       "series": [
         {"label": "Step", "document": "data/derived/C07/base.json", "x": "/outputs/gap_bridge/steps/*/id", "y": "/outputs/gap_bridge/steps/*/amount"}
       ]
@@ -818,7 +818,7 @@
       "title": "C07: provision by segment under the three regimes, base variant",
       "alt": "Provision of each of the six segments of Banco Andino in the base variant of C07, in Chilean pesos, under CMF B-1, IFRS 9 and Banco de Espana Annex 9 (billion pesos: mortgages up to 80% loan-to-value 1.6, 9.1 and 0.0; mortgages above 80% 11.2, 7.0 and 2.5; consumer instalment 29.2, 9.5 and 16.1; consumer cards 26.9, 10.5 and 10.6; commercial group 24.2, 11.5 and 12.0; commercial individual 58.8, 49.7 and 38.4). IFRS 9 exceeds B-1 only for the low loan-to-value mortgages.",
       "x": {"label": "Segment"},
-      "y": {"label": "Provision (CLP thousand million)", "tick_factor": 1e-09},
+      "y": {"label": "Provision (CLP billion)", "tick_factor": 1e-09},
       "series": [
         {"label": "CMF B-1", "document": "data/derived/C07/base.json", "x": "/outputs/comparison/rows/*/segment_id", "y": "/outputs/comparison/rows/*/cmf_b1_provision"},
         {"label": "IFRS 9", "document": "data/derived/C07/base.json", "x": "/outputs/comparison/rows/*/segment_id", "y": "/outputs/comparison/rows/*/ifrs9_provision"},
@@ -830,9 +830,9 @@
       "kind": "chart",
       "chart": "bar",
       "title": "C07: provision under the three regimes in the six variants",
-      "alt": "Provision of Banco Andino under CMF B-1, IFRS 9 and Banco de Espana Annex 9 in each of the six variants of C07, in thousand million Chilean pesos. CMF B-1 is 152.0, 197.5, 178.6, 168.9, 166.9 and 275.8, IFRS 9 is 97.6, 169.8, 126.3, 128.8, 117.4 and 327.8 and Annex 9 is 79.6, 116.3, 97.3, 94.6, 85.6 and 191.6, in the order base, recession, consumer arrears shock, house price fall, UF inflation spike and combined severe. B-1 is the larger of the first two in every variant but the combined severe one.",
+      "alt": "Provision of Banco Andino under CMF B-1, IFRS 9 and Banco de Espana Annex 9 in each of the six variants of C07, in billion Chilean pesos. CMF B-1 is 152.0, 197.5, 178.6, 168.9, 166.9 and 275.8, IFRS 9 is 97.6, 169.8, 126.3, 128.8, 117.4 and 327.8 and Annex 9 is 79.6, 116.3, 97.3, 94.6, 85.6 and 191.6, in the order base, recession, consumer arrears shock, house price fall, UF inflation spike and combined severe. B-1 is the larger of the first two in every variant but the combined severe one.",
       "x": {"label": "Variant"},
-      "y": {"label": "Provision (CLP thousand million)", "tick_factor": 1e-09},
+      "y": {"label": "Provision (CLP billion)", "tick_factor": 1e-09},
       "series": [
         {"label": "CMF B-1", "each": [
           {"document": "data/derived/C07/base.json", "x": "Base", "y": "/impact/provision_cmf_b1/value"},
@@ -865,9 +865,9 @@
       "kind": "chart",
       "chart": "bar",
       "title": "C07: steps of the B-1 to IFRS 9 bridge in the six variants",
-      "alt": "Steps of the bridge from the CMF B-1 provision to the IFRS 9 expected credit loss in each of the six variants of C07, in thousand million Chilean pesos (the B-1 minimum top-up step is exactly zero in every variant and is not drawn). The measurement basis is -92.5, -90.5, -97.1, -88.3, -95.5 and -59.6 in the order base, recession, consumer arrears shock, house price fall, UF inflation spike and combined severe; the lifetime horizon on Stage 2 is 17.1, 27.2, 19.1, 22.4, 19.0 and 54.9.",
+      "alt": "Steps of the bridge from the CMF B-1 provision to the IFRS 9 expected credit loss in each of the six variants of C07, in billion Chilean pesos (the B-1 minimum top-up step is exactly zero in every variant and is not drawn). The measurement basis is -92.5, -90.5, -97.1, -88.3, -95.5 and -59.6 in the order base, recession, consumer arrears shock, house price fall, UF inflation spike and combined severe; the lifetime horizon on Stage 2 is 17.1, 27.2, 19.1, 22.4, 19.0 and 54.9.",
       "x": {"label": "Variant"},
-      "y": {"label": "Amount of the step (CLP thousand million)", "tick_factor": 1e-09},
+      "y": {"label": "Amount of the step (CLP billion)", "tick_factor": 1e-09},
       "series": [
         {"label": "Measurement basis", "each": [
           {"document": "data/derived/C07/base.json", "x": "Base", "y": "/outputs/gap_bridge/steps/0/amount"},
