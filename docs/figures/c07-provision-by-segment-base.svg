@@ -57,11 +57,11 @@
   <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
   <text class="tk" x="66" y="353.5" text-anchor="end">0</text>
   <line class="gr" x1="74" y1="250" x2="696" y2="250"/>
-  <text class="tk" x="66" y="253.5" text-anchor="end">2e10</text>
+  <text class="tk" x="66" y="253.5" text-anchor="end">20</text>
   <line class="gr" x1="74" y1="150" x2="696" y2="150"/>
-  <text class="tk" x="66" y="153.5" text-anchor="end">4e10</text>
+  <text class="tk" x="66" y="153.5" text-anchor="end">40</text>
   <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
-  <text class="tk" x="66" y="53.5" text-anchor="end">6e10</text>
+  <text class="tk" x="66" y="53.5" text-anchor="end">60</text>
   <text class="tk" x="128.83" y="362" text-anchor="end" transform="rotate(-45 128.83 362)">mortgage-ltv-le80</text>
   <text class="tk" x="232.5" y="362" text-anchor="end" transform="rotate(-45 232.5 362)">mortgage-ltv-gt80</text>
   <text class="tk" x="336.17" y="362" text-anchor="end" transform="rotate(-45 336.17 362)">consumer-instalment</text>
@@ -71,7 +71,7 @@
   <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
   <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
   <text class="lb" x="385" y="487" text-anchor="middle">Segment</text>
-  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Provision (CLP)</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Provision (CLP thousand million)</text>
   <g clip-path="url(#pl)">
   <rect class="fs0" x="84.37" y="341.87" width="26.64" height="8.13"/>
   <rect class="fs0" x="188.03" y="293.85" width="26.64" height="56.15"/>
