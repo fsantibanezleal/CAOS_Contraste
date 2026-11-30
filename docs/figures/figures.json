@@ -1926,7 +1926,7 @@
       "title": "C15: NII loss with the indexation charge over Tier 1, six variants",
       "alt": "Change in net interest income with the indexation charge, over Tier 1 for the six variants of the synthetic Banco Andino balance sheet of C15 as a decimal share, against the Annex 1 threshold of 0.05 as a dashed line: Long UF 0.0136, Short UF 0.0134, CPI surprise 0.0136, CLP steepener 0.0082, Offset on and off 0.0134, Floor-exposed UF book 0.0080. None is above the threshold.",
       "x": {"label": "Variant of the balance sheet"},
-      "y": {"label": "Change in net interest income with the indexation charge, over Tier 1 (decimal)"},
+      "y": {"label": "Change in net interest income with the indexation charge, over Tier 1 (decimal)", "max": 0.06},
       "refs": [
         {"axis": "y", "value": {"document": "data/derived/C15/long-uf.json", "pointer": "/outputs/thresholds/tests/0/threshold"}, "label": "Annex 1 threshold (5.0 percent)"}
       ],

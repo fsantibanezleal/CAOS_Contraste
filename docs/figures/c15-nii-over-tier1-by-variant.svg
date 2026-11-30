@@ -56,16 +56,12 @@
   <clipPath id="pl"><rect x="170" y="45" width="531" height="160"/></clipPath>
   <line class="gr" x1="175" y1="50" x2="175" y2="200"/>
   <text class="tk" x="175" y="216" text-anchor="middle">0</text>
-  <line class="gr" x1="279.2" y1="50" x2="279.2" y2="200"/>
-  <text class="tk" x="279.2" y="216" text-anchor="middle">0.01</text>
-  <line class="gr" x1="383.4" y1="50" x2="383.4" y2="200"/>
-  <text class="tk" x="383.4" y="216" text-anchor="middle">0.02</text>
-  <line class="gr" x1="487.6" y1="50" x2="487.6" y2="200"/>
-  <text class="tk" x="487.6" y="216" text-anchor="middle">0.03</text>
-  <line class="gr" x1="591.8" y1="50" x2="591.8" y2="200"/>
-  <text class="tk" x="591.8" y="216" text-anchor="middle">0.04</text>
+  <line class="gr" x1="348.67" y1="50" x2="348.67" y2="200"/>
+  <text class="tk" x="348.67" y="216" text-anchor="middle">0.02</text>
+  <line class="gr" x1="522.33" y1="50" x2="522.33" y2="200"/>
+  <text class="tk" x="522.33" y="216" text-anchor="middle">0.04</text>
   <line class="gr" x1="696" y1="50" x2="696" y2="200"/>
-  <text class="tk" x="696" y="216" text-anchor="middle">0.05</text>
+  <text class="tk" x="696" y="216" text-anchor="middle">0.06</text>
   <text class="tk" x="167" y="66.5" text-anchor="end">Long UF</text>
   <text class="tk" x="167" y="91.5" text-anchor="end">Short UF</text>
   <text class="tk" x="167" y="116.5" text-anchor="end">CPI surprise</text>
@@ -77,13 +73,13 @@
   <text class="lb" x="435.5" y="238" text-anchor="middle">Change in net interest income with the indexation charge, over Tier 1 (decimal)</text>
   <text class="lb" x="16" y="125" text-anchor="middle" transform="rotate(-90 16 125)">Variant of the balance sheet</text>
   <g clip-path="url(#pl)">
-  <line class="rf" x1="696" y1="50" x2="696" y2="200"/>
-  <rect class="fs0" x="175" y="52.5" width="141.76" height="19"/>
-  <rect class="fs0" x="175" y="77.5" width="139.91" height="19"/>
-  <rect class="fs0" x="175" y="102.5" width="141.76" height="19"/>
-  <rect class="fs0" x="175" y="127.5" width="85.75" height="19"/>
-  <rect class="fs0" x="175" y="152.5" width="139.27" height="19"/>
-  <rect class="fs0" x="175" y="177.5" width="83.51" height="19"/>
+  <line class="rf" x1="609.17" y1="50" x2="609.17" y2="200"/>
+  <rect class="fs0" x="175" y="52.5" width="118.14" height="19"/>
+  <rect class="fs0" x="175" y="77.5" width="116.59" height="19"/>
+  <rect class="fs0" x="175" y="102.5" width="118.14" height="19"/>
+  <rect class="fs0" x="175" y="127.5" width="71.46" height="19"/>
+  <rect class="fs0" x="175" y="152.5" width="116.06" height="19"/>
+  <rect class="fs0" x="175" y="177.5" width="69.59" height="19"/>
   </g>
   <rect class="fs0" x="175" y="248" width="22" height="9"/>
   <text class="lb lg" x="203" y="256">NII with the charge</text>
