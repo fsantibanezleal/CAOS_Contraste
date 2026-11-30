@@ -90,3 +90,11 @@ a bar is absent, and the figure's description counts them. A key that is missing
 before; the others wrap on spaces into at most three lines; the others all rotate by one angle with the anchor at the end and the
 margin below the plot grows to hold them. A label that fits none of the three fails the figure and names itself. Eleven committed
 bar charts whose labels were thinned to every second one now carry all of them.
+
+**Reference lines (`refs`).** A dashed line across the plot, named in the legend, on every chart kind; the value is a number or a
+pointer to one number in a document. A value outside the axis grows the axis. Several lines differ in dash pattern.
+
+```json
+"refs": [{"axis": "y", "value": 0.05, "label": "Size of the test"},
+         {"axis": "y", "value": {"document": "data/derived/C06/limits.json", "pointer": "/outputs/green_limit"}, "label": "Green limit"}]
+```

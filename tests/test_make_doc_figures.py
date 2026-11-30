@@ -836,3 +836,79 @@ def test_a_label_that_cannot_fit_even_rotated_fails_naming_it_and_nothing_is_dra
     tree(tmp_path, [fig], doc)
     err = fail_of(tmp_path)
     assert err.fid == "l2" and needle in err.reason and "does not fit" in err.reason, err
+
+
+# ---- capability 5: reference lines
+
+def ref_lines(text: str) -> list[ET.Element]:
+    return [e for e in ET.fromstring(text).iter(f"{SVG}line") if e.get("class") == "rf"]
+
+
+def test_a_reference_line_is_dashed_across_the_plot_and_named_in_the_legend_on_every_chart_kind(tmp_path):
+    figs = [
+        chart(fid="r-line", refs=[{"axis": "y", "value": 2.0, "label": "Target"}, {"axis": "x", "value": 1.5, "label": "Cutoff"}]),
+        chart(fid="r-bar", chart_kind="bar", series=[{"label": "c", "document": DOC_REL, "x": "/names", "y": "/counts"}], refs=[{"axis": "y", "value": 6.0, "label": "Limit"}]),
+        chart(fid="r-pts", chart_kind="points", refs=[{"axis": "y", "value": 3.0, "label": "Level"}]),
+        chart(fid="r-step", chart_kind="step", refs=[{"axis": "x", "value": 2.0, "label": "Break"}]),
+    ]
+    tree(tmp_path, figs)
+    built = build(tmp_path)
+    for fid, labels in (("r-line", ["Target", "Cutoff"]), ("r-bar", ["Limit"]), ("r-pts", ["Level"]), ("r-step", ["Break"])):
+        root = ET.fromstring(built[fid])
+        texts = [t.text for t in root.iter(f"{SVG}text")]
+        assert all(lab in texts for lab in labels), fid
+        # one dashed line per reference in the plot, one in the legend
+        assert len([e for e in root.iter() if e.get("class") == "rf"]) == 2 * len(labels), fid
+    vertical = [e for e in ref_lines(built["r-line"]) if e.get("x1") == e.get("x2")]
+    horizontal = [e for e in ref_lines(built["r-line"]) if e.get("y1") == e.get("y2") and float(e.get("x2")) - float(e.get("x1")) > 100]
+    assert len(vertical) == 1 and len(horizontal) == 1 and float(horizontal[0].get("x2")) - float(horizontal[0].get("x1")) == 622
+    assert build(tmp_path) == built
+
+
+def test_a_reference_value_outside_the_axis_grows_the_axis_even_when_the_specification_fixes_it(tmp_path):
+    fig = chart(fid="r-out", refs=[{"axis": "y", "value": 40.0, "label": "High"}], y={"label": "y axis", "min": 0, "max": 5})
+    tree(tmp_path, [fig])
+    text = build(tmp_path)["r-out"]
+    ticks = [t.text for t in ET.fromstring(text).iter(f"{SVG}text") if t.get("class") == "tk" and t.get("x") == "66"]
+    assert float(ticks[-1]) >= 40.0, ticks
+
+
+def test_a_reference_value_may_be_read_from_a_document_with_its_caption_and_licence_check(tmp_path):
+    tree(tmp_path, [chart(fid="r-doc", refs=[{"axis": "y", "value": {"document": DOC2_REL, "pointer": "/total"}, "label": "Documented"}])])
+    add_doc(tmp_path, DOC2_REL, DOC2)
+    text = build(tmp_path)["r-doc"]
+    digest = GEN.hashlib.sha256((tmp_path / DOC2_REL).read_bytes()).hexdigest()[:12]
+    assert f"Source: {DOC2_REL}, sha256 {digest}" in text and "Documented" in text
+    other = tmp_path / "o"
+    other.mkdir()
+    tree(other, [chart(fid="r-doc", refs=[{"axis": "y", "value": {"document": DOC2_REL, "pointer": "/total"}, "label": "Documented"}])])
+    add_doc(other, DOC2_REL, {**DOC2, "provenance": {"licence_classes": {"s": "unusable"}}})
+    assert "unusable" in fail_of(other).reason
+
+
+@pytest.mark.parametrize("over,needle", [
+    ({"refs": [{"axis": "z", "value": 1.0, "label": "L"}]}, "axis must be"),
+    ({"refs": [{"axis": "y", "value": "1", "label": "L"}]}, "a number or"),
+    ({"refs": [{"axis": "y", "value": 1.0}]}, "label"),
+    ({"refs": [{"axis": "y", "value": {"document": DOC2_REL, "pointer": "/none"}, "label": "L"}]}, "null"),
+    ({"refs": [{"axis": "y", "value": 1.0, "label": "L"}] * 2}, "twice"),
+    ({"refs": "y=1"}, "list of"),
+    ({"refs": [{"axis": "y", "value": 1.0, "label": "L"}], "diagonal": "Perfect"}, "diagonal"),
+    ({"chart": "bar", "series": [{"label": "c", "document": DOC_REL, "x": "/names", "y": "/counts"}], "refs": [{"axis": "x", "value": 1.0, "label": "L"}]}, "categories on x"),
+    ({"y": {"label": "y", "scale": "log"}, "series": [{"label": "t", "document": DOC_REL, "x": "/grid", "y": "/tail"}], "refs": [{"axis": "y", "value": 0.0, "label": "L"}]}, "log axis"),
+    ({"x": {"label": "x", "scale": "log"}, "series": [{"label": "t", "document": DOC_REL, "x": "/grid", "y": "/tail"}], "refs": [{"axis": "x", "value": -1.0, "label": "L"}]}, "log axis"),
+])
+def test_a_bad_reference_fails_naming_the_figure_and_the_reason(tmp_path, over, needle):
+    tree(tmp_path, [chart(fid="r-bad", **over)])
+    add_doc(tmp_path, DOC2_REL, DOC2)
+    err = fail_of(tmp_path)
+    assert err.fid == "r-bad" and needle in err.reason, err
+
+
+def test_several_reference_lines_differ_in_pattern_so_the_legend_tells_them_apart(tmp_path):
+    refs = [{"axis": "y", "value": float(v), "label": f"Level {v}"} for v in (1, 2, 3)]
+    tree(tmp_path, [chart(fid="r-many", refs=refs)])
+    lines = ref_lines(build(tmp_path)["r-many"])
+    patterns = [e.get("style") for e in lines[:3]]
+    assert len(set(patterns)) == 3, patterns
+    assert [e.get("style") for e in lines[3:]] == patterns   # the legend repeats the pattern of its line

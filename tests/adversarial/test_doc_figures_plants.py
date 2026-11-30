@@ -226,6 +226,7 @@ def pchart(kind, **over):
 
 
 BASES = {
+    "line-refs": pchart("line", series=[{"label": "r", "document": D1, "x": "/xs", "y": "/vals"}], refs=[{"axis": "y", "value": 2.0, "label": "Target"}]),
     "bar-labels": pchart("bar", series=[{"label": "v", "document": D1, "x": "/names", "y": "/vals"}]),
     "line-null": pchart("line", series=[{"label": "r", "document": D1, "x": "/xs", "y": "/holes/*/v"}]),
     "line-select": pchart("line", series=[{"label": "P4", "document": D1, "x": "/rungs/*[rung=P4]/x", "y": "/rungs/*[rung=P4]/v"}]),
@@ -245,6 +246,11 @@ PLANTS = [
     ("selection-of-unequal-length", "line-select", {"series": [{"label": "P4", "document": D1, "x": "/rungs/*[rung=P4]/x", "y": "/rungs/*[rung=P1]/v"}]}, "unequal length"),
     ("missing-key-stays-a-failure-beside-a-null-item", "line-null", {"series": [{"label": "r", "document": D1, "x": "/xs", "y": "/holes/*/w"}]}, "no key 'w'"),
     ("category-label-that-fits-nowhere", "bar-labels", {"series": [{"label": "v", "document": D1, "x": "/long_names", "y": "/many_vals"}]}, "A-label-of-very-many"),
+    ("reference-axis-unknown", "line-refs", {"refs": [{"axis": "z", "value": 2.0, "label": "Target"}]}, "axis must be"),
+    ("reference-value-null-in-its-document", "line-refs", {"refs": [{"axis": "y", "value": {"document": D2, "pointer": "/missing_total"}, "label": "Target"}], "@doc2": {**PDOC2, "missing_total": None}}, "null in the document"),
+    ("reference-on-a-category-chart-x-axis", "bar-labels", {"refs": [{"axis": "x", "value": 1.0, "label": "Target"}]}, "axis 'y' only"),
+    ("reference-with-a-diagonal", "line-refs", {"diagonal": "Perfect"}, "takes no refs"),
+    ("reference-not-positive-on-a-log-axis", "line-refs", {"y": {"label": "y axis", "scale": "log"}, "refs": [{"axis": "y", "value": 0.0, "label": "Target"}]}, "log axis"),
 ]
 
 

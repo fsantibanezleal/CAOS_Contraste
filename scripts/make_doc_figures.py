@@ -54,6 +54,12 @@ values only):
    room below the plot, at most 260 px, hold every label) with the anchor at the end, and the margin below the plot grows to hold
    them. A figure fails, naming the label, when even that does not fit (``the label ... does not fit``).
 
+5. ``refs``: an entry may hold ``refs: [{axis, value, label}, ...]``, a dashed line across the plot named in the legend, on every kind
+   of chart (``axis: "y"`` or ``"x"``; on a category chart ``"y"`` only). ``value`` is a number or ``{document, pointer}`` (one
+   number; the document gets its caption line and licence check). A value outside the axis grows the axis, even one whose bounds the
+   specification fixes. A figure fails when ``axis`` is neither, the value is not a number or is null in its document, a label is
+   missing, a line repeats, the entry also has a ``diagonal``, or a log axis meets a value that is not positive.
+
 The output is deterministic: UTF-8, LF endings, no trailing space, the same bytes on every run and machine. ``--check`` writes
 nothing and fails (exit 1) when a committed figure differs from what the specification and the documents give today, when one is
 missing, or when ``docs/figures/`` holds an SVG the specification does not list: a re-baked document cannot leave a stale figure.
@@ -337,7 +343,7 @@ def science_digits(values: list[float]) -> int:
 class Axis:
     """A value axis: linear (nice ticks, one precision) or log (decades), mapped onto a pixel interval."""
 
-    def __init__(self, fid: str, name: str, spec: dict, values: list[float], force_zero: bool = False) -> None:
+    def __init__(self, fid: str, name: str, spec: dict, values: list[float], force_zero: bool = False, extra: list[float] | None = None) -> None:
         self.log = spec.get("scale", "linear") == "log"
         if spec.get("scale", "linear") not in ("linear", "log"):
             raise FigureError(fid, f"axis {name}: scale must be 'linear' or 'log'")
@@ -349,9 +355,12 @@ class Axis:
             lo = min(lo, 0.0)
         if force_zero and not number(spec.get("max")):
             hi = max(hi, 0.0)
+        extra = extra or []
+        if extra:   # a reference value outside the axis: the axis grows to include it, whatever bounds the specification fixes
+            lo, hi = min(lo, *extra), max(hi, *extra)
         if self.log:
-            if lo <= 0 or hi <= 0 or any(v <= 0 for v in values):
-                raise FigureError(fid, f"axis {name}: a log axis needs positive values, found {min(values):g}")
+            if lo <= 0 or hi <= 0 or any(v <= 0 for v in values) or any(v <= 0 for v in extra):
+                raise FigureError(fid, f"axis {name}: a log axis needs positive values, found {min(values + extra):g}")
             self.lo_e, self.hi_e = decade(lo), decade(hi) + (0 if 10.0 ** decade(hi) == hi else 1)
             if self.hi_e == self.lo_e:
                 self.hi_e += 1
@@ -596,6 +605,48 @@ class Series:
         self.ys = ys
 
 
+REF_DASHES = ("", "9 3", "1.5 3", "9 3 2 3")   # the pattern of the k-th reference line: the first keeps the class's, the others tell apart
+
+
+def ref_dash(k: int) -> str:
+    dash = REF_DASHES[k % len(REF_DASHES)]
+    return f' style="stroke-dasharray: {dash}"' if dash else ""
+
+
+def read_refs(fid: str, fig: dict, docs: Documents, cat: bool) -> list[tuple[str, float, str, tuple[str, str] | None]]:
+    """The reference lines of an entry: (axis, value, label, the document read when the value is a pointer)."""
+    refs = fig.get("refs")
+    if refs is None:
+        return []
+    if not isinstance(refs, list) or not refs:
+        raise FigureError(fid, "refs must be a non-empty list of {axis, value, label}")
+    out = []
+    for i, ref in enumerate(refs):
+        if not isinstance(ref, dict):
+            raise FigureError(fid, f"refs[{i}] is not an object")
+        axis = ref.get("axis")
+        if axis not in ("x", "y"):
+            raise FigureError(fid, f"refs[{i}]: axis must be 'x' or 'y'")
+        if axis == "x" and cat:
+            raise FigureError(fid, f"refs[{i}]: a category chart has categories on x: a reference line is axis 'y' only")
+        label = check_text(fid, f"refs[{i}] label", ref.get("label"), 60)
+        value, used = ref.get("value"), None
+        if isinstance(value, dict):
+            rel = value.get("document")
+            doc, digest = docs.get(fid, rel)
+            licence_check(fid, rel, doc, fig)
+            used = (rel, digest)
+            value = one_number(fid, f"refs[{i}] value", value.get("pointer"), doc)
+            if value is None:
+                raise FigureError(fid, f"refs[{i}]: the value of the reference line is null in the document")
+        elif not number(value):
+            raise FigureError(fid, f"refs[{i}]: value must be a number or {{document, pointer}}")
+        if any(o[0] == axis and o[1] == float(value) and o[2] == label for o in out):
+            raise FigureError(fid, f"refs[{i}]: the reference line {label!r} appears twice")
+        out.append((axis, float(value), label, used))
+    return out
+
+
 def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
     """(the SVG text, the description with its notes)."""
     fid, kind = fig["id"], fig.get("chart")
@@ -625,6 +676,10 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
         raise FigureError(fid, "no value to draw: every value is null")
     if not cat:
         ydata = [y for s in series for x, y in s.points if x is not None and y is not None]
+    refs = read_refs(fid, fig, docs, cat)
+    if refs and diagonal is not None:
+        raise FigureError(fid, "a figure with a diagonal takes no refs: the diagonal is its reference line")
+    xrefs, yrefs = [r[1] for r in refs if r[0] == "x"], [r[1] for r in refs if r[0] == "y"]
     L = pal["layout"]
     W, left, right, top, ph = L["width"], L["left"], L["right"], L["top"], L["plot_height"]
     pw = W - left - right
@@ -637,8 +692,8 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
         xaxis = Axis(fid, "x", {**xspec, "min": first.lo, "max": first.hi}, xdata)
         yaxis = Axis(fid, "y", {**yspec, "min": first.lo, "max": first.hi}, ydata)
     else:
-        xaxis = None if cat else Axis(fid, "x", xspec, xdata)
-        yaxis = Axis(fid, "y", yspec, ydata, force_zero=cat)
+        xaxis = None if cat else Axis(fid, "x", xspec, xdata, extra=xrefs)
+        yaxis = Axis(fid, "y", yspec, ydata, force_zero=cat, extra=yrefs)
 
     def px(v: float) -> float:
         return left + xaxis.frac(v) * pw
@@ -650,6 +705,7 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
     entries = [(s.label, "bar" if cat else kind, s.idx) for s in series]
     if diagonal is not None:
         entries.append((diagonal, "ref", 0))
+    entries += [(label, "ref", k) for k, (_, _, label, _) in enumerate(refs)]
     rows: list[list[tuple[str, str, int, float]]] = [[]]
     cursor = 0.0
     for label, ekind, idx in entries:
@@ -664,6 +720,9 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
         for used in s.docs:
             if used not in docs_used:
                 docs_used.append(used)
+    for ref in refs:
+        if ref[3] is not None and ref[3] not in docs_used:
+            docs_used.append(ref[3])
     captions = [f"Source: {rel}, sha256 {digest[:12]}" for rel, digest in docs_used]
     for c in captions:
         if tw(c, 10) > W - left - 12:
@@ -704,6 +763,11 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
     add('<g clip-path="url(#pl)">')
     if diagonal is not None:
         add(f'<path class="rf" d="M{n(px(xaxis.lo))} {n(py(yaxis.lo))} L{n(px(xaxis.hi))} {n(py(yaxis.hi))}"/>')
+    for k, (axis, value, label, _) in enumerate(refs):
+        if axis == "y":
+            add(f'<line class="rf"{ref_dash(k)} x1="{left}" y1="{n(py(value))}" x2="{left + pw}" y2="{n(py(value))}"/>')
+        else:
+            add(f'<line class="rf"{ref_dash(k)} x1="{n(px(value))}" y1="{top}" x2="{n(px(value))}" y2="{plot_bottom}"/>')
     notes: list[str] = []
     for s in series:
         cls_l, cls_f = f"ls{s.idx}", f"fs{s.idx}"
@@ -752,6 +816,8 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
         if s.missing:
             what = "its line is broken there" if kind in ("line", "step") else "no marker is drawn there"
             notes.append(f"Series '{s.label}' has {s.missing} missing value{'s' if s.missing != 1 else ''} (null in the document); {what}.")
+    for axis, value, label, _ in refs:
+        notes.append(f"A dashed reference line, {label}, lies at {axis} = {n(value)}.")
     add("</g>")
     # legend
     for r, row in enumerate(rows):
@@ -761,7 +827,7 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
             if ekind == "bar":
                 add(f'<rect class="fs{idx}" x="{n(x)}" y="{y - 8}" width="22" height="9"/>')
             elif ekind == "ref":
-                add(f'<line class="rf" x1="{n(x)}" y1="{y - 4}" x2="{n(x + 22)}" y2="{y - 4}"/>')
+                add(f'<line class="rf"{ref_dash(idx)} x1="{n(x)}" y1="{y - 4}" x2="{n(x + 22)}" y2="{y - 4}"/>')
             elif ekind == "points":
                 add(marker(idx % 4, x + 11, y - 4, f"fs{idx}"))
             else:
