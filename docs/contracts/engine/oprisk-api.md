@@ -105,16 +105,16 @@ def severity_cdf(law: str, params: Sequence[float], x: np.ndarray) -> np.ndarray
 The body-tail splice severity: a lognormal body carries the bulk of the losses up to a threshold and a generalised Pareto distribution carries the excesses (report equation `op-splice`,
 subsection "The loss distribution approach and the standardised measurement approach"):
 
-$$
-f(x)=\begin{cases} w\,f_b(x)/F_b(u), & x\le u,\\[2pt] (1-w)\,g_{\xi,\beta}(x-u), & x>u,\end{cases}\qquad
+```math
+f(x)=\begin{cases} w\,f_b(x)/F_b(u), & x\le u,\\[2pt] (1-w)\,g_{\xi,\beta}(x-u), & x\gt u,\end{cases}\qquad
 G_{\xi,\beta}(y)=1-\Bigl(1+\frac{\xi y}{\beta}\Bigr)^{-1/\xi}
-$$
+```
 
-where $w=\mathbb{P}(X\le u)$ is the weight of the body, $f_b$ and $F_b$ are the density and the distribution function of the lognormal body, $g_{\xi,\beta}$ is the density of
-$G_{\xi,\beta}$ and $y=x-u\ge 0$ is the excess; $F(u)=w$ and $F$ is continuous at $u$. Symbols and their parameters in `severity_cdf` with `law = "lognormal-gpd-splice"`: the body
-parameters $(\mu, \sigma)$ of $f_b$ and $F_b$, $u$, $\xi$, $\beta$ and $w$ are the entries `(mu, sigma, u, xi, beta, w)` of `params`; $x$ is `x`; $F(x)$ is the result. The
-generalised Pareto function $G_{\xi,\beta}$ is the one written in the Conventions for the law `"gpd"`, with `location` $=u$. The report adds that the moment of order $k$ of a
-generalised Pareto severity is finite exactly when $k\xi<1$, the rule `severity_moment` applies.
+where $`w=\mathbb{P}(X\le u)`$ is the weight of the body, $`f_b`$ and $`F_b`$ are the density and the distribution function of the lognormal body, $`g_{\xi,\beta}`$ is the density of
+$`G_{\xi,\beta}`$ and $`y=x-u\ge 0`$ is the excess; $`F(u)=w`$ and $`F`$ is continuous at $`u`$. Symbols and their parameters in `severity_cdf` with `law = "lognormal-gpd-splice"`: the body
+parameters $`(\mu, \sigma)`$ of $`f_b`$ and $`F_b`$, $`u`$, $`\xi`$, $`\beta`$ and $`w`$ are the entries `(mu, sigma, u, xi, beta, w)` of `params`; $`x`$ is `x`; $`F(x)`$ is the result. The
+generalised Pareto function $`G_{\xi,\beta}`$ is the one written in the Conventions for the law `"gpd"`, with `location` $`=u`$. The report adds that the moment of order $`k`$ of a
+generalised Pareto severity is finite exactly when $`k\xi\lt 1`$, the rule `severity_moment` applies.
 
 ### `riskvalidation.oprisk.distributions.severity_ppf`
 
@@ -153,17 +153,17 @@ thinned by the survival probability of the threshold, and the truncated likeliho
 the truncation equation of the subsection "The instability of the loss-distribution-approach operational-risk capital measured on independent histories of known truth" of
 `sections/17-proposed.tex`):
 
-$$
+```math
 \begin{aligned}
 F_H(x)&=\frac{F(x)-F(H)}{1-F(H)}\ (x\ge H),\qquad \lambda_{\mathrm{full}}=\frac{\lambda_{\mathrm{obs}}}{1-F(H)},\\
 \ell(\theta)&=\sum_{i=1}^{n}\ln f(x_i;\theta)-n\ln\bigl(1-F(H;\theta)\bigr)
 \end{aligned}
-$$
+```
 
-where $\theta$ is the parameter vector of the severity and $n$ the number of recorded losses. Symbols and their parameters: in `truncated_severity_cdf`, $F_H(x)$ is the result,
-$F$ is `severity_cdf(law, params, .)`, $H$ is `threshold` and $x$ is `x`; in `rescale_frequency`, $\lambda_{\mathrm{obs}}$ is `rate_observed` and $\lambda_{\mathrm{full}}$ is the result
-(the `lam_full = lam_obs / (1 - F(H))` of that function); in `fit_severity` with `truncated = True`, $\theta$ is `params`, $x_i$ are the `losses`, $n$ is the number of losses, $H$ is
-`collection_threshold` and $\ell$ is the log-likelihood the invariants of that function name. With `truncated = False` the term $-n\ln(1-F(H;\theta))$ is dropped and the threshold is ignored, as the invariants of `fit_severity`
+where $`\theta`$ is the parameter vector of the severity and $`n`$ the number of recorded losses. Symbols and their parameters: in `truncated_severity_cdf`, $`F_H(x)`$ is the result,
+$`F`$ is `severity_cdf(law, params, .)`, $`H`$ is `threshold` and $`x`$ is `x`; in `rescale_frequency`, $`\lambda_{\mathrm{obs}}`$ is `rate_observed` and $`\lambda_{\mathrm{full}}`$ is the result
+(the `lam_full = lam_obs / (1 - F(H))` of that function); in `fit_severity` with `truncated = True`, $`\theta`$ is `params`, $`x_i`$ are the `losses`, $`n`$ is the number of losses, $`H`$ is
+`collection_threshold` and $`\ell`$ is the log-likelihood the invariants of that function name. With `truncated = False` the term $`-n\ln(1-F(H;\theta))`$ is dropped and the threshold is ignored, as the invariants of `fit_severity`
 state. The report records that ignoring the threshold biases the capital.
 
 ### `riskvalidation.oprisk.distributions.rescale_frequency`
@@ -263,15 +263,15 @@ def fit_splice(losses: np.ndarray, collection_threshold: float, splice_threshold
   loss lies at or below `u`; deterministic.
 - Golden: `t = 0.2`, `c = 0.5` gives `w = 0.888889`.
 
-The weight of the body is not free (report equation `op-weight`, same subsection). With $t=n_{\mathrm{tail}}/n$ the observed share of the recorded losses above the splice threshold
-$u$ and $c=F_b(H)/F_b(u)$, the identities $\mathbb{P}(X>u)=1-w$ and $\mathbb{P}(X\ge H)=1-wc$ give $(1-w)/(1-wc)=t$ and
+The weight of the body is not free (report equation `op-weight`, same subsection). With $`t=n_{\mathrm{tail}}/n`$ the observed share of the recorded losses above the splice threshold
+$`u`$ and $`c=F_b(H)/F_b(u)`$, the identities $`\mathbb{P}(X\gt u)=1-w`$ and $`\mathbb{P}(X\ge H)=1-wc`$ give $`(1-w)/(1-wc)=t`$ and
 
-$$
+```math
 w=\frac{1-t}{1-t\,c}
-$$
+```
 
-Symbols and their parameters in `fit_splice`: $w$ is the fitted `weight` (`params[5]` of the result); $t$ is `n_tail / N`, with $n_{\mathrm{tail}}$ the number of losses above `splice_threshold`
-and $n$ the number of recorded losses; $F_b$ is the distribution function of the lognormal body fitted below `splice_threshold`; $H$ is `collection_threshold` and $u$ is
+Symbols and their parameters in `fit_splice`: $`w`$ is the fitted `weight` (`params[5]` of the result); $`t`$ is `n_tail / N`, with $`n_{\mathrm{tail}}`$ the number of losses above `splice_threshold`
+and $`n`$ the number of recorded losses; $`F_b`$ is the distribution function of the lognormal body fitted below `splice_threshold`; $`H`$ is `collection_threshold` and $`u`$ is
 `splice_threshold`. This is the formula of the invariants above, `w = (1 - t) / (1 - t c)`.
 
 ### `riskvalidation.oprisk.distributions.TailProfile`
@@ -355,17 +355,17 @@ def panjer_recursion(law: str, params: Sequence[float], f: np.ndarray) -> np.nda
   `H_5847 = sum_{n <= 5847} h_n = 0.998999329180`, `H_5848 = 0.998999773241`, `H_5849 = 0.999000217026` (Shevchenko Table 2, tolerance `5e-10`); see the benchmark paragraph above.
 
 The Panjer recursion computes the compound probabilities exactly on a discretised severity (report equation `op-panjer`, subsection "The loss distribution approach and the
-standardised measurement approach"; Theorem 5.2 and Table 1 of Shevchenko 2010). With $f_j=\mathbb{P}(X=j\Delta)$ on a grid of step $\Delta$ and a count of the $(a,b,0)$ class, the masses
-$h_n=\mathbb{P}(Z=n\Delta)$ satisfy
+standardised measurement approach"; Theorem 5.2 and Table 1 of Shevchenko 2010). With $`f_j=\mathbb{P}(X=j\Delta)`$ on a grid of step $`\Delta`$ and a count of the $`(a,b,0)`$ class, the masses
+$`h_n=\mathbb{P}(Z=n\Delta)`$ satisfy
 
-$$
+```math
 h_n=\frac{1}{1-af_0}\sum_{j=1}^{n}\Bigl(a+\frac{bj}{n}\Bigr)f_j\,h_{n-j},\qquad h_0=\sum_{k\ge0}f_0^{\,k}p_k
-$$
+```
 
-which for the Poisson count has $a=0$, $b=\lambda$ and $h_0=e^{\lambda(f_0-1)}$. Symbols and their parameters in `panjer_recursion`: $(a, b)$ are the pair returned by
-`panjer_coefficients(law, params)`; $f_j$ is `f[j]` (from `discretise_severity`; the step $\Delta$ is the caller's); $h_n$ is `result[n]`; $p_k$ is `frequency_pmf(law, params, n_max)[k]`;
-$h_0$ is `panjer_h0(law, params, f[0])`; $\lambda$ is `lam`. The page's code-span form is the same recursion with the sum over `j = 1..n`. The report discretises the severity at its
-central points, as `discretise_severity` does with `method = "central"`, reports the mass beyond the grid as $1-\sum_j f_j$ and never renormalises it.
+which for the Poisson count has $`a=0`$, $`b=\lambda`$ and $`h_0=e^{\lambda(f_0-1)}`$. Symbols and their parameters in `panjer_recursion`: $`(a, b)`$ are the pair returned by
+`panjer_coefficients(law, params)`; $`f_j`$ is `f[j]` (from `discretise_severity`; the step $`\Delta`$ is the caller's); $`h_n`$ is `result[n]`; $`p_k`$ is `frequency_pmf(law, params, n_max)[k]`;
+$`h_0`$ is `panjer_h0(law, params, f[0])`; $`\lambda`$ is `lam`. The page's code-span form is the same recursion with the sum over `j = 1..n`. The report discretises the severity at its
+central points, as `discretise_severity` does with `method = "central"`, reports the mass beyond the grid as $`1-\sum_j f_j`$ and never renormalises it.
 
 ### `riskvalidation.oprisk.aggregate.fft_aggregate`
 
@@ -381,15 +381,15 @@ def fft_aggregate(law: str, params: Sequence[float], f: np.ndarray, padding_fact
 
 The Fourier computation applies the probability generating function of the count to the transform of the zero-padded severity (report equation `op-fft`, same subsection):
 
-$$
+```math
 h=\mathcal{F}^{-1}\Bigl[\psi\bigl(\mathcal{F}[f_{\mathrm{pad}}]\bigr)\Bigr]_{0,\dots,G-1},\qquad \psi(z)=e^{\lambda(z-1)}
-$$
+```
 
-where $\mathcal{F}$ is the discrete Fourier transform, $G$ the number of grid points and $\psi$ the generating function of the Poisson count. Symbols and their parameters in
-`fft_aggregate`: $f_{\mathrm{pad}}$ is `f` padded with zeros to the transform length, `padding_factor * G` rounded up to a power of two; $G$ is `len(f)`; $\psi$ is the
-probability generating function of the frequency law (the report writes the Poisson one, $\psi(z)=e^{\lambda(z-1)}$ with $\lambda$ the Poisson parameter `lam`; the negative binomial and
-the binomial forms are in the invariants above, where the page writes $\hat f=\mathcal{F}[f_{\mathrm{pad}}]$ as `f_hat` and $\hat h=\psi(\hat f)$ as `h_hat`); $h$ is the returned array, the
-first $G$ entries of the inverse transform. The report states that zero padding guards against the wrap-around of a heavy tail and that a negative value beyond $-10^{-12}$ is refused as aliasing.
+where $`\mathcal{F}`$ is the discrete Fourier transform, $`G`$ the number of grid points and $`\psi`$ the generating function of the Poisson count. Symbols and their parameters in
+`fft_aggregate`: $`f_{\mathrm{pad}}`$ is `f` padded with zeros to the transform length, `padding_factor * G` rounded up to a power of two; $`G`$ is `len(f)`; $`\psi`$ is the
+probability generating function of the frequency law (the report writes the Poisson one, $`\psi(z)=e^{\lambda(z-1)}`$ with $`\lambda`$ the Poisson parameter `lam`; the negative binomial and
+the binomial forms are in the invariants above, where the page writes $`\hat f=\mathcal{F}[f_{\mathrm{pad}}]`$ as `f_hat` and $`\hat h=\psi(\hat f)`$ as `h_hat`); $`h`$ is the returned array, the
+first $`G`$ entries of the inverse transform. The report states that zero padding guards against the wrap-around of a heavy tail and that a negative value beyond $`-10^{-12}`$ is refused as aliasing.
 
 ### `riskvalidation.oprisk.aggregate.AnnualLossSample`
 
@@ -484,14 +484,14 @@ def compound_poisson_moments(lam: float, sev_law: str, sev_params: Sequence[floa
 The annual loss is a random sum, and its mean is the product of the expected count and the expected severity (report equation `op-annual`, subsection "The loss distribution approach and the
 standardised measurement approach"):
 
-$$
+```math
 Z=\sum_{i=1}^{N}X_i,\qquad \mathbb{E}[Z]=\mathbb{E}[N]\,\mathbb{E}[X]
-$$
+```
 
-with $N$ the number of losses in a year and $X_1, X_2, \dots$ the severities, independent of each other and of $N$. Symbols and their parameters in `compound_poisson_moments`: for the
-Poisson count of the function, $\mathbb{E}[N]$ is `lam`; $\mathbb{E}[X]$ is `severity_moment(sev_law, sev_params, 1)`; $\mathbb{E}[Z]$ is `CompoundMoments.mean`, the `lam E[X]` of the
+with $`N`$ the number of losses in a year and $`X_1, X_2, \dots`$ the severities, independent of each other and of $`N`$. Symbols and their parameters in `compound_poisson_moments`: for the
+Poisson count of the function, $`\mathbb{E}[N]`$ is `lam`; $`\mathbb{E}[X]`$ is `severity_moment(sev_law, sev_params, 1)`; $`\mathbb{E}[Z]`$ is `CompoundMoments.mean`, the `lam E[X]` of the
 Units line. The mean is infinite when the severity mean is infinite (a tail index of 1 or more), as the invariants of `CompoundMoments` state. The capital of the loss distribution
-approach is the quantile $q_\alpha$ of $Z$ at a level $\alpha$ (0.999 in the report's case), which `quantile_from_pmf` reads from the masses of `panjer_recursion` or `fft_aggregate`
+approach is the quantile $`q_\alpha`$ of $`Z`$ at a level $`\alpha`$ (0.999 in the report's case), which `quantile_from_pmf` reads from the masses of `panjer_recursion` or `fft_aggregate`
 at `level`.
 
 ## Module `riskvalidation/oprisk/sla.py`
@@ -510,19 +510,19 @@ def sla_var(frequency_mean: float, sev_law: str, sev_params: Sequence[float], le
 - Golden: `gpd (0.5, 100, 0)`, `E[N] = 10`, `level = 0.99`: `6124.555320` (equal to `sla_var_poisson_gpd`).
 
 For a subexponential severity and a count whose generating function has a radius of convergence above one, the tail of the compound sum is asymptotically the tail of the severity scaled by the
-expected count, $\mathbb{P}(Z>z)\sim\mathbb{E}[N]\,\mathbb{P}(X>z)$ as $z\to\infty$; inverting at the level $\alpha$ gives the single loss approximation (report equation `op-sla`,
+expected count, $`\mathbb{P}(Z\gt z)\sim\mathbb{E}[N]\,\mathbb{P}(X\gt z)`$ as $`z\to\infty`$; inverting at the level $`\alpha`$ gives the single loss approximation (report equation `op-sla`,
 subsection "The loss distribution approach and the standardised measurement approach"):
 
-$$
+```math
 q_\alpha\approx F^{-1}\!\Bigl(1-\frac{1-\alpha}{\mathbb{E}[N]}\Bigr),\qquad
 q_\alpha\approx m+\frac{\beta}{\xi}\Bigl[\Bigl(\frac{\lambda}{1-\alpha}\Bigr)^{\xi}-1\Bigr]\ \text{(Poisson count, GPD of location }m\text{)}
-$$
+```
 
-where the second form follows by substituting the generalised Pareto quantile $m+(\beta/\xi)\bigl((1-p)^{-\xi}-1\bigr)$ at $p=1-(1-\alpha)/\lambda$ and shows that the capital scales as
-$\lambda^{\xi}$. Symbols and their parameters: in `sla_var`, $\alpha$ is `level`, $\mathbb{E}[N]$ is `frequency_mean`, $F^{-1}$ is `severity_ppf(sev_law, sev_params, .)` and $q_\alpha$ is the
-result; in `sla_var_poisson_gpd`, $\lambda$ is `lam`, $m$ is `location`, $\xi$ is `xi`, $\beta$ is `beta` and $q_\alpha$ is the result, which equals `sla_var(lam, "gpd", (xi, beta, location), level)`.
-The report records that the approximation converges for heavy tails and is poor for the lognormal $\mathrm{LN}(0,1)$; the invariants of `sla_var` require $\mathbb{E}[N]>1-\alpha$ so that
-the argument of $F^{-1}$ lies in $(0, 1)$.
+where the second form follows by substituting the generalised Pareto quantile $`m+(\beta/\xi)\bigl((1-p)^{-\xi}-1\bigr)`$ at $`p=1-(1-\alpha)/\lambda`$ and shows that the capital scales as
+$`\lambda^{\xi}`$. Symbols and their parameters: in `sla_var`, $`\alpha`$ is `level`, $`\mathbb{E}[N]`$ is `frequency_mean`, $`F^{-1}`$ is `severity_ppf(sev_law, sev_params, .)` and $`q_\alpha`$ is the
+result; in `sla_var_poisson_gpd`, $`\lambda`$ is `lam`, $`m`$ is `location`, $`\xi`$ is `xi`, $`\beta`$ is `beta` and $`q_\alpha`$ is the result, which equals `sla_var(lam, "gpd", (xi, beta, location), level)`.
+The report records that the approximation converges for heavy tails and is poor for the lognormal $`\mathrm{LN}(0,1)`$; the invariants of `sla_var` require $`\mathbb{E}[N]\gt 1-\alpha`$ so that
+the argument of $`F^{-1}`$ lies in $`(0, 1)`$.
 
 ### `riskvalidation.oprisk.sla.sla_var_poisson_gpd`
 
@@ -678,19 +678,19 @@ def credibility_pareto(prior: GammaPrior, losses: np.ndarray, threshold: float) 
   mean-based number follows (`sla_var_mean_corrected` raises); `ValueError` when a loss is below `threshold`, or `sum ln(x_i / L) = 0` with `N > 0` (all losses equal to `L`).
 - Golden: prior Gamma(shape 2, rate 1) (mean 2), `L = 1`, `losses = [e, e, e]` (`sum ln(x / L) = 3`): posterior Gamma(5, 4), `alpha_mean = 1.25 = 0.75 x 1 + 0.25 x 2` with `w = 0.75` and `alpha_mle = 1`, posterior standard deviation `sqrt(5) / 4 = 0.559017`, `xi = 0.8`, `beta = 0.8`, `location = 1`, `infinite_mean = False`.
 
-The Bayesian credibility model of the report models the severity above a known threshold $L$ as a one-parameter Pareto with density $f(x\mid\alpha)=(\alpha/L)(x/L)^{-\alpha-1}$ and shape
-$\alpha=1/\xi$, with a Gamma prior of shape $s$ and rate $r$ on $\alpha$. With $n_L$ tail losses the posterior is Gamma with shape $s+n_L$ and rate $r+S$, where $S=\sum_i\ln(x_i/L)$, so its
+The Bayesian credibility model of the report models the severity above a known threshold $`L`$ as a one-parameter Pareto with density $`f(x\mid\alpha)=(\alpha/L)(x/L)^{-\alpha-1}`$ and shape
+$`\alpha=1/\xi`$, with a Gamma prior of shape $`s`$ and rate $`r`$ on $`\alpha`$. With $`n_L`$ tail losses the posterior is Gamma with shape $`s+n_L`$ and rate $`r+S`$, where $`S=\sum_i\ln(x_i/L)`$, so its
 mean is a credibility weighting of the likelihood estimate and the prior mean (report equation `op-credibility`, subsection "The loss distribution approach and the standardised
 measurement approach"):
 
-$$
+```math
 \bar\alpha=\frac{s+n_L}{r+S}=w\,\hat\alpha_{\mathrm{ML}}+(1-w)\,\alpha_0,\qquad w=\frac{S}{S+r},\quad\hat\alpha_{\mathrm{ML}}=\frac{n_L}{S},\quad\alpha_0=\frac{s}{r}
-$$
+```
 
-Symbols and their parameters in `credibility_pareto`: $L$ is `threshold`; $x_i$ are the `losses`; $n_L$ is $N$, the number of losses; $S$ is `sum ln(x_i / L)`; $s$ and $r$ are
-`prior.shape` and `prior.rate`; $\alpha_0$ is `prior.mean`; $\hat\alpha_{\mathrm{ML}}$ is `alpha_mle` (`None` when $N=0$); $w$ is `credibility_weight`; $\bar\alpha$ is `alpha_mean`, which gives
+Symbols and their parameters in `credibility_pareto`: $`L`$ is `threshold`; $`x_i`$ are the `losses`; $`n_L`$ is $`N`$, the number of losses; $`S`$ is `sum ln(x_i / L)`; $`s`$ and $`r`$ are
+`prior.shape` and `prior.rate`; $`\alpha_0`$ is `prior.mean`; $`\hat\alpha_{\mathrm{ML}}`$ is `alpha_mle` (`None` when $`N=0`$); $`w`$ is `credibility_weight`; $`\bar\alpha`$ is `alpha_mean`, which gives
 `xi = 1 / alpha_mean`. The page's `alpha_mean = w alpha_mle + (1 - w) prior.mean` is the middle form above. The report states that the prior of the case comes from the scenario points and
-not from any recorded loss, that it is unrestricted, and that a posterior mean $\bar\alpha\le 1$ is flagged and no mean-based number follows it: the `infinite_mean` field and the
+not from any recorded loss, that it is unrestricted, and that a posterior mean $`\bar\alpha\le 1`$ is flagged and no mean-based number follows it: the `infinite_mean` field and the
 `ValueError` of `sla_var_mean_corrected`.
 
 ### `riskvalidation.oprisk.scenarios.scenario_influence`
@@ -753,20 +753,20 @@ def business_indicator(ildc_value: float, sc_value: float, fc_value: float) -> f
 The business indicator is the sum of three components, each built from three-year averages (a bar) of items whose absolute values are taken year by year (report equation `op-bi`, same subsection;
 OPE25):
 
-$$
+```math
 \begin{aligned}
 \mathrm{BI}&=\mathrm{ILDC}+\mathrm{SC}+\mathrm{FC},\qquad \mathrm{ILDC}=\min\bigl(\overline{|II-IE|},\,0.0225\,\overline{IEA}\bigr)+\overline{DI},\\
 \mathrm{SC}&=\max\bigl(\overline{OOI},\overline{OOE}\bigr)+\max\bigl(\overline{FI},\overline{FE}\bigr),\qquad
 \mathrm{FC}=\overline{|PL_{TB}|}+\overline{|PL_{BB}|}
 \end{aligned}
-$$
+```
 
-with $II$ and $IE$ the interest income and expense, $IEA$ the interest-earning assets, $DI$ the dividend income, $OOI$ and $OOE$ the other operating income and expense, $FI$ and $FE$ the fee
-income and expense, and $PL_{TB}$ and $PL_{BB}$ the net profit and loss of the trading and banking books. Symbols and their parameters: $II$, $IE$, $IEA$ and $DI$ are `ii`, `ie`, `iea` and `di`
-of `ildc`; $OOI$, $OOE$, $FI$ and $FE$ are `ooi`, `ooe`, `fi` and `fe` of `service_component`; $PL_{TB}$ and $PL_{BB}$ are `pl_tb` and `pl_bb` of `financial_component`; each input is a `(3,)` array
-for the years $t, t-1, t-2$ and a bar is the mean of its array (the absolute value in $\overline{|II-IE|}$, $\overline{|PL_{TB}|}$ and $\overline{|PL_{BB}|}$ is taken year by year, then averaged);
-$\mathrm{ILDC}$, $\mathrm{SC}$ and $\mathrm{FC}$ are the results of `ildc`, `service_component` and `financial_component`, and $\mathrm{BI}$ is the result of `business_indicator`. The band
-coefficients that turn $\mathrm{BI}$ into $\mathrm{BIC}$ (12, 15 and 18 percent) are those of `bic` and have no labelled equation in the report.
+with $`II`$ and $`IE`$ the interest income and expense, $`IEA`$ the interest-earning assets, $`DI`$ the dividend income, $`OOI`$ and $`OOE`$ the other operating income and expense, $`FI`$ and $`FE`$ the fee
+income and expense, and $`PL_{TB}`$ and $`PL_{BB}`$ the net profit and loss of the trading and banking books. Symbols and their parameters: $`II`$, $`IE`$, $`IEA`$ and $`DI`$ are `ii`, `ie`, `iea` and `di`
+of `ildc`; $`OOI`$, $`OOE`$, $`FI`$ and $`FE`$ are `ooi`, `ooe`, `fi` and `fe` of `service_component`; $`PL_{TB}`$ and $`PL_{BB}`$ are `pl_tb` and `pl_bb` of `financial_component`; each input is a `(3,)` array
+for the years $`t, t-1, t-2`$ and a bar is the mean of its array (the absolute value in $`\overline{|II-IE|}`$, $`\overline{|PL_{TB}|}`$ and $`\overline{|PL_{BB}|}`$ is taken year by year, then averaged);
+$`\mathrm{ILDC}`$, $`\mathrm{SC}`$ and $`\mathrm{FC}`$ are the results of `ildc`, `service_component` and `financial_component`, and $`\mathrm{BI}`$ is the result of `business_indicator`. The band
+coefficients that turn $`\mathrm{BI}`$ into $`\mathrm{BIC}`$ (12, 15 and 18 percent) are those of `bic` and have no labelled equation in the report.
 
 ### `riskvalidation.oprisk.sma.bic_bucket`
 
@@ -810,17 +810,17 @@ def ilm(loss_component_value: float, bic_value: float) -> float: ...
 The capital of the standardised approach is the product of the business indicator component and the internal loss multiplier (report equation `op-sma`, subsection "The loss distribution
 approach and the standardised measurement approach"; OPE25):
 
-$$
+```math
 \mathrm{ORC}=\mathrm{BIC}\times\mathrm{ILM},\quad
 \mathrm{ILM}=\ln\!\Bigl(e-1+\bigl(LC/\mathrm{BIC}\bigr)^{0.8}\Bigr),\quad
 LC=15\cdot\frac{1}{10}\sum_{t=1}^{10}\ell_t
-$$
+```
 
-where $\ell_t$ is the annual operational loss net of recoveries in each of the previous ten years and $LC$ the loss component. The report records that the multiplier equals one when
-$LC=\mathrm{BIC}$ and $\ln(e-1)\approx 0.541$ when $LC=0$, and that with fewer than five years of loss data the capital is the component alone and no multiplier is computed. Symbols and
-their parameters: in `loss_component`, $\ell_t$ are the entries of `annual_losses` of the `window_years` most recent years (ten by default, so the $1/10$ is the mean over the years used) and $LC$
-is the result; in `ilm`, $LC$ is `loss_component_value`, $\mathrm{BIC}$ is `bic_value` and $\mathrm{ILM}$ is the result; in `sma_capital`, $\mathrm{BIC}$ is the `bic` field of `SmaResult`
-(from `bic(bi)`), $\mathrm{ILM}$ is the `ilm` field and $\mathrm{ORC}$ is the `orc` field, with the order of rules stated in `sma_capital`.
+where $`\ell_t`$ is the annual operational loss net of recoveries in each of the previous ten years and $`LC`$ the loss component. The report records that the multiplier equals one when
+$`LC=\mathrm{BIC}`$ and $`\ln(e-1)\approx 0.541`$ when $`LC=0`$, and that with fewer than five years of loss data the capital is the component alone and no multiplier is computed. Symbols and
+their parameters: in `loss_component`, $`\ell_t`$ are the entries of `annual_losses` of the `window_years` most recent years (ten by default, so the $`1/10`$ is the mean over the years used) and $`LC`$
+is the result; in `ilm`, $`LC`$ is `loss_component_value`, $`\mathrm{BIC}`$ is `bic_value` and $`\mathrm{ILM}`$ is the result; in `sma_capital`, $`\mathrm{BIC}`$ is the `bic` field of `SmaResult`
+(from `bic(bi)`), $`\mathrm{ILM}`$ is the `ilm` field and $`\mathrm{ORC}`$ is the `orc` field, with the order of rules stated in `sma_capital`.
 
 ### `riskvalidation.oprisk.sma.SmaResult`
 
@@ -908,16 +908,16 @@ def capital_stability(capitals: np.ndarray, truth: float, model_id: str | None =
 The capital of every estimator is compared with the true quantile of the generator through the dispersion and the bias of the ratios over the independent histories (report equation
 `op-stability`, subsection "The loss distribution approach and the standardised measurement approach"; the dispersion is also the interquartile range over the truth of the subsection "The
 instability of the loss-distribution-approach operational-risk capital measured on independent histories of known truth" of `sections/17-proposed.tex`). With
-$r_h=\hat q_h/q^{\mathrm{true}}$ the ratio of the capital of history $h$ to the truth,
+$`r_h=\hat q_h/q^{\mathrm{true}}`$ the ratio of the capital of history $`h`$ to the truth,
 
-$$
+```math
 m=p_{75}(r)-p_{25}(r),\qquad b=\operatorname{median}(r)-1
-$$
+```
 
-Symbols and their parameters in `capital_stability`: $\hat q_h$ is `capitals[h]`; $q^{\mathrm{true}}$ is `truth`; $r$ is `capitals / truth`; $p_{25}$ and $p_{75}$ are percentiles by linear
-interpolation (the `numpy.percentile` default); $m$ is `metric`, the dispersion; $b$ is `statistic`, the bias. The page writes the dispersion as `(p75 - p25) / truth` on `capitals`; the two forms
-agree because a percentile by linear interpolation commutes with division by the positive constant `truth`. The light cut points (0.25 and 0.50 for $m$, 0.10 and 0.25 for $|b|$) are tolerances of
-the product and not regulatory thresholds, and the test is descriptive: it returns no $p$-value.
+Symbols and their parameters in `capital_stability`: $`\hat q_h`$ is `capitals[h]`; $`q^{\mathrm{true}}`$ is `truth`; $`r`$ is `capitals / truth`; $`p_{25}`$ and $`p_{75}`$ are percentiles by linear
+interpolation (the `numpy.percentile` default); $`m`$ is `metric`, the dispersion; $`b`$ is `statistic`, the bias. The page writes the dispersion as `(p75 - p25) / truth` on `capitals`; the two forms
+agree because a percentile by linear interpolation commutes with division by the positive constant `truth`. The light cut points (0.25 and 0.50 for $`m`$, 0.10 and 0.25 for $`|b|`$) are tolerances of
+the product and not regulatory thresholds, and the test is descriptive: it returns no $`p`$-value.
 
 ### `riskvalidation.validation.oprisk.sma_ilm_response`
 
