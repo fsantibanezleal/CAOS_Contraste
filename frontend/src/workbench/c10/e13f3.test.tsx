@@ -77,6 +77,9 @@ describe('E13-F3 ruling 7: the loss density axis ends at a stated quantile (R4 C
       const p = formatNumber(99.99, lang, { decimals: 2 });
       expect(cut, lang).toContain(lang === 'en' ? `the ${p}th percentile of the widest model drawn` : `el percentil ${p} del modelo más ancho dibujado`);
       expect(cut, lang).toContain(lang === 'en' ? 'the document keeps the whole grid' : 'el documento conserva toda la grilla');
+      // the sentence claims what was done (the drawing is cut) and not that the body of the density reads well (capture pass, F3-3)
+      expect(cut, lang).toContain(lang === 'en' ? `The axis ends at the ${p}th percentile of the widest model drawn; the document keeps the whole grid.` : `El eje termina en el percentil ${p} del modelo más ancho dibujado; el documento conserva toda la grilla.`);
+      expect(cut, lang).not.toContain(lang === 'en' ? 'is readable' : 'se lea el cuerpo');
       const whole = html(<LossView sel={{ ...selOf('commercial-industrial'), rung: 'c3-student-t' }} />);
       expect(whole, lang).not.toContain(lang === 'en' ? 'percentile of the widest model' : 'percentil 99,99 del modelo');
     }

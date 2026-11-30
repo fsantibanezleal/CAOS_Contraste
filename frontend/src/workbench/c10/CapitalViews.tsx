@@ -53,8 +53,8 @@ function lossAtQuantile(c: { loss: readonly number[]; cdf: readonly number[] }, 
 
 /**
  * The x grid of the loss density and where it ends. The grid spans the rung in focus (the LHP overlay only where the rung has support, U16-R2
- * b05 m1) and is cut at the 99.99th percentile of the widest model drawn, so the body of the density is readable and not a spike at the start of
- * a grid that runs to the far tail. A curve whose distribution function does not reach the quantile on its grid ends where its grid ends. The
+ * b05 m1) and is cut at the 99.99th percentile of the widest model drawn (the far tail of a wider model is not drawn). A rung whose tail marks
+ * sit far beyond its body still draws the body as a narrow peak: the cut does not change that. A curve whose distribution function does not reach the quantile on its grid ends where its grid ends. The
  * document keeps the whole grid: only the drawing is cut, and `truncated` says whether it was.
  */
 export function lossAxis(
@@ -124,8 +124,8 @@ export function LossView({ sel }: { sel: C10Sel | null }) {
         title={{ en: 'The loss distribution of the portfolio', es: 'La distribución de pérdidas de la cartera' }}
         {...card}
         note={{
-          en: `${rung.label.en}: the density of the one-year portfolio loss in ${unit.en}, with the expected loss, the VaR and the expected shortfall at ${lv.en} marked and, for a sampled rung, their Monte Carlo standard error. The dashed curve is the large homogeneous portfolio of the first rung: the infinitely granular approximation, which has no name concentration, never the true loss distribution of this portfolio.${truncated ? ` The axis ends at the ${pct('en')}th percentile of the widest model drawn, so the body of the density is readable; the document keeps the whole grid.` : ''}`,
-          es: `${rung.label.es}: la densidad de la pérdida de la cartera en un año en ${unit.es}, con la pérdida esperada, el VaR y el déficit esperado al ${lv.es} marcados y, para un peldaño muestreado, su error estándar de Monte Carlo. La curva punteada es la cartera homogénea grande del primer peldaño: la aproximación infinitamente granular, que no tiene concentración por nombre, nunca la distribución de pérdidas verdadera de esta cartera.${truncated ? ` El eje termina en el percentil ${pct('es')} del modelo más ancho dibujado, para que se lea el cuerpo de la densidad; el documento conserva toda la grilla.` : ''}`,
+          en: `${rung.label.en}: the density of the one-year portfolio loss in ${unit.en}, with the expected loss, the VaR and the expected shortfall at ${lv.en} marked and, for a sampled rung, their Monte Carlo standard error. The dashed curve is the large homogeneous portfolio of the first rung: the infinitely granular approximation, which has no name concentration, never the true loss distribution of this portfolio.${truncated ? ` The axis ends at the ${pct('en')}th percentile of the widest model drawn; the document keeps the whole grid.` : ''}`,
+          es: `${rung.label.es}: la densidad de la pérdida de la cartera en un año en ${unit.es}, con la pérdida esperada, el VaR y el déficit esperado al ${lv.es} marcados y, para un peldaño muestreado, su error estándar de Monte Carlo. La curva punteada es la cartera homogénea grande del primer peldaño: la aproximación infinitamente granular, que no tiene concentración por nombre, nunca la distribución de pérdidas verdadera de esta cartera.${truncated ? ` El eje termina en el percentil ${pct('es')} del modelo más ancho dibujado; el documento conserva toda la grilla.` : ''}`,
         }}
       >
         <NoticeFlow notice={o.portfolio.notice}>
