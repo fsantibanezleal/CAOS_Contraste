@@ -134,7 +134,7 @@ export function binText(bin: string, lang: 'en' | 'es'): string {
   const m = /^([[(])\s*(-?inf|-?\d+(?:\.\d+)?)\s*,\s*(-?inf|-?\d+(?:\.\d+)?)\s*([\])])$/.exec(bin);
   if (!m) return bin;
   const bound = (s: string) =>
-    s === '-inf' ? '-\u221e' : s === 'inf' ? '\u221e' : formatNumber(Number(s), lang, { decimals: (s.split('.')[1] ?? '').length, grouping: false });
+    s === '-inf' ? '-\u221e' : s === 'inf' ? '\u221e' : formatNumber(Number(s), lang, { decimals: (s.split('.')[1] ?? '').length });
   return `${m[1]}${bound(m[2])}${lang === 'es' ? '; ' : ', '}${bound(m[3])}${m[4]}`;
 }
 

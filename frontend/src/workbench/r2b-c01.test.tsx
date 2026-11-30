@@ -45,7 +45,7 @@ describe('U16-R2b C01 German twin (c01 B2)', () => {
     expect(binText('{A43, A44, A48}', 'en')).toBe('radio or television or domestic appliances or retraining');
     expect(binText('{A33}', 'es')).toBe('atrasos en pagos pasados');
     // an interval keeps its form (its numbers formatted, never read as codes)
-    expect(binText('[1000.0, 2000.0)', 'en')).toBe('[1000.0, 2000.0)');
+    expect(binText('[1000.0, 2000.0)', 'en')).toBe('[1,000.0, 2,000.0)');
   });
   it('every code of the committed German models document has a meaning', () => {
     const m = json<{ model: Array<{ details?: { points_table?: Array<{ bin: string }> } }> }>('../../../data/derived/C01/models-german.json');

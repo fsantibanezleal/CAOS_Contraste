@@ -135,14 +135,18 @@ describe('the capital view (CT-212 to CT-216)', () => {
 
 describe("the scorecard's bins in the page's language (gate G11)", () => {
   it('writes the bounds in the number format of the page, a Spanish interval with a semicolon, and names the special bins', () => {
-    expect(binText('[45000.00, 75000.00)', 'en')).toBe('[45000.00, 75000.00)');
-    expect(binText('[45000.00, 75000.00)', 'es')).toBe('[45000,00; 75000,00)');
+    // E13 ruling 4: a bin edge is a number a reader reads, grouped as the shell groups it, with the cut point's own decimals
+    expect(binText('[45000.00, 75000.00)', 'en')).toBe('[45,000.00, 75,000.00)');
+    expect(binText('[45000.00, 75000.00)', 'es')).toBe('[45.000,00; 75.000,00)');
+    expect(binText('[1000.0, 2000.0)', 'es')).toBe('[1.000,0; 2.000,0)');
+    expect(binText('[999.50, 1000.50)', 'en')).toBe('[999.50, 1,000.50)');
     expect(binText('(-inf, -0.50)', 'es')).toBe('(-\u221e; -0,50)');
     expect(binText('[1.00, inf)', 'en')).toBe('[1.00, \u221e)');
     expect(binText('Missing', 'es')).toBe('Sin dato');
     expect(binText('Special', 'es')).toBe('Especial');
-    // no decimal point survives on a Spanish page
-    for (const b of ['(-inf, 45000.00)', '[1313.50, 2000.50)', '[0.50, inf)']) expect(binText(b, 'es')).not.toMatch(/\d\.\d/);
+    // no decimal point survives on a Spanish page: a point is followed by exactly three digits (a thousands point)
+    for (const b of ['(-inf, 45000.00)', '[1313.50, 2000.50)', '[0.50, inf)']) expect(binText(b, 'es')).not.toMatch(/\d\.(?!\d{3}(?!\d))\d/);
+    expect(binText('[1313.50, 2000.50)', 'es')).toBe('[1.313,50; 2.000,50)');
   });
 });
 
