@@ -12,6 +12,16 @@ Locally: the sandboxed pipeline tests (`pytest`), the canonical bake when the sc
 (no fallback) and walks every route, group, sub-tab, case and variant at five sizes, in both themes and both languages.
 A person reads its captures (`frontend/gate-output/shots`): the gate measures, it does not judge content.
 
+![How the web loads a case. The index lists the cases, a case manifest lists its variants, and each model or variant artifact is fetched once. The rail's selection is the key of every view, a view that has not caught up shows itself stale, parity tests hold the live computations to the pipeline, and a measured gate walks every route before a deploy.](../figures/architecture-web-flow.svg)
+
+*Figure: the measured gate in its place. The last block of the drawing is the gate that serves the build as GitHub Pages
+would and walks every route, group, sub-tab, case and variant at five sizes, in both themes and both languages; the
+blocks above it are what the gate walks. The drawing does not show the deploy chain (CI on `develop` and `main`, the
+deploy after CI succeeds on the same commit, `scripts/check_live.py` against the live site), which the next section
+states in words (the wiki's figure generator draws only the app's architecture drawings and charts of committed data,
+and the app has no drawing of the deploy). The
+drawing is the app's third architecture drawing, entry `architecture-web-flow` of `docs/figures/figures.json`.*
+
 ## The deploy
 
 `.github/workflows/deploy-pages.yml` runs after CI succeeds on `main`, on that same commit. It checks the committed

@@ -4,6 +4,14 @@ Contraste is real only if its data flows through two enforced contracts and ever
 The design is section 2 of [the SDD](../design/SDD.md); the requirements and their gates are in
 [`../design/features/contracts/requirements.md`](../design/features/contracts/requirements.md).
 
+![Data in, artifacts out. The source registry and the fetch script feed a licence manifest with a hash for every file. Contract 1 states what may enter, in eight families, and rejects, flags or excludes each record. Contract 2 states what the pipeline commits: manifests, model records and variant artifacts with their lineage. Guards in CI and the web's two-way contract test hold both.](../figures/architecture-data-contracts.svg)
+
+*Figure: the whole of this page in one drawing. Read `data-pipeline/config/sources.json` (the registry), `fetch.py` and the
+licence manifest with the hash of every file, then contract 1 (the eight families and the three verdicts reject, flag and
+exclude), then contract 2 (the manifests, the models artifacts and the variant artifacts with their lineage), and the
+checks that hold both. It is the app's fifth architecture drawing (`frontend/src/architecture/05-data-contracts.svg`),
+entry `architecture-data-contracts` of `docs/figures/figures.json`.*
+
 ## Sources, licence classes and the data root
 
 `data-pipeline/config/sources.json` declares every data and scenario source the plan names: the publisher, the
