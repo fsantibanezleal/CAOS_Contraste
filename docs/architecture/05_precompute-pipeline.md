@@ -48,8 +48,8 @@ are exchangeable inside the single snapshot of C01, so that a random stratified 
 performance on the same population, and that the holdout fraction, the calibration fraction and the folds are
 conventions fixed before any model is fitted.
 
-**Where the full treatment is:** the technical report, in `manuscripts/contraste-technical-report/sections/17-proposed.tex` (equations
-`bs3-split` and `bs3-invariance`).
+**Where the full treatment is:** the technical report, subsection "Leakage-safe evaluation protocol of each case"
+(`manuscripts/contraste-technical-report/sections/17-proposed.tex`): its two equations are the split and the invariance stated above.
 
 ## Running a bake
 

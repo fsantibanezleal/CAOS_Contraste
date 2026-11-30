@@ -256,6 +256,8 @@ the Basel corporate function at the through-the-cycle PD, not at an estimate fro
 **Where the full treatment is:** the technical report, in `manuscripts/contraste-technical-report/sections/07-ratings.tex`
 ("The master scale and the calibration of grade PDs": equations `ratings-lra` and `ratings-jeffreys`; "The credit-cycle
 factor": equations `ratings-asset`, `ratings-pit`, `ratings-implied` and `ratings-delta`; the transition estimators:
-equations `ratings-cohort`, `ratings-duration`, `ratings-logseries` and `ratings-em`) and in `17-proposed.tex` (the default
-definition: equations `bs4-irb` and `bs4-bias`). The report's figures of the estimator error, the drift and the cycle
+equations `ratings-cohort`, `ratings-duration`, `ratings-logseries` and `ratings-em`) and in `17-proposed.tex` (subsection "The
+default definition, informative rating exits and thin grades in the estimation of transition probabilities": its two equations, the
+capital requirement of the internal-ratings formula per unit of exposure and the relative bias of an estimator of the one-year
+default probability). The report's figures of the estimator error, the drift and the cycle
 factor are not reproduced in the wiki.
