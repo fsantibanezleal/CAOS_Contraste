@@ -50,7 +50,7 @@
     }
   </style>
   <title id="ti">C15: the pair of the two legs with and without the offset</title>
-  <desc id="de">Delta EVE of the pair of the pesos and UF legs of the offset variant of Banco Andino (a long UF book funded in long pesos bonds), in CLP million with a positive bar a loss, for the six shocks, with the 50 percent offset of the gain leg and without it. The two differ where the legs have opposite signs: under the parallel increase 81,173 with the offset and 94,721 without it, under the steepener 42,165 and 58,400, and under the flattener 7,550 and 28,517.</desc>
+  <desc id="de">Delta EVE of the pair of the pesos and UF legs of the offset variant of Banco Andino (a long UF book funded in long pesos bonds), in CLP million with a positive bar a loss, for the six shocks, with the 50 percent offset of the gain leg and without it. The two differ where the legs have opposite signs: under the parallel increase 81,173 with the offset and 94,721 without it, under the steepener 42,165 and 58,400, and under the flattener 7,550 and 28,517, and under the parallel decrease 0 and 39,675.</desc>
   <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
   <text class="tt" x="16" y="26">C15: the pair of the two legs with and without the offset</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
