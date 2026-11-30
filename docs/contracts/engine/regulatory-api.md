@@ -13,6 +13,16 @@ the U9 research addendum (`wip/contraste/u9-research-addendum-2026-10-17.md`, R7
 feeds are `regulatory-calculators` (`docs/contracts/schemas/regulatory/calculators.schema.json`) and `c12-outputs` (`sa_ccr`, `ba_cva`,
 `girr`, `regulatory_comparison`). 2.2.1, a patch at the 0.13.000 release: the engine-repository files this page cites are named as `CAOS_RiskValidation/<path>`; no clause changes.
 
+Where the mathematics is derived: the equations below are transcribed, with the report's own symbols, from the technical report of the
+product, file `manuscripts/contraste-technical-report/sections/12-ccr.tex`, chapter "Methods: counterparty credit risk, CVA and the
+standardised approaches", subsection "The standardised calculators: SA-CCR, BA-CVA, the output floor, SMA, LCR, NSFR and the FRTB
+sensitivities-based method". Each equation stands in the section of the function that implements it, introduced by one sentence and followed
+by the meaning of its symbols and the mapping from each symbol to a parameter or a return of that function; where one numbered equation of
+the report serves several functions it is shown in the parts each function implements. A function whose formula the report does not state as
+a numbered equation carries none, and the numbered equations of the standardised measurement approach and of the liquidity ratios are not
+implemented by any function of this contract; the list is in the last section of this page. The equations add to the contract and change
+none of its lines.
+
 The engine computes; it states no compliance claim (dossier 01 M.4). Every constant and table is transcribed from the dossier line named;
 an item the dossiers mark UNVERIFIED is marked so here and is not silently decided (list at the end).
 
@@ -196,6 +206,22 @@ def floored_rwa(rwa_nominated: float, rwa_sa_only: float, factor: float, cap_sha
 - Units: RWA in one currency or index points; `factor` a decimal; `cap_share` the RBC90.2 cap of the increase as a share of the pre-floor RWA (0.25), or `None`.
 - Golden: RBC20.13 Table 1 (dossier 01 C.1, M.1): `floored_rwa(76, 140, 0.725)` = 101.5 and `floored_rwa(76, 140, 0.725, cap_share=0.25)` = 95 (exact: 140 x 0.725 = 101.5; 76 x 1.25 = 95). Invariants: the result is `max(rwa_nominated, factor x rwa_sa_only)` without the cap, and the `min` of that and `rwa_nominated x (1 + cap_share)` with it; it is never below `rwa_nominated`; the floor base takes standardised approaches only (RBC20.11 to RBC20.12), which is the caller's `rwa_sa_only`.
 
+Equation (technical report, `12-ccr.tex`, subsubsection "The output floor"). The risk-weighted assets of a bank that uses internal models cannot fall
+below a share of the standardised requirement, and during the phase-in a national cap limits the increase:
+
+$$
+\begin{aligned}
+RWA&=\max\big(RWA_{\mathrm{nom}},\ f_t\,RWA_{\mathrm{SA}}\big),\qquad f_t=72.5\%\ \text{fully phased in},\\
+RWA^{\mathrm{cap}}&=\min\big(RWA,\ RWA_{\mathrm{nom}}\,(1+c)\big),\qquad c=25\%
+\end{aligned}
+$$
+
+where $RWA_{\mathrm{nom}}$ are the risk-weighted assets of the approved approaches, $RWA_{\mathrm{SA}}$ those of the same exposures under the standardised
+approaches only, $f_t$ the phase-in factor and $c$ the optional national cap. Mapping: $RWA_{\mathrm{nom}}$ is `rwa_nominated`, $RWA_{\mathrm{SA}}$ is
+`rwa_sa_only`, $f_t$ is `factor` (0.725 fully phased in, the value of `phase_in_factor` from 2028), $c$ is `cap_share` (0.25, or `None` for no cap); the
+return is $RWA$ when `cap_share` is `None` and $RWA^{\mathrm{cap}}$ otherwise. The page's invariant states the same two forms, `max(rwa_nominated, factor x
+rwa_sa_only)` and the `min` of that and `rwa_nominated x (1 + cap_share)`.
+
 ## Module `riskvalidation/regulatory/sa_ccr.py`
 
 SA-CCR (CRE52, dossier 01 E.2). The supervisory parameters of CRE52.72 Table 2 are module data (IR factor 0.5 percent, option volatility
@@ -212,6 +238,15 @@ def supervisory_duration(start: float, end: float) -> float: ...
 
 - Units: `start` and `end` in years, `0 <= start < end`; the result in years.
 - Golden: CRE52.34 `(exp(-0.05 S) - exp(-0.05 E)) / 0.05`: `(0, 5)` gives 4.423984, `(0, 1)` gives 0.975412, `(1, 5)` gives 3.448573 (recomputed from the formula, tolerance 5e-7). Invariants: additive over adjacent intervals (`sd(0, 1) + sd(1, 5) = sd(0, 5)` to 1e-12); `start` is floored at 0 by the caller (a started trade has `S = 0`).
+
+Equation (technical report, `12-ccr.tex`, subsubsection "The standardised approach to counterparty credit risk"; the first line of the numbered equation of
+the supervisory duration and the maturity factors). The supervisory duration of a trade running from $S$ to $E$ years is
+
+$$
+SD=\frac{e^{-0.05S}-e^{-0.05E}}{0.05}
+$$
+
+Mapping: $S$ is `start`, $E$ is `end`, and $SD$ is the return in years. The page's `(exp(-0.05 S) - exp(-0.05 E)) / 0.05` is this equation.
 
 ### `riskvalidation.regulatory.sa_ccr.supervisory_delta_option`
 
@@ -240,6 +275,19 @@ def maturity_factor(maturity_years: float, mpor_business_days: int | None = None
 - Units: `maturity_years` in years; `mpor_business_days` the margin period of risk in business days (250 to the year), `None` for an unmargined netting set.
 - Golden: CRE52.48 unmargined `sqrt(min(M, 1))`: `M = 0.25` gives 0.5, `M = 5` gives 1. CRE52.52 margined `1.5 sqrt(MPOR / 250)`: 14 business days gives 0.354965 (the CRE99 netting set 5 value `1.5 sqrt(14/250)`), 10 gives 0.3. Invariants: monotone in `M` (unmargined) and in MPoR (margined); the MPoR floor of 10 business days (CRE52.50) is the caller's, the function does not raise it.
 
+Equation (technical report, `12-ccr.tex`, subsubsection "The standardised approach to counterparty credit risk"; the second line of the numbered equation of
+the supervisory duration and the maturity factors). The maturity factors are
+
+$$
+MF^{\mathrm{unmargined}}=\sqrt{\min\{\max\{M,\tfrac{10}{250}\},1\}},\qquad MF^{\mathrm{margined}}=\frac{3}{2}\sqrt{\frac{\mathrm{MPoR}}{250}}
+$$
+
+with $M$ the residual maturity in years, floored at 10 business days (CRE52.48), and MPoR in business days. Mapping: $M$ is `maturity_years`, MPoR is
+`mpor_business_days`, and the return is $MF^{\mathrm{margined}}$ when `mpor_business_days` is given and $MF^{\mathrm{unmargined}}$ when it is `None`. The
+margined factor is the page's `1.5 sqrt(MPOR / 250)`. Open point, the contract unchanged: the page's unmargined form is `sqrt(min(M, 1))` and its
+invariant leaves the floor of MPoR to the caller, while the report's equation also floors $M$ at $10/250$ years (CRE52.48); the two coincide for
+$M\ge10/250=0.04$ years, which holds for every golden above, and differ below it (the report is quoted here, the decision is the contract's owner's).
+
 ### `riskvalidation.regulatory.sa_ccr.maturity_bucket`
 
 ```python
@@ -258,6 +306,18 @@ def ir_effective_notional(d_b1: float, d_b2: float, d_b3: float, offset: bool = 
 - Units: the three bucket effective notionals in one currency.
 - Golden: CRE52.57: offset `sqrt(D1^2 + D2^2 + D3^2 + 1.4 D1 D2 + 1.4 D2 D3 + 0.6 D1 D3)`, no offset `|D1| + |D2| + |D3|`: `(100, 0, 0)` gives 100; `(100, -100, 0)` gives `sqrt(10000 + 10000 - 14000)` = 77.459667; `(100, 100, 0)` with no offset gives 200. Invariant: the offset value is at most the no-offset value for any inputs. The CRE99 netting set 1 values EN_USD 59,270 and EN_EUR 10,083 give AddOn 296.35 and 50.415 at the 0.5 percent factor (dossier 01 E.2).
 
+Equation (technical report, `12-ccr.tex`, subsubsection "The standardised approach to counterparty credit risk"; the first line of the numbered equation of
+the interest rate hedging set). For an interest rate hedging set (a currency) the trades are allocated to maturity buckets by end date, B1 below one year,
+B2 from one to five years and B3 above five; with $D^{B1},D^{B2},D^{B3}$ the signed sums per bucket of the effective notionals of the trades (the supervisory
+delta times the adjusted notional times the maturity factor), the effective notional of the hedging set is
+
+$$
+EN_{HS}=\sqrt{(D^{B1})^2+(D^{B2})^2+(D^{B3})^2+1.4\,D^{B1}D^{B2}+1.4\,D^{B2}D^{B3}+0.6\,D^{B1}D^{B3}}
+$$
+
+or $|D^{B1}|+|D^{B2}|+|D^{B3}|$ when no offset is recognised. Mapping: $D^{B1}$, $D^{B2}$, $D^{B3}$ are `d_b1`, `d_b2`, `d_b3`, the radical is the return when
+`offset` is true and the sum of absolute values when it is false. The page's `sqrt(D1^2 + D2^2 + D3^2 + 1.4 D1 D2 + 1.4 D2 D3 + 0.6 D1 D3)` is this equation.
+
 ### `riskvalidation.regulatory.sa_ccr.ir_addon`
 
 ```python
@@ -266,6 +326,16 @@ def ir_addon(trades: list[IrTrade], mpor_business_days: int | None = None, offse
 
 - Units: `IrTrade(hedging_set, start, end, notional, delta)` with times in years and money in the hedging set's currency; the result carries per trade the duration, adjusted notional, maturity factor, bucket and effective notional, per hedging set `d_b1`, `d_b2`, `d_b3`, `effective_notional` and `addon = 0.005 x EN`, and the sum over hedging sets.
 - Invariants: every intermediate of the `sa_ccr` block of `c12-outputs` is a field of the result (the live port is checked step by step); the add-on of a hedging set is 0.005 times its effective notional; a payer swap has delta +1 and a receiver -1 (the receiver's effective notional is negative); two opposite swaps of equal terms net to add-on 0; trades of two currencies sum their hedging-set add-ons (CRE52.57).
+
+Equation (technical report, `12-ccr.tex`, subsubsection "The standardised approach to counterparty credit risk"; the second line of the numbered equation of
+the interest rate hedging set). The add-on of a hedging set is its effective notional times the supervisory factor of interest rates:
+
+$$
+AddOn_{HS}=0.005\,EN_{HS}
+$$
+
+Mapping: $EN_{HS}$ is `effective_notional` of the hedging set of the result (the equation under `ir_effective_notional`, from `d_b1`, `d_b2`, `d_b3`),
+$AddOn_{HS}$ is its `addon`, and the 0.005 is the CRE52.72 factor of the module data; the return sums the hedging-set add-ons.
 
 ### `riskvalidation.regulatory.sa_ccr.fx_addon`
 
@@ -285,6 +355,19 @@ def entity_aggregate(addons: list[float], rhos: list[float]) -> float: ...
 - Units: `addons` the entity add-ons `SF x EN_e`, `rhos` the correlation of each entity (one per add-on, the same length; a different length raises `ValueError`). The correlation is per entity because CRE52.61 aggregates single names (0.5) and indices (0.8) in one formula, as `CommodityEntity(sf, rho, effective_notional)` already does.
 - Invariants: CRE52.61, CRE52.66, CRE52.70 `sqrt((sum rho_e A_e)^2 + sum (1 - rho_e^2) A_e^2)`: one entity returns its own add-on for any `rho`; every `rho = 1` returns `|sum A_e|`; every `rho = 0` returns `sqrt(sum A_e^2)`.
 - Golden: the CRE99 netting set 2 (CRE99.54): add-ons `106, -280, 168` (unrounded `105.86194, -279.91632, 168.11140`) with correlations `0.5, 0.5, 0.8` give the systematic term `(sum rho A)^2 = 2,252.635` (printed 2,253), the idiosyncratic term `sum (1 - rho^2) A^2 = 77,344.043` (printed 77,344) and `AddOn_credit = 282.128832` (printed 282), recomputed from the trade inputs.
+
+Equation (technical report, `12-ccr.tex`, subsubsection "The standardised approach to counterparty credit risk"). For credit, equity and commodity the entity
+add-ons $A_e=SF_e\,EN_e$ combine with one correlation per entity:
+
+$$
+AddOn=\Big[\Big(\sum_e\rho_e\,A_e\Big)^2+\sum_e(1-\rho_e^2)\,A_e^2\Big]^{1/2}
+$$
+
+where the engine takes $\rho_e$ per entity because credit and equity aggregate single names (correlation 0.5) and indices (0.8) in one formula. Mapping:
+$A_e$ is `addons[e]`, $\rho_e$ is `rhos[e]` (one per add-on), $AddOn$ is the return. The page's `sqrt((sum rho_e A_e)^2 + sum (1 - rho_e^2) A_e^2)` is this
+equation; the two terms under the root are the `systematic` and `idiosyncratic` fields of `entity_aggregate_terms`, and `credit_addon`, `equity_addon`
+and `commodity_addon` evaluate it with the entity add-ons $SF_e\,EN_e$ of their own entities and correlations (0.5 and 0.8 for credit and equity, the
+`rho` of each `CommodityEntity`).
 
 ### `riskvalidation.regulatory.sa_ccr.credit_trade_effective_notional` (added in 2.2.0)
 
@@ -382,6 +465,18 @@ def multiplier(v_minus_c: float, addon_aggregate: float, floor: float = 0.05) ->
 - Units: `v_minus_c` and `addon_aggregate` in one currency; the multiplier unitless in `[floor, 1]`.
 - Golden: CRE52.23 `min(1, floor + (1 - floor) exp((V - C) / (2 (1 - floor) AddOn)))`: `(-20, 282.128832)` gives 0.965208 (6 decimals, recomputed with the unrounded add-on; printed 0.965); `(-120, 1400.96238)` gives 0.958123 (printed 0.958, tolerance 5e-4); `V - C >= 0` gives 1. Invariants: monotone increasing in `V - C`; tends to the floor as `V - C` tends to minus infinity; an add-on of 0 returns 1.
 
+Equation (technical report, `12-ccr.tex`, subsubsection "The standardised approach to counterparty credit risk"; the second line of the numbered equation of
+the SA-CCR exposure at default). The multiplier credits an out-of-the-money or over-collateralised netting set:
+
+$$
+\text{multiplier}=\min\Big\{1,\ \mathrm{Fl}+(1-\mathrm{Fl})\exp\Big(\frac{V-C}{2(1-\mathrm{Fl})\,AddOn^{\mathrm{agg}}}\Big)\Big\}
+$$
+
+where $V$ is the netting-set value, $C$ the haircut value of the net collateral held and $\mathrm{Fl}=5$ percent the floor of the multiplier; it is 1 when
+$V-C\ge0$ and below 1 when the set is out of the money or over-collateralised. Mapping: $V-C$ is `v_minus_c`, $AddOn^{\mathrm{agg}}$ is `addon_aggregate`,
+$\mathrm{Fl}$ is `floor` (default 0.05), and the return is the multiplier in $[\mathrm{Fl},1]$. The page's `min(1, floor + (1 - floor) exp((V - C) / (2 (1 -
+floor) AddOn)))` is this equation.
+
 ### `riskvalidation.regulatory.sa_ccr.netting_set_ead`
 
 ```python
@@ -390,6 +485,20 @@ def netting_set_ead(v: float, c: float, addon_by_class: AddOnByClass, margined: 
 
 - Units: money in one currency; `AddOnByClass(interest_rate, fx, credit, equity, commodity)`.
 - Golden: CRE52.1 `EAD = 1.4 (RC + multiplier x AddOn)` with the aggregate add-on the sum of the five classes (CRE52.24 to CRE52.25); the result carries `rc`, `addon_aggregate`, `multiplier`, `pfe`, `ead`. The five CRE99 values (USD thousands, dossier 01 E.2, M.3 item 2), exact after rounding on the trade-level path (the `trades` of the example in `regulatory-calculators`, intermediates unrounded): set 1 RC 60, AddOn 346.764386, multiplier 1 gives EAD 569.470141 (569); set 2 RC 0, AddOn 282.128832, multiplier 0.965208 gives 381.238319 (381); set 3 RC 20, AddOn 3,841.154273 gives 5,405.615982 (5,406); set 4 RC 40, AddOn 628.893218 gives 936.450506 (936; the printed rounded add-ons give 1.4 x 669 = 936.6, which the printed value 936 does not follow, so the golden uses the unrounded ones); set 5 RC 0, AddOn 1,400.962380, multiplier 0.958123 gives 1,879.212632 (1,879). `round(ead)` equals the published integer exactly on this path; the path from the printed intermediates (RC, multiplier and AddOn as printed) holds to one unit. Invariants: `ead = alpha (rc + pfe)`; alpha is 1.4 by default (CRE52.1).
+
+Equation (technical report, `12-ccr.tex`, subsubsection "The standardised approach to counterparty credit risk"; the first line of the numbered equation of
+the SA-CCR exposure at default). The exposure at default of a netting set is
+
+$$
+EAD=\alpha\,(RC+PFE),\quad \alpha=1.4,\qquad PFE=\text{multiplier}\cdot AddOn^{\mathrm{agg}}
+$$
+
+with $AddOn^{\mathrm{agg}}=\sum_aAddOn^{(a)}$ the sum over the five asset classes (interest rate, foreign exchange, credit, equity and commodity), and the
+replacement cost $RC=\max\{V-C,0\}$ for an unmargined set and $RC=\max\{V-C,\ TH+MTA-NICA,\ 0\}$ for a margined set, with $TH$ the threshold, $MTA$ the minimum
+transfer amount and $NICA$ the net independent collateral amount. Mapping: $V$ is `v`, $C$ is `c`, $TH$ is `th`, $MTA$ is `mta`, $NICA$ is `nica`, $\alpha$ is
+`alpha` (default 1.4), the five add-ons are the fields of `addon_by_class` (`interest_rate`, `fx`, `credit`, `equity`, `commodity`) and their sum is
+`addon_aggregate`, $RC$ is `rc` (the page's `replacement_cost`, margined when `margined` is true), the multiplier is `multiplier` (the equation under
+`multiplier`), $PFE$ is `pfe`, and $EAD$ is `ead`. The page's `EAD = 1.4 (RC + multiplier x AddOn)` and its invariant `ead = alpha (rc + pfe)` are this equation.
 
 ## Module `riskvalidation/regulatory/ba_cva.py`
 
@@ -435,6 +544,18 @@ def scva(risk_weight: float, netting_sets: list[tuple[float, float]], imm_bank: 
 - Units: `netting_sets` a list of `(M in years, EAD in one currency)`.
 - Invariants: MAR50.15 `(1 / alpha) RW sum_NS M EAD DF`: linear in the EAD and in the risk weight; an EAD of 0 gives 0; one netting set with `M = 5`, `EAD = 100`, `RW = 0.05` gives `0.05 x 5 x 100 x 0.884797 / 1.4` = 15.799944 (recomputed).
 
+Equation (technical report, `12-ccr.tex`, subsubsection "The basic approach to CVA capital"; the second line of the numbered equation of the basic
+approach). The standalone CVA capital of a counterparty $c$ is
+
+$$
+SCVA_c=\frac{1}{\alpha}RW_c\sum_{NS}M_{NS}\,EAD_{NS}\,DF_{NS}
+$$
+
+with $RW_c$ the risk weight of counterparty $c$ by sector and credit quality (the Table of MAR50.16), $M_{NS}$ the effective maturity of the netting set,
+$EAD_{NS}$ its exposure at default and $DF_{NS}=\big(1-e^{-0.05M_{NS}}\big)/(0.05M_{NS})$ the supervisory discount factor, equal to 1 for a bank that uses the
+internal model method. Mapping: $RW_c$ is `risk_weight`, the pairs $(M_{NS},EAD_{NS})$ are the entries of `netting_sets`, $DF_{NS}$ is `discount_factor(m,
+imm_bank)`, $\alpha$ is `alpha` (default 1.4), and $SCVA_c$ is the return. The page's `(1 / alpha) RW sum_NS M EAD DF` is this equation.
+
 ### `riskvalidation.regulatory.ba_cva.k_reduced`
 
 ```python
@@ -443,6 +564,17 @@ def k_reduced(scvas: list[float], rho: float = 0.5) -> float: ...
 
 - Units: the SCVA per counterparty in one currency.
 - Invariants: MAR50.14 `sqrt((rho sum SCVA)^2 + (1 - rho^2) sum SCVA^2)`: with `rho = 1` it equals the sum of the SCVA (dossier 01 M.1; the entry `ba-cva-rho-one` of `regulatory-calculators`: SCVA 10 and 20 give 30); one counterparty gives its own SCVA; at most the sum of the SCVA for `rho <= 1`.
+
+Equation (technical report, `12-ccr.tex`, subsubsection "The basic approach to CVA capital"; the reduced-form expression of the first line of the numbered
+equation of the basic approach). The capital for CVA risk in its basic reduced form is a diversified sum over counterparties:
+
+$$
+K_{\mathrm{reduced}}=\sqrt{\Big(\rho\sum_cSCVA_c\Big)^2+(1-\rho^2)\sum_cSCVA_c^2}
+$$
+
+with $\rho=50$ percent the correlation of the credit spreads of different counterparties. Mapping: $SCVA_c$ is `scvas[c]`, $\rho$ is `rho` (default 0.5), and
+$K_{\mathrm{reduced}}$ is the return. With $\rho=1$ the reduced base is the sum of the $SCVA_c$, and with one counterparty it is that counterparty's $SCVA$, as the
+invariants above state.
 
 ### `riskvalidation.regulatory.ba_cva.k_hedged`
 
@@ -470,6 +602,16 @@ def capital(k: float, ds: float = 0.65) -> float: ...
 
 - Units: money in one currency.
 - Golden: MAR50.14 and MAR50.20 `DS x K` with `DS = 0.65`: `capital(100)` = 65.
+
+Equation (technical report, `12-ccr.tex`, subsubsection "The basic approach to CVA capital"; the capital expression of the first line of the numbered
+equation of the basic approach). The capital is the discount scalar times the base:
+
+$$
+\text{capital}=DS\cdot K_{\mathrm{reduced}}
+$$
+
+with $DS=0.65$ the discount scalar. Mapping: $DS$ is `ds` (default 0.65) and the base is `k`, which is $K_{\mathrm{reduced}}$ here and the full base of `k_full`
+in the full version; the return is the capital. With one counterparty the capital is $0.65\,SCVA$, the page's `capital(100)` = 65 at a base of 100.
 
 ## Module `riskvalidation/regulatory/frtb.py`
 
@@ -503,6 +645,19 @@ def bucket_charge(ws: np.ndarray, rho: np.ndarray, scenario: str = 'medium') -> 
 - Units: `ws` weighted sensitivities (money), `rho` the within-bucket correlations.
 - Invariants: MAR21.4 `K_b = sqrt(max(0, sum WS_k^2 + sum_{k != l} rho_kl WS_k WS_l))` with `rho` of the scenario: one factor gives `|WS|`; perfectly correlated factors (`rho = 1` off the diagonal) give `|sum WS|`; the result is never negative even when the radicand is.
 
+Equation (technical report, `12-ccr.tex`, subsubsection "The FRTB sensitivities-based method and the liquidity-horizon cascade"; the first line of the
+numbered equation of the sensitivities-based method). For a bucket $b$ with weighted sensitivities $WS_k=RW_ks_k$, risk weights $RW_k$ and within-bucket
+correlations $\rho_{kl}$,
+
+$$
+K_b=\sqrt{\max\Big(0,\sum_kWS_k^2+\sum_k\sum_{l\ne k}\rho_{kl}WS_kWS_l\Big)},\qquad S_b=\sum_{k\in b}WS_k
+$$
+
+The three scenarios scale the correlations, and the requirement is the largest charge over the scenarios. Mapping: $WS_k$ is `ws[k]`, $\rho_{kl}$ is
+`rho[k, l]` taken in the correlation scenario `scenario` (the output of `scenario_correlation`), $K_b$ is the return, and $S_b$ is the signed bucket sum
+`ws.sum()` that the caller passes to `cross_bucket_charge` as `s_b`. The page's `K_b = sqrt(max(0, sum WS_k^2 + sum_{k != l} rho_kl WS_k WS_l))` is this
+equation.
+
 ### `riskvalidation.regulatory.frtb.cross_bucket_charge`
 
 ```python
@@ -512,6 +667,18 @@ def cross_bucket_charge(k_b: np.ndarray, s_b: np.ndarray, gamma: np.ndarray, sce
 - Units: `k_b` the bucket charges, `s_b` the signed bucket sums `sum WS` (money), `gamma` the cross-bucket correlations.
 - Invariants: MAR21.4 `sqrt(sum K_b^2 + sum_{b != c} gamma_bc S_b S_c)`; if the radicand is negative, `S_b` is replaced by `max(min(sum WS, K_b), -K_b)` and the sum recomputed (MAR21.4(5)(b)); one bucket gives its `K_b`; the result is never negative.
 - Golden: the invariant cases `sbm-bucket-and-cross-bucket-aggregation` and `sbm-cross-bucket-fallback` of `regulatory-calculators` (the second: two buckets `WS = (10, 10)` and `(-10, -10)` with within-bucket rho 0.5 and gamma 0.8 give `K_b = 17.3205`, `S_b = +-20`, a negative radicand under the medium scenario, the fallback `S_b = +-17.3205` and the charge 10.9545).
+
+Equation (technical report, `12-ccr.tex`, subsubsection "The FRTB sensitivities-based method and the liquidity-horizon cascade"; the second line of the
+numbered equation of the sensitivities-based method). For buckets with cross-bucket correlations $\gamma_{bc}$ the charge is
+
+$$
+\text{charge}=\sqrt{\max\Big(0,\sum_bK_b^2+\sum_b\sum_{c\ne b}\gamma_{bc}S_bS_c\Big)}
+$$
+
+and if the radicand of the second sum is negative then $S_b$ is replaced by $\max\big[\min\big(\sum_kWS_k,K_b\big),-K_b\big]$ for every bucket and the sum
+recomputed. Mapping: $K_b$ is `k_b[b]`, $S_b$ is `s_b[b]`, $\gamma_{bc}$ is `gamma[b, c]` in the scenario `scenario`, and the return is the charge. The page's
+`sqrt(sum K_b^2 + sum_{b != c} gamma_bc S_b S_c)` with the replacement of MAR21.4(5)(b) is this equation and this sentence; `cross_bucket_charge_detail`
+returns the same charge with the flag `fallback_used` that says whether the replacement applied.
 
 ### `riskvalidation.regulatory.frtb.cross_bucket_charge_detail` (added in 2.1.0)
 
@@ -562,6 +729,21 @@ def liquidity_cascade_es(es_t_full: float, es_t_by_horizon: dict[int, float], ba
 - Units: ES in one currency; `es_t_by_horizon` maps each liquidity horizon `LH_j` in days (10, 20, 40, 60, 120) to `ES_T(P, j)`, the ES shocking only the factors with horizon at least `LH_j`.
 - Golden: MAR33.4 `sqrt(ES_T(P)^2 + sum_{j >= 2} (ES_T(P, j) sqrt((LH_j - LH_{j-1}) / T))^2)` with `T = 10`, the horizons of MAR33.4 Table 1 (10, 20, 40, 60, 120): with every factor at `LH = 10` the result equals `ES_T(P)` (entry `cascade-all-lh-ten`: 10 gives 10); `ES_T(P) = 10`, `ES_T(P, 2) = 6` with the other horizons empty gives `sqrt(100 + 36 x 1)` = 11.661904 (recomputed). Invariants: monotone in each `ES_T(P, j)`; at least `ES_T(P)`; the liquidity horizon of a risk factor class is module data from MAR33.12 Table 2 (dossier 01 D.3).
 
+Equation (technical report, `12-ccr.tex`, subsubsection "The FRTB sensitivities-based method and the liquidity-horizon cascade"). The liquidity-horizon
+cascade of expected shortfall scales the shortfall of each group of risk factors by the length of its liquidity horizon:
+
+$$
+\begin{aligned}
+ES&=\sqrt{\big(ES_T(P)\big)^2+\sum_{j\ge2}\Big(ES_T(P,j)\sqrt{\frac{LH_j-LH_{j-1}}{T}}\Big)^2},\\
+T&=10,\qquad LH_j=10,20,40,60,120\ \text{days}
+\end{aligned}
+$$
+
+where $ES_T(P)$ is the shortfall of the whole portfolio over $T=10$ days and $ES_T(P,j)$ the shortfall obtained by shocking only the risk factors whose
+liquidity horizon is at least $LH_j$. Mapping: $ES_T(P)$ is `es_t_full`, $ES_T(P,j)$ is `es_t_by_horizon[LH_j]` for the horizon $LH_j$ in days, $T$ is
+`base_horizon` (default 10), $LH_j$ are the keys 10, 20, 40, 60 and 120, and $ES$ is the return. The page's
+`sqrt(ES_T(P)^2 + sum_{j >= 2} (ES_T(P, j) sqrt((LH_j - LH_{j-1}) / T))^2)` is this equation.
+
 ## Producer checks a bake calls
 
 The product's `tests/contracts_u9/semantics.py` recomputes from a document the SA-CCR intermediates from the trade inputs (and, in the
@@ -587,3 +769,24 @@ message, never an exception, on a document the schema would refuse.
   applies it (gamma squared) for a multi-currency book.
 - The row of MAR33.12 Table 2 "commodity volatility, 60 or 120 days" is ambiguous in dossier 01 D.3 and is not transcribed into the parameter
   table of the document.
+
+## Functions without a numbered equation in the report, and numbered equations this contract does not implement
+
+The report states these formulas in prose or not at all, so the page adds no display equation for them; their formulas stay in the code spans of their
+sections, unchanged: every function of `standardised.py` (tables of paragraphs; `apply_currency_mismatch` states `1.5 x weight, at most 1.5` only in
+the page), `supervisory_delta_option` and `supervisory_delta_tranche` (the report writes the option delta $\Phi(d)$ and the tranche delta inline),
+`maturity_bucket`, `fx_addon` (the sum of $0.04\,|EN_{\text{pair}}|$ over pairs is inline), `credit_trade_effective_notional`,
+`commodity_trade_effective_notional` (the effective notional of a trade is described in words), `replacement_cost` (the two forms of $RC$ are inline,
+and are cited under `netting_set_ead`), `materiality_threshold_applies`, `sector_risk_weight`, `discount_factor` (inline beside the equation under
+`scva`), `k_hedged` (the report gives no formula for the hedged form: "the engine takes the hedge terms from the caller"), `k_full` (inline), `phase_in_factor`,
+`girr_parameters` and `scenario_correlation` (the reconstructed correlations and the scenario scalings are inline), `girr_delta_charge` (the sensitivity
+$s_k$ is inline), `curvature_charge` (the report states curvature out of scope), `sbm_capital` (in words) and the table of liquidity horizons of
+`liquidity_cascade_es` (module data).
+
+Two numbered equations of the same report subsection are not implemented by any function of this contract, and are not transcribed: the equation of
+the standardised measurement approach to operational risk ($\mathrm{ORC}=\mathrm{BIC}\times\mathrm{ILM}$), whose function is `oprisk/sma.py` (a contract of
+its own, as the header says), and the equation of the liquidity coverage ratio and the net stable funding ratio, whose functions are U11's
+(`regulatory/lcr_nsfr.py`).
+
+One open point of the transcription, with the contract unchanged: the unmargined maturity factor, under `maturity_factor` (the report floors $M$ at
+$10/250$ years, the contract does not).
