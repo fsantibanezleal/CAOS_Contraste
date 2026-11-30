@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 776" width="720" height="776" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .nt { font-size: 12px; }
+    .el { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .nd { stroke-width: 1.4; }
+    .nd-store { stroke-dasharray: 5 3; }
+    .ed { fill: none; stroke-width: 1.6; stroke-linejoin: round; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .tt { fill: #1f2328; }
+    .nt { fill: #1f2328; }
+    .el { fill: #57606a; }
+    .cp { fill: #57606a; }
+    .nd-step { fill: #f0f3f6; stroke: #d0d7de; }
+    .nd-decision { fill: #ddf4ff; stroke: #0969da; }
+    .nd-result { fill: #ffffff; stroke: #197c36; }
+    .nd-store { fill: #ffffff; stroke: #0a7886; }
+    .ed { stroke: #57606a; }
+    .eh { fill: #57606a; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .tt { fill: #c9d1d9; }
+      .nt { fill: #c9d1d9; }
+      .el { fill: #9aa6b2; }
+      .cp { fill: #9aa6b2; }
+      .nd-step { fill: #1c2230; stroke: #30363d; }
+      .nd-decision { fill: #132036; stroke: #58a6ff; }
+      .nd-result { fill: #161b22; stroke: #3fb950; }
+      .nd-store { fill: #161b22; stroke: #3fb1c8; }
+      .ed { stroke: #9aa6b2; }
+      .eh { fill: #9aa6b2; }
+    }
+  </style>
+  <title id="ti">How a release reaches the live site: gates, CI, deploy, live check</title>
+  <desc id="de">The path of a release. The local gates run first: pytest, the bake when the science changed, npm run build, npm test and npm run gate. CI runs on every push to develop or main. The deploy workflow runs only when CI completes successfully on main; otherwise there is no deploy. Its build job checks the committed artifacts and builds the site on that commit, its deploy job publishes to GitHub Pages, and its live job runs scripts/check_live.py, which waits for build.json to name the pushed commit and then checks the routes, a missing file and the artifact index. The release is live only when those checks pass.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="775" rx="6"/>
+  <text class="tt" x="16" y="26">How a release reaches the live site: gates, CI, deploy, live check</text>
+  <path class="ed" d="M210 110 L210 132"/>
+  <polygon class="eh" points="210,132 206.5,124 213.5,124"/>
+  <path class="ed" d="M210 194 L210 216"/>
+  <polygon class="eh" points="210,216 206.5,208 213.5,208"/>
+  <path class="ed" d="M390 246 L440 246"/>
+  <polygon class="eh" points="440,246 432,249.5 432,242.5"/>
+  <path class="ed" d="M210 276 L210 298"/>
+  <polygon class="eh" points="210,298 206.5,290 213.5,290"/>
+  <path class="ed" d="M210 374 L210 396"/>
+  <polygon class="eh" points="210,396 206.5,388 213.5,388"/>
+  <path class="ed" d="M210 444 L210 466"/>
+  <polygon class="eh" points="210,466 206.5,458 213.5,458"/>
+  <path class="ed" d="M210 558 L210 580"/>
+  <polygon class="eh" points="210,580 206.5,572 213.5,572"/>
+  <path class="ed" d="M390 610 L440 610"/>
+  <polygon class="eh" points="440,610 432,613.5 432,606.5"/>
+  <path class="ed" d="M210 640 L210 662"/>
+  <polygon class="eh" points="210,662 206.5,654 213.5,654"/>
+  <rect class="nd nd-step" x="30" y="48" width="360" height="62" rx="4"/>
+  <text class="nt" x="210" y="68" text-anchor="middle">Local gates before a push: pytest,</text>
+  <text class="nt" x="210" y="83" text-anchor="middle">the bake when the science changed,</text>
+  <text class="nt" x="210" y="98" text-anchor="middle">npm run build, npm test, npm run gate</text>
+  <rect class="nd nd-step" x="30" y="132" width="360" height="62" rx="4"/>
+  <text class="nt" x="210" y="152" text-anchor="middle">CI (ci.yml) on every push to</text>
+  <text class="nt" x="210" y="167" text-anchor="middle">develop or main: jobs checks,</text>
+  <text class="nt" x="210" y="182" text-anchor="middle">product-plants, web and guards</text>
+  <polygon class="nd nd-decision" points="210,216 390,246 210,276 30,246"/>
+  <text class="nt" x="210" y="250" text-anchor="middle">CI finished green on main?</text>
+  <rect class="nd nd-step" x="440" y="215" width="264" height="62" rx="4"/>
+  <text class="nt" x="572" y="235" text-anchor="middle">No deploy. A develop push, or a</text>
+  <text class="nt" x="572" y="250" text-anchor="middle">CI that did not succeed, stops</text>
+  <text class="nt" x="572" y="265" text-anchor="middle">here: the deploy runs for main</text>
+  <rect class="nd nd-step" x="30" y="298" width="360" height="76" rx="4"/>
+  <text class="nt" x="210" y="317.5" text-anchor="middle">Build job, on the commit CI passed:</text>
+  <text class="nt" x="210" y="332.5" text-anchor="middle">check artifacts, units, deploy place;</text>
+  <text class="nt" x="210" y="347.5" text-anchor="middle">build the site with its base path;</text>
+  <text class="nt" x="210" y="362.5" text-anchor="middle">upload frontend/dist</text>
+  <rect class="nd nd-step" x="30" y="396" width="360" height="48" rx="4"/>
+  <text class="nt" x="210" y="416.5" text-anchor="middle">Deploy job: actions/deploy-pages</text>
+  <text class="nt" x="210" y="431.5" text-anchor="middle">publishes it to GitHub Pages</text>
+  <rect class="nd nd-step" x="30" y="466" width="360" height="92" rx="4"/>
+  <text class="nt" x="210" y="486" text-anchor="middle">Live job: scripts/check_live.py</text>
+  <text class="nt" x="210" y="501" text-anchor="middle">waits (20 tries) until build.json names the</text>
+  <text class="nt" x="210" y="516" text-anchor="middle">pushed commit; then every route answers</text>
+  <text class="nt" x="210" y="531" text-anchor="middle">200 HTML, with and without a trailing slash;</text>
+  <text class="nt" x="210" y="546" text-anchor="middle">a missing file is 404; the index is JSON</text>
+  <polygon class="nd nd-decision" points="210,580 390,610 210,640 30,610"/>
+  <text class="nt" x="210" y="614" text-anchor="middle">All live checks pass?</text>
+  <rect class="nd nd-step" x="440" y="579" width="264" height="62" rx="4"/>
+  <text class="nt" x="572" y="599" text-anchor="middle">The live job fails: the run is</text>
+  <text class="nt" x="572" y="614" text-anchor="middle">red and the release is not</text>
+  <text class="nt" x="572" y="629" text-anchor="middle">confirmed</text>
+  <rect class="nd nd-result" x="30" y="662" width="360" height="44" rx="14"/>
+  <text class="nt" x="210" y="680.5" text-anchor="middle">The release is live and confirmed</text>
+  <text class="nt" x="210" y="695.5" text-anchor="middle">as the build that was pushed</text>
+  <text class="el" x="217" y="125" text-anchor="start">push</text>
+  <text class="el" x="415" y="241" text-anchor="middle">no</text>
+  <text class="el" x="217" y="291" text-anchor="start">yes</text>
+  <text class="el" x="415" y="605" text-anchor="middle">no</text>
+  <text class="el" x="217" y="655" text-anchor="start">yes</text>
+  <text class="cp" x="16" y="723">Source: .github/workflows/deploy-pages.yml</text>
+  <text class="cp" x="16" y="737">Source: .github/workflows/ci.yml</text>
+  <text class="cp" x="16" y="751">Source: scripts/check_live.py</text>
+  <text class="cp" x="16" y="765">Source: docs/architecture/07_deploy.md</text>
+</svg>

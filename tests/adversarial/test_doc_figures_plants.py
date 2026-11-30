@@ -26,6 +26,7 @@ def spec_files() -> list[str]:
     figures = json.loads(SPEC.read_text(encoding="utf-8"))["figures"]
     rels = {f["source"] for f in figures if f["kind"] == "architecture"}
     rels |= {s["document"] for f in figures if f["kind"] == "chart" for s in f["series"]}
+    rels |= {s for f in figures if f["kind"] == "diagram" for s in f.get("sources", [])}
     return sorted(rels)
 
 
@@ -143,3 +144,62 @@ def test_the_generator_imports_only_the_standard_library_and_runs_without_site_p
     assert imported and imported <= set(sys.stdlib_module_names), sorted(imported - set(sys.stdlib_module_names))
     r = subprocess.run([sys.executable, "-I", "-S", str(ROOT / SCRIPT), "--check"], capture_output=True, encoding="utf-8", errors="replace", cwd=ROOT, timeout=120)
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+# ----------------------------------------------------------------------------------- the diagram kind (RP-044, E16-0b)
+
+GATE_PY = ROOT / "data-pipeline/pipeline/core/gate.py"
+
+
+def diagram_spec(fid: str) -> dict:
+    return next(f for f in json.loads(SPEC.read_text(encoding="utf-8"))["figures"] if f["id"] == fid)
+
+
+@pytest.mark.parametrize("plant,needle,named", [
+    (lambda fig: next(n for n in fig["nodes"] if n["id"] == "d-trace").update(label=["Trace at most 256 KiB, and no more, ever?"]), "does not fit", "d-trace"),
+    (lambda fig: next(n for n in fig["nodes"] if n["id"] == "r-wheels").update(x=340, y=160), "overlaps", "r-wheels"),
+    (lambda fig: fig["edges"][0].update(to="nowhere"), "unknown node 'nowhere'", "nowhere"),
+])
+def test_a_planted_label_overflow_overlap_or_dangling_edge_in_the_gate_diagram_is_refused_and_nothing_is_written(tmp_path, plant, needle, named):
+    repo = copy_tree(tmp_path)
+    assert run(repo, "--out", str(tmp_path / "control")).returncode == 0  # the control: the unplanted copy draws
+    spec_path = repo / "docs/figures/figures.json"
+    spec = json.loads(spec_path.read_text(encoding="utf-8"))
+    plant(next(f for f in spec["figures"] if f["id"] == "lane-gate-decision"))
+    spec_path.write_text(json.dumps(spec), encoding="utf-8")
+    out = tmp_path / "out"
+    r = run(repo, "--out", str(out))
+    assert r.returncode == 1 and "lane-gate-decision" in r.stderr and needle in r.stderr and named in r.stderr, r.stderr
+    assert "nothing was written" in r.stdout
+    assert not out.exists() or not list(out.glob("*.svg"))
+
+
+def test_the_gate_diagram_states_the_tests_the_order_and_the_thresholds_that_gate_py_defines():
+    source = GATE_PY.read_text(encoding="utf-8")
+    consts: dict[str, object] = {}
+    for stmt in ast.parse(source).body:
+        if isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name) and stmt.target.id == "LIVE_WHEELS":
+            consts["LIVE_WHEELS"] = ast.literal_eval(stmt.value)
+        elif isinstance(stmt, ast.Assign) and isinstance(stmt.targets[0], ast.Name) and stmt.targets[0].id in ("RUN_MS_GATE", "TRACE_BYTES_GATE"):
+            consts[stmt.targets[0].id] = eval(compile(ast.Expression(stmt.value), "gate.py", "eval"), {"__builtins__": {}})  # noqa: S307
+    assert set(consts) == {"LIVE_WHEELS", "RUN_MS_GATE", "TRACE_BYTES_GATE"}
+    fig = diagram_spec("lane-gate-decision")
+    text = {n["id"]: " ".join(n["label"]) for n in fig["nodes"]}
+    # the four decisions, in the order gate.py tests them (every test always runs: there is no early return)
+    order = ["not pure_python:", "if extra:", "if run_ms > RUN_MS_GATE:", "if trace_bytes > TRACE_BYTES_GATE:"]
+    positions = [source.index(o) for o in order]
+    assert positions == sorted(positions) and "return" not in source[source.index("def classify_lane"):source.index("return {")]
+    decisions = ["d-pure", "d-wheels", "d-run", "d-trace"]
+    nodes = {n["id"]: n for n in fig["nodes"]}
+    assert [nodes[d]["y"] for d in decisions] == sorted(nodes[d]["y"] for d in decisions) and all(nodes[d]["role"] == "decision" for d in decisions)
+    # the thresholds and the wheels, as the module states them
+    assert f"{consts['RUN_MS_GATE']:.0f} ms" in text["d-run"] and f"{consts['RUN_MS_GATE']:.0f}ms" in text["r-run"]
+    assert f"{consts['TRACE_BYTES_GATE'] // 1024} KiB" in text["d-trace"] and str(consts["TRACE_BYTES_GATE"]) in text["r-trace"]
+    assert all(w in text["r-wheels"] for w in consts["LIVE_WHEELS"])
+    # the reasons the module appends, word for word
+    assert "not pure-python" in text["r-pure"] and "wheels outside the live set" in text["r-wheels"]
+    assert "runtime exceeds the" in text["r-run"] and "trace_bytes" in text["r-trace"]
+    # the verdict dictionary lists the keys the module returns
+    for key in ("lane", "pure_python", "wheels", "trace_bytes", "run_ms_budget", "trace_bytes_budget", "reasons"):
+        assert key in text["verdict-dict"], key
+    assert "run_ms" not in text["verdict-dict"].replace("run_ms_budget", "")  # the measured run time is deliberately not stored

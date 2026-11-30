@@ -16,10 +16,8 @@ A person reads its captures (`frontend/gate-output/shots`): the gate measures, i
 
 *Figure: the measured gate in its place. The last block of the drawing is the gate that serves the build as GitHub Pages
 would and walks every route, group, sub-tab, case and variant at five sizes, in both themes and both languages; the
-blocks above it are what the gate walks. The drawing does not show the deploy chain (CI on `develop` and `main`, the
-deploy after CI succeeds on the same commit, `scripts/check_live.py` against the live site), which the next section
-states in words (the wiki's figure generator draws only the app's architecture drawings and charts of committed data,
-and the app has no drawing of the deploy). The
+blocks above it are what the gate walks. The deploy chain after the local gates (CI on `develop` and `main`, the deploy
+after CI succeeds on the same commit, `scripts/check_live.py` against the live site) is the figure of the next section. The
 drawing is the app's third architecture drawing, entry `architecture-web-flow` of `docs/figures/figures.json`.*
 
 ## The deploy
@@ -29,6 +27,15 @@ artifacts and the deploy place, builds the site with the base path `/` (the cust
 `scripts/check_live.py` against the live site: `build.json` names the pushed commit, every route answers with the app
 with and without its trailing slash, a missing file answers 404, and the artifact index answers JSON. It never trains,
 rebakes or recomputes (ADR-0069, ADR-0074).
+
+![The path of a release. The local gates run first: pytest, the bake when the science changed, npm run build, npm test and npm run gate. CI runs on every push to develop or main. The deploy workflow runs only when CI completes successfully on main; otherwise there is no deploy. Its build job checks the committed artifacts and builds the site on that commit, its deploy job publishes to GitHub Pages, and its live job runs scripts/check_live.py, which waits for build.json to name the pushed commit and then checks the routes, a missing file and the artifact index. The release is live only when those checks pass.](../figures/release-path.svg)
+
+*Figure: the path of a release, from the local gates to the live check. `ci.yml` starts on every push to `develop` or `main`;
+`deploy-pages.yml` starts only when a CI run completes on `main` and stays idle unless that run succeeded, so a push to
+`develop`, or a red CI on `main`, ends before the build. The three jobs of the deploy run in a chain (`build`, `deploy`,
+`live`), each on the commit CI passed. The live job retries for a bounded time (by default 20 tries, 15 seconds apart) while
+the host's cache catches up; when a check fails the job, and so the run, fails. The drawing is entry `release-path` of
+`docs/figures/figures.json`.*
 
 ## CI
 

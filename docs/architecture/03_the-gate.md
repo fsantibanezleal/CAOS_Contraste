@@ -14,13 +14,22 @@ Otherwise the artifact is `precompute`: the pipeline bakes it and the web replay
 verdict and its reasons are written into the artifact's `lane` block and into its manifest entry (`gate`), and
 `scripts/check_artifacts.py` fails when the two disagree.
 
+![The lane gate, classify_lane in data-pipeline/pipeline/core/gate.py. It receives four measures of an artifact and always runs four tests in this order: the engine is pure Python, its wheels are in the live set, a run takes at most 1500 ms, the trace is at most 256 KiB. A failed test records a reason. With any reason the lane is precompute, otherwise live. The verdict dictionary becomes the lane block of the artifact and the lane and gate of its manifest entry, and check_artifacts.py fails when the gate's lane differs from the entry's lane.](../figures/lane-gate-decision.svg)
+
+*Figure: the decision of `classify_lane()`, in the order of the code. The first bullet above is two tests, the engine and its
+wheels, so the gate runs four tests, not three, and it always runs all four (there is no early return): every failed test
+appends its reason, so an artifact that is both too slow and too large carries both reasons. The lane is `live` only when
+no reason was recorded. The dictionary the gate returns holds the lane, the engine flag, the wheels, the trace size, the two
+budgets and the reasons; the measured run time decides the verdict but is deliberately not stored, so that a re-run does not
+dirty git. The artifact's `lane` block takes the lane and the reasons, and the manifest entry takes the lane and the whole
+dictionary (`gate`). The drawing is entry `lane-gate-decision` of `docs/figures/figures.json`.*
+
 ![Contraste end to end. Sources (public data, generators with a known truth, four licence classes) feed the offline pipeline: ingest, a leakage-safe split, the model ladder, the validation battery and the export of two contracts. The web replays the committed artifacts and recomputes the light parts live, held to the pipeline by parity tests.](../figures/architecture-lanes.svg)
 
 *Figure: the lanes the gate chooses between. Read the offline box (the export step writes the artifact and its verdict),
 the replay box (what a `precompute` artifact becomes in the web) and the live box (the arithmetic on committed records
 described next). The drawing is the app's second architecture drawing (entry `architecture-lanes` of
-`docs/figures/figures.json`); it does not draw the three tests of the gate in order, because the wiki's figure generator
-draws only the app's architecture drawings and charts of committed data, and the app has no drawing of the gate.*
+`docs/figures/figures.json`); the tests of the gate are in the figure above.*
 
 What the web recomputes live is not an engine run: it is arithmetic on committed records (adding a points table,
 adding the EBM's term scores, comparing p-values with the reader's thresholds, interpolating a cut-off curve), held

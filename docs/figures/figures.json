@@ -427,6 +427,81 @@
         {"label": "Unwrapped", "document": "data/derived/C11/rates-2022.json", "x": "/outputs/conformal/rows/*/unwrapped/expected_exceedances", "y": "/outputs/conformal/rows/*/unwrapped/n_exceedances"},
         {"label": "Wrapped", "document": "data/derived/C11/rates-2022.json", "x": "/outputs/conformal/rows/*/wrapped/expected_exceedances", "y": "/outputs/conformal/rows/*/wrapped/n_exceedances"}
       ]
+    },
+    {
+      "id": "lane-gate-decision",
+      "kind": "diagram",
+      "title": "How the lane gate decides: four tests, one verdict, two records",
+      "alt": "The lane gate, classify_lane in data-pipeline/pipeline/core/gate.py. It receives four measures of an artifact and always runs four tests in this order: the engine is pure Python, its wheels are in the live set, a run takes at most 1500 ms, the trace is at most 256 KiB. A failed test records a reason. With any reason the lane is precompute, otherwise live. The verdict dictionary becomes the lane block of the artifact and the lane and gate of its manifest entry, and check_artifacts.py fails when the gate's lane differs from the entry's lane.",
+      "height": 816,
+      "sources": ["data-pipeline/pipeline/core/gate.py", "data-pipeline/pipeline/stages/export.py", "scripts/check_artifacts.py"],
+      "nodes": [
+        {"id": "enter", "role": "step", "x": 30, "y": 48, "w": 260, "h": 76, "label": ["classify_lane() receives", "pure_python, wheels, run_ms and", "trace_bytes; all four tests run,", "in this order"]},
+        {"id": "d-pure", "role": "decision", "x": 30, "y": 146, "w": 260, "h": 60, "label": ["Engine is pure Python?"]},
+        {"id": "d-wheels", "role": "decision", "x": 30, "y": 228, "w": 260, "h": 60, "label": ["Wheels in the live set?"]},
+        {"id": "d-run", "role": "decision", "x": 30, "y": 310, "w": 260, "h": 60, "label": ["Run at most 1500 ms?"]},
+        {"id": "d-trace", "role": "decision", "x": 30, "y": 392, "w": 260, "h": 60, "label": ["Trace at most 256 KiB?"]},
+        {"id": "d-verdict", "role": "decision", "x": 30, "y": 474, "w": 260, "h": 60, "label": ["Any reason recorded?"]},
+        {"id": "res-live", "role": "result", "x": 30, "y": 556, "w": 260, "h": 48, "label": ["lane: live", "re-run in the browser"]},
+        {"id": "r-pure", "role": "step", "x": 340, "y": 154, "w": 364, "h": 44, "label": ["Not live. Reason recorded:", "not pure-python"]},
+        {"id": "r-wheels", "role": "step", "x": 340, "y": 222, "w": 364, "h": 72, "label": ["Not live. Reason recorded:", "wheels outside the live set: [list]", "live set: numpy, scipy,", "statsmodels, riskvalidation"]},
+        {"id": "r-run", "role": "step", "x": 340, "y": 318, "w": 364, "h": 44, "label": ["Not live. Reason recorded:", "runtime exceeds the 1500ms budget"]},
+        {"id": "r-trace", "role": "step", "x": 340, "y": 400, "w": 364, "h": 44, "label": ["Not live. Reason recorded:", "trace_bytes <size> > 262144"]},
+        {"id": "res-precompute", "role": "result", "x": 340, "y": 482, "w": 364, "h": 44, "label": ["lane: precompute", "the pipeline bakes it, the web replays it"]},
+        {"id": "verdict-dict", "role": "store", "x": 340, "y": 548, "w": 364, "h": 64, "label": ["The verdict dictionary:", "lane, pure_python, wheels, trace_bytes,", "run_ms_budget, trace_bytes_budget, reasons"]},
+        {"id": "artifact-block", "role": "store", "x": 340, "y": 632, "w": 160, "h": 44, "label": ["Artifact lane", "block: lane, reasons"]},
+        {"id": "manifest-entry", "role": "store", "x": 544, "y": 632, "w": 160, "h": 44, "label": ["Manifest entry:", "lane and gate"]},
+        {"id": "check-artifacts", "role": "step", "x": 544, "y": 698, "w": 160, "h": 62, "label": ["check_artifacts.py", "fails if gate.lane", "differs from lane"]}
+      ],
+      "edges": [
+        {"from": "enter", "to": "d-pure"},
+        {"from": "d-pure", "to": "d-wheels", "label": "next test"},
+        {"from": "d-wheels", "to": "d-run", "label": "next test"},
+        {"from": "d-run", "to": "d-trace", "label": "next test"},
+        {"from": "d-trace", "to": "d-verdict", "label": "all four done"},
+        {"from": "d-pure", "to": "r-pure", "label": "no"},
+        {"from": "d-wheels", "to": "r-wheels", "label": "no"},
+        {"from": "d-run", "to": "r-run", "label": "no"},
+        {"from": "d-trace", "to": "r-trace", "label": "no"},
+        {"from": "d-verdict", "to": "res-precompute", "label": "yes"},
+        {"from": "d-verdict", "to": "res-live", "label": "no"},
+        {"from": "res-precompute", "to": "verdict-dict"},
+        {"from": "res-live", "to": "verdict-dict"},
+        {"from": "verdict-dict", "to": "artifact-block", "route": "vh"},
+        {"from": "verdict-dict", "to": "manifest-entry", "route": "vh"},
+        {"from": "manifest-entry", "to": "check-artifacts"}
+      ]
+    },
+    {
+      "id": "release-path",
+      "kind": "diagram",
+      "title": "How a release reaches the live site: gates, CI, deploy, live check",
+      "alt": "The path of a release. The local gates run first: pytest, the bake when the science changed, npm run build, npm test and npm run gate. CI runs on every push to develop or main. The deploy workflow runs only when CI completes successfully on main; otherwise there is no deploy. Its build job checks the committed artifacts and builds the site on that commit, its deploy job publishes to GitHub Pages, and its live job runs scripts/check_live.py, which waits for build.json to name the pushed commit and then checks the routes, a missing file and the artifact index. The release is live only when those checks pass.",
+      "height": 776,
+      "sources": [".github/workflows/deploy-pages.yml", ".github/workflows/ci.yml", "scripts/check_live.py", "docs/architecture/07_deploy.md"],
+      "nodes": [
+        {"id": "local", "role": "step", "x": 30, "y": 48, "w": 360, "h": 62, "label": ["Local gates before a push: pytest,", "the bake when the science changed,", "npm run build, npm test, npm run gate"]},
+        {"id": "ci", "role": "step", "x": 30, "y": 132, "w": 360, "h": 62, "label": ["CI (ci.yml) on every push to", "develop or main: jobs checks,", "product-plants, web and guards"]},
+        {"id": "d-ci", "role": "decision", "x": 30, "y": 216, "w": 360, "h": 60, "label": ["CI finished green on main?"]},
+        {"id": "no-deploy", "role": "step", "x": 440, "y": 215, "w": 264, "h": 62, "label": ["No deploy. A develop push, or a", "CI that did not succeed, stops", "here: the deploy runs for main"]},
+        {"id": "build", "role": "step", "x": 30, "y": 298, "w": 360, "h": 76, "label": ["Build job, on the commit CI passed:", "check artifacts, units, deploy place;", "build the site with its base path;", "upload frontend/dist"]},
+        {"id": "deploy", "role": "step", "x": 30, "y": 396, "w": 360, "h": 48, "label": ["Deploy job: actions/deploy-pages", "publishes it to GitHub Pages"]},
+        {"id": "live", "role": "step", "x": 30, "y": 466, "w": 360, "h": 92, "label": ["Live job: scripts/check_live.py", "waits (20 tries) until build.json names the", "pushed commit; then every route answers", "200 HTML, with and without a trailing slash;", "a missing file is 404; the index is JSON"]},
+        {"id": "d-live", "role": "decision", "x": 30, "y": 580, "w": 360, "h": 60, "label": ["All live checks pass?"]},
+        {"id": "fail", "role": "step", "x": 440, "y": 579, "w": 264, "h": 62, "label": ["The live job fails: the run is", "red and the release is not", "confirmed"]},
+        {"id": "released", "role": "result", "x": 30, "y": 662, "w": 360, "h": 44, "label": ["The release is live and confirmed", "as the build that was pushed"]}
+      ],
+      "edges": [
+        {"from": "local", "to": "ci", "label": "push"},
+        {"from": "ci", "to": "d-ci"},
+        {"from": "d-ci", "to": "no-deploy", "label": "no"},
+        {"from": "d-ci", "to": "build", "label": "yes"},
+        {"from": "build", "to": "deploy"},
+        {"from": "deploy", "to": "live"},
+        {"from": "live", "to": "d-live"},
+        {"from": "d-live", "to": "fail", "label": "no"},
+        {"from": "d-live", "to": "released", "label": "yes"}
+      ]
     }
   ]
 }
