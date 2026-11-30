@@ -530,6 +530,10 @@ publicas públicas
 !points puntos
 !full completo (en "full allocation": asignación completa)
 !allocation asignación
+# E13 ruling 14: "caja de cristal", never "caja de vidrio"
+!vidrio cristal (en "caja de cristal")
+# R5 B11: the Basel Committee's framework is "Basilea" in a Spanish text (a label of the citations said "Basel CRE99")
+!basel Basilea
 # An English table or figure locator ("Table 8", "Figure 42") in a Spanish text is refused by check_spanish.py itself (LOCATOR).
 # English subscripts of a symbol in a Spanish text, read in a word joined by "_" (Score_ref, α_amber, K_reduced) or in the text of a
 # <sub> (α<sub>red</sub>): "_word the Spanish to write" (ruling 6, c30 B2). A part of a code key in Spanish prose that is one of
