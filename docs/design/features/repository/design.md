@@ -98,3 +98,11 @@ pointer to one number in a document. A value outside the axis grows the axis. Se
 "refs": [{"axis": "y", "value": 0.05, "label": "Size of the test"},
          {"axis": "y", "value": {"document": "data/derived/C06/limits.json", "pointer": "/outputs/green_limit"}, "label": "Green limit"}]
 ```
+
+**Intervals (`lo`, `hi`).** Beside `y`: whiskers on `bar` and `points`, a band on `line` and `step`. Both bounds are committed
+numbers; lo above y or hi below y fails the figure, and a null on both sides leaves no mark.
+
+```json
+{"label": "Estimate", "document": "data/derived/C20/windows.json", "x": "/outputs/windows/*/window", "y": "/outputs/windows/*/auc",
+ "lo": "/outputs/windows/*/auc_lo", "hi": "/outputs/windows/*/auc_hi"}
+```

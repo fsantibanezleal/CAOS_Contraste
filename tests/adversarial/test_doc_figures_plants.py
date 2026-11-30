@@ -212,6 +212,7 @@ PDOC = {
     "provenance": {"licence_classes": {"src": "mirror-allowed"}},
     "names": ["g1", "g2", "g3"], "vals": [1.0, 2.0, 3.0], "total": 2.5, "list": [1.0, 2.0],
     "long_names": ["A-label-of-very-many-characters-%d-extends-far-beyond-the-margin" % i for i in range(14)], "many_vals": [1.0] * 14,
+    "lo": [0.5, 1.5, 2.5], "hi": [1.5, 2.5, 3.5], "gt": [2.0, 3.0, 4.0],
     "holes": [{"v": 1.0}, None, {"v": 3.0}], "xs": [0.0, 1.0, 2.0],
     "rungs": [{"rung": "P1", "x": 0.0, "v": 1.0}, {"rung": "P4", "x": 1.0, "v": 2.0}, {"rung": "P4", "x": 2.0, "v": 3.0}],
 }
@@ -226,6 +227,7 @@ def pchart(kind, **over):
 
 
 BASES = {
+    "bar-interval": pchart("bar", series=[{"label": "v", "document": D1, "x": "/names", "y": "/vals", "lo": "/lo", "hi": "/hi"}]),
     "line-refs": pchart("line", series=[{"label": "r", "document": D1, "x": "/xs", "y": "/vals"}], refs=[{"axis": "y", "value": 2.0, "label": "Target"}]),
     "bar-labels": pchart("bar", series=[{"label": "v", "document": D1, "x": "/names", "y": "/vals"}]),
     "line-null": pchart("line", series=[{"label": "r", "document": D1, "x": "/xs", "y": "/holes/*/v"}]),
@@ -251,6 +253,10 @@ PLANTS = [
     ("reference-on-a-category-chart-x-axis", "bar-labels", {"refs": [{"axis": "x", "value": 1.0, "label": "Target"}]}, "axis 'y' only"),
     ("reference-with-a-diagonal", "line-refs", {"diagonal": "Perfect"}, "takes no refs"),
     ("reference-not-positive-on-a-log-axis", "line-refs", {"y": {"label": "y axis", "scale": "log"}, "refs": [{"axis": "y", "value": 0.0, "label": "Target"}]}, "log axis"),
+    ("interval-lo-above-y-draws-no-whisker", "bar-interval", {"series": [{"label": "v", "document": D1, "x": "/names", "y": "/vals", "lo": "/gt", "hi": "/hi"}]}, "above y"),
+    ("interval-hi-below-y", "bar-interval", {"series": [{"label": "v", "document": D1, "x": "/names", "y": "/vals", "lo": "/lo", "hi": "/lo"}]}, "below y"),
+    ("interval-with-lo-only", "bar-interval", {"series": [{"label": "v", "document": D1, "x": "/names", "y": "/vals", "lo": "/lo"}]}, "go together"),
+    ("interval-of-unequal-length", "bar-interval", {"series": [{"label": "v", "document": D1, "x": "/names", "y": "/vals", "lo": "/lo", "hi": "/list"}]}, "unequal length"),
 ]
 
 

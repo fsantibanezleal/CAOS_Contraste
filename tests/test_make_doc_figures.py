@@ -912,3 +912,93 @@ def test_several_reference_lines_differ_in_pattern_so_the_legend_tells_them_apar
     patterns = [e.get("style") for e in lines[:3]]
     assert len(set(patterns)) == 3, patterns
     assert [e.get("style") for e in lines[3:]] == patterns   # the legend repeats the pattern of its line
+
+
+# ---- capability 6: intervals
+
+IDOC = {"provenance": {"licence_classes": {}}, "names": ["a", "b", "c", "d"], "xs": [0.0, 1.0, 2.0, 3.0],
+        "y": [2.0, 3.0, None, 4.0], "lo": [1.5, 2.0, None, 3.0], "hi": [2.5, 4.0, None, 6.5], "tot": 3.0, "tlo": 2.0, "thi": 3.5}
+
+
+def interval_chart(kind, fid="i1", **series_over):
+    s = {"label": "v", "document": DOC_REL, "y": "/y", "lo": "/lo", "hi": "/hi", **({"x": "/names"} if kind == "bar" else {"x": "/xs"}), **series_over}
+    return chart(fid=fid, chart_kind=kind, series=[s])
+
+
+def tree_i(tmp, fig, doc=IDOC):
+    tree(tmp, [fig], doc)
+
+
+@pytest.mark.parametrize("kind", ["bar", "points"])
+def test_whiskers_on_bars_and_points_run_from_lo_to_hi_in_the_style_blocks_colour(tmp_path, kind):
+    tree_i(tmp_path, interval_chart(kind))
+    text = build(tmp_path)["i1"]
+    root = ET.fromstring(text)
+    whiskers = [p for p in root.iter(f"{SVG}path") if p.get("class") == "wk"]
+    assert len(whiskers) == 3            # the null value has none
+    style = style_of(text)
+    light = style.split("@media")[0]
+    assert re.search(r"\.wk \{ stroke: #[0-9a-f]{6}; \}", light) and "stroke-width" in style
+    assert not re.search(r"stroke=\"#|style=\"[^\"]*stroke:", text.replace(style, ""))
+    assert "Series 'v' has 1 missing value" in text
+
+
+def test_a_band_on_a_line_and_a_step_uses_the_series_colour_at_the_opacity_of_the_style_block(tmp_path):
+    for kind in ("line", "step"):
+        sub = tmp_path / kind
+        sub.mkdir()
+        longer = {**IDOC, "xs": [0.0, 1.0, 2.0, 3.0, 4.0], "y": [2.0, 3.0, None, 4.0, 5.0], "lo": [1.5, 2.0, None, 3.0, 4.0], "hi": [2.5, 4.0, None, 6.5, 6.0]}
+        tree_i(sub, interval_chart(kind), longer)
+        text = build(sub)["i1"]
+        bands = [p for p in ET.fromstring(text).iter(f"{SVG}path") if p.get("class") == "fs0 bd"]
+        assert len(bands) == 2, kind     # the null value breaks the band as it breaks the line
+        assert re.search(r"\.bd \{[^}]*fill-opacity: 0\.\d+", style_of(text)) and "fill-opacity" not in text.replace(style_of(text), "")
+        assert all(b.get("d").endswith("Z") for b in bands)
+
+
+def test_the_axis_grows_to_hold_the_intervals_and_a_figure_without_them_keeps_its_style_block(tmp_path):
+    tree_i(tmp_path, interval_chart("bar"))
+    ticks = [float(t.text) for t in ET.fromstring(build(tmp_path)["i1"]).iter(f"{SVG}text") if t.get("class") == "tk" and t.get("x") == "66"]
+    assert max(ticks) >= 6.5
+    other = tmp_path / "o"
+    other.mkdir()
+    tree(other, [chart()])
+    plain = build(other)["c1"]
+    assert ".wk" not in plain and ".bd" not in plain
+
+
+def test_each_points_may_carry_an_interval_too(tmp_path):
+    fig = chart(fid="i2", chart_kind="bar", series=[{"label": "m", "each": [
+        {"document": DOC_REL, "x": "A", "y": "/tot", "lo": "/tlo", "hi": "/thi"}, {"document": DOC_REL, "x": "B", "y": "/tot", "lo": "/tlo", "hi": "/thi"}]}])
+    tree_i(tmp_path, fig)
+    root = ET.fromstring(build(tmp_path)["i2"])
+    assert len([p for p in root.iter(f"{SVG}path") if p.get("class") == "wk"]) == 2
+
+
+@pytest.mark.parametrize("over,doc,needle", [
+    ({"lo": "/hi", "hi": "/lo"}, IDOC, "above"),                                   # lo above y: no whisker is drawn, the figure fails
+    ({"hi": "/lo"}, IDOC, "below"),                                                # hi below y
+    ({"lo": "/names"}, IDOC, "non-numeric"),
+    ({"hi": "/xs"}, {**IDOC, "xs": [0.0, 1.0, 2.0]}, "unequal length"),
+    ({"hi": None}, IDOC, "'lo' and 'hi' go together"),
+    ({"lo": None}, IDOC, "'lo' and 'hi' go together"),
+    ({}, {**IDOC, "hi": [2.5, None, None, 6.5]}, "one side"),
+])
+def test_a_bad_interval_fails_naming_the_figure_and_the_reason(tmp_path, over, doc, needle):
+    s = {"label": "v", "document": DOC_REL, "x": "/names", "y": "/y", "lo": "/lo", "hi": "/hi"}
+    for k, v in over.items():
+        if v is None:
+            s.pop(k)
+        else:
+            s[k] = v
+    tree(tmp_path, [chart(fid="i3", chart_kind="bar", series=[s])], doc)
+    err = fail_of(tmp_path)
+    assert err.fid == "i3" and needle in err.reason, err
+
+
+def test_an_interval_on_a_log_axis_needs_a_positive_bound(tmp_path):
+    fig = interval_chart("points", fid="i4", lo="/lo")
+    fig["y"] = {"label": "y", "scale": "log"}
+    tree_i(tmp_path, fig, {**IDOC, "lo": [0.0, 2.0, None, 3.0]})
+    err = fail_of(tmp_path)
+    assert err.fid == "i4" and "log axis" in err.reason

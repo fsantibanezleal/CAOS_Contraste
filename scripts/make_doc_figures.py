@@ -60,6 +60,13 @@ values only):
    specification fixes. A figure fails when ``axis`` is neither, the value is not a number or is null in its document, a label is
    missing, a line repeats, the entry also has a ``diagonal``, or a log axis meets a value that is not positive.
 
+6. Intervals: a series may hold ``lo`` and ``hi`` pointers beside ``y`` (both, or neither; on ``each`` every point has ``lo`` and ``hi``
+   pointers to one number): whiskers on ``bar`` and ``points`` (a stem from lo to hi with a cap at each end, drawn in the ``fg`` colour),
+   a band on ``line`` and ``step`` (the series colour at the low opacity of the ``bd`` rule of the style block, broken where the line
+   breaks). The axis grows to hold them. A figure fails when lo is above y, hi is below y, an interval is null on one side (both null
+   leaves no mark), the lengths differ, only one of ``lo`` and ``hi`` is given, or a log axis meets a bound that is not positive. The
+   ``wk`` and ``bd`` rules are in the style block only of a figure that draws the mark.
+
 The output is deterministic: UTF-8, LF endings, no trailing space, the same bytes on every run and machine. ``--check`` writes
 nothing and fails (exit 1) when a committed figure differs from what the specification and the documents give today, when one is
 missing, or when ``docs/figures/`` holds an SVG the specification does not list: a re-baked document cannot leave a stale figure.
@@ -418,12 +425,27 @@ STATIC_RULES = [
 ]
 
 
-def style_block(pal: dict) -> str:
+# rules a figure carries only when it draws the mark (so a figure without it keeps its bytes): the static part, then the colour part
+EXTRA_STATIC = {
+    "wk": ".wk { stroke-width: 1.5; fill: none; }",
+    "bd": ".bd { fill-opacity: 0.18; stroke: none; }",
+}
+EXTRA_COLOUR = {
+    "wk": lambda p: f".wk {{ stroke: {p['fg']}; }}",
+}
+
+
+def style_block(pal: dict, used: set[str] | None = None) -> str:
     fonts = {"sans": pal["fonts"]["sans"], "mono": pal["fonts"]["mono"]}
-    lines = ["    " + r % fonts for r in STATIC_RULES]
-    lines += ["    " + r for r in css_rules(pal, "light")]
+    used = sorted(used or ())
+    lines = ["    " + r % fonts for r in STATIC_RULES] + ["    " + EXTRA_STATIC[k] for k in used]
+
+    def colours(mode: str) -> list[str]:
+        return css_rules(pal, mode) + [EXTRA_COLOUR[k](pal[mode]) for k in used if k in EXTRA_COLOUR]
+
+    lines += ["    " + r for r in colours("light")]
     lines.append("    @media (prefers-color-scheme: dark) {")
-    lines += ["      " + r for r in css_rules(pal, "dark")]
+    lines += ["      " + r for r in colours("dark")]
     lines.append("    }")
     return "\n".join(lines)
 
@@ -508,6 +530,22 @@ class CategoryLabels:
         return out
 
 
+def whisker(cx: float, y_lo: float, y_hi: float) -> str:
+    """An interval at x = cx: a stem from lo to hi with a cap of 3 px each side at both ends."""
+    return (f'<path class="wk" d="M{n(cx)} {n(y_lo)} V{n(y_hi)} M{n(cx - 3)} {n(y_hi)} H{n(cx + 3)} M{n(cx - 3)} {n(y_lo)} H{n(cx + 3)}"/>')
+
+
+def band_path(kind: str, seg: list[tuple[float, float, float]]) -> str:
+    """The closed band of a line or step: x with its pixel y at hi and at lo, forward along hi and back along lo."""
+    if kind == "line":
+        up = " ".join(f"L{n(x)} {n(hi)}" for x, hi, lo in seg[1:])
+        down = " ".join(f"L{n(x)} {n(lo)}" for x, hi, lo in reversed(seg))
+        return f"M{n(seg[0][0])} {n(seg[0][1])} {up} {down} Z"
+    up = " ".join(f"H{n(b[0])} V{n(b[1])}" for a, b in zip(seg, seg[1:]))
+    down = " ".join(f"V{n(a[2])} H{n(a[0])}" for a, b in zip(seg[:-1][::-1], seg[1:][::-1]))
+    return f"M{n(seg[0][0])} {n(seg[0][1])} {up} V{n(seg[-1][2])} {down} Z"
+
+
 def marker(shape: int, cx: float, cy: float, cls: str) -> str:
     r = 4.2
     if shape == 0:
@@ -548,8 +586,11 @@ class Series:
                 self.docs.append((rel, digest))
             return doc
 
+        self.los: list[float | None] | None = None   # the interval, when the series has one: lo and hi beside y
+        self.his: list[float | None] | None = None
         if "each" in spec:
             self.from_each(fid, spec, read, categorical)
+            self.check_interval(fid)
             return
         doc = read(spec.get("document"))
         xp, yp = spec.get("x"), spec.get("y")
@@ -570,6 +611,28 @@ class Series:
         else:
             self.points = []
             self.missing = sum(1 for y in self.ys if y is None)
+        if ("lo" in spec) != ("hi" in spec):
+            raise FigureError(fid, f"series {self.label}: 'lo' and 'hi' go together")
+        if "lo" in spec:
+            self.los = numeric_list(fid, f"series {self.label} lo", spec["lo"], resolve(fid, doc, spec["lo"]))
+            self.his = numeric_list(fid, f"series {self.label} hi", spec["hi"], resolve(fid, doc, spec["hi"]))
+            if not len(self.los) == len(self.his) == len(self.ys):
+                raise FigureError(fid, f"series {self.label}: y has {len(self.ys)} values, lo {len(self.los)} and hi {len(self.his)} (series of unequal length)")
+        self.check_interval(fid)
+
+    def check_interval(self, fid: str) -> None:
+        """Every interval holds its value: lo at or below y, hi at or above it; both null leaves no whisker, one null fails."""
+        if self.los is None:
+            return
+        for i, (y, lo, hi) in enumerate(zip(self.ys, self.los, self.his)):
+            if y is None:
+                continue
+            if (lo is None) != (hi is None):
+                raise FigureError(fid, f"series {self.label}: the interval at index {i} is null on one side (lo and hi are both null or both numbers)")
+            if lo is not None and lo > y:
+                raise FigureError(fid, f"series {self.label}: lo {lo:g} is above y {y:g} at index {i}")
+            if hi is not None and hi < y:
+                raise FigureError(fid, f"series {self.label}: hi {hi:g} is below y {y:g} at index {i}")
 
     def from_each(self, fid: str, spec: dict, read, categorical: bool) -> None:
         """One value from each of several documents: each point is {document, x (its literal category), y (a pointer to one number)}."""
@@ -580,6 +643,8 @@ class Series:
             raise FigureError(fid, f"series {self.label}: 'each' must be a non-empty list of {{document, x, y}}")
         xs: list[object] = []
         ys: list[float | None] = []
+        los: list[float | None] = []
+        his: list[float | None] = []
         for i, item in enumerate(items):
             if not isinstance(item, dict):
                 raise FigureError(fid, f"series {self.label}: each[{i}] is not an object")
@@ -591,6 +656,15 @@ class Series:
                 raise FigureError(fid, f"series {self.label} each[{i}]: x must be a number on a numeric chart")
             xs.append(x)
             ys.append(one_number(fid, f"series {self.label} each[{i}] y", item.get("y"), doc))
+            if ("lo" in item) != ("hi" in item):
+                raise FigureError(fid, f"series {self.label} each[{i}]: 'lo' and 'hi' go together")
+            if "lo" in item:
+                los.append(one_number(fid, f"series {self.label} each[{i}] lo", item["lo"], doc))
+                his.append(one_number(fid, f"series {self.label} each[{i}] hi", item["hi"], doc))
+        if los or his:
+            if len(los) != len(items):
+                raise FigureError(fid, f"series {self.label}: every point of 'each' carries lo and hi, or none does")
+            self.los, self.his = los, his
         if categorical:
             dup = sorted({c for c in xs if xs.count(c) > 1})
             if dup:
@@ -676,6 +750,9 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
         raise FigureError(fid, "no value to draw: every value is null")
     if not cat:
         ydata = [y for s in series for x, y in s.points if x is not None and y is not None]
+    for s in series:
+        if s.los is not None:
+            ydata += [v for y, lo, hi in zip(s.ys, s.los, s.his) if y is not None for v in (lo, hi) if v is not None]
     refs = read_refs(fid, fig, docs, cat)
     if refs and diagonal is not None:
         raise FigureError(fid, "a figure with a diagonal takes no refs: the diagonal is its reference line")
@@ -769,6 +846,7 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
         else:
             add(f'<line class="rf"{ref_dash(k)} x1="{n(px(value))}" y1="{top}" x2="{n(px(value))}" y2="{plot_bottom}"/>')
     notes: list[str] = []
+    used_styles: set[str] = set()
     for s in series:
         cls_l, cls_f = f"ls{s.idx}", f"fs{s.idx}"
         if cat:
@@ -783,6 +861,9 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
                 x0 = left + i * band + (band - group) / 2 + s.idx * each
                 y1 = py(y)
                 add(f'<rect class="{cls_f}" x="{n(x0)}" y="{n(min(y1, base))}" width="{n(max(each - 1, 1))}" height="{n(max(abs(base - y1), 0.5))}"/>')
+                if s.los is not None and s.los[i] is not None:
+                    add(whisker(x0 + max(each - 1, 1) / 2, py(s.los[i]), py(s.his[i])))
+                    used_styles.add("wk")
             if s.missing:
                 notes.append(f"Series '{s.label}' has {s.missing} missing value{'s' if s.missing != 1 else ''} (null in the document); no bar is drawn there.")
             continue
@@ -803,6 +884,19 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
                 for (xa, ya), (xb, yb) in zip(seg, seg[1:]):
                     d += f" L{n(xb)} {n(yb)}" if kind == "line" else f" H{n(xb)} V{n(yb)}"
                 d_parts.append(d)
+            if s.los is not None:
+                run: list[tuple[float, float, float]] = []
+                runs = [run]
+                for (x, y), lo, hi in zip(s.points, s.los, s.his):
+                    if x is None or y is None or lo is None:
+                        run = []
+                        runs.append(run)
+                    else:
+                        run.append((px(x), py(hi), py(lo)))
+                for seg in runs:
+                    if len(seg) >= 2:
+                        add(f'<path class="{cls_f} bd" d="{band_path(kind, seg)}"/>')
+                        used_styles.add("bd")
             dash = f' stroke-dasharray="{DASHES[s.idx % len(DASHES)]}"' if DASHES[s.idx % len(DASHES)] else ""
             add(f'<path class="{cls_l}" fill="none" stroke-width="2" stroke-linejoin="round"{dash} d="{" ".join(d_parts)}"/>')
             if kind == "line" and len(pts) <= 40:
@@ -810,9 +904,12 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
                     if p is not None:
                         add(f'<circle class="{cls_f}" cx="{n(p[0])}" cy="{n(p[1])}" r="2.6"/>')
         else:
-            for p in pts:
+            for k, p in enumerate(pts):
                 if p is not None:
                     add(marker(s.idx % 4, p[0], p[1], cls_f))
+                    if s.los is not None and s.los[k] is not None:
+                        add(whisker(p[0], py(s.los[k]), py(s.his[k])))
+                        used_styles.add("wk")
         if s.missing:
             what = "its line is broken there" if kind in ("line", "step") else "no marker is drawn there"
             notes.append(f"Series '{s.label}' has {s.missing} missing value{'s' if s.missing != 1 else ''} (null in the document); {what}.")
@@ -837,7 +934,7 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
     for i, c in enumerate(captions):
         add(f'<text class="cp" x="{left}" y="{caption_top + (i + 1) * L["caption_row"] - 3}">{escape(c)}</text>')
     description = " ".join([fig["alt"].strip()] + notes)
-    return assemble(fig, pal, W, height, out, description), description
+    return assemble(fig, pal, W, height, out, description, style=style_block(pal, used_styles)), description
 
 
 def assemble(fig: dict, pal: dict, width: int, height: int, body: list[str], description: str, comment: str | None = None, style: str | None = None) -> str:
