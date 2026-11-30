@@ -137,16 +137,16 @@ class Portfolio:
   names and `sum(ead) = 100000000.0`.
 
 Equation (technical report, `10-credit-capital.tex`, subsubsection "The single-factor model and the large homogeneous portfolio"). In the
-one-factor case the latent asset return of name $i$ is
+one-factor case the latent asset return of name $`i`$ is
 
-$$
+```math
 A_i=\sqrt{\rho}\,Z+\sqrt{1-\rho}\,\varepsilon_i,\qquad Z,\varepsilon_i\ \text{independent standard normal}
-$$
+```
 
-where $Z$ is the systematic factor shared by all names, $\varepsilon_i$ the idiosyncratic factor of name $i$ and $\rho\in(0,1)$ the asset
-correlation; name $i$ defaults when $A_i<\Phi^{-1}(\mathrm{PD})$, so its marginal default probability is $\mathrm{PD}$. Mapping to the
-signature: $\rho$ of name $i$ is `loadings[i, 0] ** 2` (the invariant above: `loadings[i, 0] = sqrt(rho_i)`), $\mathrm{PD}$ is `pd[i]`, and
-$Z$ is the single factor of `factor_corr` (the `1 x 1` identity). The multi-factor form is written under `simulate_gaussian`.
+where $`Z`$ is the systematic factor shared by all names, $`\varepsilon_i`$ the idiosyncratic factor of name $`i`$ and $`\rho\in(0,1)`$ the asset
+correlation; name $`i`$ defaults when $`A_i\lt \Phi^{-1}(\mathrm{PD})`$, so its marginal default probability is $`\mathrm{PD}`$. Mapping to the
+signature: $`\rho`$ of name $`i`$ is `loadings[i, 0] ** 2` (the invariant above: `loadings[i, 0] = sqrt(rho_i)`), $`\mathrm{PD}`$ is `pd[i]`, and
+$`Z`$ is the single factor of `factor_corr` (the `1 x 1` identity). The multi-factor form is written under `simulate_gaussian`.
 
 ### `riskvalidation.portfolio.portfolio.portfolio_from_groups`
 
@@ -179,13 +179,13 @@ def expected_loss(p: Portfolio) -> float: ...
 Equation (technical report, `10-credit-capital.tex`, subsubsection "The portfolio, its loss and its risk measures"). The default-mode loss over
 one year and its expectation are
 
-$$
+```math
 L=\sum_{i=1}^{N}\mathrm{EAD}_i\,\mathrm{LGD}_i\,D_i,\qquad \mathrm{EL}=\mathbb{E}[L]=\sum_i\mathrm{EAD}_i\,\mathbb{E}[\mathrm{LGD}_i]\,\mathrm{PD}_i
-$$
+```
 
-where $D_i$ is the default indicator of name $i$ and the second form holds when the loss given default is independent of default. Mapping:
-$N$ is `len(p.ead)`, $\mathrm{EAD}_i$ is `p.ead[i]`, $\mathbb{E}[\mathrm{LGD}_i]$ is `p.lgd[i]`, $\mathrm{PD}_i$ is `p.pd[i]`, and the return
-of the function is $\mathrm{EL}$ in the money of `p.currency` (the sum written in the first invariant above).
+where $`D_i`$ is the default indicator of name $`i`$ and the second form holds when the loss given default is independent of default. Mapping:
+$`N`$ is `len(p.ead)`, $`\mathrm{EAD}_i`$ is `p.ead[i]`, $`\mathbb{E}[\mathrm{LGD}_i]`$ is `p.lgd[i]`, $`\mathrm{PD}_i`$ is `p.pd[i]`, and the return
+of the function is $`\mathrm{EL}`$ in the money of `p.currency` (the sum written in the first invariant above).
 
 ### `riskvalidation.portfolio.portfolio.LossMeasures`
 
@@ -224,70 +224,70 @@ def lhp_measures(total_ead: float, lgd: float, pd: float, rho: float, levels: Se
   engine). The ES values are computed (quadrature, described above) and checked at `5e-6`.
 
 Equations (technical report, `10-credit-capital.tex`, subsubsection "The single-factor model and the large homogeneous portfolio"). Given the
-systematic factor $Z=z$ the defaults of the large homogeneous portfolio are independent with the conditional default probability
+systematic factor $`Z=z`$ the defaults of the large homogeneous portfolio are independent with the conditional default probability
 
-$$
+```math
 p(z)=\Phi\!\left(\frac{\Phi^{-1}(\mathrm{PD})-\sqrt{\rho}\,z}{\sqrt{1-\rho}}\right)
-$$
+```
 
-which decreases in $z$ (a low value of the factor is a bad year). Because $p$ is monotone, the default fraction $L_\infty$ of the portfolio has
+which decreases in $`z`$ (a low value of the factor is a bad year). Because $`p`$ is monotone, the default fraction $`L_\infty`$ of the portfolio has
 the distribution function and the value at risk
 
-$$
+```math
 \begin{aligned}
 \Pr(L_\infty\le x)&=\Phi\!\left(\frac{\sqrt{1-\rho}\,\Phi^{-1}(x)-\Phi^{-1}(\mathrm{PD})}{\sqrt{\rho}}\right),\\
 \operatorname{VaR}_q(L_\infty)&=\Phi\!\left(\frac{\Phi^{-1}(\mathrm{PD})+\sqrt{\rho}\,\Phi^{-1}(q)}{\sqrt{1-\rho}}\right),
 \end{aligned}
-$$
+```
 
-the second expression being the inverse of the first at $x=\operatorname{VaR}_q$. With exposure $\mathrm{EAD}$ and an expected loss given default
-$\mathrm{LGD}$ independent of default, the loss is $\mathrm{EAD}\cdot\mathrm{LGD}\cdot L_\infty$, the expected loss is
-$\mathrm{EL}=\mathrm{EAD}\cdot\mathrm{LGD}\cdot\mathrm{PD}$, and the expected shortfall and the economic capital at level $q$ are
+the second expression being the inverse of the first at $`x=\operatorname{VaR}_q`$. With exposure $`\mathrm{EAD}`$ and an expected loss given default
+$`\mathrm{LGD}`$ independent of default, the loss is $`\mathrm{EAD}\cdot\mathrm{LGD}\cdot L_\infty`$, the expected loss is
+$`\mathrm{EL}=\mathrm{EAD}\cdot\mathrm{LGD}\cdot\mathrm{PD}`$, and the expected shortfall and the economic capital at level $`q`$ are
 
-$$
+```math
 \operatorname{ES}_q=\frac{\mathrm{EAD}\,\mathrm{LGD}}{1-q}\int_{-\infty}^{\Phi^{-1}(1-q)}p(z)\,\varphi(z)\,\mathrm{d}z,\qquad
 \mathrm{EC}_q=\operatorname{VaR}_q-\mathrm{EL}
-$$
+```
 
-where $\varphi$ is the standard normal density and $\Phi^{-1}$ the standard normal quantile (`G` in the invariants above). Mapping to the
-signature: $\mathrm{EAD}$ is `total_ead`, $\mathrm{LGD}$ is `lgd`, $\mathrm{PD}$ is `pd`, $\rho$ is `rho`, and $q$ runs over `levels`; $p(z)$ is
-`engines.vasicek.conditional_pd(pd, rho, z)`; $\Pr(L_\infty\le x)$ is `lhp_cdf(x, pd, rho)` and $\operatorname{VaR}_q(L_\infty)$ is
+where $`\varphi`$ is the standard normal density and $`\Phi^{-1}`$ the standard normal quantile (`G` in the invariants above). Mapping to the
+signature: $`\mathrm{EAD}`$ is `total_ead`, $`\mathrm{LGD}`$ is `lgd`, $`\mathrm{PD}`$ is `pd`, $`\rho`$ is `rho`, and $`q`$ runs over `levels`; $`p(z)`$ is
+`engines.vasicek.conditional_pd(pd, rho, z)`; $`\Pr(L_\infty\le x)`$ is `lhp_cdf(x, pd, rho)` and $`\operatorname{VaR}_q(L_\infty)`$ is
 `lhp_quantile(q, pd, rho)`, a share of exposure, so the `var` field of each `LossMeasures` is `total_ead * lgd * lhp_quantile(q, pd, rho)`; `es`
-is $\operatorname{ES}_q$, `el` is $\mathrm{EL}$ and `ec` is $\mathrm{EC}_q$ with the money value at risk. The page's code-span form of the
+is $`\operatorname{ES}_q`$, `el` is $`\mathrm{EL}`$ and `ec` is $`\mathrm{EC}_q`$ with the money value at risk. The page's code-span form of the
 expected shortfall, `total_ead lgd E[p(Z) | Z <= G(1 - q)]`, is the same quantity: the factor mass of the region
-$z\le\Phi^{-1}(1-q)$ is $1-q$, which the factor $1/(1-q)$ divides out.
+$`z\le\Phi^{-1}(1-q)`$ is $`1-q`$, which the factor $`1/(1-q)`$ divides out.
 
 Equations (technical report, `10-credit-capital.tex`, subsubsection "The IRB capital requirement"). The IRB identity of the last invariant is
 this: for a corporate exposure the capital requirement per unit of exposure is
 
-$$
+```math
 \begin{aligned}
 K&=\left[\mathrm{LGD}\,\Phi\!\left(\frac{\Phi^{-1}(\mathrm{PD})}{\sqrt{1-R}}+\sqrt{\frac{R}{1-R}}\,\Phi^{-1}(0.999)\right)-\mathrm{PD}\cdot\mathrm{LGD}\right]
 \frac{1+(M - 2.5)\,b}{1-1.5\,b},\\
 b&=\big(0.11852-0.05478\ln\mathrm{PD}\big)^2
 \end{aligned}
-$$
+```
 
-with $M$ the effective maturity in years. Writing the argument of $\Phi$ as $\big(\Phi^{-1}(\mathrm{PD})+\sqrt{R}\,\Phi^{-1}(0.999)\big)/\sqrt{1-R}$
-shows that the bracket is $\mathrm{LGD}\,(\operatorname{VaR}_{0.999}-\mathrm{PD})$ of the equations above with $\rho=R$: the IRB formula is
+with $`M`$ the effective maturity in years. Writing the argument of $`\Phi`$ as $`\big(\Phi^{-1}(\mathrm{PD})+\sqrt{R}\,\Phi^{-1}(0.999)\big)/\sqrt{1-R}`$
+shows that the bracket is $`\mathrm{LGD}\,(\operatorname{VaR}_{0.999}-\mathrm{PD})`$ of the equations above with $`\rho=R`$: the IRB formula is
 the unexpected loss of the large homogeneous portfolio at the regulatory correlation, times the maturity adjustment (which the retail classes
-do not carry). The correlation depends on the class. With $w(\mathrm{PD})=(1-e^{-50\,\mathrm{PD}})/(1-e^{-50})$ and
-$w_{35}(\mathrm{PD})=(1-e^{-35\,\mathrm{PD}})/(1-e^{-35})$,
+do not carry). The correlation depends on the class. With $`w(\mathrm{PD})=(1-e^{-50\,\mathrm{PD}})/(1-e^{-50})`$ and
+$`w_{35}(\mathrm{PD})=(1-e^{-35\,\mathrm{PD}})/(1-e^{-35})`$,
 
-$$
+```math
 \begin{aligned}
 R_{\mathrm{corp}}&=0.12\,w+0.24\,(1-w),& R_{\mathrm{HVCRE}}&=0.12\,w+0.30\,(1-w),\\
 R_{\mathrm{mort}}&=0.15,& R_{\mathrm{QRRE}}&=0.04,\\
 R_{\mathrm{other}}&=0.03\,w_{35}+0.16\,(1-w_{35}),
 \end{aligned}
-$$
+```
 
 for corporates, high-volatility commercial real estate, residential mortgages, qualifying revolving retail exposures and other retail. These
-two functions are those of the existing engine and are reused, not implemented here: $K$ is
-`regulatory.irb.capital_requirement(asset_class, pd, lgd, ...).k` and $R$ is `regulatory.irb.correlation(asset_class, pd, ...)`, whose goldens in
-the reuse table (0.15 for `residential_mortgage`, 0.04 for `qrre`) are $R_{\mathrm{mort}}$ and $R_{\mathrm{QRRE}}$. For a retail class
-without the maturity adjustment, $K=\mathrm{LGD}\,(\operatorname{VaR}_{0.999}-\mathrm{PD})$ at $\rho=R$, which is the statement of the `ec`
-invariant of `lhp_measures` ($\mathrm{EC}_{0.999}$ per unit of exposure equals the IRB form $K$) and the golden `0.45 * (0.176329 - 0.02) = 0.070348`.
+two functions are those of the existing engine and are reused, not implemented here: $`K`$ is
+`regulatory.irb.capital_requirement(asset_class, pd, lgd, ...).k` and $`R`$ is `regulatory.irb.correlation(asset_class, pd, ...)`, whose goldens in
+the reuse table (0.15 for `residential_mortgage`, 0.04 for `qrre`) are $`R_{\mathrm{mort}}`$ and $`R_{\mathrm{QRRE}}`$. For a retail class
+without the maturity adjustment, $`K=\mathrm{LGD}\,(\operatorname{VaR}_{0.999}-\mathrm{PD})`$ at $`\rho=R`$, which is the statement of the `ec`
+invariant of `lhp_measures` ($`\mathrm{EC}_{0.999}`$ per unit of exposure equals the IRB form $`K`$) and the golden `0.45 * (0.176329 - 0.02) = 0.070348`.
 
 ### `riskvalidation.portfolio.portfolio.var_from_sample`
 
@@ -311,17 +311,17 @@ def es_from_sample(losses: np.ndarray, q: float) -> float: ...
   (`(9/10 + (0.9 - 0.85) * 8) / 0.15 = 1.3 / 0.15`; hand-computed).
 
 Equation (technical report, `10-credit-capital.tex`, subsubsection "The portfolio, its loss and its risk measures"; it serves `var_from_sample`
-and `es_from_sample`). For a sample of $S$ losses sorted ascending, $L_{(1)}\le\dots\le L_{(S)}$, and $k=\lceil qS-10^{-9}\rceil$, the
+and `es_from_sample`). For a sample of $`S`$ losses sorted ascending, $`L_{(1)}\le\dots\le L_{(S)}`$, and $`k=\lceil qS-10^{-9}\rceil`$, the
 estimators of the value at risk and of the expected shortfall are
 
-$$
+```math
 \widehat{\operatorname{VaR}}=L_{(k)},\qquad
-\widehat{\operatorname{ES}}=\frac{1}{1-q}\left[\sum_{i>k}\frac{L_{(i)}}{S}+\Big(\frac kS-q\Big)L_{(k)}\right]
-$$
+\widehat{\operatorname{ES}}=\frac{1}{1-q}\left[\sum_{i\gt k}\frac{L_{(i)}}{S}+\Big(\frac kS-q\Big)L_{(k)}\right]
+```
 
-in which the boundary scenario carries the fractional probability mass, so that the tail has mass exactly $1-q$ (the weights of Acerbi and
-Tasche). Mapping: $S$ is `len(losses)`, $L_{(i)}$ is the `i`-th smallest entry of `losses`, $q$ is `q`, $\widehat{\operatorname{VaR}}$ is the
-return of `var_from_sample` and $\widehat{\operatorname{ES}}$ the return of `es_from_sample`. The page's conventions write the same two
+in which the boundary scenario carries the fractional probability mass, so that the tail has mass exactly $`1-q`$ (the weights of Acerbi and
+Tasche). Mapping: $`S`$ is `len(losses)`, $`L_{(i)}`$ is the `i`-th smallest entry of `losses`, $`q`$ is `q`, $`\widehat{\operatorname{VaR}}`$ is the
+return of `var_from_sample` and $`\widehat{\operatorname{ES}}`$ the return of `es_from_sample`. The page's conventions write the same two
 estimators in code spans (`VaR = L_(k)` and `ES = (1/(1-q)) [ sum_{i>k} L_(i) / S + (k/S - q) L_(k) ]`).
 
 ### `riskvalidation.portfolio.portfolio.measures_from_sample`
@@ -371,16 +371,16 @@ def simulate_gaussian(p: Portfolio, n_scenarios: int, seed: int, chunk_scenarios
   `p(z) = Phi((G(0.01) - sqrt(0.3) z) / sqrt(0.7))`), and the simulated fraction of scenarios in which both default lies within 4 standard errors of it at `S = 2e7` (tolerance `1e-5`).
 
 Equation (technical report, `10-credit-capital.tex`, subsubsection "Copula simulation: Gaussian, multi-factor Gaussian and Student-t"). With
-$Z\sim N(0,\Sigma)$, loadings $\beta_i$ and independent standard normal $e_i$, obligor $i$ defaults when
+$`Z\sim N(0,\Sigma)`$, loadings $`\beta_i`$ and independent standard normal $`e_i`$, obligor $`i`$ defaults when
 
-$$
-A_i=\beta_i^{\top}Z+\sqrt{1-\beta_i^{\top}\Sigma\,\beta_i}\;e_i<\Phi^{-1}(\mathrm{PD}_i)
-$$
+```math
+A_i=\beta_i^{\top}Z+\sqrt{1-\beta_i^{\top}\Sigma\,\beta_i}\;e_i\lt \Phi^{-1}(\mathrm{PD}_i)
+```
 
-and loses $\mathrm{EAD}_i\,\mathrm{LGD}_i$; the idiosyncratic scale uses $\beta_i^{\top}\Sigma\beta_i$ so that $A_i$ has unit variance, which
-equals $\beta_i^{\top}\beta_i$ for one factor and for uncorrelated factors. Mapping: $\beta_i$ is `p.loadings[i]` (the row of length `F`),
-$\Sigma$ is `p.factor_corr`, $\mathrm{PD}_i$ is `p.pd[i]`, the loss of a default is `p.ead[i] * p.lgd[i]`, and the loss of a scenario is the
-entry of `LossSample.losses`. The invariant above writes the same event with `G` for $\Phi^{-1}$.
+and loses $`\mathrm{EAD}_i\,\mathrm{LGD}_i`$; the idiosyncratic scale uses $`\beta_i^{\top}\Sigma\beta_i`$ so that $`A_i`$ has unit variance, which
+equals $`\beta_i^{\top}\beta_i`$ for one factor and for uncorrelated factors. Mapping: $`\beta_i`$ is `p.loadings[i]` (the row of length `F`),
+$`\Sigma`$ is `p.factor_corr`, $`\mathrm{PD}_i`$ is `p.pd[i]`, the loss of a default is `p.ead[i] * p.lgd[i]`, and the loss of a scenario is the
+entry of `LossSample.losses`. The invariant above writes the same event with `G` for $`\Phi^{-1}`$.
 
 ### `riskvalidation.portfolio.copula.simulate_student_t`
 
@@ -397,15 +397,15 @@ def simulate_student_t(p: Portfolio, nu: float, n_scenarios: int, seed: int, chu
   `0.0016473`, confirmed by `scipy.stats.multivariate_t.cdf`, and checked by simulation: `0.001653` with standard error `0.000009` at `S = 2e7`), above the Gaussian `0.000556`; tolerance `1e-5`.
 
 Equation (technical report, `10-credit-capital.tex`, subsubsection "Copula simulation: Gaussian, multi-factor Gaussian and Student-t"). The
-Student-t copula multiplies the asset return by a common mixing variable, and obligor $i$ defaults when
+Student-t copula multiplies the asset return by a common mixing variable, and obligor $`i`$ defaults when
 
-$$
-A_i=\sqrt{W}\Big(\beta_i^{\top}Z+\sqrt{1-\beta_i^{\top}\Sigma\,\beta_i}\;e_i\Big)<t_\nu^{-1}(\mathrm{PD}_i),\qquad W=\nu/\chi^2_\nu,\ \nu>2
-$$
+```math
+A_i=\sqrt{W}\Big(\beta_i^{\top}Z+\sqrt{1-\beta_i^{\top}\Sigma\,\beta_i}\;e_i\Big)\lt t_\nu^{-1}(\mathrm{PD}_i),\qquad W=\nu/\chi^2_\nu,\ \nu\gt 2
+```
 
-with $W$ independent of $Z$ and $e$ and $t_\nu^{-1}$ the quantile function of the Student distribution with $\nu$ degrees of freedom; it adds
-tail dependence while the marginals are unchanged. Mapping: $\nu$ is `nu` (the function raises `ValueError` unless `nu > 2`), $\beta_i$,
-$\Sigma$ and $\mathrm{PD}_i$ are those of `simulate_gaussian`, and $W$ is drawn once per scenario.
+with $`W`$ independent of $`Z`$ and $`e`$ and $`t_\nu^{-1}`$ the quantile function of the Student distribution with $`\nu`$ degrees of freedom; it adds
+tail dependence while the marginals are unchanged. Mapping: $`\nu`$ is `nu` (the function raises `ValueError` unless `nu > 2`), $`\beta_i`$,
+$`\Sigma`$ and $`\mathrm{PD}_i`$ are those of `simulate_gaussian`, and $`W`$ is drawn once per scenario.
 
 ### `riskvalidation.portfolio.copula.mc_standard_errors`
 
@@ -460,37 +460,37 @@ def pmf_stable(inp: CreditRiskPlusInput, n_max: int) -> np.ndarray: ...
   (`P(X = k) = Gamma(k + r) / (Gamma(r) k!) (1/(1 + s p))^r (s p / (1 + s p))^k` with `r = 1/s = 2`, `s = sigma2`, `p = 0.2`; computed). Tolerance `5e-7`.
 
 Equations (technical report, `10-credit-capital.tex`, subsubsection "CreditRisk+ and its stable recursion"). Exposures are integer multiples
-$\nu_i$ of a loss unit, $X=\sum_i\nu_iY_i$ with $Y_i$ Poisson of intensity $p_i\big(w_{0,i}+\sum_{k=1}^{K}w_{k,i}S_k\big)$, where
-$w_{0,i}+\sum_kw_{k,i}=1$ and the sector factors $S_k$ are independent gamma variables with mean one and variance $\sigma_k^2$. The probability
+$`\nu_i`$ of a loss unit, $`X=\sum_i\nu_iY_i`$ with $`Y_i`$ Poisson of intensity $`p_i\big(w_{0,i}+\sum_{k=1}^{K}w_{k,i}S_k\big)`$, where
+$`w_{0,i}+\sum_kw_{k,i}=1`$ and the sector factors $`S_k`$ are independent gamma variables with mean one and variance $`\sigma_k^2`$. The probability
 generating function of the loss in units is
 
-$$
+```math
 G(z)=\exp\!\Bigg(\sum_{i}w_{0,i}\,p_i\,(z^{\nu_i}-1)-\sum_{k=1}^{K}\frac{1}{\sigma_k^2}\ln\Big[1-\sigma_k^2\sum_{i}w_{k,i}\,p_i\,(z^{\nu_i}-1)\Big]\Bigg)
-$$
+```
 
-Write $P_k(z)=\sum_iw_{k,i}p_iz^{\nu_i}$, $\mu_k=P_k(1)$, $Q_k=P_k/\mu_k$ and $t_k=\sigma_k^2\mu_k/(1+\sigma_k^2\mu_k)$. Then
-$1-\sigma_k^2(P_k-\mu_k)=(1+\sigma_k^2\mu_k)(1-t_kQ_k)$ and $-\ln(1-t_kQ_k)=\sum_{j\ge1}b_{kj}z^j$, so that $\ln G(z)=\sum_ja_jz^j$ with
+Write $`P_k(z)=\sum_iw_{k,i}p_iz^{\nu_i}`$, $`\mu_k=P_k(1)`$, $`Q_k=P_k/\mu_k`$ and $`t_k=\sigma_k^2\mu_k/(1+\sigma_k^2\mu_k)`$. Then
+$`1-\sigma_k^2(P_k-\mu_k)=(1+\sigma_k^2\mu_k)(1-t_kQ_k)`$ and $`-\ln(1-t_kQ_k)=\sum_{j\ge1}b_{kj}z^j`$, so that $`\ln G(z)=\sum_ja_jz^j`$ with
 
-$$
+```math
 \begin{aligned}
 a_0&=-\sum_iw_{0,i}p_i-\sum_k\frac{\ln(1+\sigma_k^2\mu_k)}{\sigma_k^2},\qquad
 a_j=\sum_{i:\nu_i=j}w_{0,i}p_i+\sum_k\frac{b_{kj}}{\sigma_k^2},\\
-b_{kj}&=t_k\,q_{kj}+\frac{t_k}{j}\sum_{l<j}(j-l)\,b_{k,j-l}\,q_{kl},
+b_{kj}&=t_k\,q_{kj}+\frac{t_k}{j}\sum_{l\lt j}(j-l)\,b_{k,j-l}\,q_{kl},
 \end{aligned}
-$$
+```
 
-where $q_{kj}$ is the coefficient of $z^j$ in $Q_k$. From $G'=(\ln G)'G$ the probabilities $p_n=\Pr(X=n)$ of $n$ loss units follow:
+where $`q_{kj}`$ is the coefficient of $`z^j`$ in $`Q_k`$. From $`G'=(\ln G)'G`$ the probabilities $`p_n=\Pr(X=n)`$ of $`n`$ loss units follow:
 
-$$
+```math
 p_0=e^{a_0},\qquad n\,p_n=\sum_{j=1}^{n}j\,a_j\,p_{n-j}
-$$
+```
 
 Every term is nonnegative, so no subtraction of terms of opposite sign occurs and no probability is negative whatever the grid length. In
-these equations $p_i$ with a name index is the default probability of name $i$ and $p_n$ with a count index is the probability of $n$ loss
-units, as in the report. Mapping to the signature: $\nu_i$ is `inp.nu[i]`, $p_i$ is `inp.pd[i]`, $w_{0,i}$ is `inp.w0[i]`, $w_{k,i}$ is
-`inp.weights[i, k - 1]`, $\sigma_k^2$ is `inp.sigma2[k - 1]`, $K$ is `len(inp.sigma2)` ($K=0$ is the independent Poisson case, where the sector sums
-are empty), and $p_n$ is `pmf[n]` for $n=0,\dots,$ `n_max` (the mass beyond the grid is left out). The page's code-span form of $G(z)$ in the
-invariants is the first equation with `sigma2_k` for $\sigma_k^2$.
+these equations $`p_i`$ with a name index is the default probability of name $`i`$ and $`p_n`$ with a count index is the probability of $`n`$ loss
+units, as in the report. Mapping to the signature: $`\nu_i`$ is `inp.nu[i]`, $`p_i`$ is `inp.pd[i]`, $`w_{0,i}`$ is `inp.w0[i]`, $`w_{k,i}`$ is
+`inp.weights[i, k - 1]`, $`\sigma_k^2`$ is `inp.sigma2[k - 1]`, $`K`$ is `len(inp.sigma2)` ($`K=0`$ is the independent Poisson case, where the sector sums
+are empty), and $`p_n`$ is `pmf[n]` for $`n=0,\dots,`$ `n_max` (the mass beyond the grid is left out). The page's code-span form of $`G(z)`$ in the
+invariants is the first equation with `sigma2_k` for $`\sigma_k^2`$.
 
 ### `riskvalidation.portfolio.creditrisk_plus.pmf_panjer`
 
@@ -544,12 +544,12 @@ def delta(xi: float, q: float) -> float: ...
 Equation (technical report, `10-credit-capital.tex`, subsubsection "The granularity adjustment"; it is the second expression of the labelled
 equation of the simplified adjustment, written in full under `granularity_adjustment`). The factor of the simplified adjustment is
 
-$$
+```math
 \delta=(\alpha_q-1)\Big(\xi+\frac{1-\xi}{\alpha_q}\Big)
-$$
+```
 
-with $\alpha_q=\alpha_q(X)$ the $q$-quantile of the gamma factor of mean one and variance $1/\xi$. Mapping: $\delta$ is the return, $\xi$ is `xi`, $q$
-is `q` and $\alpha_q$ is `gamma_quantile(xi, q)`. The report's test vector is the page's golden (`xi = 0.25`, `q = 0.999`).
+with $`\alpha_q=\alpha_q(X)`$ the $`q`$-quantile of the gamma factor of mean one and variance $`1/\xi`$. Mapping: $`\delta`$ is the return, $`\xi`$ is `xi`, $`q`$
+is `q` and $`\alpha_q`$ is `gamma_quantile(xi, q)`. The report's test vector is the page's golden (`xi = 0.25`, `q = 0.999`).
 
 ### `riskvalidation.portfolio.granularity.lgd_variance`
 
@@ -589,15 +589,15 @@ class GranularityResult:
   (the first draft read eq. 17 as a ratio to `K*` and multiplied by it; the U7-S review, blocker B1, refuted that on the paper); nonnegative for `q >= 0.99`.
 
 Equation (technical report, `10-credit-capital.tex`, subsubsection "The granularity adjustment"). The large-portfolio quantile ignores the
-idiosyncratic risk left in a finite portfolio. With $L_n=\sum_is_iU_i$ the loss rate at exposure shares $s_i$, $X$ the systematic factor with
-density $h$, $\mu(x)=\mathbb{E}[L_n\mid X=x]$ and $\sigma^2(x)=\mathrm{V}[L_n\mid X=x]$, the gap of the portfolio quantile above the infinitely
+idiosyncratic risk left in a finite portfolio. With $`L_n=\sum_is_iU_i`$ the loss rate at exposure shares $`s_i`$, $`X`$ the systematic factor with
+density $`h`$, $`\mu(x)=\mathbb{E}[L_n\mid X=x]`$ and $`\sigma^2(x)=\mathrm{V}[L_n\mid X=x]`$, the gap of the portfolio quantile above the infinitely
 granular one, already a share of the exposure, is
 
-$$
+```math
 \mathrm{GA}=\alpha_q(L_n)-\mu\big(\alpha_q(X)\big)\approx-\frac{1}{2h(\alpha_q(X))}\left.\frac{\mathrm d}{\mathrm dx}\left[\frac{h(x)\,\sigma^2(x)}{\mu'(x)}\right]\right|_{x=\alpha_q(X)}
-$$
+```
 
-Mapping: the field `ga` is $\mathrm{GA}$ (a share of EAD, the quantity of the invariant above); `alpha_q` is $\alpha_q(X)$; the shares $s_i$ are the
+Mapping: the field `ga` is $`\mathrm{GA}`$ (a share of EAD, the quantity of the invariant above); `alpha_q` is $`\alpha_q(X)`$; the shares $`s_i`$ are the
 `share` argument of `granularity_adjustment`. The engine does not evaluate this general form: it evaluates the simplified form written under
 `granularity_adjustment` (the exact adjustment with second-order terms is not in 1.0.0).
 
@@ -620,22 +620,22 @@ def granularity_adjustment(share: np.ndarray, k: np.ndarray, pd: np.ndarray, lgd
   the dossier). Tolerance `5e-7`.
 
 Equation (technical report, `10-credit-capital.tex`, subsubsection "The granularity adjustment"). The Basel form is built on the single-factor
-CreditRisk+ model with a gamma factor of mean one and variance $1/\xi$, the conditional default probability $\pi_i(x)=\mathrm{PD}_i(1+\omega_i(x-1))$, the
-reserve $R_i=\mathbb{E}[\mathrm{LGD}_i]\,\mathrm{PD}_i$ and the capital $K_i$ of name $i$. With $K^{*}=\sum_is_iK_i$,
-$C_i=(\mathrm{V}[\mathrm{LGD}_i]+\mathbb{E}[\mathrm{LGD}_i]^2)/\mathbb{E}[\mathrm{LGD}_i]$,
-$\mathrm{V}[\mathrm{LGD}_i]=\gamma\,\mathbb{E}[\mathrm{LGD}_i](1-\mathbb{E}[\mathrm{LGD}_i])$ and $\alpha_q=\alpha_q(X)$, the simplified adjustment is
+CreditRisk+ model with a gamma factor of mean one and variance $`1/\xi`$, the conditional default probability $`\pi_i(x)=\mathrm{PD}_i(1+\omega_i(x-1))`$, the
+reserve $`R_i=\mathbb{E}[\mathrm{LGD}_i]\,\mathrm{PD}_i`$ and the capital $`K_i`$ of name $`i`$. With $`K^{*}=\sum_is_iK_i`$,
+$`C_i=(\mathrm{V}[\mathrm{LGD}_i]+\mathbb{E}[\mathrm{LGD}_i]^2)/\mathbb{E}[\mathrm{LGD}_i]`$,
+$`\mathrm{V}[\mathrm{LGD}_i]=\gamma\,\mathbb{E}[\mathrm{LGD}_i](1-\mathbb{E}[\mathrm{LGD}_i])`$ and $`\alpha_q=\alpha_q(X)`$, the simplified adjustment is
 
-$$
+```math
 \widetilde{\mathrm{GA}}=\frac{1}{2K^{*}}\sum_{i=1}^{n}s_i^{2}\,C_i\big(\delta\,(K_i+R_i)-K_i\big),\qquad
 \delta=(\alpha_q-1)\Big(\xi+\frac{1-\xi}{\alpha_q}\Big)
-$$
+```
 
-The capital $K_i$ is an input, as in the regulatory algorithm of the paper. Mapping to the signature: $s_i$ is `share[i]`, $K_i$ is `k[i]`,
-$\mathrm{PD}_i$ is `pd[i]`, $\mathbb{E}[\mathrm{LGD}_i]$ is `lgd_mean[i]`, $\gamma$ is `lgd_gamma`, $\xi$ is `xi`, $q$ is `q`, $n$ is `len(share)`;
-$R_i$ is `lgd_mean[i] * pd[i]`, $C_i$ is the entry `c[i]` of the result, $K^{*}$ is `k_star`, $\alpha_q$ is `alpha_q`, $\delta$ is `delta` and
-$\widetilde{\mathrm{GA}}$ is `ga`. The page's code-span form, `ga = (1 / (2 K*)) sum_i s_i^2 C_i (delta (K_i + R_i) - K_i)` with
+The capital $`K_i`$ is an input, as in the regulatory algorithm of the paper. Mapping to the signature: $`s_i`$ is `share[i]`, $`K_i`$ is `k[i]`,
+$`\mathrm{PD}_i`$ is `pd[i]`, $`\mathbb{E}[\mathrm{LGD}_i]`$ is `lgd_mean[i]`, $`\gamma`$ is `lgd_gamma`, $`\xi`$ is `xi`, $`q`$ is `q`, $`n`$ is `len(share)`;
+$`R_i`$ is `lgd_mean[i] * pd[i]`, $`C_i`$ is the entry `c[i]` of the result, $`K^{*}`$ is `k_star`, $`\alpha_q`$ is `alpha_q`, $`\delta`$ is `delta` and
+$`\widetilde{\mathrm{GA}}`$ is `ga`. The page's code-span form, `ga = (1 / (2 K*)) sum_i s_i^2 C_i (delta (K_i + R_i) - K_i)` with
 `C_i = (V[LGD_i] + E[LGD_i]^2) / E[LGD_i]`, is this equation. The report adds that the adjustment is zero in the limit of many names and
-proportional to $1/n$ for $n$ identical names, the page's invariant `ga * n` constant.
+proportional to $`1/n`$ for $`n`$ identical names, the page's invariant `ga * n` constant.
 
 ## Module `riskvalidation/portfolio/importance.py`
 
@@ -652,14 +652,14 @@ def twisted_pd(p: np.ndarray, c: np.ndarray, theta: float) -> np.ndarray: ...
 - Invariants: `p_theta = p exp(theta c) / (1 + p (exp(theta c) - 1))` (dossier 04 H.7); equals `p` at `theta = 0`; increasing in `theta`; stays in `(0, 1)`; `ValueError` for `theta < 0`.
 - Golden: `p = 0.1`, `c = 1`, `theta = ln 2`: `p_theta = 0.2 / 1.1 = 0.181818`.
 
-Equation (technical report, `10-credit-capital.tex`, subsubsection "Importance sampling of the Gaussian copula"). Given the factor value $z$, the
-conditional default probabilities $p_i(z)$ are twisted, with $c_i=\mathrm{EAD}_i\,\mathrm{LGD}_i$, to
+Equation (technical report, `10-credit-capital.tex`, subsubsection "Importance sampling of the Gaussian copula"). Given the factor value $`z`$, the
+conditional default probabilities $`p_i(z)`$ are twisted, with $`c_i=\mathrm{EAD}_i\,\mathrm{LGD}_i`$, to
 
-$$
+```math
 p_{i,\theta}(z)=\frac{p_i(z)\,e^{\theta c_i}}{1+p_i(z)\,(e^{\theta c_i}-1)}
-$$
+```
 
-with $\theta=\theta(z)\ge0$. Mapping: $p_i(z)$ is `p[i]`, $c_i$ is `c[i]`, $\theta$ is `theta` and $p_{i,\theta}(z)$ is the returned array. The page's
+with $`\theta=\theta(z)\ge0`$. Mapping: $`p_i(z)`$ is `p[i]`, $`c_i`$ is `c[i]`, $`\theta`$ is `theta` and $`p_{i,\theta}(z)`$ is the returned array. The page's
 code-span form is `p_theta = p exp(theta c) / (1 + p (exp(theta c) - 1))`.
 
 ### `riskvalidation.portfolio.importance.solve_theta`
@@ -708,15 +708,15 @@ def importance_sample_gaussian(p: Portfolio, threshold: float, n_scenarios: int,
   equals the plain `0.1` (it is the same event).
 
 Equation (technical report, `10-credit-capital.tex`, subsubsection "Importance sampling of the Gaussian copula"). The factor is drawn with a
-shifted mean $\mu$, and each scenario carries the likelihood ratio
+shifted mean $`\mu`$, and each scenario carries the likelihood ratio
 
-$$
+```math
 w=\exp\Big(-\theta L+\sum_i\ln\big(1+p_i\,(e^{\theta c_i}-1)\big)\Big)\exp\Big(-\mu^{\top}z+\tfrac12\mu^{\top}\mu\Big)
-$$
+```
 
-which is exact whatever $\theta(z)\ge0$ and $\mu$ are, so that the weights average one and the weighted loss averages the expected loss. Mapping: $w$
-is the entry of `ImportanceResult.weights` of the scenario, $L$ the entry of `ImportanceResult.losses`, $\mu$ is `factor_shift` (`F` entries), $z$ is
-the factor drawn in the scenario, $p_i$ the conditional default probability of name $i$ given $z$, $c_i=$ `ead[i] * lgd[i]`, and $\theta$ the root
+which is exact whatever $`\theta(z)\ge0`$ and $`\mu`$ are, so that the weights average one and the weighted loss averages the expected loss. Mapping: $`w`$
+is the entry of `ImportanceResult.weights` of the scenario, $`L`$ the entry of `ImportanceResult.losses`, $`\mu`$ is `factor_shift` (`F` entries), $`z`$ is
+the factor drawn in the scenario, $`p_i`$ the conditional default probability of name $`i`$ given $`z`$, $`c_i=`$ `ead[i] * lgd[i]`, and $`\theta`$ the root
 `solve_theta` finds for the threshold `threshold`. The page's code-span form of the likelihood ratio is this equation.
 
 ### `riskvalidation.portfolio.importance.weighted_var_es`
@@ -756,21 +756,21 @@ def es_contributions(group_losses: np.ndarray, losses: np.ndarray, q: float) -> 
 - Golden: `S = 10`, group 1 losses `[0, 1, ..., 9]`, group 2 losses `[0, 2, ..., 18]`, `losses = 3 * [0, ..., 9]`, `q = 0.9`: `es_from_sample = 27.0` and `RC = (9.0, 18.0)`, sum `27.0`.
 
 Equation (technical report, `10-credit-capital.tex`, subsubsection "Euler allocation and concentration"). For a positively homogeneous and
-differentiable risk measure $\varrho$ and the loss $L(u)=\sum_iu_iL_i$, the Euler principle allocates the capital in full:
+differentiable risk measure $`\varrho`$ and the loss $`L(u)=\sum_iu_iL_i`$, the Euler principle allocates the capital in full:
 
-$$
+```math
 \begin{aligned}
 \varrho(L)&=\sum_iu_i\left.\frac{\partial\varrho(L(u))}{\partial u_i}\right|_{u=1},\\
 \mathrm{RC}_i^{\operatorname{VaR}}&=\mathbb{E}\big[L_i\mid L=\operatorname{VaR}_q(L)\big],\qquad
 \mathrm{RC}_i^{\operatorname{ES}}=\mathbb{E}\big[L_i\mid L\ge\operatorname{VaR}_q(L)\big].
 \end{aligned}
-$$
+```
 
 Because conditioning on a single loss level is very noisy in simulation, the expected-shortfall contribution is computed with the weights of the
-sample estimator, $\mathrm{RC}_g=\frac1{1-q}\sum_sw_sL_{g,s}$, which adds up to the estimated expected shortfall exactly. Mapping: the group `g`
-plays the role of $i$; $L_{g,s}$ is `group_losses[s, g]`, $L$ (and $L_s$) is `losses`, $q$ is `q`, the weights $w_s$ are those of the
-Acerbi-Tasche estimator written under `es_from_sample`, and $\mathrm{RC}_g^{\operatorname{ES}}$ is the entry `g` of the return of `es_contributions`
-(the invariant `sum_g RC_g = es_from_sample(losses, q)`). The value-at-risk contribution $\mathrm{RC}_i^{\operatorname{VaR}}$ is the quantity
+sample estimator, $`\mathrm{RC}_g=\frac1{1-q}\sum_sw_sL_{g,s}`$, which adds up to the estimated expected shortfall exactly. Mapping: the group `g`
+plays the role of $`i`$; $`L_{g,s}`$ is `group_losses[s, g]`, $`L`$ (and $`L_s`$) is `losses`, $`q`$ is `q`, the weights $`w_s`$ are those of the
+Acerbi-Tasche estimator written under `es_from_sample`, and $`\mathrm{RC}_g^{\operatorname{ES}}`$ is the entry `g` of the return of `es_contributions`
+(the invariant `sum_g RC_g = es_from_sample(losses, q)`). The value-at-risk contribution $`\mathrm{RC}_i^{\operatorname{VaR}}`$ is the quantity
 estimated by `var_contributions_kernel` below. The page's `RC_g = E[L_g | L >= VaR_q]` is the right-hand equation.
 
 ### `riskvalidation.portfolio.euler.var_contributions_kernel`
@@ -789,13 +789,13 @@ def var_contributions_kernel(group_losses: np.ndarray, losses: np.ndarray, q: fl
 Equation (technical report, `10-credit-capital.tex`, subsubsection "Euler allocation and concentration"). The value-at-risk contribution is
 estimated by the Nadaraya-Watson kernel estimator
 
-$$
+```math
 \widehat{\mathrm{RC}}_g=\frac{\sum_s\kappa\big((L_s-\widehat{\operatorname{VaR}})/h\big)L_{g,s}}{\sum_s\kappa\big((L_s-\widehat{\operatorname{VaR}})/h\big)},\qquad h=1.06\,\mathrm{sd}(L)\,S^{-1/5}
-$$
+```
 
-with $\kappa$ the Gaussian kernel and a bandwidth of Silverman's rule (the contract's choice, since the paper names none). Mapping: $L_s$ is
-`losses[s]`, $L_{g,s}$ is `group_losses[s, g]`, $\widehat{\operatorname{VaR}}$ is `var_from_sample(losses, q)`, $S$ is `len(losses)`, $h$ is `bandwidth`
-(the default when it is `None`) and $\widehat{\mathrm{RC}}_g$ is the entry `g` of the return. The sum of the estimates agrees with the sample value at
+with $`\kappa`$ the Gaussian kernel and a bandwidth of Silverman's rule (the contract's choice, since the paper names none). Mapping: $`L_s`$ is
+`losses[s]`, $`L_{g,s}`$ is `group_losses[s, g]`, $`\widehat{\operatorname{VaR}}`$ is `var_from_sample(losses, q)`, $`S`$ is `len(losses)`, $`h`$ is `bandwidth`
+(the default when it is `None`) and $`\widehat{\mathrm{RC}}_g`$ is the entry `g` of the return. The sum of the estimates agrees with the sample value at
 risk within the document tolerance and not exactly, as the invariant above says.
 
 ### `riskvalidation.portfolio.euler.asrf_var_contributions`
@@ -868,19 +868,19 @@ def log_likelihood(rates: np.ndarray, pd: float, rho: float) -> float: ...
 Equations (technical report, `10-credit-capital.tex`, subsubsections "The single-factor model and the large homogeneous portfolio" and
 "Calibration from yearly loss rates and the tail back-test"). The density of the default fraction of the large homogeneous portfolio is
 
-$$
+```math
 f(x;\mathrm{PD},\rho)=\sqrt{\frac{1-\rho}{\rho}}\;\frac{\varphi\big(u(x)\big)}{\varphi\big(\Phi^{-1}(x)\big)},\qquad
 u(x)=\frac{\sqrt{1-\rho}\,\Phi^{-1}(x)-\Phi^{-1}(\mathrm{PD})}{\sqrt{\rho}}
-$$
+```
 
-and, taking each year as an independent draw $r_t=p(Z_t)$ of the yearly loss rates $r_1,\dots,r_T$, the log-likelihood is
+and, taking each year as an independent draw $`r_t=p(Z_t)`$ of the yearly loss rates $`r_1,\dots,r_T`$, the log-likelihood is
 
-$$
+```math
 \ell(\mathrm{PD},\rho)=\sum_{t=1}^{T}\ln f(r_t;\mathrm{PD},\rho)
-$$
+```
 
-Mapping: $f$ is `engines.vasicek.lhp_pdf(x, pd, rho)`, $r_t$ is `rates[t]`, $T$ is the number of usable years, $\mathrm{PD}$ is `pd`, $\rho$ is `rho` and
-$\ell$ is the return of `log_likelihood` (the page's `sum_t ln lhp_pdf(rate_t, pd, rho)`). `fit_ml` returns the maximiser of $\ell$, found by the
+Mapping: $`f`$ is `engines.vasicek.lhp_pdf(x, pd, rho)`, $`r_t`$ is `rates[t]`, $`T`$ is the number of usable years, $`\mathrm{PD}`$ is `pd`, $`\rho`$ is `rho` and
+$`\ell`$ is the return of `log_likelihood` (the page's `sum_t ln lhp_pdf(rate_t, pd, rho)`). `fit_ml` returns the maximiser of $`\ell`$, found by the
 Nelder-Mead simplex on the logit scale of both parameters; a year without a rate is excluded and counted, never interpolated.
 
 ### `riskvalidation.portfolio.asrf_fit.fit_ml`
@@ -911,13 +911,13 @@ def fit_moments(rates: np.ndarray) -> AsrfFit: ...
 Equation (technical report, `10-credit-capital.tex`, subsubsection "Calibration from yearly loss rates and the tail back-test"). The method of
 moments uses the fact that the second moment of the default fraction is the probability that two obligors default together:
 
-$$
+```math
 \mathbb{E}[L_\infty^2]=\mathbb{E}\big[p(Z)^2\big]=\Phi_2\big(\Phi^{-1}(\mathrm{PD}),\Phi^{-1}(\mathrm{PD});\rho\big)=\overline{r^2},\qquad \widehat{\mathrm{PD}}=\bar r
-$$
+```
 
-with $\Phi_2$ the bivariate normal distribution function with correlation $\rho$. The joint default probability increases in $\rho$ from
-$\mathrm{PD}^2$ to $\mathrm{PD}$, so the root is unique, and when $\overline{r^2}\le\mathrm{PD}^2$ there is no excess dispersion and the correlation
-is not identified. Mapping: $\bar r$ is `mean(rates)` and the returned `pd`, $\overline{r^2}$ is `mean(rates ** 2)`, and $\rho$ is the returned `rho`
+with $`\Phi_2`$ the bivariate normal distribution function with correlation $`\rho`$. The joint default probability increases in $`\rho`$ from
+$`\mathrm{PD}^2`$ to $`\mathrm{PD}`$, so the root is unique, and when $`\overline{r^2}\le\mathrm{PD}^2`$ there is no excess dispersion and the correlation
+is not identified. Mapping: $`\bar r`$ is `mean(rates)` and the returned `pd`, $`\overline{r^2}`$ is `mean(rates ** 2)`, and $`\rho`$ is the returned `rho`
 (the root of the middle equality). The page's invariant `Phi_2(G(pd), G(pd); rho) = mean(rates^2)` is this equation, and the `ValueError` for
 `mean(rates^2) <= pd^2` is the case without excess dispersion.
 
@@ -945,16 +945,16 @@ def profile_interval(rates: np.ndarray, level: float = 0.95) -> dict[str, tuple[
 - Golden: `chi2_1(0.95) / 2 = 1.920729` (`G(0.975)^2 / 2`, computed); the interval of `rho` on the quasi-sample of `fit_ml` contains `0.15`.
 
 Equation (technical report, `10-credit-capital.tex`, subsubsection "Calibration from yearly loss rates and the tail back-test"; the profile
-log-likelihood $\ell_P(\rho)=\max_{\mathrm{PD}}\ell(\mathrm{PD},\rho)$ is the first return of `profile_likelihood`). The uncertainty of the
+log-likelihood $`\ell_P(\rho)=\max_{\mathrm{PD}}\ell(\mathrm{PD},\rho)`$ is the first return of `profile_likelihood`). The uncertainty of the
 maximum-likelihood estimate is the likelihood-ratio interval
 
-$$
+```math
 \Big\{\rho:\ \ell_P(\rho)\ge\ell_{\max}-\tfrac12\chi^2_{1,0.95}\Big\},\qquad \tfrac12\chi^2_{1,0.95}=1.920729
-$$
+```
 
-Mapping: $\ell_{\max}$ is `fit_ml(rates).log_likelihood`, the level $0.95$ is the default of `level` (for another `level` the page's cutoff
-`max - chi2_1(level) / 2` applies), $\tfrac12\chi^2_{1,0.95}$ is the cutoff the document stores as `profile_likelihood.cutoff`, and the ends of the set are the
-`"rho"` entry of the return; the interval of $\mathrm{PD}$ is obtained the same way.
+Mapping: $`\ell_{\max}`$ is `fit_ml(rates).log_likelihood`, the level $`0.95`$ is the default of `level` (for another `level` the page's cutoff
+`max - chi2_1(level) / 2` applies), $`\tfrac12\chi^2_{1,0.95}`$ is the cutoff the document stores as `profile_likelihood.cutoff`, and the ends of the set are the
+`"rho"` entry of the return; the interval of $`\mathrm{PD}`$ is obtained the same way.
 
 ### `riskvalidation.portfolio.asrf_fit.bootstrap_interval`
 
@@ -982,13 +982,13 @@ def implied_factors(rates: np.ndarray, pd: float, rho: float) -> np.ndarray: ...
 Equation (technical report, `10-credit-capital.tex`, subsubsection "Calibration from yearly loss rates and the tail back-test"). The factor of a
 year implied by the fit is
 
-$$
+```math
 \hat z_t=\frac{\Phi^{-1}(\mathrm{PD})-\sqrt{1-\rho}\,\Phi^{-1}(r_t)}{\sqrt{\rho}}
-$$
+```
 
-the inverse of the conditional default probability $p(z)$ written under `lhp_measures`, decreasing in the loss rate. Mapping: $r_t$ is `rates[t]`,
-$\mathrm{PD}$ is `pd`, $\rho$ is `rho` and $\hat z_t$ is the entry `t` of the return; the page's `z_t = (G(pd) - sqrt(1 - rho) G(rate_t)) / sqrt(rho)`
-is this equation with `G` for $\Phi^{-1}$.
+the inverse of the conditional default probability $`p(z)`$ written under `lhp_measures`, decreasing in the loss rate. Mapping: $`r_t`$ is `rates[t]`,
+$`\mathrm{PD}`$ is `pd`, $`\rho`$ is `rho` and $`\hat z_t`$ is the entry `t` of the return; the page's `z_t = (G(pd) - sqrt(1 - rho) G(rate_t)) / sqrt(rho)`
+is this equation with `G` for $`\Phi^{-1}`$.
 
 ## Module `riskvalidation/validation/portfolio.py`
 
@@ -1016,15 +1016,15 @@ def tail_backtest(realised: np.ndarray, pd: float, rho: float, levels: Sequence[
   `p_value = 0.001460` (`1 - 0.99^6 - 6 * 0.01 * 0.99^5`), `light = "red"`.
 
 Equation (technical report, `10-credit-capital.tex`, subsubsection "Calibration from yearly loss rates and the tail back-test"). The fitted
-distribution is judged out of sample by counting the evaluation years whose rate exceeds its fitted $q$-quantile: under the fit each year exceeds
-it with probability $1-q$, so the count is binomial and the upper tail probability of the observed count $x_{\mathrm{obs}}$ out of $n$ years is
+distribution is judged out of sample by counting the evaluation years whose rate exceeds its fitted $`q`$-quantile: under the fit each year exceeds
+it with probability $`1-q`$, so the count is binomial and the upper tail probability of the observed count $`x_{\mathrm{obs}}`$ out of $`n`$ years is
 
-$$
+```math
 p_{\mathrm{back}}=\Pr\big(X\ge x_{\mathrm{obs}}\big),\qquad X\sim\mathrm{Binomial}(n,\,1-q)
-$$
+```
 
-Mapping: $q$ is `level`, $n$ is the number of usable years of `realised` (NaN years excluded), $x_{\mathrm{obs}}$ is `observed` of the level (and
-`statistic` at `primary_level`), the fitted $q$-quantile is `fitted_quantile = lhp_quantile(level, pd, rho)`, and $p_{\mathrm{back}}$ is `p_value`.
+Mapping: $`q`$ is `level`, $`n`$ is the number of usable years of `realised` (NaN years excluded), $`x_{\mathrm{obs}}`$ is `observed` of the level (and
+`statistic` at `primary_level`), the fitted $`q`$-quantile is `fitted_quantile = lhp_quantile(level, pd, rho)`, and $`p_{\mathrm{back}}`$ is `p_value`.
 The test has little power on a few years, so the p-value is shown beside the counts.
 
 ### `riskvalidation.validation.portfolio.mc_convergence`
@@ -1132,13 +1132,13 @@ The report states these formulas in prose or not at all, so the page adds no dis
 of their sections, unchanged. `Portfolio` (the loss is the equation of `expected_loss`), `portfolio_from_groups`, `LossMeasures`,
 `LossSample`, `mc_standard_errors` (the batch-means standard error, in prose), `CreditRiskPlusInput`, `pmf_panjer` (the Panjer recursion, in
 prose), `measures_from_pmf` (the discrete form of the estimator under `es_from_sample`, not numbered), `gamma_quantile`, `lgd_variance` and
-`k_creditrisk_plus` (the report writes the variance of the loss given default inside the text that defines $C_i$, and its
-$\pi_i(x)=\mathrm{PD}_i(1+\omega_i(x-1))$ in prose; the paper's equation 13 is not a numbered equation of the report), `solve_theta` (the root
-condition $\sum_ic_ip_{i,\theta}(z)=x$ is in the sentence after the twisted probability), `ImportanceResult`, `weighted_var_es` (the weighted
+`k_creditrisk_plus` (the report writes the variance of the loss given default inside the text that defines $`C_i`$, and its
+$`\pi_i(x)=\mathrm{PD}_i(1+\omega_i(x-1))`$ in prose; the paper's equation 13 is not a numbered equation of the report), `solve_theta` (the root
+condition $`\sum_ic_ip_{i,\theta}(z)=x`$ is in the sentence after the twisted probability), `ImportanceResult`, `weighted_var_es` (the weighted
 quantile and expected shortfall, in prose), `variance_ratio`, `asrf_var_contributions` (the report states
-$\mathrm{RC}_i=\mathrm{EAD}_i\mathrm{LGD}_i\,p_i\big(\Phi^{-1}(1-q)\big)$ in prose, with $p_i$ the conditional default probability written under
-`lhp_measures`), `hhi` and `effective_names` (the Herfindahl index $\sum_is_i^2$ and its inverse, in prose), `AsrfFit`, `fit_ml` (the maximiser
+$`\mathrm{RC}_i=\mathrm{EAD}_i\mathrm{LGD}_i\,p_i\big(\Phi^{-1}(1-q)\big)`$ in prose, with $`p_i`$ the conditional default probability written under
+`lhp_measures`), `hhi` and `effective_names` (the Herfindahl index $`\sum_is_i^2`$ and its inverse, in prose), `AsrfFit`, `fit_ml` (the maximiser
 of the log-likelihood written under `log_likelihood`), `profile_likelihood` (the profile log-likelihood is defined in the sentence of the
-profile interval), `bootstrap_interval`, `mc_convergence` ($z$ and its two-sided $p$, in prose), `euler_additivity`, `crp_recursion_vs_mc` (the
+profile interval), `bootstrap_interval`, `mc_convergence` ($`z`$ and its two-sided $`p`$, in prose), `euler_additivity`, `crp_recursion_vs_mc` (the
 Kolmogorov distance and its asymptotic law, in prose) and `correlation_size_power` (the rejection rate, its standard error and the Wilson
 interval, in prose).
