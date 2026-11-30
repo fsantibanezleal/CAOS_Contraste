@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 496" width="720" height="496" role="img" aria-labelledby="ti de">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 514" width="720" height="514" role="img" aria-labelledby="ti de">
   <style>
     svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
     .bg { stroke-width: 1; }
@@ -50,8 +50,8 @@
     }
   </style>
   <title id="ti">C12: standardised and model measures of the same netting set</title>
-  <desc id="de">Four measures of the counterparty exposure of the netting set of C12 in USD on a log axis, for the uncollateralised set, the two credit support annexes and the dynamic initial margin: the SA-CCR exposure at default (451,739, 158,104, 217,794 and 83,254), 1.4 times the EEPE (83,936, 31,889, 46,457 and 298), the stressed EEPE (23,163, 12,777, 18,908 and 135) and the BA-CVA capital (58,196, 20,368, 28,058 and 10,725). With initial margin 1.4 times the EEPE and the stressed EEPE fall by more than two orders of magnitude and the other two measures by a factor of about 5.</desc>
-  <rect class="bg" x="0.5" y="0.5" width="719" height="495" rx="6"/>
+  <desc id="de">Four standardised and model measures of the netting set of C12 in USD on a log axis, for the uncollateralised set, the two credit support annexes and the dynamic initial margin: the SA-CCR exposure at default (451,739, 158,104, 217,794 and 83,254), 1.4 times the EEPE (83,936, 31,889, 46,457 and 298), the stressed EEPE (23,163, 12,777, 18,908 and 135) and the BA-CVA capital (58,196, 20,368, 28,058 and 10,725). With initial margin 1.4 times the EEPE and the stressed EEPE fall by more than two orders of magnitude and the other two measures by a factor of about 5.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="513" rx="6"/>
   <text class="tt" x="16" y="26">C12: standardised and model measures of the same netting set</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
   <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
@@ -95,11 +95,11 @@
   <rect class="fs1" x="295.6" y="398" width="22" height="9"/>
   <text class="lb lg" x="323.6" y="406">1.4 x EEPE</text>
   <rect class="fs2" x="411.6" y="398" width="22" height="9"/>
-  <text class="lb lg" x="439.6" y="406">Stressed EEPE</text>
-  <rect class="fs3" x="547.4" y="398" width="22" height="9"/>
-  <text class="lb lg" x="575.4" y="406">BA-CVA capital</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C12/netting-set.json, sha256 1b6c5e4e50eb</text>
-  <text class="cp" x="74" y="457">Source: data/derived/C12/csa-mpor-10d.json, sha256 19609e6af412</text>
-  <text class="cp" x="74" y="471">Source: data/derived/C12/csa-mpor-20d.json, sha256 3ae8131d5c64</text>
-  <text class="cp" x="74" y="485">Source: data/derived/C12/with-im.json, sha256 28a16606f35d</text>
+  <text class="lb lg" x="439.6" y="406">Stressed EEPE (without the factor 1.4)</text>
+  <rect class="fs3" x="74" y="416" width="22" height="9"/>
+  <text class="lb lg" x="102" y="424">BA-CVA capital</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C12/netting-set.json, sha256 1b6c5e4e50eb</text>
+  <text class="cp" x="74" y="475">Source: data/derived/C12/csa-mpor-10d.json, sha256 19609e6af412</text>
+  <text class="cp" x="74" y="489">Source: data/derived/C12/csa-mpor-20d.json, sha256 3ae8131d5c64</text>
+  <text class="cp" x="74" y="503">Source: data/derived/C12/with-im.json, sha256 28a16606f35d</text>
 </svg>

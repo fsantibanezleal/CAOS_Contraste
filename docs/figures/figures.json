@@ -296,7 +296,7 @@
       "kind": "chart",
       "chart": "line",
       "title": "C12: calibrated mean reversion by calibration date",
-      "alt": "Mean reversion a of the Hull-White model calibrated at each of the 309 month-end dates from 2000-01-31 to 2025-09-30 of the backtest of C12, from the expanding window that starts in 1990. It is 0.602 at the first date, peaks at 0.620 on 2001-01-31, falls to its lowest value of 0.100 on 2003-06-30 and ends at 0.168 on 2025-09-30.",
+      "alt": "Mean reversion a of the Hull-White model calibrated at each of the 309 month-end dates from 2000-01-31 to 2025-09-30 of the backtest of C12, from the expanding window that starts in 1990. It is 0.602 at the first date, peaks at 0.620 on 2001-01-31, falls to its lowest value of 0.100 on 2003-06-30 and ends at 0.167 on 2025-09-30.",
       "x": {"label": "Calibration date (expanding window from 1990)", "scale": "date"},
       "y": {"label": "Mean reversion a (per year)"},
       "series": [
@@ -352,7 +352,7 @@
       "kind": "chart",
       "chart": "bar",
       "title": "C12: standardised and model measures of the same netting set",
-      "alt": "Four measures of the counterparty exposure of the netting set of C12 in USD on a log axis, for the uncollateralised set, the two credit support annexes and the dynamic initial margin: the SA-CCR exposure at default (451,739, 158,104, 217,794 and 83,254), 1.4 times the EEPE (83,936, 31,889, 46,457 and 298), the stressed EEPE (23,163, 12,777, 18,908 and 135) and the BA-CVA capital (58,196, 20,368, 28,058 and 10,725). With initial margin 1.4 times the EEPE and the stressed EEPE fall by more than two orders of magnitude and the other two measures by a factor of about 5.",
+      "alt": "Four standardised and model measures of the netting set of C12 in USD on a log axis, for the uncollateralised set, the two credit support annexes and the dynamic initial margin: the SA-CCR exposure at default (451,739, 158,104, 217,794 and 83,254), 1.4 times the EEPE (83,936, 31,889, 46,457 and 298), the stressed EEPE (23,163, 12,777, 18,908 and 135) and the BA-CVA capital (58,196, 20,368, 28,058 and 10,725). With initial margin 1.4 times the EEPE and the stressed EEPE fall by more than two orders of magnitude and the other two measures by a factor of about 5.",
       "x": {"label": "Variant of the netting set"},
       "y": {"label": "USD (log scale)", "scale": "log"},
       "series": [
@@ -368,7 +368,7 @@
           {"document": "data/derived/C12/csa-mpor-20d.json", "x": "CSA, MPoR 20 days", "y": "/outputs/regulatory_comparison/alpha_times_eepe/amount"},
           {"document": "data/derived/C12/with-im.json", "x": "With initial margin", "y": "/outputs/regulatory_comparison/alpha_times_eepe/amount"}
         ]},
-        {"label": "Stressed EEPE", "each": [
+        {"label": "Stressed EEPE (without the factor 1.4)", "each": [
           {"document": "data/derived/C12/netting-set.json", "x": "Netting set", "y": "/outputs/regulatory_comparison/stressed/effective_epe/amount"},
           {"document": "data/derived/C12/csa-mpor-10d.json", "x": "CSA, MPoR 10 days", "y": "/outputs/regulatory_comparison/stressed/effective_epe/amount"},
           {"document": "data/derived/C12/csa-mpor-20d.json", "x": "CSA, MPoR 20 days", "y": "/outputs/regulatory_comparison/stressed/effective_epe/amount"},

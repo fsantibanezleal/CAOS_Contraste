@@ -50,7 +50,7 @@
     }
   </style>
   <title id="ti">C12: calibrated mean reversion by calibration date</title>
-  <desc id="de">Mean reversion a of the Hull-White model calibrated at each of the 309 month-end dates from 2000-01-31 to 2025-09-30 of the backtest of C12, from the expanding window that starts in 1990. It is 0.602 at the first date, peaks at 0.620 on 2001-01-31, falls to its lowest value of 0.100 on 2003-06-30 and ends at 0.168 on 2025-09-30.</desc>
+  <desc id="de">Mean reversion a of the Hull-White model calibrated at each of the 309 month-end dates from 2000-01-31 to 2025-09-30 of the backtest of C12, from the expanding window that starts in 1990. It is 0.602 at the first date, peaks at 0.620 on 2001-01-31, falls to its lowest value of 0.100 on 2003-06-30 and ends at 0.167 on 2025-09-30.</desc>
   <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
   <text class="tt" x="16" y="26">C12: calibrated mean reversion by calibration date</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
