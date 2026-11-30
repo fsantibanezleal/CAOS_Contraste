@@ -685,10 +685,10 @@ calibration and test windows the binomial test rejects \pxPpTenBinomEqual{} (sta
 whose exact size never exceeds \pxPpTenBetaBinMax{}; the Beta-Binomial test keeps the binomial p-value beside its own (Algorithm~\ref{alg:bs10}). The second correction is the light of the shift-resilience test. A fixed drop of the area under the curve declares a shift whatever the sample size; the corrected light reads the
 drop against a permutation reference built from the development rows (Algorithm~\ref{alg:vt-shift} of Section~\ref{sec:validation-tests}, which draws the pseudo-evaluation sets without replacement and refits the resemblance score on each), with
 \begin{equation}
-p=\frac{1+\#\{b:\ T^{(b)}\ge T_{\mathrm{obs}}\}}{1+B},\qquad B=199,
+p=\frac{1+\#\{b:\ T^{(b)}\ge T_{\mathrm{obs}}\}}{1+B},\qquad B\le 199,
 \label{eq:bs10-permutation}
 \end{equation}
-where $T$ is the drop statistic and $T^{(b)}$ its value on the $b$-th permutation of the development rows. With 500 evaluation rows a fixed drop of 0.05 fires on \pxPpTenFixedFive{} (standard error \pxPpTenFixedFiveSe{}) of replications
+where $T$ is the drop statistic and $T^{(b)}$ its value on the $b$-th permutation of the development rows, and $B$ counts, of the $199$ draws requested, those whose worst subsample holds both classes (\cref{eq:vt-shift-p}). With 500 evaluation rows a fixed drop of 0.05 fires on \pxPpTenFixedFive{} (standard error \pxPpTenFixedFiveSe{}) of replications
 with no shift against \pxPpTenPerm{} (\pxPpTenPermSe{}) for the permutation reference, which pays in power: it detects a shift of two standard deviations in \pxPpTenPermPower{} (\pxPpTenPermPowerSe{}) against \pxPpTenFixedPower{} (\pxPpTenFixedPowerSe{}). The third is the amber cut of
 the situation test of fairness, which a size-and-power rule selects at 0.20 on one of four design and size pairs: with 400 applicants the cut 0.10 fires on \pxPpTenCutTen{} (\pxPpTenCutTenSe{}) of null replications against
 \pxPpTenCutTwenty{} (\pxPpTenCutTwentySe{}) for 0.20.
