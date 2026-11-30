@@ -98,8 +98,11 @@ Listed so nobody takes a pass for more than it is.
   not milliseconds.
 - The measured browser gate (`frontend/scripts/gate.mjs`) is planted in `tests/adversarial/test_adv_gate.py`, which needs
   node, the installed frontend packages, a built site (`CONTRASTE_DIST` may name one elsewhere) and a browser installed by
-  Playwright; the rows that cite it say `local-only`. Its two plants take minutes, not seconds, and are not specific to a
-  case: one makes the workbench route (which carries every case) wider than the viewport, the other makes the site
+  Playwright (the folder Playwright itself uses, `PLAYWRIGHT_BROWSERS_PATH` or the platform default); the rows that cite it
+  say `local-only`. Its plants run on a throwaway copy of the built site whose case index lists the first and the last case
+  (a pass over all the cases takes longer than any limit a test can carry); one unplanted pass of that copy must exit 0
+  with measured states (about seven minutes), then each plant runs once (the wide page about six minutes, the other product
+  seconds, because the gate refuses it at its first check). The plants are not specific to a case: one makes the workbench route (which carries every case) wider than the viewport, the other makes the site
   another product. They show that the wrapper runs the shell's gate on the built site and that it fails on those
   defects; the per-case rows (CT-211, CT-217, CT-310, CT-413) rest on that, not on a plant inside the case.
 - On this branch the site cannot be built from the committed index, which lists the 18 planned cases whose manifests do
