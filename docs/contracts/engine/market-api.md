@@ -398,7 +398,7 @@ The forecast of the pair scales the quantile and the tail integral of the unit-v
 \frac1\alpha\int_0^\alpha q_u\,\mathrm{d}u=-\frac{f_\nu(t_\alpha)}{\alpha}\,\frac{\nu+t_\alpha^{2}}{\nu-1}\sqrt{\frac{\nu-2}{\nu}},\qquad t_\alpha=t_\nu^{-1}(\alpha).
 ```
 
-Here $`q`$ is the quantile function of the unit-variance innovation (for the Student-$`t`$ innovation $`q_\alpha=t_\nu^{-1}(\alpha)\sqrt{(\nu-2)/\nu}`$), $`f_\nu`$ is the Student-$`t`$ density with $`\nu`$ degrees of freedom and $`t_\nu^{-1}`$ its quantile function. Mapping to the signature: $`\mu`$ is `fit.params["mu"]`, $`\sigma_{t+1}`$ is the one-step volatility read off the filter run through `returns`, $`\alpha`$ is `alpha`, $`\nu`$ is `fit.params["nu"]`, $`\widehat v`$ is `var` and $`\widehat e`$ is `es` of the result. The first equation is the invariant `var = mu + sigma_{t+1} q_alpha`, `es = mu + sigma_{t+1} * (1/alpha) integral_0^alpha q_u du`; for `innovation = "normal"` the integral reduces to the normal tail integral of `delta_normal_var_es`, which is the stated invariant.
+Here $`q`$ is the quantile function of the unit-variance innovation (for the Student-$`t`$ innovation $`q_\alpha=t_\nu^{-1}(\alpha)\sqrt{(\nu-2)/\nu}`$), $`f_\nu`$ is the Student-$`t`$ density with $`\nu`$ degrees of freedom and $`t_\nu^{-1}`$ its quantile function. Mapping to the signature: $`\mu`$ is the filter's one-step mean: `fit.params["mu"]` when the fit has a constant mean, 0 when `mean = "zero"`, $`\sigma_{t+1}`$ is the one-step volatility read off the filter run through `returns`, $`\alpha`$ is `alpha`, $`\nu`$ is `fit.params["nu"]`, $`\widehat v`$ is `var` and $`\widehat e`$ is `es` of the result. The first equation is the invariant `var = mu + sigma_{t+1} q_alpha`, `es = mu + sigma_{t+1} * (1/alpha) integral_0^alpha q_u du`; for `innovation = "normal"` the integral reduces to the normal tail integral of `delta_normal_var_es`, which is the stated invariant.
 
 ## Module `riskvalidation/market/evt.py`
 
@@ -496,8 +496,8 @@ class CaviarFit:
 ```
 
 - Units: parameters in return units; `tick_loss` the sum over the estimation sample.
-- Invariants: `sav`: `f_t = b1 + b2 f_{t-1} + b3 |y_{t-1}|`; `as`: `f_t = b1 + b2 f_{t-1} + b3 (y_{t-1})^+ + b4 (y_{t-1})^-` (A.2 row 11); UNVERIFIED: the dossier does not define `(y)^-`
-  (Engle and Manganelli's convention, `-min(y, 0)`, is not confirmed in the dossier). `n_starts >= 2` (the objective is non-convex: multiple starts are needed, A.2 rung 8).
+- Invariants: `sav`: `f_t = b1 + b2 f_{t-1} + b3 |y_{t-1}|`; `as`: `f_t = b1 + b2 f_{t-1} + b3 (y_{t-1})^+ + b4 (y_{t-1})^-` (A.2 row 11); `(y)^- = -min(y, 0)`, Engle and Manganelli's convention, which the engine implements (`caviar._regressors`) and the technical report states; the dossier does not define it.
+  `n_starts >= 2` (the objective is non-convex: multiple starts are needed, A.2 rung 8).
 
 The two CAViaR specifications `sav` and `as` model the value at risk $`f_t`$ directly as an autoregression on its own past and on the last return (technical report, `11-market.tex`, subsection "CAViaR and the score-driven models").
 
@@ -601,8 +601,8 @@ class GasFzFit:
 ```
 
 - Units: parameters in the units of the recursion; `mean_fz0` the average FZ0 loss of A.1.
-- Invariants: the objective is the average FZ0 loss (A.1, arXiv 1707.05108 eq. 6); every fitted path has `e_t <= v_t < 0`. UNVERIFIED: dossier 05 A.1 states only that the models are dynamic, GAS-type and estimated
-  on the FZ0 loss; the score-driven recursions themselves are not transcribed there; U8-E reads Patton, Ziegel and Chen (2019, arXiv 1707.05108) before transcription.
+- Invariants: the objective is the average FZ0 loss (A.1, arXiv 1707.05108 eq. 6); every fitted path has `e_t <= v_t < 0`. The recursions are transcribed from Patton, Ziegel and Chen (2019, arXiv 1707.05108) in the engine module
+  `riskvalidation/market/gas_fz.py`: one-factor eqs 17 to 20 (`params = [beta, gamma, a, b]`), two-factor eqs 9 to 16 (`params = [w_v, w_e, B_vv, B_ee, A_vv, A_ve, A_ev, A_ee]`), hybrid eq 27.
 
 The one-factor recursion ties the pair to one dynamic factor $`\kappa_t`$ driven by the score of the FZ0 loss, and the hybrid recursion adds the logarithm of the absolute return (technical report, `11-market.tex`, subsection "CAViaR and the score-driven models").
 
@@ -614,7 +614,7 @@ The one-factor recursion ties the pair to one dynamic factor $`\kappa_t`$ driven
 \end{aligned}
 ```
 
-The first line is `spec = "one-factor"` and the second, with the term $`\delta\ln|y_t|`$, is `spec = "hybrid"`; the intercept of both recursions is not identified under this loss and is fixed at zero. Mapping to the fields: $`\alpha`$ is `alpha`, $`y_t`$ is the estimation series, the coefficients $`\beta,\gamma,a,b`$ (and $`\delta`$ for the hybrid) are entries of `params` (the page does not fix their order), and $`v_t`$, $`e_t`$ are the VaR and ES path with $`e_t\le v_t\lt 0`$. The objective is `mean_fz0`, the average FZ0 loss of `scoring.fz0_loss`. The two-factor specification has no labelled equation in the report (it is described in prose), so none is given here.
+The first line is `spec = "one-factor"` and the second, with the term $`\delta\ln|y_t|`$, is `spec = "hybrid"`; the intercept of both recursions is not identified under this loss and is fixed at zero. Mapping to the fields: $`\alpha`$ is `alpha`, $`y_t`$ is the estimation series, the coefficients are `params = [beta, gamma, a, b]` for the one-factor model and `[beta, gamma, delta, a, b]` for the hybrid, the order of the engine module `riskvalidation/market/gas_fz.py`, and $`v_t`$, $`e_t`$ are the VaR and ES path with $`e_t\le v_t\lt 0`$. The objective is `mean_fz0`, the average FZ0 loss of `scoring.fz0_loss`. The two-factor specification has no labelled equation in the report (it is described in prose), so none is given here.
 
 ### `riskvalidation.market.gas_fz.fit_gas_fz`
 
@@ -642,10 +642,9 @@ def fit_hybrid_garch_fz(y: np.ndarray, alpha: float, n_starts: int = 20, seed: i
 ```
 
 - Units: as `fit_gas_fz`; the fit has `spec = "hybrid"`.
-- Invariants: a GARCH volatility filter drives the (VaR, ES) pair and the parameters minimise the average FZ0 loss (A.1: "a hybrid GARCH-FZ"); `es <= var < 0` on every day of the fitted path; UNVERIFIED as for `GasFzFit`.
+- Invariants: the one-factor recursion of `GasFzFit` plus the term `delta ln|y_t|` drives the (VaR, ES) pair (the hybrid GAS/GARCH model of Patton, Ziegel and Chen 2019, eq. 27; A.1: "a hybrid GARCH-FZ"); no separate GARCH filter is fitted; `params = [beta, gamma, delta, a, b]`; the parameters minimise the average FZ0 loss; `es <= var < 0` on every day of the fitted path.
 
-The recursion of a fit with `spec = "hybrid"` is the second line of the equation displayed under `GasFzFit`: the one-factor recursion plus $`\delta\ln|y_t|`$ (technical report, `11-market.tex`, subsection "CAViaR and the score-driven models"), with the coefficient $`\delta`$ an additional entry of `params`. The invariant above describes the same model as "a GARCH volatility filter drives the (VaR, ES) pair"; the report writes the volatility input as the term $`\delta\ln|y_t|`$ of the factor recursion.
-
+The recursion of a fit with `spec = "hybrid"` is the second line of the equation displayed under `GasFzFit`: the one-factor recursion plus $`\delta\ln|y_t|`$ (technical report, `11-market.tex`, subsection "CAViaR and the score-driven models"), with the coefficient $`\delta`$ an additional entry of `params`.
 ## Module `riskvalidation/market/scoring.py`
 
 The FZ0 and tick losses and the comparison tests (dossier 05 A.1, B.6).
@@ -946,7 +945,7 @@ def duration_test(exceedances: np.ndarray, alpha: float, model_id: str | None = 
 - Light: by `p_value`; `not_evaluated` with fewer than 2 exceedances (D-8: no completed no-hit duration; the dossier says the test treats the censored first and last spells explicitly and does not give a minimum, so the minimum is for U8-E to confirm against the paper).
 - Invariants: under correct conditional coverage the durations are memoryless (exponential, Weibull `b = 1`), asymptotically chi-square(1); same inputs and seed give the same p-value. UNVERIFIED: the Weibull hazard parameterisation `lambda(d) = a^b b d^(b-1)` is the standard one used in later
   literature; the exact form in Christoffersen and Pelletier (2004) was not read in full text (dossier 05 B.3): re-check before transcription.
-- Golden: none until U8-E transcribes the likelihood (UNVERIFIED); the invariant above (a reproducible Monte Carlo p-value, and `not_evaluated` below 2 exceedances) is the test until then.
+- Golden: none (a Monte Carlo p-value); the likelihood is the profiled Weibull likelihood with the first and last spells censored, as the engine's `_weibull_lr` computes it; the invariant above is the test.
 
 The duration statistic compares the Weibull likelihood of the spells between exceedances with its restriction $`b=1`$ (technical report, `11-market.tex`, subsection "Back-tests of value at risk and expected shortfall", paragraph "Coverage, independence and duration"); the hazard is $`\lambda(d)=a^bb\,d^{b-1}`$ and under correct conditional coverage the durations are memoryless, $`b=1`$.
 
@@ -988,7 +987,7 @@ The two statistics compare the loss beyond the value at risk with the forecast e
 
 ```math
 Z_1=\frac1{N_T}\sum_{t=1}^{T}\frac{X_t\,\mathcal{I}_t}{\operatorname{ES}_t}+1,\qquad
-Z_2=\sum_{t=1}^{T}\frac{X_t\,\mathcal{I}_t}{T\alpha\,\operatorname{ES}_t}+1,
+Z_2=\sum_{t=1}^{T}\frac{X_t\,\mathcal{I}_t}{T\alpha\,\operatorname{ES}_t}+1.
 ```
 
 Here $`X_t=-\ell_t`$ is the profit and loss, $`\mathcal{I}_t=\mathbf{1}\lbrace\ell_t\gt \mathrm{VaR}_t\rbrace`$ the exceedance indicator, $`N_T=\sum_t\mathcal{I}_t`$ the number of exceedances and $`\operatorname{ES}_t\gt 0`$ the forecast as a positive loss number; both statistics have expectation zero under the null and are negative when risk is underestimated. Mapping to the signature: $`\ell_t`$ is `loss[t]`, $`\mathrm{VaR}_t`$ is `var[t]`, $`\operatorname{ES}_t`$ is `es[t]`, $`\alpha`$ is `alpha`, $`T`$ is the common length, and $`Z_1`$ or $`Z_2`$ is the realised `statistic` chosen by the argument `statistic`. The null that the case C11 passes as `simulate_null` draws, on each day, a loss that exceeds the value at risk with probability $`\alpha`$ by an exponential excess whose mean is the gap between the expected shortfall and the value at risk:
