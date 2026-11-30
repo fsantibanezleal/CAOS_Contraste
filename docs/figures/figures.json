@@ -46,8 +46,8 @@
       "y": {"label": "Observed default rate"},
       "diagonal": "Perfect calibration",
       "series": [
-        {"label": "P1 scorecard", "document": "data/derived/C01/holdout.json", "x": "/outputs/rungs/P1-scorecard/reliability/*/pd", "y": "/outputs/rungs/P1-scorecard/reliability/*/dr"},
-        {"label": "P3 EBM (calibrated)", "document": "data/derived/C01/holdout.json", "x": "/outputs/rungs/P3-ebm/reliability/*/pd", "y": "/outputs/rungs/P3-ebm/reliability/*/dr"}
+        {"label": "P1 Scorecard","document": "data/derived/C01/holdout.json", "x": "/outputs/rungs/P1-scorecard/reliability/*/pd", "y": "/outputs/rungs/P1-scorecard/reliability/*/dr"},
+        {"label": "P3 EBM","document": "data/derived/C01/holdout.json", "x": "/outputs/rungs/P3-ebm/reliability/*/pd", "y": "/outputs/rungs/P3-ebm/reliability/*/dr"}
       ]
     },
     {
@@ -60,8 +60,8 @@
       "y": {"label": "True positive rate"},
       "diagonal": "No discrimination",
       "series": [
-        {"label": "P1 scorecard", "document": "data/derived/C01/holdout.json", "x": "/outputs/rungs/P1-scorecard/roc/fpr", "y": "/outputs/rungs/P1-scorecard/roc/tpr"},
-        {"label": "P3 EBM (calibrated)", "document": "data/derived/C01/holdout.json", "x": "/outputs/rungs/P3-ebm/roc/fpr", "y": "/outputs/rungs/P3-ebm/roc/tpr"}
+        {"label": "P1 Scorecard","document": "data/derived/C01/holdout.json", "x": "/outputs/rungs/P1-scorecard/roc/fpr", "y": "/outputs/rungs/P1-scorecard/roc/tpr"},
+        {"label": "P3 EBM","document": "data/derived/C01/holdout.json", "x": "/outputs/rungs/P3-ebm/roc/fpr", "y": "/outputs/rungs/P3-ebm/roc/tpr"}
       ]
     },
     {
@@ -87,6 +87,101 @@
       "series": [
         {"label": "Monte Carlo", "document": "data/derived/C17/xi-0-8.json", "x": "/outputs/exceedance/grid_eur", "y": "/outputs/exceedance/monte_carlo/exceedance"},
         {"label": "Panjer recursion", "document": "data/derived/C17/xi-0-8.json", "x": "/outputs/exceedance/grid_eur", "y": "/outputs/exceedance/panjer/exceedance"}
+      ]
+    },
+    {
+      "id": "c01-reject-reduction-moderate",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C01: bias reduction of each reject-inference rung",
+      "alt": "Reduction of the level bias of the mean PD on the accept-all holdout of the German twin, for the seven rungs of the reject-inference ladder under the moderate policy (kappa 0.5), over 100 repetitions. The oracle reaches 0.99 and parcelling with a prudence factor of 2 reaches 0.44; the accepted-only model is the reference at 0, and augmentation, the hard cut-off, parcelling at the accepted rate and fuzzy augmentation stay between 0 and 0.03.",
+      "x": {"label": "Rung of the reject-inference ladder"},
+      "y": {"label": "Reduction of the level bias (1 is a full repair)"},
+      "series": [
+        {"label": "Reduction of the bias", "document": "data/derived/C01/german-twin.json", "x": "/outputs/reject_inference/regimes/2/rungs/*/id", "y": "/outputs/reject_inference/regimes/2/rungs/*/reduction/value"}
+      ]
+    },
+    {
+      "id": "c02-roc-scorecard-horizons",
+      "kind": "chart",
+      "chart": "step",
+      "title": "C02: ROC of the scorecard at the first and fifth horizon",
+      "alt": "Receiver operating characteristic of the P1 scorecard on the locked holdout of the first and of the fifth horizon file of C02, the true positive rate against the false positive rate over 101 cut-offs, with the diagonal of no discrimination. The first-horizon curve lies far above the diagonal (AUC 0.91); the fifth-horizon curve lies closer to it (AUC 0.73).",
+      "x": {"label": "False positive rate"},
+      "y": {"label": "True positive rate"},
+      "diagonal": "No discrimination",
+      "series": [
+        {"label": "P1 Scorecard, horizon 1", "document": "data/derived/C02/h1.json", "x": "/outputs/rungs/1/roc/fpr", "y": "/outputs/rungs/1/roc/tpr"},
+        {"label": "P1 Scorecard, horizon 5", "document": "data/derived/C02/h5.json", "x": "/outputs/rungs/1/roc/fpr", "y": "/outputs/rungs/1/roc/tpr"}
+      ]
+    },
+    {
+      "id": "c03-vintage-curves-fy2006-07",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C03: predicted and observed cumulative PD of the FY2006-07 vintages",
+      "alt": "Cumulative 5-year charge-off probability of the SBA 7(a) vintages approved in fiscal years 2006 and 2007, at months 12, 24, 36, 48 and 60, predicted by the scorecard trained on FY1991 to FY2000 and observed. For both vintages the predicted curve ends near 0.09 at month 60, while the observed curve ends at 0.22 for FY2006 and 0.28 for FY2007.",
+      "x": {"label": "Months since approval"},
+      "y": {"label": "Cumulative probability of charge-off"},
+      "series": [
+        {"label": "FY2006 predicted", "document": "data/derived/C03/fy2006-07.json", "x": "/outputs/vintage_curves/0/months", "y": "/outputs/vintage_curves/0/predicted_cumulative_pd"},
+        {"label": "FY2006 observed", "document": "data/derived/C03/fy2006-07.json", "x": "/outputs/vintage_curves/0/months", "y": "/outputs/vintage_curves/0/observed_cumulative_pd"},
+        {"label": "FY2007 predicted", "document": "data/derived/C03/fy2006-07.json", "x": "/outputs/vintage_curves/1/months", "y": "/outputs/vintage_curves/1/predicted_cumulative_pd"},
+        {"label": "FY2007 observed", "document": "data/derived/C03/fy2006-07.json", "x": "/outputs/vintage_curves/1/months", "y": "/outputs/vintage_curves/1/observed_cumulative_pd"}
+      ]
+    },
+    {
+      "id": "c03-calibration-deciles-fy2006-07",
+      "kind": "chart",
+      "chart": "points",
+      "title": "C03: observed against predicted 5-year PD by decile, FY2006-07",
+      "alt": "Observed against predicted 5-year charge-off probability for the ten deciles of the scorecard's PD on the FY2006-07 test cohort, with the diagonal of perfect calibration. Every decile lies above the diagonal: the first decile predicts 0.012 and observes 0.020, the tenth predicts 0.25 and observes 0.55.",
+      "x": {"label": "Predicted 5-year PD (mean of the decile)"},
+      "y": {"label": "Observed 5-year charge-off rate"},
+      "diagonal": "Perfect calibration",
+      "series": [
+        {"label": "P1 Scorecard, deciles", "document": "data/derived/C03/fy2006-07.json", "x": "/outputs/calibration/rows/*/predicted_pd", "y": "/outputs/calibration/rows/*/observed_pd"}
+      ]
+    },
+    {
+      "id": "c04-long-run-pd-by-grade",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C04: S&P long-run average PD by grade under two definitions",
+      "alt": "Long-run average default rate of each of the seven grades of S&P's corporate long-term statistics, 2000 to 2025, under the definition of the default page (D2) and of the transition page (D4). Both stay below one percent up to BB and part sharply at the bottom: for the B grade 0.030 against 0.013, and for CCC to C 0.266 against 0.086.",
+      "x": {"label": "Grade"},
+      "y": {"label": "Long-run average PD"},
+      "series": [
+        {"label": "D2, default page", "document": "data/derived/C04/sp.json", "x": "/outputs/grades", "y": "/outputs/lra/d2/rate"},
+        {"label": "D4, transition page", "document": "data/derived/C04/sp.json", "x": "/outputs/grades", "y": "/outputs/lra/d4/rate"}
+      ]
+    },
+    {
+      "id": "c05-ldp-bounds-grade-a",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C05: most prudent bound of the best grade by confidence level",
+      "alt": "Upper confidence bound on the PD of grade A of the simulated low-default portfolio ldp-sim-3, whose true PDs are known (no default in grade A; the bound pools it with the two grades below, 800 obligors and 3 defaults) at six confidence levels from 0.5 to 0.999, for independent defaults and for defaults correlated at an asset correlation of 0.12. The independent bound rises from 0.0046 to 0.016; the correlated bound rises from 0.0071 to 0.10 and is always the higher.",
+      "x": {"label": "Confidence level"},
+      "y": {"label": "Upper bound of the PD"},
+      "series": [
+        {"label": "Independent defaults", "document": "data/derived/C05/ldp-sim-3.json", "x": "/outputs/gammas", "y": "/outputs/bounds/independent/*/0"},
+        {"label": "Correlated defaults (0.12)", "document": "data/derived/C05/ldp-sim-3.json", "x": "/outputs/gammas", "y": "/outputs/bounds/correlated/*/0"}
+      ]
+    },
+    {
+      "id": "governance-tiers-by-reading",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "Governance: inventory entries by tier under the four readings",
+      "alt": "Number of the 34 inventory entries in each model risk tier under the four readings of the tiering rubric, A to D. Under A 33 entries are Tier 1 and one is Tier 4; under B, the adopted reading, 18 are Tier 1, 15 are Tier 2 and one is Tier 4; under C the counts equal those of A; under D 31 are Tier 1, 2 are Tier 2 and one is Tier 4. No entry is Tier 3.",
+      "x": {"label": "Reading of the rubric"},
+      "y": {"label": "Inventory entries"},
+      "series": [
+        {"label": "Tier 1", "document": "data/derived/governance/inventory.json", "x": "/tier_counts/*/reading", "y": "/tier_counts/*/counts/0"},
+        {"label": "Tier 2", "document": "data/derived/governance/inventory.json", "x": "/tier_counts/*/reading", "y": "/tier_counts/*/counts/1"},
+        {"label": "Tier 3", "document": "data/derived/governance/inventory.json", "x": "/tier_counts/*/reading", "y": "/tier_counts/*/counts/2"},
+        {"label": "Tier 4", "document": "data/derived/governance/inventory.json", "x": "/tier_counts/*/reading", "y": "/tier_counts/*/counts/3"}
       ]
     }
   ]

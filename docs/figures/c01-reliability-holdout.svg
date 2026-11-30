@@ -102,10 +102,10 @@
   <rect class="fs1" x="603.78" y="91.63" width="8.4" height="8.4"/>
   </g>
   <circle class="fs0" cx="85" cy="402" r="4.2"/>
-  <text class="lb lg" x="102" y="406">P1 scorecard</text>
+  <text class="lb lg" x="102" y="406">P1 Scorecard</text>
   <rect class="fs1" x="210" y="397.8" width="8.4" height="8.4"/>
-  <text class="lb lg" x="231.2" y="406">P3 EBM (calibrated)</text>
-  <line class="rf" x1="378.6" y1="402" x2="400.6" y2="402"/>
-  <text class="lb lg" x="406.6" y="406">Perfect calibration</text>
+  <text class="lb lg" x="231.2" y="406">P3 EBM</text>
+  <line class="rf" x1="292.8" y1="402" x2="314.8" y2="402"/>
+  <text class="lb lg" x="320.8" y="406">Perfect calibration</text>
   <text class="cp" x="74" y="443">Source: data/derived/C01/holdout.json, sha256 605d721917b8</text>
 </svg>
