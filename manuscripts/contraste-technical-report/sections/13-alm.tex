@@ -63,7 +63,10 @@ The earnings-gap approximation slots rate-sensitive assets and liabilities by ne
 \end{equation}
 over the first six buckets and the two parallel shocks. Because the gap ignores basis risk, optionality and new business, a dynamic projection prices every item month by month,
 \begin{equation}
-NII_m=\frac{1}{12}\sum_{i}s_i\,B_i\,(1+g)^{m/12}\,r_{i,m},\qquad r_{i,m}=\begin{cases}r^{0}_{i} & m<q_i,\\ \text{spread}_i+\beta_i\,r_{\lfloor m/\bar q_i\rfloor\bar q_i} & m\ge q_i,\end{cases}\qquad \bar q_i=\max(q_i,1),
+\begin{aligned}
+NII_m&=\frac{1}{12}\sum_{i}s_i\,B_i\,(1+g)^{m/12}\,r_{i,m},\\
+r_{i,m}&=\begin{cases}r^{0}_{i} & m<q_i,\\ \text{spread}_i+\beta_i\,r_{\lfloor m/\bar q_i\rfloor\bar q_i} & m\ge q_i,\end{cases}\qquad \bar q_i=\max(q_i,1),
+\end{aligned}
 \label{eq:alm-dynamic}
 \end{equation}
 where $B_i$ is the balance, $g$ the annual growth of the balance sheet ($g=0$ for the constant balance sheet), $\beta_i$ the pass-through of the market rate $r$ to the rate of the item, $q_i$ the number of months between its resets ($q_i=0$ is an item that resets every month), $r^{0}_{i}$ the current rate of the item, kept until its first reset, and $m=0,1,\dots$ the month of the projection. The outlier test of SRP31.82 to SRP31.83 compares the measure with Tier 1 capital,
