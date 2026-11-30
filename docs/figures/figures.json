@@ -214,7 +214,7 @@
       "title": "C06: Brier score of the four lifetime PD rungs at 2010-12-31",
       "alt": "Pooled Brier score of the four lifetime PD rungs of C06 at the reporting date 2010-12-31, over the horizons of 6 to 36 months: Kaplan-Meier 0.0279, discrete-time hazard 0.0341, Cox 0.0274 and PC-Hazard 0.0272. A lower value is a smaller squared gap between the pooled predicted and observed cumulative default.",
       "x": {"label": "Rung of the lifetime PD ladder"},
-      "y": {"label": "Brier score (pooled, as the document names it)"},
+      "y": {"label": "Pooled Brier score (document field integrated_brier)"},
       "series": [
         {"label": "Brier score", "document": "data/derived/C06/rd-2010-12.json", "x": "/outputs/rung_comparison/*/rung_id", "y": "/outputs/rung_comparison/*/integrated_brier"}
       ]
@@ -274,7 +274,7 @@
       "kind": "chart",
       "chart": "points",
       "title": "C09: estimated CCF against the known CCF at three levels",
-      "alt": "Estimated CCF against the known CCF for the 24 combinations of design, treatment and aggregator of C09 (each the mean of 20 test replications), at levels 0, 2 and 5, whose known CCF is 0.600, 0.664 and 0.786, with the line where the estimate equals the truth. The eight fixed-horizon estimates lie just below the line (0.563 to 0.598 at level 0). The cohort and variable-horizon estimates lie far below it, except the untreated means, which lie above it (0.682 and 0.910 at level 0).",
+      "alt": "Estimated CCF against the known CCF for the 24 combinations of design, treatment and aggregator of C09 (each the mean of 20 test replications), at levels 0, 2 and 5, whose known CCF is 0.600, 0.664 and 0.786, with the line where the estimate equals the truth. The eight fixed-horizon estimates lie just below the line (0.563 to 0.598 at level 0). The cohort and variable-horizon estimates lie far below it, except their untreated means, which lie above it at levels 0 and 5 (0.682 and 0.910 at level 0); at level 2 the cohort untreated mean, 0.615, lies below it. The markers of a level overlap, so designs cannot be told apart.",
       "x": {"label": "Known CCF of the level"},
       "y": {"label": "Estimated CCF (mean of the test replications)"},
       "diagonal": "Estimate equals the truth",

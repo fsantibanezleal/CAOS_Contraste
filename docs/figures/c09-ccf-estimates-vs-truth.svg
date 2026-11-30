@@ -50,7 +50,7 @@
     }
   </style>
   <title id="ti">C09: estimated CCF against the known CCF at three levels</title>
-  <desc id="de">Estimated CCF against the known CCF for the 24 combinations of design, treatment and aggregator of C09 (each the mean of 20 test replications), at levels 0, 2 and 5, whose known CCF is 0.600, 0.664 and 0.786, with the line where the estimate equals the truth. The eight fixed-horizon estimates lie just below the line (0.563 to 0.598 at level 0). The cohort and variable-horizon estimates lie far below it, except the untreated means, which lie above it (0.682 and 0.910 at level 0).</desc>
+  <desc id="de">Estimated CCF against the known CCF for the 24 combinations of design, treatment and aggregator of C09 (each the mean of 20 test replications), at levels 0, 2 and 5, whose known CCF is 0.600, 0.664 and 0.786, with the line where the estimate equals the truth. The eight fixed-horizon estimates lie just below the line (0.563 to 0.598 at level 0). The cohort and variable-horizon estimates lie far below it, except their untreated means, which lie above it at levels 0 and 5 (0.682 and 0.910 at level 0); at level 2 the cohort untreated mean, 0.615, lies below it. The markers of a level overlap, so designs cannot be told apart.</desc>
   <rect class="bg" x="0.5" y="0.5" width="719" height="481" rx="6"/>
   <text class="tt" x="16" y="26">C09: estimated CCF against the known CCF at three levels</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
