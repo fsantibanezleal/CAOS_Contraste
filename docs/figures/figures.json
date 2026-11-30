@@ -880,6 +880,37 @@
         {"label": "LiST Adverse base", "document": "data/derived/C16/reverse-stress.json", "x": "/outputs/bases/0/curve/*/multiplier", "y": "/outputs/bases/0/curve/*/survival/day"},
         {"label": "LiST Extreme base", "document": "data/derived/C16/reverse-stress.json", "x": "/outputs/bases/1/curve/*/multiplier", "y": "/outputs/bases/1/curve/*/survival/day"}
       ]
+    },
+    {
+      "id": "c17-capital-ratio-xi-0-8",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C17: capital over the true quantile at tail index 0.8",
+      "alt": "Median over 1000 synthetic histories of the 99.9 percent operational risk capital divided by the true quantile, at tail index 0.8, for the four cells of history length (5 or 10 years) and collection threshold (EUR 10,000 or 20,000): the truncated lognormal loss distribution approach, the splice, the single loss approximation, the scenario combination and the standardised measurement approach. The truncated lognormal stays between 0.16 and 0.26, the splice between 0.64 and 0.91, the single loss approximation between 0.90 and 0.96, the scenario combination between 1.13 and 1.26 and the standardised approach between 0.86 and 0.88.",
+      "x": {"label": "Cell: years of history and collection threshold (EUR)"},
+      "y": {"label": "Median capital over the true quantile (1 is the truth)"},
+      "series": [
+        {"label": "Truncated lognormal", "document": "data/derived/C17/xi-0-8.json", "x": "/outputs/cells/*/id", "y": "/outputs/cells/*/capital/lda_lognormal_truncated/ratio_to_truth/median"},
+        {"label": "Splice", "document": "data/derived/C17/xi-0-8.json", "x": "/outputs/cells/*/id", "y": "/outputs/cells/*/capital/lda_splice/ratio_to_truth/median"},
+        {"label": "Single loss approximation", "document": "data/derived/C17/xi-0-8.json", "x": "/outputs/cells/*/id", "y": "/outputs/cells/*/capital/sla/ratio_to_truth/median"},
+        {"label": "Scenario", "document": "data/derived/C17/xi-0-8.json", "x": "/outputs/cells/*/id", "y": "/outputs/cells/*/capital/scenario/summary/ratio_to_truth/median"},
+        {"label": "Standardised approach", "document": "data/derived/C17/xi-0-8.json", "x": "/outputs/cells/*/id", "y": "/outputs/cells/*/sma/orc_over_true_quantile/median"}
+      ]
+    },
+    {
+      "id": "c17-robust-rungs-xi-0-96",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C17: splice and robust severity rungs at tail index 0.96",
+      "alt": "Median over 1000 synthetic histories of the 99.9 percent capital divided by the true quantile, at tail index 0.96, for the four cells of history length and collection threshold: the splice loss distribution approach, the mean-adjusted single loss approximation on the maximum likelihood generalised Pareto fit, on the Cramer-von Mises fit and on the optimally bias-robust fit. The Cramer-von Mises rung is the lowest in every cell (0.40 to 0.69) and the splice is nearest to 1 in three of the four cells (0.63 to 0.93).",
+      "x": {"label": "Cell: years of history and collection threshold (EUR)"},
+      "y": {"label": "Median capital over the true quantile (1 is the truth)"},
+      "series": [
+        {"label": "Splice", "document": "data/derived/C17/xi-0-96.json", "x": "/outputs/cells/*/id", "y": "/outputs/cells/*/capital/lda_splice/ratio_to_truth/median"},
+        {"label": "Mean-adjusted, likelihood", "document": "data/derived/C17/xi-0-96.json", "x": "/outputs/cells/*/id", "y": "/outputs/cells/*/capital/sla_mean_adjusted/summary/ratio_to_truth/median"},
+        {"label": "Mean-adjusted, Cramer-von Mises", "document": "data/derived/C17/xi-0-96.json", "x": "/outputs/cells/*/id", "y": "/outputs/cells/*/capital/sla_cvm/summary/ratio_to_truth/median"},
+        {"label": "Mean-adjusted, bias-robust", "document": "data/derived/C17/xi-0-96.json", "x": "/outputs/cells/*/id", "y": "/outputs/cells/*/capital/sla_obre/summary/ratio_to_truth/median"}
+      ]
     }
   ]
 }
