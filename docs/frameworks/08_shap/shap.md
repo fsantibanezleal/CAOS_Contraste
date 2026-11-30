@@ -11,26 +11,26 @@ contributions.
 
 ## The method
 
-The attribution is additive: the raw score $f(x)$ of a record equals a base value $\phi_0$ plus one Shapley value
-$\phi_i(x)$ per input $i$. The pipeline checks the additivity as the largest gap, over the $R$ records $x_r$ scored, between
+The attribution is additive: the raw score $`f(x)`$ of a record equals a base value $`\phi_0`$ plus one Shapley value
+$`\phi_i(x)`$ per input $`i`$. The pipeline checks the additivity as the largest gap, over the $`R`$ records $`x_r`$ scored, between
 the model's output and the sum of its attributions,
 
-$$
+```math
 f(x)=\phi_0+\sum_i\phi_i,\qquad \text{gap}=\max_r\Bigl|f(x_r)-\bigl(\phi_0+\sum_i\phi_{ri}\bigr)\Bigr|,
-$$
+```
 
-with $\phi_i$ the Shapley value of input $i$ and $\phi_{ri}$ its value for record $r$. The reasons of record $i$ are the four
-inputs with the largest risk-raising contributions, $T_i=\operatorname{top}_4\{\phi_{ij}\}$, the practice the four-reason
-limit of Regulation B fixes. Below, as in the report's boosting section, $i$ indexes a holdout record and $j$ an input.
+with $`\phi_i`$ the Shapley value of input $`i`$ and $`\phi_{ri}`$ its value for record $`r`$. The reasons of record $`i`$ are the four
+inputs with the largest risk-raising contributions, $`T_i=\operatorname{top}_4\{\phi_{ij}\}`$, the practice the four-reason
+limit of Regulation B fixes. Below, as in the report's boosting section, $`i`$ indexes a holdout record and $`j`$ an input.
 Because correlated inputs split credit arbitrarily, the stability of the reasons is measured
-by refitting on bootstrap resamples $b=1,\dots,B_r$ of the training slice and computing the mean overlap of the top-four
+by refitting on bootstrap resamples $`b=1,\dots,B_r`$ of the training slice and computing the mean overlap of the top-four
 sets for the same holdout records,
 
-$$
+```math
 O_b=\frac1{n_r}\sum_{i=1}^{n_r}\frac{|T_i\cap T_i^{(b)}|}{4},\qquad B_r=10,\ n_r=200,
-$$
+```
 
-where $T_i^{(b)}$ is the set of four reasons of record $i$ under the model refitted on resample $b$.
+where $`T_i^{(b)}`$ is the set of four reasons of record $`i`$ under the model refitted on resample $`b`$.
 
 **Where the full treatment is:** the technical report, in `manuscripts/contraste-technical-report/sections/06-credit-scoring.tex`
 ("Monotone gradient boosting with explicit calibration": equation `cs-overlap`) and in `16-validation-tests.tex` (the

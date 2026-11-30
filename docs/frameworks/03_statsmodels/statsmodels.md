@@ -8,29 +8,29 @@ regression is penalised by default and reports no p-values, so the unpenalised s
 
 ## The method
 
-The scorecard is a logistic regression on the weights of evidence of the $k$ retained inputs, fitted by maximum
-likelihood. With $\mathrm{WoE}_j(x_j)$ the weight of evidence of the bin that input $j$ falls in, $\beta_0$ the intercept
-and $\beta_j$ the coefficients,
+The scorecard is a logistic regression on the weights of evidence of the $`k`$ retained inputs, fitted by maximum
+likelihood. With $`\mathrm{WoE}_j(x_j)`$ the weight of evidence of the bin that input $`j`$ falls in, $`\beta_0`$ the intercept
+and $`\beta_j`$ the coefficients,
 
-$$
+```math
 \eta(x)=\beta_0+\sum_{j=1}^{k}\beta_j\,\mathrm{WoE}_j(x_j),\qquad \mathrm{PD}(x)=\frac{1}{1+e^{-\eta(x)}},
-$$
+```
 
 and, with the sign convention of the weight of evidence (a higher value is a lower risk), every coefficient of a sound
 scorecard is negative; that is the check the fit reads in the standard errors and p-values. The score is a linear function
 of the log-odds scaled so that a fixed number of points doubles the odds,
 
-$$
+```math
 \begin{aligned}
 \text{Factor}&=\frac{\text{PDO}}{\ln 2},\qquad
-\text{Offset}=S_{\mathrm{ref}}-\text{Factor}\,\ln(\text{odds}_{\mathrm{ref}}),\\
-\text{Points}_{j,b}&=\frac{\text{Offset}}{k}-\Big(\beta_j\,\mathrm{WoE}_{j,b}+\frac{\beta_0}{k}\Big)\text{Factor},
+\text{Offset}=S_{\mathrm{ref}}-\text{Factor}\,\ln(\text{odds}_{\mathrm{ref}}),
+\\ \text{Points}_{j,b}&=\frac{\text{Offset}}{k}-\Big(\beta_j\,\mathrm{WoE}_{j,b}+\frac{\beta_0}{k}\Big)\text{Factor},
 \end{aligned}
-$$
+```
 
-rounded to integers, where PDO is the number of points that doubles the odds, $S_{\mathrm{ref}}$ the reference score and
-$\text{odds}_{\mathrm{ref}}$ the odds at that score. The score of an applicant is the sum of the points of the bins its
-inputs fall in, which equals $\text{Offset}-\text{Factor}\,\eta(x)$ before rounding.
+rounded to integers, where PDO is the number of points that doubles the odds, $`S_{\mathrm{ref}}`$ the reference score and
+$`\text{odds}_{\mathrm{ref}}`$ the odds at that score. The score of an applicant is the sum of the points of the bins its
+inputs fall in, which equals $`\text{Offset}-\text{Factor}\,\eta(x)`$ before rounding.
 
 **Where the full treatment is:** the technical report, in `manuscripts/contraste-technical-report/sections/06-credit-scoring.tex`
 ("Weight-of-evidence monotone scorecard": equations `cs-logit` and `cs-points`).

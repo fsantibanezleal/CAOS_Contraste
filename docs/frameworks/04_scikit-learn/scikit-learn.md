@@ -9,33 +9,33 @@ function of the inputs and the seed.
 ## The method
 
 The penalised logistic regression keeps the structure of the scorecard, a logistic model on the weights of evidence, and
-replaces the sign-check procedure by a continuous shrinkage: the lasso applied to the logistic log-likelihood. With $z_i$
-the vector of weights of evidence of applicant $i$, $y_i$ its outcome and $\ell$ the logistic loss, the estimate is
+replaces the sign-check procedure by a continuous shrinkage: the lasso applied to the logistic log-likelihood. With $`z_i`$
+the vector of weights of evidence of applicant $`i`$, $`y_i`$ its outcome and $`\ell`$ the logistic loss, the estimate is
 
-$$
+```math
 (\hat\beta_0,\hat\beta)=\arg\min_{\beta_0,\beta}\ \|\beta\|_1+C\sum_{i=1}^{N}\ell\big(y_i,\ \beta_0+z_i^{\top}\beta\big),\qquad
 \ell(y,\eta)=\log\!\big(1+e^{\eta}\big)-y\,\eta,
-$$
+```
 
-where $C>0$ is the inverse of the penalty strength, as the library defines it: a small $C$ sets coefficients exactly to
+where $`C\gt 0`$ is the inverse of the penalty strength, as the library defines it: a small $`C`$ sets coefficients exactly to
 zero, so the penalty both shrinks and selects. The strength is chosen on the training slice only, by the mean log loss
-over the $|\mathcal{F}|=10$ validation folds (five folds, two repeats) of a grid $\mathcal{G}$,
+over the $`|\mathcal{F}|=10`$ validation folds (five folds, two repeats) of a grid $`\mathcal{G}`$,
 
-$$
+```math
 \hat C=\arg\min_{C\in\mathcal{G}}\ \frac{1}{|\mathcal{F}|}\sum_{(\mathrm{tr},\mathrm{va})\in\mathcal{F}}
 \mathrm{LL}\big(y_{\mathrm{va}},\ \hat p_{C}^{\,\mathrm{tr}}(z_{\mathrm{va}})\big),\qquad
 \mathcal{G}=\{0.003,\,0.01,\,0.03,\,0.1,\,0.3,\,1\},
-$$
+```
 
-where $\mathrm{LL}$ is the mean logistic log loss and $\hat p_C^{\mathrm{tr}}$ the model fitted on the training part of a
-fold with strength $C$. The penalised logistic tree regression adds non-linear and interaction effects without giving up
+where $`\mathrm{LL}`$ is the mean logistic log loss and $`\hat p_C^{\mathrm{tr}}`$ the model fitted on the training part of a
+fold with strength $`C`$. The penalised logistic tree regression adds non-linear and interaction effects without giving up
 the interpretation: a rule is a conjunction of at most two threshold conditions read from a short decision tree,
 
-$$
-r_m(x)=\prod_{(j,\,\circ,\,t)\in\mathcal{C}_m}\mathbf 1\big[x_j\ \circ\ t\big],\qquad \circ\in\{\le,>\},
-$$
+```math
+r_m(x)=\prod_{(j,\,\circ,\,t)\in\mathcal{C}_m}\mathbf 1\big[x_j\ \circ\ t\big],\qquad \circ\in\{\le,\gt \},
+```
 
-where $\mathcal{C}_m$ is the set of conditions along the path to a leaf; the rule indicators enter, beside the original
+where $`\mathcal{C}_m`$ is the set of conditions along the path to a leaf; the rule indicators enter, beside the original
 variables, the L1 logistic regression above.
 
 **Where the full treatment is:** the technical report, in `manuscripts/contraste-technical-report/sections/06-credit-scoring.tex`

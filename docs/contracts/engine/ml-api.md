@@ -31,11 +31,11 @@ def perturb_features(X: numpy.ndarray, eps: float, seed: int, sd: numpy.ndarray 
 
 The perturbation adds Gaussian noise proportional to the spread of each feature, to the evaluation features only (technical report, `16-validation-tests.tex`, subsection "Validation tests for machine-learning models and for fairness", paragraph "Robustness, shift and generalisation").
 
-$$
+```math
 \tilde x_{ij}=x_{ij}+\epsilon\,s_j\,z_{ij},\qquad z_{ij}\sim N(0,1).
-$$
+```
 
-Here $s_j$ is the standard deviation of feature $j$, $\epsilon$ the noise scale and $z_{ij}$ a standard normal draw; the same draws are used at every scale, so that the perturbed samples of a grid are nested. Mapping to the signature: $x_{ij}$ is `X[i, j]`, $\epsilon$ is `eps`, $s_j$ is `sd[j]` (the column standard deviation of `X`, with `ddof` 1, when `sd` is `None`), the draws $z_{ij}$ come from `numpy.random.default_rng(seed)` and $\tilde x$ is the returned array. The page states the same invariant in words: the noise of column `j` is Gaussian with standard deviation `eps * sd[j]`.
+Here $`s_j`$ is the standard deviation of feature $`j`$, $`\epsilon`$ the noise scale and $`z_{ij}`$ a standard normal draw; the same draws are used at every scale, so that the perturbed samples of a grid are nested. Mapping to the signature: $`x_{ij}`$ is `X[i, j]`, $`\epsilon`$ is `eps`, $`s_j`$ is `sd[j]` (the column standard deviation of `X`, with `ddof` 1, when `sd` is `None`), the draws $`z_{ij}`$ come from `numpy.random.default_rng(seed)` and $`\tilde x`$ is the returned array. The page states the same invariant in words: the noise of column `j` is Gaussian with standard deviation `eps * sd[j]`.
 
 ### `riskvalidation.ml.robustness.robustness_curve`
 
@@ -73,11 +73,11 @@ def robustness_finding(curve: RobustnessCurve, tolerance: float, preset_eps: flo
 
 The robustness finding reads the loss of AUC at the preset noise scale against the tolerance (technical report, `16-validation-tests.tex`, same paragraph; the equation is the second line of the displayed pair, the first line being the perturbation under `perturb_features`).
 
-$$
-\Delta_{\mathrm{AUC}}(\epsilon)=\mathrm{AUC}(\epsilon)-\mathrm{AUC}(0),\qquad\text{finding}\iff-\Delta_{\mathrm{AUC}}(\epsilon^{*})>\tau.
-$$
+```math
+\Delta_{\mathrm{AUC}}(\epsilon)=\mathrm{AUC}(\epsilon)-\mathrm{AUC}(0),\qquad\text{finding}\iff-\Delta_{\mathrm{AUC}}(\epsilon^{*})\gt \tau.
+```
 
-Here $\epsilon^{*}$ is the preset scale and $\tau$ the tolerance in AUC points. Mapping to the signature: $\mathrm{AUC}(\epsilon)$ is an element of `curve.auc` at the grid point $\epsilon$, $\Delta_{\mathrm{AUC}}(\epsilon)$ is the element of `curve.auc_delta` built by `robustness_curve`, $\epsilon^{*}$ is `preset_eps` (it must be a grid point), $\tau$ is `tolerance`, and the returned boolean is the finding. The invariant above adds that the left side is rounded to 12 decimals before the comparison, so that a loss equal to the tolerance in decimals is not a finding.
+Here $`\epsilon^{*}`$ is the preset scale and $`\tau`$ the tolerance in AUC points. Mapping to the signature: $`\mathrm{AUC}(\epsilon)`$ is an element of `curve.auc` at the grid point $`\epsilon`$, $`\Delta_{\mathrm{AUC}}(\epsilon)`$ is the element of `curve.auc_delta` built by `robustness_curve`, $`\epsilon^{*}`$ is `preset_eps` (it must be a grid point), $`\tau`$ is `tolerance`, and the returned boolean is the finding. The invariant above adds that the left side is rounded to 12 decimals before the comparison, so that a loss equal to the tolerance in decimals is not a finding.
 
 ### `riskvalidation.ml.robustness.shift_score_rank`
 
@@ -92,11 +92,11 @@ def shift_score_rank(X_dev: numpy.ndarray, X_eval: numpy.ndarray, seed: int) -> 
 
 The shift score is the cross-fitted probability that a ridge-penalised logistic regression gives to the class "evaluation" (technical report, `16-validation-tests.tex`, same paragraph).
 
-$$
+```math
 \hat\beta=\arg\min_\beta\sum_i w_i\bigl[\log(1+e^{z_i})-y_iz_i\bigr]+\frac{\lambda}{2}\lVert\beta_{1:p}\rVert^2,\qquad z_i=\beta_0+\beta_{1:p}^{\top}x_i,\quad\lambda=1.
-$$
+```
 
-Here $y_i$ is the class of row $i$ (0 for a development row, 1 for an evaluation row), $w_i$ the balanced class weight, $x_i$ the row of standardised features, $\beta_0$ the intercept, which is not penalised, and $\beta_{1:p}$ the coefficients of the $p$ features; the fit is by Newton's method with cross-fitting over five folds in which rows with an identical feature vector are never split. Mapping to the signature: the development rows `X_dev` are class 0 and the evaluation rows `X_eval` class 1, $w_i=n/(2n_{\text{class}})$ as the page states, $\lambda$ is the convention `RIDGE` = 1 and the number of folds is `FOLDS` = 5 (Conventions table), and the element of the result for an evaluation row is the probability $1/(1+e^{-z_i})$ given by the folds that did not train on it.
+Here $`y_i`$ is the class of row $`i`$ (0 for a development row, 1 for an evaluation row), $`w_i`$ the balanced class weight, $`x_i`$ the row of standardised features, $`\beta_0`$ the intercept, which is not penalised, and $`\beta_{1:p}`$ the coefficients of the $`p`$ features; the fit is by Newton's method with cross-fitting over five folds in which rows with an identical feature vector are never split. Mapping to the signature: the development rows `X_dev` are class 0 and the evaluation rows `X_eval` class 1, $`w_i=n/(2n_{\text{class}})`$ as the page states, $`\lambda`$ is the convention `RIDGE` = 1 and the number of folds is `FOLDS` = 5 (Conventions table), and the element of the result for an evaluation row is the probability $`1/(1+e^{-z_i})`$ given by the folds that did not train on it.
 
 ### `riskvalidation.ml.robustness.worst_subsample_performance`
 
@@ -155,13 +155,13 @@ def shift_development_reference(predict: Callable[[numpy.ndarray], numpy.ndarray
 - Amended in 2.0.0: new function. Under no shift the evaluation rows with the highest shift score are a region of the feature space on which the AUC is lower by range restriction, so the raw drop is positive under the null (review finding F4, major finding 3: size 0.1055); the pooled permutation reference of decision G4 had power 0.28 because the pooled rows contain the shifted rows; decision G18 replaced it by this reference. Source: decisions G4 and G18, review major finding 3, fix report second round, `ml/robustness.py:203-264`.
 - Check: The formula (1 + #ge) / (R + 1), determinism, purity, the default R of 199, no development labels, development below twice the evaluation rows, a null that does not depend on the evaluation rows, and single-class draws left out and counted (`CAOS_RiskValidation/tests/ml/test_ml_review_fixes.py:157-212` and `:287`). Measured with development 2,000 rows, evaluation 1,000, R = 99 and share 0.25: shift 0: size 0.0418 (se 0.0032); [0.0359, 0.0484]: power a quarter of the rows shifted 3 sd on feature 0 (se 0.9720).
 
-The $p$-value reads the observed drop of the AUC on the worst subsample against the drops of random development subsets of the evaluation size (technical report, `16-validation-tests.tex`, same paragraph; the report's algorithm of the development-only reference is the procedure the invariant above describes).
+The $`p`$-value reads the observed drop of the AUC on the worst subsample against the drops of random development subsets of the evaluation size (technical report, `16-validation-tests.tex`, same paragraph; the report's algorithm of the development-only reference is the procedure the invariant above describes).
 
-$$
+```math
 p=\frac{1+\#\lbrace r:\ \Delta^{*}_r\ge\Delta_{\mathrm{obs}}\rbrace}{R+1}.
-$$
+```
 
-Here $\Delta_{\mathrm{obs}}=\mathrm{AUC}_{\mathrm{full}}-\mathrm{AUC}_{\mathrm{worst}}$ is the observed drop on the evaluation rows, $\Delta^{*}_r$ the drop of draw $r$ and $R$ the number of draws; the value is valid under the null because the evaluation rows are then exchangeable with the development rows. Mapping to the fields of `ShiftReference`: $\Delta_{\mathrm{obs}}$ is `observed_drop`, the set of $\Delta^{*}_r$ is `null_drops`, $R$ is the number of draws asked for, `shift_permutations` (`n_permutations`), and $p$ is `p_value`. A draw whose worst subsample holds a single class is left out and counted in `n_undefined`, so the denominator of the page is `len(null_drops) + 1`, which equals $R+1$ when no draw is left out; the two forms agree on that case and the page's is the one the function computes.
+Here $`\Delta_{\mathrm{obs}}=\mathrm{AUC}_{\mathrm{full}}-\mathrm{AUC}_{\mathrm{worst}}`$ is the observed drop on the evaluation rows, $`\Delta^{*}_r`$ the drop of draw $`r`$ and $`R`$ the number of draws; the value is valid under the null because the evaluation rows are then exchangeable with the development rows. Mapping to the fields of `ShiftReference`: $`\Delta_{\mathrm{obs}}`$ is `observed_drop`, the set of $`\Delta^{*}_r`$ is `null_drops`, $`R`$ is the number of draws asked for, `shift_permutations` (`n_permutations`), and $`p`$ is `p_value`. A draw whose worst subsample holds a single class is left out and counted in `n_undefined`, so the denominator of the page is `len(null_drops) + 1`, which equals $`R+1`$ when no draw is left out; the two forms agree on that case and the page's is the one the function computes.
 
 ### `riskvalidation.ml.robustness.oot_window_performance`
 
@@ -274,11 +274,11 @@ def shapley_additivity_gap(prediction: numpy.ndarray, base_value: float, attribu
 
 The additivity check compares the model output with the sum of its attributions (technical report, `16-validation-tests.tex`, subsection "Validation tests for machine-learning models and for fairness", paragraph "Seeds, explanations and the split-conformal coverage").
 
-$$
+```math
 f(x)=\phi_0+\sum_i\phi_i,\qquad \text{gap}=\max_r\Bigl|f(x_r)-\bigl(\phi_0+\sum_i\phi_{ri}\bigr)\Bigr|.
-$$
+```
 
-Here $\phi_i$ is the Shapley value of feature $i$ and $\phi_0$ the base value. Mapping to the signature: $f(x_r)$ is `prediction[r]`, $\phi_0$ is `base_value`, $\phi_{ri}$ is `attributions[r, i]` and the gap is the returned float, the maximum over rows of the absolute difference; the gap is nonnegative and exactly 0 when additivity holds, as the invariant above states.
+Here $`\phi_i`$ is the Shapley value of feature $`i`$ and $`\phi_0`$ the base value. Mapping to the signature: $`f(x_r)`$ is `prediction[r]`, $`\phi_0`$ is `base_value`, $`\phi_{ri}`$ is `attributions[r, i]` and the gap is the returned float, the maximum over rows of the absolute difference; the gap is nonnegative and exactly 0 when additivity holds, as the invariant above states.
 
 ### `riskvalidation.ml.explanations.sign_check`
 
@@ -411,13 +411,13 @@ def conformal_coverage(sets: numpy.ndarray, y: numpy.ndarray, alpha: float, *, n
 - Amended in 2.0.0: the Beta-Binomial null and the required keyword `n_cal` (decision G1; review Q1 and major finding 2; fix report D2 and D4). Source: `ml/conformal.py:82-116`.
 - Check: Golden: m = 2,000, n_cal = 2,000, alpha 0.1 and 1,830 covered give k = 1801, a binomial p-value below 0.05 and a Beta-Binomial p-value above 0.05, equal within 1e-12 to the sum of betabinom probabilities not above that of the observed count (`CAOS_RiskValidation/tests/ml/test_ml_review_fixes.py:48-60`); 10 rows with 8 covered at alpha 0.1 and n_cal = 99 give k = 90 and p_value_binomial equal to binomtest(8, 10, 0.9, two-sided) (`CAOS_RiskValidation/tests/ml/test_ml_conformal.py:82-103`); all 10 rows covered at alpha 0.5 and n_cal = 19 give k = 10 and a two-sided binomial value above the 'greater' one (`CAOS_RiskValidation/tests/ml/test_ml_conformal.py:106-115`). Size under exchangeability and power against the planted exchangeability break: drift 0: size 0.0475 (se 0.0034); [0.0413, 0.0545]: power log-odds drift 0.5 (se 0.9995); drift 0: size 0.0493 (se 0.0034); [0.0429, 0.0563]: power log-odds drift 0.5 (se 0.9845); drift 0: size 0.0522 (se 0.0035); [0.0457, 0.0595]: power log-odds drift 0.5 (se 0.9545). Size of the binomial value at the same three split ratios, a one-off study and not a test: 0.062, 0.1625 and 0.380 (engine `CAOS_RiskValidation/docs/ml/08_size-and-power.md`).
 
-The coverage of a split conformal set, given the calibration, is Beta distributed under exchangeability, so the number of covered rows is Beta-Binomial, and the $p$-value sums the probabilities of every count no more likely than the observed one (technical report, `16-validation-tests.tex`, same paragraph).
+The coverage of a split conformal set, given the calibration, is Beta distributed under exchangeability, so the number of covered rows is Beta-Binomial, and the $`p`$-value sums the probabilities of every count no more likely than the observed one (technical report, `16-validation-tests.tex`, same paragraph).
 
-$$
+```math
 c\sim\mathrm{BetaBin}(m,\,k,\,n_{\mathrm{cal}}+1-k),\qquad p=\sum_{c':\,P(c')\le P(c_{\mathrm{obs}})}P(c').
-$$
+```
 
-Here $m$ is the number of test rows, $c$ the number of them whose set holds the true label, $n_{\mathrm{cal}}$ the number of calibration points and $k=\lceil(n_{\mathrm{cal}}+1)(1-\alpha)\rceil$ the rank of the quantile (computed on the exact decimal $\alpha$); $P$ is the Beta-Binomial probability mass. Mapping to the signature and to `CoverageResult`: $m$ is `n` (the rows of `sets`), $n_{\mathrm{cal}}$ is `n_cal`, $k$ is `k`, $\alpha$ is `alpha`, $c_{\mathrm{obs}}$ is the covered count, `coverage * n`, and $p$ is `p_value`, the value the light reads (the plain binomial value, which ignores the randomness of the calibration quantile, is `p_value_binomial`). The invariant above gives the same rule as the minimum-likelihood sum of `scipy.stats.betabinom` with the relative tolerance `1 + 1e-7`; the report notes that the binomial value over-rejects when the test window is not small against the calibration window.
+Here $`m`$ is the number of test rows, $`c`$ the number of them whose set holds the true label, $`n_{\mathrm{cal}}`$ the number of calibration points and $`k=\lceil(n_{\mathrm{cal}}+1)(1-\alpha)\rceil`$ the rank of the quantile (computed on the exact decimal $`\alpha`$); $`P`$ is the Beta-Binomial probability mass. Mapping to the signature and to `CoverageResult`: $`m`$ is `n` (the rows of `sets`), $`n_{\mathrm{cal}}`$ is `n_cal`, $`k`$ is `k`, $`\alpha`$ is `alpha`, $`c_{\mathrm{obs}}`$ is the covered count, `coverage * n`, and $`p`$ is `p_value`, the value the light reads (the plain binomial value, which ignores the randomness of the calibration quantile, is `p_value_binomial`). The invariant above gives the same rule as the minimum-likelihood sum of `scipy.stats.betabinom` with the relative tolerance `1 + 1e-7`; the report notes that the binomial value over-rejects when the test window is not small against the calibration window.
 
 ### `riskvalidation.ml.conformal.CoverageResult`
 
@@ -771,7 +771,7 @@ def robustness(model_id: str, curve: RobustnessCurve, tolerance: float, preset_e
 - Policy key: `ml.robustness` (upper_bad); the cut points are the rows of Policy thresholds, a `policy` argument of None means `ml_policy()` (the packaged default policy, which carries the `ml.` rows, completed for any `ml.` key it lacks by the rows of `riskvalidation/ml/policy.py`; amended in 2.0.0, source: `validation/ml.py:64-65`).
 - Check: The size under the null and the power against the planted defect at alpha 0.05, with Monte Carlo error, at no fewer than 4,000 repetitions (SDD l.335); no golden value is claimed (the dossiers print none). Measured (engine `CAOS_RiskValidation/docs/ml/08_size-and-power.md`, 4,000 repetitions): sensitivity 0.25: size 0.0278 (se 0.0026); [0.0230, 0.0333]: power sensitivity 2.5 (se 1.0000). Design bounds: size at most 0.0569 (0.05 plus two Monte Carlo standard errors at 4,000 repetitions) and power at least POWER_MIN = 0.90, for every test, with no exception (`CAOS_RiskValidation/tests/ml/test_ml_size_power.py:28-49`).
 
-The finding that the row's light reads is the inequality displayed under `riskvalidation.ml.robustness.robustness_finding` (technical report, `16-validation-tests.tex`, paragraph "Robustness, shift and generalisation"): the degradation of the light is $-\Delta_{\mathrm{AUC}}(\epsilon^{*})$, that is `-curve.auc_delta` at `preset_eps`, and $\tau$ is `tolerance`; the light adds an amber band between the tolerance and twice the tolerance.
+The finding that the row's light reads is the inequality displayed under `riskvalidation.ml.robustness.robustness_finding` (technical report, `16-validation-tests.tex`, paragraph "Robustness, shift and generalisation"): the degradation of the light is $`-\Delta_{\mathrm{AUC}}(\epsilon^{*})`$, that is `-curve.auc_delta` at `preset_eps`, and $`\tau`$ is `tolerance`; the light adds an amber band between the tolerance and twice the tolerance.
 
 ### `riskvalidation.validation.ml.shift_resilience`
 
@@ -787,7 +787,7 @@ def shift_resilience(model_id: str, result: SubsampleResult, reference: ShiftRef
 - Policy key: `ml.shift_resilience` (p_value); the cut points are the rows of Policy thresholds, a `policy` argument of None means `ml_policy()` (the packaged default policy, which carries the `ml.` rows, completed for any `ml.` key it lacks by the rows of `riskvalidation/ml/policy.py`; amended in 2.0.0, source: `validation/ml.py:64-65`).
 - Check: The size under the null and the power against the planted defect at alpha 0.05, with Monte Carlo error, at no fewer than 4,000 repetitions (SDD l.335); no golden value is claimed (the dossiers print none). Measured (engine `CAOS_RiskValidation/docs/ml/08_size-and-power.md`, 4,000 repetitions): shift 0: size 0.0418 (se 0.0032); [0.0359, 0.0484]: power a quarter of the rows shifted 3 sd on feature 0 (se 0.9720). Design bounds: size at most 0.0569 (0.05 plus two Monte Carlo standard errors at 4,000 repetitions) and power at least POWER_MIN = 0.90, for every test, with no exception (`CAOS_RiskValidation/tests/ml/test_ml_size_power.py:28-49`). Lights: p-values 0.5 and 0.05 green, 0.0499 and 0.01 amber, 0.0099 and 0.005 red.
 
-The row's `p_value` is `reference.p_value`, the permutation value displayed under `riskvalidation.ml.robustness.shift_development_reference` (technical report, `16-validation-tests.tex`, paragraph "Robustness, shift and generalisation"), and the row's `statistic` is the observed drop $\Delta_{\mathrm{obs}}=\mathrm{AUC}_{\mathrm{full}}-\mathrm{AUC}_{\mathrm{worst}}$, `result.auc_full - result.auc`.
+The row's `p_value` is `reference.p_value`, the permutation value displayed under `riskvalidation.ml.robustness.shift_development_reference` (technical report, `16-validation-tests.tex`, paragraph "Robustness, shift and generalisation"), and the row's `statistic` is the observed drop $`\Delta_{\mathrm{obs}}=\mathrm{AUC}_{\mathrm{full}}-\mathrm{AUC}_{\mathrm{worst}}`$, `result.auc_full - result.auc`.
 
 ### `riskvalidation.validation.ml.seed_stability`
 
@@ -886,7 +886,7 @@ def conformal_coverage(model_id: str, result: CoverageResult, policy: Policy | N
 - Policy key: `ml.conformal_coverage` (p_value); the cut points are the rows of Policy thresholds, a `policy` argument of None means `ml_policy()` (the packaged default policy, which carries the `ml.` rows, completed for any `ml.` key it lacks by the rows of `riskvalidation/ml/policy.py`; amended in 2.0.0, source: `validation/ml.py:64-65`).
 - Check: The size under the null and the power against the planted defect at alpha 0.05, with Monte Carlo error, at no fewer than 4,000 repetitions (SDD l.335); no golden value is claimed (the dossiers print none). Measured (engine `CAOS_RiskValidation/docs/ml/08_size-and-power.md`, 4,000 repetitions): drift 0: size 0.0475 (se 0.0034); [0.0413, 0.0545]: power log-odds drift 0.5 (se 0.9995); drift 0: size 0.0493 (se 0.0034); [0.0429, 0.0563]: power log-odds drift 0.5 (se 0.9845); drift 0: size 0.0522 (se 0.0035); [0.0457, 0.0595]: power log-odds drift 0.5 (se 0.9545). Design bounds: size at most 0.0569 (0.05 plus two Monte Carlo standard errors at 4,000 repetitions) and power at least POWER_MIN = 0.90, for every test, with no exception (`CAOS_RiskValidation/tests/ml/test_ml_size_power.py:28-49`).
 
-The row's `p_value` is the Beta-Binomial value of the equation displayed under `riskvalidation.ml.conformal.conformal_coverage` (technical report, `16-validation-tests.tex`, paragraph "Seeds, explanations and the split-conformal coverage"), with the same symbols: $m$ is `result.n`, $n_{\mathrm{cal}}$ is `result.n_cal`, $k$ is `result.k` and $p$ is `result.p_value`.
+The row's `p_value` is the Beta-Binomial value of the equation displayed under `riskvalidation.ml.conformal.conformal_coverage` (technical report, `16-validation-tests.tex`, paragraph "Seeds, explanations and the split-conformal coverage"), with the same symbols: $`m`$ is `result.n`, $`n_{\mathrm{cal}}`$ is `result.n_cal`, $`k`$ is `result.k` and $`p`$ is `result.p_value`.
 
 ### `riskvalidation.validation.ml.leakage_screen`
 

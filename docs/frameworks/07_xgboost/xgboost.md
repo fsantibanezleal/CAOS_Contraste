@@ -9,12 +9,12 @@ library. XGBoost was the best method in Gunnarsson et al. (2021).
 ## The method
 
 The engine fits the same additive ensemble of trees as [06_lightgbm](../06_lightgbm/lightgbm.md),
-$F(x)=\sum_{t=1}^{T}\nu\,f_t(x)$, with the predicted PD $\sigma(F(x))$, and enforces the same monotone constraint. For an
-input $j$ with declared direction $c_j\in\{-1,+1\}$ and $e_j$ the $j$th unit vector,
+$`F(x)=\sum_{t=1}^{T}\nu\,f_t(x)`$, with the predicted PD $`\sigma(F(x))`$, and enforces the same monotone constraint. For an
+input $`j`$ with declared direction $`c_j\in\{-1,+1\}`$ and $`e_j`$ the $`j`$th unit vector,
 
-$$
-c_j\,\big[F(x+\delta e_j)-F(x)\big]\ \ge\ 0\qquad\text{for all }x\text{ and all }\delta>0.
-$$
+```math
+c_j\,\big[F(x+\delta e_j)-F(x)\big]\ \ge\ 0\qquad\text{for all }x\text{ and all }\delta\gt 0.
+```
 
 With histogram binning the constraints can remove split candidates, which is why the number of bins is raised (see the
 caveats below). Because both engines carry the same constraints, codes and folds, a gap between their discrimination

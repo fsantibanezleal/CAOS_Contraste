@@ -287,13 +287,13 @@ def cumulative_outflow_constant(q: np.ndarray | float, n: np.ndarray | int) -> n
 - Invariants: `1 - (1 - q)^n`; zero at `n = 0` and at `q = 0`; one at `q = 1` for `n >= 1`; non-decreasing in `n` and in `q`; broadcasting follows NumPy.
 - Golden: `q = 0.00103258`, `n = 125` gives `0.121148` (05 line 237), the dossier's 12.11 percent (the value is `0.12114837`); `q = 0.00161494`, `n = 125` gives `0.182930` (recomputed, not a dossier value); `q = 0.00688541`, `n = 2` gives `0.013723` (recomputed); `q = 0.00373218`, `n = 125` gives `0.373368` (recomputed).
 
-Mathematics (technical report, `13-alm.tex`, paragraph "Run-off by constant daily compounding"). The open-maturity deposits lose a constant share $q$ of the stock of the day before on every relevant day, so that after $n$ days the cumulative outflow is:
+Mathematics (technical report, `13-alm.tex`, paragraph "Run-off by constant daily compounding"). The open-maturity deposits lose a constant share $`q`$ of the stock of the day before on every relevant day, so that after $`n`$ days the cumulative outflow is:
 
-$$
+```math
 F(n)=1-(1-q)^{n}
-$$
+```
 
-because the stock surviving each day is multiplied by $1-q$. Mapping to the signature: $q$ is `q`, $n$ is `n` and $F(n)$ is the result. The published example is this equation at $q=0.00103258$ and $n=125$, which gives $F=12.11$ per cent, the golden above.
+because the stock surviving each day is multiplied by $`1-q`$. Mapping to the signature: $`q`$ is `q`, $`n`$ is `n` and $`F(n)`$ is the result. The published example is this equation at $`q=0.00103258`$ and $`n=125`$, which gives $`F=12.11`$ per cent, the golden above.
 
 ### `riskvalidation.liquidity.runoff.cumulative_outflow_path`
 
@@ -317,11 +317,11 @@ def daily_rate_from_cumulative(share: np.ndarray | float, days: np.ndarray | int
 
 Mathematics (technical report, `13-alm.tex`, paragraph "Run-off by constant daily compounding"). Inverting the compounding gives the daily rate that an observed cumulative outflow implies:
 
-$$
+```math
 q=1-(1-F)^{1/n}
-$$
+```
 
-Mapping to the signature: $F$ is `share`, $n$ is `days` and $q$ is the result; the two functions invert each other, which is the round-trip invariant above.
+Mapping to the signature: $`F`$ is `share`, $`n`$ is `days` and $`q`$ is the result; the two functions invert each other, which is the round-trip invariant above.
 
 ### `riskvalidation.liquidity.runoff.contractual_rolloff`
 
@@ -372,11 +372,11 @@ def liquidity_value(market_value: np.ndarray | float, haircut: np.ndarray | floa
 
 Mathematics (technical report, `13-alm.tex`, paragraph "The counterbalancing capacity"). The liquidity value of an asset is its unencumbered market value after the haircut:
 
-$$
+```math
 \mathrm{LV}=(\mathrm{MV}-E)(1-h)
-$$
+```
 
-Mapping to the signature: $\mathrm{MV}$ is `market_value`, $E$ is `encumbered`, $h$ is `haircut` and $\mathrm{LV}$ is the result. The code-span formula above is the same equation.
+Mapping to the signature: $`\mathrm{MV}`$ is `market_value`, $`E`$ is `encumbered`, $`h`$ is `haircut` and $`\mathrm{LV}`$ is the result. The code-span formula above is the same equation.
 
 ### `riskvalidation.liquidity.cbc.monetisation_capacity`
 
@@ -388,13 +388,13 @@ def monetisation_capacity(value: float, points: Sequence[tuple[int, float]], hor
 - Invariants: the share of day `d` is that of the last point with `day <= d` (zero before the first point); shares are non-decreasing and at most 1; the result is `value x share(d)`.
 - Golden: `value = 100.0`, `points = [(1, 0.5), (2, 0.8), (3, 1.0)]`, `horizon = 4` gives `[50.0, 80.0, 100.0, 100.0]`.
 
-Mathematics (technical report, `13-alm.tex`, paragraph "The counterbalancing capacity"). The amount usable on day $d$ follows a step schedule $s(d)$ of cumulative shares of the monetisation capacity:
+Mathematics (technical report, `13-alm.tex`, paragraph "The counterbalancing capacity"). The amount usable on day $`d`$ follows a step schedule $`s(d)`$ of cumulative shares of the monetisation capacity:
 
-$$
+```math
 \text{usable}_d=\mathrm{LV}\cdot s(d)
-$$
+```
 
-Mapping to the signature: $\mathrm{LV}$ is `value`, the schedule $s(d)$ is the share of the last point of `points` with `day <= d`, and $\text{usable}_d$ is the element `d - 1` of the result over the `horizon` days. The golden above is this equation at $\mathrm{LV}=100$ with shares $0.5$, $0.8$, $1$, $1$.
+Mapping to the signature: $`\mathrm{LV}`$ is `value`, the schedule $`s(d)`$ is the share of the last point of `points` with `day <= d`, and $`\text{usable}_d`$ is the element `d - 1` of the result over the `horizon` days. The golden above is this equation at $`\mathrm{LV}=100`$ with shares $`0.5`$, $`0.8`$, $`1`$, $`1`$.
 
 ### `riskvalidation.liquidity.cbc.cbc_stack`
 
@@ -418,11 +418,11 @@ def cbc_with_htm_loss(carrying: float, fair_value: float, encumbered: float, hai
 
 Mathematics (technical report, `13-alm.tex`, paragraph "The counterbalancing capacity"). The capacity of a held-to-maturity book is computed at its carrying value and at its fair value, and the difference is the capacity that its unrealised loss removes:
 
-$$
+```math
 \mathrm{CBC}^{0}=(C-E)(1-h),\qquad \mathrm{CBC}^{1}=(V-E)(1-h)
-$$
+```
 
-where $C$ and $V$ are the carrying value and the fair value of the book and $\mathrm{CBC}^{0}-\mathrm{CBC}^{1}$ is the capacity removed when $V<C$. Mapping to the signature: $C$ is `carrying`, $V$ is `fair_value`, $E$ is `encumbered`, $h$ is `haircut`, $\mathrm{CBC}^{0}$ is `cbc_without_loss`, $\mathrm{CBC}^{1}$ is `cbc_with_loss` and $\mathrm{CBC}^{0}-\mathrm{CBC}^{1}$ is `cbc_removed`. The golden above is this equation at $C=100$, $V=85$, $E=20$, $h=0.1$: $72$, $58.5$ and $13.5$.
+where $`C`$ and $`V`$ are the carrying value and the fair value of the book and $`\mathrm{CBC}^{0}-\mathrm{CBC}^{1}`$ is the capacity removed when $`V\lt C`$. Mapping to the signature: $`C`$ is `carrying`, $`V`$ is `fair_value`, $`E`$ is `encumbered`, $`h`$ is `haircut`, $`\mathrm{CBC}^{0}`$ is `cbc_without_loss`, $`\mathrm{CBC}^{1}`$ is `cbc_with_loss` and $`\mathrm{CBC}^{0}-\mathrm{CBC}^{1}`$ is `cbc_removed`. The golden above is this equation at $`C=100`$, $`V=85`$, $`E=20`$, $`h=0.1`$: $`72`$, $`58.5`$ and $`13.5`$.
 
 ## Module `riskvalidation/liquidity/ladder.py`
 
@@ -448,13 +448,13 @@ def behavioural_outflows(opening: np.ndarray, daily_rates: np.ndarray) -> np.nda
 - Invariants: each row is `opening x diff(cumulative_outflow_path(rates), prepend=0)`; the row sum is `opening x cumulative_outflow_path(rates)[-1]`; the stock never goes negative (a rate of 1 empties it).
 - Golden: `opening = [100.0]`, `daily_rates = [[0.1, 0.1]]` gives `[[10.0, 9.0]]` (the second day is `90 x 0.1`).
 
-Mathematics (technical report, `13-alm.tex`, paragraph "Run-off by constant daily compounding"). A rate that moves with the stress state gives the path form of the outflow of segment $j$ on day $d$:
+Mathematics (technical report, `13-alm.tex`, paragraph "Run-off by constant daily compounding"). A rate that moves with the stress state gives the path form of the outflow of segment $`j`$ on day $`d`$:
 
-$$
-O_{j,d}=A_j\prod_{s<d}(1-q_{j,s})\,q_{j,d}
-$$
+```math
+O_{j,d}=A_j\prod_{s\lt d}(1-q_{j,s})\,q_{j,d}
+```
 
-where $A_j$ is the opening balance of segment $j$. Mapping to the signature: $A_j$ is `opening[j]`, $q_{j,s}$ is `daily_rates[j, s]` and $O_{j,d}$ is the element `[j, d]` of the result (days counted from 1 in the equation, from 0 in the array). The code-span rule above, `opening x diff(cumulative_outflow_path(rates), prepend=0)`, is the same quantity: the product is the stock that survives to day $d$ and $q_{j,d}$ the share of it that leaves.
+where $`A_j`$ is the opening balance of segment $`j`$. Mapping to the signature: $`A_j`$ is `opening[j]`, $`q_{j,s}`$ is `daily_rates[j, s]` and $`O_{j,d}`$ is the element `[j, d]` of the result (days counted from 1 in the equation, from 0 in the array). The code-span rule above, `opening x diff(cumulative_outflow_path(rates), prepend=0)`, is the same quantity: the product is the stock that survives to day $`d`$ and $`q_{j,d}`$ the share of it that leaves.
 
 ### `riskvalidation.liquidity.ladder.net_liquidity_position`
 
@@ -468,11 +468,11 @@ def net_liquidity_position(cbc: np.ndarray, outflows: np.ndarray, inflows: np.nd
 
 Mathematics (technical report, `13-alm.tex`, paragraph "The net liquidity position"). The net liquidity position is the counterbalancing capacity less the stressed outflows net of the stressed inflows accumulated since the reference date, as the sensitivity analysis of the European Central Bank defines it:
 
-$$
+```math
 \mathrm{NLP}(t)=\mathrm{CBC}(t)-\sum_{s\le t}\big(O(s)-I(s)\big)
-$$
+```
 
-Mapping to the signature: $\mathrm{CBC}(t)$ is `cbc`, $O(s)$ is `outflows`, $I(s)$ is `inflows` (all (H,) by day) and $\mathrm{NLP}(t)$ is the result; the sum over $s\le t$ is the cumulative sum of `outflows - inflows`. The code-span formula above is the same equation.
+Mapping to the signature: $`\mathrm{CBC}(t)`$ is `cbc`, $`O(s)`$ is `outflows`, $`I(s)`$ is `inflows` (all (H,) by day) and $`\mathrm{NLP}(t)`$ is the result; the sum over $`s\le t`$ is the cumulative sum of `outflows - inflows`. The code-span formula above is the same equation.
 
 ### `riskvalidation.liquidity.ladder.survival_period`
 
@@ -486,11 +486,11 @@ def survival_period(nlp: np.ndarray) -> SurvivalResult: ...
 
 Mathematics (technical report, `13-alm.tex`, paragraph "The net liquidity position"). The survival period is the first day on which the position is negative:
 
-$$
-\mathrm{SP}=\min\lbrace t:\ \mathrm{NLP}(t)<0\rbrace
-$$
+```math
+\mathrm{SP}=\min\lbrace t:\ \mathrm{NLP}(t)\lt 0\rbrace
+```
 
-and a position that never turns negative within the horizon is reported as surviving the horizon and never as a number, and a zero position is not negative. Mapping to the signature: $\mathrm{NLP}(t)$ is `nlp[t - 1]`, $\mathrm{SP}$ is `day` of the result, and the case where the set is empty is `survives = True`, `day = None`, `horizon = H`.
+and a position that never turns negative within the horizon is reported as surviving the horizon and never as a number, and a zero position is not negative. Mapping to the signature: $`\mathrm{NLP}(t)`$ is `nlp[t - 1]`, $`\mathrm{SP}`$ is `day` of the result, and the case where the set is empty is `survives = True`, `day = None`, `horizon = H`.
 
 ### `riskvalidation.liquidity.ladder.minimum_nlp`
 
@@ -514,11 +514,11 @@ def cliff_effect(nlp: np.ndarray, total_assets: float, near: int = 30, far: int 
 
 Mathematics (technical report, `13-alm.tex`, paragraph "The net liquidity position"). The cliff effect is a diagnostic of optimisation against the 30-day window of the liquidity coverage ratio, negative when the position falls between day 30 and day 35:
 
-$$
+```math
 \text{cliff}=\frac{\mathrm{NLP}(35)-\mathrm{NLP}(30)}{\mathrm{TA}}
-$$
+```
 
-with $\mathrm{TA}$ total assets. Mapping to the signature: $\mathrm{NLP}(30)$ and $\mathrm{NLP}(35)$ are `nlp` at the days `near` and `far` (the report fixes 30 and 35; the function takes them as parameters), $\mathrm{TA}$ is `total_assets` and the cliff is the result, a share of total assets.
+with $`\mathrm{TA}`$ total assets. Mapping to the signature: $`\mathrm{NLP}(30)`$ and $`\mathrm{NLP}(35)`$ are `nlp` at the days `near` and `far` (the report fixes 30 and 35; the function takes them as parameters), $`\mathrm{TA}`$ is `total_assets` and the cliff is the result, a share of total assets.
 
 ## Module `riskvalidation/liquidity/scenarios.py`
 
@@ -601,13 +601,13 @@ def survival_vs_multiplier(scenario: Scenario, cbc: np.ndarray, multipliers: np.
 - Invariants: each segment's rate becomes `min(m x q, 1)` (a rate already at 1 stays); `SP(m)` is non-increasing in `m` ("survives the horizon" counts as longer than any day); a multiplier beyond the cap `1 / max(q < 1)` is refused and the document omits that point; at the cap itself the largest rate is exactly 1, which is allowed (sizing Q9's "each rate stays below 1" reads as "at most 1": a segment that runs off in full in one day is a legitimate limit case).
 - Golden: one segment, opening `1000.0`, `q = 0.01`, constant `cbc = 100.0`, `H = 125`: `m = 1` gives `SP = 11` (`0.99^t < 0.9` first at `t = 11`); the curve over `[1, 2, 3]` is non-increasing.
 
-Mathematics (technical report, `13-alm.tex`, paragraph "Scenarios, the fast run and reverse stress"; the same rate and cap are in `17-proposed.tex`, subsection "Reverse liquidity stress as a run-off multiplier with a refusal rule"). The multiplier $m$ scales every daily rate and is capped so that no rate exceeds one:
+Mathematics (technical report, `13-alm.tex`, paragraph "Scenarios, the fast run and reverse stress"; the same rate and cap are in `17-proposed.tex`, subsection "Reverse liquidity stress as a run-off multiplier with a refusal rule"). The multiplier $`m`$ scales every daily rate and is capped so that no rate exceeds one:
 
-$$
-q_{j,d}(m)=\min\big(m\,q_{j,d},\,1\big),\qquad m_{\max}=\frac{1}{\max\lbrace q_{j,d}:\ q_{j,d}<1\rbrace}
-$$
+```math
+q_{j,d}(m)=\min\big(m\,q_{j,d},\,1\big),\qquad m_{\max}=\frac{1}{\max\lbrace q_{j,d}:\ q_{j,d}\lt 1\rbrace}
+```
 
-Mapping to the signature: $q_{j,d}$ is the daily-rate path of segment $j$ in `scenario`, $m$ is an element of `multipliers`, $m_{\max}$ is the cap `1 / max(q < 1)` beyond which a multiplier is refused, and $\mathrm{SP}(m)$ of each returned `SurvivalResult` is the survival period of the position built from `cbc` and the scaled rates. The report states that $\mathrm{SP}(m)$ is non-increasing in $m$, the invariant above.
+Mapping to the signature: $`q_{j,d}`$ is the daily-rate path of segment $`j`$ in `scenario`, $`m`$ is an element of `multipliers`, $`m_{\max}`$ is the cap `1 / max(q < 1)` beyond which a multiplier is refused, and $`\mathrm{SP}(m)`$ of each returned `SurvivalResult` is the survival period of the position built from `cbc` and the scaled rates. The report states that $`\mathrm{SP}(m)`$ is non-increasing in $`m`$, the invariant above.
 
 ### `riskvalidation.liquidity.reverse.solve_multiplier`
 
@@ -620,13 +620,13 @@ def solve_multiplier(scenario: Scenario, cbc: np.ndarray, target_days: int) -> S
 - Golden (step case, 1.2.0): one segment of 1000 at `q = 0.01`, the CBC of `monetisation_capacity(1000, [(1, 0.015), (2, 1.0)], 60)` and `target_days = 5` give a solved threshold multiplier with `survival_at_multiplier = 1` and "survives the horizon" just below it; the round trip with `survival_just_below` is green.
 - Golden: the one-segment bank of `survival_vs_multiplier` and `target_days = 5` gives `multiplier = 2.085164` (`1 - 0.9^(1/5) = 0.0208516`, divided by `q`, rounded up), `survival_at_multiplier = 5` and `SP = 6` just below it; `target_days = 125` is refused (not below the horizon); `target_days = 100` is refused when the base `SP` is 11.
 
-Mathematics (technical report, `13-alm.tex`, paragraph "Scenarios, the fast run and reverse stress"; the same threshold is in `17-proposed.tex`, subsection "Reverse liquidity stress as a run-off multiplier with a refusal rule"). The reverse stress is the smallest multiplier at which the survival period falls to the target $T$:
+Mathematics (technical report, `13-alm.tex`, paragraph "Scenarios, the fast run and reverse stress"; the same threshold is in `17-proposed.tex`, subsection "Reverse liquidity stress as a run-off multiplier with a refusal rule"). The reverse stress is the smallest multiplier at which the survival period falls to the target $`T`$:
 
-$$
+```math
 m^{*}=\min\lbrace m\in[1,m_{\max}]:\ \mathrm{SP}(m)\le T\rbrace
-$$
+```
 
-Because $\mathrm{SP}(m)\le T$ holds exactly when the minimum of $\mathrm{NLP}(t)$ over $t\le T$ is negative, a continuous and non-increasing function of $m$, the root is bracketed between 1 and the cap and found with Brent's method, rounded up to six decimals. Mapping to the signature: $T$ is `target_days`, $m^{*}$ is `multiplier`, $\mathrm{SP}(m^{*})$ is `survival_at_multiplier`, $\mathrm{SP}$ just below $m^{*}$ is `survival_just_below`, and a target that is not bracketed is the refusal with its `reason` and no number.
+Because $`\mathrm{SP}(m)\le T`$ holds exactly when the minimum of $`\mathrm{NLP}(t)`$ over $`t\le T`$ is negative, a continuous and non-increasing function of $`m`$, the root is bracketed between 1 and the cap and found with Brent's method, rounded up to six decimals. Mapping to the signature: $`T`$ is `target_days`, $`m^{*}`$ is `multiplier`, $`\mathrm{SP}(m^{*})`$ is `survival_at_multiplier`, $`\mathrm{SP}`$ just below $`m^{*}`$ is `survival_just_below`, and a target that is not bracketed is the refusal with its `reason` and no number.
 
 ## Module `riskvalidation/liquidity/deposits.py`
 
@@ -673,16 +673,16 @@ class DepositorGenerator(GeneratorBase):
 - Invariants: one seed gives one dataset; the truth is computed exactly by the transfer recursion `u_1 = (1 - h_calm, 0)`, `u_{d+1} = ((u_d P) elementwise (1 - h_calm, 1 - h_stress))`, `truth(n) = 1 - sum(u_n)`; the truth is non-decreasing in the horizon; a large draw reproduces it within Monte Carlo error (the document's `generator.verification`, judged by the named parameters `generator_truth_se_green` and `generator_truth_se_red`).
 - Golden: `h_calm = 0.001`, `h_stress = 0.01`, `p_enter = 1`, `p_exit = 0`: `truth` at horizons 1, 2, 3 is `0.001`, `0.01099` and `0.0208801` (`1 - 0.999 x 0.99 x 0.99`); with `p_enter = 0` the truth is `1 - (1 - h_calm)^n` (the constant compounding of `runoff.py`).
 
-Mathematics (technical report, `13-alm.tex`, paragraph "The depositor generator"). A systemic two-state Markov chain over days, calm on day 1, moves to stress with probability $p_{enter}$ and back with $p_{exit}$; a depositor still holding a deposit on day $d$ leaves with hazard $h_{calm}$ or $h_{stress}$ by the state of the day. With transition matrix $P$ and survival weights $u_d$ over the states:
+Mathematics (technical report, `13-alm.tex`, paragraph "The depositor generator"). A systemic two-state Markov chain over days, calm on day 1, moves to stress with probability $`p_{enter}`$ and back with $`p_{exit}`$; a depositor still holding a deposit on day $`d`$ leaves with hazard $`h_{calm}`$ or $`h_{stress}`$ by the state of the day. With transition matrix $`P`$ and survival weights $`u_d`$ over the states:
 
-$$
+```math
 \begin{aligned}
-P&=\begin{pmatrix}1-p_{enter}&p_{enter}\\ p_{exit}&1-p_{exit}\end{pmatrix},\qquad u_1=(1-h_{calm},\,0),\\
-u_{d+1}&=(u_dP)\odot(1-h_{calm},\,1-h_{stress}),\qquad \text{truth}(n)=1-\textstyle\sum u_n
+P&=\begin{pmatrix}1-p_{enter}&p_{enter}\\ p_{exit}&1-p_{exit}\end{pmatrix},\qquad u_1=(1-h_{calm},\,0),
+\\ u_{d+1}&=(u_dP)\odot(1-h_{calm},\,1-h_{stress}),\qquad \text{truth}(n)=1-\textstyle\sum u_n
 \end{aligned}
-$$
+```
 
-Mapping to the signature: $p_{enter}$ and $p_{exit}$ are `p_enter_stress` and `p_exit_stress` of the `DepositorConfig` (one chain shared by every depositor); $h_{calm}$ and $h_{stress}$ are `calm_daily_hazard` and `stress_daily_hazard` of the `DepositorSegment`; $u_d$ is the survival weight of the segment on day $d$; and $\text{truth}(n)$ is the element `n - 1` of `truth()["outflow_rate"][segment]`. The report states that the law of the stress state is a convention of the product with no source in the literature it cites, which is the UNVERIFIED item of this page. The code-span recursion above is the same equation, and the golden at $p_{enter}=1$, $p_{exit}=0$ gives $\text{truth}(2)=1-0.999\times0.99=0.01099$.
+Mapping to the signature: $`p_{enter}`$ and $`p_{exit}`$ are `p_enter_stress` and `p_exit_stress` of the `DepositorConfig` (one chain shared by every depositor); $`h_{calm}`$ and $`h_{stress}`$ are `calm_daily_hazard` and `stress_daily_hazard` of the `DepositorSegment`; $`u_d`$ is the survival weight of the segment on day $`d`$; and $`\text{truth}(n)`$ is the element `n - 1` of `truth()["outflow_rate"][segment]`. The report states that the law of the stress state is a convention of the product with no source in the literature it cites, which is the UNVERIFIED item of this page. The code-span recursion above is the same equation, and the golden at $`p_{enter}=1`$, $`p_{exit}=0`$ gives $`\text{truth}(2)=1-0.999\times0.99=0.01099`$.
 
 ## Module `riskvalidation/regulatory/lcr_nsfr.py`
 
@@ -702,11 +702,11 @@ def hqla_stock(l1: float, l2a: float, l2b: float, adjusted_l1: float | None = No
 
 Mathematics (technical report, `13-alm.tex`, paragraph "The liquidity coverage ratio and the stable funding ratio"). The stock of high-quality liquid assets is the three levels after haircuts less the two adjustments for the caps on Level 2 and Level 2B:
 
-$$
+```math
 \mathrm{HQLA}=L1+L2A+L2B-\mathrm{Adj}_{15}-\mathrm{Adj}_{40}
-$$
+```
 
-with $\mathrm{Adj}_{15}=\max(aL2B-\frac{15}{85}(aL1+aL2A),\,aL2B-\frac{15}{60}aL1,\,0)$ and $\mathrm{Adj}_{40}=\max(aL2A+aL2B-\mathrm{Adj}_{15}-\frac{2}{3}aL1,\,0)$, where $L1$, $L2A$, $L2B$ are the assets after haircuts and $aL1$, $aL2A$, $aL2B$ the adjusted amounts after unwinding short-term secured transactions. Mapping to the signature: $L1$, $L2A$, $L2B$ are `l1`, `l2a`, `l2b`; $aL1$, $aL2A$, $aL2B$ are `adjusted_l1`, `adjusted_l2a`, `adjusted_l2b` (defaulting to the unadjusted amounts); $\mathrm{Adj}_{15}$, $\mathrm{Adj}_{40}$ and $\mathrm{HQLA}$ are `adj_15`, `adj_40` and `hqla` of the result. The code-span formulas above are the same expressions, with `two-thirds` written as $\frac{2}{3}$. The golden at `(100, 20, 30)` is this equation: $\mathrm{Adj}_{15}=\max(30-\frac{15}{85}\cdot120,\,30-\frac{15}{60}\cdot100,\,0)=8.823529$.
+with $`\mathrm{Adj}_{15}=\max(aL2B-\frac{15}{85}(aL1+aL2A),\,aL2B-\frac{15}{60}aL1,\,0)`$ and $`\mathrm{Adj}_{40}=\max(aL2A+aL2B-\mathrm{Adj}_{15}-\frac{2}{3}aL1,\,0)`$, where $`L1`$, $`L2A`$, $`L2B`$ are the assets after haircuts and $`aL1`$, $`aL2A`$, $`aL2B`$ the adjusted amounts after unwinding short-term secured transactions. Mapping to the signature: $`L1`$, $`L2A`$, $`L2B`$ are `l1`, `l2a`, `l2b`; $`aL1`$, $`aL2A`$, $`aL2B`$ are `adjusted_l1`, `adjusted_l2a`, `adjusted_l2b` (defaulting to the unadjusted amounts); $`\mathrm{Adj}_{15}`$, $`\mathrm{Adj}_{40}`$ and $`\mathrm{HQLA}`$ are `adj_15`, `adj_40` and `hqla` of the result. The code-span formulas above are the same expressions, with `two-thirds` written as $`\frac{2}{3}`$. The golden at `(100, 20, 30)` is this equation: $`\mathrm{Adj}_{15}=\max(30-\frac{15}{85}\cdot120,\,30-\frac{15}{60}\cdot100,\,0)=8.823529`$.
 
 ### `riskvalidation.regulatory.lcr_nsfr.lcr_outflows`
 
@@ -740,11 +740,11 @@ def net_cash_outflows(outflows: float, inflows: float, cap: float = 0.75) -> Net
 
 Mathematics (technical report, `13-alm.tex`, paragraph "The liquidity coverage ratio and the stable funding ratio"). The net cash outflows of 30 days count the inflows only up to 75 per cent of the outflows:
 
-$$
+```math
 \mathrm{NCO}=O-\min(I,\,0.75\,O)
-$$
+```
 
-where $O$ and $I$ are the outflows and inflows by category at the standard rates. Mapping to the signature: $O$ is `outflows`, $I$ is `inflows`, the constant $0.75$ is `cap` (its default, in $(0,0.75]$), $\min(I,0.75\,O)$ is `inflows_counted`, $\mathrm{NCO}$ is `net` and `cap_binds` is the truth value of $I>0.75\,O$.
+where $`O`$ and $`I`$ are the outflows and inflows by category at the standard rates. Mapping to the signature: $`O`$ is `outflows`, $`I`$ is `inflows`, the constant $`0.75`$ is `cap` (its default, in $`(0,0.75]`$), $`\min(I,0.75\,O)`$ is `inflows_counted`, $`\mathrm{NCO}`$ is `net` and `cap_binds` is the truth value of $`I\gt 0.75\,O`$.
 
 ### `riskvalidation.regulatory.lcr_nsfr.lcr_ratio`
 
@@ -758,11 +758,11 @@ def lcr_ratio(hqla: float, net_outflows: float) -> float: ...
 
 Mathematics (technical report, `13-alm.tex`, paragraph "The liquidity coverage ratio and the stable funding ratio"). The liquidity coverage ratio compares the stock of high-quality liquid assets with the net cash outflows of 30 days:
 
-$$
+```math
 \mathrm{LCR}=\frac{\mathrm{HQLA}}{\mathrm{NCO}_{30d}}\ge 100\%
-$$
+```
 
-Mapping to the signature: $\mathrm{HQLA}$ is `hqla`, $\mathrm{NCO}_{30d}$ is `net_outflows` (the `net` of `net_cash_outflows`) and $\mathrm{LCR}$ is the result as a ratio, where $1.0$ is 100 per cent. The report states that the ratio computed here is a formula on aggregates with stated assumptions and is never the reported or regulatory ratio, and that a ratio below 100 per cent under a stress scenario is not a breach; the page states the same in its Invariants.
+Mapping to the signature: $`\mathrm{HQLA}`$ is `hqla`, $`\mathrm{NCO}_{30d}`$ is `net_outflows` (the `net` of `net_cash_outflows`) and $`\mathrm{LCR}`$ is the result as a ratio, where $`1.0`$ is 100 per cent. The report states that the ratio computed here is a formula on aggregates with stated assumptions and is never the reported or regulatory ratio, and that a ratio below 100 per cent under a stress scenario is not a breach; the page states the same in its Invariants.
 
 ### `riskvalidation.regulatory.lcr_nsfr.nsfr_asf`
 

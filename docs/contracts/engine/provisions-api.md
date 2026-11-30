@@ -401,8 +401,8 @@ loss engine"):
 
 ```math
 \begin{aligned}
-\mathrm{ECL}_{i,s}(T)&=\sum_{t=1}^{T} q^{D}_{i,s}(t)\,\mathrm{LGD}_{i,s}(t)\,\mathrm{EAD}_{i,s}(t)\,DF_i(t),\\
-DF_i(t)&=(1+r_i)^{-\delta(t)/12},\quad \delta(t)=m_t-\tfrac12\Delta_t
+\mathrm{ECL}_{i,s}(T)&=\sum_{t=1}^{T} q^{D}_{i,s}(t)\,\mathrm{LGD}_{i,s}(t)\,\mathrm{EAD}_{i,s}(t)\,DF_i(t),
+\\ DF_i(t)&=(1+r_i)^{-\delta(t)/12},\quad \delta(t)=m_t-\tfrac12\Delta_t
 \end{aligned}
 ```
 

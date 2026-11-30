@@ -10,25 +10,25 @@ dossier 04 B.1).
 
 ## The method
 
-Gradient boosting fits an additive ensemble of trees, $F(x)=\sum_{t=1}^{T}\nu\,f_t(x)$, each tree correcting the residual
-of the previous ones, with $\nu$ the learning rate; the predicted PD is $\sigma(F(x))$, with $\sigma$ the logistic
+Gradient boosting fits an additive ensemble of trees, $`F(x)=\sum_{t=1}^{T}\nu\,f_t(x)`$, each tree correcting the residual
+of the previous ones, with $`\nu`$ the learning rate; the predicted PD is $`\sigma(F(x))`$, with $`\sigma`$ the logistic
 function. A monotone constraint restricts the ensemble to be non-decreasing, or non-increasing, in a chosen input. For an
-input $j$ with declared direction $c_j\in\{-1,+1\}$,
+input $`j`$ with declared direction $`c_j\in\{-1,+1\}`$,
 
-$$
-c_j\,\big[F(x+\delta e_j)-F(x)\big]\ \ge\ 0\qquad\text{for all }x\text{ and all }\delta>0,
-$$
+```math
+c_j\,\big[F(x+\delta e_j)-F(x)\big]\ \ge\ 0\qquad\text{for all }x\text{ and all }\delta\gt 0,
+```
 
-where $e_j$ is the $j$th unit vector. A constraint is verified rather than assumed: on the partial-dependence grid, for the
-individual conditional expectation curves of $n_r=200$ training records and $G$ quantile levels $g_1<\dots<g_G$ of each
+where $`e_j`$ is the $`j`$th unit vector. A constraint is verified rather than assumed: on the partial-dependence grid, for the
+individual conditional expectation curves of $`n_r=200`$ training records and $`G`$ quantile levels $`g_1\lt \dots\lt g_G`$ of each
 constrained input, the largest violation is
 
-$$
+```math
 v_j=\max\Big(0,\ -\min_{i,\,k}\ c_j\big[F(x_i^{(j\leftarrow g_{k+1})})-F(x_i^{(j\leftarrow g_{k})})\big]\Big),
-$$
+```
 
-where $x^{(j\leftarrow g)}$ is the record with input $j$ set to $g$, and the monotonicity is accepted when every $v_j$ is at
-most $10^{-12}$.
+where $`x^{(j\leftarrow g)}`$ is the record with input $`j`$ set to $`g`$, and the monotonicity is accepted when every $`v_j`$ is at
+most $`10^{-12}`$.
 
 **Where the full treatment is:** the technical report, in `manuscripts/contraste-technical-report/sections/06-credit-scoring.tex`
 ("Monotone gradient boosting with explicit calibration": equations `cs-mono` and `cs-pdp`).

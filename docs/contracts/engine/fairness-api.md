@@ -2,7 +2,7 @@
 
 Owner: U14-S (unit sizing `plans/contraste/units/U14-sizing.md`, CAOS_MANAGE). Implemented by U14-E2 in `riskvalidation.fairness` and `riskvalidation.validation.fairness`; called by the C20 and C21 bakes (U14-P2, U14-P3). The tests are written by U14-E2 against this file. Sources: dossier 06 C.7 l.1029-1040, I.6 l.1268-1270; dossier 04 J.3 l.897-905; dossier 07 A.3 l.158-177; the U14 research addendum (`wip/contraste/u14-research-addendum-2026-10-17.md`: H1 field names, H3 legal tests, H5 the situation-testing algorithm). The case documents are `c21-outputs`, `c21-models` (`docs/contracts/schemas/c21/`) and the Taiwan battery rows of the C20 documents. The four-fifths line is an employment benchmark and never a credit-law threshold. HMDA has no outcome (08 l.180-181): the outcome-conditioned tests (equalized odds, equal opportunity, calibration within groups, AUC by group) never run on it. The engine states no legal claim.
 
-**Where the mathematics is derived.** The equations added to the function sections below are transcribed, with the symbols of the source, from the technical report of the product (`manuscripts/contraste-technical-report/sections/16-validation-tests.tex`, section "Methods: the validation test catalogue and its measured size and power", subsection "Validation tests for machine-learning models and for fairness", paragraph "Fairness"). That paragraph holds the four-fifths indicator decided on integer counts, the pooled two-proportion test with the sample odds ratio, and the statistics of situation testing. Each equation names its paragraph, and a line after it maps each symbol to the parameter or return name of the function; the contract of the function (signature, units, invariants, checks) is the text above it and is unchanged. A function that has no labelled equation in the report gets none here: the selection rates and their difference and ratio, the equalised-odds and calibration measures, the iteratively reweighted least squares of the decision model and the rate-spread model, Fisher's exact $p$-value and the Gower distance are described in the report in prose or by reference, with no labelled display equation.
+**Where the mathematics is derived.** The equations added to the function sections below are transcribed, with the symbols of the source, from the technical report of the product (`manuscripts/contraste-technical-report/sections/16-validation-tests.tex`, section "Methods: the validation test catalogue and its measured size and power", subsection "Validation tests for machine-learning models and for fairness", paragraph "Fairness"). That paragraph holds the four-fifths indicator decided on integer counts, the pooled two-proportion test with the sample odds ratio, and the statistics of situation testing. Each equation names its paragraph, and a line after it maps each symbol to the parameter or return name of the function; the contract of the function (signature, units, invariants, checks) is the text above it and is unchanged. A function that has no labelled equation in the report gets none here: the selection rates and their difference and ratio, the equalised-odds and calibration measures, the iteratively reweighted least squares of the decision model and the rate-spread model, Fisher's exact $`p`$-value and the Gower distance are described in the report in prose or by reference, with no labelled display equation.
 
 Version history: 1.0.0, the first contract; 1.1.0 after the U14-E2 review (U14 decisions G5, G8 to G13): the 'never red' lights capped at amber under any policy, `protected_effect` refusing the intercept, the `categorical` keyword of `situation_test`, the situation-testing amber cut 0.20, the `fair.` rows in the packaged default policy, the replication rule at a zero fit coefficient and the counterfactual counts finding; 1.2.0 after the U14-P3 review (deviation 4): `conditional_disparity`, `rate_spread_disparity` and `situation_testing` carry null alphas, the interval level and the share cut point in `extras['thresholds']` and `policy_version` (no statistic, metric or light changes). 1.3.0 with engine 0.08.001 (the 0.13.000 integration): `equalized_odds`, `equal_opportunity`, `calibration_within_groups` and `auc_by_group` carry null alphas too, their metric cut points in `extras['thresholds']` (the alpha fields are p-value cut points; no statistic, metric or light changes).
 
@@ -102,11 +102,11 @@ def four_fifths_flag(rates: Mapping[str, SelectionRate]) -> FourFifths
 
 The four-fifths indicator is decided on the integer counts, against the group of highest selection rate, so that it never forms the ratio of floating-point rates (technical report, `16-validation-tests.tex`, subsection "Validation tests for machine-learning models and for fairness", paragraph "Fairness").
 
-$$
-\text{flag}_g\iff 5\,x_g\,n_h<4\,x_h\,n_g.
-$$
+```math
+\text{flag}_g\iff 5\,x_g\,n_h\lt 4\,x_h\,n_g.
+```
 
-Here $x_g$ and $n_g$ are the favourable count and the size of group $g$, and $h$ is the group of highest selection rate. Mapping to the signature: $x_g$ is `rates[g].favourable`, $n_g$ is `rates[g].n`, $h$ is the group named by `FourFifths.highest_rate_group` (the first of the groups of the highest rate), and $\text{flag}_g$ is `FourFifths.flag[g]`. The equation is the invariant "A group is flagged when `5 * x_g * n_h < 4 * x_h * n_g`" of the Units line; the ratio `ratio_to_highest` is for display and the flag never reads it.
+Here $`x_g`$ and $`n_g`$ are the favourable count and the size of group $`g`$, and $`h`$ is the group of highest selection rate. Mapping to the signature: $`x_g`$ is `rates[g].favourable`, $`n_g`$ is `rates[g].n`, $`h`$ is the group named by `FourFifths.highest_rate_group` (the first of the groups of the highest rate), and $`\text{flag}_g`$ is `FourFifths.flag[g]`. The equation is the invariant "A group is flagged when `5 * x_g * n_h < 4 * x_h * n_g`" of the Units line; the ratio `ratio_to_highest` is for display and the flag never reads it.
 
 ### `riskvalidation.fairness.metrics.FourFifths`
 
@@ -153,11 +153,11 @@ def two_proportion_z_test(x1: int, n1: int, x2: int, n2: int) -> ZResult
 
 The pooled two-proportion test compares the favourable rates of two groups with their pooled rate (technical report, `16-validation-tests.tex`, same paragraph).
 
-$$
+```math
 \hat p=\frac{x_1+x_2}{n_1+n_2},\qquad z=\frac{x_1/n_1-x_2/n_2}{\sqrt{\hat p(1-\hat p)(1/n_1+1/n_2)}}.
-$$
+```
 
-Here $x_1$ and $x_2$ are the favourable decisions and $n_1$ and $n_2$ the sizes of the two groups, and $\hat p$ is the pooled rate. Mapping to the signature: $x_1,n_1,x_2,n_2$ are the arguments `x1`, `n1`, `x2`, `n2`, $z$ is `ZResult.statistic` and the two-sided normal $p$-value of $z$ is `ZResult.p_value`. When the pooled rate is 0 or 1 the denominator vanishes; the function then returns the statistic 0 and the $p$-value 1 and says so in `note`, as the invariant states.
+Here $`x_1`$ and $`x_2`$ are the favourable decisions and $`n_1`$ and $`n_2`$ the sizes of the two groups, and $`\hat p`$ is the pooled rate. Mapping to the signature: $`x_1,n_1,x_2,n_2`$ are the arguments `x1`, `n1`, `x2`, `n2`, $`z`$ is `ZResult.statistic` and the two-sided normal $`p`$-value of $`z`$ is `ZResult.p_value`. When the pooled rate is 0 or 1 the denominator vanishes; the function then returns the statistic 0 and the $`p`$-value 1 and says so in `note`, as the invariant states.
 
 ### `riskvalidation.fairness.inference.ZResult`
 
@@ -182,11 +182,11 @@ def fisher_exact_test(x1: int, n1: int, x2: int, n2: int) -> FisherResult
 
 The odds ratio that the function returns is the sample odds ratio of the two-by-two table of favourable and unfavourable decisions, not a conditional maximum-likelihood estimate (technical report, `16-validation-tests.tex`, same paragraph).
 
-$$
+```math
 \widehat{\mathrm{OR}}=\frac{x_1(n_2-x_2)}{(n_1-x_1)\,x_2}.
-$$
+```
 
-Mapping to the signature: $x_1,n_1,x_2,n_2$ are the arguments `x1`, `n1`, `x2`, `n2` (the same counts as in the pooled test) and $\widehat{\mathrm{OR}}$ is `FisherResult.odds_ratio`, which is `None` when it is undefined (the units line of the function). The two-sided exact $p$-value `FisherResult.p_value` has no labelled equation in the report and is not restated here.
+Mapping to the signature: $`x_1,n_1,x_2,n_2`$ are the arguments `x1`, `n1`, `x2`, `n2` (the same counts as in the pooled test) and $`\widehat{\mathrm{OR}}`$ is `FisherResult.odds_ratio`, which is `None` when it is undefined (the units line of the function). The two-sided exact $`p`$-value `FisherResult.p_value` has no labelled equation in the report and is not restated here.
 
 ### `riskvalidation.fairness.inference.FisherResult`
 
@@ -310,11 +310,11 @@ def situation_statistic(decision_control: numpy.ndarray, decision_test: numpy.nd
 
 The difference of the shares of negative decisions of the two comparison groups is the statistic of situation testing (technical report, `16-validation-tests.tex`, same paragraph, which follows the counterfactual algorithm of the cited work).
 
-$$
+```math
 \Delta p=p_c-p_t.
-$$
+```
 
-Here $p_c$ and $p_t$ are the shares of negative decisions among the $k$ nearest rows of the two groups to which the report gives the subscripts $c$ and $t$. Mapping to the signature: $\Delta p$ is the first element `delta_p` of the result and $p_c$ and $p_t$ are the second and third, `p_c` and `p_t`, computed from `decision_control` and `decision_test` with the value `negative` counted as a negative decision.
+Here $`p_c`$ and $`p_t`$ are the shares of negative decisions among the $`k`$ nearest rows of the two groups to which the report gives the subscripts $`c`$ and $`t`$. Mapping to the signature: $`\Delta p`$ is the first element `delta_p` of the result and $`p_c`$ and $`p_t`$ are the second and third, `p_c` and `p_t`, computed from `decision_control` and `decision_test` with the value `negative` counted as a negative decision.
 
 ### `riskvalidation.fairness.situation.wald_interval_one_sided`
 
@@ -328,11 +328,11 @@ def wald_interval_one_sided(delta: float, p_c: float, p_t: float, k: int, alpha:
 
 The claim of a complainant is significant when the lower confidence bound of the difference exceeds the accepted deviation (technical report, `16-validation-tests.tex`, same paragraph).
 
-$$
-w_\alpha=z_\alpha\sqrt{\frac{p_c(1-p_c)+p_t(1-p_t)}{k}},\qquad \Delta p-w_\alpha>\tau,\qquad z_\alpha=\Phi^{-1}(1-\alpha).
-$$
+```math
+w_\alpha=z_\alpha\sqrt{\frac{p_c(1-p_c)+p_t(1-p_t)}{k}},\qquad \Delta p-w_\alpha\gt \tau,\qquad z_\alpha=\Phi^{-1}(1-\alpha).
+```
 
-Here $k$ is the number of nearest rows taken in each group, $\tau$ the accepted deviation and $z_\alpha$ the normal quantile of level $1-\alpha$. Mapping to the signature: $\Delta p$ is `delta`, $p_c$ and $p_t$ are `p_c` and `p_t`, $k$ is `k`, $\alpha$ is `alpha`, $z_\alpha$ is the exact normal quantile `Phi^-1(1 - alpha)`, and the returned float is the lower bound $\Delta p-w_\alpha$. The claim is significant when that bound exceeds $\tau$, which in `situation_test` is the argument `tau`. The page writes the lower bound as `delta - z_alpha * sqrt((p_c(1 - p_c) + p_t(1 - p_t)) / k)`, which is $\Delta p-w_\alpha$.
+Here $`k`$ is the number of nearest rows taken in each group, $`\tau`$ the accepted deviation and $`z_\alpha`$ the normal quantile of level $`1-\alpha`$. Mapping to the signature: $`\Delta p`$ is `delta`, $`p_c`$ and $`p_t`$ are `p_c` and `p_t`, $`k`$ is `k`, $`\alpha`$ is `alpha`, $`z_\alpha`$ is the exact normal quantile `Phi^-1(1 - alpha)`, and the returned float is the lower bound $`\Delta p-w_\alpha`$. The claim is significant when that bound exceeds $`\tau`$, which in `situation_test` is the argument `tau`. The page writes the lower bound as `delta - z_alpha * sqrt((p_c(1 - p_c) + p_t(1 - p_t)) / k)`, which is $`\Delta p-w_\alpha`$.
 
 ### `riskvalidation.fairness.situation.situation_test`
 

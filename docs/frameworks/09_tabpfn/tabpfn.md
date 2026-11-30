@@ -11,24 +11,24 @@ beyond the abstract). Contraste measures it on the 1,000-record German twin rath
 ## The method
 
 The training rows and labels are given to the network as context, and the prediction for a test row is one forward pass.
-With $E$ ensemble members whose predictions the package averages, the raw PD of a record $x$ given the training sample
-$\mathcal{D}$ is $\bar q(x\mid\mathcal{D})=\frac1E\sum_{e=1}^{E}q_e(x\mid\mathcal{D})$ and, after the isotonic map
-$\hat g$ fitted on the calibration slice,
+With $`E`$ ensemble members whose predictions the package averages, the raw PD of a record $`x`$ given the training sample
+$`\mathcal{D}`$ is $`\bar q(x\mid\mathcal{D})=\frac1E\sum_{e=1}^{E}q_e(x\mid\mathcal{D})`$ and, after the isotonic map
+$`\hat g`$ fitted on the calibration slice,
 
-$$
+```math
 \hat p(x)=\hat g\big(\bar q(x\mid\mathcal{D}_{\mathrm{train}})\big),\qquad E=8.
-$$
+```
 
 Because no weights are learned from the data, the estimate has no coefficient to inspect and no monotone constraint, so the
 rung is a challenger judged on the same tests as the boosted models. Its result is read through the Brier score and the
 partition of Murphy into reliability, resolution and uncertainty, and through the skill against the trivial forecast,
 
-$$
+```math
 \mathrm{BS}=\frac1N\sum_{i=1}^{N}(\hat p_i-y_i)^2=\mathrm{REL}-\mathrm{RES}+\mathrm{UNC},\qquad
 \mathrm{UNC}=\bar y(1-\bar y),\qquad \mathrm{BSS}=1-\frac{\mathrm{BS}}{\mathrm{UNC}},
-$$
+```
 
-with $\bar y$ the default rate of the sample; the partition is exact when the forecast is constant within each group.
+with $`\bar y`$ the default rate of the sample; the partition is exact when the forecast is constant within each group.
 
 **Where the full treatment is:** the technical report, in `manuscripts/contraste-technical-report/sections/06-credit-scoring.tex`
 ("TabPFN tabular foundation model": equations `cs-tabpfn` and `cs-brier`).

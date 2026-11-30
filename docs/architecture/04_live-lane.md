@@ -43,132 +43,132 @@ the engine on points the pipeline exports; the weights of evidence, the informat
 shape functions and its calibration map are fitted offline and read from the artifact. The full treatment of each is in
 the report, named at the end of its paragraph.
 
-**The scorecard.** For an input cut into bins $i=1,\dots,n$, let $r_i^{E}$ and $r_i^{NE}$ be the numbers of defaults
-(events) and non-defaults in bin $i$, and $r_T^{E}$ and $r_T^{NE}$ their totals. The weight of evidence of the bin, and the
+**The scorecard.** For an input cut into bins $`i=1,\dots,n`$, let $`r_i^{E}`$ and $`r_i^{NE}`$ be the numbers of defaults
+(events) and non-defaults in bin $`i`$, and $`r_T^{E}`$ and $`r_T^{NE}`$ their totals. The weight of evidence of the bin, and the
 information value of the input, are
 
-$$
+```math
 \mathrm{WoE}_i=\log\frac{r_i^{NE}/r_T^{NE}}{r_i^{E}/r_T^{E}},\qquad
 \mathrm{IV}=\sum_{i=1}^{n}(p_i-q_i)\log\frac{p_i}{q_i},\quad p_i=\frac{r_i^{NE}}{r_T^{NE}},\; q_i=\frac{r_i^{E}}{r_T^{E}},
-$$
+```
 
 so that a higher weight of evidence means a lower default rate. The scorecard is a logistic regression on the weights of
-evidence of the $k$ retained inputs: the log-odds $\eta$ and the PD of an applicant with inputs $x$ are
+evidence of the $`k`$ retained inputs: the log-odds $`\eta`$ and the PD of an applicant with inputs $`x`$ are
 
-$$
+```math
 \eta(x)=\beta_0+\sum_{j=1}^{k}\beta_j\,\mathrm{WoE}_j(x_j),\qquad \mathrm{PD}(x)=\frac{1}{1+e^{-\eta(x)}},
-$$
+```
 
 which is the live row "intercept plus the coefficients times the WoE, then the logistic". The points table is a linear
-rescaling of the log-odds in which a fixed number PDO of points doubles the odds; with $S_{\mathrm{ref}}$ the reference
-score and $\text{odds}_{\mathrm{ref}}$ the odds at that score,
+rescaling of the log-odds in which a fixed number PDO of points doubles the odds; with $`S_{\mathrm{ref}}`$ the reference
+score and $`\text{odds}_{\mathrm{ref}}`$ the odds at that score,
 
-$$
+```math
 \begin{aligned}
 \text{Factor}&=\frac{\text{PDO}}{\ln 2},\qquad
-\text{Offset}=S_{\mathrm{ref}}-\text{Factor}\,\ln(\text{odds}_{\mathrm{ref}}),\\
-\text{Points}_{j,b}&=\frac{\text{Offset}}{k}-\Big(\beta_j\,\mathrm{WoE}_{j,b}+\frac{\beta_0}{k}\Big)\text{Factor},
+\text{Offset}=S_{\mathrm{ref}}-\text{Factor}\,\ln(\text{odds}_{\mathrm{ref}}),
+\\ \text{Points}_{j,b}&=\frac{\text{Offset}}{k}-\Big(\beta_j\,\mathrm{WoE}_{j,b}+\frac{\beta_0}{k}\Big)\text{Factor},
 \end{aligned}
-$$
+```
 
 rounded to integers; the score of an applicant is the sum of the points of the bins its inputs fall in, which equals
-$\text{Offset}-\text{Factor}\,\eta(x)$ before rounding, and it is why the live scorer sums integers and the parity test
+$`\text{Offset}-\text{Factor}\,\eta(x)`$ before rounding, and it is why the live scorer sums integers and the parity test
 compares the points exactly. Full treatment: the technical report, `06-credit-scoring.tex` (equations `cs-woe`,
 `cs-logit` and `cs-points`).
 
 **The explainable boosting machine.** The model is additive in shape functions and detected pairs,
 
-$$
+```math
 g\big(\mathbb{E}[y\mid x]\big)=\beta_0+\sum_{j}f_j(x_j)+\sum_{(i,j)\in\mathcal{P}}f_{ij}(x_i,x_j),
-$$
+```
 
-with $g$ the logit link and $\mathcal{P}$ the set of detected pairs, and it is exported as data: with $T$ terms,
-$b_t(x)$ the bin of the record on the inputs of term $t$ and $s_t$ the score array of that term,
+with $`g`$ the logit link and $`\mathcal{P}`$ the set of detected pairs, and it is exported as data: with $`T`$ terms,
+$`b_t(x)`$ the bin of the record on the inputs of term $`t`$ and $`s_t`$ the score array of that term,
 
-$$
+```math
 \eta(x)=\beta_0+\sum_{t=1}^{T}s_t\big[b_t(x)\big],\qquad p(x)=\hat g\!\Big(\frac{1}{1+e^{-\eta(x)}}\Big),
-$$
+```
 
-where $\hat g$ is the isotonic calibration map fitted on the calibration slice. The live row reproduces $\eta$ (the
-intercept plus each term's score at the applicant's bins); the map $\hat g$ stays in the artifact. Full treatment:
+where $`\hat g`$ is the isotonic calibration map fitted on the calibration slice. The live row reproduces $`\eta`$ (the
+intercept plus each term's score at the applicant's bins); the map $`\hat g`$ stays in the artifact. Full treatment:
 `06-credit-scoring.tex` (equations `cs-ebm` and `cs-ebm-export`).
 
 **The lights.** The light of a p-value test and of a metric test under the policy are
 
-$$
-\text{light}=\begin{cases}\text{red}&p<\alpha_{\mathrm{red}}\\ \text{amber}&p<\alpha_{\mathrm{amber}}\\ \text{green}&\text{otherwise}\end{cases}
+```math
+\text{light}=\begin{cases}\text{red}&p\lt \alpha_{\mathrm{red}}\\ \text{amber}&p\lt \alpha_{\mathrm{amber}}\\ \text{green}&\text{otherwise}\end{cases}
 \qquad\text{and}\qquad
 \text{light}=\begin{cases}\text{red}&m\ge m_{\mathrm{red}}\\ \text{amber}&m\ge m_{\mathrm{amber}}\\ \text{green}&\text{otherwise,}\end{cases}
-$$
+```
 
-with $p$ the p-value, $m$ the metric, and $\alpha_{\mathrm{amber}}=0.05$ and $\alpha_{\mathrm{red}}=0.01$ in the default
+with $`p`$ the p-value, $`m`$ the metric, and $`\alpha_{\mathrm{amber}}=0.05`$ and $`\alpha_{\mathrm{red}}=0.01`$ in the default
 policy. The live lane applies the first form with the reader's thresholds in place of the policy's. Full treatment:
 `16-validation-tests.tex` (equation `vt-light`).
 
 **The IRB capital.** For a corporate exposure the capital requirement per unit of exposure is
 
-$$
+```math
 \begin{aligned}
 K&=\left[\mathrm{LGD}\,\Phi\!\left(\frac{\Phi^{-1}(\mathrm{PD})}{\sqrt{1-R}}+\sqrt{\frac{R}{1-R}}\,\Phi^{-1}(0.999)\right)-\mathrm{PD}\cdot\mathrm{LGD}\right]
-\frac{1+(M - 2.5)\,b}{1-1.5\,b},\\
-b&=\big(0.11852-0.05478\ln\mathrm{PD}\big)^2,
+\frac{1+(M - 2.5)\,b}{1-1.5\,b},
+\\ b&=\big(0.11852-0.05478\ln\mathrm{PD}\big)^2,
 \end{aligned}
-$$
+```
 
-with $R$ the asset correlation of the class, $M$ the effective maturity in years, $\Phi$ the standard normal distribution
-function and $\mathrm{RWA}=12.5\,K\cdot\mathrm{EAD}$. The retail classes carry no maturity adjustment, so for them the
-factor $(1+(M - 2.5)\,b)/(1-1.5\,b)$ is absent, and the bracket is linear in the LGD, which is why the capital view multiplies
+with $`R`$ the asset correlation of the class, $`M`$ the effective maturity in years, $`\Phi`$ the standard normal distribution
+function and $`\mathrm{RWA}=12.5\,K\cdot\mathrm{EAD}`$. The retail classes carry no maturity adjustment, so for them the
+factor $`(1+(M - 2.5)\,b)/(1-1.5\,b)`$ is absent, and the bracket is linear in the LGD, which is why the capital view multiplies
 the capital at unit LGD by the reader's LGD. Full treatment: `10-credit-capital.tex` (equation `cc-irb`).
 
 **Low-default portfolios (C05).** The PD curve of the approaches for a new period is smoothed by quasi moment matching,
-with $x$ the grade (the worst grade first in this formula), $D$ default and $N$ survival,
+with $`x`$ the grade (the worst grade first in this formula), $`D`$ default and $`N`$ survival,
 
-$$
+```math
 \mathbb{P}[D\mid X=x]\approx\frac{1}{1+\exp\bigl(\alpha+\beta\,\Phi^{-1}(\tilde F_N(x))\bigr)},\qquad
-\tilde F_N(x)=\tfrac12\bigl(\mathbb{P}[X<x\mid N]+\mathbb{P}[X\le x\mid N]\bigr),
-$$
+\tilde F_N(x)=\tfrac12\bigl(\mathbb{P}[X\lt x\mid N]+\mathbb{P}[X\le x\mid N]\bigr),
+```
 
 where the two constants make the unconditional PD and the accuracy ratio of the curve equal their targets. The most
-prudent bound of a grade, at confidence $\gamma$ with $N$ pooled obligors and $D$ pooled defaults, is the largest $p$ with
+prudent bound of a grade, at confidence $`\gamma`$ with $`N`$ pooled obligors and $`D`$ pooled defaults, is the largest $`p`$ with
 
-$$
+```math
 1-\gamma = \sum_{i=0}^{D}\binom{N}{i}p^{i}(1-p)^{N-i},
-$$
+```
 
-the upper Clopper-Pearson limit for independent defaults, and for correlated defaults, with $\varphi$ the standard normal
-density and $p(y)=\Phi\bigl((\Phi^{-1}(p)-\sqrt{\rho}\,y)/\sqrt{1-\rho}\bigr)$ the default probability given the factor
-$Y=y$ at asset correlation $\rho$, the largest $p$ with
+the upper Clopper-Pearson limit for independent defaults, and for correlated defaults, with $`\varphi`$ the standard normal
+density and $`p(y)=\Phi\bigl((\Phi^{-1}(p)-\sqrt{\rho}\,y)/\sqrt{1-\rho}\bigr)`$ the default probability given the factor
+$`Y=y`$ at asset correlation $`\rho`$, the largest $`p`$ with
 
-$$
+```math
 1-\gamma = \int_{-\infty}^{\infty}\varphi(y)\sum_{i=0}^{D}\binom{N}{i}\,p(y)^{i}\bigl(1-p(y)\bigr)^{N-i}\,\mathrm{d}y.
-$$
+```
 
-The bounds are then rescaled by one factor $K$ so that their obligor-weighted mean meets a target
-$\mathrm{PD}_{\text{target}}$, with $n_j$ the obligors and $\hat p_j$ the bound of grade $j$,
+The bounds are then rescaled by one factor $`K`$ so that their obligor-weighted mean meets a target
+$`\mathrm{PD}_{\text{target}}`$, with $`n_j`$ the obligors and $`\hat p_j`$ the bound of grade $`j`$,
 
-$$
+```math
 K\,\frac{\sum_j n_j\,\hat p_j}{\sum_j n_j} = \mathrm{PD}_{\text{target}},\qquad \hat p_{j,\text{scaled}} = K\,\hat p_j.
-$$
+```
 
 Full treatment: `07-ratings.tex` (equations `ratings-qmm`, `ratings-clopper`, `ratings-correlated` and `ratings-scaling`).
 
 **Exact size and power (C22).** A count test of the binomial, Vasicek-corrected or Jeffreys kind depends on the data only
-through the count $D$ and rejects at level $\alpha$ exactly when $D\ge k^{*}$, the smallest count whose p-value is below
-$\alpha$ under the probability applied. With $\bar F$ the survival function of the binomial law (it appears in the equation below), under a true
-probability $\pi$ and asset correlation $\rho$ the probability of rejection is
+through the count $`D`$ and rejects at level $`\alpha`$ exactly when $`D\ge k^{*}`$, the smallest count whose p-value is below
+$`\alpha`$ under the probability applied. With $`\bar F`$ the survival function of the binomial law (it appears in the equation below), under a true
+probability $`\pi`$ and asset correlation $`\rho`$ the probability of rejection is
 
-$$
+```math
 P(\text{reject})=P_{\pi,\rho}(D\ge k^{*})=\int\bar F_{\mathrm{Bin}(N,\,p(x))}(k^{*}-1)\,\varphi(x)\,\mathrm{d}x,\qquad p(x)=\Phi\Bigl(\frac{\Phi^{-1}(\pi)-\sqrt{\rho}\,x}{\sqrt{1-\rho}}\Bigr),
-$$
+```
 
-and the binomial tail alone when $\rho=0$. The critical count of the Vasicek-corrected test comes from the mixture
+and the binomial tail alone when $`\rho=0`$. The critical count of the Vasicek-corrected test comes from the mixture
 
-$$
+```math
 P(D\ge k)=\int_{-\infty}^{\infty}P\bigl(\mathrm{Bin}(N,\mathrm{PD}(x))\ge k\bigr)\,\varphi(x)\,\mathrm{d}x,\qquad
 k^{*}=\min\{k:\;P(D\ge k)\le 1-q\},
-$$
+```
 
-with $q$ the confidence level and $\mathrm{PD}(x)$ the default probability given the factor value $x$. Full treatment:
+with $`q`$ the confidence level and $`\mathrm{PD}(x)`$ the default probability given the factor value $`x`$. Full treatment:
 `16-validation-tests.tex` (equations `vt-exact` and `vt-mixture`).
 
 **Not transcribed here.** The expected loss at an approval rate (the LGD times the sum of the PD times the EAD of the

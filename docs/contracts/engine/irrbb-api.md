@@ -165,11 +165,11 @@ def discount_factors(rates: np.ndarray, times: np.ndarray) -> np.ndarray: ...
 
 Mathematics (technical report, `13-alm.tex`, paragraph "Cash flows and the economic value of equity"). The discount factor of a bucket is continuously compounded, which is the first half of the economic value equation of the standard:
 
-$$
+```math
 \mathrm{DF}_{i,c}(t_k)=e^{-R_{i,c}(t_k)\,t_k}
-$$
+```
 
-where $R_{i,c}(t_k)$ is the zero rate of scenario $i$ in currency $c$ at the bucket midpoint $t_k$. Mapping to the signature: $R_{i,c}(t_k)$ is `rates[k]`, $t_k$ is `times[k]` and $\mathrm{DF}_{i,c}(t_k)$ is the element `k` of the result; the scenario and the currency are chosen by the caller, who passes one curve.
+where $`R_{i,c}(t_k)`$ is the zero rate of scenario $`i`$ in currency $`c`$ at the bucket midpoint $`t_k`$. Mapping to the signature: $`R_{i,c}(t_k)`$ is `rates[k]`, $`t_k`$ is `times[k]` and $`\mathrm{DF}_{i,c}(t_k)`$ is the element `k` of the result; the scenario and the currency are chosen by the caller, who passes one curve.
 
 ### `riskvalidation.irrbb.curves.nelson_siegel_yield`
 
@@ -181,13 +181,13 @@ def nelson_siegel_yield(m: np.ndarray, beta0: float, beta1: float, beta2: float,
 - Invariants: the limit `m -> 0` is `beta0 + beta1`, the limit `m -> infinity` is `beta0`; the term at `m = 0` is evaluated by its limit, not by a division by zero.
 - Golden: `beta = (0.05, -0.02, 0.01)`, `tau = 2.0`, `m = 1` gives `0.036065`; `m = 1e-9` gives `0.03`; `m = 1e9` gives `0.05`.
 
-Mathematics (technical report, `13-alm.tex`, paragraph "Behavioural models and curves"). The Nelson-Siegel curve gives the zero yield at maturity $m$ from a level, a slope, a curvature and a decay; the code-span formula above is this equation with `b0, b1, b2` written for the three betas:
+Mathematics (technical report, `13-alm.tex`, paragraph "Behavioural models and curves"). The Nelson-Siegel curve gives the zero yield at maturity $`m`$ from a level, a slope, a curvature and a decay; the code-span formula above is this equation with `b0, b1, b2` written for the three betas:
 
-$$
+```math
 y(m)=\beta_0+\beta_1\,\frac{1-e^{-m/\tau}}{m/\tau}+\beta_2\Big(\frac{1-e^{-m/\tau}}{m/\tau}-e^{-m/\tau}\Big)
-$$
+```
 
-with level $\beta_0$, slope $\beta_1$, curvature $\beta_2$ and decay $\tau$. Mapping to the signature: $m$ is `m`, $\beta_0$, $\beta_1$, $\beta_2$ are `beta0`, `beta1`, `beta2`, $\tau$ is `tau` and $y(m)$ is the result.
+with level $`\beta_0`$, slope $`\beta_1`$, curvature $`\beta_2`$ and decay $`\tau`$. Mapping to the signature: $`m`$ is `m`, $`\beta_0`$, $`\beta_1`$, $`\beta_2`$ are `beta0`, `beta1`, `beta2`, $`\tau`$ is `tau` and $`y(m)`$ is the result.
 
 ### `riskvalidation.irrbb.curves.svensson_yield`
 
@@ -301,16 +301,16 @@ def shock_curve(shock: str, parallel_bp: float, short_bp: float, long_bp: float,
 - Invariants: `shock` is one of `SHOCKS` (else `ValueError`); parallel shocks are constant; `short-up = -short-down`; the long shock enters only inside the rotations.
 - Golden (SRP31.92, dossier 01 H.2): with `short_bp = long_bp = 100` at `t = 3.5`: `short-up` gives `+41.7` bp, steepener gives `+25.4` bp and flattener gives `-1.6` bp (unrounded `41.686`, `25.386`, `-1.639`; the tolerance is the printed precision, `0.05` bp). At the 19 midpoints the USD 2024 parallel-up shock is `200` at every bucket.
 
-Mathematics (technical report, `13-alm.tex`, paragraph "The six shocks and their sizes"). The six shifts of the zero curve, in basis points, are built from the short and long scalars $\alpha_{short}(t_k)=e^{-t_k/x}$ and $\alpha_{long}(t_k)=1-e^{-t_k/x}$ (the pair that `shock_scalars` returns):
+Mathematics (technical report, `13-alm.tex`, paragraph "The six shocks and their sizes"). The six shifts of the zero curve, in basis points, are built from the short and long scalars $`\alpha_{short}(t_k)=e^{-t_k/x}`$ and $`\alpha_{long}(t_k)=1-e^{-t_k/x}`$ (the pair that `shock_scalars` returns):
 
-$$
+```math
 \begin{aligned}
-\Delta S_{par}&=\pm\bar S_{par},\qquad \Delta S_{short}=\pm\bar S_{short}\,\alpha_{short}(t_k),\qquad |\Delta S_{long}|=\bar S_{long}\,\alpha_{long}(t_k),\\
-\Delta S_{steep}&=-0.65\,|\Delta S_{short}|+0.9\,|\Delta S_{long}|,\qquad \Delta S_{flat}=+0.8\,|\Delta S_{short}|-0.6\,|\Delta S_{long}|,
+\Delta S_{par}&=\pm\bar S_{par},\qquad \Delta S_{short}=\pm\bar S_{short}\,\alpha_{short}(t_k),\qquad |\Delta S_{long}|=\bar S_{long}\,\alpha_{long}(t_k),
+\\ \Delta S_{steep}&=-0.65\,|\Delta S_{short}|+0.9\,|\Delta S_{long}|,\qquad \Delta S_{flat}=+0.8\,|\Delta S_{short}|-0.6\,|\Delta S_{long}|,
 \end{aligned}
-$$
+```
 
-where $\bar S_{par}$, $\bar S_{short}$ and $\bar S_{long}$ are the sizes of the parallel, short-rate and long-rate shocks of the currency, and the long-rate shock enters only inside the two rotations. Mapping to the signature: $\bar S_{par}$, $\bar S_{short}$, $\bar S_{long}$ are `parallel_bp`, `short_bp`, `long_bp`; $t_k$ is `midpoints`; $x$ is `x`; the sign $\pm$ is the direction in the name of `shock` (`parallel-up` and `short-up` take $+$, `parallel-down` and `short-down` take $-$); $\Delta S_{steep}$ and $\Delta S_{flat}$ are the results of `steepener` and `flattener`; and the result is the vector of the shift at each bucket in basis points. The code-span formulas above agree term by term: `short` is $\pm\bar S_{short}\alpha_{short}$, `|long|` is $\bar S_{long}\alpha_{long}$.
+where $`\bar S_{par}`$, $`\bar S_{short}`$ and $`\bar S_{long}`$ are the sizes of the parallel, short-rate and long-rate shocks of the currency, and the long-rate shock enters only inside the two rotations. Mapping to the signature: $`\bar S_{par}`$, $`\bar S_{short}`$, $`\bar S_{long}`$ are `parallel_bp`, `short_bp`, `long_bp`; $`t_k`$ is `midpoints`; $`x`$ is `x`; the sign $`\pm`$ is the direction in the name of `shock` (`parallel-up` and `short-up` take $`+`$, `parallel-down` and `short-down` take $`-`$); $`\Delta S_{steep}`$ and $`\Delta S_{flat}`$ are the results of `steepener` and `flattener`; and the result is the vector of the shift at each bucket in basis points. The code-span formulas above agree term by term: `short` is $`\pm\bar S_{short}\alpha_{short}`$, `|long|` is $`\bar S_{long}\alpha_{long}`$.
 
 ### `riskvalidation.irrbb.shocks.shock_table`
 
@@ -354,11 +354,11 @@ def apply_floor(base_rates: np.ndarray, shock_bp: np.ndarray, floor: float | np.
 
 Mathematics (technical report, `13-alm.tex`, paragraph "The six shocks and their sizes"). The post-shock rate at a bucket is the shocked rate, held at the floor, and a floor never lifts a rate above its pre-shock value:
 
-$$
+```math
 r_i(t_k)=\max\big(r_0(t_k)+\Delta S/10^{4},\ \min(f,\,r_0(t_k))\big)
-$$
+```
 
-with $f$ the floor, $0$ for the US dollar and the peso and $-0.02$ for the UR. Mapping to the signature: $r_0(t_k)$ is `base_rates`, $\Delta S$ is `shock_bp`, $f$ is `floor` (a scalar, or an array of one floor per bucket), and $r_i(t_k)$ is the result; `floor = None` removes the inner minimum and the outer maximum, giving $r_0+\Delta S/10^{4}$. The code-span formula above is the same equation.
+with $`f`$ the floor, $`0`$ for the US dollar and the peso and $`-0.02`$ for the UR. Mapping to the signature: $`r_0(t_k)`$ is `base_rates`, $`\Delta S`$ is `shock_bp`, $`f`$ is `floor` (a scalar, or an array of one floor per bucket), and $`r_i(t_k)`$ is the result; `floor = None` removes the inner minimum and the outer maximum, giving $`r_0+\Delta S/10^{4}`$. The code-span formula above is the same equation.
 
 ### `riskvalidation.irrbb.shocks.eu_floor`
 
@@ -411,13 +411,13 @@ def slot_cash_flows(times: np.ndarray, amounts: np.ndarray, grid: BucketGrid | N
 - Invariants: the sum of the result equals the sum of `amounts`; slotting is additive; an empty input gives zeros.
 - Golden: `times = [0.5, 2.5, 9.5]`, `amounts = [100, -30, -70]` gives flows in buckets 4, 9 and 16 (`[0, 0, 0, 100, 0, 0, 0, 0, -30, 0, 0, 0, 0, 0, 0, -70, 0, 0, 0]`), the three-bucket sheet below.
 
-Mathematics (technical report, `13-alm.tex`, paragraph "Cash flows and the economic value of equity"). The net repricing flow of bucket $k$ in a currency $c$ is the signed sum of the flows whose time falls in the bucket:
+Mathematics (technical report, `13-alm.tex`, paragraph "Cash flows and the economic value of equity"). The net repricing flow of bucket $`k`$ in a currency $`c`$ is the signed sum of the flows whose time falls in the bucket:
 
-$$
+```math
 \mathrm{CF}_c(k)=\sum_{i\in c}\;\sum_{\tau:\,b(\tau)=k} s_i\,a_i(\tau)
-$$
+```
 
-where $a_i(\tau)$ is the notional repricing flow of item $i$ at time $\tau$ in years, $s_i=+1$ for an asset and $s_i=-1$ for a liability, and $b(\tau)$ is the bucket whose interval, open below and closed above, contains $\tau$ (the function `bucket_of`). Mapping to the signature: $\tau$ is `times`, the signed product $s_i\,a_i(\tau)$ is `amounts` (assets positive, liabilities negative), and $\mathrm{CF}_c(k)$ is the element `k - 1` of the result; the sum over the items of one currency is the call itself, because the engine never converts between currencies. Slotting is additive, which is the invariant that the sum of the result equals the sum of `amounts`.
+where $`a_i(\tau)`$ is the notional repricing flow of item $`i`$ at time $`\tau`$ in years, $`s_i=+1`$ for an asset and $`s_i=-1`$ for a liability, and $`b(\tau)`$ is the bucket whose interval, open below and closed above, contains $`\tau`$ (the function `bucket_of`). Mapping to the signature: $`\tau`$ is `times`, the signed product $`s_i\,a_i(\tau)`$ is `amounts` (assets positive, liabilities negative), and $`\mathrm{CF}_c(k)`$ is the element `k - 1` of the result; the sum over the items of one currency is the call itself, because the engine never converts between currencies. Slotting is additive, which is the invariant that the sum of the result equals the sum of `amounts`.
 
 ### `riskvalidation.irrbb.slotting.nmd_split`
 
@@ -443,14 +443,14 @@ def nmd_split(balance: float, category: str, core_share: float, core_maturity_ye
 
 Mathematics (technical report, `13-alm.tex`, paragraph "Non-maturity deposits and prepayments"). A deposit without contractual maturity is split into a non-core part in the overnight bucket and a core part in the two buckets that bracket its core maturity, with weights that make the weighted average maturity of the core equal to that maturity:
 
-$$
+```math
 \begin{aligned}
-\mathrm{CF}(1)&=(1-s)\,B,\qquad \mathrm{CF}(k_{lo})=w_{lo}\,s\,B,\qquad \mathrm{CF}(k_{hi})=w_{hi}\,s\,B,\\
-w_{lo}&=\frac{t_{hi}-m}{t_{hi}-t_{lo}},\qquad w_{hi}=1-w_{lo},
+\mathrm{CF}(1)&=(1-s)\,B,\qquad \mathrm{CF}(k_{lo})=w_{lo}\,s\,B,\qquad \mathrm{CF}(k_{hi})=w_{hi}\,s\,B,
+\\ w_{lo}&=\frac{t_{hi}-m}{t_{hi}-t_{lo}},\qquad w_{hi}=1-w_{lo},
 \end{aligned}
-$$
+```
 
-where $B$ is the balance, $s$ the core share, $m$ the core maturity, and $t_{lo}\le m<t_{hi}$ are the midpoints of the two buckets $k_{lo}$ and $k_{hi}$. Mapping to the signature: $B$ is `balance`; $s$ is `core_share_used` and $m$ is `core_maturity_used_years` (the values after the cap when `enforce_caps` is true, the request otherwise); $t_{lo}$ and $t_{hi}$ are midpoints of `grid`; and $\mathrm{CF}(k)$ is the element `k - 1` of `flows`. The golden above is this equation at $B=100$, $s=0.9$, $m=5.0$: $t_{lo}=4.5$, $t_{hi}=5.5$, $w_{lo}=w_{hi}=0.5$ and the flows $10$, $45$, $45$ in buckets 1, 11 and 12.
+where $`B`$ is the balance, $`s`$ the core share, $`m`$ the core maturity, and $`t_{lo}\le m\lt t_{hi}`$ are the midpoints of the two buckets $`k_{lo}`$ and $`k_{hi}`$. Mapping to the signature: $`B`$ is `balance`; $`s`$ is `core_share_used` and $`m`$ is `core_maturity_used_years` (the values after the cap when `enforce_caps` is true, the request otherwise); $`t_{lo}`$ and $`t_{hi}`$ are midpoints of `grid`; and $`\mathrm{CF}(k)`$ is the element `k - 1` of `flows`. The golden above is this equation at $`B=100`$, $`s=0.9`$, $`m=5.0`$: $`t_{lo}=4.5`$, $`t_{hi}=5.5`$, $`w_{lo}=w_{hi}=0.5`$ and the flows $`10`$, $`45`$, $`45`$ in buckets 1, 11 and 12.
 
 ### `riskvalidation.irrbb.slotting.prepayment_cpr`
 
@@ -472,13 +472,13 @@ def smm_from_cpr(cpr: float) -> float: ...
 - Invariants: `cpr_from_smm(smm_from_cpr(c)) = c`; `smm_from_cpr(0) = 0` and `smm_from_cpr(1) = 1`; a CPR outside [0, 1] raises `ValueError`.
 - Golden: `smm_from_cpr(0.06) = 0.005143`.
 
-Mathematics (technical report, `13-alm.tex`, paragraph "Non-maturity deposits and prepayments"). The single monthly mortality follows from requiring that a fraction $\mathrm{SMM}$ of the balance prepay independently each month, so that the fraction surviving after twelve months is $(1-\mathrm{SMM})^{12}=1-\mathrm{CPR}$:
+Mathematics (technical report, `13-alm.tex`, paragraph "Non-maturity deposits and prepayments"). The single monthly mortality follows from requiring that a fraction $`\mathrm{SMM}`$ of the balance prepay independently each month, so that the fraction surviving after twelve months is $`(1-\mathrm{SMM})^{12}=1-\mathrm{CPR}`$:
 
-$$
+```math
 \mathrm{SMM}=1-(1-\mathrm{CPR})^{1/12}
-$$
+```
 
-Mapping to the signature: $\mathrm{CPR}$ is `cpr` (a decimal per year) and $\mathrm{SMM}$ is the result (a decimal per month).
+Mapping to the signature: $`\mathrm{CPR}`$ is `cpr` (a decimal per year) and $`\mathrm{SMM}`$ is the result (a decimal per month).
 
 ### `riskvalidation.irrbb.slotting.cpr_from_smm`
 
@@ -492,11 +492,11 @@ def cpr_from_smm(smm: float) -> float: ...
 
 Mathematics (technical report, `13-alm.tex`, paragraph "Non-maturity deposits and prepayments"). The inverse relation, from the monthly mortality to the annual conditional prepayment rate:
 
-$$
+```math
 \mathrm{CPR}=1-(1-\mathrm{SMM})^{12}
-$$
+```
 
-Mapping to the signature: $\mathrm{SMM}$ is `smm` (a decimal per month) and $\mathrm{CPR}$ is the result (a decimal per year); the two functions invert each other, which is the first invariant of `smm_from_cpr`.
+Mapping to the signature: $`\mathrm{SMM}`$ is `smm` (a decimal per month) and $`\mathrm{CPR}`$ is the result (a decimal per year); the two functions invert each other, which is the first invariant of `smm_from_cpr`.
 
 ### `riskvalidation.irrbb.slotting.psa_cpr`
 
@@ -573,11 +573,11 @@ def eve(cash_flows: np.ndarray, rates: np.ndarray, midpoints: np.ndarray) -> flo
 
 Mathematics (technical report, `13-alm.tex`, paragraph "Cash flows and the economic value of equity"). The economic value of equity of one scenario and one currency is the present value of the net repricing cash flows of the 19 buckets:
 
-$$
+```math
 \mathrm{DF}_{i,c}(t_k)=e^{-R_{i,c}(t_k)\,t_k},\qquad \mathrm{EVE}_{i,c}=\sum_{k=1}^{19}\mathrm{CF}_{i,c}(k)\,\mathrm{DF}_{i,c}(t_k)
-$$
+```
 
-where $R_{i,c}(t_k)$ is the continuously compounded zero rate of scenario $i$ ($i=0$ the base). Mapping to the signature: $\mathrm{CF}_{i,c}(k)$ is `cash_flows[k - 1]` (assets positive, liabilities negative), $R_{i,c}(t_k)$ is `rates[k - 1]`, $t_k$ is `midpoints[k - 1]`, and $\mathrm{EVE}_{i,c}$ is the result. The equation is linear in the flows, which is why the economic value of a balance sheet equals the sum of the economic values of its items, the invariant that `eve_sum_of_parts` tests.
+where $`R_{i,c}(t_k)`$ is the continuously compounded zero rate of scenario $`i`$ ($`i=0`$ the base). Mapping to the signature: $`\mathrm{CF}_{i,c}(k)`$ is `cash_flows[k - 1]` (assets positive, liabilities negative), $`R_{i,c}(t_k)`$ is `rates[k - 1]`, $`t_k`$ is `midpoints[k - 1]`, and $`\mathrm{EVE}_{i,c}`$ is the result. The equation is linear in the flows, which is why the economic value of a balance sheet equals the sum of the economic values of its items, the invariant that `eve_sum_of_parts` tests.
 
 ### `riskvalidation.irrbb.eve_nii.delta_eve`
 
@@ -600,11 +600,11 @@ def delta_eve(cf_base: np.ndarray, cf_shock: np.ndarray, rates_base: np.ndarray,
 
 Mathematics (technical report, `13-alm.tex`, paragraph "Cash flows and the economic value of equity"). The change in economic value under a shock is loss-positive and includes the add-on for automatic interest rate options:
 
-$$
+```math
 \Delta\mathrm{EVE}_{i,c}=\mathrm{EVE}_{0,c}-\mathrm{EVE}_{i,c}+\mathrm{KAO}_{i,c}
-$$
+```
 
-where $\mathrm{KAO}_{i,c}$ is the add-on for automatic interest rate options (the sum of the changes in fair value of the options sold less those bought, the quantity of `automatic_option_addon`). Mapping to the signature: $\mathrm{EVE}_{0,c}$ is the economic value of `cf_base` at `rates_base`, $\mathrm{EVE}_{i,c}$ is the economic value of `cf_shock` at `rates_shock` (both on `midpoints`, as in `eve`), $\mathrm{KAO}_{i,c}$ is `kao`, and $\Delta\mathrm{EVE}_{i,c}$ is the result. The code-span formula above, `sum CF0 DF0 - sum CFi DFi + KAO`, is the same equation with the two economic values expanded.
+where $`\mathrm{KAO}_{i,c}`$ is the add-on for automatic interest rate options (the sum of the changes in fair value of the options sold less those bought, the quantity of `automatic_option_addon`). Mapping to the signature: $`\mathrm{EVE}_{0,c}`$ is the economic value of `cf_base` at `rates_base`, $`\mathrm{EVE}_{i,c}`$ is the economic value of `cf_shock` at `rates_shock` (both on `midpoints`, as in `eve`), $`\mathrm{KAO}_{i,c}`$ is `kao`, and $`\Delta\mathrm{EVE}_{i,c}`$ is the result. The code-span formula above, `sum CF0 DF0 - sum CFi DFi + KAO`, is the same equation with the two economic values expanded.
 
 ### `riskvalidation.irrbb.eve_nii.eve_risk_measure`
 
@@ -618,11 +618,11 @@ def eve_risk_measure(delta_eve_by_shock_currency: np.ndarray) -> float: ...
 
 Mathematics (technical report, `13-alm.tex`, paragraph "Cash flows and the economic value of equity"). The risk measure adds only the losses across currencies and takes the worst of the six shocks:
 
-$$
-M=\max_{i\in\lbrace 1,\dots,6\rbrace}\Big\lbrace\max\Big(0,\sum_{c:\,\Delta\mathrm{EVE}_{i,c}>0}\Delta\mathrm{EVE}_{i,c}\Big)\Big\rbrace
-$$
+```math
+M=\max_{i\in\lbrace 1,\dots,6\rbrace}\Big\lbrace\max\Big(0,\sum_{c:\,\Delta\mathrm{EVE}_{i,c}\gt 0}\Delta\mathrm{EVE}_{i,c}\Big)\Big\rbrace
+```
 
-so a gain in one currency never offsets a loss in another. Mapping to the signature: $\Delta\mathrm{EVE}_{i,c}$ is `delta_eve_by_shock_currency[i - 1, c]` (six rows in the order of `SHOCKS`, one column per currency with material exposure) and $M$ is the result.
+so a gain in one currency never offsets a loss in another. Mapping to the signature: $`\Delta\mathrm{EVE}_{i,c}`$ is `delta_eve_by_shock_currency[i - 1, c]` (six rows in the order of `SHOCKS`, one column per currency with material exposure) and $`M`$ is the result.
 
 ### `riskvalidation.irrbb.eve_nii.delta_nii`
 
@@ -636,11 +636,11 @@ def delta_nii(cash_flows: np.ndarray, base_rates: np.ndarray, shocked_rates: np.
 
 Mathematics (technical report, `13-alm.tex`, paragraph "Net interest income and the outlier test"). The change in net interest income of Annex 1 generalises the earnings gap to the term structure of a shock, over the buckets that mature within the year:
 
-$$
-\Delta\mathrm{NII}_{i,c}=\sum_{k:\,t_k<1}\mathrm{CF}_c(k)\,\big(r_{0,c}(t_k)-r_{i,c}(t_k)\big)\,(1-t_k)
-$$
+```math
+\Delta\mathrm{NII}_{i,c}=\sum_{k:\,t_k\lt 1}\mathrm{CF}_c(k)\,\big(r_{0,c}(t_k)-r_{i,c}(t_k)\big)\,(1-t_k)
+```
 
-over the first six buckets and the two parallel shocks. Mapping to the signature: $\mathrm{CF}_c(k)$ is `cash_flows[k - 1]`, $r_{0,c}(t_k)$ is `base_rates[k - 1]`, $r_{i,c}(t_k)$ is `shocked_rates[k - 1]`, $t_k$ is `midpoints[k - 1]` and $\Delta\mathrm{NII}_{i,c}$ is the result. The golden above is this equation at one flow: $100\,(0.03-0.06)(1-0.625)=-1.125$.
+over the first six buckets and the two parallel shocks. Mapping to the signature: $`\mathrm{CF}_c(k)`$ is `cash_flows[k - 1]`, $`r_{0,c}(t_k)`$ is `base_rates[k - 1]`, $`r_{i,c}(t_k)`$ is `shocked_rates[k - 1]`, $`t_k`$ is `midpoints[k - 1]` and $`\Delta\mathrm{NII}_{i,c}`$ is the result. The golden above is this equation at one flow: $`100\,(0.03-0.06)(1-0.625)=-1.125`$.
 
 ### `riskvalidation.irrbb.eve_nii.automatic_option_addon`
 
@@ -675,15 +675,15 @@ def cmf_pair(delta_clp: float, delta_clf: float, offset: bool = True, share: flo
 
 Mathematics (technical report, `13-alm.tex`, paragraph "The Chilean standard"; the same equation is stated in `17-proposed.tex`, subsection "The Chilean indexation unit as a currency of its own in the interest-rate risk of the banking book"). The peso and indexed legs are combined with an offset of one half of the gain leg:
 
-$$
+```math
 \Delta_{CLP+UR}=\begin{cases}
-\max\lbrace\Delta_{CLP},0\rbrace+\max\lbrace\Delta_{UR},0\rbrace & \text{same sign, a zero leg, or no offset,}\\
-\max\lbrace 0.5\,\Delta_{CLP}+\Delta_{UR},\,0\rbrace & \text{opposite signs and }\Delta_{CLP}\le 0,\\
-\max\lbrace\Delta_{CLP}+0.5\,\Delta_{UR},\,0\rbrace & \text{opposite signs and }\Delta_{CLP}>0.
+\max\lbrace\Delta_{CLP},0\rbrace+\max\lbrace\Delta_{UR},0\rbrace & \text{same sign, a zero leg, or no offset,}
+\\ \max\lbrace 0.5\,\Delta_{CLP}+\Delta_{UR},\,0\rbrace & \text{opposite signs and }\Delta_{CLP}\le 0,
+\\ \max\lbrace\Delta_{CLP}+0.5\,\Delta_{UR},\,0\rbrace & \text{opposite signs and }\Delta_{CLP}\gt 0.
 \end{cases}
-$$
+```
 
-Mapping to the signature: $\Delta_{CLP}$ is `delta_clp`, $\Delta_{UR}$ is `delta_clf` (the UR currency is the CLF amount converted at the UF value), the constant $0.5$ is `share`, the first case also covers `offset = False`, and $\Delta_{CLP+UR}$ is the result. The three cases are the three branches of the code-span rule above.
+Mapping to the signature: $`\Delta_{CLP}`$ is `delta_clp`, $`\Delta_{UR}`$ is `delta_clf` (the UR currency is the CLF amount converted at the UF value), the constant $`0.5`$ is `share`, the first case also covers `offset = False`, and $`\Delta_{CLP+UR}`$ is the result. The three cases are the three branches of the code-span rule above.
 
 ### `riskvalidation.irrbb.eve_nii.annex1_delta_nii`
 
@@ -706,11 +706,11 @@ def annex1_delta_nii(nii_clp: np.ndarray, nii_ur: np.ndarray, pn_ur: float, offs
 
 Mathematics (technical report, `17-proposed.tex`, subsection "The Chilean indexation unit as a currency of its own in the interest-rate risk of the banking book"; the compact form without the other currencies is in `13-alm.tex`, paragraph "The Chilean standard"). The net interest income measure of the bank is the worst of the two parallel shocks plus the indexation charge, added once after the maximum:
 
-$$
+```math
 \Delta\mathrm{NII}=\max_{i\in\lbrace 1,2\rbrace}\Big\lbrace\sum_{c\notin\lbrace\mathrm{CLF},\mathrm{CLP}\rbrace}\max\lbrace\Delta\mathrm{NII}_{i,c};0\rbrace+\Delta\mathrm{NII}_{i,(\mathrm{CLP}+\mathrm{CLF})}\Big\rbrace+2.5\,\%\cdot|\mathrm{PN}_{\mathrm{UR}}|
-$$
+```
 
-where $\mathrm{PN}_{\mathrm{UR}}$ is the net position in the indexed unit converted at the value of the unit on the date, and CLF and UR name the same indexed unit. Mapping to the signature: $\Delta\mathrm{NII}_{i,(\mathrm{CLP}+\mathrm{CLF})}$ is `pairs[i - 1]`, the `cmf_pair` of `nii_clp[i - 1]` and `nii_ur[i - 1]`; $\Delta\mathrm{NII}_{i,c}$ for the other currencies is `other_currencies[i - 1, c]`; $\mathrm{PN}_{\mathrm{UR}}$ is `pn_ur`; the maximum of the braces is `max_pair`; $2.5\,\%\cdot|\mathrm{PN}_{\mathrm{UR}}|$ is `indexation_charge`; and $\Delta\mathrm{NII}$ is `delta_nii`. The golden above is this equation: `max_pair = 20`, charge $0.025\cdot200=5$, `delta_nii = 25`.
+where $`\mathrm{PN}_{\mathrm{UR}}`$ is the net position in the indexed unit converted at the value of the unit on the date, and CLF and UR name the same indexed unit. Mapping to the signature: $`\Delta\mathrm{NII}_{i,(\mathrm{CLP}+\mathrm{CLF})}`$ is `pairs[i - 1]`, the `cmf_pair` of `nii_clp[i - 1]` and `nii_ur[i - 1]`; $`\Delta\mathrm{NII}_{i,c}`$ for the other currencies is `other_currencies[i - 1, c]`; $`\mathrm{PN}_{\mathrm{UR}}`$ is `pn_ur`; the maximum of the braces is `max_pair`; $`2.5\,\%\cdot|\mathrm{PN}_{\mathrm{UR}}|`$ is `indexation_charge`; and $`\Delta\mathrm{NII}`$ is `delta_nii`. The golden above is this equation: `max_pair = 20`, charge $`0.025\cdot200=5`$, `delta_nii = 25`.
 
 ### `riskvalidation.irrbb.eve_nii.annex1_delta_eve`
 
@@ -731,11 +731,11 @@ def annex1_delta_eve(eve_clp: np.ndarray, eve_ur: np.ndarray, offset: bool = Tru
 
 Mathematics (technical report, `13-alm.tex`, paragraph "The Chilean standard"). The economic value measure of the bank is the worst of the six shocks, with no indexation charge:
 
-$$
+```math
 \Delta\mathrm{EVE}=\max_{i\in\lbrace 1,\dots,6\rbrace}\Delta\mathrm{EVE}_{i,(CLP+UR)}
-$$
+```
 
-Mapping to the signature: $\Delta\mathrm{EVE}_{i,(CLP+UR)}$ is `pairs[i - 1]`, the `cmf_pair` of `eve_clp[i - 1]` and `eve_ur[i - 1]`, and $\Delta\mathrm{EVE}$ is `delta_eve`. The report states this labelled equation without the other currencies; the `other_currencies` term of the page (each contributing $\max(\delta_{ic},0)$ inside the maximum) is the one the report writes for the net interest income measure in the previous function, and the report states the economic value measure there as "the same maximum over six shocks with no charge".
+Mapping to the signature: $`\Delta\mathrm{EVE}_{i,(CLP+UR)}`$ is `pairs[i - 1]`, the `cmf_pair` of `eve_clp[i - 1]` and `eve_ur[i - 1]`, and $`\Delta\mathrm{EVE}`$ is `delta_eve`. The report states this labelled equation without the other currencies; the `other_currencies` term of the page (each contributing $`\max(\delta_{ic},0)`$ inside the maximum) is the one the report writes for the net interest income measure in the previous function, and the report states the economic value measure there as "the same maximum over six shocks with no charge".
 
 ### `riskvalidation.irrbb.eve_nii.indexation_charge`
 
@@ -765,11 +765,11 @@ def outlier_test(measure: float, tier1: float, threshold: float = 0.15) -> Outli
 
 Mathematics (technical report, `13-alm.tex`, paragraph "Net interest income and the outlier test"). The outlier test of SRP31.82 to SRP31.83 compares the measure with Tier 1 capital:
 
-$$
-\text{breach}\iff \frac{M}{\text{Tier 1}}>0.15
-$$
+```math
+\text{breach}\iff \frac{M}{\text{Tier 1}}\gt 0.15
+```
 
-a strict inequality that a non-positive measure never satisfies. Mapping to the signature: $M$ is `measure`, Tier 1 is `tier1`, the constant $0.15$ is `threshold` (its default), the ratio is `ratio` and the truth value of the breach is `breached`.
+a strict inequality that a non-positive measure never satisfies. Mapping to the signature: $`M`$ is `measure`, Tier 1 is `tier1`, the constant $`0.15`$ is `threshold` (its default), the ratio is `ratio` and the truth value of the breach is `breached`.
 
 ### `riskvalidation.irrbb.eve_nii.prioritised_bank`
 
@@ -808,11 +808,11 @@ def replicating_portfolio(client_rate: np.ndarray, tranche_yields: np.ndarray, m
 
 Mathematics (technical report, `13-alm.tex`, paragraph "Behavioural models and curves"). The static replicating portfolio chooses the weights on rolling tranches that minimise the variance of the margin between the replicating yield and the client rate; expanding the variance gives a quadratic programme:
 
-$$
+```math
 \min_{w}\ \operatorname{Var}\Big(\sum_j w_j\bar y_{j,t}-i_t\Big)=w^{\top}C\,w-2\,w^{\top}c+\operatorname{Var}(i_t)\quad\text{subject to }w\ge 0,\ \mathbf 1^{\top}w=1
-$$
+```
 
-where $\bar y_{j,t}$ is the yield of tranche $j$, $i_t$ the client rate, $C$ the sample covariance matrix of the tranche yields and $c$ the vector of their covariances with the client rate. Mapping to the signature: $\bar y_{j,t}$ is `tranche_yields[t, j]`, $i_t$ is `client_rate[t]`, $w$ is `weights`, the tranche maturities are `maturities`, and the minimised variance is the quantity behind `margin_volatility` (which is `0` in the golden, where the client rate equals one tranche yield series). The margin $m_t=\sum_j w_j y_{jt}-i_t$ of the code-span statement is the argument of the variance.
+where $`\bar y_{j,t}`$ is the yield of tranche $`j`$, $`i_t`$ the client rate, $`C`$ the sample covariance matrix of the tranche yields and $`c`$ the vector of their covariances with the client rate. Mapping to the signature: $`\bar y_{j,t}`$ is `tranche_yields[t, j]`, $`i_t`$ is `client_rate[t]`, $`w`$ is `weights`, the tranche maturities are `maturities`, and the minimised variance is the quantity behind `margin_volatility` (which is `0` in the golden, where the client rate equals one tranche yield series). The margin $`m_t=\sum_j w_j y_{jt}-i_t`$ of the code-span statement is the argument of the variance.
 
 ### `riskvalidation.irrbb.behavioural.weighted_average_maturity`
 
@@ -824,13 +824,13 @@ def weighted_average_maturity(maturities: np.ndarray, weights: np.ndarray) -> fl
 - Invariants: weights must sum to one to `1e-9` (otherwise `ValueError`); linear in the weights.
 - Golden: one tranche of 5 years with weight 1 gives `2.5`; weights `[0.2, 0.3, 0.3, 0.2]` on `[1, 3, 5, 10]` give `(0.2 + 0.9 + 1.5 + 2.0) / 2 = 2.3`.
 
-Mathematics (technical report, `17-proposed.tex`, subsection "A test of a behavioural assumption changed at a limit breach"; the same quantity is in `13-alm.tex`, paragraph "Behavioural models and curves"). The implied duration of the replicating portfolio is half the weighted maturity, because a tranche of maturity $m$ reinvested evenly over its life has uniformly distributed times to maturity on $[0,m]$ and mean $m/2$:
+Mathematics (technical report, `17-proposed.tex`, subsection "A test of a behavioural assumption changed at a limit breach"; the same quantity is in `13-alm.tex`, paragraph "Behavioural models and curves"). The implied duration of the replicating portfolio is half the weighted maturity, because a tranche of maturity $`m`$ reinvested evenly over its life has uniformly distributed times to maturity on $`[0,m]`$ and mean $`m/2`$:
 
-$$
+```math
 \mathrm{WAM}=\frac12\sum_{j}w_j\,m_j
-$$
+```
 
-Mapping to the signature: $w_j$ is `weights[j]`, $m_j$ is `maturities[j]` and $\mathrm{WAM}$ is the result. The code-span formula `sum_j w_j m_j / 2` is the same.
+Mapping to the signature: $`w_j`$ is `weights[j]`, $`m_j`$ is `maturities[j]` and $`\mathrm{WAM}`$ is the result. The code-span formula `sum_j w_j m_j / 2` is the same.
 
 ### `riskvalidation.irrbb.behavioural.deposit_beta_passthrough`
 
@@ -891,11 +891,11 @@ def simulate_nii(balances: np.ndarray, sides: np.ndarray, rate0: np.ndarray, spr
 
 Mathematics (technical report, `13-alm.tex`, paragraph "Net interest income and the outlier test"). The dynamic projection prices every item month by month, so that basis risk, optionality and new business enter, which the earnings gap ignores:
 
-$$
+```math
 \mathrm{NII}_m=\frac{1}{12}\sum_{i}s_i\,B_i\,(1+g)^{m/12}\,r_{i,m},\qquad r_{i,m}=\text{spread}_i+\beta_i\,r_{\lfloor m/q_i\rfloor q_i}
-$$
+```
 
-where $B_i$ is the balance, $g$ the annual growth of the balance sheet ($g=0$ for the constant balance sheet), $\beta_i$ the pass-through of the market rate $r$ to the rate of the item and $q_i$ the number of months between its resets. Mapping to the signature: $s_i$ is `sides`, $B_i$ is `balances`, $g$ is `growth_annual`, $\text{spread}_i$ is `spread`, $\beta_i$ is `beta`, $q_i$ is `reprice_months`, $r$ is `short_rate_path`, $\mathrm{NII}_m$ is `monthly_nii[m]` and the sum over the horizon is `total`. The page states one thing the report equation does not: before its first reset ($m<q_i$) an item keeps `rate0`, where the report writes $\text{spread}_i+\beta_i\,r_0$; the two agree when `rate0 = spread + beta * short_rate_path[0]`, which is the premise of the flat-path invariant above.
+where $`B_i`$ is the balance, $`g`$ the annual growth of the balance sheet ($`g=0`$ for the constant balance sheet), $`\beta_i`$ the pass-through of the market rate $`r`$ to the rate of the item and $`q_i`$ the number of months between its resets. Mapping to the signature: $`s_i`$ is `sides`, $`B_i`$ is `balances`, $`g`$ is `growth_annual`, $`\text{spread}_i`$ is `spread`, $`\beta_i`$ is `beta`, $`q_i`$ is `reprice_months`, $`r`$ is `short_rate_path`, $`\mathrm{NII}_m`$ is `monthly_nii[m]` and the sum over the horizon is `total`. The page states one thing the report equation does not: before its first reset ($`m\lt q_i`$) an item keeps `rate0`, where the report writes $`\text{spread}_i+\beta_i\,r_0`$; the two agree when `rate0 = spread + beta * short_rate_path[0]`, which is the premise of the flat-path invariant above.
 
 ### `riskvalidation.irrbb.simulation.hw1f_scenarios`
 
@@ -909,14 +909,14 @@ def hw1f_scenarios(zero_rates: np.ndarray, tenors: np.ndarray, a: float, sigma: 
 
 Mathematics (technical report, `13-alm.tex`, paragraph "Behavioural models and curves"). The one-factor Hull-White model fits the initial curve through its drift and is simulated through the decomposition of the short rate into a Gaussian factor and a deterministic shift:
 
-$$
+```math
 \begin{aligned}
-dr&=(\theta(t)-a\,r)\,dt+\sigma\,dW,\qquad \theta(t)=\frac{\partial f(0,t)}{\partial t}+a\,f(0,t)+\frac{\sigma^{2}}{2a}\big(1-e^{-2at}\big),\\
-r(t)&=x(t)+\alpha(t),\qquad dx=-a\,x\,dt+\sigma\,dW,\qquad \alpha(t)=f(0,t)+\frac{\sigma^{2}}{2a^{2}}\big(1-e^{-at}\big)^{2},
+dr&=(\theta(t)-a\,r)\,dt+\sigma\,dW,\qquad \theta(t)=\frac{\partial f(0,t)}{\partial t}+a\,f(0,t)+\frac{\sigma^{2}}{2a}\big(1-e^{-2at}\big),
+\\ r(t)&=x(t)+\alpha(t),\qquad dx=-a\,x\,dt+\sigma\,dW,\qquad \alpha(t)=f(0,t)+\frac{\sigma^{2}}{2a^{2}}\big(1-e^{-at}\big)^{2},
 \end{aligned}
-$$
+```
 
-where $a$ is the mean reversion, $\sigma$ the volatility and $f(0,t)$ the instantaneous forward rate of the initial curve; the drift $\theta$ fits today's curve and the decomposition satisfies $\alpha'+a\alpha=\theta$. Mapping to the signature: $a$ is `a`, $\sigma$ is `sigma`, the initial curve from which $f(0,t)$ is read is `zero_rates` at `tenors`, $r(t)$ on the monthly grid is the path in the result, and the number of paths and the seed are `n_paths` and `seed`. With $\sigma=0$ the second line reduces to $r(t)=\alpha(t)=f(0,t)$ when $x$ starts at zero, which is the invariant that every path equals the initial instantaneous forward curve.
+where $`a`$ is the mean reversion, $`\sigma`$ the volatility and $`f(0,t)`$ the instantaneous forward rate of the initial curve; the drift $`\theta`$ fits today's curve and the decomposition satisfies $`\alpha'+a\alpha=\theta`$. Mapping to the signature: $`a`$ is `a`, $`\sigma`$ is `sigma`, the initial curve from which $`f(0,t)`$ is read is `zero_rates` at `tenors`, $`r(t)`$ on the monthly grid is the path in the result, and the number of paths and the seed are `n_paths` and `seed`. With $`\sigma=0`$ the second line reduces to $`r(t)=\alpha(t)=f(0,t)`$ when $`x`$ starts at zero, which is the invariant that every path equals the initial instantaneous forward curve.
 
 ### `riskvalidation.irrbb.simulation.dns_scenarios`
 
@@ -943,13 +943,13 @@ def ear_evar(nii_paths: np.ndarray, eve_paths: np.ndarray, base_nii: float, base
 - Invariants: monotone in `level`; all-equal paths give `base - path`; `P >= 2` (otherwise `ValueError`).
 - Golden: `nii_paths = [1, 2, ..., 100]`, `base_nii = 60`, `level = 0.99`: the first percentile is `1.99`, so `ear = 58.01`.
 
-Mathematics (technical report, `13-alm.tex`, paragraph "Behavioural models and curves"). Earnings at risk and economic value at risk at level $\ell$ are the shortfalls of the base values against the lower quantile of the simulated outcomes:
+Mathematics (technical report, `13-alm.tex`, paragraph "Behavioural models and curves"). Earnings at risk and economic value at risk at level $`\ell`$ are the shortfalls of the base values against the lower quantile of the simulated outcomes:
 
-$$
+```math
 \mathrm{EaR}=\mathrm{NII}_0-Q_{1-\ell}(\mathrm{NII}),\qquad \mathrm{EVaR}=\mathrm{EVE}_0-Q_{1-\ell}(\mathrm{EVE})
-$$
+```
 
-with $\mathrm{NII}_0$ and $\mathrm{EVE}_0$ the base values and $Q$ the linearly interpolated empirical quantile of the simulated outcomes. Mapping to the signature: $\ell$ is `level`, $\mathrm{NII}_0$ is `base_nii`, $\mathrm{EVE}_0$ is `base_eve`, the simulated outcomes of $\mathrm{NII}$ and $\mathrm{EVE}$ are `nii_paths` and `eve_paths`, and $\mathrm{EaR}$ and $\mathrm{EVaR}$ are `ear` and `evar`. The code-span formulas above are the same equations.
+with $`\mathrm{NII}_0`$ and $`\mathrm{EVE}_0`$ the base values and $`Q`$ the linearly interpolated empirical quantile of the simulated outcomes. Mapping to the signature: $`\ell`$ is `level`, $`\mathrm{NII}_0`$ is `base_nii`, $`\mathrm{EVE}_0`$ is `base_eve`, the simulated outcomes of $`\mathrm{NII}`$ and $`\mathrm{EVE}`$ are `nii_paths` and `eve_paths`, and $`\mathrm{EaR}`$ and $`\mathrm{EVaR}`$ are `ear` and `evar`. The code-span formulas above are the same equations.
 
 ### `riskvalidation.irrbb.simulation.ear_evar_mc_error`
 
@@ -971,11 +971,11 @@ def ear_evar_mc_error(nii_paths: np.ndarray, eve_paths: np.ndarray, level: float
 
 Mathematics (technical report, `13-alm.tex`, paragraph "Behavioural models and curves"). The Monte Carlo error of the quantile is the batch-means standard error:
 
-$$
+```math
 \mathrm{SE}=\frac{\operatorname{sd}(Q_1,\dots,Q_B)}{\sqrt B}
-$$
+```
 
-where the paths are cut into $B$ contiguous batches, $Q_b$ is the quantile in batch $b$ and $\operatorname{sd}$ is the sample standard deviation. Mapping to the signature: $B$ is `n_batches`, $Q_b$ is the `(1 - level)` quantile of batch $b$ of `nii_paths` or of `eve_paths`, $\operatorname{sd}$ is the standard deviation with `ddof=1`, and $\mathrm{SE}$ is `nii_quantile_se` or `eve_quantile_se` (equal to `ear_se` and `evar_se`, because the base values are constants). The report also states that whole antithetic pairs are kept together in a batch; the page does not state that and cuts the first `n_batches * (P // n_batches)` paths into contiguous batches.
+where the paths are cut into $`B`$ contiguous batches, $`Q_b`$ is the quantile in batch $`b`$ and $`\operatorname{sd}`$ is the sample standard deviation. Mapping to the signature: $`B`$ is `n_batches`, $`Q_b`$ is the `(1 - level)` quantile of batch $`b`$ of `nii_paths` or of `eve_paths`, $`\operatorname{sd}`$ is the standard deviation with `ddof=1`, and $`\mathrm{SE}`$ is `nii_quantile_se` or `eve_quantile_se` (equal to `ear_se` and `evar_se`, because the base values are constants). The report also states that whole antithetic pairs are kept together in a batch; the page does not state that and cuts the first `n_batches * (P // n_batches)` paths into contiguous batches.
 
 ## Module `riskvalidation/validation/irrbb.py`
 
@@ -1050,12 +1050,12 @@ def behavioural_change_at_breach(values: np.ndarray, dates: np.ndarray, breach: 
 
 Mathematics (technical report, `17-proposed.tex`, subsection "A test of a behavioural assumption changed at a limit breach"). The test counts the dates at which a behavioural parameter changed while a limit was breached:
 
-$$
+```math
 c=\sum_{t=2}^{T}\mathbf 1\lbrace\theta_t\neq\theta_{t-1}\rbrace\,\mathbf 1\lbrace b_t=1\rbrace,\qquad
-\text{light}=\begin{cases}\text{not evaluated}&T<2\\ \text{red}&c\ge 1\\ \text{green}&c=0\end{cases}
-$$
+\text{light}=\begin{cases}\text{not evaluated}&T\lt 2\\ \text{red}&c\ge 1\\ \text{green}&c=0\end{cases}
+```
 
-where $\theta_t$ is a behavioural parameter at date $t=1,\dots,T$ and $b_t\in\lbrace 0,1\rbrace$ the breach flag of a limit at that date. Mapping to the signature: $\theta_t$ is `values[t - 1]`, $b_t$ is `breach[t - 1]`, $T$ is the number of dates `n`, $c$ is `statistic` and the light is the `light` of the result. The Light line above states red and green; the case $T<2$ of the report is covered on this page by the general rule of the conventions, that a validation function which cannot compute returns the `not_evaluated` light with its reason in `notes`.
+where $`\theta_t`$ is a behavioural parameter at date $`t=1,\dots,T`$ and $`b_t\in\lbrace 0,1\rbrace`$ the breach flag of a limit at that date. Mapping to the signature: $`\theta_t`$ is `values[t - 1]`, $`b_t`$ is `breach[t - 1]`, $`T`$ is the number of dates `n`, $`c`$ is `statistic` and the light is the `light` of the result. The Light line above states red and green; the case $`T\lt 2`$ of the report is covered on this page by the general rule of the conventions, that a validation function which cannot compute returns the `not_evaluated` light with its reason in `notes`.
 
 ### `riskvalidation.validation.irrbb.nii_out_of_sample`
 

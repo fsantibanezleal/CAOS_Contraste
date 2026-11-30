@@ -23,24 +23,24 @@ each case's expected ranges. The drawing is the app's second architecture drawin
 
 ## The split as a rule
 
-The split stage enforces a protocol, not a method of its own. Let $D$ be the labelled sample and $y$ its binary outcome;
-the split is a partition of $D$ into a training slice, a calibration slice and a locked test slice, stratified on the
+The split stage enforces a protocol, not a method of its own. Let $`D`$ be the labelled sample and $`y`$ its binary outcome;
+the split is a partition of $`D`$ into a training slice, a calibration slice and a locked test slice, stratified on the
 outcome and disjoint:
 
-$$
+```math
 \frac{|D_{\mathrm{te}}|}{|D|}=0.30,\qquad \frac{\overline{y}_{\mathrm{te}}}{\overline{y}_{D}}=1,\qquad D_{\mathrm{cal}}\cap D_{\mathrm{te}}=\varnothing,
-$$
+```
 
-where $D_{\mathrm{tr}}$, $D_{\mathrm{cal}}$ and $D_{\mathrm{te}}$ are the training, calibration and test slices and
-$\overline{y}$ is the default rate of a slice (equal in the test slice and in the sample up to the rounding of a
+where $`D_{\mathrm{tr}}`$, $`D_{\mathrm{cal}}`$ and $`D_{\mathrm{te}}`$ are the training, calibration and test slices and
+$`\overline{y}`$ is the default rate of a slice (equal in the test slice and in the sample up to the rounding of a
 stratified draw). Every transform that learns from data (a binning, a scaler, a selection of features) is fitted on
-$D_{\mathrm{tr}}$ only, and a calibration map on $D_{\mathrm{cal}}$. The leakage tests enforce it by perturbation: with
-$\hat\theta(D_{\mathrm{tr}};E)$ a fitted parameter that may depend on a set $E$ of values outside the training
+$`D_{\mathrm{tr}}`$ only, and a calibration map on $`D_{\mathrm{cal}}`$. The leakage tests enforce it by perturbation: with
+$`\hat\theta(D_{\mathrm{tr}};E)`$ a fitted parameter that may depend on a set $`E`$ of values outside the training
 information set, the protocol requires
 
-$$
+```math
 \hat\theta(D_{\mathrm{tr}};E)=\hat\theta(D_{\mathrm{tr}};E+\delta)\quad\text{for the perturbations }\delta\text{ that the tests draw},
-$$
+```
 
 that is, every fitted parameter is unchanged, to the last bit, when a value of the test slice is perturbed; a transform
 that read the test slice would move under the perturbation and its test would fail. The assumptions are that the rows

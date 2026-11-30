@@ -12,23 +12,23 @@ challenger of the ladder (dossier 04 B.2).
 
 The model form is a generalised additive model with pairwise interactions,
 
-$$
+```math
 g\big(\mathbb{E}[y\mid x]\big)=\beta_0+\sum_{j}f_j(x_j)+\sum_{(i,j)\in\mathcal{P}}f_{ij}(x_i,x_j),
-$$
+```
 
-where $g$ is the logit link, each $f_j$ is a shape function learned by cyclic gradient boosting (a very small step applied
-to one term at a time, in turn, with bagging), and $\mathcal{P}$ is the set of detected pairs. After the fit the additive
-logit is exported as data. With $T$ terms, $b_t(x)$ the bin of the record on the inputs of term $t$ and $s_t$ the score
+where $`g`$ is the logit link, each $`f_j`$ is a shape function learned by cyclic gradient boosting (a very small step applied
+to one term at a time, in turn, with bagging), and $`\mathcal{P}`$ is the set of detected pairs. After the fit the additive
+logit is exported as data. With $`T`$ terms, $`b_t(x)`$ the bin of the record on the inputs of term $`t`$ and $`s_t`$ the score
 array of that term,
 
-$$
+```math
 \eta(x)=\beta_0+\sum_{t=1}^{T}s_t\big[b_t(x)\big],\qquad p(x)=\hat g\!\Big(\frac{1}{1+e^{-\eta(x)}}\Big),
-$$
+```
 
-where $\hat g$ is the isotonic calibration map, fitted on the calibration slice as the nondecreasing function that
-minimises $\sum_i(y_i-g(\hat p_i))^2$ over the calibration rows and clipped to $[10^{-6},1-10^{-6}]$ so that a PD stays
-inside the open interval the data contracts require. A scorer outside Python needs only $\beta_0$, the bins and the arrays
-$s_t$; that is the export the web's live scorer reads.
+where $`\hat g`$ is the isotonic calibration map, fitted on the calibration slice as the nondecreasing function that
+minimises $`\sum_i(y_i-g(\hat p_i))^2`$ over the calibration rows and clipped to $`[10^{-6},1-10^{-6}]`$ so that a PD stays
+inside the open interval the data contracts require. A scorer outside Python needs only $`\beta_0`$, the bins and the arrays
+$`s_t`$; that is the export the web's live scorer reads.
 
 **Where the full treatment is:** the technical report, in `manuscripts/contraste-technical-report/sections/06-credit-scoring.tex`
 ("Explainable boosting machine (GA2M)": equations `cs-ebm` and `cs-ebm-export`).

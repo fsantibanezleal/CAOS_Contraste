@@ -155,8 +155,8 @@ the truncation equation of the subsection "The instability of the loss-distribut
 
 ```math
 \begin{aligned}
-F_H(x)&=\frac{F(x)-F(H)}{1-F(H)}\ (x\ge H),\qquad \lambda_{\mathrm{full}}=\frac{\lambda_{\mathrm{obs}}}{1-F(H)},\\
-\ell(\theta)&=\sum_{i=1}^{n}\ln f(x_i;\theta)-n\ln\bigl(1-F(H;\theta)\bigr)
+F_H(x)&=\frac{F(x)-F(H)}{1-F(H)}\ (x\ge H),\qquad \lambda_{\mathrm{full}}=\frac{\lambda_{\mathrm{obs}}}{1-F(H)},
+\\ \ell(\theta)&=\sum_{i=1}^{n}\ln f(x_i;\theta)-n\ln\bigl(1-F(H;\theta)\bigr)
 \end{aligned}
 ```
 
@@ -755,8 +755,8 @@ OPE25):
 
 ```math
 \begin{aligned}
-\mathrm{BI}&=\mathrm{ILDC}+\mathrm{SC}+\mathrm{FC},\qquad \mathrm{ILDC}=\min\bigl(\overline{|II-IE|},\,0.0225\,\overline{IEA}\bigr)+\overline{DI},\\
-\mathrm{SC}&=\max\bigl(\overline{OOI},\overline{OOE}\bigr)+\max\bigl(\overline{FI},\overline{FE}\bigr),\qquad
+\mathrm{BI}&=\mathrm{ILDC}+\mathrm{SC}+\mathrm{FC},\qquad \mathrm{ILDC}=\min\bigl(\overline{|II-IE|},\,0.0225\,\overline{IEA}\bigr)+\overline{DI},
+\\ \mathrm{SC}&=\max\bigl(\overline{OOI},\overline{OOE}\bigr)+\max\bigl(\overline{FI},\overline{FE}\bigr),\qquad
 \mathrm{FC}=\overline{|PL_{TB}|}+\overline{|PL_{BB}|}
 \end{aligned}
 ```

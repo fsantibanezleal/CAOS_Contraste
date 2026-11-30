@@ -44,32 +44,32 @@ either of them (it describes the governance documents in its contract sections),
 the equation of the Methodology page's section on the overall opinion (`frontend/src/pages/methodology/governance.tsx`). They are transcribed with
 their symbols and nothing is derived. The word tier here is the model risk tier of the inventory, not a standing of any method.
 
-The tier of an inventory entry is read from the 4 by 4 matrix of its materiality and its complexity. $M$ is the materiality, the maximum of three
-scores from 1 to 4 (the exposure band, the regulatory use and the decision criticality), and $C$ is the complexity score, the mean of the factor
+The tier of an inventory entry is read from the 4 by 4 matrix of its materiality and its complexity. $`M`$ is the materiality, the maximum of three
+scores from 1 to 4 (the exposure band, the regulatory use and the decision criticality), and $`C`$ is the complexity score, the mean of the factor
 scores rounded half up, also from 1 to 4; Tier 1 is the most material:
 
-$$
+```math
 \mathrm{Tier}=\begin{cases}
-1 & M=4\ \text{or}\ (M=3\ \text{and}\ C\ge 3)\\
-2 & M=3\ \text{or}\ (M=2\ \text{and}\ C\ge 3)\\
-3 & M=2\ \text{or}\ (M=1\ \text{and}\ C\ge 3)\\
-4 & \text{otherwise}
+1 & M=4\ \text{or}\ (M=3\ \text{and}\ C\ge 3)
+\\ 2 & M=3\ \text{or}\ (M=2\ \text{and}\ C\ge 3)
+\\ 3 & M=2\ \text{or}\ (M=1\ \text{and}\ C\ge 3)
+\\ 4 & \text{otherwise}
 \end{cases}
-$$
+```
 
-The opinion level $L$ of an entry, from 1 (adequate with no deficiencies) to 4 (severe deficiencies), is the larger of two levels. $L_{\mathrm{sev}}$
+The opinion level $`L`$ of an entry, from 1 (adequate with no deficiencies) to 4 (severe deficiencies), is the larger of two levels. $`L_{\mathrm{sev}}`$
 comes from the most severe open finding of the entry (those open or overdue and not risk accepted; S1 is critical and S4 minor), and
-$L_{\mathrm{RWEA}}$ from the share $s$ of risk-weighted exposure amounts of a finding's quantitative anchor where it has one, at the ECB's cut points of 5
+$`L_{\mathrm{RWEA}}`$ from the share $`s`$ of risk-weighted exposure amounts of a finding's quantitative anchor where it has one, at the ECB's cut points of 5
 and 10 percent; where the anchor gives no level the term is absent, so the share can only raise the level and a critical finding is never lowered by
 a small share:
 
-$$
+```math
 \begin{aligned}
-L&=\max\left(L_{\mathrm{sev}},\,L_{\mathrm{RWEA}}\right),\\
-L_{\mathrm{sev}}&=\begin{cases}4&\exists\,S1\\3&\exists\,S2\\2&\exists\,S3\ \text{or}\ S4\\1&\text{none}\end{cases},\qquad
-L_{\mathrm{RWEA}}=\begin{cases}4&s\ge 0.10\\3&0.05\le s<0.10\\\text{none}&s<0.05\end{cases}
+L&=\max\left(L_{\mathrm{sev}},\,L_{\mathrm{RWEA}}\right),
+\\ L_{\mathrm{sev}}&=\begin{cases}4&\exists\,S1\\3&\exists\,S2\\2&\exists\,S3\ \text{or}\ S4\\1&\text{none}\end{cases},\qquad
+L_{\mathrm{RWEA}}=\begin{cases}4&s\ge 0.10\\3&0.05\le s\lt 0.10\\\text{none}&s\lt 0.05\end{cases}
 \end{aligned}
-$$
+```
 
 The tiering rests on two choices, the regulatory use literal or graded and the complexity as the mean or as the maximum of its factors, so the
 inventory records the tier under four readings, A to D, and adopts one of them (the reading B, graded and mean, W15-3). The figure shows how many

@@ -16,33 +16,33 @@ planned: [04_live-lane.md](../../architecture/04_live-lane.md)).
 
 ## How the engine's tests are judged
 
-A validation test is a decision on data the model did not use: a statistic $T$, a null hypothesis $H_0$ and a rejection
-region $R_\alpha$ at a level $\alpha$. Its two error rates are its size, the largest probability of rejecting a true
-null, and its power against a defect of severity $\delta$,
+A validation test is a decision on data the model did not use: a statistic $`T`$, a null hypothesis $`H_0`$ and a rejection
+region $`R_\alpha`$ at a level $`\alpha`$. Its two error rates are its size, the largest probability of rejecting a true
+null, and its power against a defect of severity $`\delta`$,
 
-$$
+```math
 \operatorname{size}(T,\alpha)=\sup_{\vartheta\in H_0}\mathbb{P}_\vartheta\bigl(T\in R_\alpha\bigr),\qquad
 \operatorname{power}(T,\alpha;\,\delta)=\mathbb{P}_{\vartheta_\delta}\bigl(T\in R_\alpha\bigr),
-$$
+```
 
-where $\vartheta$ indexes the data-generating process and $\vartheta_\delta$ is a process in the alternative whose defect
-has severity $\delta$. Both are properties of the test on a class of data, not of its formula alone, so the product
-estimates them on generators whose truth is known. With $B$ independent repetitions, each carrying one random stream, the
+where $`\vartheta`$ indexes the data-generating process and $`\vartheta_\delta`$ is a process in the alternative whose defect
+has severity $`\delta`$. Both are properties of the test on a class of data, not of its formula alone, so the product
+estimates them on generators whose truth is known. With $`B`$ independent repetitions, each carrying one random stream, the
 rejection rate and its Monte Carlo standard error are
 
-$$
+```math
 \widehat{\operatorname{size}}=\frac{1}{B}\sum_{b=1}^{B}\mathbf{1}\{T_b\in R_\alpha\},\qquad
 \operatorname{se}=\sqrt{\frac{\widehat{\operatorname{size}}\,(1-\widehat{\operatorname{size}})}{B}},
-$$
+```
 
-with $\mathbf{1}\{\cdot\}$ the indicator of the event. A test holds its size when its measured rate $\hat r=\widehat{\operatorname{size}}$ over
-$n=B$ repetitions stays within the one-sided bound that the Monte Carlo error allows at the 0.1 percent level,
+with $`\mathbf{1}\{\cdot\}`$ the indicator of the event. A test holds its size when its measured rate $`\hat r=\widehat{\operatorname{size}}`$ over
+$`n=B`$ repetitions stays within the one-sided bound that the Monte Carlo error allows at the 0.1 percent level,
 
-$$
+```math
 \hat r\le\alpha+z_{0.999}\sqrt{\frac{\alpha(1-\alpha)}{n}},
-$$
+```
 
-where $z_{0.999}$ is the 0.999 quantile of the standard normal law. A rate above it is not Monte Carlo noise. The light
+where $`z_{0.999}`$ is the 0.999 quantile of the standard normal law. A rate above it is not Monte Carlo noise. The light
 that a test returns is the only place where a convention enters, and it is policy, not regulation.
 
 **Where the full treatment is:** the technical report, in `manuscripts/contraste-technical-report/sections/02-problem.tex`

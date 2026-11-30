@@ -11,27 +11,27 @@ section K compares them.
 
 ## The method
 
-The scorecard's theory is the weight of evidence of a discretised input. For an input cut into bins $i=1,\dots,n$, let
-$r_i^{E}$ and $r_i^{NE}$ be the numbers of defaults (events) and non-defaults in bin $i$, and $r_T^{E}$ and $r_T^{NE}$
+The scorecard's theory is the weight of evidence of a discretised input. For an input cut into bins $`i=1,\dots,n`$, let
+$`r_i^{E}`$ and $`r_i^{NE}`$ be the numbers of defaults (events) and non-defaults in bin $`i`$, and $`r_T^{E}`$ and $`r_T^{NE}`$
 their totals. The weight of evidence of each bin and the information value of the input are
 
-$$
+```math
 \mathrm{WoE}_i=\log\frac{r_i^{NE}/r_T^{NE}}{r_i^{E}/r_T^{E}},\qquad
 \mathrm{IV}=\sum_{i=1}^{n}(p_i-q_i)\log\frac{p_i}{q_i},\quad p_i=\frac{r_i^{NE}}{r_T^{NE}},\; q_i=\frac{r_i^{E}}{r_T^{E}},
-$$
+```
 
 so that a higher weight of evidence means a lower default rate, and the information value is the symmetrised
 Kullback-Leibler divergence between the distributions of non-defaults and defaults over the bins. The bins are not chosen
-by hand: the pre-binning produces $n\le 20$ cells from a decision tree, and an integer linear program merges consecutive
+by hand: the pre-binning produces $`n\le 20`$ cells from a decision tree, and an integer linear program merges consecutive
 cells to maximise the information value of the result,
 
-$$
-\max_{X}\ \sum_{i=1}^{n}\Big(V_{ii}X_{ii}+\sum_{j<i}(V_{ij}-V_{i,j+1})X_{ij}\Big)
+```math
+\max_{X}\ \sum_{i=1}^{n}\Big(V_{ii}X_{ii}+\sum_{j\lt i}(V_{ij}-V_{i,j+1})X_{ij}\Big)
 \quad\text{s.t.}\quad \sum_{i\ge j}X_{ij}=1,\ \ X_{ij}\le X_{i,j+1},\ \ b_{\min}\le\sum_i X_{ii}\le b_{\max},
-$$
+```
 
-where $X_{ij}\in\{0,1\}$ is lower triangular, $X_{ij}=1$ meaning that cells $j,\dots,i$ form one bin, $V_{ij}$ is the
-information value of that merged bin, and $b_{\min}$ and $b_{\max}$ bound the number of bins. The monotonicity and
+where $`X_{ij}\in\{0,1\}`$ is lower triangular, $`X_{ij}=1`$ meaning that cells $`j,\dots,i`$ form one bin, $`V_{ij}`$ is the
+information value of that merged bin, and $`b_{\min}`$ and $`b_{\max}`$ bound the number of bins. The monotonicity and
 bin-size constraints act on the merged default rates and counts and are omitted from the display, as in the report.
 
 **Where the full treatment is:** the technical report, in `manuscripts/contraste-technical-report/sections/06-credit-scoring.tex`
