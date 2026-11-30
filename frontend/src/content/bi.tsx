@@ -1,5 +1,5 @@
 // Bilingual prose for the documentation pages: every paragraph is written in both languages where it is written.
-import { Equation as ShellEquation, useShellLang } from '@fasl-work/caos-app-shell';
+import { Equation as ShellEquation, InlineMath, useShellLang } from '@fasl-work/caos-app-shell';
 import { Fragment, type ReactNode } from 'react';
 
 /** A translator for the current language: `t('English', 'Español')`. */
@@ -122,6 +122,23 @@ export function texIn(tex: string, lang: 'en' | 'es'): string {
   return spaced
     .replace(/\\(text|mathrm|textrm)\{([^{}]*)\}/g, (all, cmd: string, arg: string) => (TEX_ES[arg] !== undefined ? `\\${cmd}{${TEX_ES[arg]}}` : all))
     .replace(/(\d)\.(\d)/g, '$1{,}$2');
+}
+
+/** The shell's inline mathematics, its words and decimals in the page's language (texIn), as the display equations write them (E13-F3b, R4 P21). */
+export function Im({ tex }: { tex: string }) {
+  const lang = useShellLang();
+  return <InlineMath tex={texIn(tex, lang)} />;
+}
+
+/** A caption written as one string per language, its mathematics between two dollar signs: `The rate $p_i$ in grade $i$.` The text outside
+ * the signs stays text; each pair is typeset by the shell's InlineMath (`Im`). A caption that also holds a node (a `Ref`) uses `Im` in JSX. */
+export function Tx({ en, es }: { en: string; es: string }) {
+  const lang = useShellLang();
+  return (
+    <>
+      {(lang === 'es' ? es : en).split('$').map((part, i) => (i % 2 === 1 ? <Im key={i} tex={part} /> : <Fragment key={i}>{part}</Fragment>))}
+    </>
+  );
 }
 
 /** The shell's display equation, its words in the page's language (texIn). */
