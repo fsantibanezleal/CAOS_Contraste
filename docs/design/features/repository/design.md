@@ -176,3 +176,37 @@ reading of one entry (`/outputs/entries/0/tier_block/tier_sensitivity/*/m`, `c`,
  "rows": [0, 1, 2, 3, 4], "cols": [0, 1, 2, 3, 4],
  "cells": {"row": "/outputs/entries/0/tier_block/tier_sensitivity/*/m", "col": "/outputs/entries/0/tier_block/tier_sensitivity/*/c", "value": "/outputs/entries/0/tier_block/tier_sensitivity/*/tier"}}
 ```
+
+## The documentation tooling (RP-038 to RP-078)
+
+Five guards and one generator keep the wiki's pages deep, readable where GitHub renders them and free of stale pointers. Each runs on
+the committed tree with the standard library only, prints one line per finding as `page:line: message` and exits 1 when it finds
+any; the requirement rows name the tests that hold each rule.
+
+**The depth guard** (`scripts/check_docs_depth.py`, RP-038 to RP-043 and RP-045) measures each page of `docs/` outside `docs/design/`
+against its class in `scripts/docs_depth_classes.json`: a display equation is a fenced `math` block, a figure a distinct link to an SVG
+of `docs/figures/`. It also checks every image target, the fences, the internal method names, the theme-aware form of every figure and,
+since RP-045, an equation label of the technical report that carries an internal id: the wiki names the report's subsection by its
+title. It runs in CI beside the documentation paths guard.
+
+**The mathematics guard** (`scripts/check_docs_math.py`, RP-046 to RP-056) holds the two forms of mathematics that GitHub's Markdown
+leaves unchanged, a fenced `math` block and the dollar-backtick span, and refuses every other way of writing it, the signs and row
+breaks GitHub rewrites, the macros of the report's preamble, mathematics in a generated block and a span glued to a word. `--fix`
+rewrites only the delimiters, the two signs and the row breaks and is idempotent. It runs in CI.
+
+**The parse test** (`frontend/src/docs-math.test.ts`, RP-057) parses every formula of those two forms with KaTeX and fails when the
+wiki holds none, so the guard above cannot pass on an empty wiki. It runs with the web's tests.
+
+**The pointers guard** (`scripts/check_doc_pointers.py`, RP-058 to RP-062) holds that a pointer into a page names a section that
+exists and never a line, that a TeX file is cited by section title, and that a pointer into a tracked file lies inside it. A
+deliberate exception carries the comment `pointer-ok` with its reason. It runs in CI.
+
+**The figure generator** (`scripts/make_doc_figures.py`, RP-034 to RP-037, RP-044 and RP-063 to RP-078) draws every figure of
+`docs/figures/figures.json` from committed numbers only; the forms of a chart entry added in E16-0c are one row each. Its `--check`
+runs in CI and fails on a figure that differs from what the specification and the documents give.
+
+**The two detectors of the methodology pages** (`frontend/src/pages/methodology-caption-math.test.tsx`, RP-076 and RP-077) read the
+rendered markup of every methodology page in both languages and refuse mathematics written as ASCII in a caption, a drawing label or
+a paragraph, and a formula that leaves a KaTeX error. The same file also holds two detectors of a damaged TeX string (a control
+character, a command without its backslash); the guard of the requirements cannot resolve those two tests by name, because a regular
+expression with backticks earlier in the file hides them from its scanner, so no row names them.

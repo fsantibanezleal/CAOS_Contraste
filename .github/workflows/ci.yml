@@ -158,6 +158,12 @@ jobs:
         run: python scripts/check_doc_paths.py
       - name: A pointer into a documentation page names a section and resolves (BL-131)
         run: python scripts/check_doc_pointers.py
+      - name: Each wiki page owes the depth of its class, and every figure is theme-aware (ADR-0056)
+        run: python scripts/check_docs_depth.py
+      - name: The wiki writes mathematics in the two forms GitHub leaves unchanged (ADR-0056, BL-131)
+        run: python scripts/check_docs_math.py
+      - name: The committed wiki figures are what the specification and the documents give (ADR-0056)
+        run: python scripts/make_doc_figures.py --check
       - name: No em-dash or emoji in product content (ADR-0067)
         run: python scripts/check_content_standards.py
       - name: Spanish texts carry their accents (BL-089)
