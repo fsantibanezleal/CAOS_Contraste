@@ -715,9 +715,9 @@ w=\exp\Big(-\theta L+\sum_i\ln\big(1+p_i\,(e^{\theta c_i}-1)\big)\Big)\exp\Big(-
 ```
 
 which is exact whatever $`\theta(z)\ge0`$ and $`\mu`$ are, so that the weights average one and the weighted loss averages the expected loss. Mapping: $`w`$
-is the entry of `ImportanceResult.weights` of the scenario, $`L`$ the entry of `ImportanceResult.losses`, $`\mu`$ is `factor_shift` (`F` entries), $`z`$ is
-the factor drawn in the scenario, $`p_i`$ the conditional default probability of name $`i`$ given $`z`$, $`c_i=`$ `ead[i] * lgd[i]`, and $`\theta`$ the root
-`solve_theta` finds for the threshold `threshold`. The page's code-span form of the likelihood ratio is this equation.
+is the entry of `ImportanceResult.weights` of the scenario, $`L`$ the entry of `ImportanceResult.losses`, $`\mu`$ is `ImportanceResult.factor_shift` (`F` entries: the argument `factor_shift`, or the solved shift when it is `None`), $`z`$ is
+the factor drawn in the scenario, $`p_i`$ the conditional default probability of name $`i`$ given $`z`$, $`c_i=`$ `p.ead[i] * p.lgd[i]`, and $`\theta`$ is $`\theta(z)`$,
+the root of $`\sum_ic_ip_{i,\theta}(z)=`$ `threshold` in each scenario (the condition `solve_theta` solves). The page's code-span form of the likelihood ratio is this equation.
 
 ### `riskvalidation.portfolio.importance.weighted_var_es`
 
@@ -952,7 +952,7 @@ maximum-likelihood estimate is the likelihood-ratio interval
 \Big\{\rho:\ \ell_P(\rho)\ge\ell_{\max}-\tfrac12\chi^2_{1,0.95}\Big\},\qquad \tfrac12\chi^2_{1,0.95}=1.920729
 ```
 
-Mapping: $`\ell_{\max}`$ is `fit_ml(rates).log_likelihood`, the level $`0.95`$ is the default of `level` (for another `level` the page's cutoff
+Mapping: $`\ell_{\max}`$ is the maximum of the log-likelihood (`fit_ml(rates).log_likelihood`, or a profile value at the estimate if larger), the level $`0.95`$ is the default of `level` (for another `level` the page's cutoff
 `max - chi2_1(level) / 2` applies), $`\tfrac12\chi^2_{1,0.95}`$ is the cutoff the document stores as `profile_likelihood.cutoff`, and the ends of the set are the
 `"rho"` entry of the return; the interval of $`\mathrm{PD}`$ is obtained the same way.
 
@@ -1129,7 +1129,7 @@ eq. 2.17.
 ## Functions without a numbered equation in the report
 
 The report states these formulas in prose or not at all, so the page adds no display equation for them; their formulas stay in the code spans
-of their sections, unchanged. `Portfolio` (the loss is the equation of `expected_loss`), `portfolio_from_groups`, `LossMeasures`,
+of their sections, unchanged. `Portfolio` (carries the one-factor asset return above; its loss is the equation of `expected_loss`), `portfolio_from_groups`, `LossMeasures`,
 `LossSample`, `mc_standard_errors` (the batch-means standard error, in prose), `CreditRiskPlusInput`, `pmf_panjer` (the Panjer recursion, in
 prose), `measures_from_pmf` (the discrete form of the estimator under `es_from_sample`, not numbered), `gamma_quantile`, `lgd_variance` and
 `k_creditrisk_plus` (the report writes the variance of the loss given default inside the text that defines $`C_i`$, and its
