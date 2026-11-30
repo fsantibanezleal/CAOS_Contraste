@@ -1667,9 +1667,9 @@
       "kind": "chart",
       "chart": "bar",
       "title": "C14: delta EVE by shock under the two deposit treatments",
-      "alt": "Change in economic value of equity for the six standardised shocks at 2022-Q2 with the 2024 sizes, in thousands of US dollars with a positive bar a loss, under the capped behavioural treatment of the non-maturity deposits and with every non-maturity deposit overnight. The behavioural treatment loses 3.4 billion at most (the steepener); the contractual treatment loses 12.6 billion under the parallel increase, and the parallel decrease and the flattener are gains under both.",
+      "alt": "Change in economic value of equity for the six standardised shocks at 2022-Q2 with the 2024 sizes, in billions of US dollars (the document holds thousands) with a positive bar a loss, under the capped behavioural treatment of the non-maturity deposits and with every non-maturity deposit overnight. The behavioural treatment loses 3.4 billion at most (the steepener); the contractual treatment loses 12.6 billion under the parallel increase, and the parallel decrease and the flattener are gains under both.",
       "x": {"label": "Shock"},
-      "y": {"label": "Delta EVE (USD thousand, positive is a loss)"},
+      "y": {"label": "Delta EVE (USD billion, positive is a loss)", "tick_factor": 1e-06},
       "series": [
         {"label": "Behavioural", "document": "data/derived/C14/vd-2022-q2.json", "x": "/outputs/scenarios/0/shocks/*/shock", "y": "/outputs/scenarios/0/shocks/*/delta_eve"},
         {"label": "Contractual", "document": "data/derived/C14/vd-2022-q2.json", "x": "/outputs/scenarios/1/shocks/*/shock", "y": "/outputs/scenarios/1/shocks/*/delta_eve"}
@@ -1680,9 +1680,9 @@
       "kind": "chart",
       "chart": "bar",
       "title": "C14: repricing gap by bucket under the two deposit treatments",
-      "alt": "Repricing gap, assets less liabilities slotted by next repricing date, of the banking book of Silicon Valley Bank at 2022-06-30 in thousands of US dollars, for the 19 buckets of SRP31.96 (bucket 1 overnight, bucket 19 beyond 20 years), with the capped behavioural core split of the non-maturity deposits and with every non-maturity deposit in the overnight bucket. The overnight gap is about -76.4 billion in the behavioural treatment and -172.8 billion in the contractual one; buckets 10 and 11 are negative only in the behavioural treatment.",
+      "alt": "Repricing gap, assets less liabilities slotted by next repricing date, of the banking book of Silicon Valley Bank at 2022-06-30 in billions of US dollars (the document holds thousands), for the 19 buckets of SRP31.96 (bucket 1 overnight, bucket 19 beyond 20 years), with the capped behavioural core split of the non-maturity deposits and with every non-maturity deposit in the overnight bucket. The overnight gap is about -76.4 billion in the behavioural treatment and -172.8 billion in the contractual one; buckets 10 and 11 are negative only in the behavioural treatment.",
       "x": {"label": "Bucket of SRP31.96 (1 is overnight)"},
-      "y": {"label": "Repricing gap (USD thousand)"},
+      "y": {"label": "Repricing gap (USD billion)", "tick_factor": 1e-06},
       "series": [
         {"label": "Behavioural", "document": "data/derived/C14/vd-2022-q2.json", "x": "/outputs/ladder/0/repricing_gap/*/bucket", "y": "/outputs/ladder/0/repricing_gap/*/gap"},
         {"label": "Contractual", "document": "data/derived/C14/vd-2022-q2.json", "x": "/outputs/ladder/1/repricing_gap/*/bucket", "y": "/outputs/ladder/1/repricing_gap/*/gap"}

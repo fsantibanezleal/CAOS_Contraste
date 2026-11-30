@@ -50,47 +50,47 @@
     }
   </style>
   <title id="ti">C14: delta EVE by shock under the two deposit treatments</title>
-  <desc id="de">Change in economic value of equity for the six standardised shocks at 2022-Q2 with the 2024 sizes, in thousands of US dollars with a positive bar a loss, under the capped behavioural treatment of the non-maturity deposits and with every non-maturity deposit overnight. The behavioural treatment loses 3.4 billion at most (the steepener); the contractual treatment loses 12.6 billion under the parallel increase, and the parallel decrease and the flattener are gains under both.</desc>
+  <desc id="de">Change in economic value of equity for the six standardised shocks at 2022-Q2 with the 2024 sizes, in billions of US dollars (the document holds thousands) with a positive bar a loss, under the capped behavioural treatment of the non-maturity deposits and with every non-maturity deposit overnight. The behavioural treatment loses 3.4 billion at most (the steepener); the contractual treatment loses 12.6 billion under the parallel increase, and the parallel decrease and the flattener are gains under both.</desc>
   <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
   <text class="tt" x="16" y="26">C14: delta EVE by shock under the two deposit treatments</text>
-  <clipPath id="pl"><rect x="81" y="45" width="620" height="310"/></clipPath>
-  <line class="gr" x1="86" y1="350" x2="696" y2="350"/>
-  <text class="tk" x="78" y="353.5" text-anchor="end">-20000000</text>
-  <line class="gr" x1="86" y1="275" x2="696" y2="275"/>
-  <text class="tk" x="78" y="278.5" text-anchor="end">-10000000</text>
-  <line class="gr" x1="86" y1="200" x2="696" y2="200"/>
-  <text class="tk" x="78" y="203.5" text-anchor="end">0</text>
-  <line class="gr" x1="86" y1="125" x2="696" y2="125"/>
-  <text class="tk" x="78" y="128.5" text-anchor="end">10000000</text>
-  <line class="gr" x1="86" y1="50" x2="696" y2="50"/>
-  <text class="tk" x="78" y="53.5" text-anchor="end">20000000</text>
-  <text class="tk" x="136.83" y="366" text-anchor="middle">parallel-up</text>
-  <text class="tk" x="238.5" y="366" text-anchor="middle">parallel-down</text>
-  <text class="tk" x="340.17" y="366" text-anchor="middle">steepener</text>
-  <text class="tk" x="441.83" y="366" text-anchor="middle">flattener</text>
-  <text class="tk" x="543.5" y="366" text-anchor="middle">short-up</text>
-  <text class="tk" x="645.17" y="366" text-anchor="middle">short-down</text>
-  <line class="ax" x1="86" y1="50" x2="86" y2="350"/>
-  <line class="ax" x1="86" y1="350" x2="696" y2="350"/>
-  <text class="lb" x="391" y="388" text-anchor="middle">Shock</text>
-  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Delta EVE (USD thousand, positive is a loss)</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">-20</text>
+  <line class="gr" x1="74" y1="275" x2="696" y2="275"/>
+  <text class="tk" x="66" y="278.5" text-anchor="end">-10</text>
+  <line class="gr" x1="74" y1="200" x2="696" y2="200"/>
+  <text class="tk" x="66" y="203.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="125" x2="696" y2="125"/>
+  <text class="tk" x="66" y="128.5" text-anchor="end">10</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">20</text>
+  <text class="tk" x="125.83" y="366" text-anchor="middle">parallel-up</text>
+  <text class="tk" x="229.5" y="366" text-anchor="middle">parallel-down</text>
+  <text class="tk" x="333.17" y="366" text-anchor="middle">steepener</text>
+  <text class="tk" x="436.83" y="366" text-anchor="middle">flattener</text>
+  <text class="tk" x="540.5" y="366" text-anchor="middle">short-up</text>
+  <text class="tk" x="644.17" y="366" text-anchor="middle">short-down</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Shock</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Delta EVE (USD billion, positive is a loss)</text>
   <g clip-path="url(#pl)">
-  <rect class="fs0" x="96.17" y="174.58" width="39.67" height="25.42"/>
-  <rect class="fs0" x="197.83" y="200" width="39.67" height="35.88"/>
-  <rect class="fs0" x="299.5" y="174.36" width="39.67" height="25.64"/>
-  <rect class="fs0" x="401.17" y="200" width="39.67" height="22.45"/>
-  <rect class="fs0" x="502.83" y="199.67" width="39.67" height="0.5"/>
-  <rect class="fs0" x="604.5" y="199.33" width="39.67" height="0.67"/>
-  <rect class="fs1" x="136.83" y="105.41" width="39.67" height="94.59"/>
-  <rect class="fs1" x="238.5" y="200" width="39.67" height="119.36"/>
-  <rect class="fs1" x="340.17" y="135.58" width="39.67" height="64.42"/>
-  <rect class="fs1" x="441.83" y="200" width="39.67" height="44.41"/>
-  <rect class="fs1" x="543.5" y="175.13" width="39.67" height="24.87"/>
-  <rect class="fs1" x="645.17" y="200" width="39.67" height="25.08"/>
+  <rect class="fs0" x="84.37" y="174.58" width="40.47" height="25.42"/>
+  <rect class="fs0" x="188.03" y="200" width="40.47" height="35.88"/>
+  <rect class="fs0" x="291.7" y="174.36" width="40.47" height="25.64"/>
+  <rect class="fs0" x="395.37" y="200" width="40.47" height="22.45"/>
+  <rect class="fs0" x="499.03" y="199.67" width="40.47" height="0.5"/>
+  <rect class="fs0" x="602.7" y="199.33" width="40.47" height="0.67"/>
+  <rect class="fs1" x="125.83" y="105.41" width="40.47" height="94.59"/>
+  <rect class="fs1" x="229.5" y="200" width="40.47" height="119.36"/>
+  <rect class="fs1" x="333.17" y="135.58" width="40.47" height="64.42"/>
+  <rect class="fs1" x="436.83" y="200" width="40.47" height="44.41"/>
+  <rect class="fs1" x="540.5" y="175.13" width="40.47" height="24.87"/>
+  <rect class="fs1" x="644.17" y="200" width="40.47" height="25.08"/>
   </g>
-  <rect class="fs0" x="86" y="398" width="22" height="9"/>
-  <text class="lb lg" x="114" y="406">Behavioural</text>
-  <rect class="fs1" x="208.6" y="398" width="22" height="9"/>
-  <text class="lb lg" x="236.6" y="406">Contractual</text>
-  <text class="cp" x="86" y="443">Source: data/derived/C14/vd-2022-q2.json, sha256 5c2b4f70d9b2</text>
+  <rect class="fs0" x="74" y="398" width="22" height="9"/>
+  <text class="lb lg" x="102" y="406">Behavioural</text>
+  <rect class="fs1" x="196.6" y="398" width="22" height="9"/>
+  <text class="lb lg" x="224.6" y="406">Contractual</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C14/vd-2022-q2.json, sha256 5c2b4f70d9b2</text>
 </svg>
