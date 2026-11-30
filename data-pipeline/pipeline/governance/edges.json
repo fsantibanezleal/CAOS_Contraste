@@ -7,37 +7,37 @@
    "a_case": "C22",
    "b_case": "C04",
    "kind": "page-statement",
-   "source": "docs/cases/C04.md:77 (the rung's seed is set with C22's helper)"
+   "source": "docs/cases/C04.md#the-variants (the rung's seed is set with C22's helper)"
   },
   {
    "a_case": "C22",
    "b_case": "C01",
    "kind": "measures",
-   "source": "docs/cases/C22.md:70, 157-158, 180, 182 (C22 measures the size of C01's tests); docs/cases/C01.md:69 (C01 re-baked after C22)"
+   "source": "docs/cases/C22.md#expected-results-checked-at-bake-time and docs/cases/C22.md#what-the-bake-found (C22 measures the size of C01's tests); docs/cases/C01.md#what-the-bake-found (C01 re-baked after C22)"
   },
   {
    "a_case": "C22",
    "b_case": "C05",
    "kind": "measures",
-   "source": "docs/cases/C22.md:70, 157-158, 180, 182 (C05's generator is the engine's DefaultCounts that C22 measures)"
+   "source": "docs/cases/C22.md#what-the-bake-found (C05's generator is the engine's DefaultCounts that C22 measures)"
   },
   {
    "a_case": "C08",
    "b_case": "C09",
    "kind": "conceptual",
-   "source": "docs/cases/C09.md:56 (C09 is the known-truth case of the LGD and EAD family; no document is read)"
+   "source": "docs/cases/C09.md#why-this-case-exists (C09 is the known-truth case of the LGD and EAD family; no document is read)"
   },
   {
    "a_case": "C14",
    "b_case": "C15",
    "kind": "method",
-   "source": "docs/cases/C15.md:385 (the Annex 1 delta NII uses the base repricing flows, shared with C14)"
+   "source": "docs/cases/C15.md#limits (the Annex 1 delta NII uses the base repricing flows, shared with C14)"
   },
   {
    "a_case": "C14",
    "b_case": "C16",
    "kind": "source",
-   "source": "docs/cases/C16.md:69-70 and data-pipeline/pipeline/cases/c16/fetch.py:7-8 (the shared source is the Treasury files fetched by C14, read through its sidecar provenance.json; C16 fetches its own FDIC file); both list fdic-bankfind"
+   "source": "docs/cases/C16.md#data-and-what-is-real and data-pipeline/pipeline/cases/c16/fetch.py :: the module docstring (the shared source is the Treasury files fetched by C14, read through its sidecar provenance.json; C16 fetches its own FDIC file); both list fdic-bankfind"
   }
  ]
 }

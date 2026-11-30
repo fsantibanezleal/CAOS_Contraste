@@ -156,6 +156,8 @@ jobs:
         run: python scripts/check_template_residue.py
       - name: Every path a document names exists
         run: python scripts/check_doc_paths.py
+      - name: A pointer into a documentation page names a section and resolves (BL-131)
+        run: python scripts/check_doc_pointers.py
       - name: No em-dash or emoji in product content (ADR-0067)
         run: python scripts/check_content_standards.py
       - name: Spanish texts carry their accents (BL-089)
