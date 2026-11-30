@@ -35,7 +35,9 @@ def block_of(text: str) -> str:
 
 
 def _shock(w: Any, docs: dict[str, dict[str, Any]]) -> None:
-    w(f"> {SGCD_QUOTE} (SantanderAI sota-stressed-datasets, SGCD-v0.1, commit 8403fa9, data CC BY 4.0).")
+    # the marker: the repository's own name holds a word the documentation guard reads as an internal standing (a published name)
+    w(f"> {SGCD_QUOTE} (SantanderAI sota-stressed-datasets, SGCD-v0.1, commit 8403fa9, data CC BY 4.0). "
+      "<!-- internal-name-ok: the name of the dataset's repository -->")
     w("")
     for vid in ("sgcd-seen", "sgcd-held-out"):
         o = docs[vid]["outputs"]
