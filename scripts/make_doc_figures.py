@@ -772,7 +772,8 @@ class Series:
             return
         xp, yp = spec.get("x"), spec.get("y")
         xdate, ydate = ((fig.get(k) or {}).get("scale") == "date" for k in ("x", "y"))
-        listing = lambda is_date: date_list if is_date else numeric_list
+        def listing(is_date):
+            return date_list if is_date else numeric_list
         if categorical:
             self.cats = category_names(fid, self.label, doc, xp)
         else:
@@ -1221,18 +1222,21 @@ def build_matrix(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
         if any(b <= a for a, b in zip(levels, levels[1:])):
             raise FigureError(fid, "the thresholds of levels must be strictly increasing")
         names = ([f"below {num_text(levels[0])}"] + [f"{num_text(a)} to below {num_text(b)}" for a, b in zip(levels, levels[1:])] + [f"{num_text(levels[-1])} or more"]) if levels else [""]
-        klass = lambda v: sum(1 for t in levels if v >= t)
+        def klass(v):
+            return sum(1 for t in levels if v >= t)
     else:
         if len(values) > MAX_LEVELS:
             raise FigureError(fid, f"{len(values)} distinct values and no 'levels': a matrix with more than five distinct values needs levels (thresholds)")
         names = [num_text(v) for v in values]
-        klass = lambda v: values.index(v)
+        def klass(v):
+            return values.index(v)
     L = pal["layout"]
     W, right, top = L["width"], L["right"], L["top"]
     left = max(L["left"], math.ceil(max(tw(r, LABEL_PX) for r in rows)) + 8 + 28)
     pw = W - left - right
     cw, ph = pw / len(cols), CELL_H * len(rows)
-    text_of = lambda v: "n/a" if v is None else num_text(v)
+    def text_of(v):
+        return "n/a" if v is None else num_text(v)
     for i, r in enumerate(grid):
         for j, v in enumerate(r):
             if tw(text_of(v), 12) > cw - 4:

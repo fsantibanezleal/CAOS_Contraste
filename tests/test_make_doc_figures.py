@@ -1233,7 +1233,8 @@ def test_a_tick_factor_scales_the_labels_only_and_the_geometry_does_not_change(t
     tree(tmp_path, [plain, factor], doc)
     built = build(tmp_path)
     assert y_ticks(built["t2"]) == ["0", "10", "20", "30", "40", "50"]
-    strip = lambda s: re.sub(r"<text[^>]*>[^<]*</text>|<title.*?</desc>", "", s, flags=re.S)
+    def strip(s):
+        return re.sub(r"<text[^>]*>[^<]*</text>|<title.*?</desc>", "", s, flags=re.S)
     assert strip(built["t1"]) == strip(built["t2"])
     assert build(tmp_path) == built
 
@@ -1259,7 +1260,8 @@ def test_the_left_margin_grows_for_wide_tick_labels_and_stays_for_the_others(tmp
     other.mkdir()
     tree(tmp_path, [wide], wide_doc)
     tree(other, [narrow], narrow_doc)
-    axis_x = lambda text: int(re.search(r'<line class="ax" x1="(\d+)"', text).group(1))
+    def axis_x(text):
+        return int(re.search(r'<line class="ax" x1="(\d+)"', text).group(1))
     assert axis_x(build(tmp_path)["t4"]) > 74 and axis_x(build(other)["t5"]) == 74
 
 
@@ -1438,7 +1440,7 @@ def test_a_box_may_be_given_point_by_point_through_each_and_grouped_series_sit_s
     root = ET.fromstring(text)
     a, b = classes(root, "rect", "fs0 bd"), classes(root, "rect", "fs1 bd")
     assert len(a) == len(b) == 2 and float(b[0].get("x")) > float(a[0].get("x"))
-    assert f"sha256" in text and DOC2_REL in text
+    assert "sha256" in text and DOC2_REL in text
     assert other["label"] == "n"
 
 
@@ -1596,7 +1598,6 @@ def test_a_log_axis_has_one_form_plain_when_every_tick_is_within_0_0001_and_1000
     tree(tmp_path, [fig], doc)
     text = build(tmp_path)["lg1"]
     labels = log_ticks(text, "y")
-    stride = len(labels)
     assert labels == expected or labels == expected[::2] or labels == expected[::3], labels      # a long axis may skip decades, never mix forms
     plain = [l for l in labels if "e" not in l]
     assert len(plain) in (0, len(labels)), labels
