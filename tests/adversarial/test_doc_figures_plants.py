@@ -21,11 +21,26 @@ SCRIPT = "scripts/make_doc_figures.py"
 SPEC = ROOT / "docs/figures/figures.json"
 
 
+def _documents(node: object) -> set[str]:
+    """Every committed document an entry names, whatever its form: a series, a point of `each`, a reference line, a matrix."""
+    if isinstance(node, dict):
+        found = {node["document"]} if isinstance(node.get("document"), str) else set()
+        for value in node.values():
+            found |= _documents(value)
+        return found
+    if isinstance(node, list):
+        found = set()
+        for value in node:
+            found |= _documents(value)
+        return found
+    return set()
+
+
 def spec_files() -> list[str]:
     """The files the real specification reads: its documents and its architecture drawings."""
     figures = json.loads(SPEC.read_text(encoding="utf-8"))["figures"]
     rels = {f["source"] for f in figures if f["kind"] == "architecture"}
-    rels |= {s["document"] for f in figures if f["kind"] == "chart" for s in f["series"]}
+    rels |= {d for f in figures if f["kind"] not in ("architecture", "diagram") for d in _documents(f)}
     rels |= {s for f in figures if f["kind"] == "diagram" for s in f.get("sources", [])}
     return sorted(rels)
 
@@ -133,7 +148,10 @@ def test_the_committed_figures_use_no_variable_and_no_colour_outside_their_two_p
         assert style.count("@media (prefers-color-scheme: dark)") == 1, path.name
         outside = text.replace(style, "")
         assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgb\(|hsl\(|var\(", outside), path.name
-        assert "var(" not in text and "--color-" not in text and "--font-" not in text and "l-es" not in text, path.name
+        assert "var(" not in text and "--color-" not in text and "--font-" not in text, path.name
+        # the Spanish labels of an architecture drawing carry the class l-es; a file name of a source line may hold the same
+        # letters ("commercial-real-estate"), so the class is looked for where a class is written
+        assert not re.search(r'class="[^"]*\bl-es\b[^"]*"', text), path.name
         assert not any(0x2190 <= ord(c) <= 0x21FF or ord(c) == 0x2014 for c in text), path.name
 
 
