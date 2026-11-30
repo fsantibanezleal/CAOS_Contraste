@@ -175,6 +175,30 @@ def measure(rel: str, text: str, root: Path, existing: set[str], names=None) -> 
     return m
 
 
+def panel_findings(rel: str, root: ET.Element, style_text: str) -> list[str]:
+    """A figure paints its own background: its first drawn element is a rectangle over the whole viewBox whose class a light rule and a dark
+    rule both fill (an SVG follows the reader's system colour scheme, GitHub's page its own setting: the figure must not rely on the page)."""
+    fail = f"{rel}: no full-size background rectangle as the first drawn element (the figure must paint its own panel in both themes)"
+    try:
+        vb = [float(v) for v in root.attrib.get("viewBox", "").split()]
+        vw, vh = vb[2], vb[3]
+    except (ValueError, IndexError):
+        return [f"{rel}: no usable viewBox"]
+    hidden = {"title", "desc", "style", "defs", "metadata", "clipPath"}
+    first = next((c for c in root if c.tag.split("}")[-1] not in hidden), None)
+    if first is None or first.tag.split("}")[-1] != "rect":
+        return [fail]
+    try:
+        covers = float(first.get("x", "0")) <= 1 and float(first.get("y", "0")) <= 1 and float(first.get("width", "0")) >= vw - 2 and float(first.get("height", "0")) >= vh - 2
+    except ValueError:
+        covers = False
+    parts = DARK.split(style_text, maxsplit=1)
+    light, dark = parts[0], parts[1] if len(parts) > 1 else ""
+    painted = any(re.search(rf"\.{re.escape(c)}\s*\{{[^}}]*fill\s*:", light) and re.search(rf"\.{re.escape(c)}\s*\{{[^}}]*fill\s*:", dark)
+                  for c in first.get("class", "").split())
+    return [] if covers and painted else [fail]
+
+
 def svg_findings(rel: str, text: str) -> list[str]:
     """Why an SVG of docs/figures/ is not a theme-aware, self-contained figure; [] when it is."""
     try:
@@ -201,6 +225,7 @@ def svg_findings(rel: str, text: str) -> list[str]:
             elif HEX.search(v) or COLOUR_FN.search(v):
                 bad.append(v)
     out += [f"{rel}: colour {v} outside the palette blocks (the <style> element is the only place for a colour)" for v in dict.fromkeys(bad)]
+    out += panel_findings(rel, root, style_text)
     dark = len(DARK.findall(style_text))
     coloured = bool(HEX.search(style_text) or COLOUR_FN.search(style_text))
     if dark > 1:

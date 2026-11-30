@@ -192,8 +192,22 @@ def test_an_svg_that_is_not_theme_aware_or_holds_a_colour_outside_its_palette_bl
 
 def test_a_theme_aware_svg_and_a_currentcolor_svg_pass():
     assert GUARD.svg_findings("docs/figures/x.svg", GOOD_SVG) == []
-    current = '<svg xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="currentColor" d="M0 0"/><use fill="url(#g)"/></svg>'
-    assert GUARD.svg_findings("docs/figures/x.svg", current) == []
+    current = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path fill="none" stroke="currentColor" d="M0 0"/><use fill="url(#g)"/></svg>'
+    # theme-aware by currentColor, but it paints no panel of its own: the panel rule is the only finding
+    found = GUARD.svg_findings("docs/figures/x.svg", current)
+    assert len(found) == 1 and "background rectangle" in found[0]
+
+
+@pytest.mark.parametrize("change", [
+    lambda s: s.replace('<rect class="a" width="10" height="10"/>', '<circle r="1"/><rect class="a" width="10" height="10"/>'),
+    lambda s: s.replace('width="10" height="10"/>', 'width="4" height="4"/>'),
+    lambda s: s.replace('<rect class="a"', '<rect class="z"'),
+    lambda s: s.replace("      .a { fill: #000000; }\n", "      .b { fill: #000000; }\n"),
+    lambda s: s.replace('<rect class="a" width="10" height="10"/>', '<path d="M0 0"/>'),
+])
+def test_an_svg_without_a_full_size_background_painted_in_both_themes_is_a_finding(change):
+    found = GUARD.svg_findings("docs/figures/x.svg", change(GOOD_SVG))
+    assert any("background rectangle" in f for f in found), found
 
 
 def test_every_svg_of_docs_figures_is_checked_even_when_no_page_links_it(tmp_path, capsys):

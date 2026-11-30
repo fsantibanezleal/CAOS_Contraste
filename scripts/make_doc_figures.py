@@ -644,6 +644,10 @@ def convert_architecture(fig: dict, root: Path, pal: dict) -> tuple[str, str]:
         dyn = [d for d in decls if "var(--color-" in d]
         if dyn:
             dark.append(f"{selector} {{ {'; '.join(tokens_to(fid, d, pal, 'dark') for d in dyn)}; }}")
+    # the drawing paints its own panel, as a chart does (same class, same rounded border): an SVG follows the reader's system
+    # colour scheme and GitHub's page follows its own setting, so a figure must be legible on whatever lies behind it
+    light.append(f".bg {{ fill: {pal['light']['surface']}; stroke: {pal['light']['border']}; stroke-width: 1; }}")
+    dark.append(f".bg {{ fill: {pal['dark']['surface']}; stroke: {pal['dark']['border']}; }}")
     for el in svg.iter():
         for key, val in el.attrib.items():
             if "var(" in val:
@@ -666,6 +670,12 @@ def convert_architecture(fig: dict, root: Path, pal: dict) -> tuple[str, str]:
     svg.insert(0, note)
     svg.insert(1, title)
     svg.insert(2, desc)
+    panel = ET.Element(f"{{{SVG_NS}}}rect", {"class": "bg", "x": "0.5", "y": "0.5", "width": str(width - 1), "height": str(height - 1), "rx": "6"})
+    not_drawn = (f"{{{SVG_NS}}}style", f"{{{SVG_NS}}}defs")
+    index = 3
+    while svg[index].tag in not_drawn:
+        index += 1
+    svg.insert(index, panel)  # first drawn element: nothing is covered
     ET.indent(tree, space="  ")
     text = ET.tostring(svg, encoding="unicode")
     text = "\n".join(line.rstrip() for line in text.splitlines()) + "\n"

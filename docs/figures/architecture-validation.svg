@@ -16,6 +16,7 @@
     .arch-svg .bad { fill: #cf222e; font-size: 10.5px; font-weight: 600; }
     .arch-svg .ar { stroke: #0969da; stroke-width: 1.8; fill: none; marker-end: url(#a4); }
     .arch-svg .tip { fill: #0969da; }
+    .bg { fill: #ffffff; stroke: #d0d7de; stroke-width: 1; }
     @media (prefers-color-scheme: dark) {
       .arch-svg .pn { fill: #161b22; stroke: #30363d; }
       .arch-svg .bx { fill: #1c2230; stroke: #30363d; }
@@ -29,6 +30,7 @@
       .arch-svg .bad { fill: #f85149; }
       .arch-svg .ar { stroke: #58a6ff; }
       .arch-svg .tip { fill: #58a6ff; }
+      .bg { fill: #161b22; stroke: #30363d; }
     }
   </style>
   <defs>
@@ -36,6 +38,7 @@
       <path class="tip" d="M0 0 L10 5 L0 10 z" />
     </marker>
   </defs>
+  <rect class="bg" x="0.5" y="0.5" width="899" height="459" rx="6" />
   <text class="ttl" x="20" y="30">The validation: what a validator and a supervisor would run</text>
   <rect class="pn" x="20" y="50" width="200" height="390" rx="10" />
   <text class="h" x="34" y="74">The ladder</text>

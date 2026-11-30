@@ -14,6 +14,7 @@
     .arch-svg .sub { fill: #57606a; font-size: 10.5px; }
     .arch-svg .ar { stroke: #0969da; stroke-width: 1.8; fill: none; marker-end: url(#a3); }
     .arch-svg .tip { fill: #0969da; }
+    .bg { fill: #ffffff; stroke: #d0d7de; stroke-width: 1; }
     @media (prefers-color-scheme: dark) {
       .arch-svg .mono { fill: #c9d1d9; }
       .arch-svg .pn { fill: #161b22; stroke: #30363d; }
@@ -25,6 +26,7 @@
       .arch-svg .sub { fill: #9aa6b2; }
       .arch-svg .ar { stroke: #58a6ff; }
       .arch-svg .tip { fill: #58a6ff; }
+      .bg { fill: #161b22; stroke: #30363d; }
     }
   </style>
   <defs>
@@ -32,6 +34,7 @@
       <path class="tip" d="M0 0 L10 5 L0 10 z" />
     </marker>
   </defs>
+  <rect class="bg" x="0.5" y="0.5" width="899" height="459" rx="6" />
   <text class="ttl" x="20" y="30">The web: from the index to a view, and the gate that walks it</text>
   <rect class="bx" x="20" y="60" width="200" height="74" rx="8" />
   <text class="mono" x="32" y="82">manifests/index.json</text>

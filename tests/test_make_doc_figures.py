@@ -299,6 +299,19 @@ def test_every_figure_has_the_light_block_and_one_dark_block_and_no_colour_outsi
         assert "font-family" in style and "<font" not in text and "@font-face" not in text, fid
 
 
+def test_every_figure_paints_its_own_background_first_in_both_themes(tmp_path):
+    for fid, text in every_figure(tmp_path).items():
+        root = ET.fromstring(text)
+        hidden = {"title", "desc", "style", "defs", "clipPath"}
+        first = next(c for c in root if c.tag.split("}")[-1] not in hidden)
+        vb = [float(v) for v in root.get("viewBox").split()]
+        assert first.tag == f"{SVG}rect" and first.get("class") == "bg", fid
+        assert float(first.get("x")) <= 1 and float(first.get("width")) >= vb[2] - 2 and float(first.get("height")) >= vb[3] - 2, fid
+        assert first.get("rx") == "6", fid
+        light, dark = style_of(text).split("@media (prefers-color-scheme: dark)")
+        assert re.search(r"\.bg\s*\{[^}]*fill: #", light) and re.search(r"\.bg\s*\{[^}]*fill: #", dark), fid
+
+
 def test_the_dark_block_changes_only_colours_and_the_two_themes_differ(tmp_path):
     text = every_figure(tmp_path)["ch-line"]
     light, dark = style_of(text).split("@media (prefers-color-scheme: dark)")

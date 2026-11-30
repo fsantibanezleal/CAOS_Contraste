@@ -65,6 +65,16 @@ def test_an_svg_with_a_hard_coded_colour_outside_the_palette_blocks_fails_even_w
     assert r.returncode == 1 and "docs/figures/c01-grades-holdout.svg" in r.stdout and "colour #ff0000" in r.stdout
 
 
+def test_a_figure_without_its_own_background_rectangle_fails(tmp_path):
+    t = repo(tmp_path)
+    path = t / "docs/figures/c01-grades-holdout.svg"
+    text = GOOD
+    start = text.index('<rect class="bg"')
+    path.write_text(text[:start] + text[text.index("/>", start) + 2:], encoding="utf-8")
+    r = guard(t)
+    assert r.returncode == 1 and "background rectangle" in r.stdout and "c01-grades-holdout.svg" in r.stdout
+
+
 def test_an_svg_that_still_reads_a_variable_of_the_shell_fails(tmp_path):
     t = repo(tmp_path)
     (t / "docs/figures/c01-grades-holdout.svg").write_text(GOOD.replace("fill: #ffffff;", "fill: var(--color-surface);", 1), encoding="utf-8")
