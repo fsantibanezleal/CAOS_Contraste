@@ -88,7 +88,7 @@
   <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
   <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
   <text class="lb" x="385" y="388" text-anchor="middle">Grade</text>
-  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Calibrated PD (log scale)</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Calibrated PD (probability, log scale)</text>
   <g clip-path="url(#pl)">
   <rect class="fs0" x="77.66" y="296.58" width="4.85" height="53.42"/>
   <rect class="fs0" x="114.25" y="282.19" width="4.85" height="67.81"/>
