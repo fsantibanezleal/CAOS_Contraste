@@ -33,7 +33,7 @@
       "kind": "chart",
       "chart": "bar",
       "title": "C10: VaR of the illustrative credit-card portfolio by model",
-      "alt": "Value at risk of the illustrative credit-card portfolio of C10 (USD 100 million) at 99 and 99.9 percent for five rungs of the model ladder: the large homogeneous portfolio, the Gaussian copula with one factor, the Student-t copula, CreditRisk+ and the large-portfolio value with the granularity adjustment. At 99.9 percent they are about 3.74, 3.87, 15.60, 3.83 and 3.83 million USD; at 99 percent 3.18, 3.28, 10.94, 3.26 and 3.22 million. The Student-t copula is four to five times the others. The two-sector Gaussian copula and importance sampling are not drawn.",
+      "alt": "Value at risk of the illustrative credit-card portfolio of C10 (USD 100 million) at 99 and 99.9 percent for five rungs: the large homogeneous portfolio, the one-factor Gaussian copula, the Student-t copula, CreditRisk+ and the granularity adjustment. At 99.9 percent they are about 3.74, 3.87, 15.60, 3.83 and 3.83 million USD; at 99 percent 3.18, 3.28, 10.94, 3.26 and 3.22 million. The Student-t copula is about four times the others at 99.9 percent and about 3.4 times at 99 percent. The two-sector Gaussian copula and importance sampling of the Gaussian copula are not drawn, and importance sampling of the Student-t copula is not evaluated (its measures are null).",
       "x": {"label": "Confidence level of the VaR"},
       "y": {"label": "Value at risk (USD)"},
       "series": [
@@ -77,8 +77,8 @@
       "x": {"label": "Years from the valuation date"},
       "y": {"label": "Exposure (USD)"},
       "series": [
-        {"label": "EE", "document": "data/derived/C12/netting-set.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/exposure/ee/values"},
-        {"label": "ENE", "document": "data/derived/C12/netting-set.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/exposure/ene/values"},
+        {"label": "EE (undiscounted)", "document": "data/derived/C12/netting-set.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/exposure/ee/values"},
+        {"label": "ENE (undiscounted)", "document": "data/derived/C12/netting-set.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/exposure/ene/values"},
         {"label": "PFE 95%", "document": "data/derived/C12/netting-set.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/exposure/pfe/values"}
       ]
     },
@@ -89,9 +89,9 @@
       "title": "C12: expected exposure of the netting set by collateral variant",
       "alt": "Expected exposure of the netting set of C12 on the 33-date grid, uncollateralised and under the credit support annex with a margin period of 10 business days, with 20 business days, and with the dynamic initial margin. The peaks are 294,524 USD uncollateralised, 23,084 USD with the 10-day period, 33,639 USD with the 20-day period and 221 USD with initial margin, so the last curve lies on the axis.",
       "x": {"label": "Years from the valuation date"},
-      "y": {"label": "Expected exposure (USD)"},
+      "y": {"label": "Expected exposure, undiscounted (USD)"},
       "series": [
-        {"label": "No collateral", "document": "data/derived/C12/netting-set.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/exposure/ee/values"},
+        {"label": "EE (undiscounted), no collateral", "document": "data/derived/C12/netting-set.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/exposure/ee/values"},
         {"label": "CSA, 10 days", "document": "data/derived/C12/csa-mpor-10d.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/exposure/ee/values"},
         {"label": "CSA, 20 days", "document": "data/derived/C12/csa-mpor-20d.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/exposure/ee/values"},
         {"label": "CSA, 10 days, with initial margin", "document": "data/derived/C12/with-im.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/exposure/ee/values"}

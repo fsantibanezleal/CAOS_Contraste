@@ -50,7 +50,7 @@
     }
   </style>
   <title id="ti">C10: VaR of the illustrative credit-card portfolio by model</title>
-  <desc id="de">Value at risk of the illustrative credit-card portfolio of C10 (USD 100 million) at 99 and 99.9 percent for five rungs of the model ladder: the large homogeneous portfolio, the Gaussian copula with one factor, the Student-t copula, CreditRisk+ and the large-portfolio value with the granularity adjustment. At 99.9 percent they are about 3.74, 3.87, 15.60, 3.83 and 3.83 million USD; at 99 percent 3.18, 3.28, 10.94, 3.26 and 3.22 million. The Student-t copula is four to five times the others. The two-sector Gaussian copula and importance sampling are not drawn.</desc>
+  <desc id="de">Value at risk of the illustrative credit-card portfolio of C10 (USD 100 million) at 99 and 99.9 percent for five rungs: the large homogeneous portfolio, the one-factor Gaussian copula, the Student-t copula, CreditRisk+ and the granularity adjustment. At 99.9 percent they are about 3.74, 3.87, 15.60, 3.83 and 3.83 million USD; at 99 percent 3.18, 3.28, 10.94, 3.26 and 3.22 million. The Student-t copula is about four times the others at 99.9 percent and about 3.4 times at 99 percent. The two-sector Gaussian copula and importance sampling of the Gaussian copula are not drawn, and importance sampling of the Student-t copula is not evaluated (its measures are null).</desc>
   <rect class="bg" x="0.5" y="0.5" width="719" height="471" rx="6"/>
   <text class="tt" x="16" y="26">C10: VaR of the illustrative credit-card portfolio by model</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
