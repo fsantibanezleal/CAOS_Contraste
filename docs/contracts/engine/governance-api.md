@@ -357,12 +357,12 @@ def matrix_tier(m: int, c: int) -> int: ...
 The tier rule is the 4 by 4 matrix of materiality and complexity, a convention of Contraste (06 B.3), as the web states it with the function `tierOf` and the constant `TIER_RULE_TEX` of
 `frontend/src/workbench/governance/model.ts`; the rule here is the one the web applies:
 
-$$
+```math
 \mathrm{Tier}=\begin{cases}1&M=4\ \text{or}\ (M=3\ \text{and}\ C\ge 3)\\2&M=3\ \text{or}\ (M=2\ \text{and}\ C\ge 3)\\3&M=2\ \text{or}\ (M=1\ \text{and}\ C\ge 3)\\4&\text{otherwise}\end{cases}
-$$
+```
 
-where $M$ is the materiality score and $C$ the complexity score, each from 1 to 4, and Tier 1 is the most material; the cases are read in order, so a pair that meets the condition of an
-earlier line takes that line's tier. Symbols and their parameters in `matrix_tier`: $M$ is `m`; $C$ is `c`; $\mathrm{Tier}$ is the returned tier. The inputs are the results of `materiality` and
+where $`M`$ is the materiality score and $`C`$ the complexity score, each from 1 to 4, and Tier 1 is the most material; the cases are read in order, so a pair that meets the condition of an
+earlier line takes that line's tier. Symbols and their parameters in `matrix_tier`: $`M`$ is `m`; $`C`$ is `c`; $`\mathrm{Tier}`$ is the returned tier. The inputs are the results of `materiality` and
 `complexity`, and the sentence of the Units line above is this equation in words.
 
 ### `riskvalidation.governance.tiering.apply_override`
@@ -726,15 +726,15 @@ def opinion_level(open_findings: Sequence[tuple[str, float | None]]) -> int: ...
 The overall opinion level of an entry is the larger of the level its most severe open finding gives and the level its RWEA anchors give, on the ECB four-level scale, a convention of
 Contraste whose 5 and 10 percent cut points are the ECB's, as the web states it in the equation of `frontend/src/pages/methodology/governance.tsx`; the rule here is the one the web applies:
 
-$$
-L=\max\left(L_{\mathrm{sev}},\,L_{\mathrm{RWEA}}\right),\quad L_{\mathrm{sev}}=\begin{cases}4&\exists\,S1\\3&\exists\,S2\\2&\exists\,S3\ \text{or}\ S4\\1&\text{none}\end{cases},\quad L_{\mathrm{RWEA}}=\begin{cases}4&s\ge 0.10\\3&0.05\le s<0.10\\\text{none}&s<0.05\end{cases}
-$$
+```math
+L=\max\left(L_{\mathrm{sev}},\,L_{\mathrm{RWEA}}\right),\quad L_{\mathrm{sev}}=\begin{cases}4&\exists\,S1\\3&\exists\,S2\\2&\exists\,S3\ \text{or}\ S4\\1&\text{none}\end{cases},\quad L_{\mathrm{RWEA}}=\begin{cases}4&s\ge 0.10\\3&0.05\le s\lt 0.10\\\text{none}&s\lt 0.05\end{cases}
+```
 
-where the existence quantifiers range over the open findings, $s$ is the share of RWEA of a finding's anchor where it has one, and "none" in $L_{\mathrm{RWEA}}$ contributes nothing to the
-maximum. Symbols and their parameters in `opinion_level`: the open findings are the pairs of `open_findings`; $S1$ to $S4$ are the severities of the pairs; $s$ is the second entry of a pair
-(`None` where the anchor is not a share of RWEA); $L$ is the returned level, 1 with no open finding (`opinion_level([]) = 1`). The web writes the rule on the set of the open findings, and the
-engine computes it as the maximum, over the open findings, of `finding_level(severity, rwea_share)`, itself the maximum of the severity level ($L_{\mathrm{sev}}$ of one finding: S1 gives 4, S2 gives 3,
-S3 and S4 give 2) and `rwea_level(rwea_share)` ($L_{\mathrm{RWEA}}$: 4 from 10 percent, 3 from 5 percent, 0 below 5 percent or without a share); a maximum over a set of maxima is the maximum of the
+where the existence quantifiers range over the open findings, $`s`$ is the share of RWEA of a finding's anchor where it has one, and "none" in $`L_{\mathrm{RWEA}}`$ contributes nothing to the
+maximum. Symbols and their parameters in `opinion_level`: the open findings are the pairs of `open_findings`; $`S1`$ to $`S4`$ are the severities of the pairs; $`s`$ is the second entry of a pair
+(`None` where the anchor is not a share of RWEA); $`L`$ is the returned level, 1 with no open finding (`opinion_level([]) = 1`). The web writes the rule on the set of the open findings, and the
+engine computes it as the maximum, over the open findings, of `finding_level(severity, rwea_share)`, itself the maximum of the severity level ($`L_{\mathrm{sev}}`$ of one finding: S1 gives 4, S2 gives 3,
+S3 and S4 give 2) and `rwea_level(rwea_share)` ($`L_{\mathrm{RWEA}}`$: 4 from 10 percent, 3 from 5 percent, 0 below 5 percent or without a share); a maximum over a set of maxima is the maximum of the
 two maxima, so the two forms give the same level. The caller passes only the open findings, as the invariants state, and the rule is a convention.
 
 ### `riskvalidation.governance.opinion.recommendation`
