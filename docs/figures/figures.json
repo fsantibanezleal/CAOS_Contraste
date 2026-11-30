@@ -1669,6 +1669,54 @@
       ]
     },
     {
+      "id": "c15-eve-over-tier1-by-variant",
+      "kind": "chart",
+      "chart": "bar",
+      "orient": "h",
+      "title": "C15: change in economic value over Tier 1, six variants",
+      "alt": "Change in economic value of equity over Tier 1 for the six variants of the synthetic Banco Andino balance sheet of C15 as a decimal share, against the Annex 1 threshold of 0.15 as a dashed line: Long UF 0.1138, Short UF 0.0966, CPI surprise 0.1138, CLP steepener 0.1706, Offset on and off 0.0985, Floor-exposed UF book 0.0737. Above the threshold: CLP steepener.",
+      "x": {"label": "Variant of the balance sheet"},
+      "y": {"label": "Change in economic value of equity over Tier 1 (decimal)"},
+      "refs": [
+        {"axis": "y", "value": {"document": "data/derived/C15/long-uf.json", "pointer": "/outputs/thresholds/tests/1/threshold"}, "label": "Annex 1 threshold (15.0 percent)"}
+      ],
+      "series": [
+        {"label": "Delta EVE (the worst of the six shocks)", "each": [{"document": "data/derived/C15/long-uf.json", "x": "Long UF", "y": "/outputs/thresholds/tests/1/ratio"}, {"document": "data/derived/C15/short-uf.json", "x": "Short UF", "y": "/outputs/thresholds/tests/1/ratio"}, {"document": "data/derived/C15/cpi-surprise.json", "x": "CPI surprise", "y": "/outputs/thresholds/tests/1/ratio"}, {"document": "data/derived/C15/clp-steepener.json", "x": "CLP steepener", "y": "/outputs/thresholds/tests/1/ratio"}, {"document": "data/derived/C15/offset-on-off.json", "x": "Offset on and off", "y": "/outputs/thresholds/tests/1/ratio"}, {"document": "data/derived/C15/floors-active.json", "x": "Floor-exposed UF book", "y": "/outputs/thresholds/tests/1/ratio"}]}
+      ]
+    },
+    {
+      "id": "c15-nii-over-tier1-by-variant",
+      "kind": "chart",
+      "chart": "bar",
+      "orient": "h",
+      "title": "C15: NII loss with the indexation charge over Tier 1, six variants",
+      "alt": "Change in net interest income with the indexation charge, over Tier 1 for the six variants of the synthetic Banco Andino balance sheet of C15 as a decimal share, against the Annex 1 threshold of 0.05 as a dashed line: Long UF 0.0136, Short UF 0.0134, CPI surprise 0.0136, CLP steepener 0.0082, Offset on and off 0.0134, Floor-exposed UF book 0.0080. None is above the threshold.",
+      "x": {"label": "Variant of the balance sheet"},
+      "y": {"label": "Change in net interest income with the indexation charge, over Tier 1 (decimal)"},
+      "refs": [
+        {"axis": "y", "value": {"document": "data/derived/C15/long-uf.json", "pointer": "/outputs/thresholds/tests/0/threshold"}, "label": "Annex 1 threshold (5.0 percent)"}
+      ],
+      "series": [
+        {"label": "NII with the charge", "each": [{"document": "data/derived/C15/long-uf.json", "x": "Long UF", "y": "/outputs/thresholds/tests/0/ratio"}, {"document": "data/derived/C15/short-uf.json", "x": "Short UF", "y": "/outputs/thresholds/tests/0/ratio"}, {"document": "data/derived/C15/cpi-surprise.json", "x": "CPI surprise", "y": "/outputs/thresholds/tests/0/ratio"}, {"document": "data/derived/C15/clp-steepener.json", "x": "CLP steepener", "y": "/outputs/thresholds/tests/0/ratio"}, {"document": "data/derived/C15/offset-on-off.json", "x": "Offset on and off", "y": "/outputs/thresholds/tests/0/ratio"}, {"document": "data/derived/C15/floors-active.json", "x": "Floor-exposed UF book", "y": "/outputs/thresholds/tests/0/ratio"}]}
+      ]
+    },
+    {
+      "id": "c15-nii-over-margin-by-variant",
+      "kind": "chart",
+      "chart": "bar",
+      "orient": "h",
+      "title": "C15: NII loss over the 12-month margin, six variants",
+      "alt": "Change in net interest income over the 12-month net interest margin for the six variants of the synthetic Banco Andino balance sheet of C15 as a decimal share, against the Annex 1 threshold of 0.18 as a dashed line: Long UF 0.0430, Short UF 0.0403, CPI surprise 0.0430, CLP steepener 0.0244, Offset on and off 0.0427, Floor-exposed UF book 0.0253. None is above the threshold.",
+      "x": {"label": "Variant of the balance sheet"},
+      "y": {"label": "Change in net interest income over the 12-month net interest margin (decimal)"},
+      "refs": [
+        {"axis": "y", "value": {"document": "data/derived/C15/long-uf.json", "pointer": "/outputs/thresholds/tests/2/threshold"}, "label": "Annex 1 threshold (18.0 percent)"}
+      ],
+      "series": [
+        {"label": "NII over the margin", "each": [{"document": "data/derived/C15/long-uf.json", "x": "Long UF", "y": "/outputs/thresholds/tests/2/ratio"}, {"document": "data/derived/C15/short-uf.json", "x": "Short UF", "y": "/outputs/thresholds/tests/2/ratio"}, {"document": "data/derived/C15/cpi-surprise.json", "x": "CPI surprise", "y": "/outputs/thresholds/tests/2/ratio"}, {"document": "data/derived/C15/clp-steepener.json", "x": "CLP steepener", "y": "/outputs/thresholds/tests/2/ratio"}, {"document": "data/derived/C15/offset-on-off.json", "x": "Offset on and off", "y": "/outputs/thresholds/tests/2/ratio"}, {"document": "data/derived/C15/floors-active.json", "x": "Floor-exposed UF book", "y": "/outputs/thresholds/tests/2/ratio"}]}
+      ]
+    },
+    {
       "id": "c16-net-liquidity-position",
       "kind": "chart",
       "chart": "line",
