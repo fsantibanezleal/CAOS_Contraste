@@ -54,7 +54,8 @@ appropriate use in decisions (the impact view and the findings record).
 3. Production scoring, origination, or any decision about a real person. The HMDA work measures disparity in
    public decisions; it scores nobody.
 4. Investment advice, market forecasting, trading signals.
-5. Hosting third parties' private data. Bring-your-own-data runs in the visitor's browser and is not uploaded.
+5. Hosting third parties' private data. Bring-your-own-data runs on the user's own machine through the pipeline
+   (`data-pipeline/validate.py`, the guide `docs/guides/02_validate-your-own-model.md`); the web has no upload.
 6. Reproducing proprietary datasets or tables (S&P, Moody's, Fitch, ORX, Fannie Mae, Kaggle competitions, FRED
    third-party series, Yahoo); they are linked, never mirrored.
 7. Claiming that ML beats logistic regression, that deep learning beats boosting on tabular credit, or that any
@@ -379,7 +380,7 @@ The design rests on two artifacts of contract-first parallel delivery (ADR-0080)
 
 The boundaries of the sizing, in one line each: B1 the source registry to the fetcher; B2 the fetcher to the licence
 manifest; B3 the source readers to contract 1; B4 the contract-1 export to the Implementation page and the
-bring-your-own-data door; B5 the engine's test functions to the case bakes; B6 and B7 the pipeline export to the
+bring-your-own-data route (`data-pipeline/validate.py`, offline); B5 the engine's test functions to the case bakes; B6 and B7 the pipeline export to the
 frontend and the API (case index, case manifest); B8 the case bakes to the views (variant envelope plus the case
 outputs); B9 the case model fits to the Model and Benchmark views; B10 the C01 rungs to the evaluate stage (model slots
 with the benchmark rung as baseline); B11 the readiness document; B12 the committed artifacts and the TypeScript ports
@@ -389,7 +390,7 @@ with the benchmark rung as baseline); B11 the readiness document; B12 the commit
 
 
 Declared once in `data-pipeline/pipeline/io/contract.py`, exported to `data/derived/contract/<family>.json`, read
-by the pipeline, the live lane and the bring-your-own-data upload. Every record either validates or is rejected
+by the pipeline, the live lane and the bring-your-own-data route (offline; the web has no upload). Every record either validates or is rejected
 with the failing field, its expected range and the policy that applied; nothing is coerced.
 
 | Family | Required fields (types, units, ranges) | Outlier and missing policy |
