@@ -83,7 +83,8 @@ values only):
 
 13. Tick labels: zero prints ``0`` on every axis. A linear axis prints plain digits (no exponent) below one thousand million, with one
    number of decimals for the whole axis; from one thousand million up (or below 1e-6) it prints the exponent form with one mantissa
-   format for the whole axis (``2e10``, ``-5e10``). A log axis prints 0.0001 to 1000000 as plain numbers and the exponent form beyond.
+   format for the whole axis (``2e10``, ``-5e10``). A log axis has one form: plain numbers when every tick lies within 0.0001 to 1000000, otherwise the exponent form for all its
+   ticks (``1e0``, ``1e-5``, ``1e7``), so it reads as one sequence.
    An axis may hold ``tick_factor`` (a positive number such as 1e-6; linear axes only): the tick labels show the value times the
    factor, the data and the geometry do not change, and the figure fails when the axis label holds no unit in parentheses (the
    entry's author states it: ``Provision (CLP thousand million)``).
@@ -510,7 +511,9 @@ class Axis:
                 self.hi_e += 1
             stride = max(1, math.ceil((self.hi_e - self.lo_e) / 7))
             self.ticks = [10.0 ** e for e in range(self.lo_e, self.hi_e + 1, stride)]
-            self.labels = [decade_label(e) for e in range(self.lo_e, self.hi_e + 1, stride)]
+            exps = list(range(self.lo_e, self.hi_e + 1, stride))
+            # one form per axis: plain numbers when every tick lies within 0.0001 to 1000000, the exponent form (1 as 1e0) for all otherwise
+            self.labels = [decade_label(e) for e in exps] if all(-4 <= e <= 6 for e in exps) else [f"1e{e}" for e in exps]
             self.lo, self.hi = 10.0 ** self.lo_e, 10.0 ** self.hi_e
         else:
             self.lo, self.hi, step, decimals = nice_axis(lo, hi)

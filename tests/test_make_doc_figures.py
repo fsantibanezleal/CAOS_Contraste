@@ -1570,3 +1570,33 @@ def test_a_matrix_that_cannot_be_drawn_fails_naming_the_figure_and_the_reason(tm
     tree(tmp_path, [fig], doc)
     err = fail_of(tmp_path)
     assert err.fid == "mx2" and needle in err.reason, err
+
+
+# ---- rule 13(e) corrected: one form per log axis
+
+def log_ticks(text: str, axis: str) -> list[str]:
+    anchor = "end" if axis == "y" else "middle"
+    return [t.text for t in ET.fromstring(text).iter(f"{SVG}text") if t.get("class") == "tk" and t.get("text-anchor") == anchor]
+
+
+def log_chart(values, fid="lg1"):
+    doc = {"provenance": {"licence_classes": {}}, "xs": [float(i + 1) for i in range(len(values))], "ys": values}
+    fig = chart(fid=fid, chart_kind="points", y={"label": "y", "scale": "log"}, series=[{"label": "s", "document": DOC_REL, "x": "/xs", "y": "/ys"}])
+    return fig, doc
+
+
+@pytest.mark.parametrize("values,expected", [
+    ([0.001, 1.0, 1000.0], ["0.001", "0.01", "0.1", "1", "10", "100", "1000"]),                 # every tick inside 0.0001 to 1000000: plain
+    ([0.0001, 1000000.0], ["0.0001", "0.001", "0.01", "0.1", "1", "10", "100", "1000", "10000", "100000", "1000000"]),
+    ([0.001, 1.0, 1e7], ["1e-3", "1e-2", "1e-1", "1e0", "1e1", "1e2", "1e3", "1e4", "1e5", "1e6", "1e7"]),      # one tick above: all in the exponent form, 1 as "1e0"
+    ([1e-5, 1.0, 100.0], ["1e-5", "1e-4", "1e-3", "1e-2", "1e-1", "1e0", "1e1", "1e2"]),       # one tick below
+])
+def test_a_log_axis_has_one_form_plain_when_every_tick_is_within_0_0001_and_1000000_else_the_exponent_form_for_all(tmp_path, values, expected):
+    fig, doc = log_chart(values)
+    tree(tmp_path, [fig], doc)
+    text = build(tmp_path)["lg1"]
+    labels = log_ticks(text, "y")
+    stride = len(labels)
+    assert labels == expected or labels == expected[::2] or labels == expected[::3], labels      # a long axis may skip decades, never mix forms
+    plain = [l for l in labels if "e" not in l]
+    assert len(plain) in (0, len(labels)), labels
