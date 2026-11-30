@@ -355,6 +355,78 @@
         {"label": "Tier 3", "document": "data/derived/governance/inventory.json", "x": "/tier_counts/*/reading", "y": "/tier_counts/*/counts/2"},
         {"label": "Tier 4", "document": "data/derived/governance/inventory.json", "x": "/tier_counts/*/reading", "y": "/tier_counts/*/counts/3"}
       ]
+    },
+    {
+      "id": "c11-exceedances-equity-2007-09",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C11: exceedances of the 99% VaR in the equity window 2007-09",
+      "alt": "Exceedances of the 99 percent VaR of each of the 18 models of C11 in the equity window 2007-07-02 to 2009-06-30 (504 forecast days), beside the 5.04 expected under correct coverage. Every model is above the expected count: 13 for the filtered historical simulation, the extreme-value model, CAViaR-SAV and the ES-CAViaR (the fewest), 16 for the quantile network nn-fz, 27 for hs-500 and gas-hybrid, and 57 for the rolling delta-normal model (the most).",
+      "derived_only": "The document holds forecasts, exceedance counts and test results of the models, never the daily returns of the Kenneth French series (its realised loss is withheld there); this figure draws two counts per model, observed and expected, which the page's generated tables already commit. Written by the documentation unit E16-5b; for a reviewer to confirm.",
+      "x": {"label": "Model of the ladder"},
+      "y": {"label": "Exceedances of the 99% VaR in 504 days"},
+      "series": [
+        {"label": "Observed", "document": "data/derived/C11/equity-2007-09.json", "x": "/outputs/models/*/model_id", "y": "/outputs/models/*/by_level/0/n_exceedances"},
+        {"label": "Expected under correct coverage", "document": "data/derived/C11/equity-2007-09.json", "x": "/outputs/models/*/model_id", "y": "/outputs/models/*/by_level/0/expected_exceedances"}
+      ]
+    },
+    {
+      "id": "c11-exceedances-rates-2022",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C11: exceedances of the 99% VaR in the rates window 2022",
+      "alt": "Exceedances of the 99 percent VaR of each of the 18 models of C11 in the rates window 2022-01-03 to 2022-12-30 (249 forecast days, a 10-year Treasury position), beside the 2.49 expected under correct coverage. Every model is above the expected count: 4 for the rolling Cornish-Fisher model and 5 for the filtered historical simulation and the extreme-value model (the fewest), 6 for the EWMA, 11 for the quantile network nn-fz and 15 for the rolling delta-normal model (the most).",
+      "derived_only": "The document holds forecasts, exceedance counts and test results of the models; this figure draws two counts per model, observed and expected, and no return of the Kenneth French series (the window is a Treasury bond book). Written by the documentation unit E16-5b; for a reviewer to confirm.",
+      "x": {"label": "Model of the ladder"},
+      "y": {"label": "Exceedances of the 99% VaR in 249 days"},
+      "series": [
+        {"label": "Observed", "document": "data/derived/C11/rates-2022.json", "x": "/outputs/models/*/model_id", "y": "/outputs/models/*/by_level/0/n_exceedances"},
+        {"label": "Expected under correct coverage", "document": "data/derived/C11/rates-2022.json", "x": "/outputs/models/*/model_id", "y": "/outputs/models/*/by_level/0/expected_exceedances"}
+      ]
+    },
+    {
+      "id": "c11-fz0-rates-2022",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C11: average FZ0 loss of each model in the rates window 2022",
+      "alt": "Average FZ0 loss of the models of C11 that forecast an ES in the rates window 2022, at the 99 and 97.5 percent levels; a lower value is a better forecast of the VaR and ES pair. The EWMA is the lowest at both levels (-3.811 and -4.002) and the rolling delta-normal model is the highest (-3.005 and -3.548). The rolling Cornish-Fisher model and the two VaR-only CAViaR models have no ES, so they have no FZ0 and no bar.",
+      "derived_only": "The document holds the scores of the models, never the daily returns of the Kenneth French series; this figure draws the average FZ0 of each model, a score the page's generated tables already commit for the champions. Written by the documentation unit E16-5b; for a reviewer to confirm.",
+      "x": {"label": "Model of the ladder"},
+      "y": {"label": "Average FZ0 loss (lower is better)"},
+      "series": [
+        {"label": "99% level", "document": "data/derived/C11/rates-2022.json", "x": "/outputs/models/*/model_id", "y": "/outputs/models/*/by_level/0/fz0_mean"},
+        {"label": "97.5% level", "document": "data/derived/C11/rates-2022.json", "x": "/outputs/models/*/model_id", "y": "/outputs/models/*/by_level/1/fz0_mean"}
+      ]
+    },
+    {
+      "id": "c11-conformal-hits-equity-2007-09",
+      "kind": "chart",
+      "chart": "points",
+      "title": "C11: conformal wrapper, exceedances in the equity window 2007-09",
+      "alt": "Exceedances against the expected count for the six cells (HS-250, GARCH-t and FHS at the 1 and 2.5 percent levels) in the equity window 2007-09 of C11, unwrapped and wrapped by the adaptive conformal update, with the line where the count equals the expected. Expected counts are 5.04 at 1 percent and 12.6 at 2.5 percent. Unwrapped counts are 19, 36, 16, 31, 13 and 24; wrapped counts are 11, 17, 6, 14, 7 and 14. Every wrapped count is below its unwrapped count and closer to the line.",
+      "derived_only": "The document holds the exceedance counts of the wrapped and unwrapped models, never the daily returns of the Kenneth French series; this figure draws six pairs of counts that the page's generated table already commits. Written by the documentation unit E16-5b; for a reviewer to confirm.",
+      "x": {"label": "Expected exceedances"},
+      "y": {"label": "Observed exceedances"},
+      "diagonal": "Count equals expected",
+      "series": [
+        {"label": "Unwrapped", "document": "data/derived/C11/equity-2007-09.json", "x": "/outputs/conformal/rows/*/unwrapped/expected_exceedances", "y": "/outputs/conformal/rows/*/unwrapped/n_exceedances"},
+        {"label": "Wrapped", "document": "data/derived/C11/equity-2007-09.json", "x": "/outputs/conformal/rows/*/wrapped/expected_exceedances", "y": "/outputs/conformal/rows/*/wrapped/n_exceedances"}
+      ]
+    },
+    {
+      "id": "c11-conformal-hits-rates-2022",
+      "kind": "chart",
+      "chart": "points",
+      "title": "C11: conformal wrapper, exceedances in the rates window 2022",
+      "alt": "Exceedances against the expected count for the six cells (HS-250, GARCH-t and FHS at the 1 and 2.5 percent levels) in the rates window 2022 of C11, unwrapped and wrapped by the adaptive conformal update, with the line where the count equals the expected. Expected counts are 2.49 at 1 percent and 6.225 at 2.5 percent. Unwrapped counts are 8, 14, 6, 14, 5 and 12; wrapped counts are 4, 8, 4, 8, 5 and 7. The wrapped count is at most the unwrapped one in every cell and equal to it for FHS at 1 percent.",
+      "derived_only": "The document holds the exceedance counts of the wrapped and unwrapped models of a Treasury bond book; this figure draws six pairs of counts that the page's generated table already commits. Written by the documentation unit E16-5b; for a reviewer to confirm.",
+      "x": {"label": "Expected exceedances"},
+      "y": {"label": "Observed exceedances"},
+      "diagonal": "Count equals expected",
+      "series": [
+        {"label": "Unwrapped", "document": "data/derived/C11/rates-2022.json", "x": "/outputs/conformal/rows/*/unwrapped/expected_exceedances", "y": "/outputs/conformal/rows/*/unwrapped/n_exceedances"},
+        {"label": "Wrapped", "document": "data/derived/C11/rates-2022.json", "x": "/outputs/conformal/rows/*/wrapped/expected_exceedances", "y": "/outputs/conformal/rows/*/wrapped/n_exceedances"}
+      ]
     }
   ]
 }
