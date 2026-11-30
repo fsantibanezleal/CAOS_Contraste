@@ -73,6 +73,13 @@ values only):
 8. Bars on a log axis (``y.scale: "log"``) rise from the axis's lower bound (a decade). A value, a bound (``min``, ``max``) or a
    reference line that is not positive fails (``a log axis needs positive values``).
 
+14. ``orient: "h"`` on a ``bar`` chart draws horizontal bars: the categories down the left side, each label in full on one line
+   right-aligned to the axis, the left margin sized to the longest label, the values along the bottom; grouped series are adjacent
+   bars inside a category, reference lines (``axis: "y"``, a vertical line at a value) and intervals (a horizontal stem) follow the
+   orientation. ``x`` and ``y`` of the entry keep their meaning (x the categories, y the values and the log scale). It is the form for
+   long category names. A figure fails when a label needs more than 45 percent of the width, ``orient`` is neither ``"v"`` nor
+   ``"h"``, or the chart is not a bar chart.
+
 The output is deterministic: UTF-8, LF endings, no trailing space, the same bytes on every run and machine. ``--check`` writes
 nothing and fails (exit 1) when a committed figure differs from what the specification and the documents give today, when one is
 missing, or when ``docs/figures/`` holds an SVG the specification does not list: a re-baked document cannot leave a stale figure.
@@ -745,11 +752,146 @@ def read_refs(fid: str, fig: dict, docs: Documents, cat: bool) -> list[tuple[str
     return out
 
 
+def legend_rows(entries: list[tuple[str, str, int]], pw: float) -> list[list[tuple[str, str, int, float]]]:
+    """The legend entries (label, kind, index) laid in rows no wider than the plot, each with its offset in the row."""
+    rows: list[list[tuple[str, str, int, float]]] = [[]]
+    cursor = 0.0
+    for label, ekind, idx in entries:
+        width = 32 + tw(label, 11)
+        if rows[-1] and cursor + width > pw:
+            rows.append([])
+            cursor = 0.0
+        rows[-1].append((label, ekind, idx, cursor))
+        cursor += width + 18
+    return rows
+
+
+def caption_lines(fid: str, series: list["Series"], refs: list, W: int, left: int) -> list[str]:
+    """One caption line per document the figure reads (its series and its reference values), with the first 12 hex digits of its hash."""
+    docs_used: list[tuple[str, str]] = []
+    for s in series:
+        for used in s.docs:
+            if used not in docs_used:
+                docs_used.append(used)
+    for ref in refs:
+        if ref[3] is not None and ref[3] not in docs_used:
+            docs_used.append(ref[3])
+    captions = [f"Source: {rel}, sha256 {digest[:12]}" for rel, digest in docs_used]
+    for c in captions:
+        if tw(c, 10) > W - left - 12:
+            raise FigureError(fid, f"the caption line {c!r} does not fit the figure width")
+    return captions
+
+
+def legend_svg(add, rows: list[list[tuple[str, str, int, float]]], left: float, legend_top: float, L: dict) -> None:
+    for r, row in enumerate(rows):
+        y = legend_top + r * L["legend_row"]
+        for label, ekind, idx, dx in row:
+            x = left + dx
+            if ekind == "bar":
+                add(f'<rect class="fs{idx}" x="{n(x)}" y="{y - 8}" width="22" height="9"/>')
+            elif ekind == "ref":
+                add(f'<line class="rf"{ref_dash(idx)} x1="{n(x)}" y1="{y - 4}" x2="{n(x + 22)}" y2="{y - 4}"/>')
+            elif ekind == "points":
+                add(marker(idx % 4, x + 11, y - 4, f"fs{idx}"))
+            else:
+                dash = f' stroke-dasharray="{DASHES[idx % len(DASHES)]}"' if DASHES[idx % len(DASHES)] else ""
+                add(f'<line class="ls{idx}" stroke-width="2"{dash} x1="{n(x)}" y1="{y - 4}" x2="{n(x + 22)}" y2="{y - 4}"/>')
+            add(f'<text class="lb lg" x="{n(x + 28)}" y="{y}">{escape(label)}</text>')
+
+
+def whisker_h(cy: float, x_lo: float, x_hi: float) -> str:
+    """An interval at y = cy of a horizontal bar: a stem from lo to hi with a cap of 3 px each side at both ends."""
+    return (f'<path class="wk" d="M{n(x_lo)} {n(cy)} H{n(x_hi)} M{n(x_lo)} {n(cy - 3)} V{n(cy + 3)} M{n(x_hi)} {n(cy - 3)} V{n(cy + 3)}"/>')
+
+
+H_LABEL_SHARE = 0.45    # the category labels of a horizontal bar chart take at most this share of the figure width
+
+
+def build_hbar(fig: dict, series: list[Series], refs: list, yspec: dict, ydata: list[float], yrefs: list[float], xlabel: str, ylabel: str, pal: dict) -> tuple[str, str]:
+    """A bar chart with the categories down the left side, each label in full on one line, and the values along the bottom. x and y of the
+    entry keep their meaning (x the categories, y the values); only the drawing turns."""
+    fid = fig["id"]
+    L = pal["layout"]
+    W, right, top = L["width"], L["right"], L["top"]
+    names = series[0].cats
+    longest = max(names, key=lambda c: tw(c, LABEL_PX))
+    left = max(L["left"], math.ceil(tw(longest, LABEL_PX)) + 36)
+    if left > H_LABEL_SHARE * W:
+        raise FigureError(fid, f"the label {longest!r} does not fit: it needs {left} px of margin, over {int(H_LABEL_SHARE * 100)} percent of the width ({int(H_LABEL_SHARE * W)} px)")
+    pw = W - left - right
+    nser = len(series)
+    ph = max(150, len(names) * (13 * nser + 9))
+    band = ph / len(names)
+    axis = Axis(fid, "y", yspec, ydata, force_zero=True, extra=yrefs)
+
+    def px(v: float) -> float:
+        return left + axis.frac(v) * pw
+
+    entries = [(s.label, "bar", s.idx) for s in series] + [(label, "ref", k) for k, (_, _, label, _) in enumerate(refs)]
+    rows = legend_rows(entries, pw)
+    captions = caption_lines(fid, series, refs, W, left)
+    if tw(fig["title"], 15) > W - 32:
+        raise FigureError(fid, "the title does not fit the figure width")
+    plot_bottom = top + ph
+    legend_top = plot_bottom + 56
+    caption_top = legend_top + len(rows) * L["legend_row"] + 8
+    height = caption_top + len(captions) * L["caption_row"] + 8
+    out: list[str] = []
+    add = out.append
+    add(f'<rect class="bg" x="0.5" y="0.5" width="{W - 1}" height="{height - 1}" rx="6"/>')
+    add(f'<text class="tt" x="16" y="26">{escape(fig["title"])}</text>')
+    add(f'<clipPath id="pl"><rect x="{left - 5}" y="{top - 5}" width="{pw + 10}" height="{ph + 10}"/></clipPath>')
+    for v, lab in zip(axis.ticks, axis.labels):
+        x = px(v)
+        add(f'<line class="gr" x1="{n(x)}" y1="{top}" x2="{n(x)}" y2="{plot_bottom}"/>')
+        add(f'<text class="tk" x="{n(x)}" y="{plot_bottom + 16}" text-anchor="middle">{escape(lab)}</text>')
+    for i, name in enumerate(names):
+        add(f'<text class="tk" x="{left - 8}" y="{n(top + (i + 0.5) * band + 4)}" text-anchor="end">{escape(name)}</text>')
+    add(f'<line class="ax" x1="{left}" y1="{top}" x2="{left}" y2="{plot_bottom}"/>')
+    add(f'<line class="ax" x1="{left}" y1="{plot_bottom}" x2="{left + pw}" y2="{plot_bottom}"/>')
+    add(f'<text class="lb" x="{n(left + pw / 2)}" y="{plot_bottom + 38}" text-anchor="middle">{escape(ylabel)}</text>')
+    add(f'<text class="lb" x="16" y="{n(top + ph / 2)}" text-anchor="middle" transform="rotate(-90 16 {n(top + ph / 2)})">{escape(xlabel)}</text>')
+    add('<g clip-path="url(#pl)">')
+    for k, (ax, value, label, _) in enumerate(refs):
+        add(f'<line class="rf"{ref_dash(k)} x1="{n(px(value))}" y1="{top}" x2="{n(px(value))}" y2="{plot_bottom}"/>')
+    notes: list[str] = []
+    used_styles: set[str] = set()
+    group = band * 0.8
+    each = group / nser
+    base = px(axis.lo) if axis.log else px(max(axis.lo, min(0.0, axis.hi)))
+    for s in series:
+        for i, v in enumerate(s.ys):
+            if v is None:
+                continue
+            y0 = top + i * band + (band - group) / 2 + s.idx * each
+            x1 = px(v)
+            add(f'<rect class="fs{s.idx}" x="{n(min(x1, base))}" y="{n(y0)}" width="{n(max(abs(x1 - base), 0.5))}" height="{n(max(each - 1, 1))}"/>')
+            if s.los is not None and s.los[i] is not None:
+                add(whisker_h(y0 + max(each - 1, 1) / 2, px(s.los[i]), px(s.his[i])))
+                used_styles.add("wk")
+        if s.missing:
+            notes.append(f"Series '{s.label}' has {s.missing} missing value{'s' if s.missing != 1 else ''} (null in the document); no bar is drawn there.")
+    for ax, value, label, _ in refs:
+        notes.append(f"A dashed reference line, {label}, lies at {ax} = {n(value)}.")
+    add("</g>")
+    legend_svg(add, rows, left, legend_top, L)
+    for i, c in enumerate(captions):
+        add(f'<text class="cp" x="{left}" y="{caption_top + (i + 1) * L["caption_row"] - 3}">{escape(c)}</text>')
+    description = " ".join([fig["alt"].strip()] + notes)
+    return assemble(fig, pal, W, height, out, description, style=style_block(pal, used_styles)), description
+
+
 def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
     """(the SVG text, the description with its notes)."""
     fid, kind = fig["id"], fig.get("chart")
     if kind not in CHART_KINDS:
         raise FigureError(fid, f"chart must be one of {', '.join(CHART_KINDS)}")
+    orient = fig.get("orient", "v")
+    if orient not in ("v", "h"):
+        raise FigureError(fid, "orient must be 'v' (vertical bars, the default) or 'h' (horizontal bars)")
+    if orient == "h" and kind != "bar":
+        raise FigureError(fid, "orient applies to bar charts only")
     sspecs = fig.get("series")
     if not isinstance(sspecs, list) or not 1 <= len(sspecs) <= len(pal["series"]):
         raise FigureError(fid, f"series must list 1 to {len(pal['series'])} entries")
@@ -781,6 +923,8 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
     if refs and diagonal is not None:
         raise FigureError(fid, "a figure with a diagonal takes no refs: the diagonal is its reference line")
     xrefs, yrefs = [r[1] for r in refs if r[0] == "x"], [r[1] for r in refs if r[0] == "y"]
+    if orient == "h":
+        return build_hbar(fig, series, refs, yspec, ydata, yrefs, xlabel, ylabel, pal)
     L = pal["layout"]
     W, left, right, top, ph = L["width"], L["left"], L["right"], L["top"], L["plot_height"]
     pw = W - left - right
@@ -807,27 +951,8 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
     if diagonal is not None:
         entries.append((diagonal, "ref", 0))
     entries += [(label, "ref", k) for k, (_, _, label, _) in enumerate(refs)]
-    rows: list[list[tuple[str, str, int, float]]] = [[]]
-    cursor = 0.0
-    for label, ekind, idx in entries:
-        width = 32 + tw(label, 11)
-        if rows[-1] and cursor + width > pw:
-            rows.append([])
-            cursor = 0.0
-        rows[-1].append((label, ekind, idx, cursor))
-        cursor += width + 18
-    docs_used: list[tuple[str, str]] = []
-    for s in series:
-        for used in s.docs:
-            if used not in docs_used:
-                docs_used.append(used)
-    for ref in refs:
-        if ref[3] is not None and ref[3] not in docs_used:
-            docs_used.append(ref[3])
-    captions = [f"Source: {rel}, sha256 {digest[:12]}" for rel, digest in docs_used]
-    for c in captions:
-        if tw(c, 10) > W - left - 12:
-            raise FigureError(fid, f"the caption line {c!r} does not fit the figure width")
+    rows = legend_rows(entries, pw)
+    captions = caption_lines(fid, series, refs, W, left)
     if tw(fig["title"], 15) > W - 32:
         raise FigureError(fid, "the title does not fit the figure width")
     plot_bottom = top + ph
@@ -940,21 +1065,7 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
     for axis, value, label, _ in refs:
         notes.append(f"A dashed reference line, {label}, lies at {axis} = {n(value)}.")
     add("</g>")
-    # legend
-    for r, row in enumerate(rows):
-        y = legend_top + r * L["legend_row"]
-        for label, ekind, idx, dx in row:
-            x = left + dx
-            if ekind == "bar":
-                add(f'<rect class="fs{idx}" x="{n(x)}" y="{y - 8}" width="22" height="9"/>')
-            elif ekind == "ref":
-                add(f'<line class="rf"{ref_dash(idx)} x1="{n(x)}" y1="{y - 4}" x2="{n(x + 22)}" y2="{y - 4}"/>')
-            elif ekind == "points":
-                add(marker(idx % 4, x + 11, y - 4, f"fs{idx}"))
-            else:
-                dash = f' stroke-dasharray="{DASHES[idx % len(DASHES)]}"' if DASHES[idx % len(DASHES)] else ""
-                add(f'<line class="ls{idx}" stroke-width="2"{dash} x1="{n(x)}" y1="{y - 4}" x2="{n(x + 22)}" y2="{y - 4}"/>')
-            add(f'<text class="lb lg" x="{n(x + 28)}" y="{y}">{escape(label)}</text>')
+    legend_svg(add, rows, left, legend_top, L)
     for i, c in enumerate(captions):
         add(f'<text class="cp" x="{left}" y="{caption_top + (i + 1) * L["caption_row"] - 3}">{escape(c)}</text>')
     description = " ".join([fig["alt"].strip()] + notes)

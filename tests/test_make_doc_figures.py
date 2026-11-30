@@ -1086,3 +1086,69 @@ def test_a_log_bar_chart_fails_on_a_value_a_bound_or_a_reference_that_is_not_pos
     tree(tmp_path, [log_bar(fid="g3", **kw)], LDOC)
     err = fail_of(tmp_path)
     assert err.fid == "g3" and needle in err.reason, err
+
+
+# ---- capability 14: horizontal bars (orient "h")
+
+HDOC = {"provenance": {"licence_classes": {}},
+        "names": ["Native Hawaiian or Other Pacific Islander", "American Indian or Alaska Native", "Asian", "White"],
+        "v": [0.64, 0.54, 1.0, 1.0], "w": [0.3, 0.4, 0.5, 0.6], "lo": [0.5, 0.4, 0.9, 0.9], "hi": [0.7, 0.6, 1.1, 1.1]}
+
+
+def hbar(fid="h1", **over):
+    fig = chart(fid=fid, chart_kind="bar", orient="h", x={"label": "Race group"}, y={"label": "Ratio"},
+                series=[{"label": "v", "document": DOC_REL, "x": "/names", "y": "/v"}])
+    fig.update(over)
+    return fig
+
+
+def test_horizontal_bars_write_every_label_in_full_right_aligned_to_the_axis_with_the_margin_sized_to_the_longest(tmp_path):
+    tree(tmp_path, [hbar()], HDOC)
+    text = build(tmp_path)["h1"]
+    root = ET.fromstring(text)
+    labels = [t for t in root.iter(f"{SVG}text") if t.get("class") == "tk" and t.get("text-anchor") == "end" and t.get("x") != "66"]
+    assert [t.text for t in labels] == HDOC["names"]
+    xs = {t.get("x") for t in labels}
+    assert len(xs) == 1 and len(set(t.get("y") for t in labels)) == 4 and all(len(t) == 0 and t.get("transform") is None for t in labels)
+    left = float(xs.pop()) + 8
+    assert left == pytest.approx(GEN.math.ceil(len(HDOC["names"][0]) * 11 * 0.6) + 36)
+    axis = [l for l in root.iter(f"{SVG}line") if l.get("class") == "ax"]
+    assert any(float(l.get("x1")) == left == float(l.get("x2")) for l in axis)      # the vertical axis stands at the margin
+    bars = [r for r in root.iter(f"{SVG}rect") if r.get("class") == "fs0"][:4]
+    widths = [float(b.get("width")) for b in bars]
+    assert widths[2] == widths[3] > widths[0] > widths[1] and all(float(b.get("x")) == pytest.approx(left) for b in bars)
+    assert build(tmp_path)["h1"] == text
+
+
+def test_horizontal_grouped_bars_sit_side_by_side_inside_a_category_and_refs_and_intervals_follow_the_orientation(tmp_path):
+    fig = hbar(series=[{"label": "v", "document": DOC_REL, "x": "/names", "y": "/v", "lo": "/lo", "hi": "/hi"}, {"label": "w", "document": DOC_REL, "x": "/names", "y": "/w"}],
+               refs=[{"axis": "y", "value": 0.8, "label": "Four fifths"}])
+    tree(tmp_path, [fig], HDOC)
+    root = ET.fromstring(build(tmp_path)["h1"])
+    a = [r for r in root.iter(f"{SVG}rect") if r.get("class") == "fs0"][:4]
+    b = [r for r in root.iter(f"{SVG}rect") if r.get("class") == "fs1"][:4]
+    assert all(float(y.get("y")) == pytest.approx(float(x.get("y")) + float(x.get("height")) + 1) for x, y in zip(a, b))
+    refs = [e for e in root.iter(f"{SVG}line") if e.get("class") == "rf" and e.get("x1") == e.get("x2")]
+    assert len(refs) == 1 and float(refs[0].get("y2")) - float(refs[0].get("y1")) > 100
+    whiskers = [p for p in root.iter(f"{SVG}path") if p.get("class") == "wk"]
+    assert len(whiskers) == 4 and all(" H" in p.get("d") for p in whiskers)   # a horizontal stem
+
+
+def test_horizontal_bars_on_a_log_axis_start_at_the_lower_bound(tmp_path):
+    fig = hbar(y={"label": "Ratio", "scale": "log"}, series=[{"label": "v", "document": DOC_REL, "x": "/names", "y": "/big"}])
+    tree(tmp_path, [fig], {**HDOC, "big": [2.0, 30.0, 400.0, 5000.0]})
+    root = ET.fromstring(build(tmp_path)["h1"])
+    bars = [r for r in root.iter(f"{SVG}rect") if r.get("class") == "fs0"][:4]
+    assert len({b.get("x") for b in bars}) == 1
+
+
+@pytest.mark.parametrize("over,doc,needle", [
+    ({}, {**HDOC, "names": ["x" * 60] + HDOC["names"][1:]}, "45 percent"),
+    ({"orient": "x"}, HDOC, "orient must be"),
+    ({"chart": "line"}, HDOC, "orient"),
+    ({"series": [{"label": "v", "document": DOC_REL, "x": "/names", "y": "/zero"}], "y": {"label": "r", "scale": "log"}}, {**HDOC, "zero": [1.0, 0.0, 1.0, 1.0]}, "log axis"),
+])
+def test_a_horizontal_chart_that_cannot_be_drawn_fails_naming_the_figure_and_the_reason(tmp_path, over, doc, needle):
+    tree(tmp_path, [hbar(fid="h2", **over)], doc)
+    err = fail_of(tmp_path)
+    assert err.fid == "h2" and needle in err.reason, err

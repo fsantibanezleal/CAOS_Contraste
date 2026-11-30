@@ -215,6 +215,7 @@ PDOC = {
     "lo": [0.5, 1.5, 2.5], "hi": [1.5, 2.5, 3.5], "gt": [2.0, 3.0, 4.0],
     "dups": ["a", "b", "a"], "groups": ["x", "x", "y"], "levels": [1, 2, 1],
     "zeros": [1.0, 0.0, 3.0],
+    "wide_names": ["x" * 60, "b", "c"],
     "holes": [{"v": 1.0}, None, {"v": 3.0}], "xs": [0.0, 1.0, 2.0],
     "rungs": [{"rung": "P1", "x": 0.0, "v": 1.0}, {"rung": "P4", "x": 1.0, "v": 2.0}, {"rung": "P4", "x": 2.0, "v": 3.0}],
 }
@@ -229,6 +230,7 @@ def pchart(kind, **over):
 
 
 BASES = {
+    "bar-h": pchart("bar", orient="h", series=[{"label": "v", "document": D1, "x": "/names", "y": "/vals"}]),
     "bar-log": pchart("bar", y={"label": "y axis", "scale": "log"}, series=[{"label": "v", "document": D1, "x": "/names", "y": "/vals"}]),
     "bar-composite": pchart("bar", series=[{"label": "v", "document": D1, "x": ["/groups", "/levels"], "y": "/vals"}]),
     "bar-interval": pchart("bar", series=[{"label": "v", "document": D1, "x": "/names", "y": "/vals", "lo": "/lo", "hi": "/hi"}]),
@@ -267,6 +269,9 @@ PLANTS = [
     ("log-bar-with-a-zero-value", "bar-log", {"series": [{"label": "v", "document": D1, "x": "/names", "y": "/zeros"}]}, "log axis needs positive"),
     ("log-bar-with-a-zero-bound", "bar-log", {"y": {"label": "y axis", "scale": "log", "min": 0}}, "log axis needs positive"),
     ("log-bar-with-a-negative-reference", "bar-log", {"refs": [{"axis": "y", "value": -1.0, "label": "Ref"}]}, "log axis needs positive"),
+    ("horizontal-label-over-45-percent-of-the-width", "bar-h", {"series": [{"label": "v", "document": D1, "x": "/wide_names", "y": "/vals"}]}, "45 percent"),
+    ("orient-unknown", "bar-h", {"orient": "diagonal"}, "orient must be"),
+    ("orient-on-a-line-chart", "bar-h", {"chart": "line"}, "orient applies to bar charts only"),
 ]
 
 

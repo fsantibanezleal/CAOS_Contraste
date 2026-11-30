@@ -117,3 +117,12 @@ that repeats fails every category chart, because two bars would overlap.
 
 **Bars on a log axis.** With `"y": {"label": "...", "scale": "log"}` the bars rise from the lower bound of the axis. A value, a
 bound or a reference line that is not positive fails the figure.
+
+**Horizontal bars (`orient`).** `"orient": "h"` on a `bar` chart writes every category in full down the left side and puts the values
+on the bottom axis; `x` and `y` of the entry keep their meaning. Reference lines (`axis: "y"`) and intervals follow. A label that
+needs more than 45 percent of the width fails the figure.
+
+```json
+{"id": "c21-example", "kind": "chart", "chart": "bar", "orient": "h", "title": "...", "alt": "...",
+ "x": {"label": "Race group"}, "y": {"label": "Ratio"}, "series": [{"label": "Ratio", "document": "...", "x": "/names", "y": "/ratio"}]}
+```
