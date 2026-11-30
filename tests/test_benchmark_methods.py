@@ -574,7 +574,7 @@ def test_adversarial_bm012_an_index_without_the_document_or_a_sums_file_without_
 
 
 def _is_pvalue_metric(m: dict) -> bool:
-    return m["unit"]["en"] == "p-value" or "p-value" in m["label"]["en"].lower() or re.search(r"valor p", m["label"]["es"].lower()) is not None
+    return m["unit"]["en"] == "p-value" or "p-value" in m["label"]["en"].lower() or re.search(r"\bvalor p\b", m["label"]["es"].lower()) is not None
 
 
 def ranked_pvalue_metrics(document: dict) -> list[str]:

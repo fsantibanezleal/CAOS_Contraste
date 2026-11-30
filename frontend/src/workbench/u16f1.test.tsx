@@ -258,7 +258,7 @@ describe('PR-C01: no English word in the Spanish C01 views', () => {
     expect(c.engineText('own on optbinning', 'es')).toBe('propio sobre optbinning');
     expect(c.engineText('own', 'en')).toBe('own');
     expect(c.engineText('LightGBM', 'es')).toBe('LightGBM');
-    expect(c.engineText('scikit-learn trees and LogisticRegression, own rule extraction', 'es')).not.toMatch(/(own|trees|and)/);
+    expect(c.engineText('scikit-learn trees and LogisticRegression, own rule extraction', 'es')).not.toMatch(/\b(own|trees|and)\b/);
   });
   it('names a design limit in words', () => {
     const c = C01Text as unknown as { designLimit: (id: string) => { en: string; es: string } };

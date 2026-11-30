@@ -202,7 +202,7 @@ describe('the layout of the documentation pages (R3 c25 M1, c26 M1)', () => {
 
   it('the regulation calculators print every option name whole: their selects are not in a rail, so nothing fits them to its width', async () => {
     const src = readFileSync(new URL('./methodology/regulation.tsx', import.meta.url), 'utf8');
-    expect(src).not.toMatch(/<RailSelect/);
+    expect(src).not.toMatch(/<RailSelect\b/);
     const { DocSelect } = await import('./methodology/regulation');
     const long = { en: 'Direct credit substitutes, such as general guarantees of indebtedness', es: 'Sustitutos directos de crédito, como las garantías generales de endeudamiento' };
     for (const lang of ['en', 'es'] as const) {
