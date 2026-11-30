@@ -11,7 +11,7 @@ line 480), dossier 01 (`wip/contraste/01-basel-pillar1-pillar2-framework-2026-10
 Federal Reserve margins) and the sizing decisions Q1 to Q14 and A1 to A6. The case documents this contract feeds are `c16-outputs`,
 `c16-outputs-reverse` and `c16-models` (`docs/contracts/schemas/c16/`).
 
-Where the mathematics is derived: the equations of this page are transcribed from the technical report of the product (`manuscripts/contraste-technical-report/sections/`). The subsection "Liquidity risk: run-off, counterbalancing capacity, survival period, reverse stress and the liquidity coverage ratio" of `13-alm.tex` holds the net liquidity position and the survival period, the run-off by constant daily compounding, the counterbalancing capacity, the reverse stress, the depositor generator and the liquidity coverage ratio; the subsection "Reverse liquidity stress as a run-off multiplier with a refusal rule" of `17-proposed.tex` restates the capped rate and the threshold multiplier. The case page already carries the same equations with their results; each function section below adds the mapping from the symbols of the equation to the parameters and the return of the function. A function with no labelled equation in the report (the input checks, the path form of the cumulative outflow, the contractual roll-off rules, the haircut rule, the stack of classes, the contractual gaps, the minimum of the position, the scenario families and the fast-run calibration, the grids, the outflow and inflow categories of the liquidity coverage ratio, the net stable funding ratio and the validation battery) carries none here.
+Where the mathematics is derived: the equations of this page are transcribed from the technical report of the product (`manuscripts/contraste-technical-report/sections/`). The subsection "Liquidity risk: run-off, counterbalancing capacity, survival period, reverse stress and the liquidity coverage ratio" of `13-alm.tex` holds the net liquidity position and the survival period, the run-off by constant daily compounding, the counterbalancing capacity, the reverse stress, the depositor generator and the liquidity coverage ratio; the subsection "Reverse liquidity stress as a run-off multiplier with a refusal rule" of `17-proposed.tex` restates the capped rate and the threshold multiplier. The case page already carries the same equations with their results; each function section below adds the mapping from the symbols of the equation to the parameters and the return of the function. A function with no labelled equation in the report (the input checks, the path form of the cumulative outflow, the contractual roll-off rules, the haircut rule, the stack of classes, the contractual gaps, the minimum of the position, the scenario families and the fast-run calibration, the grids, the outflow and inflow categories of the liquidity coverage ratio and the validation battery) carries none here. The subsection "The standardised calculators: SA-CCR, BA-CVA, the output floor, SMA, LCR, NSFR and the FRTB sensitivities-based method" of `12-ccr.tex` states the regulatory liquidity ratios in one equation, from which the available stable funding, the required stable funding and the net stable funding ratio are taken here.
 
 The engine computes; it states no compliance claim. The LCR is a Basel formula applied to call-report aggregates with stated
 assumptions and is never presented as the bank's reported or regulatory LCR (01 M.4; 05 lines 513 to 522). Every constant and table below
@@ -706,7 +706,7 @@ Mathematics (technical report, `13-alm.tex`, paragraph "The liquidity coverage r
 \mathrm{HQLA}=L1+L2A+L2B-\mathrm{Adj}_{15}-\mathrm{Adj}_{40}
 ```
 
-with $`\mathrm{Adj}_{15}=\max(aL2B-\frac{15}{85}(aL1+aL2A),\,aL2B-\frac{15}{60}aL1,\,0)`$ and $`\mathrm{Adj}_{40}=\max(aL2A+aL2B-\mathrm{Adj}_{15}-\frac{2}{3}aL1,\,0)`$, where $`L1`$, $`L2A`$, $`L2B`$ are the assets after haircuts and $`aL1`$, $`aL2A`$, $`aL2B`$ the adjusted amounts after unwinding short-term secured transactions. Mapping to the signature: $`L1`$, $`L2A`$, $`L2B`$ are `l1`, `l2a`, `l2b`; $`aL1`$, $`aL2A`$, $`aL2B`$ are `adjusted_l1`, `adjusted_l2a`, `adjusted_l2b` (defaulting to the unadjusted amounts); $`\mathrm{Adj}_{15}`$, $`\mathrm{Adj}_{40}`$ and $`\mathrm{HQLA}`$ are `adj_15`, `adj_40` and `hqla` of the result. The code-span formulas above are the same expressions, with `two-thirds` written as $`\frac{2}{3}`$. The golden at `(100, 20, 30)` is this equation: $`\mathrm{Adj}_{15}=\max(30-\frac{15}{85}\cdot120,\,30-\frac{15}{60}\cdot100,\,0)=8.823529`$.
+with $`\mathrm{Adj}_{15}=\max(aL2B-\frac{15}{85}(aL1+aL2A),\,aL2B-\frac{15}{60}aL1,\,0)`$ and $`\mathrm{Adj}_{40}=\max(aL2A+aL2B-\mathrm{Adj}_{15}-\frac{2}{3}aL1,\,0)`$, where $`L1`$, $`L2A`$, $`L2B`$ are the assets after haircuts and $`aL1`$, $`aL2A`$, $`aL2B`$ the adjusted amounts after unwinding short-term secured transactions. Mapping to the signature: $`L1`$, $`L2A`$, $`L2B`$ are `l1`, `l2a`, `l2b`; $`aL1`$, $`aL2A`$, $`aL2B`$ are `adjusted_l1`, `adjusted_l2a`, `adjusted_l2b` (defaulting to the unadjusted amounts); $`\mathrm{Adj}_{15}`$, $`\mathrm{Adj}_{40}`$ and $`\mathrm{HQLA}`$ are `adj_15`, `adj_40` and `hqla` of the result. The code-span formulas above are the same expressions, with `two-thirds` written as $`\frac{2}{3}`$. The regulatory-ratio equation of `12-ccr.tex` (subsection "The standardised calculators: SA-CCR, BA-CVA, the output floor, SMA, LCR, NSFR and the FRTB sensitivities-based method") states the same $`\mathrm{HQLA}`$, $`\mathrm{Adj}_{15}`$ and $`\mathrm{Adj}_{40}`$ on the amounts after haircuts, so the two report equations state the same quantity. The golden at `(100, 20, 30)` is this equation: $`\mathrm{Adj}_{15}=\max(30-\frac{15}{85}\cdot120,\,30-\frac{15}{60}\cdot100,\,0)=8.823529`$.
 
 ### `riskvalidation.regulatory.lcr_nsfr.lcr_outflows`
 
@@ -762,7 +762,7 @@ Mathematics (technical report, `13-alm.tex`, paragraph "The liquidity coverage r
 \mathrm{LCR}=\frac{\mathrm{HQLA}}{\mathrm{NCO}_{30d}}\ge 100\%
 ```
 
-Mapping to the signature: $`\mathrm{HQLA}`$ is `hqla`, $`\mathrm{NCO}_{30d}`$ is `net_outflows` (the `net` of `net_cash_outflows`) and $`\mathrm{LCR}`$ is the result as a ratio, where $`1.0`$ is 100 per cent. The report states that the ratio computed here is a formula on aggregates with stated assumptions and is never the reported or regulatory ratio, and that a ratio below 100 per cent under a stress scenario is not a breach; the page states the same in its Invariants.
+Mapping to the signature: $`\mathrm{HQLA}`$ is `hqla`, $`\mathrm{NCO}_{30d}`$ is `net_outflows` (the `net` of `net_cash_outflows`) and $`\mathrm{LCR}`$ is the result as a ratio, where $`1.0`$ is 100 per cent. The report states that the ratio computed here is a formula on aggregates with stated assumptions and is never the reported or regulatory ratio, and that a ratio below 100 per cent under a stress scenario is not a breach; the page states the same in its Invariants. The regulatory-ratio equation of `12-ccr.tex` states the same $`\mathrm{LCR}`$ and $`\mathrm{NCO}`$ (and the net stable funding ratio below), so the two report equations state the same quantity.
 
 ### `riskvalidation.regulatory.lcr_nsfr.nsfr_asf`
 
@@ -773,6 +773,14 @@ def nsfr_asf(liabilities: Mapping[str, float], factors: Mapping[str, float] | No
 - Units: money by key of `NSFR_ASF_FACTORS`; the result is the available stable funding.
 - Invariants: `ASF = sum of factor x amount` (NSF20.2, NSF99 Table 1); keys outside the table raise `KeyError`; negative amounts raise.
 - Golden: `{"regulatory_capital": 10.0, "stable_retail_deposits": 100.0}` gives `10 + 95 = 105.0`.
+
+Mathematics (technical report, `12-ccr.tex`, subsection "The standardised calculators: SA-CCR, BA-CVA, the output floor, SMA, LCR, NSFR and the FRTB sensitivities-based method", paragraph "The liquidity coverage ratio and the net stable funding ratio"). The available stable funding weights each funding amount by the factor of its table:
+
+```math
+\mathrm{ASF}=\sum_jf^{\mathrm{ASF}}_jL_j
+```
+
+where $`f^{\mathrm{ASF}}_j`$ are the factors of the tables and $`L_j`$ the funding amounts. Mapping to the signature: $`L_j`$ is the amount `liabilities[key]` of a key of `NSFR_ASF_FACTORS`, $`f^{\mathrm{ASF}}_j`$ is the table factor of that key (replaced by `factors[key]` when the caller overrides it), and $`\mathrm{ASF}`$ is the result. The code-span formula above is the same equation.
 
 ### `riskvalidation.regulatory.lcr_nsfr.nsfr_rsf`
 
@@ -785,6 +793,14 @@ def nsfr_rsf(assets: Mapping[str, float], obs: Mapping[str, float] | None = None
 - Invariants: `RSF = sum of factor x asset + sum of factor x OBS` (NSF20.2, NSF99 Tables 2 and 3); keys outside the table raise `KeyError`; negative amounts raise; `derivative_liabilities > 0` with `derivative_liabilities_addon` left `None` or outside `[0.05, 0.20]` raises `ValueError` naming `derivative_liabilities_addon` (no default rate); the add-on is `derivative_liabilities x derivative_liabilities_addon`.
 - Golden: `{"unencumbered_level_2b": 100.0}` gives `50.0`; adding `obs = {"undrawn_facilities_obs": 100.0}` gives `55.0`; with that `obs` and `derivative_liabilities = 200.0` at `derivative_liabilities_addon = 0.10` it gives `75.0` (55 + 20), and a rate of `0.25` raises.
 
+Mathematics (technical report, `12-ccr.tex`, the same paragraph). The required stable funding weights the assets and the off-balance-sheet amounts by the factors of their tables and adds a charge on the gross derivative liabilities:
+
+```math
+\mathrm{RSF}=\sum_if^{\mathrm{RSF}}_iA_i+\sum_kf^{\mathrm{RSF}}_k\mathrm{OBS}_k+r\,D
+```
+
+where $`f^{\mathrm{RSF}}`$ are the factors of the tables, $`A_i`$ and $`\mathrm{OBS}_k`$ the asset and off-balance-sheet amounts, $`D`$ the gross derivative liabilities and $`r`$ the add-on rate. The add-on rate is supplied by the caller within 5 to 20 per cent and never defaulted, because the rule leaves the value to the supervisor. Mapping to the signature: $`A_i`$ is `assets[key]`, $`\mathrm{OBS}_k`$ is `obs[key]` (the key `undrawn_facilities_obs`), $`f^{\mathrm{RSF}}`$ is the factor of `NSFR_RSF_FACTORS` for the key (or `factors[key]`), $`D`$ is `derivative_liabilities`, $`r`$ is `derivative_liabilities_addon` (a share in `[0.05, 0.20]`, with no default), and $`\mathrm{RSF}`$ is the result. The golden with `derivative_liabilities = 200.0` at `0.10` is the last term: $`0.10\cdot200=20`$.
+
 ### `riskvalidation.regulatory.lcr_nsfr.nsfr_ratio`
 
 ```python
@@ -794,6 +810,14 @@ def nsfr_ratio(asf: float, rsf: float) -> float: ...
 - Units: money; the result a ratio, `NSFR = ASF / RSF` (NSF20.2, at least 1.0).
 - Invariants: `rsf <= 0` raises `ValueError`; the ratio is monotone increasing in ASF and decreasing in RSF.
 - Golden: `nsfr_ratio(105.0, 50.0)` gives `2.1`; `nsfr_ratio(10.0, 0.0)` raises.
+
+Mathematics (technical report, `12-ccr.tex`, the same paragraph). The net stable funding ratio compares the available with the required stable funding over a year:
+
+```math
+\mathrm{NSFR}=\frac{\mathrm{ASF}}{\mathrm{RSF}}\ge100\%
+```
+
+Mapping to the signature: $`\mathrm{ASF}`$ is `asf` (the result of `nsfr_asf`), $`\mathrm{RSF}`$ is `rsf` (the result of `nsfr_rsf`) and $`\mathrm{NSFR}`$ is the result as a ratio, where $`1.0`$ is 100 per cent. The report states that a non-positive denominator is refused and never reported as an infinite ratio, which is the `ValueError` of the Invariants line.
 
 ## Module `riskvalidation/validation/liquidity.py`
 
