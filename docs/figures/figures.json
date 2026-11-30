@@ -1770,7 +1770,7 @@
       "title": "C16: net liquidity position under three run-off variants",
       "alt": "Net liquidity position of the bank at 2022-12-31 in thousands of US dollars against the relevant day, for the LiST Adverse and Extreme run-off rates and for the Adverse rates with the held-to-maturity book valued at fair value in the counterbalancing capacity, over the 125-day horizon. The position starts positive and falls below zero on day 62 under the Adverse rates, on day 41 under the Extreme rates and on day 44 with the held-to-maturity loss; at day 125 the minimum is about -41.0, -65.6 and -55.4 billion.",
       "x": {"label": "Relevant day after 2022-12-31"},
-      "y": {"label": "Net liquidity position (USD thousand)"},
+      "y": {"label": "Net liquidity position (USD billion)", "tick_factor": 1e-06},
       "series": [
         {"label": "LiST Adverse", "document": "data/derived/C16/list-adverse.json", "x": "/outputs/path/ladder/day_index", "y": "/outputs/path/ladder/nlp"},
         {"label": "LiST Extreme", "document": "data/derived/C16/list-extreme.json", "x": "/outputs/path/ladder/day_index", "y": "/outputs/path/ladder/nlp"},
@@ -1782,12 +1782,17 @@
       "kind": "chart",
       "chart": "line",
       "title": "C16: survival period against the run-off multiplier",
-      "alt": "Survival period in relevant days against the multiplier applied to every daily run-off rate, both axes logarithmic, for the Adverse and Extreme bases of the reverse stress of C16 at 2022-12-31. The Adverse base survives to day 62 at a multiplier of 1 and to day 32 at 2; the Extreme base survives to day 41 at 1 and to day 21 at 2; both reach day 1 at a multiplier of 21. The threshold multipliers at which the survival period first falls to 30 days are 2.118175 and 1.383141. The fast-run base survives its 5-day horizon at every multiplier and is not drawn.",
+      "alt": "Survival period in relevant days against the multiplier applied to every daily run-off rate, both axes logarithmic, for the Adverse and Extreme bases of the reverse stress of C16 at 2022-12-31, with the survival target of 30 days as a horizontal dashed line and the multipliers at which each base reaches it, 2.118 for the Adverse base and 1.383 for the Extreme base, as vertical dashed lines. The Adverse base survives to day 62 at a multiplier of 1 and to day 32 at 2; the Extreme base survives to day 41 at 1 and to day 21 at 2; both reach day 1 at a multiplier of 21. The fast-run base survives its 5-day horizon at every multiplier and is not drawn.",
       "x": {"label": "Multiplier on the daily run-off rates", "scale": "log"},
       "y": {"label": "Survival period (relevant days)", "scale": "log"},
       "series": [
         {"label": "LiST Adverse base", "document": "data/derived/C16/reverse-stress.json", "x": "/outputs/bases/0/curve/*/multiplier", "y": "/outputs/bases/0/curve/*/survival/day"},
         {"label": "LiST Extreme base", "document": "data/derived/C16/reverse-stress.json", "x": "/outputs/bases/1/curve/*/multiplier", "y": "/outputs/bases/1/curve/*/survival/day"}
+      ],
+      "refs": [
+        {"axis": "x", "value": {"document": "data/derived/C16/reverse-stress.json", "pointer": "/outputs/bases/0/solved/multiplier"}, "label": "Adverse base reaches the target"},
+        {"axis": "x", "value": {"document": "data/derived/C16/reverse-stress.json", "pointer": "/outputs/bases/1/solved/multiplier"}, "label": "Extreme base reaches the target"},
+        {"axis": "y", "value": {"document": "data/derived/C16/reverse-stress.json", "pointer": "/outputs/target/days"}, "label": "Survival target"}
       ]
     },
     {

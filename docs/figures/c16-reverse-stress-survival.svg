@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 454" width="720" height="454" role="img" aria-labelledby="ti de">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 472" width="720" height="472" role="img" aria-labelledby="ti de">
   <style>
     svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
     .bg { stroke-width: 1; }
@@ -50,8 +50,8 @@
     }
   </style>
   <title id="ti">C16: survival period against the run-off multiplier</title>
-  <desc id="de">Survival period in relevant days against the multiplier applied to every daily run-off rate, both axes logarithmic, for the Adverse and Extreme bases of the reverse stress of C16 at 2022-12-31. The Adverse base survives to day 62 at a multiplier of 1 and to day 32 at 2; the Extreme base survives to day 41 at 1 and to day 21 at 2; both reach day 1 at a multiplier of 21. The threshold multipliers at which the survival period first falls to 30 days are 2.118175 and 1.383141. The fast-run base survives its 5-day horizon at every multiplier and is not drawn.</desc>
-  <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
+  <desc id="de">Survival period in relevant days against the multiplier applied to every daily run-off rate, both axes logarithmic, for the Adverse and Extreme bases of the reverse stress of C16 at 2022-12-31, with the survival target of 30 days as a horizontal dashed line and the multipliers at which each base reaches it, 2.118 for the Adverse base and 1.383 for the Extreme base, as vertical dashed lines. The Adverse base survives to day 62 at a multiplier of 1 and to day 32 at 2; the Extreme base survives to day 41 at 1 and to day 21 at 2; both reach day 1 at a multiplier of 21. The fast-run base survives its 5-day horizon at every multiplier and is not drawn. A dashed reference line, Adverse base reaches the target, lies at x = 2.12. A dashed reference line, Extreme base reaches the target, lies at x = 1.38. A dashed reference line, Survival target, lies at y = 30.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="471" rx="6"/>
   <text class="tt" x="16" y="26">C16: survival period against the run-off multiplier</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
   <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
@@ -73,6 +73,9 @@
   <text class="lb" x="385" y="388" text-anchor="middle">Multiplier on the daily run-off rates</text>
   <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Survival period (relevant days)</text>
   <g clip-path="url(#pl)">
+  <line class="rf" x1="141.58" y1="50" x2="141.58" y2="350"/>
+  <line class="rf" style="stroke-dasharray: 9 3" x1="103.21" y1="50" x2="103.21" y2="350"/>
+  <line class="rf" style="stroke-dasharray: 1.5 3" x1="74" y1="128.43" x2="696" y2="128.43"/>
   <path class="ls0" fill="none" stroke-width="2" stroke-linejoin="round" d="M74 81.14 L94.09 95.15 L110.51 106.51 L136.41 124.23 L172.92 148.64 L218.92 182.91 L261.24 206.86 L304.96 245.15 L348.14 350 L391.53 350 L434.84 350 L478.17 350 L521.5 350"/>
   <circle class="fs0" cx="74" cy="81.14" r="2.6"/>
   <circle class="fs0" cx="94.09" cy="95.15" r="2.6"/>
@@ -105,5 +108,11 @@
   <text class="lb lg" x="102" y="406">LiST Adverse base</text>
   <line class="ls1" stroke-width="2" stroke-dasharray="7 4" x1="236.2" y1="402" x2="258.2" y2="402"/>
   <text class="lb lg" x="264.2" y="406">LiST Extreme base</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C16/reverse-stress.json, sha256 ebd7b20f96c3</text>
+  <line class="rf" x1="398.4" y1="402" x2="420.4" y2="402"/>
+  <text class="lb lg" x="426.4" y="406">Adverse base reaches the target</text>
+  <line class="rf" style="stroke-dasharray: 9 3" x1="74" y1="420" x2="96" y2="420"/>
+  <text class="lb lg" x="102" y="424">Extreme base reaches the target</text>
+  <line class="rf" style="stroke-dasharray: 1.5 3" x1="328.6" y1="420" x2="350.6" y2="420"/>
+  <text class="lb lg" x="356.6" y="424">Survival target</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C16/reverse-stress.json, sha256 ebd7b20f96c3</text>
 </svg>
