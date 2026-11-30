@@ -60,15 +60,15 @@ def phi(t: np.ndarray, a: float, sigma: float, forward: Callable[[np.ndarray], n
 Equation (technical report, `12-ccr.tex`, subsubsection "The short-rate model and its fit to today's curve"). The short rate is the sum of a
 deterministic fitting function and an Ornstein-Uhlenbeck state:
 
-$$
+```math
 r_t=\varphi(t)+x_t,\qquad \mathrm{d}x_t=-a\,x_t\,\mathrm{d}t+\sigma\,\mathrm{d}W_t,\quad x_0=0,\qquad
 \varphi(t)=f(0,t)+\frac{1}{2}\left[\frac{\sigma\,(1-e^{-at})}{a}\right]^{2}
-$$
+```
 
-where $a>0$ is the speed of mean reversion in units of 1/year, $\sigma>0$ is the volatility of the short rate in units of 1/$\sqrt{\text{year}}$, $W$
-is a standard Brownian motion under the risk-neutral measure and $f(0,t)$ is the instantaneous forward rate of today's curve. The choice of
-$\varphi$ makes the model reprice every discount factor $P(0,t)$ of the curve exactly. Mapping: $\varphi(t)$ is the return of `phi`, $t$ is `t`, $a$ is
-`a`, $\sigma$ is `sigma` and $f(0,t)$ is `forward(t)`; the state $x_t$ is simulated by `simulate_state` and $r_t=\varphi(t)+x_t$ by
+where $`a\gt 0`$ is the speed of mean reversion in units of 1/year, $`\sigma\gt 0`$ is the volatility of the short rate in units of 1/$`\sqrt{\text{year}}`$, $`W`$
+is a standard Brownian motion under the risk-neutral measure and $`f(0,t)`$ is the instantaneous forward rate of today's curve. The choice of
+$`\varphi`$ makes the model reprice every discount factor $`P(0,t)`$ of the curve exactly. Mapping: $`\varphi(t)`$ is the return of `phi`, $`t`$ is `t`, $`a`$ is
+`a`, $`\sigma`$ is `sigma` and $`f(0,t)`$ is `forward(t)`; the state $`x_t`$ is simulated by `simulate_state` and $`r_t=\varphi(t)+x_t`$ by
 `simulate_short_rate`. The page's `phi(t) = f(0, t) + (sigma (1 - exp(-a t)) / a)^2 / 2` is the last expression.
 
 ### `riskvalidation.ccr.hw1f.bond_b`
@@ -84,12 +84,12 @@ def bond_b(t: np.ndarray, big_t: np.ndarray, a: float) -> np.ndarray: ...
 Equation (technical report, `12-ccr.tex`, subsubsection "The short-rate model and its fit to today's curve"; the first expression of the numbered
 equation of the bond price). The factor of the affine bond price is
 
-$$
+```math
 B(t,T)=\frac{1-e^{-a(T-t)}}{a}
-$$
+```
 
-with $B(t,t)=0$; for $a$ below the square root of machine precision the code uses $B=T-t$, so the limit $a\to0$ needs no division. Mapping: $t$ is
-`t`, $T$ is `big_t`, $a$ is `a` and $B(t,T)$ is the return.
+with $`B(t,t)=0`$; for $`a`$ below the square root of machine precision the code uses $`B=T-t`$, so the limit $`a\to0`$ needs no division. Mapping: $`t`$ is
+`t`, $`T`$ is `big_t`, $`a`$ is `a` and $`B(t,T)`$ is the return.
 
 ### `riskvalidation.ccr.hw1f.bond_a`
 
@@ -104,12 +104,12 @@ def bond_a(t: np.ndarray, big_t: np.ndarray, a: float, sigma: float, p0: Callabl
 Equation (technical report, `12-ccr.tex`, subsubsection "The short-rate model and its fit to today's curve"; the second expression of the numbered
 equation of the bond price). The level factor of the affine bond price is
 
-$$
+```math
 A(t,T)=\frac{P(0,T)}{P(0,t)}\exp\!\Big[B\,f(0,t)-\frac{\sigma^2}{4a}\big(1-e^{-2at}\big)B^2\Big]
-$$
+```
 
-with $B=B(t,T)$ and $A(t,t)=1$. Mapping: $P(0,T)$ is `p0(big_t)`, $P(0,t)$ is `p0(t)`, $f(0,t)$ is `forward(t)`, $a$ is `a`, $\sigma$ is `sigma`, $B$ is
-`bond_b(t, big_t, a)` and $A(t,T)$ is the return. At $t=0$ the factor $P(0,0)=1$ gives the page's `A(0, T) = P(0, T) exp(B(0, T) f(0, 0))`.
+with $`B=B(t,T)`$ and $`A(t,t)=1`$. Mapping: $`P(0,T)`$ is `p0(big_t)`, $`P(0,t)`$ is `p0(t)`, $`f(0,t)`$ is `forward(t)`, $`a`$ is `a`, $`\sigma`$ is `sigma`, $`B`$ is
+`bond_b(t, big_t, a)` and $`A(t,T)`$ is the return. At $`t=0`$ the factor $`P(0,0)=1`$ gives the page's `A(0, T) = P(0, T) exp(B(0, T) f(0, 0))`.
 
 ### `riskvalidation.ccr.hw1f.bond_price`
 
@@ -122,16 +122,16 @@ def bond_price(r: np.ndarray, t: float, big_t: float, a: float, sigma: float, p0
 - Golden: a flat curve `P(0, T) = exp(-0.03 T)` and any `a`, `sigma` give `P(0, T)` to `1e-12` at `t = 0`.
 
 Equation (technical report, `12-ccr.tex`, subsubsection "The short-rate model and its fit to today's curve"; the first expression of the numbered
-equation of the bond price). The discount factor of a zero-coupon bond maturing at $T$, seen at $t$, is affine in the short rate:
+equation of the bond price). The discount factor of a zero-coupon bond maturing at $`T`$, seen at $`t`$, is affine in the short rate:
 
-$$
+```math
 P(t,T)=A(t,T)\,e^{-B(t,T)\,r_t}
-$$
+```
 
-Mapping: $r_t$ is `r` (one value per path), $t$ is `t`, $T$ is `big_t`, $A$ and $B$ are `bond_a` and `bond_b`, and $P(t,T)$ is the return (one discount
-factor per path). The repricing identity of the invariants above is the first of the two identities that guard the transcription: at $t=0$ and
-$r=\varphi(0)=f(0,0)$ the factor $e^{-Br}$ cancels the forward term of $A$ and the price equals $P(0,T)$ for every $T$ of the curve and every pair
-$(a,\sigma)$; the second, the martingale property of the discounted bond prices, is the test of `simulate_short_rate`.
+Mapping: $`r_t`$ is `r` (one value per path), $`t`$ is `t`, $`T`$ is `big_t`, $`A`$ and $`B`$ are `bond_a` and `bond_b`, and $`P(t,T)`$ is the return (one discount
+factor per path). The repricing identity of the invariants above is the first of the two identities that guard the transcription: at $`t=0`$ and
+$`r=\varphi(0)=f(0,0)`$ the factor $`e^{-Br}`$ cancels the forward term of $`A`$ and the price equals $`P(0,T)`$ for every $`T`$ of the curve and every pair
+$`(a,\sigma)`$; the second, the martingale property of the discounted bond prices, is the test of `simulate_short_rate`.
 
 ### `riskvalidation.ccr.hw1f.simulate_state`
 
@@ -144,16 +144,16 @@ def simulate_state(grid: np.ndarray, a: float, sigma: float, n_paths: int, seed:
 - Golden: `a = 0.1`, `sigma = 0.01`, `t = 5`: `Var = 0.00031606` (`1e-4 (1 - e^{-1}) / 0.2`, recomputed); the sample variance of 20,000 antithetic paths lies within 3 standard errors.
 
 Equation (technical report, `12-ccr.tex`, subsubsection "The short-rate model and its fit to today's curve"). The state is simulated by its exact
-transition rather than by an Euler step. On a grid $0=t_0<t_1<\dots<t_K$ with steps $\Delta_i=t_i-t_{i-1}$,
+transition rather than by an Euler step. On a grid $`0=t_0\lt t_1\lt \dots\lt t_K`$ with steps $`\Delta_i=t_i-t_{i-1}`$,
 
-$$
+```math
 x_{t_i}=x_{t_{i-1}}\,e^{-a\Delta_i}+\sigma\sqrt{\frac{1-e^{-2a\Delta_i}}{2a}}\;z_i,\qquad z_i\sim N(0,1)
-$$
+```
 
-so that the law of the path does not depend on the step. The antithetic pairing sets path $i+P/2$ equal to minus path $i$, which fixes the sample mean
-of the state at zero. Mapping: $t_i$ is `grid[i]`, $K+1$ is `len(grid)`, $a$ is `a`, $\sigma$ is `sigma`, $z_i$ is the standard normal draw of the seeded
-generator (`seed`; paired when `antithetic`), and $x_{t_i}$ is the column `i` of the `(P, K)` return, with $P$ equal to `n_paths`. The page's
-`x(t_i) = x(t_{i-1}) e^{-a dt} + sigma sqrt((1 - e^{-2 a dt}) / (2 a)) z` is this equation with `dt` for $\Delta_i$.
+so that the law of the path does not depend on the step. The antithetic pairing sets path $`i+P/2`$ equal to minus path $`i`$, which fixes the sample mean
+of the state at zero. Mapping: $`t_i`$ is `grid[i]`, $`K+1`$ is `len(grid)`, $`a`$ is `a`, $`\sigma`$ is `sigma`, $`z_i`$ is the standard normal draw of the seeded
+generator (`seed`; paired when `antithetic`), and $`x_{t_i}`$ is the column `i` of the `(P, K)` return, with $`P`$ equal to `n_paths`. The page's
+`x(t_i) = x(t_{i-1}) e^{-a dt} + sigma sqrt((1 - e^{-2 a dt}) / (2 a)) z` is this equation with `dt` for $`\Delta_i`$.
 
 ### `riskvalidation.ccr.hw1f.simulate_short_rate`
 
@@ -185,20 +185,20 @@ def bond_option(is_call: bool, strike: float, expiry: float, bond_maturity: floa
 - Invariants: `sigma_p = sigma B(T, S) sqrt((1 - e^{-2 a T}) / (2 a))` and `ZBC = P(0, S) N(h) - K P(0, T) N(h - sigma_p)` with `h = ln(P(0, S) / (K P(0, T))) / sigma_p + sigma_p / 2` (R4, `HullWhite::discountBondOption`; for `a` below `sqrt(eps)` use `sigma B sqrt(T)`); put-call parity `ZBC - ZBP = P(0, S) - K P(0, T)` to `1e-12`; the price is non-negative and agrees with the Monte Carlo of `bond_price` within the Monte Carlo error.
 - Golden: `a = 0.1`, `sigma = 0.01`, `T = 2`, `S = 5`: `sigma_p = 0.033276` (recomputed from the formula, tolerance 5e-7).
 
-Equation (technical report, `12-ccr.tex`, subsubsection "Closed forms: the bond option and the Jamshidian swaption"). For an option expiring at $T$
-on a zero-coupon bond maturing at $S$ with strike $K$ quoted as a bond price,
+Equation (technical report, `12-ccr.tex`, subsubsection "Closed forms: the bond option and the Jamshidian swaption"). For an option expiring at $`T`$
+on a zero-coupon bond maturing at $`S`$ with strike $`K`$ quoted as a bond price,
 
-$$
+```math
 \begin{aligned}
 \sigma_p&=\sigma\,B(T,S)\sqrt{\frac{1-e^{-2aT}}{2a}},\qquad h=\frac{\ln\frac{P(0,S)}{K\,P(0,T)}}{\sigma_p}+\frac{\sigma_p}{2},\\
 \mathrm{ZBC}&=P(0,S)\,N(h)-K\,P(0,T)\,N(h-\sigma_p),
 \end{aligned}
-$$
+```
 
-where $N$ is the standard normal distribution function and $\sigma_p$ is the standard deviation of the log bond price at the expiry; the put follows from
-put-call parity, $\mathrm{ZBC}-\mathrm{ZBP}=P(0,S)-K\,P(0,T)$. Mapping: $K$ is `strike`, $T$ is `expiry`, $S$ is `bond_maturity`, $a$ is `a`, $\sigma$ is `sigma`,
-$P(0,\cdot)$ is `p0`, $B(T,S)$ is `bond_b(expiry, bond_maturity, a)`, and the return is $\mathrm{ZBC}$ when `is_call` is true and $\mathrm{ZBP}$ otherwise.
-The page's invariant states the same $\sigma_p$, $h$ and $\mathrm{ZBC}$.
+where $`N`$ is the standard normal distribution function and $`\sigma_p`$ is the standard deviation of the log bond price at the expiry; the put follows from
+put-call parity, $`\mathrm{ZBC}-\mathrm{ZBP}=P(0,S)-K\,P(0,T)`$. Mapping: $`K`$ is `strike`, $`T`$ is `expiry`, $`S`$ is `bond_maturity`, $`a`$ is `a`, $`\sigma`$ is `sigma`,
+$`P(0,\cdot)`$ is `p0`, $`B(T,S)`$ is `bond_b(expiry, bond_maturity, a)`, and the return is $`\mathrm{ZBC}`$ when `is_call` is true and $`\mathrm{ZBP}`$ otherwise.
+The page's invariant states the same $`\sigma_p`$, $`h`$ and $`\mathrm{ZBC}`$.
 
 ### `riskvalidation.ccr.hw1f.swaption_jamshidian`
 
@@ -211,18 +211,18 @@ def swaption_jamshidian(is_payer: bool, expiry: float, fixed_times: np.ndarray, 
 - Golden: none numeric in the addendum; the C12 bake reconciles the engine against QuantLib 1.44 numerically (sizing B4), and the unit test checks parity and the Monte Carlo agreement.
 
 Equation (technical report, `12-ccr.tex`, subsubsection "Closed forms: the bond option and the Jamshidian swaption"). A European swaption on the swap
-that remains after the expiry $T_e$, with fixed payment times $T_i$, coupon amounts $c_i$ and the nominal $N$ added to the last coupon, is a portfolio of
+that remains after the expiry $`T_e`$, with fixed payment times $`T_i`$, coupon amounts $`c_i`$ and the nominal $`N`$ added to the last coupon, is a portfolio of
 bond options by the decomposition of Jamshidian: every bond price is decreasing in the short rate, so the payoff is exercised exactly when the short rate
-is above a critical rate $r^\ast$ for a payer swaption and below it for a receiver swaption, where $r^\ast$ solves
+is above a critical rate $`r^\ast`$ for a payer swaption and below it for a receiver swaption, where $`r^\ast`$ solves
 
-$$
+```math
 N-\sum_i c_i\,P(T_e,T_i;r^\ast)=0,\qquad \text{Swaption}=\sum_i c_i\,\mathrm{ZBO}\big(K_i=P(T_e,T_i;r^\ast)\big)
-$$
+```
 
-a put on each coupon bond for a payer swaption and a call for a receiver swaption. Mapping: $T_e$ is `expiry`, $T_i$ is `fixed_times[i]`, $c_i$ is
-`fixed_amounts[i]`, $N$ is `nominal` (inferred for constant coupons, required otherwise), $P(T_e,T_i;r)$ is the bond price of `bond_price` (written `R_i(r)`
-in the invariant above), $K_i$ is the strike of each bond option, $\mathrm{ZBO}$ is `bond_option`, the root $r^\ast$ is found by Brent's method on
-$[-10,10]$ to $10^{-12}$, and the return is the Swaption in the money of the nominal.
+a put on each coupon bond for a payer swaption and a call for a receiver swaption. Mapping: $`T_e`$ is `expiry`, $`T_i`$ is `fixed_times[i]`, $`c_i`$ is
+`fixed_amounts[i]`, $`N`$ is `nominal` (inferred for constant coupons, required otherwise), $`P(T_e,T_i;r)`$ is the bond price of `bond_price` (written `R_i(r)`
+in the invariant above), $`K_i`$ is the strike of each bond option, $`\mathrm{ZBO}`$ is `bond_option`, the root $`r^\ast`$ is found by Brent's method on
+$`[-10,10]`$ to $`10^{-12}`$, and the return is the Swaption in the money of the nominal.
 
 ### `riskvalidation.ccr.hw1f.calibrate_ar1`
 
@@ -239,19 +239,19 @@ def calibrate_ar1(dates: list[str], short_rate: np.ndarray, before: str, min_yea
 - Golden: `b = 0.99`, `delta = 0.002`, `dt = 1/12` map to `a = 0.120604` and `sigma = 0.006963` (recomputed from R6 equations 55 to 57, tolerance 5e-7); a series simulated from `simulate_state` with known `a`, `sigma` is recovered within three standard errors.
 
 Equation (technical report, `12-ccr.tex`, subsubsection "Calibration of the mean reversion and the volatility"). Writing
-$x_{t_i}=c+b\,x_{t_{i-1}}+\delta\,\epsilon_i$ with $\epsilon_i$ standard normal and $\Delta$ the sampling step in years, the least-squares estimates
-$(\hat c,\hat b,\hat\delta)$ map to the model by
+$`x_{t_i}=c+b\,x_{t_{i-1}}+\delta\,\epsilon_i`$ with $`\epsilon_i`$ standard normal and $`\Delta`$ the sampling step in years, the least-squares estimates
+$`(\hat c,\hat b,\hat\delta)`$ map to the model by
 
-$$
+```math
 a=-\frac{\ln b}{\Delta},\qquad \theta=\frac{c}{1-b},\qquad
 \sigma=\frac{\delta}{\sqrt{\dfrac{(b^{2}-1)\,\Delta}{2\ln b}}}
-$$
+```
 
-which is the discretisation of the Ornstein-Uhlenbeck process. The standard errors of $a$ and $\sigma$ follow by the delta method from the ordinary least
-squares standard error of $b$ and the normal-theory error $\delta/\sqrt{2(m-2)}$ of the residual spread, with $m$ pairs. Mapping: $x_{t_i}$ is the
-`short_rate` series (the observations strictly before `before`), $\Delta$ is `dt` (default: the median spacing of `dates`, in years), $\hat c$, $\hat b$,
-$\hat\delta$ are the OLS intercept, slope and residual standard deviation (with ddof 1, as the invariant says), $a$ is `Ar1Fit.a`, $\theta$ is
-`Ar1Fit.theta`, $\sigma$ is `Ar1Fit.sigma`, and the standard errors are `a_se` and `sigma_se`. A regression with $b\notin(0,1)$ is not mean-reverting and
+which is the discretisation of the Ornstein-Uhlenbeck process. The standard errors of $`a`$ and $`\sigma`$ follow by the delta method from the ordinary least
+squares standard error of $`b`$ and the normal-theory error $`\delta/\sqrt{2(m-2)}`$ of the residual spread, with $`m`$ pairs. Mapping: $`x_{t_i}`$ is the
+`short_rate` series (the observations strictly before `before`), $`\Delta`$ is `dt` (default: the median spacing of `dates`, in years), $`\hat c`$, $`\hat b`$,
+$`\hat\delta`$ are the OLS intercept, slope and residual standard deviation (with ddof 1, as the invariant says), $`a`$ is `Ar1Fit.a`, $`\theta`$ is
+`Ar1Fit.theta`, $`\sigma`$ is `Ar1Fit.sigma`, and the standard errors are `a_se` and `sigma_se`. A regression with $`b\notin(0,1)`$ is not mean-reverting and
 raises `ValueError`, as the invariant says. The page's `a = -ln b / dt`, `theta = c / (1 - b)` and `sigma = delta / sqrt((b^2 - 1) dt / (2 ln b))`
 are this equation.
 
@@ -294,22 +294,22 @@ def swap_value(swap: Swap, t: float, r: np.ndarray, a: float, sigma: float, p0: 
 - Invariants: the fixed leg is `sum c_i P(t, T_i)` over the fixed payments after `t`. The floating leg resets on the fixed schedule: at a reset date `T_j` the coupon `N tau L_j` with `L_j = (1 / P(T_j, T_{j+1}) - 1) / tau` is fixed and paid at `T_{j+1}`. With `t` ON a reset date (or before the first one) the floating leg is `N (P(t, T_0') - P(t, T_n))` with `T_0' = t` (the next reset at or after `t`) from the affine bond prices and `last_fixing` is not used. With `t` STRICTLY BETWEEN two resets `T_j < t < T_{j+1}` the current coupon is already fixed at `T_j` and the floating leg is `N tau L_j P(t, T_{j+1}) + N (P(t, T_{j+1}) - P(t, T_n))`, which needs the path's fixing: `last_fixing` is required there and its absence raises `ValueError` (the valuation is never silently approximated). A payer value is minus the receiver value of the same terms; at `t = 0` on today's curve with the par fixed rate the value is 0 to `1e-12`; no flows after `t` gives value 0.
 - Golden: a flat curve `P(0, T) = exp(-0.03 T)`, a receiver swap at its par rate has value 0 at `t = 0` for any `a`, `sigma`. With `sigma = 0` and a one-period swap `[0, 0.5]`, at `t = 0.25` (between resets) the floating coupon is `N (e^{0.015} - 1)` paid at 0.5 and the floating leg is `N (e^{0.0075} - e^{-0.0075}) = 0.01500014 N` (recomputed, tolerance 5e-9).
 
-Equation (technical report, `12-ccr.tex`, subsubsection "The value of a swap along a path"). A swap has notional $N$, a fixed rate $K$, fixed payment
-times $T_i$ with accrual fractions $\tau_i$ and fixed coupons $c_i=N K\tau_i$. At a reset date $T_j$ the floating coupon $N\tau L_j$ with
-$L_j=\big(1/P(T_j,T_{j+1})-1\big)/\tau$ is fixed and paid at $T_{j+1}$. Only the flows after the valuation date $t$ are valued (the sticky-date convention
+Equation (technical report, `12-ccr.tex`, subsubsection "The value of a swap along a path"). A swap has notional $`N`$, a fixed rate $`K`$, fixed payment
+times $`T_i`$ with accrual fractions $`\tau_i`$ and fixed coupons $`c_i=N K\tau_i`$. At a reset date $`T_j`$ the floating coupon $`N\tau L_j`$ with
+$`L_j=\big(1/P(T_j,T_{j+1})-1\big)/\tau`$ is fixed and paid at $`T_{j+1}`$. Only the flows after the valuation date $`t`$ are valued (the sticky-date convention
 of the close-out), and the floating leg is
 
-$$
+```math
 \begin{aligned}
 V^{\mathrm{float}}(t)&=N\big(P(t,T_{0}')-P(t,T_n)\big),\quad t\text{ on or before a reset, }T_0'\text{ the next reset},\\
-V^{\mathrm{float}}(t)&=N\tau L_j\,P(t,T_{j+1})+N\big(P(t,T_{j+1})-P(t,T_n)\big),\quad T_j<t<T_{j+1},
+V^{\mathrm{float}}(t)&=N\tau L_j\,P(t,T_{j+1})+N\big(P(t,T_{j+1})-P(t,T_n)\big),\quad T_j\lt t\lt T_{j+1},
 \end{aligned}
-$$
+```
 
-where the second case needs the fixing $L_j$ of the same path; its absence is an error and is never approximated. The value to the bank of a payer swap
-is $V^{\mathrm{float}}-\sum_i c_i P(t,T_i)$ over the remaining payments, and a receiver swap has the opposite sign. Mapping: $N$ is `swap.notional`, $K$ is
-`swap.fixed_rate`, $\tau$ is `1 / swap.fixed_frequency`, $T_i$ are the `cash_flow_times(swap)`, $t$ is `t`, $P(t,T;r_t)$ is the `bond_price` at the path's
-short rate `r`, $L_j$ is `last_fixing` (decimal per year, one per path), and the return is the value of the swap per path, a payer when `swap.is_payer` and
+where the second case needs the fixing $`L_j`$ of the same path; its absence is an error and is never approximated. The value to the bank of a payer swap
+is $`V^{\mathrm{float}}-\sum_i c_i P(t,T_i)`$ over the remaining payments, and a receiver swap has the opposite sign. Mapping: $`N`$ is `swap.notional`, $`K`$ is
+`swap.fixed_rate`, $`\tau`$ is `1 / swap.fixed_frequency`, $`T_i`$ are the `cash_flow_times(swap)`, $`t`$ is `t`, $`P(t,T;r_t)`$ is the `bond_price` at the path's
+short rate `r`, $`L_j`$ is `last_fixing` (decimal per year, one per path), and the return is the value of the swap per path, a payer when `swap.is_payer` and
 minus it for a receiver. The page's two cases of the floating leg are these two lines.
 
 ### `riskvalidation.ccr.swaps.par_fixed_rate`
@@ -345,24 +345,24 @@ def expected_exposure(values: np.ndarray, numeraire: np.ndarray | None = None) -
 - Golden: values `[[-1, 2], [3, -4]]` give `EE = [1.5, 1.0]` and `ENE = [0.5, 2.0]` (arithmetic).
 
 Equations (technical report, `12-ccr.tex`, subsubsection "Exposure measures"; and `17-proposed.tex`, subsection "Reconciliation against reference engines and
-printed answers"). For a netting set of value $V(t)$ and numeraire $N(t)$, the expected exposure and the expected negative exposure are
+printed answers"). For a netting set of value $`V(t)`$ and numeraire $`N(t)`$, the expected exposure and the expected negative exposure are
 
-$$
+```math
 \mathrm{EE}(t)=E\!\left[\frac{\max(V(t),0)}{N(t)}\right],\qquad \mathrm{ENE}(t)=E\!\left[\frac{\max(-V(t),0)}{N(t)}\right]
-$$
+```
 
 the first the exposure to the counterparty and the second the bank's own, reported as a positive number. The Basel style measure is undiscounted,
-$\mathrm{EE}_B(t)=E[\max(V(t),0)]$, and in the simulation measure $\mathrm{EE}_B(t)=\mathrm{EE}(t)/P(0,t)$. With $V_i(t)$ the value on path $i$ and $P$ the number of
+$`\mathrm{EE}_B(t)=E[\max(V(t),0)]`$, and in the simulation measure $`\mathrm{EE}_B(t)=\mathrm{EE}(t)/P(0,t)`$. With $`V_i(t)`$ the value on path $`i`$ and $`P`$ the number of
 paths, the expected exposure and its Monte Carlo standard error are
 
-$$
+```math
 \mathrm{EE}(t)=\mathbb E\!\left[\frac{\max(V(t),0)}{N(t)}\right],\qquad
 \widehat{\mathrm{se}}(t)=\frac{1}{\sqrt{P}}\,\mathrm{sd}_i\!\left(\frac{\max(V_i(t),0)}{N_i(t)}\right)
-$$
+```
 
-Mapping: $V_i(t_k)$ is `values[i, k]`, $N_i(t_k)$ is `numeraire[i, k]` (with `numeraire = None` the denominator is 1, the undiscounted Basel style
-$\mathrm{EE}_B$), $P$ is `values.shape[0]`, $\mathrm{EE}(t_k)$ is `ee[k]` and $\widehat{\mathrm{se}}(t_k)$ is `mc_se[k]` (the page's `std / sqrt(P)`);
-$\mathrm{ENE}$ is the `ee` of `expected_exposure(-values, numeraire)`, as the invariant above states.
+Mapping: $`V_i(t_k)`$ is `values[i, k]`, $`N_i(t_k)`$ is `numeraire[i, k]` (with `numeraire = None` the denominator is 1, the undiscounted Basel style
+$`\mathrm{EE}_B`$), $`P`$ is `values.shape[0]`, $`\mathrm{EE}(t_k)`$ is `ee[k]` and $`\widehat{\mathrm{se}}(t_k)`$ is `mc_se[k]` (the page's `std / sqrt(P)`);
+$`\mathrm{ENE}`$ is the `ee` of `expected_exposure(-values, numeraire)`, as the invariant above states.
 
 ### `riskvalidation.ccr.exposure.effective_ee`
 
@@ -377,12 +377,12 @@ def effective_ee(ee: np.ndarray, current_exposure: float = 0.0) -> np.ndarray: .
 Equation (technical report, `12-ccr.tex`, subsubsection "Exposure measures"; the first expression of the numbered equation of the effective measures).
 The regulatory measure of the internal model method is the running maximum of the expected exposure:
 
-$$
+```math
 \mathrm{EEE}_{t_k}=\max(\mathrm{EEE}_{t_{k-1}},\mathrm{EE}_{t_k})
-$$
+```
 
-with $\mathrm{EEE}_{t_0}$ the current exposure. Mapping: $\mathrm{EE}_{t_k}$ is `ee[k]`, $\mathrm{EEE}_{t_k}$ is the entry `k` of the return, and
-$\mathrm{EEE}_{t_0}$ is `current_exposure` (the report adds that in Contraste the effective EE starts from zero and the current exposure is the
+with $`\mathrm{EEE}_{t_0}`$ the current exposure. Mapping: $`\mathrm{EE}_{t_k}`$ is `ee[k]`, $`\mathrm{EEE}_{t_k}`$ is the entry `k` of the return, and
+$`\mathrm{EEE}_{t_0}`$ is `current_exposure` (the report adds that in Contraste the effective EE starts from zero and the current exposure is the
 replacement cost of the SA-CCR block).
 
 ### `riskvalidation.ccr.exposure.effective_epe`
@@ -398,12 +398,12 @@ def effective_epe(grid: np.ndarray, eff_ee: np.ndarray, horizon: float = 1.0) ->
 Equation (technical report, `12-ccr.tex`, subsubsection "Exposure measures"; the first expression of the second line of the numbered equation of the
 effective measures). The effective expected positive exposure is the time sum of the running maximum over the first year:
 
-$$
+```math
 \mathrm{EEPE}=\sum_{t_k\le\min(1,\,T_{\max})}\mathrm{EEE}_{t_k}\,\Delta t_k
-$$
+```
 
-with $T_{\max}$ the longest maturity. Mapping: $t_k$ is `grid[k]`, $\Delta t_k=t_k-t_{k-1}$ with $t_0=0$, $\mathrm{EEE}_{t_k}$ is `eff_ee[k]`, the bound
-$\min(1,T_{\max})$ is the `horizon` (default 1) capped at the end of the profile, and the return is $\mathrm{EEPE}$. The contract's invariant above
+with $`T_{\max}`$ the longest maturity. Mapping: $`t_k`$ is `grid[k]`, $`\Delta t_k=t_k-t_{k-1}`$ with $`t_0=0`$, $`\mathrm{EEE}_{t_k}`$ is `eff_ee[k]`, the bound
+$`\min(1,T_{\max})`$ is the `horizon` (default 1) capped at the end of the profile, and the return is $`\mathrm{EEPE}`$. The contract's invariant above
 divides this sum by the covered time, `sum_{t_k <= min(1, maturity)} EffectiveEE_k dt_k` normalised so that a constant profile returns its value; the
 report's equation carries no such division, and the two coincide when the covered time is one year (the golden of this function: the grid ends at 1.0).
 For a profile that ends before one year the two differ by the covered time; the contract is unchanged (an open point, listed in the last section of this
@@ -429,17 +429,17 @@ def pfe(values: np.ndarray, quantile: float, seed: int = 0, n_bootstrap: int = 2
 - Invariants: dossier 05 C.1 `PFE_alpha(t) = (inf {x : F_t(x) >= alpha})^+`; non-negative; non-decreasing in the quantile; at least EE for a quantile `q` with `Phi^-1(q) >= phi(0)` (about 0.655) on a symmetric zero-mean normal value (at 0.5 the median is 0 while EE is 0.3989); the standard error is the order-statistic one (`sqrt(q (1 - q) / P) / density`, estimated by the bootstrap of the sample, seeded).
 - Golden: the values `1, 2, ..., 100` at quantile 0.95 give 95 (the inverse empirical distribution).
 
-Equation (technical report, `12-ccr.tex`, subsubsection "Exposure measures"). The potential future exposure at level $q$ is the positive part of the
-$q$-quantile of the value, and netting is stated on the sum of the values:
+Equation (technical report, `12-ccr.tex`, subsubsection "Exposure measures"). The potential future exposure at level $`q`$ is the positive part of the
+$`q`$-quantile of the value, and netting is stated on the sum of the values:
 
-$$
+```math
 \mathrm{PFE}_q(t)=\Big(\inf\{x:F_t(x)\ge q\}\Big)^{+},\qquad \max\Big(\sum_s v_s,0\Big)\le\sum_s\max(v_s,0)
-$$
+```
 
-where $F_t$ is the distribution function of the value; the standard error of the quantile is estimated by the bootstrap of the paths with a fixed seed.
-Mapping: $q$ is `quantile`, $F_t$ is the empirical distribution of column `k` of `values`, $\mathrm{PFE}_q(t_k)$ is `pfe[k]`, the standard error is `mc_se`
+where $`F_t`$ is the distribution function of the value; the standard error of the quantile is estimated by the bootstrap of the paths with a fixed seed.
+Mapping: $`q`$ is `quantile`, $`F_t`$ is the empirical distribution of column `k` of `values`, $`\mathrm{PFE}_q(t_k)`$ is `pfe[k]`, the standard error is `mc_se`
 (bootstrapped with `n_bootstrap` resamples of the generator `seed`). The second expression is the netting inequality that `net_values` and
-`netting_benefit` rest on: $v_s$ is the value of trade `s`, the left side is the netted exposure of `net_values` and the right side is the sum of the
+`netting_benefit` rest on: $`v_s`$ is the value of trade `s`, the left side is the netted exposure of `net_values` and the right side is the sum of the
 single-trade exposures, so `netting_benefit` is non-negative.
 
 ### `riskvalidation.ccr.exposure.net_values`
@@ -475,12 +475,12 @@ def effective_maturity(grid: np.ndarray, ee: np.ndarray, eff_ee: np.ndarray, df:
 Equation (technical report, `12-ccr.tex`, subsubsection "Exposure measures"; the second expression of the second line of the numbered equation of
 the effective measures). The effective maturity is
 
-$$
-M=\min\!\left(5,\ \frac{\sum_{t_k\le1}\mathrm{EEE}_k\Delta t_kdf_k+\sum_{t_k>1}\mathrm{EE}_k\Delta t_kdf_k}{\sum_{t_k\le1}\mathrm{EEE}_k\Delta t_kdf_k}\right)
-$$
+```math
+M=\min\!\left(5,\ \frac{\sum_{t_k\le1}\mathrm{EEE}_k\Delta t_kdf_k+\sum_{t_k\gt 1}\mathrm{EE}_k\Delta t_kdf_k}{\sum_{t_k\le1}\mathrm{EEE}_k\Delta t_kdf_k}\right)
+```
 
-with $df_k$ the discount factors; when every contract matures within the year the effective maturity is 1, and the cap is five years. Mapping: $t_k$ is
-`grid[k]`, $\Delta t_k=t_k-t_{k-1}$, $\mathrm{EE}_k$ is `ee[k]`, $\mathrm{EEE}_k$ is `eff_ee[k]`, $df_k$ is `df[k]`, the cap 5 is `cap`, and the return is $M$ in
+with $`df_k`$ the discount factors; when every contract matures within the year the effective maturity is 1, and the cap is five years. Mapping: $`t_k`$ is
+`grid[k]`, $`\Delta t_k=t_k-t_{k-1}`$, $`\mathrm{EE}_k`$ is `ee[k]`, $`\mathrm{EEE}_k`$ is `eff_ee[k]`, $`df_k`$ is `df[k]`, the cap 5 is `cap`, and the return is $`M`$ in
 years. The page's `M = (sum_{t_k <= 1} EffEE dt df + sum_{t_k > 1} EE dt df) / (sum_{t_k <= 1} EffEE dt df)` is the fraction.
 
 ### `riskvalidation.ccr.exposure.analytic_ee_single_swap`
@@ -493,18 +493,18 @@ def analytic_ee_single_swap(swap: Swap, grid: np.ndarray, a: float, sigma: float
 - Invariants: rung 2 (R4, derived statement): `EE_B(t) = Swaption(0; t) / P(0, t)` where the swaption is the payer one (payer swap) or the receiver one (receiver swap) expiring at `t` on the remaining swap, from `swaption_jamshidian`; flows at or before `t` are excluded (sticky date). The identity holds on the swap's RESET dates only: between resets the remaining swap has a fixed current coupon and is not a forward-starting swap, so a grid point that is neither a reset date nor at or after the maturity raises `ValueError`; the comparison with the Monte Carlo `expected_exposure` (test `ccr.ee_analytic_vs_simulated`) is made at the reset dates, within the Monte Carlo error, on the simulation grid of `swap_values_on_grid`; valid for the risk-neutral measure only (a check of the engine's EE, not a real-world measure).
 - Golden: at the last grid point at or after the maturity the EE is 0.
 
-Equation (technical report, `12-ccr.tex`, subsubsection "The analytic profile of one swap"). Without collateral, $E[\max(V(t),0)/N(t)]$ is by
-risk-neutral pricing the price today of a European option that pays $\max(V(t),0)$ at $t$, that is a swaption expiring at $t$ on the remaining swap, a payer
+Equation (technical report, `12-ccr.tex`, subsubsection "The analytic profile of one swap"). Without collateral, $`E[\max(V(t),0)/N(t)]`$ is by
+risk-neutral pricing the price today of a European option that pays $`\max(V(t),0)`$ at $`t`$, that is a swaption expiring at $`t`$ on the remaining swap, a payer
 swaption for a payer swap and a receiver swaption for a receiver swap. Dividing by the discount factor to the expiry moves the expectation to the
-$t$-forward measure:
+$`t`$-forward measure:
 
-$$
+```math
 \mathrm{EE}_B(t)=\frac{\mathrm{Swaption}(0;t)}{P(0,t)}
-$$
+```
 
-with the swaption of the Jamshidian equation under `swaption_jamshidian` and the flows at or before $t$ excluded. Mapping: $t$ is the entry of `grid`,
-$P(0,t)$ is `p0(t)`, $\mathrm{Swaption}(0;t)$ is `swaption_jamshidian` of the remaining swap (payer or receiver by `swap.is_payer`), and
-$\mathrm{EE}_B(t)$ is the entry of the return. The identity holds on the reset dates of the swap only, which is why the function refuses a grid point that is
+with the swaption of the Jamshidian equation under `swaption_jamshidian` and the flows at or before $`t`$ excluded. Mapping: $`t`$ is the entry of `grid`,
+$`P(0,t)`$ is `p0(t)`, $`\mathrm{Swaption}(0;t)`$ is `swaption_jamshidian` of the remaining swap (payer or receiver by `swap.is_payer`), and
+$`\mathrm{EE}_B(t)`$ is the entry of the return. The identity holds on the reset dates of the swap only, which is why the function refuses a grid point that is
 neither a reset nor at or after the maturity; the report presents it as a derivation from the definition of exposure and not as a result transcribed from a
 paper, valid in the risk-neutral measure of the model.
 
@@ -534,14 +534,14 @@ def credit_support_amount(npv: np.ndarray, independent_amount: float, threshold_
 
 Equation (technical report, `12-ccr.tex`, subsubsection "Collateral, the margin period of risk and initial margin"; the first line of the numbered
 equation of the credit support amount and the delivery amount). With a credit support annex the bank holds collateral against the value. At a margin date
-the credit support amount depends on the netting-set value $\mathrm{NPV}$, the independent amount $IA$ (positive when received) and the thresholds
-$Th_{rec}$ and $Th_{pay}$:
+the credit support amount depends on the netting-set value $`\mathrm{NPV}`$, the independent amount $`IA`$ (positive when received) and the thresholds
+$`Th_{rec}`$ and $`Th_{pay}`$:
 
-$$
-\mathrm{CSA}=\begin{cases}\max(0,\mathrm{NPV}+IA-Th_{rec}), & \mathrm{NPV}+IA\ge0\\ \min(0,\mathrm{NPV}+IA+Th_{pay}), & \mathrm{NPV}+IA<0\end{cases}
-$$
+```math
+\mathrm{CSA}=\begin{cases}\max(0,\mathrm{NPV}+IA-Th_{rec}), & \mathrm{NPV}+IA\ge0\\ \min(0,\mathrm{NPV}+IA+Th_{pay}), & \mathrm{NPV}+IA\lt 0\end{cases}
+```
 
-Mapping: $\mathrm{NPV}$ is `npv`, $IA$ is `independent_amount`, $Th_{rec}$ is `threshold_receive`, $Th_{pay}$ is `threshold_pay`, and $\mathrm{CSA}$ is the
+Mapping: $`\mathrm{NPV}`$ is `npv`, $`IA`$ is `independent_amount`, $`Th_{rec}`$ is `threshold_receive`, $`Th_{pay}`$ is `threshold_pay`, and $`\mathrm{CSA}`$ is the
 return; the page's `x = NPV + IA` is the test variable of the two cases.
 
 ### `riskvalidation.ccr.collateral.delivery_amount`
@@ -555,14 +555,14 @@ def delivery_amount(csa: np.ndarray, collateral: np.ndarray, outstanding_calls: 
 - Golden: `CSA = 100`, `C = 90`, `M = 0`, `MTA = 10` gives 10; `C = 92` gives 0 (the shortfall 8 is below the MTA).
 
 Equation (technical report, `12-ccr.tex`, subsubsection "Collateral, the margin period of risk and initial margin"; the second line of the numbered
-equation of the credit support amount and the delivery amount). The delivery amount is the shortfall of the held collateral $C$ and the outstanding calls
-$M$ against the credit support amount, if it exceeds the minimum transfer amount $MTA$:
+equation of the credit support amount and the delivery amount). The delivery amount is the shortfall of the held collateral $`C`$ and the outstanding calls
+$`M`$ against the credit support amount, if it exceeds the minimum transfer amount $`MTA`$:
 
-$$
-\Delta=\mathrm{CSA}-C-M,\qquad D=\begin{cases}\Delta,&|\Delta|\ge MTA\\0,&|\Delta|<MTA\end{cases}
-$$
+```math
+\Delta=\mathrm{CSA}-C-M,\qquad D=\begin{cases}\Delta,&|\Delta|\ge MTA\\0,&|\Delta|\lt MTA\end{cases}
+```
 
-Mapping: $\mathrm{CSA}$ is `csa`, $C$ is `collateral`, $M$ is `outstanding_calls`, $MTA$ is `mta`, and $D$ is the return.
+Mapping: $`\mathrm{CSA}`$ is `csa`, $`C`$ is `collateral`, $`M`$ is `outstanding_calls`, $`MTA`$ is `mta`, and $`D`$ is the return.
 
 ### `riskvalidation.ccr.collateral.mpor_floor`
 
@@ -595,16 +595,16 @@ def collateralised_exposure(value_closeout: np.ndarray, collateral: np.ndarray) 
 - Golden: the ORE lagged toy example of R3: value 10, collateral 8 gives residual 2.
 
 Equation (technical report, `12-ccr.tex`, subsubsection "Collateral, the margin period of risk and initial margin"). Collateral does not remove the
-exposure, because after a default the bank closes out the netting set only after a margin period of risk $\tau$ during which no margin is received. The
-residual exposure at the default time $t$ is the close-out value $V(t)$ against the collateral that could last be received, $C(t-\tau)$, and it is
+exposure, because after a default the bank closes out the netting set only after a margin period of risk $`\tau`$ during which no margin is received. The
+residual exposure at the default time $`t`$ is the close-out value $`V(t)`$ against the collateral that could last be received, $`C(t-\tau)`$, and it is
 positive even with zero thresholds and zero minimum transfer amount:
 
-$$
+```math
 E_C(t)=\max\big(V(t)-C(t-\tau),\,0\big)
-$$
+```
 
-Mapping: $V(t)$ is `value_closeout` (on the close-out grid, the grid offset by $\tau$), $C(t-\tau)$ is `collateral` (the balance determined at the default
-date minus the margin period of risk), and $E_C(t)$ is the return, per path and grid point. The page's `max(V(t) - C(t), 0)` is this equation with the
+Mapping: $`V(t)`$ is `value_closeout` (on the close-out grid, the grid offset by $`\tau`$), $`C(t-\tau)`$ is `collateral` (the balance determined at the default
+date minus the margin period of risk), and $`E_C(t)`$ is the return, per path and grid point. The page's `max(V(t) - C(t), 0)` is this equation with the
 lag carried by the two grids.
 
 ### `riskvalidation.ccr.collateral.variation_margin_exposure`
@@ -628,18 +628,18 @@ def dynamic_initial_margin(values_now: np.ndarray, values_mpor: np.ndarray, flow
 - Golden: order 0, `X` samples `[-2, -1, 1, 2]` (zero flows, `values_now = 0`), quantile 0.99, `horizon_calendar_days = mpor_calendar_days`: `S = sqrt(2.5) = 1.581139` and `DIM = 2.326348 x 1.581139 = 3.678279` (recomputed; the guide's rounded factor 2.33 gives 3.684053).
 
 Equation (technical report, `12-ccr.tex`, subsubsection "Collateral, the margin period of risk and initial margin"). With the netting-set value
-$\mathrm{NPV}$, the margin period $\Delta_m$ in calendar days and the cash flows $F$ of the period, the change in value over the period is
-$X(t)=\mathrm{NPV}(t+\Delta_m)+F(t,t+\Delta_m)-\mathrm{NPV}(t)$ and the dynamic initial margin is
+$`\mathrm{NPV}`$, the margin period $`\Delta_m`$ in calendar days and the cash flows $`F`$ of the period, the change in value over the period is
+$`X(t)=\mathrm{NPV}(t+\Delta_m)+F(t,t+\Delta_m)-\mathrm{NPV}(t)`$ and the dynamic initial margin is
 
-$$
+```math
 \mathrm{DIM}(t)=\Phi^{-1}(q)\,\sqrt{E_t[X^2]-E_t^2[X]}\;\sqrt{\frac{H}{\Delta_m}},\qquad E_t[X^2]\approx c_0+c_1v+\dots+c_nv^n
-$$
+```
 
-where $\Phi^{-1}(q)$ is the normal quantile of the confidence level, $H$ the horizon of the margin in calendar days, and the conditional second moment is
-regressed over the Monte Carlo paths on a polynomial of the netting-set value $v$. It is a regression proxy and never the ISDA SIMM. Mapping:
-$\mathrm{NPV}(t)$ is `values_now`, $\mathrm{NPV}(t+\Delta_m)$ is `values_mpor`, $F$ is `flows`, $q$ is `quantile`, $H$ is `horizon_calendar_days`,
-$\Delta_m$ is `mpor_calendar_days`, the polynomial degree $n$ is `order` and the variable $v$ is `regressor` (default `values_now`); $\mathrm{DIM}(t)$ is the
-return, per path. The page's invariant fixes $E_t[X]$ as the sample mean and floors the radicand at 0 (`S = sqrt(max(E[X^2] - E[X]^2, 0))`), which the
+where $`\Phi^{-1}(q)`$ is the normal quantile of the confidence level, $`H`$ the horizon of the margin in calendar days, and the conditional second moment is
+regressed over the Monte Carlo paths on a polynomial of the netting-set value $`v`$. It is a regression proxy and never the ISDA SIMM. Mapping:
+$`\mathrm{NPV}(t)`$ is `values_now`, $`\mathrm{NPV}(t+\Delta_m)`$ is `values_mpor`, $`F`$ is `flows`, $`q`$ is `quantile`, $`H`$ is `horizon_calendar_days`,
+$`\Delta_m`$ is `mpor_calendar_days`, the polynomial degree $`n`$ is `order` and the variable $`v`$ is `regressor` (default `values_now`); $`\mathrm{DIM}(t)`$ is the
+return, per path. The page's invariant fixes $`E_t[X]`$ as the sample mean and floors the radicand at 0 (`S = sqrt(max(E[X^2] - E[X]^2, 0))`), which the
 report's equation leaves to the estimator.
 
 ### `riskvalidation.ccr.collateral.apply_initial_margin`
@@ -665,13 +665,13 @@ def survival_from_spread(spread: np.ndarray, t: np.ndarray, lgd: float) -> np.nd
 - Golden: `s = 0.012`, `LGD = 0.6`, `t = 5` gives `exp(-0.1) = 0.904837` (recomputed).
 
 Equation (technical report, `12-ccr.tex`, subsubsection "CVA, DVA and wrong-way risk"; the survival expression of the first line of the numbered equation
-of the unilateral CVA and DVA). With a spread $s$ per year and a loss given default $LGD$ the credit triangle gives the survival probability
+of the unilateral CVA and DVA). With a spread $`s`$ per year and a loss given default $`LGD`$ the credit triangle gives the survival probability
 
-$$
+```math
 S(t)=\exp\!\Big[-\frac{s\,t}{LGD}\Big]
-$$
+```
 
-Mapping: $s$ is `spread`, $t$ is `t`, $LGD$ is `lgd`, and $S(t)$ is the return.
+Mapping: $`s`$ is `spread`, $`t`$ is `t`, $`LGD`$ is `lgd`, and $`S(t)`$ is the return.
 
 ### `riskvalidation.ccr.cva.default_probabilities`
 
@@ -686,11 +686,11 @@ def default_probabilities(survival: np.ndarray) -> np.ndarray: ...
 Equation (technical report, `12-ccr.tex`, subsubsection "CVA, DVA and wrong-way risk"; the default-probability expression of the first line of the numbered
 equation of the unilateral CVA and DVA). The default probability of a bucket is
 
-$$
+```math
 \mathrm{PD}(t_{i-1},t_i)=S(t_{i-1})-S(t_i)
-$$
+```
 
-Mapping: $S(t_i)$ is `survival[i]` (with `survival[0]` at $t_0=0$), and $\mathrm{PD}(t_{i-1},t_i)$ is the entry `i - 1` of the return.
+Mapping: $`S(t_i)`$ is `survival[i]` (with `survival[0]` at $`t_0=0`$), and $`\mathrm{PD}(t_{i-1},t_i)`$ is the entry `i - 1` of the return.
 
 ### `riskvalidation.ccr.cva.cva`
 
@@ -705,13 +705,13 @@ def cva(epe_discounted: np.ndarray, pd: np.ndarray, lgd: float) -> tuple[float, 
 Equation (technical report, `12-ccr.tex`, subsubsection "CVA, DVA and wrong-way risk"; the CVA line of the numbered equation of the unilateral CVA and
 DVA). The unilateral, discretised CVA with independence between exposure and default is
 
-$$
+```math
 \mathrm{CVA}=LGD\sum_i\mathrm{PD}(t_{i-1},t_i)\,\mathrm{EE}(t_i)
-$$
+```
 
-with the discounted expectation $\mathrm{EE}$ of the exposure equation under `expected_exposure`. This is the advanced discretisation of ORE; CVA is a cost
-and is exactly zero at a zero spread, and for given default probabilities it is linear in the loss given default and in the exposure. Mapping: $LGD$ is `lgd`,
-$\mathrm{PD}(t_{i-1},t_i)$ is `pd[i]`, $\mathrm{EE}(t_i)$ is `epe_discounted[i]`, and $\mathrm{CVA}$ is the first return; the terms of the sum are the second
+with the discounted expectation $`\mathrm{EE}`$ of the exposure equation under `expected_exposure`. This is the advanced discretisation of ORE; CVA is a cost
+and is exactly zero at a zero spread, and for given default probabilities it is linear in the loss given default and in the exposure. Mapping: $`LGD`$ is `lgd`,
+$`\mathrm{PD}(t_{i-1},t_i)`$ is `pd[i]`, $`\mathrm{EE}(t_i)`$ is `epe_discounted[i]`, and $`\mathrm{CVA}`$ is the first return; the terms of the sum are the second
 return `terms`. The page's `CVA = sum PD(t_{i-1}, t_i) LGD EPE(t_i)` is this equation.
 
 ### `riskvalidation.ccr.cva.dva`
@@ -727,13 +727,13 @@ def dva(ene_discounted: np.ndarray, pd_bank: np.ndarray, lgd_bank: float) -> tup
 Equation (technical report, `12-ccr.tex`, subsubsection "CVA, DVA and wrong-way risk"; the DVA line of the numbered equation of the unilateral CVA and
 DVA). The unilateral DVA is
 
-$$
+```math
 \mathrm{DVA}=LGD_B\sum_i\mathrm{PD}_B(t_{i-1},t_i)\,\mathrm{ENE}(t_i)
-$$
+```
 
-with the subscript $B$ for the bank's own curve and loss given default; DVA is a benefit, and the simple bilateral value is $\mathrm{CVA}-\mathrm{DVA}$ (the
-first-to-default form is not implemented). Mapping: $LGD_B$ is `lgd_bank`, $\mathrm{PD}_B(t_{i-1},t_i)$ is `pd_bank[i]`, $\mathrm{ENE}(t_i)$ is
-`ene_discounted[i]`, and $\mathrm{DVA}$ is the first return.
+with the subscript $`B`$ for the bank's own curve and loss given default; DVA is a benefit, and the simple bilateral value is $`\mathrm{CVA}-\mathrm{DVA}`$ (the
+first-to-default form is not implemented). Mapping: $`LGD_B`$ is `lgd_bank`, $`\mathrm{PD}_B(t_{i-1},t_i)`$ is `pd_bank[i]`, $`\mathrm{ENE}(t_i)`$ is
+`ene_discounted[i]`, and $`\mathrm{DVA}`$ is the first return.
 
 ### `riskvalidation.ccr.cva.b_from_two_points`
 
@@ -757,20 +757,20 @@ def wwr_calibrate_a(w: np.ndarray, survival_target: np.ndarray, dt: np.ndarray, 
 
 Equations (technical report, `12-ccr.tex`, subsubsection "CVA, DVA and wrong-way risk"; the hazard and calibration lines of the numbered equation of the
 wrong-way risk model). Wrong-way risk is the dependence of the default intensity on the exposure; the hazard rate is an exponential function of the
-portfolio value $w$, and the deterministic part $a(t)$ is calibrated step by step so that the average survival over the paths equals the survival implied
+portfolio value $`w`$, and the deterministic part $`a(t)`$ is calibrated step by step so that the average survival over the paths equals the survival implied
 by the spread:
 
-$$
+```math
 h(t)=\exp\big[a(t)+b\,w(t)\big],\qquad \frac{1}{m}\sum_{j=1}^{m}\exp\Big(-\sum_{i=1}^{k}h_{ij}\Delta t_i\Big)=\exp\Big(-\frac{s_kt_k}{LGD}\Big)\ \ (k=1,2,\dots)
-$$
+```
 
-where $b$ in units of 1/USD million measures the wrong-way ($b>0$) or right-way ($b<0$) dependence, $h_{ij}$ is the hazard on path $j$ at step $i$, $m$ the
-number of paths and $s_k$ the spread to maturity $t_k$. This keeps the unconditional default probability of the counterparty unchanged and moves only its
-dependence on the value. Mapping: $w_{ij}$ is `w[j, i]` (paths by grid points), $m$ is `w.shape[0]`, $\Delta t_i$ is `dt[i]`, $b$ is `b`, $a_k$ is the entry
-`k` of the first return `a`, $h_{ij}$ is the second return `h`, and the right side $\exp(-s_kt_k/LGD)$ is `survival_target[k]` (the page writes it
-`exp(-s_k t_k / (1 - R))`, with $LGD=1-R$). The report adds that the noise term of the original paper's model makes little difference unless it is large
-relative to $w$ and that its working model is the form above; the function carries the noise as the optional `sigma_noise` and `eps`, which at their default
-(`sigma_noise = 0.0`) give the equation exactly. With $b=0$ the hazard does not depend on the path.
+where $`b`$ in units of 1/USD million measures the wrong-way ($`b\gt 0`$) or right-way ($`b\lt 0`$) dependence, $`h_{ij}`$ is the hazard on path $`j`$ at step $`i`$, $`m`$ the
+number of paths and $`s_k`$ the spread to maturity $`t_k`$. This keeps the unconditional default probability of the counterparty unchanged and moves only its
+dependence on the value. Mapping: $`w_{ij}`$ is `w[j, i]` (paths by grid points), $`m`$ is `w.shape[0]`, $`\Delta t_i`$ is `dt[i]`, $`b`$ is `b`, $`a_k`$ is the entry
+`k` of the first return `a`, $`h_{ij}`$ is the second return `h`, and the right side $`\exp(-s_kt_k/LGD)`$ is `survival_target[k]` (the page writes it
+`exp(-s_k t_k / (1 - R))`, with $`LGD=1-R`$). The report adds that the noise term of the original paper's model makes little difference unless it is large
+relative to $`w`$ and that its working model is the form above; the function carries the noise as the optional `sigma_noise` and `eps`, which at their default
+(`sigma_noise = 0.0`) give the equation exactly. With $`b=0`$ the hazard does not depend on the path.
 
 ### `riskvalidation.ccr.cva.wwr_cva`
 
@@ -785,14 +785,14 @@ def wwr_cva(w: np.ndarray, exposure_discounted: np.ndarray, survival_target: np.
 Equation (technical report, `12-ccr.tex`, subsubsection "CVA, DVA and wrong-way risk"; the CVA line of the numbered equation of the wrong-way risk
 model). With the calibrated hazards the CVA with dependence is
 
-$$
+```math
 \mathrm{CVA}=LGD\sum_i\frac{1}{m}\sum_j\mathrm{PD}_{ij}E_{ij}
-$$
+```
 
-where $\mathrm{PD}_{ij}$ is the path-wise default probability of the bucket and $E_{ij}$ the discounted positive exposure. Mapping: $LGD$ is `lgd`, $m$ is
-`w.shape[0]`, $E_{ij}$ is `exposure_discounted[j, i]`, $\mathrm{PD}_{ij}$ is the bucket default probability computed from the hazards of
-`wwr_calibrate_a` with `w`, `survival_target`, `dt` and `b`, and $\mathrm{CVA}$ is the first return, its Monte Carlo error `mc_se` the second. The page's
-`LGD sum_i mean_j [PD_ij E_ij]` is this equation, and with $b=0$ it equals the independent `cva` on the same paths.
+where $`\mathrm{PD}_{ij}`$ is the path-wise default probability of the bucket and $`E_{ij}`$ the discounted positive exposure. Mapping: $`LGD`$ is `lgd`, $`m`$ is
+`w.shape[0]`, $`E_{ij}`$ is `exposure_discounted[j, i]`, $`\mathrm{PD}_{ij}`$ is the bucket default probability computed from the hazards of
+`wwr_calibrate_a` with `w`, `survival_target`, `dt` and `b`, and $`\mathrm{CVA}`$ is the first return, its Monte Carlo error `mc_se` the second. The page's
+`LGD sum_i mean_j [PD_ij E_ij]` is this equation, and with $`b=0`$ it equals the independent `cva` on the same paths.
 
 ## Module `riskvalidation/validation/ccr.py`
 
@@ -865,15 +865,15 @@ def reconcile_ee_profile(ee: np.ndarray, mc_se: np.ndarray, reference_ee: np.nda
 - Golden: identical profiles give green; a point at `3` combined standard errors gives red under the default `k_se = 2`.
 
 Equation (technical report, `17-proposed.tex`, subsection "Reconciliation against reference engines and printed answers"). The engine and the reference
-agree at the report date $t$ when
+agree at the report date $`t`$ when
 
-$$
+```math
 \big|\mathrm{EE}_{\mathrm{eng}}(t)-\mathrm{EE}_{\mathrm{ORE}}(t)\big|\le 2\sqrt{\widehat{\mathrm{se}}_{\mathrm{eng}}(t)^{2}+\widehat{\mathrm{se}}_{\mathrm{ORE}}(t)^{2}}
-$$
+```
 
-with $\widehat{\mathrm{se}}$ the standard error of the equation under `expected_exposure`; the factor 2 is a convention (for independent Gaussian errors a two-sided
-5 percent rule at one date). Mapping: $\mathrm{EE}_{\mathrm{eng}}(t)$ is `ee`, $\widehat{\mathrm{se}}_{\mathrm{eng}}(t)$ is `mc_se`, $\mathrm{EE}_{\mathrm{ORE}}(t)$ is
-`reference_ee`, $\widehat{\mathrm{se}}_{\mathrm{ORE}}(t)$ is `reference_se`, and the factor 2 is the default of `k_se`. The statistic of the function,
+with $`\widehat{\mathrm{se}}`$ the standard error of the equation under `expected_exposure`; the factor 2 is a convention (for independent Gaussian errors a two-sided
+5 percent rule at one date). Mapping: $`\mathrm{EE}_{\mathrm{eng}}(t)`$ is `ee`, $`\widehat{\mathrm{se}}_{\mathrm{eng}}(t)`$ is `mc_se`, $`\mathrm{EE}_{\mathrm{ORE}}(t)`$ is
+`reference_ee`, $`\widehat{\mathrm{se}}_{\mathrm{ORE}}(t)`$ is `reference_se`, and the factor 2 is the default of `k_se`. The statistic of the function,
 `max |ee - reference| / sqrt(mc_se^2 + reference_se^2)`, is the largest value over the grid of the left side divided by the root, and the light is green when it is
 at most `k_se`; the same criterion applies to the effective expected positive exposure and to the CVA computed from the profile.
 
@@ -889,15 +889,15 @@ def pfe_exceedance_backtest(realised: np.ndarray, pfe_forecast: np.ndarray, quan
 - Golden: `N = 100`, `quantile = 0.95` and 5 exceedances give `statistic` 0 and green; 0 exceedances give a likelihood ratio of `-2 N ln(quantile)` = 10.2587 (recomputed) and red.
 
 Equation (technical report, `12-ccr.tex`, subsubsection "The exposure backtest"). The count of exceedances of the PFE forecast by the realised value is
-tested by the Kupiec likelihood ratio of unconditional coverage, for $N$ dates, $x$ exceedances and expected rate $p=1-q$:
+tested by the Kupiec likelihood ratio of unconditional coverage, for $`N`$ dates, $`x`$ exceedances and expected rate $`p=1-q`$:
 
-$$
-LR=-2\ln\!\big[(1-p)^{N-x}p^{x}\big]+2\ln\!\Big[\big(1-\tfrac{x}{N}\big)^{N-x}\big(\tfrac{x}{N}\big)^{x}\Big],\qquad p\text{-value}=\Pr[\chi^2_1>LR]
-$$
+```math
+LR=-2\ln\!\big[(1-p)^{N-x}p^{x}\big]+2\ln\!\Big[\big(1-\tfrac{x}{N}\big)^{N-x}\big(\tfrac{x}{N}\big)^{x}\Big],\qquad p\text{-value}=\Pr[\chi^2_1\gt LR]
+```
 
-Mapping: $N$ is `len(realised)`, $x$ is `n_events` (the number of dates on which `realised` exceeds `pfe_forecast`), $q$ is `quantile` so that $p=1-q$, $LR$
-is `statistic` and the $p$-value is `p_value`. The report states the lights as green at $p\ge0.05$, amber below 0.05 and red below 0.01, the page's
-`Light` line. The page's golden is this equation: at $x=Np$ the second term cancels the first and $LR=0$; at $x=0$ it is $-2N\ln(1-p)=-2N\ln(q)$.
+Mapping: $`N`$ is `len(realised)`, $`x`$ is `n_events` (the number of dates on which `realised` exceeds `pfe_forecast`), $`q`$ is `quantile` so that $`p=1-q`$, $`LR`$
+is `statistic` and the $`p`$-value is `p_value`. The report states the lights as green at $`p\ge0.05`$, amber below 0.05 and red below 0.01, the page's
+`Light` line. The page's golden is this equation: at $`x=Np`$ the second term cancels the first and $`LR=0`$; at $`x=0`$ it is $`-2N\ln(1-p)=-2N\ln(q)`$.
 
 ### `riskvalidation.validation.ccr.pit_exposure_backtest`
 
@@ -910,17 +910,17 @@ def pit_exposure_backtest(realised: np.ndarray, simulated: np.ndarray, critical_
 - Light: when `critical_simulated` is `None` the function returns the `not_evaluated` light with the reason "no simulated critical values" in `notes` and `statistic`, `p_value` and `metric` all null (the iid table values are reported beside a simulated rule, never in its place, and no placeholder number stands in); otherwise: PIT of each realised value by `(i + 1) / (N_sim + 2)` with `1 / (N_sim + 2)` and `(N_sim + 1) / (N_sim + 2)` the tails (R5, Formenti et al. arXiv 1505.04593); `W^2 = -n - sum (2k - 1) / n [ln F(x_k) + ln(1 - F(x_{n+1-k}))]`; green below the simulated 5 percent critical value, amber between the 5 and 1 percent values, red above the 1 percent value; the critical values come from simulating the whole backtest under the model itself with the same dates and overlapping horizons (B5), the iid table values `1.248, 1.610, 1.933, 2.492, 3.880, 4.500, 6.000` (upper-tail probabilities 0.25, 0.15, 0.10, 0.05, 0.01, 0.005, 0.001) reported beside them; the effective sample size is stated.
 - Golden: PITs `(i + 1) / (n + 2)`-uniform give a small `W^2`; the iid table values above; the PITs of a realised path drawn from the model itself have the size of the nominal level, and a halved sigma has power (U9-E2 tests); with PITs `[0.25, 0.5, 0.75]`, `W^2 = 0.269431` (recomputed from the formula, tolerance 5e-7).
 
-Equation (technical report, `12-ccr.tex`, subsubsection "The exposure backtest"). For $P$ simulated values $\hat r^{(1)}<\dots<\hat r^{(P)}$ and a realised
-value $r$, the probability integral transform and the Anderson-Darling distance of the $n$ transforms $F(x_1),\dots,F(x_n)$ ordered increasingly are
+Equation (technical report, `12-ccr.tex`, subsubsection "The exposure backtest"). For $`P`$ simulated values $`\hat r^{(1)}\lt \dots\lt \hat r^{(P)}`$ and a realised
+value $`r`$, the probability integral transform and the Anderson-Darling distance of the $`n`$ transforms $`F(x_1),\dots,F(x_n)`$ ordered increasingly are
 
-$$
-F(r)=\begin{cases}\frac{1}{P+2},&r<\hat r^{(1)}\\[2pt]\frac{i+1}{P+2},&\hat r^{(i)}<r<\hat r^{(i+1)}\\[2pt]\frac{P+1}{P+2},&r>\hat r^{(P)}\end{cases}\qquad
+```math
+F(r)=\begin{cases}\frac{1}{P+2},&r\lt \hat r^{(1)}\\[2pt]\frac{i+1}{P+2},&\hat r^{(i)}\lt r\lt \hat r^{(i+1)}\\[2pt]\frac{P+1}{P+2},&r\gt \hat r^{(P)}\end{cases}\qquad
 W^2=-n-\sum_{k=1}^{n}\frac{2k-1}{n}\Big[\ln F(x_k)+\ln\big(1-F(x_{n+1-k})\big)\Big]
-$$
+```
 
-If the model matches the realised values the transforms are uniform. Mapping: $P$ is the number of columns of `simulated` (the page's `N_sim`), $\hat r^{(i)}$
-is the `i`-th smallest simulated value of a row of `simulated`, $r$ is the entry of `realised`, $n$ is `len(realised)`, $F(x_k)$ is the sorted PIT of the page,
-and $W^2$ is `statistic`; the critical values compared with it come from `critical_simulated` (the simulated 5 and 1 percent values), and without them the
+If the model matches the realised values the transforms are uniform. Mapping: $`P`$ is the number of columns of `simulated` (the page's `N_sim`), $`\hat r^{(i)}`$
+is the `i`-th smallest simulated value of a row of `simulated`, $`r`$ is the entry of `realised`, $`n`$ is `len(realised)`, $`F(x_k)`$ is the sorted PIT of the page,
+and $`W^2`$ is `statistic`; the critical values compared with it come from `critical_simulated` (the simulated 5 and 1 percent values), and without them the
 function returns `not_evaluated`, as the `Light` line says. The page's `(i + 1) / (N_sim + 2)` with tails `1 / (N_sim + 2)` and `(N_sim + 1) / (N_sim + 2)`
 is the first expression, and its `W^2` the second.
 
@@ -956,14 +956,14 @@ def effective_sample_size(pits: np.ndarray, max_lag: int | None = None) -> float
 - Golden: `z = [1, 0, -1, 0]` has `rho_1 = 0` and with `max_lag = 1` gives `ESS = 4` (arithmetic).
 
 Equation (technical report, `12-ccr.tex`, subsubsection "The exposure backtest"). The effective sample size of the transforms is computed from
-$z_i=\Phi^{-1}(\mathrm{PIT}_i)$ and its autocorrelations $\rho_k$ with Bartlett weights, a convention of the contract and not a backtesting standard:
+$`z_i=\Phi^{-1}(\mathrm{PIT}_i)`$ and its autocorrelations $`\rho_k`$ with Bartlett weights, a convention of the contract and not a backtesting standard:
 
-$$
+```math
 \mathrm{ESS}=\frac{n}{1+2\sum_{k=1}^{L}\big(1-\frac{k}{L+1}\big)\rho_k},\qquad L=\lfloor n^{1/3}\rfloor,\qquad 1\le\mathrm{ESS}\le n
-$$
+```
 
-Mapping: $n$ is `len(pits)`, $\mathrm{PIT}_i$ is `pits[i]`, $L$ is `max_lag` (the default is the integer part of `n ** (1/3)`), $\rho_k$ is the sample
-autocorrelation of $z$ at lag $k$, and $\mathrm{ESS}$ is the return, clipped to $[1,n]$. The `effective_sample_size` of `CriticalValues` is this quantity of
+Mapping: $`n`$ is `len(pits)`, $`\mathrm{PIT}_i`$ is `pits[i]`, $`L`$ is `max_lag` (the default is the integer part of `n ** (1/3)`), $`\rho_k`$ is the sample
+autocorrelation of $`z`$ at lag $`k`$, and $`\mathrm{ESS}`$ is the return, clipped to $`[1,n]`$. The `effective_sample_size` of `CriticalValues` is this quantity of
 the first simulated PIT series.
 
 ## UNVERIFIED and open items
@@ -988,6 +988,6 @@ stated in words), `collateralised_exposure` (the equation under it), `variation_
 `eepe_recomputed`, `cva_recomputed`, `path_convergence`, `CriticalValues` and `simulate_pit_critical_values` (the thresholds are described in words).
 
 Two open points of the transcription, with the contract unchanged: (1) the report's equation of the effective expected positive exposure is the plain sum
-$\sum\mathrm{EEE}_{t_k}\Delta t_k$ over the first year, while the contract's invariant of `effective_epe` normalises by the covered time; they coincide for a
-profile that reaches one year and differ for a shorter one; (2) the report writes $E_t^2[X]$ in the dynamic initial margin without saying how it is
+$`\sum\mathrm{EEE}_{t_k}\Delta t_k`$ over the first year, while the contract's invariant of `effective_epe` normalises by the covered time; they coincide for a
+profile that reaches one year and differ for a shorter one; (2) the report writes $`E_t^2[X]`$ in the dynamic initial margin without saying how it is
 estimated, and the contract fixes it as the sample mean.
