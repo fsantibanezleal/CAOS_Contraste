@@ -8,10 +8,13 @@ import { createContext, useContext, type ReactNode } from 'react';
 import { loadAllVariants, useArtifact, type Loaded } from '../../api/artifacts';
 import type { C04Homogeneity, CaseManifest, Finding, ImpactItem, VariantArtifact } from '../../lib/contract.types';
 import { Pending } from '../../workbench/Pending';
+import { QuoteEs } from '../bi';
 import { esDecimals } from '../../workbench/c04/esDecimals';
 import {
   DEFINITION_LABEL,
   ESMA_DEFINITIONS,
+  ESMA_STATEMENT,
+  ESMA_STATEMENT_ES,
   GENERATOR_KEYS,
   GRADES,
   N_GRADES,
@@ -427,7 +430,14 @@ export function C04Results({ manifest }: { manifest: CaseManifest }) {
           `Read from this release's artifacts (pipeline ${manifest.engine.pipeline}, riskvalidation ${manifest.engine.riskvalidation ?? ''}): CEREP's corporate long-term ratings by category, one-year cohorts, each agency's EU entity as ESMA computes its statistics. Every PD names its definition: D2 the default-rate page, D3 the defaults page, D4 the transition page's default column. ${attribution}.`,
           `Leído desde los artefactos de esta versión (cadena de cálculo ${manifest.engine.pipeline}, riskvalidation ${manifest.engine.riskvalidation ?? ''}): las calificaciones corporativas de largo plazo por categoría de CEREP, cohortes de un año, la entidad UE de cada agencia como ESMA calcula sus estadísticas. Cada PD nombra su definición: D2 la página de tasas de incumplimiento, D3 la página de incumplimientos, D4 la columna de incumplimiento de la página de transiciones. ${attribution}.`,
         )}{' '}
-        {pick(ESMA_DEFINITIONS, lang)}
+        {/* the write-up is the one place of the Spanish text that prints ESMA's own words, marked, beside their rendering (R4 B15) */}
+        {lang === 'es' ? (
+          <>
+            <QuoteEs en={ESMA_STATEMENT} es={ESMA_STATEMENT_ES} /> (ESMA).
+          </>
+        ) : (
+          pick(ESMA_DEFINITIONS, lang)
+        )}
       </p>
       <ul data-results="agencies">
         {agencies.map((v) => (

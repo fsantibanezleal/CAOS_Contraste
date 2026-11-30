@@ -1,0 +1,2 @@
+- C04's Spanish views report ESMA's statement on the default definitions of CEREP in indirect speech ("ESMA declara que ..."), without quotation marks: a Spanish rendering no longer stands as if it were the source's own words. The Spanish results of the write-up print the original, marked, then its rendering ("(en español: ...)"); the English text quotes the source as before.
+- The C12 exceedance test expects the expected count of exceedances at one decimal, the form the view prints since the names and short texts unit.

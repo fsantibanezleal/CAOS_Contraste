@@ -76,10 +76,18 @@ export const DEFINITION_HINT: Record<Definition, BiText> = {
     es: 'La columna de incumplimiento de la página de transiciones sobre toda la cohorte, con los retiros en el denominador.',
   },
 };
-/** ESMA's statement, which every PD view repeats (CEREP help file, ESMA65-8-10634). */
+/** ESMA's statement on the default definitions, as the CEREP help file writes it (ESMA65-8-10634). */
+export const ESMA_STATEMENT =
+  'For the purposes of reporting into the CEREP, no deterministic definition of a default event has been set up. Therefore, the definitions might differ for various CRAs';
+/** Its Spanish rendering, printed only beside the original (the Spanish results of the write-up, through `QuoteEs`). */
+export const ESMA_STATEMENT_ES =
+  'Para efectos del reporte a CEREP, no se ha establecido una definición determinista de un evento de incumplimiento. Por lo tanto, las definiciones pueden diferir entre agencias';
+/** ESMA's statement, which every PD view repeats as a plain string (notes, captions, read-outs). The English text quotes the source. The
+ * Spanish text reports it in indirect speech, without quotation marks: a Spanish rendering never stands in quotation marks as if it were
+ * the source's own words (R4 B15, the ruling of 2026-10-27), and a string cannot carry the marked original. */
 export const ESMA_DEFINITIONS: BiText = {
-  en: '"For the purposes of reporting into the CEREP, no deterministic definition of a default event has been set up. Therefore, the definitions might differ for various CRAs" (ESMA).',
-  es: '"Para efectos del reporte a CEREP, no se ha establecido una definición determinista de un evento de incumplimiento. Por lo tanto, las definiciones pueden diferir entre agencias" (ESMA).',
+  en: `"${ESMA_STATEMENT}" (ESMA).`,
+  es: 'ESMA declara que, para efectos del reporte a CEREP, no se ha establecido una definición determinista de un evento de incumplimiento, y que por lo tanto las definiciones pueden diferir entre agencias.',
 };
 
 /** The estimators the Markov family compares with the truth. */
