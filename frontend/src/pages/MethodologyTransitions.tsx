@@ -2,7 +2,7 @@
 // and 16, read at the primary sources on 2026-10-06 and 2026-10-07) and riskvalidation 0.4's docs/transitions
 // pages. Every display equation carries a caption that defines its symbols; every section ends with its references.
 import { Cite, DocSection } from '@fasl-work/caos-app-shell';
-import { Equation, L, P, QuoteEs, Ref, T, useT } from '../content/bi';
+import { Equation, Im, L, P, QuoteEs, Ref, T, Tx, useT } from '../content/bi';
 import { MigrationsExtra, TransitionsExtra } from './MethodologyExtras';
 
 /** The models part: the chain, its estimators, the embedding problem, mobility and the TTC portfolio. */
@@ -37,10 +37,12 @@ export function Migrations() {
         />
         <Equation
           tex={String.raw`L_t(Q) = \exp\Big(\sum_i \Big[\sum_{j \ne i} K_{ij}(t) \log q_{ij} - S_i(t) \sum_{j \ne i} q_{ij}\Big]\Big), \qquad \hat q_{ij} = \frac{K_{ij}(t)}{S_i(t)}, \qquad P(t) = e^{tQ}`}
-          caption={t(
-            'The likelihood of a fully observed path (Smith and dos Reis 2018, after Küchler and Sørensen): K_ij(t) the jumps from i to j up to t, S_i(t) the time spent in i; its maximiser is the duration estimator.',
-            'La verosimilitud de una trayectoria observada completa (Smith y dos Reis 2018, según Küchler y Sørensen): K_ij(t) los saltos de i a j hasta t, S_i(t) el tiempo pasado en i; su maximizador es el estimador de duración.',
-          )}
+          caption={
+            <Tx
+              en="The likelihood of a fully observed path (Smith and dos Reis 2018, after Küchler and Sørensen): $K_{ij}(t)$ the jumps from $i$ to $j$ up to $t$, $S_i(t)$ the time spent in $i$; its maximiser is the duration estimator."
+              es="La verosimilitud de una trayectoria observada completa (Smith y dos Reis 2018, según Küchler y Sørensen): $K_{ij}(t)$ los saltos de $i$ a $j$ hasta $t$, $S_i(t)$ el tiempo pasado en $i$; su maximizador es el estimador de duración."
+            />
+          }
         />
               <h3 className="ct-sub">
           <T en="A generator from snapshots: EM" es="Un generador desde instantáneas: EM" />
@@ -52,7 +54,7 @@ export function Migrations() {
         />
         <Equation
           tex={String.raw`q'_{ij} = \frac{\mathbb{E}_Q[K_{ij} \mid y]}{\mathbb{E}_Q[S_i \mid y]}, \qquad \mathbb{E}_Q[K_{ij} \mid y] = \sum_s \frac{\big(e^{C^{(ij)}_{\gamma} \Delta_s}\big)_{y_s,\, h + y_{s+1}}}{\big(e^{Q \Delta_s}\big)_{y_s,\, y_{s+1}}}, \qquad C^{(ij)}_{\gamma} = \begin{pmatrix} Q & q_{ij}\, e_i e_j^{\top} \\ 0 & Q \end{pmatrix}`}
-          caption={<T en={<>The EM update (<Ref>2.3</Ref>) and its E-step (Proposition <Ref>2.4</Ref>, after Van Loan 1978): y<sub>s</sub> the state at snapshot s, Δ<sub>s</sub> the time to the next one, h the number of states; E[S<sub>i</sub> | y] is the same with the block e<sub>i</sub> e<sub>i</sub>^T. For aggregated counts n<sub>ab</sub> the sums are weighted by n<sub>ab</sub>.</>} es={<>La actualización EM (<Ref>2.3</Ref>) y su paso E (proposición <Ref>2.4</Ref>, según Van Loan 1978): y<sub>s</sub> el estado en la instantánea s, Δ<sub>s</sub> el tiempo hasta la siguiente, h el número de estados; E[S<sub>i</sub> | y] es igual con el bloque e<sub>i</sub> e<sub>i</sub>^T. Para conteos agregados n<sub>ab</sub> las sumas se ponderan por n<sub>ab</sub>.</>} />}
+          caption={<T en={<>The EM update (<Ref>2.3</Ref>) and its E-step (Proposition <Ref>2.4</Ref>, after Van Loan 1978): <Im tex="y_s" /> the state at snapshot <Im tex="s" />, <Im tex="\Delta_s" /> the time to the next one, <Im tex="h" /> the number of states; <Im tex={String.raw`\mathbb{E}[S_i \mid y]`} /> is the same with the block <Im tex={String.raw`e_i e_i^{\top}`} />. For aggregated counts <Im tex="n_{ab}" /> the sums are weighted by <Im tex="n_{ab}" />.</>} es={<>La actualización EM (<Ref>2.3</Ref>) y su paso E (proposición <Ref>2.4</Ref>, según Van Loan 1978): <Im tex="y_s" /> el estado en la instantánea <Im tex="s" />, <Im tex="\Delta_s" /> el tiempo hasta la siguiente, <Im tex="h" /> el número de estados; <Im tex={String.raw`\mathbb{E}[S_i \mid y]`} /> es igual con el bloque <Im tex={String.raw`e_i e_i^{\top}`} />. Para conteos agregados <Im tex="n_{ab}" /> las sumas se ponderan por <Im tex="n_{ab}" />.</>} />}
         />
               <h3 className="ct-sub">
           <T en="The embedding problem" es="El problema de inclusión" />
@@ -98,10 +100,12 @@ export function Migrations() {
         />
         <Equation
           tex={String.raw`W'_t = W'_{t-1}\, T\, I_w + \big(W'_{t-1}\, T\, V_w\big)\, O' \quad (9), \qquad \mathrm{PD}_t = \sum_i w_{t-1, i}\, T_{in}`}
-          caption={t(
-            'Engelmann (2024): I_w the identity whose last diagonal entry is 0 (the write-off), V_w = (0, …, 0, 1)′ the defaulted balance, O the origination mix (summing to 1); the portfolio PD is the default column weighted by the portfolio. Theorem 1 gives W_ttc as the fixed point of (9).',
-            'Engelmann (2024): I_w la identidad cuyo último elemento diagonal es 0 (el castigo), V_w = (0, …, 0, 1)′ el saldo incumplido, O la mezcla de originación (suma 1); la PD de la cartera es la columna de incumplimiento ponderada por la cartera. El Teorema 1 da W_ttc como punto fijo de (9).',
-          )}
+          caption={
+            <Tx
+              en={String.raw`Engelmann (2024): $I_w$ the identity whose last diagonal entry is 0 (the write-off), $V_w = (0, \dots, 0, 1)^{\prime}$ the defaulted balance, $O$ the origination mix (summing to 1); the portfolio PD is the default column weighted by the portfolio. Theorem 1 gives $W_{\mathrm{ttc}}$ as the fixed point of (9).`}
+              es={String.raw`Engelmann (2024): $I_w$ la identidad cuyo último elemento diagonal es 0 (el castigo), $V_w = (0, \dots, 0, 1)^{\prime}$ el saldo incumplido, $O$ la mezcla de originación (suma 1); la PD de la cartera es la columna de incumplimiento ponderada por la cartera. El Teorema 1 da $W_{\mathrm{ttc}}$ como punto fijo de (9).`}
+            />
+          }
         />
               <MigrationsExtra />
       </DocSection>
@@ -111,7 +115,6 @@ export function Migrations() {
 
 /** The tests part: is the chain Markov and the same every year, the ECB statistics, and intervals for a PD by grade. */
 export function TransitionTests() {
-  const t = useT();
   return (
     <>
       <DocSection area="method" kind="classical" title={{ en: 'Time homogeneity', es: 'Homogeneidad temporal' }} refs={['andersongoodman1957', 'dosreis2020', 'landoskodeberg2002', 'ecb2019', 'schuermannhanson2004', 'brown2001']}>
@@ -149,10 +152,12 @@ export function TransitionTests() {
         />
         <Equation
           tex={String.raw`\mathrm{MWB}_{\mathrm{upper}} = \frac{1}{M_u} \sum_{i=1}^{K-1} \sum_{j=i+1}^{K} |i - j|\, N_i\, p_{ij}, \qquad M_u = \sum_{i=1}^{K-1} \max(|i - K|, |i - 1|)\, N_i \sum_{j=i+1}^{K} p_{ij}`}
-          caption={t(
-            'K grades, N_i the ratings in grade i, p_ij the migration rates; MWB_lower sums below the diagonal with its own M_l. Each lies in [0, 1]: 0 when nobody moves, 1 when every mover jumps as far as its grade allows.',
-            'K grados, N_i las calificaciones en el grado i, p_ij las tasas de migración; MWB_inferior suma bajo la diagonal con su propio M_l. Cada uno está en [0, 1]: 0 cuando nadie se mueve, 1 cuando todo el que se mueve salta lo más lejos que su grado permite.',
-          )}
+          caption={
+            <Tx
+              en={String.raw`$K$ grades, $N_i$ the ratings in grade $i$, $p_{ij}$ the migration rates; $\mathrm{MWB}_{\mathrm{lower}}$ sums below the diagonal with its own $M_l$. Each lies in $[0, 1]$: 0 when nobody moves, 1 when every mover jumps as far as its grade allows.`}
+              es={String.raw`$K$ grados, $N_i$ las calificaciones en el grado $i$, $p_{ij}$ las tasas de migración; $\mathrm{MWB}_{\mathrm{lower}}$ suma bajo la diagonal con su propio $M_l$. Cada uno está en $[0, 1]$: 0 cuando nadie se mueve, 1 cuando todo el que se mueve salta lo más lejos que su grado permite.`}
+            />
+          }
         />
               <h3 className="ct-sub">
           <T en="Intervals for a PD by grade" es="Intervalos para una PD por grado" />
