@@ -58,17 +58,13 @@
   <text class="tt" x="16" y="26">C10: fitted asset correlation of the five loan types</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
   <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
-  <text class="tk" x="66" y="353.5" text-anchor="end">0</text>
-  <line class="gr" x1="74" y1="290" x2="696" y2="290"/>
-  <text class="tk" x="66" y="293.5" text-anchor="end">0.1</text>
-  <line class="gr" x1="74" y1="230" x2="696" y2="230"/>
-  <text class="tk" x="66" y="233.5" text-anchor="end">0.2</text>
-  <line class="gr" x1="74" y1="170" x2="696" y2="170"/>
-  <text class="tk" x="66" y="173.5" text-anchor="end">0.3</text>
-  <line class="gr" x1="74" y1="110" x2="696" y2="110"/>
-  <text class="tk" x="66" y="113.5" text-anchor="end">0.4</text>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0.001</text>
+  <line class="gr" x1="74" y1="250" x2="696" y2="250"/>
+  <text class="tk" x="66" y="253.5" text-anchor="end">0.01</text>
+  <line class="gr" x1="74" y1="150" x2="696" y2="150"/>
+  <text class="tk" x="66" y="153.5" text-anchor="end">0.1</text>
   <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
-  <text class="tk" x="66" y="53.5" text-anchor="end">0.5</text>
+  <text class="tk" x="66" y="53.5" text-anchor="end">1</text>
   <text class="tk" text-anchor="middle"><tspan x="136.2" y="366">Commercial and </tspan><tspan x="136.2" y="379">industrial</tspan></text>
   <text class="tk" text-anchor="middle"><tspan x="260.6" y="366">Commercial real </tspan><tspan x="260.6" y="379">estate</tspan></text>
   <text class="tk" text-anchor="middle"><tspan x="385" y="366">Residential real </tspan><tspan x="385" y="379">estate</tspan></text>
@@ -77,33 +73,33 @@
   <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
   <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
   <text class="lb" x="385" y="401" text-anchor="middle">Loan type</text>
-  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Asset correlation</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Asset correlation (log scale)</text>
   <g clip-path="url(#pl)">
-  <rect class="fs0" x="86.44" y="311.79" width="32.17" height="38.21"/>
-  <path class="wk" d="M102.53 327.08 V280.52 M99.53 280.52 H105.53 M99.53 327.08 H105.53"/>
-  <rect class="fs0" x="210.84" y="206.94" width="32.17" height="143.06"/>
-  <path class="wk" d="M226.93 263.61 V106.06 M223.93 106.06 H229.93 M223.93 263.61 H229.93"/>
-  <rect class="fs0" x="335.24" y="342.26" width="32.17" height="7.74"/>
-  <path class="wk" d="M351.33 345.82 V333.32 M348.33 333.32 H354.33 M348.33 345.82 H354.33"/>
-  <rect class="fs0" x="459.64" y="342.36" width="32.17" height="7.64"/>
-  <path class="wk" d="M475.73 345.51 V335.45 M472.73 335.45 H478.73 M472.73 345.51 H478.73"/>
-  <rect class="fs0" x="584.04" y="343.44" width="32.17" height="6.56"/>
-  <path class="wk" d="M600.13 346.15 V337.49 M597.13 337.49 H603.13 M597.13 346.15 H603.13"/>
-  <rect class="fs1" x="119.61" y="324.44" width="32.17" height="25.56"/>
-  <path class="wk" d="M135.7 338.64 V304.67 M132.7 304.67 H138.7 M132.7 338.64 H138.7"/>
-  <rect class="fs1" x="244.01" y="256.41" width="32.17" height="93.59"/>
-  <path class="wk" d="M260.1 318.67 V212.65 M257.1 212.65 H263.1 M257.1 318.67 H263.1"/>
-  <rect class="fs1" x="368.41" y="342.49" width="32.17" height="7.51"/>
-  <path class="wk" d="M384.5 346.79 V336.42 M381.5 336.42 H387.5 M381.5 346.79 H387.5"/>
-  <rect class="fs1" x="492.81" y="342.55" width="32.17" height="7.45"/>
-  <path class="wk" d="M508.9 346.59 V336.93 M505.9 336.93 H511.9 M505.9 346.59 H511.9"/>
-  <rect class="fs1" x="617.21" y="344" width="32.17" height="6"/>
-  <path class="wk" d="M633.3 347.27 V339.39 M630.3 339.39 H636.3 M630.3 347.27 H636.3"/>
-  <rect class="fs2" x="152.79" y="232.33" width="32.17" height="117.67"/>
-  <rect class="fs2" x="277.19" y="191.15" width="32.17" height="158.85"/>
-  <rect class="fs2" x="401.59" y="260" width="32.17" height="90"/>
-  <rect class="fs2" x="525.99" y="326" width="32.17" height="24"/>
-  <rect class="fs2" x="650.39" y="276.55" width="32.17" height="73.45"/>
+  <rect class="fs0" x="86.44" y="169.6" width="32.17" height="180.4"/>
+  <path class="wk" d="M102.53 191.8 V143.63 M99.53 143.63 H105.53 M99.53 191.8 H105.53"/>
+  <rect class="fs0" x="210.84" y="112.26" width="32.17" height="237.74"/>
+  <path class="wk" d="M226.93 134.17 V89.09 M223.93 89.09 H229.93 M223.93 134.17 H229.93"/>
+  <rect class="fs0" x="335.24" y="238.95" width="32.17" height="111.05"/>
+  <path class="wk" d="M351.33 265.68 V205.6 M348.33 205.6 H354.33 M348.33 265.68 H354.33"/>
+  <rect class="fs0" x="459.64" y="239.48" width="32.17" height="110.52"/>
+  <path class="wk" d="M475.73 262.62 V211.53 M472.73 211.53 H478.73 M472.73 262.62 H478.73"/>
+  <rect class="fs0" x="584.04" y="246.13" width="32.17" height="103.87"/>
+  <path class="wk" d="M600.13 269.3 V218.1 M597.13 218.1 H603.13 M597.13 269.3 H603.13"/>
+  <rect class="fs1" x="119.61" y="187.07" width="32.17" height="162.93"/>
+  <path class="wk" d="M135.7 222.28 V162.18 M132.7 162.18 H138.7 M132.7 222.28 H138.7"/>
+  <rect class="fs1" x="244.01" y="130.69" width="32.17" height="219.31"/>
+  <path class="wk" d="M260.1 178.22 V114.03 M257.1 114.03 H263.1 M257.1 178.22 H263.1"/>
+  <rect class="fs1" x="368.41" y="240.27" width="32.17" height="109.73"/>
+  <path class="wk" d="M384.5 277.22 V214.51 M381.5 214.51 H387.5 M381.5 277.22 H387.5"/>
+  <rect class="fs1" x="492.81" y="240.59" width="32.17" height="109.41"/>
+  <path class="wk" d="M508.9 274.5 V216.18 M505.9 216.18 H511.9 M505.9 274.5 H511.9"/>
+  <rect class="fs1" x="617.21" y="249.99" width="32.17" height="100.01"/>
+  <path class="wk" d="M633.3 284.2 V225.25 M630.3 225.25 H636.3 M630.3 284.2 H636.3"/>
+  <rect class="fs2" x="152.79" y="120.75" width="32.17" height="229.25"/>
+  <rect class="fs2" x="277.19" y="107.72" width="32.17" height="242.28"/>
+  <rect class="fs2" x="401.59" y="132.39" width="32.17" height="217.61"/>
+  <rect class="fs2" x="525.99" y="189.79" width="32.17" height="160.21"/>
+  <rect class="fs2" x="650.39" y="141.22" width="32.17" height="208.78"/>
   </g>
   <rect class="fs0" x="74" y="411" width="22" height="9"/>
   <text class="lb lg" x="102" y="419">Maximum likelihood, profile interval</text>

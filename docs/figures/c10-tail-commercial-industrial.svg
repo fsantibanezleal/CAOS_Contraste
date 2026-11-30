@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 472" width="720" height="472" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C10: loss rates and fitted quantiles, commercial and industrial</title>
+  <desc id="de">Yearly net charge-off rate of commercial and industrial loans in C10, fit window 1985 to 2006 and evaluation window 2007 to 2012, with the fitted 95, 99 and 99.9 percent quantiles of the Vasicek distribution (0.02214, 0.03335 and 0.05109). No evaluation year reaches the 99 percent quantile; the highest, 2009, is 0.02303, above the 95 percent quantile and below the 99 percent one. The fit window peaks at 0.01798. A dashed reference line, Fitted 95% quantile, lies at y = 0.02. A dashed reference line, Fitted 99% quantile, lies at y = 0.03. A dashed reference line, Fitted 99.9% quantile, lies at y = 0.05.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="471" rx="6"/>
+  <text class="tt" x="16" y="26">C10: loss rates and fitted quantiles, commercial and industrial</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="250" x2="696" y2="250"/>
+  <text class="tk" x="66" y="253.5" text-anchor="end">0.02</text>
+  <line class="gr" x1="74" y1="150" x2="696" y2="150"/>
+  <text class="tk" x="66" y="153.5" text-anchor="end">0.04</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">0.06</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">1980</text>
+  <line class="gr" x1="229.5" y1="50" x2="229.5" y2="350"/>
+  <text class="tk" x="229.5" y="366" text-anchor="middle">1990</text>
+  <line class="gr" x1="385" y1="50" x2="385" y2="350"/>
+  <text class="tk" x="385" y="366" text-anchor="middle">2000</text>
+  <line class="gr" x1="540.5" y1="50" x2="540.5" y2="350"/>
+  <text class="tk" x="540.5" y="366" text-anchor="middle">2010</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">2020</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Year</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Net charge-off rate (share per year)</text>
+  <g clip-path="url(#pl)">
+  <line class="rf" x1="74" y1="239.28" x2="696" y2="239.28"/>
+  <line class="rf" style="stroke-dasharray: 9 3" x1="74" y1="183.23" x2="696" y2="183.23"/>
+  <line class="rf" style="stroke-dasharray: 1.5 3" x1="74" y1="94.57" x2="696" y2="94.57"/>
+  <circle class="fs0" cx="151.75" cy="283.12" r="4.2"/>
+  <circle class="fs0" cx="167.3" cy="275.38" r="4.2"/>
+  <circle class="fs0" cx="182.85" cy="290.88" r="4.2"/>
+  <circle class="fs0" cx="198.4" cy="293.62" r="4.2"/>
+  <circle class="fs0" cx="213.95" cy="298.38" r="4.2"/>
+  <circle class="fs0" cx="229.5" cy="282.25" r="4.2"/>
+  <circle class="fs0" cx="245.05" cy="260.75" r="4.2"/>
+  <circle class="fs0" cx="260.6" cy="278.38" r="4.2"/>
+  <circle class="fs0" cx="276.15" cy="312.12" r="4.2"/>
+  <circle class="fs0" cx="291.7" cy="337" r="4.2"/>
+  <circle class="fs0" cx="307.25" cy="338.88" r="4.2"/>
+  <circle class="fs0" cx="322.8" cy="337.25" r="4.2"/>
+  <circle class="fs0" cx="338.35" cy="336.75" r="4.2"/>
+  <circle class="fs0" cx="353.9" cy="330.75" r="4.2"/>
+  <circle class="fs0" cx="369.45" cy="322.75" r="4.2"/>
+  <circle class="fs0" cx="385" cy="312.88" r="4.2"/>
+  <circle class="fs0" cx="400.55" cy="281.12" r="4.2"/>
+  <circle class="fs0" cx="416.1" cy="260.12" r="4.2"/>
+  <circle class="fs0" cx="431.65" cy="285.25" r="4.2"/>
+  <circle class="fs0" cx="447.2" cy="322.25" r="4.2"/>
+  <circle class="fs0" cx="462.75" cy="337.25" r="4.2"/>
+  <circle class="fs0" cx="478.3" cy="336" r="4.2"/>
+  <rect class="fs1" x="489.65" y="322.05" width="8.4" height="8.4"/>
+  <rect class="fs1" x="505.2" y="297.68" width="8.4" height="8.4"/>
+  <rect class="fs1" x="520.75" y="230.68" width="8.4" height="8.4"/>
+  <rect class="fs1" x="536.3" y="258.93" width="8.4" height="8.4"/>
+  <rect class="fs1" x="551.85" y="302.55" width="8.4" height="8.4"/>
+  <rect class="fs1" x="567.4" y="321.43" width="8.4" height="8.4"/>
+  </g>
+  <circle class="fs0" cx="85" cy="402" r="4.2"/>
+  <text class="lb lg" x="102" y="406">Fit window</text>
+  <rect class="fs1" x="196.8" y="397.8" width="8.4" height="8.4"/>
+  <text class="lb lg" x="218" y="406">Evaluation window</text>
+  <line class="rf" x1="352.2" y1="402" x2="374.2" y2="402"/>
+  <text class="lb lg" x="380.2" y="406">Fitted 95% quantile</text>
+  <line class="rf" style="stroke-dasharray: 9 3" x1="527.6" y1="402" x2="549.6" y2="402"/>
+  <text class="lb lg" x="555.6" y="406">Fitted 99% quantile</text>
+  <line class="rf" style="stroke-dasharray: 1.5 3" x1="74" y1="420" x2="96" y2="420"/>
+  <text class="lb lg" x="102" y="424">Fitted 99.9% quantile</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C10/commercial-industrial.json, sha256 aabcddf9a72d</text>
+</svg>

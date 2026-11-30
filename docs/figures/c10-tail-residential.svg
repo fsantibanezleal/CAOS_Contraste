@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 472" width="720" height="472" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C10: loss rates and fitted quantiles, residential real estate</title>
+  <desc id="de">Yearly net charge-off rate of residential real estate loans in C10, fit window 1991 to 2006 (1985 to 1990 have no rate) and evaluation window 2007 to 2012, with the fitted 95, 99 and 99.9 percent quantiles (0.00239, 0.00304 and 0.00395). The fit window stays at or below 0.00235. In 2007 the rate is 0.00263, between the 95 and 99 percent quantiles; 2008 to 2012 are 0.01372, 0.02332, 0.02113, 0.01568 and 0.01353, all above the 99.9 percent quantile. Series 'Fit window' has 6 missing values (null in the document); no marker is drawn there. A dashed reference line, Fitted 95% quantile, lies at y = 0. A dashed reference line, Fitted 99% quantile, lies at y = 0. A dashed reference line, Fitted 99.9% quantile, lies at y = 0.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="471" rx="6"/>
+  <text class="tt" x="16" y="26">C10: loss rates and fitted quantiles, residential real estate</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="290" x2="696" y2="290"/>
+  <text class="tk" x="66" y="293.5" text-anchor="end">0.005</text>
+  <line class="gr" x1="74" y1="230" x2="696" y2="230"/>
+  <text class="tk" x="66" y="233.5" text-anchor="end">0.010</text>
+  <line class="gr" x1="74" y1="170" x2="696" y2="170"/>
+  <text class="tk" x="66" y="173.5" text-anchor="end">0.015</text>
+  <line class="gr" x1="74" y1="110" x2="696" y2="110"/>
+  <text class="tk" x="66" y="113.5" text-anchor="end">0.020</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">0.025</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">1990</text>
+  <line class="gr" x1="198.4" y1="50" x2="198.4" y2="350"/>
+  <text class="tk" x="198.4" y="366" text-anchor="middle">1995</text>
+  <line class="gr" x1="322.8" y1="50" x2="322.8" y2="350"/>
+  <text class="tk" x="322.8" y="366" text-anchor="middle">2000</text>
+  <line class="gr" x1="447.2" y1="50" x2="447.2" y2="350"/>
+  <text class="tk" x="447.2" y="366" text-anchor="middle">2005</text>
+  <line class="gr" x1="571.6" y1="50" x2="571.6" y2="350"/>
+  <text class="tk" x="571.6" y="366" text-anchor="middle">2010</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">2015</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Year</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Net charge-off rate (share per year)</text>
+  <g clip-path="url(#pl)">
+  <line class="rf" x1="74" y1="321.32" x2="696" y2="321.32"/>
+  <line class="rf" style="stroke-dasharray: 9 3" x1="74" y1="313.54" x2="696" y2="313.54"/>
+  <line class="rf" style="stroke-dasharray: 1.5 3" x1="74" y1="302.6" x2="696" y2="302.6"/>
+  <circle class="fs0" cx="98.88" cy="326.9" r="4.2"/>
+  <circle class="fs0" cx="123.76" cy="322.7" r="4.2"/>
+  <circle class="fs0" cx="148.64" cy="326.3" r="4.2"/>
+  <circle class="fs0" cx="173.52" cy="331.7" r="4.2"/>
+  <circle class="fs0" cx="198.4" cy="335.9" r="4.2"/>
+  <circle class="fs0" cx="223.28" cy="338.9" r="4.2"/>
+  <circle class="fs0" cx="248.16" cy="339.5" r="4.2"/>
+  <circle class="fs0" cx="273.04" cy="341" r="4.2"/>
+  <circle class="fs0" cx="297.92" cy="336.2" r="4.2"/>
+  <circle class="fs0" cx="322.8" cy="335.9" r="4.2"/>
+  <circle class="fs0" cx="347.68" cy="321.8" r="4.2"/>
+  <circle class="fs0" cx="372.56" cy="331.4" r="4.2"/>
+  <circle class="fs0" cx="397.44" cy="326.9" r="4.2"/>
+  <circle class="fs0" cx="422.32" cy="338" r="4.2"/>
+  <circle class="fs0" cx="447.2" cy="341" r="4.2"/>
+  <circle class="fs0" cx="472.08" cy="338" r="4.2"/>
+  <rect class="fs1" x="492.76" y="314.3" width="8.4" height="8.4"/>
+  <rect class="fs1" x="517.64" y="181.1" width="8.4" height="8.4"/>
+  <rect class="fs1" x="542.52" y="65.9" width="8.4" height="8.4"/>
+  <rect class="fs1" x="567.4" y="92.3" width="8.4" height="8.4"/>
+  <rect class="fs1" x="592.28" y="157.7" width="8.4" height="8.4"/>
+  <rect class="fs1" x="617.16" y="183.5" width="8.4" height="8.4"/>
+  </g>
+  <circle class="fs0" cx="85" cy="402" r="4.2"/>
+  <text class="lb lg" x="102" y="406">Fit window</text>
+  <rect class="fs1" x="196.8" y="397.8" width="8.4" height="8.4"/>
+  <text class="lb lg" x="218" y="406">Evaluation window</text>
+  <line class="rf" x1="352.2" y1="402" x2="374.2" y2="402"/>
+  <text class="lb lg" x="380.2" y="406">Fitted 95% quantile</text>
+  <line class="rf" style="stroke-dasharray: 9 3" x1="527.6" y1="402" x2="549.6" y2="402"/>
+  <text class="lb lg" x="555.6" y="406">Fitted 99% quantile</text>
+  <line class="rf" style="stroke-dasharray: 1.5 3" x1="74" y1="420" x2="96" y2="420"/>
+  <text class="lb lg" x="102" y="424">Fitted 99.9% quantile</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C10/residential.json, sha256 a4d83a97e719</text>
+</svg>

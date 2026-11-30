@@ -34,7 +34,7 @@
       "chart": "bar",
       "orient": "h",
       "title": "C10: VaR of the illustrative credit-card portfolio by model",
-      "alt": "Value at risk of the illustrative credit-card portfolio of C10 (USD 100 million) at 99 and 99.9 percent for the eight rungs of the ladder. At 99.9 percent: 3.74 million USD for the large homogeneous portfolio, 3.87 for the one-factor Gaussian copula, 3.61 for the Gaussian copula with sector factors, 15.60 for the Student-t copula, 3.83 for CreditRisk+, 3.83 for the granularity adjustment and 3.87 for importance sampling of the Gaussian copula; at 99 percent 3.18, 3.28, 3.10, 10.94, 3.26, 3.22 and 3.27. Importance sampling of the Student-t copula is not evaluated (its measures are null) and has no bar.",
+      "alt": "Value at risk of the illustrative credit-card portfolio of C10 (USD 100 million) at 99 and 99.9 percent for the eight rungs of the ladder. At 99.9 percent: 3.74 million USD for the large homogeneous portfolio, 3.87 for the one-factor Gaussian copula, 3.61 for the Gaussian copula with sector factors, 15.60 for the Student-t copula, 3.83 for CreditRisk+, 3.83 for the granularity adjustment and 3.87 for importance sampling of the Gaussian copula; at 99 percent 3.18, 3.28, 3.11, 10.94, 3.26, 3.22 and 3.27. Importance sampling of the Student-t copula is not evaluated (its measures are null) and has no bar.",
       "x": {"label": "Model of the ladder"},
       "y": {"label": "Value at risk (USD million)", "tick_factor": 1e-06},
       "series": [
@@ -73,7 +73,7 @@
       "title": "C10: fitted asset correlation of the five loan types",
       "alt": "Asset correlation of the five loan types of C10 fitted on the years before 2007: the maximum-likelihood estimate with its 95 percent profile interval, the method-of-moments estimate with its bootstrap interval and the IRB correlation of the class. Commercial and industrial 0.064 (0.038 to 0.116), 0.043 (0.019 to 0.076) and 0.196; commercial real estate 0.238 (0.144 to 0.407), 0.156 (0.052 to 0.229) and 0.265; residential 0.013, 0.013 and 0.150; credit cards 0.013, 0.012 and 0.040; other consumer 0.011, 0.010 and 0.122.",
       "x": {"label": "Loan type"},
-      "y": {"label": "Asset correlation", "min": 0},
+      "y": {"label": "Asset correlation (log scale)", "scale": "log"},
       "series": [
         {"label": "Maximum likelihood, profile interval", "each": [
           {"document": "data/derived/C10/commercial-industrial.json", "x": "Commercial and industrial", "y": "/outputs/fit/maximum_likelihood/rho/estimate", "lo": "/outputs/fit/maximum_likelihood/rho/ci_low", "hi": "/outputs/fit/maximum_likelihood/rho/ci_high"},
@@ -99,22 +99,93 @@
       ]
     },
     {
-      "id": "c10-tail-position-by-loan-type",
+      "id": "c10-tail-commercial-industrial",
       "kind": "chart",
-      "chart": "line",
-      "title": "C10: the 2007-2012 years in the distribution fitted before them",
-      "alt": "Value of the distribution fitted before 2007 at each evaluation year's net charge-off rate, 2007 to 2012, for the five loan types of C10, with the dashed 99 percent level. Residential real estate is 0.9719 in 2007 and 1.0 from 2008 to 2012, so five years are above 0.99; other consumer is 0.9658, 0.9997, 1.0 and 0.9982 in 2007 to 2010, above 0.99 in three years (2008 to 2010); credit cards reaches 0.9999 in 2009 and 2010 (two years); commercial real estate peaks at 0.9657 and commercial and industrial at 0.9562, so neither passes 0.99.",
+      "chart": "points",
+      "title": "C10: loss rates and fitted quantiles, commercial and industrial",
+      "alt": "Yearly net charge-off rate of commercial and industrial loans in C10, fit window 1985 to 2006 and evaluation window 2007 to 2012, with the fitted 95, 99 and 99.9 percent quantiles of the Vasicek distribution (0.02214, 0.03335 and 0.05109). No evaluation year reaches the 99 percent quantile; the highest, 2009, is 0.02303, above the 95 percent quantile and below the 99 percent one. The fit window peaks at 0.01798.",
       "x": {"label": "Year"},
-      "y": {"label": "Fitted distribution function at the year's rate", "min": 0, "max": 1},
+      "y": {"label": "Net charge-off rate (share per year)", "min": 0},
       "refs": [
-        {"axis": "y", "value": {"document": "data/derived/C10/credit-cards.json", "pointer": "/outputs/backtest/rows/1/level"}, "label": "99% level"}
+        {"axis": "y", "value": {"document": "data/derived/C10/commercial-industrial.json", "pointer": "/outputs/fitted_distribution/quantiles/2/value"}, "label": "Fitted 95% quantile"},
+        {"axis": "y", "value": {"document": "data/derived/C10/commercial-industrial.json", "pointer": "/outputs/fitted_distribution/quantiles/3/value"}, "label": "Fitted 99% quantile"},
+        {"axis": "y", "value": {"document": "data/derived/C10/commercial-industrial.json", "pointer": "/outputs/fitted_distribution/quantiles/4/value"}, "label": "Fitted 99.9% quantile"}
       ],
       "series": [
-        {"label": "Commercial and industrial", "document": "data/derived/C10/commercial-industrial.json", "x": "/outputs/annual_rates/*[window=evaluation]/year", "y": "/outputs/annual_rates/*[window=evaluation]/fitted_cdf"},
-        {"label": "Commercial real estate", "document": "data/derived/C10/commercial-real-estate.json", "x": "/outputs/annual_rates/*[window=evaluation]/year", "y": "/outputs/annual_rates/*[window=evaluation]/fitted_cdf"},
-        {"label": "Residential real estate", "document": "data/derived/C10/residential.json", "x": "/outputs/annual_rates/*[window=evaluation]/year", "y": "/outputs/annual_rates/*[window=evaluation]/fitted_cdf"},
-        {"label": "Credit cards", "document": "data/derived/C10/credit-cards.json", "x": "/outputs/annual_rates/*[window=evaluation]/year", "y": "/outputs/annual_rates/*[window=evaluation]/fitted_cdf"},
-        {"label": "Other consumer", "document": "data/derived/C10/other-consumer.json", "x": "/outputs/annual_rates/*[window=evaluation]/year", "y": "/outputs/annual_rates/*[window=evaluation]/fitted_cdf"}
+        {"label": "Fit window", "document": "data/derived/C10/commercial-industrial.json", "x": "/outputs/annual_rates/*[window=fit]/year", "y": "/outputs/annual_rates/*[window=fit]/loss_rate"},
+        {"label": "Evaluation window", "document": "data/derived/C10/commercial-industrial.json", "x": "/outputs/annual_rates/*[window=evaluation]/year", "y": "/outputs/annual_rates/*[window=evaluation]/loss_rate"}
+      ]
+    },
+    {
+      "id": "c10-tail-commercial-real-estate",
+      "kind": "chart",
+      "chart": "points",
+      "title": "C10: loss rates and fitted quantiles, commercial real estate",
+      "alt": "Yearly net charge-off rate of commercial real estate loans in C10, fit window 1991 to 2006 (1985 to 1990 have no rate) and evaluation window 2007 to 2012, with the fitted 95, 99 and 99.9 percent quantiles (0.01853, 0.04421 and 0.10091). No evaluation year reaches the 99 percent quantile; the highest, 2010, is 0.02350 and 2009 is 0.02337, above the 95 percent quantile only. The fit window peaks at 0.02005.",
+      "x": {"label": "Year"},
+      "y": {"label": "Net charge-off rate (share per year)", "min": 0},
+      "refs": [
+        {"axis": "y", "value": {"document": "data/derived/C10/commercial-real-estate.json", "pointer": "/outputs/fitted_distribution/quantiles/2/value"}, "label": "Fitted 95% quantile"},
+        {"axis": "y", "value": {"document": "data/derived/C10/commercial-real-estate.json", "pointer": "/outputs/fitted_distribution/quantiles/3/value"}, "label": "Fitted 99% quantile"},
+        {"axis": "y", "value": {"document": "data/derived/C10/commercial-real-estate.json", "pointer": "/outputs/fitted_distribution/quantiles/4/value"}, "label": "Fitted 99.9% quantile"}
+      ],
+      "series": [
+        {"label": "Fit window", "document": "data/derived/C10/commercial-real-estate.json", "x": "/outputs/annual_rates/*[window=fit]/year", "y": "/outputs/annual_rates/*[window=fit]/loss_rate"},
+        {"label": "Evaluation window", "document": "data/derived/C10/commercial-real-estate.json", "x": "/outputs/annual_rates/*[window=evaluation]/year", "y": "/outputs/annual_rates/*[window=evaluation]/loss_rate"}
+      ]
+    },
+    {
+      "id": "c10-tail-residential",
+      "kind": "chart",
+      "chart": "points",
+      "title": "C10: loss rates and fitted quantiles, residential real estate",
+      "alt": "Yearly net charge-off rate of residential real estate loans in C10, fit window 1991 to 2006 (1985 to 1990 have no rate) and evaluation window 2007 to 2012, with the fitted 95, 99 and 99.9 percent quantiles (0.00239, 0.00304 and 0.00395). The fit window stays at or below 0.00235. In 2007 the rate is 0.00263, between the 95 and 99 percent quantiles; 2008 to 2012 are 0.01372, 0.02332, 0.02113, 0.01568 and 0.01353, all above the 99.9 percent quantile.",
+      "x": {"label": "Year"},
+      "y": {"label": "Net charge-off rate (share per year)", "min": 0},
+      "refs": [
+        {"axis": "y", "value": {"document": "data/derived/C10/residential.json", "pointer": "/outputs/fitted_distribution/quantiles/2/value"}, "label": "Fitted 95% quantile"},
+        {"axis": "y", "value": {"document": "data/derived/C10/residential.json", "pointer": "/outputs/fitted_distribution/quantiles/3/value"}, "label": "Fitted 99% quantile"},
+        {"axis": "y", "value": {"document": "data/derived/C10/residential.json", "pointer": "/outputs/fitted_distribution/quantiles/4/value"}, "label": "Fitted 99.9% quantile"}
+      ],
+      "series": [
+        {"label": "Fit window", "document": "data/derived/C10/residential.json", "x": "/outputs/annual_rates/*[window=fit]/year", "y": "/outputs/annual_rates/*[window=fit]/loss_rate"},
+        {"label": "Evaluation window", "document": "data/derived/C10/residential.json", "x": "/outputs/annual_rates/*[window=evaluation]/year", "y": "/outputs/annual_rates/*[window=evaluation]/loss_rate"}
+      ]
+    },
+    {
+      "id": "c10-tail-credit-cards",
+      "kind": "chart",
+      "chart": "points",
+      "title": "C10: loss rates and fitted quantiles, credit cards",
+      "alt": "Yearly net charge-off rate of credit cards in C10, fit window 1985 to 2006 and evaluation window 2007 to 2012, with the fitted 95, 99 and 99.9 percent quantiles (0.06068, 0.07056 and 0.08305). The evaluation rates are 0.03993, 0.05580, 0.09438, 0.09408, 0.05680 and 0.03990: 2009 and 2010 are above the 99.9 percent quantile and the other four are below the 95 percent one. The fit window peaks at 0.06400.",
+      "x": {"label": "Year"},
+      "y": {"label": "Net charge-off rate (share per year)", "min": 0},
+      "refs": [
+        {"axis": "y", "value": {"document": "data/derived/C10/credit-cards.json", "pointer": "/outputs/fitted_distribution/quantiles/2/value"}, "label": "Fitted 95% quantile"},
+        {"axis": "y", "value": {"document": "data/derived/C10/credit-cards.json", "pointer": "/outputs/fitted_distribution/quantiles/3/value"}, "label": "Fitted 99% quantile"},
+        {"axis": "y", "value": {"document": "data/derived/C10/credit-cards.json", "pointer": "/outputs/fitted_distribution/quantiles/4/value"}, "label": "Fitted 99.9% quantile"}
+      ],
+      "series": [
+        {"label": "Fit window", "document": "data/derived/C10/credit-cards.json", "x": "/outputs/annual_rates/*[window=fit]/year", "y": "/outputs/annual_rates/*[window=fit]/loss_rate"},
+        {"label": "Evaluation window", "document": "data/derived/C10/credit-cards.json", "x": "/outputs/annual_rates/*[window=evaluation]/year", "y": "/outputs/annual_rates/*[window=evaluation]/loss_rate"}
+      ]
+    },
+    {
+      "id": "c10-tail-other-consumer",
+      "kind": "chart",
+      "chart": "points",
+      "title": "C10: loss rates and fitted quantiles, other consumer",
+      "alt": "Yearly net charge-off rate of other consumer loans in C10, fit window 1985 to 2006 and evaluation window 2007 to 2012, with the fitted 95, 99 and 99.9 percent quantiles (0.01479, 0.01769 and 0.02150). The evaluation rates are 0.01550, 0.02332, 0.03060, 0.02057, 0.01405 and 0.01030: 2008 and 2009 are above the 99.9 percent quantile, 2010 is above the 99 percent one, 2007 is between the 95 and 99 percent quantiles and 2011 and 2012 are below the 95 percent one.",
+      "x": {"label": "Year"},
+      "y": {"label": "Net charge-off rate (share per year)", "min": 0},
+      "refs": [
+        {"axis": "y", "value": {"document": "data/derived/C10/other-consumer.json", "pointer": "/outputs/fitted_distribution/quantiles/2/value"}, "label": "Fitted 95% quantile"},
+        {"axis": "y", "value": {"document": "data/derived/C10/other-consumer.json", "pointer": "/outputs/fitted_distribution/quantiles/3/value"}, "label": "Fitted 99% quantile"},
+        {"axis": "y", "value": {"document": "data/derived/C10/other-consumer.json", "pointer": "/outputs/fitted_distribution/quantiles/4/value"}, "label": "Fitted 99.9% quantile"}
+      ],
+      "series": [
+        {"label": "Fit window", "document": "data/derived/C10/other-consumer.json", "x": "/outputs/annual_rates/*[window=fit]/year", "y": "/outputs/annual_rates/*[window=fit]/loss_rate"},
+        {"label": "Evaluation window", "document": "data/derived/C10/other-consumer.json", "x": "/outputs/annual_rates/*[window=evaluation]/year", "y": "/outputs/annual_rates/*[window=evaluation]/loss_rate"}
       ]
     },
     {
@@ -123,7 +194,7 @@
       "chart": "line",
       "title": "C10: distribution function of the loss by model, credit cards",
       "alt": "Distribution function of the loss of the illustrative credit-card portfolio of C10, from 0.99 to 1.0, on the 64-point loss grid of five rungs: the large homogeneous portfolio, the one-factor and the sector-factor Gaussian copulas, the Student-t copula and CreditRisk+, with the dashed line at the 99.9 percent level. The four curves that are not the Student-t copula rise through the 99.9 percent line at about 4 million USD (their 99.9 percent values at risk are 3.74, 3.87, 3.61 and 3.83 million); the Student-t copula crosses it at about 15 million USD (its value at risk is 15.60 million).",
-      "x": {"label": "Loss of the portfolio (USD million)", "tick_factor": 1e-06, "min": 2000000},
+      "x": {"label": "Loss of the portfolio (USD million)", "tick_factor": 1e-06},
       "y": {"label": "Distribution function of the loss", "min": 0.99, "max": 1},
       "refs": [
         {"axis": "y", "value": {"document": "data/derived/C10/credit-cards.json", "pointer": "/outputs/rungs/0/measures/1/level"}, "label": "99.9% level"}
