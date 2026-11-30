@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 454" width="720" height="454" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C18: other consumer charge-offs, back-cast 2008 to 2009</title>
+  <desc id="de">Net charge-off rate of other consumer by quarter, 2008 Q1 to 2009 Q4, as a decimal share of the balance: the rate realised, the rate predicted by the OLS satellite and by the vector autoregression conditioned on the realised GDP growth, both fitted to 2007 Q4. The realised rate peaks at 0.0336; the OLS satellite peaks at 0.0186 and the vector autoregression at 0.0188; the root mean squared errors are 0.0117 and 0.0110.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
+  <text class="tt" x="16" y="26">C18: other consumer charge-offs, back-cast 2008 to 2009</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0.010</text>
+  <line class="gr" x1="74" y1="290" x2="696" y2="290"/>
+  <text class="tk" x="66" y="293.5" text-anchor="end">0.015</text>
+  <line class="gr" x1="74" y1="230" x2="696" y2="230"/>
+  <text class="tk" x="66" y="233.5" text-anchor="end">0.020</text>
+  <line class="gr" x1="74" y1="170" x2="696" y2="170"/>
+  <text class="tk" x="66" y="173.5" text-anchor="end">0.025</text>
+  <line class="gr" x1="74" y1="110" x2="696" y2="110"/>
+  <text class="tk" x="66" y="113.5" text-anchor="end">0.030</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">0.035</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">2008-01</text>
+  <line class="gr" x1="151.43" y1="50" x2="151.43" y2="350"/>
+  <text class="tk" x="151.43" y="366" text-anchor="middle">2008-04</text>
+  <line class="gr" x1="228.86" y1="50" x2="228.86" y2="350"/>
+  <text class="tk" x="228.86" y="366" text-anchor="middle">2008-07</text>
+  <line class="gr" x1="307.14" y1="50" x2="307.14" y2="350"/>
+  <text class="tk" x="307.14" y="366" text-anchor="middle">2008-10</text>
+  <line class="gr" x1="385.43" y1="50" x2="385.43" y2="350"/>
+  <text class="tk" x="385.43" y="366" text-anchor="middle">2009-01</text>
+  <line class="gr" x1="462.01" y1="50" x2="462.01" y2="350"/>
+  <text class="tk" x="462.01" y="366" text-anchor="middle">2009-04</text>
+  <line class="gr" x1="539.44" y1="50" x2="539.44" y2="350"/>
+  <text class="tk" x="539.44" y="366" text-anchor="middle">2009-07</text>
+  <line class="gr" x1="617.72" y1="50" x2="617.72" y2="350"/>
+  <text class="tk" x="617.72" y="366" text-anchor="middle">2009-10</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">2010-01</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Quarter end</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Net charge-off rate (decimal)</text>
+  <g clip-path="url(#pl)">
+  <path class="ls0" fill="none" stroke-width="2" stroke-linejoin="round" d="M150.58 232.4 L228.01 207.2 L306.29 176 L384.57 144.8 L461.15 110 L538.59 66.8 L616.87 89.6 L695.15 144.8"/>
+  <circle class="fs0" cx="150.58" cy="232.4" r="2.6"/>
+  <circle class="fs0" cx="228.01" cy="207.2" r="2.6"/>
+  <circle class="fs0" cx="306.29" cy="176" r="2.6"/>
+  <circle class="fs0" cx="384.57" cy="144.8" r="2.6"/>
+  <circle class="fs0" cx="461.15" cy="110" r="2.6"/>
+  <circle class="fs0" cx="538.59" cy="66.8" r="2.6"/>
+  <circle class="fs0" cx="616.87" cy="89.6" r="2.6"/>
+  <circle class="fs0" cx="695.15" cy="144.8" r="2.6"/>
+  <path class="ls1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4" d="M150.58 264.92 L228.01 261.25 L306.29 272.08 L384.57 267.43 L461.15 247.05 L538.59 260.29 L616.87 293.66 L695.15 325.38"/>
+  <circle class="fs1" cx="150.58" cy="264.92" r="2.6"/>
+  <circle class="fs1" cx="228.01" cy="261.25" r="2.6"/>
+  <circle class="fs1" cx="306.29" cy="272.08" r="2.6"/>
+  <circle class="fs1" cx="384.57" cy="267.43" r="2.6"/>
+  <circle class="fs1" cx="461.15" cy="247.05" r="2.6"/>
+  <circle class="fs1" cx="538.59" cy="260.29" r="2.6"/>
+  <circle class="fs1" cx="616.87" cy="293.66" r="2.6"/>
+  <circle class="fs1" cx="695.15" cy="325.38" r="2.6"/>
+  <path class="ls2" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="2 3" d="M150.58 264.55 L228.01 261.94 L306.29 274.4 L384.57 267.31 L461.15 244.89 L538.59 250.51 L616.87 273.83 L695.15 300.9"/>
+  <circle class="fs2" cx="150.58" cy="264.55" r="2.6"/>
+  <circle class="fs2" cx="228.01" cy="261.94" r="2.6"/>
+  <circle class="fs2" cx="306.29" cy="274.4" r="2.6"/>
+  <circle class="fs2" cx="384.57" cy="267.31" r="2.6"/>
+  <circle class="fs2" cx="461.15" cy="244.89" r="2.6"/>
+  <circle class="fs2" cx="538.59" cy="250.51" r="2.6"/>
+  <circle class="fs2" cx="616.87" cy="273.83" r="2.6"/>
+  <circle class="fs2" cx="695.15" cy="300.9" r="2.6"/>
+  </g>
+  <line class="ls0" stroke-width="2" x1="74" y1="402" x2="96" y2="402"/>
+  <text class="lb lg" x="102" y="406">Realised</text>
+  <line class="ls1" stroke-width="2" stroke-dasharray="7 4" x1="176.8" y1="402" x2="198.8" y2="402"/>
+  <text class="lb lg" x="204.8" y="406">OLS satellite</text>
+  <line class="ls2" stroke-width="2" stroke-dasharray="2 3" x1="312.6" y1="402" x2="334.6" y2="402"/>
+  <text class="lb lg" x="340.6" y="406">VAR conditional forecast</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C18/models-banco-andino.json, sha256 76b77e27b339</text>
+</svg>

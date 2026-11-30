@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 496" width="720" height="496" role="img" aria-labelledby="ti de">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 528" width="720" height="528" role="img" aria-labelledby="ti de">
   <style>
     svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
     .bg { stroke-width: 1; }
@@ -50,8 +50,8 @@
     }
   </style>
   <title id="ti">C18: CET1 ratio over three years under each scenario</title>
-  <desc id="de">Loss-only CET1 ratio of Banco Andino, as a decimal share of the risk-weighted assets, at the end of years 1, 2 and 3 under four scenarios, from the 11 percent jump-off: the Fed baseline falls to 0.0942, the NGFS delayed transition to 0.0917, the EBA adverse to 0.0709 and the Fed severely adverse to 0.0736. No earnings are credited, so even the baseline ends below the jump-off.</desc>
-  <rect class="bg" x="0.5" y="0.5" width="719" height="495" rx="6"/>
+  <desc id="de">Loss-only CET1 ratio of Banco Andino, as a decimal share of the risk-weighted assets, at the end of years 1, 2 and 3 under four scenarios, from the 11 percent jump-off: the Fed baseline falls to 0.0942, the NGFS delayed transition to 0.0917, the EBA adverse to 0.0709 and the Fed severely adverse to 0.0736. No earnings are credited, so even the baseline ends below the jump-off. The dashed lines mark the jump-off ratio of 0.11 and the legal minimum stack of 0.0906. A dashed reference line, CET1 ratio at the jump-off, lies at y = 0.11. A dashed reference line, Legal minimum stack, lies at y = 0.09.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="527" rx="6"/>
   <text class="tt" x="16" y="26">C18: CET1 ratio over three years under each scenario</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
   <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
@@ -79,6 +79,8 @@
   <text class="lb" x="385" y="388" text-anchor="middle">Year of the planning horizon</text>
   <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">CET1 ratio (decimal of RWA)</text>
   <g clip-path="url(#pl)">
+  <line class="rf" x1="74" y1="50" x2="696" y2="50"/>
+  <line class="rf" style="stroke-dasharray: 9 3" x1="74" y1="195.31" x2="696" y2="195.31"/>
   <path class="ls0" fill="none" stroke-width="2" stroke-linejoin="round" d="M74 86.76 L385 125.42 L696 168.44"/>
   <circle class="fs0" cx="74" cy="86.76" r="2.6"/>
   <circle class="fs0" cx="385" cy="125.42" r="2.6"/>
@@ -104,8 +106,13 @@
   <text class="lb lg" x="433" y="406">EBA adverse</text>
   <line class="ls3" stroke-width="2" stroke-dasharray="8 3 2 3" x1="527.6" y1="402" x2="549.6" y2="402"/>
   <text class="lb lg" x="555.6" y="406">Fed severely adverse</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C18/baseline.json, sha256 a4625043cdf3</text>
-  <text class="cp" x="74" y="457">Source: data/derived/C18/ngfs-delayed-transition.json, sha256 dea195175d2c</text>
-  <text class="cp" x="74" y="471">Source: data/derived/C18/eba-2025-adverse.json, sha256 a63630a984ae</text>
-  <text class="cp" x="74" y="485">Source: data/derived/C18/fed-2026-severely-adverse.json, sha256 d2b5c91858be</text>
+  <line class="rf" x1="74" y1="420" x2="96" y2="420"/>
+  <text class="lb lg" x="102" y="424">CET1 ratio at the jump-off</text>
+  <line class="rf" style="stroke-dasharray: 9 3" x1="295.6" y1="420" x2="317.6" y2="420"/>
+  <text class="lb lg" x="323.6" y="424">Legal minimum stack</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C18/baseline.json, sha256 a4625043cdf3</text>
+  <text class="cp" x="74" y="475">Source: data/derived/C18/ngfs-delayed-transition.json, sha256 dea195175d2c</text>
+  <text class="cp" x="74" y="489">Source: data/derived/C18/eba-2025-adverse.json, sha256 a63630a984ae</text>
+  <text class="cp" x="74" y="503">Source: data/derived/C18/fed-2026-severely-adverse.json, sha256 d2b5c91858be</text>
+  <text class="cp" x="74" y="517">Source: data/derived/C18/reverse-stress.json, sha256 fc11c1c44aa6</text>
 </svg>

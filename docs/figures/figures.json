@@ -1366,7 +1366,7 @@
       "chart": "line",
       "title": "C18: CET1 ratio over three years under each scenario",
       "derived_only": "The figure draws the loss-only CET1 ratio, a decimal share of the risk-weighted assets, of Banco Andino at the end of each of the three years under the Fed baseline path of data/derived/C18/baseline.json and under the three scenario documents. The NGFS delayed transition curve is three capital ratios that the case computes from the losses its satellites project on that path: a result, not a series or an extract of the NGFS scenario (ngfs-phase-v, derived-only). The risk-weighted assets rest on ratios of the Banco Santander-Chile Form 20-F 2025 (santander-chile-20f-2025, derived-only, ratios only). The derived-only class allows committed results and never raw rows.",
-      "alt": "Loss-only CET1 ratio of Banco Andino, as a decimal share of the risk-weighted assets, at the end of years 1, 2 and 3 under four scenarios, from the 11 percent jump-off: the Fed baseline falls to 0.0942, the NGFS delayed transition to 0.0917, the EBA adverse to 0.0709 and the Fed severely adverse to 0.0736. No earnings are credited, so even the baseline ends below the jump-off.",
+      "alt": "Loss-only CET1 ratio of Banco Andino, as a decimal share of the risk-weighted assets, at the end of years 1, 2 and 3 under four scenarios, from the 11 percent jump-off: the Fed baseline falls to 0.0942, the NGFS delayed transition to 0.0917, the EBA adverse to 0.0709 and the Fed severely adverse to 0.0736. No earnings are credited, so even the baseline ends below the jump-off. The dashed lines mark the jump-off ratio of 0.11 and the legal minimum stack of 0.0906.",
       "x": {"label": "Year of the planning horizon"},
       "y": {"label": "CET1 ratio (decimal of RWA)"},
       "series": [
@@ -1374,6 +1374,10 @@
         {"label": "NGFS delayed transition", "document": "data/derived/C18/ngfs-delayed-transition.json", "x": "/outputs/headline_cet1/rows/*/year", "y": "/outputs/headline_cet1/rows/*/cet1_ratio"},
         {"label": "EBA adverse", "document": "data/derived/C18/eba-2025-adverse.json", "x": "/outputs/headline_cet1/rows/*/year", "y": "/outputs/headline_cet1/rows/*/cet1_ratio"},
         {"label": "Fed severely adverse", "document": "data/derived/C18/fed-2026-severely-adverse.json", "x": "/outputs/headline_cet1/rows/*/year", "y": "/outputs/headline_cet1/rows/*/cet1_ratio"}
+      ],
+      "refs": [
+        {"axis": "y", "value": {"document": "data/derived/C18/baseline.json", "pointer": "/outputs/capital_start/cet1_ratio"}, "label": "CET1 ratio at the jump-off"},
+        {"axis": "y", "value": {"document": "data/derived/C18/reverse-stress.json", "pointer": "/outputs/failure_point/stack/total"}, "label": "Legal minimum stack"}
       ]
     },
     {
@@ -1402,6 +1406,235 @@
       "series": [
         {"label": "Euler contribution", "document": "data/derived/C18/baseline.json", "x": "/outputs/aggregation/euler/allocation/*/risk", "y": "/outputs/aggregation/euler/allocation/*/contribution_clp_m"},
         {"label": "Standalone shortfall", "document": "data/derived/C18/baseline.json", "x": "/outputs/aggregation/marginals/*/risk", "y": "/outputs/aggregation/marginals/*/es_clp_m"}
+      ]
+    },
+    {
+      "id": "c18-aggregation-band-by-method",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C18: economic capital by aggregation method, two correlations",
+      "derived_only": "The figure draws the economic capital of each aggregation method of the case, in CLP million, results of the case's own simulations read from the aggregation block of data/derived/C18/baseline.json and of data/derived/C18/t-copula-baseline.json (the same block under a market-credit correlation of 0.8). The block reads no scenario path, so no series or value of the NGFS scenario (ngfs-phase-v, derived-only) is drawn. The market marginal is scaled by a ratio of the Banco Santander-Chile Form 20-F 2025 (santander-chile-20f-2025, derived-only, ratios only). The derived-only class allows committed results and aggregates and never raw rows, and no row is drawn.",
+      "alt": "Economic capital in CLP billion of the eight rows of the dependence band of C18 at one year and 99.9 percent, under the correlation of the case and under a market-credit correlation of 0.8: lower bound 118,517 million, simple sum 658,046, variance-covariance 528,106 and 568,520, Gaussian copula 491,974 and 551,569, t copula with 4, 8 and 30 degrees of freedom 552,389, 528,320, 499,128 (587,531, 577,065, 557,223 under the stress), worst case 823,332.",
+      "x": {"label": "Aggregation method (t copula with 4, 8 and 30 degrees of freedom)"},
+      "y": {"label": "Economic capital (CLP billion)", "tick_factor": 0.001},
+      "series": [
+        {"label": "Correlation of the case", "each": [{"document": "data/derived/C18/baseline.json", "x": "Lower bound", "y": "/outputs/aggregation/band/0/capital_clp_m"}, {"document": "data/derived/C18/baseline.json", "x": "Simple sum", "y": "/outputs/aggregation/band/1/capital_clp_m"}, {"document": "data/derived/C18/baseline.json", "x": "Variance-covariance", "y": "/outputs/aggregation/band/2/capital_clp_m"}, {"document": "data/derived/C18/baseline.json", "x": "Gaussian copula", "y": "/outputs/aggregation/band/3/capital_clp_m"}, {"document": "data/derived/C18/baseline.json", "x": "t copula, 4 d.f.", "y": "/outputs/aggregation/band/4/capital_clp_m"}, {"document": "data/derived/C18/baseline.json", "x": "t copula, 8 d.f.", "y": "/outputs/aggregation/band/5/capital_clp_m"}, {"document": "data/derived/C18/baseline.json", "x": "t copula, 30 d.f.", "y": "/outputs/aggregation/band/6/capital_clp_m"}, {"document": "data/derived/C18/baseline.json", "x": "Worst case", "y": "/outputs/aggregation/band/7/capital_clp_m"}]},
+        {"label": "Market-credit correlation 0.8", "each": [{"document": "data/derived/C18/t-copula-baseline.json", "x": "Lower bound", "y": "/outputs/correlation_stress/aggregation/band/0/capital_clp_m"}, {"document": "data/derived/C18/t-copula-baseline.json", "x": "Simple sum", "y": "/outputs/correlation_stress/aggregation/band/1/capital_clp_m"}, {"document": "data/derived/C18/t-copula-baseline.json", "x": "Variance-covariance", "y": "/outputs/correlation_stress/aggregation/band/2/capital_clp_m"}, {"document": "data/derived/C18/t-copula-baseline.json", "x": "Gaussian copula", "y": "/outputs/correlation_stress/aggregation/band/3/capital_clp_m"}, {"document": "data/derived/C18/t-copula-baseline.json", "x": "t copula, 4 d.f.", "y": "/outputs/correlation_stress/aggregation/band/4/capital_clp_m"}, {"document": "data/derived/C18/t-copula-baseline.json", "x": "t copula, 8 d.f.", "y": "/outputs/correlation_stress/aggregation/band/5/capital_clp_m"}, {"document": "data/derived/C18/t-copula-baseline.json", "x": "t copula, 30 d.f.", "y": "/outputs/correlation_stress/aggregation/band/6/capital_clp_m"}, {"document": "data/derived/C18/t-copula-baseline.json", "x": "Worst case", "y": "/outputs/correlation_stress/aggregation/band/7/capital_clp_m"}]}
+      ]
+    },
+    {
+      "id": "c18-t-copula-capital-by-nu",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C18: t-copula capital against the degrees of freedom",
+      "derived_only": "The figure draws the economic capital of each aggregation method of the case, in CLP million, results of the case's own simulations read from the aggregation block of data/derived/C18/baseline.json and of data/derived/C18/t-copula-baseline.json (the same block under a market-credit correlation of 0.8). The block reads no scenario path, so no series or value of the NGFS scenario (ngfs-phase-v, derived-only) is drawn. The market marginal is scaled by a ratio of the Banco Santander-Chile Form 20-F 2025 (santander-chile-20f-2025, derived-only, ratios only). The derived-only class allows committed results and aggregates and never raw rows, and no row is drawn.",
+      "alt": "Economic capital in CLP billion of the t copula at 4, 8 and 30 degrees of freedom, on a logarithmic axis, under the correlation of the case (552,389, 528,320, 499,128 million) and under a market-credit correlation of 0.8 (587,531, 577,065, 557,223 million), with the Gaussian copula of the case at 491,974 million as a dashed line. The capital falls as the degrees of freedom rise and stays above the Gaussian copula.",
+      "x": {"label": "Degrees of freedom of the t copula", "scale": "log"},
+      "y": {"label": "Economic capital (CLP billion)", "tick_factor": 0.001},
+      "refs": [
+        {"axis": "y", "value": {"document": "data/derived/C18/baseline.json", "pointer": "/outputs/aggregation/band/3/capital_clp_m"}, "label": "Gaussian copula, correlation of the case"}
+      ],
+      "series": [
+        {"label": "t copula, correlation of the case", "document": "data/derived/C18/baseline.json", "x": "/outputs/aggregation/band/*[method=t-copula]/nu", "y": "/outputs/aggregation/band/*[method=t-copula]/capital_clp_m"},
+        {"label": "t copula, market-credit correlation 0.8", "document": "data/derived/C18/t-copula-baseline.json", "x": "/outputs/correlation_stress/aggregation/band/*[method=t-copula]/nu", "y": "/outputs/correlation_stress/aggregation/band/*[method=t-copula]/capital_clp_m"}
+      ]
+    },
+    {
+      "id": "c18-backcast-commercial-industrial",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C18: commercial and industrial charge-offs, back-cast 2020 to 2025",
+      "derived_only": "The figure draws the quarterly net charge-off rate of commercial and industrial predicted out of time by the satellite fitted on 1985 to 2019 and the rate realised in 2020 to 2025, both from the back-cast block of data/derived/C18/baseline.json. The realised rates are the Federal Reserve Board's charge-off series (fed-chargeoff, mirror-allowed) and the regressors the Federal Reserve's historic table (fed-stress-tests, mirror-allowed; data-pipeline/pipeline/cases/c18/satellites.py:22-23). The NGFS scenario (ngfs-phase-v, derived-only), which the document lists, is neither drawn nor read by this block, which is identical in the four scenario documents.",
+      "alt": "Net charge-off rate of commercial and industrial by quarter, 2020 to 2025, as a decimal share of the balance: the rate predicted out of time by the satellite fitted to 2019 and the realised rate. The prediction peaks at 0.0269 in 2020-06-30 and the realised rate at 0.0059 in 2020-06-30; the root mean squared error is 0.0055.",
+      "x": {"label": "Quarter end", "scale": "date"},
+      "y": {"label": "Net charge-off rate (decimal)"},
+      "series": [
+        {"label": "Predicted by the satellite", "document": "data/derived/C18/baseline.json", "x": "/outputs/backcast/per_loan_type/0/quarters/*/quarter_end", "y": "/outputs/backcast/per_loan_type/0/quarters/*/predicted"},
+        {"label": "Realised", "document": "data/derived/C18/baseline.json", "x": "/outputs/backcast/per_loan_type/0/quarters/*/quarter_end", "y": "/outputs/backcast/per_loan_type/0/quarters/*/realised"}
+      ]
+    },
+    {
+      "id": "c18-backcast-commercial-real-estate",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C18: commercial real estate charge-offs, back-cast 2020 to 2025",
+      "derived_only": "The figure draws the quarterly net charge-off rate of commercial real estate predicted out of time by the satellite fitted on 1985 to 2019 and the rate realised in 2020 to 2025, both from the back-cast block of data/derived/C18/baseline.json. The realised rates are the Federal Reserve Board's charge-off series (fed-chargeoff, mirror-allowed) and the regressors the Federal Reserve's historic table (fed-stress-tests, mirror-allowed; data-pipeline/pipeline/cases/c18/satellites.py:22-23). The NGFS scenario (ngfs-phase-v, derived-only), which the document lists, is neither drawn nor read by this block, which is identical in the four scenario documents.",
+      "alt": "Net charge-off rate of commercial real estate by quarter, 2020 to 2025, as a decimal share of the balance: the rate predicted out of time by the satellite fitted to 2019 and the realised rate. The prediction peaks at 0.0342 in 2020-06-30 and the realised rate at 0.0026 in 2023-12-31; the root mean squared error is 0.0079.",
+      "x": {"label": "Quarter end", "scale": "date"},
+      "y": {"label": "Net charge-off rate (decimal)"},
+      "series": [
+        {"label": "Predicted by the satellite", "document": "data/derived/C18/baseline.json", "x": "/outputs/backcast/per_loan_type/1/quarters/*/quarter_end", "y": "/outputs/backcast/per_loan_type/1/quarters/*/predicted"},
+        {"label": "Realised", "document": "data/derived/C18/baseline.json", "x": "/outputs/backcast/per_loan_type/1/quarters/*/quarter_end", "y": "/outputs/backcast/per_loan_type/1/quarters/*/realised"}
+      ]
+    },
+    {
+      "id": "c18-backcast-residential",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C18: residential real estate charge-offs, back-cast 2020 to 2025",
+      "derived_only": "The figure draws the quarterly net charge-off rate of residential real estate predicted out of time by the satellite fitted on 1985 to 2019 and the rate realised in 2020 to 2025, both from the back-cast block of data/derived/C18/baseline.json. The realised rates are the Federal Reserve Board's charge-off series (fed-chargeoff, mirror-allowed) and the regressors the Federal Reserve's historic table (fed-stress-tests, mirror-allowed; data-pipeline/pipeline/cases/c18/satellites.py:22-23). The NGFS scenario (ngfs-phase-v, derived-only), which the document lists, is neither drawn nor read by this block, which is identical in the four scenario documents.",
+      "alt": "Net charge-off rate of residential real estate by quarter, 2020 to 2025, as a decimal share of the balance: the rate predicted out of time by the satellite fitted to 2019 and the realised rate. The prediction peaks at 0.0252 in 2020-06-30 and the realised rate at 0.0001 in 2023-06-30; the root mean squared error is 0.0068.",
+      "x": {"label": "Quarter end", "scale": "date"},
+      "y": {"label": "Net charge-off rate (decimal)"},
+      "series": [
+        {"label": "Predicted by the satellite", "document": "data/derived/C18/baseline.json", "x": "/outputs/backcast/per_loan_type/2/quarters/*/quarter_end", "y": "/outputs/backcast/per_loan_type/2/quarters/*/predicted"},
+        {"label": "Realised", "document": "data/derived/C18/baseline.json", "x": "/outputs/backcast/per_loan_type/2/quarters/*/quarter_end", "y": "/outputs/backcast/per_loan_type/2/quarters/*/realised"}
+      ]
+    },
+    {
+      "id": "c18-backcast-other-consumer",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C18: other consumer charge-offs, back-cast 2020 to 2025",
+      "derived_only": "The figure draws the quarterly net charge-off rate of other consumer predicted out of time by the satellite fitted on 1985 to 2019 and the rate realised in 2020 to 2025, both from the back-cast block of data/derived/C18/baseline.json. The realised rates are the Federal Reserve Board's charge-off series (fed-chargeoff, mirror-allowed) and the regressors the Federal Reserve's historic table (fed-stress-tests, mirror-allowed; data-pipeline/pipeline/cases/c18/satellites.py:22-23). The NGFS scenario (ngfs-phase-v, derived-only), which the document lists, is neither drawn nor read by this block, which is identical in the four scenario documents.",
+      "alt": "Net charge-off rate of other consumer by quarter, 2020 to 2025, as a decimal share of the balance: the rate predicted out of time by the satellite fitted to 2019 and the realised rate. The prediction peaks at 0.0257 in 2020-06-30 and the realised rate at 0.0123 in 2025-09-30; the root mean squared error is 0.0051.",
+      "x": {"label": "Quarter end", "scale": "date"},
+      "y": {"label": "Net charge-off rate (decimal)"},
+      "series": [
+        {"label": "Predicted by the satellite", "document": "data/derived/C18/baseline.json", "x": "/outputs/backcast/per_loan_type/4/quarters/*/quarter_end", "y": "/outputs/backcast/per_loan_type/4/quarters/*/predicted"},
+        {"label": "Realised", "document": "data/derived/C18/baseline.json", "x": "/outputs/backcast/per_loan_type/4/quarters/*/quarter_end", "y": "/outputs/backcast/per_loan_type/4/quarters/*/realised"}
+      ]
+    },
+    {
+      "id": "c18-backcast-2008-commercial-industrial",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C18: commercial and industrial charge-offs, back-cast 2008 to 2009",
+      "derived_only": "The figure draws the quarterly net charge-off rate of commercial and industrial predicted by the satellite and by the vector autoregression, fitted to 2007 Q4, and the rate realised in 2008 and 2009 from the vector autoregression block of data/derived/C18/models-banco-andino.json. The block is fitted on and scored against the Federal Reserve Board's historic table (fed-stress-tests, mirror-allowed) and charge-off rates (fed-chargeoff, mirror-allowed) and nothing else (data-pipeline/pipeline/cases/c18/stress_rungs.py:6). The NGFS scenario (ngfs-phase-v, derived-only), which the document lists, is neither drawn nor read by this block, and no row of a source is drawn, only fitted results and scores.",
+      "alt": "Net charge-off rate of commercial and industrial by quarter, 2008 Q1 to 2009 Q4, as a decimal share of the balance: the rate realised, the rate predicted by the OLS satellite and by the vector autoregression conditioned on the realised GDP growth, both fitted to 2007 Q4. The realised rate peaks at 0.0257; the OLS satellite peaks at 0.0171 and the vector autoregression at 0.0158; the root mean squared errors are 0.0057 and 0.0059.",
+      "x": {"label": "Quarter end", "scale": "date"},
+      "y": {"label": "Net charge-off rate (decimal)"},
+      "series": [
+        {"label": "Realised", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/3/details/var/windows/0/per_loan_type/0/quarters/*/quarter_end", "y": "/model/3/details/var/windows/0/per_loan_type/0/quarters/*/realised"},
+        {"label": "OLS satellite", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/3/details/var/windows/0/per_loan_type/0/quarters/*/quarter_end", "y": "/model/3/details/var/windows/0/per_loan_type/0/quarters/*/ols"},
+        {"label": "VAR conditional forecast", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/3/details/var/windows/0/per_loan_type/0/quarters/*/quarter_end", "y": "/model/3/details/var/windows/0/per_loan_type/0/quarters/*/var"}
+      ]
+    },
+    {
+      "id": "c18-backcast-2008-commercial-real-estate",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C18: commercial real estate charge-offs, back-cast 2008 to 2009",
+      "derived_only": "The figure draws the quarterly net charge-off rate of commercial real estate predicted by the satellite and by the vector autoregression, fitted to 2007 Q4, and the rate realised in 2008 and 2009 from the vector autoregression block of data/derived/C18/models-banco-andino.json. The block is fitted on and scored against the Federal Reserve Board's historic table (fed-stress-tests, mirror-allowed) and charge-off rates (fed-chargeoff, mirror-allowed) and nothing else (data-pipeline/pipeline/cases/c18/stress_rungs.py:6). The NGFS scenario (ngfs-phase-v, derived-only), which the document lists, is neither drawn nor read by this block, and no row of a source is drawn, only fitted results and scores.",
+      "alt": "Net charge-off rate of commercial real estate by quarter, 2008 Q1 to 2009 Q4, as a decimal share of the balance: the rate realised, the rate predicted by the OLS satellite and by the vector autoregression conditioned on the realised GDP growth, both fitted to 2007 Q4. The realised rate peaks at 0.0285; the OLS satellite peaks at 0.0138 and the vector autoregression at 0.0049; the root mean squared errors are 0.0097 and 0.0151.",
+      "x": {"label": "Quarter end", "scale": "date"},
+      "y": {"label": "Net charge-off rate (decimal)"},
+      "series": [
+        {"label": "Realised", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/3/details/var/windows/0/per_loan_type/1/quarters/*/quarter_end", "y": "/model/3/details/var/windows/0/per_loan_type/1/quarters/*/realised"},
+        {"label": "OLS satellite", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/3/details/var/windows/0/per_loan_type/1/quarters/*/quarter_end", "y": "/model/3/details/var/windows/0/per_loan_type/1/quarters/*/ols"},
+        {"label": "VAR conditional forecast", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/3/details/var/windows/0/per_loan_type/1/quarters/*/quarter_end", "y": "/model/3/details/var/windows/0/per_loan_type/1/quarters/*/var"}
+      ]
+    },
+    {
+      "id": "c18-backcast-2008-residential",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C18: residential real estate charge-offs, back-cast 2008 to 2009",
+      "derived_only": "The figure draws the quarterly net charge-off rate of residential real estate predicted by the satellite and by the vector autoregression, fitted to 2007 Q4, and the rate realised in 2008 and 2009 from the vector autoregression block of data/derived/C18/models-banco-andino.json. The block is fitted on and scored against the Federal Reserve Board's historic table (fed-stress-tests, mirror-allowed) and charge-off rates (fed-chargeoff, mirror-allowed) and nothing else (data-pipeline/pipeline/cases/c18/stress_rungs.py:6). The NGFS scenario (ngfs-phase-v, derived-only), which the document lists, is neither drawn nor read by this block, and no row of a source is drawn, only fitted results and scores.",
+      "alt": "Net charge-off rate of residential real estate by quarter, 2008 Q1 to 2009 Q4, as a decimal share of the balance: the rate realised, the rate predicted by the OLS satellite and by the vector autoregression conditioned on the realised GDP growth, both fitted to 2007 Q4. The realised rate peaks at 0.0280; the OLS satellite peaks at 0.0035 and the vector autoregression at 0.0036; the root mean squared errors are 0.0168 and 0.0171.",
+      "x": {"label": "Quarter end", "scale": "date"},
+      "y": {"label": "Net charge-off rate (decimal)"},
+      "series": [
+        {"label": "Realised", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/3/details/var/windows/0/per_loan_type/2/quarters/*/quarter_end", "y": "/model/3/details/var/windows/0/per_loan_type/2/quarters/*/realised"},
+        {"label": "OLS satellite", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/3/details/var/windows/0/per_loan_type/2/quarters/*/quarter_end", "y": "/model/3/details/var/windows/0/per_loan_type/2/quarters/*/ols"},
+        {"label": "VAR conditional forecast", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/3/details/var/windows/0/per_loan_type/2/quarters/*/quarter_end", "y": "/model/3/details/var/windows/0/per_loan_type/2/quarters/*/var"}
+      ]
+    },
+    {
+      "id": "c18-backcast-2008-credit-cards",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C18: credit cards charge-offs, back-cast 2008 to 2009",
+      "derived_only": "The figure draws the quarterly net charge-off rate of credit cards predicted by the satellite and by the vector autoregression, fitted to 2007 Q4, and the rate realised in 2008 and 2009 from the vector autoregression block of data/derived/C18/models-banco-andino.json. The block is fitted on and scored against the Federal Reserve Board's historic table (fed-stress-tests, mirror-allowed) and charge-off rates (fed-chargeoff, mirror-allowed) and nothing else (data-pipeline/pipeline/cases/c18/stress_rungs.py:6). The NGFS scenario (ngfs-phase-v, derived-only), which the document lists, is neither drawn nor read by this block, and no row of a source is drawn, only fitted results and scores.",
+      "alt": "Net charge-off rate of credit cards by quarter, 2008 Q1 to 2009 Q4, as a decimal share of the balance: the rate realised, the rate predicted by the OLS satellite and by the vector autoregression conditioned on the realised GDP growth, both fitted to 2007 Q4. The realised rate peaks at 0.1054; the OLS satellite peaks at 0.0834 and the vector autoregression at 0.0605; the root mean squared errors are 0.0145 and 0.0273.",
+      "x": {"label": "Quarter end", "scale": "date"},
+      "y": {"label": "Net charge-off rate (decimal)"},
+      "series": [
+        {"label": "Realised", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/3/details/var/windows/0/per_loan_type/3/quarters/*/quarter_end", "y": "/model/3/details/var/windows/0/per_loan_type/3/quarters/*/realised"},
+        {"label": "OLS satellite", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/3/details/var/windows/0/per_loan_type/3/quarters/*/quarter_end", "y": "/model/3/details/var/windows/0/per_loan_type/3/quarters/*/ols"},
+        {"label": "VAR conditional forecast", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/3/details/var/windows/0/per_loan_type/3/quarters/*/quarter_end", "y": "/model/3/details/var/windows/0/per_loan_type/3/quarters/*/var"}
+      ]
+    },
+    {
+      "id": "c18-backcast-2008-other-consumer",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C18: other consumer charge-offs, back-cast 2008 to 2009",
+      "derived_only": "The figure draws the quarterly net charge-off rate of other consumer predicted by the satellite and by the vector autoregression, fitted to 2007 Q4, and the rate realised in 2008 and 2009 from the vector autoregression block of data/derived/C18/models-banco-andino.json. The block is fitted on and scored against the Federal Reserve Board's historic table (fed-stress-tests, mirror-allowed) and charge-off rates (fed-chargeoff, mirror-allowed) and nothing else (data-pipeline/pipeline/cases/c18/stress_rungs.py:6). The NGFS scenario (ngfs-phase-v, derived-only), which the document lists, is neither drawn nor read by this block, and no row of a source is drawn, only fitted results and scores.",
+      "alt": "Net charge-off rate of other consumer by quarter, 2008 Q1 to 2009 Q4, as a decimal share of the balance: the rate realised, the rate predicted by the OLS satellite and by the vector autoregression conditioned on the realised GDP growth, both fitted to 2007 Q4. The realised rate peaks at 0.0336; the OLS satellite peaks at 0.0186 and the vector autoregression at 0.0188; the root mean squared errors are 0.0117 and 0.0110.",
+      "x": {"label": "Quarter end", "scale": "date"},
+      "y": {"label": "Net charge-off rate (decimal)"},
+      "series": [
+        {"label": "Realised", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/3/details/var/windows/0/per_loan_type/4/quarters/*/quarter_end", "y": "/model/3/details/var/windows/0/per_loan_type/4/quarters/*/realised"},
+        {"label": "OLS satellite", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/3/details/var/windows/0/per_loan_type/4/quarters/*/quarter_end", "y": "/model/3/details/var/windows/0/per_loan_type/4/quarters/*/ols"},
+        {"label": "VAR conditional forecast", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/3/details/var/windows/0/per_loan_type/4/quarters/*/quarter_end", "y": "/model/3/details/var/windows/0/per_loan_type/4/quarters/*/var"}
+      ]
+    },
+    {
+      "id": "c18-var-rmse-ratio-by-loan-type",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C18: error of the VAR over the error of the OLS satellite",
+      "derived_only": "The figure draws the ratio of the root mean squared error of the vector autoregression to that of the OLS satellite, per loan type and window from the vector autoregression block of data/derived/C18/models-banco-andino.json. The block is fitted on and scored against the Federal Reserve Board's historic table (fed-stress-tests, mirror-allowed) and charge-off rates (fed-chargeoff, mirror-allowed) and nothing else (data-pipeline/pipeline/cases/c18/stress_rungs.py:6). The NGFS scenario (ngfs-phase-v, derived-only), which the document lists, is neither drawn nor read by this block, and no row of a source is drawn, only fitted results and scores.",
+      "alt": "Root mean squared error of the vector autoregression over that of the OLS satellite, for the five loan types in order commercial and industrial, commercial real estate, residential, credit cards and other consumer, on a logarithmic axis with the line at 1. In 2008 to 2009: 1.03, 1.56, 1.02, 1.89, 0.94; in 2020 to 2025: 0.90, 0.39, 0.67, 0.40, 0.94. The autoregression is worse than the OLS satellite in four of five loan types in 2008 to 2009 and better in all five in 2020 to 2025.",
+      "x": {"label": "Loan type"},
+      "y": {"label": "RMSE of the VAR over RMSE of the OLS (1 is equal)", "scale": "log", "min": 0.3, "max": 3},
+      "refs": [
+        {"axis": "y", "value": 1, "label": "Equal error"}
+      ],
+      "series": [
+        {"label": "2008 to 2009", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/3/details/var/windows/0/per_loan_type/*/fed_loan_type", "y": "/model/3/details/var/windows/0/per_loan_type/*/metrics/rmse_ratio_var_over_ols"},
+        {"label": "2020 to 2025", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/3/details/var/windows/1/per_loan_type/*/fed_loan_type", "y": "/model/3/details/var/windows/1/per_loan_type/*/metrics/rmse_ratio_var_over_ols"}
+      ]
+    },
+    {
+      "id": "c18-var-peak-ratio-by-model",
+      "kind": "chart",
+      "chart": "points",
+      "title": "C18: predicted over realised peak, VAR against OLS",
+      "derived_only": "The figure draws the ratio of the predicted to the realised peak of the charge-off rate of the OLS satellite and of the vector autoregression, per loan type and window from the vector autoregression block of data/derived/C18/models-banco-andino.json. The block is fitted on and scored against the Federal Reserve Board's historic table (fed-stress-tests, mirror-allowed) and charge-off rates (fed-chargeoff, mirror-allowed) and nothing else (data-pipeline/pipeline/cases/c18/stress_rungs.py:6). The NGFS scenario (ngfs-phase-v, derived-only), which the document lists, is neither drawn nor read by this block, and no row of a source is drawn, only fitted results and scores.",
+      "alt": "Predicted over realised peak of the charge-off rate of the vector autoregression (vertical) against that of the OLS satellite (horizontal), on logarithmic axes, one marker per loan type and window, with lines at 1. In 2008 to 2009 the OLS peak ratios run from 0.13 to 0.79 and the autoregression ones from 0.13 to 0.61, all below 1; in 2020 to 2025 the OLS ones run from 2.09 to 252 and the autoregression ones from 1.29 to 68.8.",
+      "x": {"label": "Predicted over realised peak, OLS satellite", "scale": "log", "min": 0.08, "max": 400},
+      "y": {"label": "Predicted over realised peak, VAR", "scale": "log", "min": 0.08, "max": 400},
+      "refs": [
+        {"axis": "y", "value": 1, "label": "VAR peak equals the realised peak"},
+        {"axis": "x", "value": 1, "label": "OLS peak equals the realised peak"}
+      ],
+      "series": [
+        {"label": "2008 to 2009", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/3/details/var/windows/0/per_loan_type/*/metrics/ols/peak_ratio", "y": "/model/3/details/var/windows/0/per_loan_type/*/metrics/var/peak_ratio"},
+        {"label": "2020 to 2025", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/3/details/var/windows/1/per_loan_type/*/metrics/ols/peak_ratio", "y": "/model/3/details/var/windows/1/per_loan_type/*/metrics/var/peak_ratio"}
+      ]
+    },
+    {
+      "id": "c18-gar-quantiles-gfc-2008-09",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C18: growth-at-risk quantiles against realised growth, 2008 to 2009",
+      "derived_only": "The figure draws the five quantiles of the average real GDP growth of the next four quarters predicted at each forecast origin, and the growth realised from the growth-at-risk block of data/derived/C18/models-banco-andino.json. The block is fitted on and scored against the Federal Reserve Board's historic table (fed-stress-tests, mirror-allowed) and charge-off rates (fed-chargeoff, mirror-allowed) and nothing else (data-pipeline/pipeline/cases/c18/stress_rungs.py:6). The NGFS scenario (ngfs-phase-v, derived-only), which the document lists, is neither drawn nor read by this block, and no row of a source is drawn, only fitted results and scores.",
+      "alt": "Quantiles 0.05, 0.5 and 0.95 of the average real GDP growth of the next four quarters predicted at each of the 5 forecast origins from 2007-12-31 to 2008-12-31, in percent, and the growth realised. The realised growth runs from -3.95 to 0.15; it is below the 0.05 quantile at 5 of 5 origins and below the 0.95 quantile at 5. The quantiles 0.25 and 0.75 are not drawn.",
+      "x": {"label": "Forecast origin", "scale": "date"},
+      "y": {"label": "Average real GDP growth, next four quarters (percent)"},
+      "series": [
+        {"label": "Quantile 0.05", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/4/details/growth_at_risk/windows/0/origins/*/origin", "y": "/model/4/details/growth_at_risk/windows/0/origins/*/quantiles/0"},
+        {"label": "Quantile 0.5", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/4/details/growth_at_risk/windows/0/origins/*/origin", "y": "/model/4/details/growth_at_risk/windows/0/origins/*/quantiles/2"},
+        {"label": "Quantile 0.95", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/4/details/growth_at_risk/windows/0/origins/*/origin", "y": "/model/4/details/growth_at_risk/windows/0/origins/*/quantiles/4"},
+        {"label": "Realised growth", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/4/details/growth_at_risk/windows/0/origins/*/origin", "y": "/model/4/details/growth_at_risk/windows/0/origins/*/realised"}
+      ]
+    },
+    {
+      "id": "c18-gar-quantiles-pandemic-2020",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C18: growth-at-risk quantiles against realised growth, 2020 to 2025",
+      "derived_only": "The figure draws the five quantiles of the average real GDP growth of the next four quarters predicted at each forecast origin, and the growth realised from the growth-at-risk block of data/derived/C18/models-banco-andino.json. The block is fitted on and scored against the Federal Reserve Board's historic table (fed-stress-tests, mirror-allowed) and charge-off rates (fed-chargeoff, mirror-allowed) and nothing else (data-pipeline/pipeline/cases/c18/stress_rungs.py:6). The NGFS scenario (ngfs-phase-v, derived-only), which the document lists, is neither drawn nor read by this block, and no row of a source is drawn, only fitted results and scores.",
+      "alt": "Quantiles 0.05, 0.5 and 0.95 of the average real GDP growth of the next four quarters predicted at each of the 21 forecast origins from 2019-12-31 to 2024-12-31, in percent, and the growth realised. The realised growth runs from 1.32 to 13.05; it is below the 0.05 quantile at 0 of 21 origins and below the 0.95 quantile at 19. The quantiles 0.25 and 0.75 are not drawn.",
+      "x": {"label": "Forecast origin", "scale": "date"},
+      "y": {"label": "Average real GDP growth, next four quarters (percent)"},
+      "series": [
+        {"label": "Quantile 0.05", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/4/details/growth_at_risk/windows/1/origins/*/origin", "y": "/model/4/details/growth_at_risk/windows/1/origins/*/quantiles/0"},
+        {"label": "Quantile 0.5", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/4/details/growth_at_risk/windows/1/origins/*/origin", "y": "/model/4/details/growth_at_risk/windows/1/origins/*/quantiles/2"},
+        {"label": "Quantile 0.95", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/4/details/growth_at_risk/windows/1/origins/*/origin", "y": "/model/4/details/growth_at_risk/windows/1/origins/*/quantiles/4"},
+        {"label": "Realised growth", "document": "data/derived/C18/models-banco-andino.json", "x": "/model/4/details/growth_at_risk/windows/1/origins/*/origin", "y": "/model/4/details/growth_at_risk/windows/1/origins/*/realised"}
       ]
     },
     {
