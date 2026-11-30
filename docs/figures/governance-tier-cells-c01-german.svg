@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 266" width="720" height="266" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .m1 { stroke-width: 1; }
+    .m2 { stroke-width: 1; }
+    .me { stroke-width: 1; }
+    .mt { font-size: 12px; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    .m1 { fill: #0550ae; stroke: #ffffff; }
+    .m2 { fill: #0969da; stroke: #ffffff; }
+    .me { fill: #f0f3f6; stroke: #ffffff; }
+    .mt { fill: #ffffff; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+      .m1 { fill: #56d4e5; stroke: #161b22; }
+      .m2 { fill: #79c0ff; stroke: #161b22; }
+      .me { fill: #1c2230; stroke: #161b22; }
+      .mt { fill: #0d1117; }
+    }
+  </style>
+  <title id="ti">Governance: the tier cells of C01/german under the four readings</title>
+  <desc id="de">The tier matrix of materiality M (rows 1 to 4) by complexity C (columns 1 to 4), showing the four cells that the inventory entry C01/german occupies under the four readings of the rubric, each with its tier; the other twelve cells read n/a because the document holds no entry in them. Reading A is cell M=4, C=2, Tier 1; B (adopted) is M=3, C=2, Tier 2; C is M=4, C=4, Tier 1; D is M=3, C=4, Tier 1. 12 cells hold no value (null in the document) and read n/a.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="265" rx="6"/>
+  <text class="tt" x="16" y="26">Governance: the tier cells of C01/german under the four readings</text>
+  <rect class="me" x="74" y="50" width="155.5" height="28"/>
+  <text class="tk me-t" x="151.75" y="68" text-anchor="middle">n/a</text>
+  <rect class="me" x="229.5" y="50" width="155.5" height="28"/>
+  <text class="tk me-t" x="307.25" y="68" text-anchor="middle">n/a</text>
+  <rect class="me" x="385" y="50" width="155.5" height="28"/>
+  <text class="tk me-t" x="462.75" y="68" text-anchor="middle">n/a</text>
+  <rect class="me" x="540.5" y="50" width="155.5" height="28"/>
+  <text class="tk me-t" x="618.25" y="68" text-anchor="middle">n/a</text>
+  <rect class="me" x="74" y="78" width="155.5" height="28"/>
+  <text class="tk me-t" x="151.75" y="96" text-anchor="middle">n/a</text>
+  <rect class="me" x="229.5" y="78" width="155.5" height="28"/>
+  <text class="tk me-t" x="307.25" y="96" text-anchor="middle">n/a</text>
+  <rect class="me" x="385" y="78" width="155.5" height="28"/>
+  <text class="tk me-t" x="462.75" y="96" text-anchor="middle">n/a</text>
+  <rect class="me" x="540.5" y="78" width="155.5" height="28"/>
+  <text class="tk me-t" x="618.25" y="96" text-anchor="middle">n/a</text>
+  <rect class="me" x="74" y="106" width="155.5" height="28"/>
+  <text class="tk me-t" x="151.75" y="124" text-anchor="middle">n/a</text>
+  <rect class="m2" x="229.5" y="106" width="155.5" height="28"/>
+  <text class="mt" x="307.25" y="124" text-anchor="middle">2</text>
+  <rect class="me" x="385" y="106" width="155.5" height="28"/>
+  <text class="tk me-t" x="462.75" y="124" text-anchor="middle">n/a</text>
+  <rect class="m1" x="540.5" y="106" width="155.5" height="28"/>
+  <text class="mt" x="618.25" y="124" text-anchor="middle">1</text>
+  <rect class="me" x="74" y="134" width="155.5" height="28"/>
+  <text class="tk me-t" x="151.75" y="152" text-anchor="middle">n/a</text>
+  <rect class="m1" x="229.5" y="134" width="155.5" height="28"/>
+  <text class="mt" x="307.25" y="152" text-anchor="middle">1</text>
+  <rect class="me" x="385" y="134" width="155.5" height="28"/>
+  <text class="tk me-t" x="462.75" y="152" text-anchor="middle">n/a</text>
+  <rect class="m1" x="540.5" y="134" width="155.5" height="28"/>
+  <text class="mt" x="618.25" y="152" text-anchor="middle">1</text>
+  <text class="tk" x="66" y="68" text-anchor="end">1</text>
+  <text class="tk" x="66" y="96" text-anchor="end">2</text>
+  <text class="tk" x="66" y="124" text-anchor="end">3</text>
+  <text class="tk" x="66" y="152" text-anchor="end">4</text>
+  <text class="tk" x="151.75" y="178" text-anchor="middle">1</text>
+  <text class="tk" x="307.25" y="178" text-anchor="middle">2</text>
+  <text class="tk" x="462.75" y="178" text-anchor="middle">3</text>
+  <text class="tk" x="618.25" y="178" text-anchor="middle">4</text>
+  <text class="lb" x="385" y="200" text-anchor="middle">Complexity score C</text>
+  <text class="lb" x="16" y="106" text-anchor="middle" transform="rotate(-90 16 106)">Materiality score M</text>
+  <rect class="m1" x="74" y="210" width="22" height="9"/>
+  <text class="lb lg" x="102" y="218">1</text>
+  <rect class="m2" x="130.6" y="210" width="22" height="9"/>
+  <text class="lb lg" x="158.6" y="218">2</text>
+  <text class="cp" x="74" y="255">Source: data/derived/governance/inventory.json, sha256 fa8d72966653</text>
+</svg>

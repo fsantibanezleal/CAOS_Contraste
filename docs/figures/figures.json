@@ -1365,6 +1365,29 @@
       ]
     },
     {
+      "id": "governance-tier-cells-c01-german",
+      "kind": "chart",
+      "chart": "matrix",
+      "title": "Governance: the tier cells of C01/german under the four readings",
+      "alt": "The tier matrix of materiality M (rows 1 to 4) by complexity C (columns 1 to 4), showing the four cells that the inventory entry C01/german occupies under the four readings of the rubric, each with its tier; the other twelve cells read n/a because the document holds no entry in them. Reading A is cell M=4, C=2, Tier 1; B (adopted) is M=3, C=2, Tier 2; C is M=4, C=4, Tier 1; D is M=3, C=4, Tier 1.",
+      "document": "data/derived/governance/inventory.json",
+      "rows": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "cols": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "cells": {"row": "/entries/0/tier_block/tier_sensitivity/*/m", "col": "/entries/0/tier_block/tier_sensitivity/*/c", "value": "/entries/0/tier_block/tier_sensitivity/*/tier"},
+      "x": {"label": "Complexity score C"},
+      "y": {"label": "Materiality score M"}
+    },
+    {
       "id": "c11-exceedances-equity-2007-09",
       "kind": "chart",
       "chart": "bar",

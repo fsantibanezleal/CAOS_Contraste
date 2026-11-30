@@ -81,6 +81,15 @@ entries fall in each tier under each reading, read from `data/derived/governance
 in Tier 1 and 15 in Tier 2; the other three readings put almost every entry in Tier 1, and one entry stays in Tier 4 under all four, which shows
 how much a tier rests on the rubric. The inventory table below gives the tier of each entry under the adopted reading.
 
+The same dependence shows on the matrix of the rule. The entry `C01/german` holds a cell of the matrix under each reading, and the figure places the four of them:
+
+![The 4 by 4 matrix of materiality M by complexity C with the four cells of the entry C01/german under the four readings and their tiers: M 4, C 2, Tier 1; M 3, C 2, Tier 2; M 4, C 4, Tier 1; M 3, C 4, Tier 1.](figures/governance-tier-cells-c01-german.svg)
+
+*The cells of the tier matrix held by `C01/german` (`data/derived/governance/inventory.json`, `entries[0].tier_block.tier_sensitivity`, fields `m`, `c` and `tier`).* Rows are the materiality score M and columns the
+complexity score C, both from 1 to 4. Reading A (regulatory use literal, complexity the mean) puts the entry at M 4 and C 2, Tier 1; the adopted reading B (graded, mean) at M 3 and C 2, Tier 2; reading C (literal, maximum) at M 4 and C 4,
+Tier 1; reading D (graded, maximum) at M 3 and C 4, Tier 1. Each filled cell carries its tier and agrees with the rule above (M 4 is Tier 1; M 3 with C below 3 is Tier 2, and with C 3 or more Tier 1). The twelve cells that read n/a are those in which the
+document holds no reading of this entry: the document commits the tier of the cells an entry reaches, not the sixteen tiers of the rule as a list, so this figure cannot draw the rule itself.
+
 ### Where the full treatment is
 
 The governance module is described in the Methodology page of the app (the sections on model tiering, the findings, the overall opinion and the model
