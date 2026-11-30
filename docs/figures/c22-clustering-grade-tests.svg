@@ -50,10 +50,10 @@
       .fs4 { fill: #d2a8ff; }
     }
   </style>
-  <title id="ti">C22: rejection rate of the grade and year tests under clustering</title>
+  <title id="ti">C22: grade, obligor and year tests under default clustering</title>
   <desc id="de">Rejection rate at the 5 percent level of the chi-square over grades, Hosmer-Lemeshow, Spiegelhalter, normal several-year and traffic-lights tests when the PDs are right and the defaults cluster, against the asset correlation of the generator (0 to 0.2), with Wilson intervals as bands. At correlation 0.2 they reject 86.0, 86.5, 33.0, 3.5, 6.2 percent of the time in that order. A dashed reference line, Nominal level 0.05, lies at y = 0.05.</desc>
   <rect class="bg" x="0.5" y="0.5" width="719" height="471" rx="6"/>
-  <text class="tt" x="16" y="26">C22: rejection rate of the grade and year tests under clustering</text>
+  <text class="tt" x="16" y="26">C22: grade, obligor and year tests under default clustering</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
   <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
   <text class="tk" x="66" y="353.5" text-anchor="end">0</text>

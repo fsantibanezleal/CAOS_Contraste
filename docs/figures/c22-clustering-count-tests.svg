@@ -51,7 +51,7 @@
     }
   </style>
   <title id="ti">C22: rejection rate of the count tests under default clustering</title>
-  <desc id="de">Rejection rate at the 5 percent level of the binomial, Jeffreys and Vasicek-corrected count tests on 1,000 obligors with a right PD of 1 percent, against the asset correlation of the generator (0 to 0.2), with the Wilson interval of each rate as a band, the exact rate of the binomial test and the nominal level 0.05. At correlation 0.05 the binomial test rejects 17.5 percent of the time, at 0.2 18.6; the Vasicek-corrected test 1.7 and 5.9. A dashed reference line, Nominal level 0.05, lies at y = 0.05.</desc>
+  <desc id="de">Rejection rate at the 5 percent level of the binomial, Jeffreys and Vasicek-corrected count tests on 1,000 obligors with a right PD of 1 percent, against the asset correlation of the generator (0 to 0.2), with the Wilson interval of each rate as a band, the exact rate of the binomial test and the nominal level 0.05. At correlation 0.05 the binomial test rejects 17.5 percent of the time, at 0.2 18.6; the Vasicek-corrected test 1.7 and 6.0. A dashed reference line, Nominal level 0.05, lies at y = 0.05.</desc>
   <rect class="bg" x="0.5" y="0.5" width="719" height="471" rx="6"/>
   <text class="tt" x="16" y="26">C22: rejection rate of the count tests under default clustering</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>

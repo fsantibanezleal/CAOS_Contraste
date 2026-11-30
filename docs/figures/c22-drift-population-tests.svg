@@ -51,7 +51,7 @@
     }
   </style>
   <title id="ti">C22: rejection rate of the stability and calibration tests under drift</title>
-  <desc id="de">Rejection rate at the 5 percent level of the PSI, chi-square of homogeneity, Kolmogorov-Smirnov, Hosmer-Lemeshow and Spiegelhalter tests against a mean shift of the covariate of 0 to 0.5 standard deviations (samples of 1,000), with Wilson intervals as bands. At a shift of 0.2 they reject 89.6, 88.5, 97.3, 5.9, 5.2 percent in that order: the two calibration tests stay near their level, since drift is not miscalibration. A dashed reference line, Nominal level 0.05, lies at y = 0.05.</desc>
+  <desc id="de">Rejection rate at the 5 percent level of the PSI, chi-square of homogeneity, Kolmogorov-Smirnov, Hosmer-Lemeshow and Spiegelhalter tests against a mean shift of the covariate of 0 to 0.5 standard deviations (samples of 1,000), with Wilson intervals as bands. At a shift of 0.2 they reject 89.6, 88.5, 97.3, 5.9, 5.3 percent in that order: the two calibration tests stay near their level, since drift is not miscalibration. A dashed reference line, Nominal level 0.05, lies at y = 0.05.</desc>
   <rect class="bg" x="0.5" y="0.5" width="719" height="471" rx="6"/>
   <text class="tt" x="16" y="26">C22: rejection rate of the stability and calibration tests under drift</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>

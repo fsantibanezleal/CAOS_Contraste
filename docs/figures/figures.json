@@ -2646,7 +2646,7 @@
       "kind": "chart",
       "chart": "line",
       "title": "C22: rejection rate of the count tests under default clustering",
-      "alt": "Rejection rate at the 5 percent level of the binomial, Jeffreys and Vasicek-corrected count tests on 1,000 obligors with a right PD of 1 percent, against the asset correlation of the generator (0 to 0.2), with the Wilson interval of each rate as a band, the exact rate of the binomial test and the nominal level 0.05. At correlation 0.05 the binomial test rejects 17.5 percent of the time, at 0.2 18.6; the Vasicek-corrected test 1.7 and 5.9.",
+      "alt": "Rejection rate at the 5 percent level of the binomial, Jeffreys and Vasicek-corrected count tests on 1,000 obligors with a right PD of 1 percent, against the asset correlation of the generator (0 to 0.2), with the Wilson interval of each rate as a band, the exact rate of the binomial test and the nominal level 0.05. At correlation 0.05 the binomial test rejects 17.5 percent of the time, at 0.2 18.6; the Vasicek-corrected test 1.7 and 6.0.",
       "x": {"label": "Asset correlation of the generator"},
       "y": {"label": "Rejection rate at the 5 percent level"},
       "series": [
@@ -2664,7 +2664,7 @@
       "id": "c22-clustering-grade-tests",
       "kind": "chart",
       "chart": "line",
-      "title": "C22: rejection rate of the grade and year tests under clustering",
+      "title": "C22: grade, obligor and year tests under default clustering",
       "alt": "Rejection rate at the 5 percent level of the chi-square over grades, Hosmer-Lemeshow, Spiegelhalter, normal several-year and traffic-lights tests when the PDs are right and the defaults cluster, against the asset correlation of the generator (0 to 0.2), with Wilson intervals as bands. At correlation 0.2 they reject 86.0, 86.5, 33.0, 3.5, 6.2 percent of the time in that order.",
       "x": {"label": "Asset correlation of the generator"},
       "y": {"label": "Rejection rate at the 5 percent level"},
@@ -2685,7 +2685,7 @@
       "kind": "chart",
       "chart": "line",
       "title": "C22: power of the tests that assume independent defaults",
-      "alt": "Power at the 5 percent level of the binomial, Jeffreys, chi-square over grades, Hosmer-Lemeshow and Spiegelhalter tests against a probability applied that is lower than the true one by a factor of 1 to 3, with Wilson intervals as bands. At a factor of 1.25 they reject 76.0, 79.8, 66.1, 64.9, 94.6 percent of the time in that order, and all are above 99 percent at 1.5.",
+      "alt": "Power at the 5 percent level of the binomial, Jeffreys, chi-square over grades, Hosmer-Lemeshow and Spiegelhalter tests against a probability applied that is lower than the true one by a factor of 1 to 3, with Wilson intervals as bands. At a factor of 1.25 they reject 76.1, 79.8, 66.1, 64.9, 94.6 percent of the time in that order, and all are above 99 percent at 1.5.",
       "x": {"label": "Factor on the probability applied", "min": 1, "max": 3},
       "y": {"label": "Rejection rate at the 5 percent level"},
       "series": [
@@ -2723,7 +2723,7 @@
       "kind": "chart",
       "chart": "line",
       "title": "C22: rejection rate of the stability and calibration tests under drift",
-      "alt": "Rejection rate at the 5 percent level of the PSI, chi-square of homogeneity, Kolmogorov-Smirnov, Hosmer-Lemeshow and Spiegelhalter tests against a mean shift of the covariate of 0 to 0.5 standard deviations (samples of 1,000), with Wilson intervals as bands. At a shift of 0.2 they reject 89.6, 88.5, 97.3, 5.9, 5.2 percent in that order: the two calibration tests stay near their level, since drift is not miscalibration.",
+      "alt": "Rejection rate at the 5 percent level of the PSI, chi-square of homogeneity, Kolmogorov-Smirnov, Hosmer-Lemeshow and Spiegelhalter tests against a mean shift of the covariate of 0 to 0.5 standard deviations (samples of 1,000), with Wilson intervals as bands. At a shift of 0.2 they reject 89.6, 88.5, 97.3, 5.9, 5.3 percent in that order: the two calibration tests stay near their level, since drift is not miscalibration.",
       "x": {"label": "Mean shift of the covariate (standard deviations)"},
       "y": {"label": "Rejection rate at the 5 percent level"},
       "series": [
@@ -2743,7 +2743,7 @@
       "kind": "chart",
       "chart": "line",
       "title": "C22: power of the discrimination tests against the loss of AUC",
-      "alt": "Power at the 5 percent level of the AUC test against the development AUC and of DeLong's test against a challenger, for a loss of AUC of 0 to 0.08 (150 defaulters), with Wilson intervals as bands. At a loss of 0.02 they reject 25.4 and 18.0 percent, at 0.05 81.5 and 71.6, at 0.08 99.1 and 97.8.",
+      "alt": "Power at the 5 percent level of the AUC test against the development AUC and of DeLong's test against a challenger, for a loss of AUC of 0 to 0.08 (150 defaulters), with Wilson intervals as bands. At a loss of 0.02 they reject 25.5 and 18.0 percent, at 0.05 81.5 and 71.6, at 0.08 99.1 and 97.8.",
       "x": {"label": "Loss of AUC"},
       "y": {"label": "Rejection rate at the 5 percent level"},
       "series": [
@@ -2752,6 +2752,281 @@
       ],
       "refs": [
         {"axis": "y", "value": 0.05, "label": "Nominal level 0.05"}
+      ]
+    },
+    {
+      "id": "c22-size-calibration",
+      "kind": "chart",
+      "chart": "bar",
+      "orient": "h",
+      "title": "C22: measured size, Calibration",
+      "alt": "Measured size at the 5 percent level of the 9 tests of the family calibration in the null family of C22 (4,000 repetitions each unless stated), as a horizontal bar with its Wilson interval, against the nominal level 0.05 and the size bound 0.0606 as dashed lines. The largest rate is 8.4 percent (Normal test, five years), the smallest 3.7 percent (Traffic lights, five years); above the bound: 1.",
+      "x": {"label": "Test"},
+      "y": {"label": "Rejection rate at the 5 percent level under the null", "min": 0},
+      "refs": [
+        {"axis": "y", "value": 0.05, "label": "Nominal level 0.05"},
+        {"axis": "y", "value": {"document": "data/derived/C22/null.json", "pointer": "/outputs/size_bounds/p<0.05"}, "label": "Size bound at 5 percent"}
+      ],
+      "series": [
+        {"label": "Measured rate with its Wilson interval", "document": "data/derived/C22/null.json", "x": "/outputs/simulations/*[panel=calibration]/label/en", "y": "/outputs/simulations/*[panel=calibration]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[panel=calibration]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[panel=calibration]/rates/p<0.05/wilson_high"}
+      ]
+    },
+    {
+      "id": "c22-size-discrimination",
+      "kind": "chart",
+      "chart": "bar",
+      "orient": "h",
+      "title": "C22: measured size, Discrimination",
+      "alt": "Measured size at the 5 percent level of the 2 tests of the family discrimination in the null family of C22 (4,000 repetitions each unless stated), as a horizontal bar with its Wilson interval, against the nominal level 0.05 and the size bound 0.0606 as dashed lines. The largest rate is 5.4 percent (DeLong), the smallest 3.4 percent (AUC against the development AUC); none is above the bound.",
+      "x": {"label": "Test"},
+      "y": {"label": "Rejection rate at the 5 percent level under the null", "min": 0},
+      "refs": [
+        {"axis": "y", "value": 0.05, "label": "Nominal level 0.05"},
+        {"axis": "y", "value": {"document": "data/derived/C22/null.json", "pointer": "/outputs/size_bounds/p<0.05"}, "label": "Size bound at 5 percent"}
+      ],
+      "series": [
+        {"label": "Measured rate with its Wilson interval", "document": "data/derived/C22/null.json", "x": "/outputs/simulations/*[panel=discrimination]/label/en", "y": "/outputs/simulations/*[panel=discrimination]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[panel=discrimination]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[panel=discrimination]/rates/p<0.05/wilson_high"}
+      ]
+    },
+    {
+      "id": "c22-size-stability",
+      "kind": "chart",
+      "chart": "bar",
+      "orient": "h",
+      "title": "C22: measured size, Stability",
+      "alt": "Measured size at the 5 percent level of the 4 tests of the family stability in the null family of C22 (4,000 repetitions each unless stated), as a horizontal bar with its Wilson interval, against the nominal level 0.05 and the size bound 0.0606 as dashed lines. The largest rate is 5.3 percent (PSI (chi-square benchmark)), the smallest 4.6 percent (Kolmogorov-Smirnov); none is above the bound.",
+      "x": {"label": "Test"},
+      "y": {"label": "Rejection rate at the 5 percent level under the null", "min": 0},
+      "refs": [
+        {"axis": "y", "value": 0.05, "label": "Nominal level 0.05"},
+        {"axis": "y", "value": {"document": "data/derived/C22/null.json", "pointer": "/outputs/size_bounds/p<0.05"}, "label": "Size bound at 5 percent"}
+      ],
+      "series": [
+        {"label": "Measured rate with its Wilson interval", "document": "data/derived/C22/null.json", "x": "/outputs/simulations/*[panel=stability]/label/en", "y": "/outputs/simulations/*[panel=stability]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[panel=stability]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[panel=stability]/rates/p<0.05/wilson_high"}
+      ]
+    },
+    {
+      "id": "c22-size-rating",
+      "kind": "chart",
+      "chart": "bar",
+      "orient": "h",
+      "title": "C22: measured size, Rating system",
+      "alt": "Measured size at the 5 percent level of the 2 tests of the family rating system in the null family of C22 (4,000 repetitions each unless stated), as a horizontal bar with its Wilson interval, against the nominal level 0.05 and the size bound 0.0606 as dashed lines. The largest rate is 0.2 percent (Migration z-tests), the smallest 0.0 percent (ECB concentration (HHI)); none is above the bound.",
+      "x": {"label": "Test"},
+      "y": {"label": "Rejection rate at the 5 percent level under the null", "min": 0},
+      "refs": [
+        {"axis": "y", "value": 0.05, "label": "Nominal level 0.05"},
+        {"axis": "y", "value": {"document": "data/derived/C22/null.json", "pointer": "/outputs/size_bounds/p<0.05"}, "label": "Size bound at 5 percent"}
+      ],
+      "series": [
+        {"label": "Measured rate with its Wilson interval", "document": "data/derived/C22/null.json", "x": "/outputs/simulations/*[panel=rating]/label/en", "y": "/outputs/simulations/*[panel=rating]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[panel=rating]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[panel=rating]/rates/p<0.05/wilson_high"}
+      ]
+    },
+    {
+      "id": "c22-size-transitions",
+      "kind": "chart",
+      "chart": "bar",
+      "orient": "h",
+      "title": "C22: measured size, Rating transitions",
+      "alt": "Measured size at the 5 percent level of the 4 tests of the family rating transitions in the null family of C22 (4,000 repetitions each unless stated), as a horizontal bar with its Wilson interval, against the nominal level 0.05 and the size bound 0.0606 as dashed lines. The largest rate is 6.1 percent (Markov order (grouped by direction)), the smallest 3.7 percent (Matrix against a reference); none is above the bound.",
+      "x": {"label": "Test"},
+      "y": {"label": "Rejection rate at the 5 percent level under the null", "min": 0},
+      "refs": [
+        {"axis": "y", "value": 0.05, "label": "Nominal level 0.05"},
+        {"axis": "y", "value": {"document": "data/derived/C22/null.json", "pointer": "/outputs/size_bounds/p<0.05"}, "label": "Size bound at 5 percent"}
+      ],
+      "series": [
+        {"label": "Measured rate with its Wilson interval", "document": "data/derived/C22/null.json", "x": "/outputs/simulations/*[panel=transitions]/label/en", "y": "/outputs/simulations/*[panel=transitions]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[panel=transitions]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[panel=transitions]/rates/p<0.05/wilson_high"}
+      ]
+    },
+    {
+      "id": "c22-size-settings",
+      "kind": "chart",
+      "chart": "bar",
+      "orient": "h",
+      "title": "C22: measured size, Settings that matter",
+      "alt": "Measured size at the 5 percent level of the 7 tests of the family settings that matter in the null family of C22 (4,000 repetitions each unless stated), as a horizontal bar with its Wilson interval, against the nominal level 0.05 and the size bound 0.0606 as dashed lines. The largest rate is 11.6 percent (disc.auc_vs_initial@dev1), the smallest 5.1 percent (rating.markov_order@null-20000); above the bound: 4.",
+      "x": {"label": "Test"},
+      "y": {"label": "Rejection rate at the 5 percent level under the null", "min": 0},
+      "refs": [
+        {"axis": "y", "value": 0.05, "label": "Nominal level 0.05"},
+        {"axis": "y", "value": {"document": "data/derived/C22/null.json", "pointer": "/outputs/size_bounds/p<0.05"}, "label": "Size bound at 5 percent"}
+      ],
+      "series": [
+        {"label": "Measured rate with its Wilson interval", "document": "data/derived/C22/null.json", "x": "/outputs/simulations/*[panel=settings]/key", "y": "/outputs/simulations/*[panel=settings]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[panel=settings]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[panel=settings]/rates/p<0.05/wilson_high"}
+      ]
+    },
+    {
+      "id": "c22-size-ccr",
+      "kind": "chart",
+      "chart": "bar",
+      "orient": "h",
+      "title": "C22: measured size, Counterparty credit risk",
+      "alt": "Measured size at the 5 percent level of the 1 tests of the family counterparty credit risk in the null family of C22 (4,000 repetitions each unless stated), as a horizontal bar with its Wilson interval, against the nominal level 0.05 and the size bound 0.0606 as dashed lines. The largest rate is 5.3 percent (PFE exceedance back-test), the smallest 5.3 percent (PFE exceedance back-test); none is above the bound.",
+      "x": {"label": "Test"},
+      "y": {"label": "Rejection rate at the 5 percent level under the null", "min": 0},
+      "refs": [
+        {"axis": "y", "value": 0.05, "label": "Nominal level 0.05"},
+        {"axis": "y", "value": {"document": "data/derived/C22/null.json", "pointer": "/outputs/size_bounds/p<0.05"}, "label": "Size bound at 5 percent"}
+      ],
+      "series": [
+        {"label": "Measured rate with its Wilson interval", "document": "data/derived/C22/null.json", "x": "/outputs/simulations/*[panel=ccr]/label/en", "y": "/outputs/simulations/*[panel=ccr]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[panel=ccr]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[panel=ccr]/rates/p<0.05/wilson_high"}
+      ]
+    },
+    {
+      "id": "c22-size-ifrs9",
+      "kind": "chart",
+      "chart": "bar",
+      "orient": "h",
+      "title": "C22: measured size, IFRS 9 stages",
+      "alt": "Measured size at the 5 percent level of the 1 tests of the family ifrs 9 stages in the null family of C22 (4,000 repetitions each unless stated), as a horizontal bar with its Wilson interval, against the nominal level 0.05 and the size bound 0.0606 as dashed lines. The largest rate is 4.8 percent (IFRS 9 stage migration back-test), the smallest 4.8 percent (IFRS 9 stage migration back-test); none is above the bound.",
+      "x": {"label": "Test"},
+      "y": {"label": "Rejection rate at the 5 percent level under the null", "min": 0},
+      "refs": [
+        {"axis": "y", "value": 0.05, "label": "Nominal level 0.05"},
+        {"axis": "y", "value": {"document": "data/derived/C22/null.json", "pointer": "/outputs/size_bounds/p<0.05"}, "label": "Size bound at 5 percent"}
+      ],
+      "series": [
+        {"label": "Measured rate with its Wilson interval", "document": "data/derived/C22/null.json", "x": "/outputs/simulations/*[panel=ifrs9]/label/en", "y": "/outputs/simulations/*[panel=ifrs9]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[panel=ifrs9]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[panel=ifrs9]/rates/p<0.05/wilson_high"}
+      ]
+    },
+    {
+      "id": "c22-size-lgd-ead",
+      "kind": "chart",
+      "chart": "bar",
+      "orient": "h",
+      "title": "C22: measured size, LGD and EAD",
+      "alt": "Measured size at the 5 percent level of the 3 tests of the family lgd and ead in the null family of C22 (4,000 repetitions each unless stated), as a horizontal bar with its Wilson interval, against the nominal level 0.05 and the size bound 0.0606 as dashed lines. The largest rate is 5.4 percent (Downturn LGD coverage), the smallest 4.7 percent (LGD calibration by segment); none is above the bound.",
+      "x": {"label": "Test"},
+      "y": {"label": "Rejection rate at the 5 percent level under the null", "min": 0},
+      "refs": [
+        {"axis": "y", "value": 0.05, "label": "Nominal level 0.05"},
+        {"axis": "y", "value": {"document": "data/derived/C22/null.json", "pointer": "/outputs/size_bounds/p<0.05"}, "label": "Size bound at 5 percent"}
+      ],
+      "series": [
+        {"label": "Measured rate with its Wilson interval", "document": "data/derived/C22/null.json", "x": "/outputs/simulations/*[panel=lgd-ead]/label/en", "y": "/outputs/simulations/*[panel=lgd-ead]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[panel=lgd-ead]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[panel=lgd-ead]/rates/p<0.05/wilson_high"}
+      ]
+    },
+    {
+      "id": "c22-size-market-var",
+      "kind": "chart",
+      "chart": "bar",
+      "orient": "h",
+      "title": "C22: measured size, Market: VaR back-tests",
+      "alt": "Measured size at the 5 percent level of the 8 tests of the family market: var back-tests in the null family of C22 (4,000 repetitions each unless stated), as a horizontal bar with its Wilson interval, against the nominal level 0.05 and the size bound 0.0606 as dashed lines. The largest rate is 6.9 percent (Christoffersen conditional coverage), the smallest 3.4 percent (Dynamic quantile test (750 days at 1%)); above the bound: 1.",
+      "x": {"label": "Test"},
+      "y": {"label": "Rejection rate at the 5 percent level under the null", "min": 0},
+      "refs": [
+        {"axis": "y", "value": 0.05, "label": "Nominal level 0.05"},
+        {"axis": "y", "value": {"document": "data/derived/C22/null.json", "pointer": "/outputs/size_bounds/p<0.05"}, "label": "Size bound at 5 percent"}
+      ],
+      "series": [
+        {"label": "Measured rate with its Wilson interval", "document": "data/derived/C22/null.json", "x": "/outputs/simulations/*[panel=market-var]/label/en", "y": "/outputs/simulations/*[panel=market-var]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[panel=market-var]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[panel=market-var]/rates/p<0.05/wilson_high"}
+      ]
+    },
+    {
+      "id": "c22-size-market-es",
+      "kind": "chart",
+      "chart": "bar",
+      "orient": "h",
+      "title": "C22: measured size, Market: ES and distribution tests",
+      "alt": "Measured size at the 5 percent level of the 4 tests of the family market: es and distribution tests in the null family of C22 (4,000 repetitions each unless stated), as a horizontal bar with its Wilson interval, against the nominal level 0.05 and the size bound 0.0606 as dashed lines. The largest rate is 5.8 percent (Du-Escanciano, unconditional), the smallest 3.6 percent (McNeil-Frey residual test); none is above the bound.",
+      "x": {"label": "Test"},
+      "y": {"label": "Rejection rate at the 5 percent level under the null", "min": 0},
+      "refs": [
+        {"axis": "y", "value": 0.05, "label": "Nominal level 0.05"},
+        {"axis": "y", "value": {"document": "data/derived/C22/null.json", "pointer": "/outputs/size_bounds/p<0.05"}, "label": "Size bound at 5 percent"}
+      ],
+      "series": [
+        {"label": "Measured rate with its Wilson interval", "document": "data/derived/C22/null.json", "x": "/outputs/simulations/*[panel=market-es]/label/en", "y": "/outputs/simulations/*[panel=market-es]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[panel=market-es]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[panel=market-es]/rates/p<0.05/wilson_high"}
+      ]
+    },
+    {
+      "id": "c22-size-portfolio-credit",
+      "kind": "chart",
+      "chart": "bar",
+      "orient": "h",
+      "title": "C22: measured size, Portfolio credit risk",
+      "alt": "Measured size at the 5 percent level of the 4 tests of the family portfolio credit risk in the null family of C22 (4,000 repetitions each unless stated), as a horizontal bar with its Wilson interval, against the nominal level 0.05 and the size bound 0.0606 as dashed lines. The largest rate is 5.9 percent (portfolio.mc_convergence@null), the smallest 3.0 percent (portfolio.crp_recursion_vs_mc@null); none is above the bound.",
+      "x": {"label": "Test"},
+      "y": {"label": "Rejection rate at the 5 percent level under the null", "min": 0},
+      "refs": [
+        {"axis": "y", "value": 0.05, "label": "Nominal level 0.05"},
+        {"axis": "y", "value": {"document": "data/derived/C22/null.json", "pointer": "/outputs/size_bounds/p<0.05"}, "label": "Size bound at 5 percent"}
+      ],
+      "series": [
+        {"label": "Measured rate with its Wilson interval", "document": "data/derived/C22/null.json", "x": "/outputs/simulations/*[panel=portfolio-credit]/key", "y": "/outputs/simulations/*[panel=portfolio-credit]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[panel=portfolio-credit]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[panel=portfolio-credit]/rates/p<0.05/wilson_high"}
+      ]
+    },
+    {
+      "id": "c22-size-fairness",
+      "kind": "chart",
+      "chart": "bar",
+      "orient": "h",
+      "title": "C22: measured size, Fairness",
+      "alt": "Measured size at the 5 percent level of the 2 tests of the family fairness in the null family of C22 (4,000 repetitions each unless stated), as a horizontal bar with its Wilson interval, against the nominal level 0.05 and the size bound 0.0606 as dashed lines. The largest rate is 5.5 percent (Two-proportion z-test (fairness)), the smallest 4.5 percent (Fisher exact test (fairness)); none is above the bound.",
+      "x": {"label": "Test"},
+      "y": {"label": "Rejection rate at the 5 percent level under the null", "min": 0},
+      "refs": [
+        {"axis": "y", "value": 0.05, "label": "Nominal level 0.05"},
+        {"axis": "y", "value": {"document": "data/derived/C22/null.json", "pointer": "/outputs/size_bounds/p<0.05"}, "label": "Size bound at 5 percent"}
+      ],
+      "series": [
+        {"label": "Measured rate with its Wilson interval", "document": "data/derived/C22/null.json", "x": "/outputs/simulations/*[panel=fairness]/label/en", "y": "/outputs/simulations/*[panel=fairness]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[panel=fairness]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[panel=fairness]/rates/p<0.05/wilson_high"}
+      ]
+    },
+    {
+      "id": "c22-size-ml",
+      "kind": "chart",
+      "chart": "bar",
+      "orient": "h",
+      "title": "C22: measured size, Machine learning",
+      "alt": "Measured size at the 5 percent level of the 2 tests of the family machine learning in the null family of C22 (4,000 repetitions each unless stated), as a horizontal bar with its Wilson interval, against the nominal level 0.05 and the size bound 0.0606 as dashed lines. The largest rate is 5.0 percent (Shift resilience (ML)), the smallest 4.6 percent (Conformal coverage (ML)); none is above the bound.",
+      "x": {"label": "Test"},
+      "y": {"label": "Rejection rate at the 5 percent level under the null", "min": 0},
+      "refs": [
+        {"axis": "y", "value": 0.05, "label": "Nominal level 0.05"},
+        {"axis": "y", "value": {"document": "data/derived/C22/null.json", "pointer": "/outputs/size_bounds/p<0.05"}, "label": "Size bound at 5 percent"}
+      ],
+      "series": [
+        {"label": "Measured rate with its Wilson interval", "document": "data/derived/C22/null.json", "x": "/outputs/simulations/*[panel=ml]/label/en", "y": "/outputs/simulations/*[panel=ml]/rates/p<0.05/rate", "lo": "/outputs/simulations/*[panel=ml]/rates/p<0.05/wilson_low", "hi": "/outputs/simulations/*[panel=ml]/rates/p<0.05/wilson_high"}
+      ]
+    },
+    {
+      "id": "c22-sequential-hits-ever",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C22: share of 2,000 series rejected at some day, exceedance monitors",
+      "alt": "Share of 2,000 simulated series of 1,000 daily exceedances of a 99 percent value at risk that each rule rejects at some day when read every day, in seven scenarios (right model, hits 2, 3 and 4 times too frequent, hits clustering with probability 0.1, 0.2 and 0.4), against the level 0.05 of the monitors. With the model right the hit-rate e-process rejects 1.9 percent, the clustering e-process 0.5, Kupiec on the last 250 days 66.5, on all days 33.8 and the traffic light 58.7.",
+      "x": {"label": "Scenario of the exceedances (1,000 days, 99 percent VaR)"},
+      "y": {"label": "Share of series rejected at some day, read every day"},
+      "refs": [
+        {"axis": "y", "value": {"document": "data/derived/C22/other-families.json", "pointer": "/outputs/sequential/method/alpha_level"}, "label": "Level of the monitors"}
+      ],
+      "series": [
+        {"label": "E-process, hit rate", "document": "data/derived/C22/other-families.json", "x": "/outputs/sequential/hits/scenarios/*/id", "y": "/outputs/sequential/hits/scenarios/*/e_rate/ever"},
+        {"label": "E-process, hit clustering", "document": "data/derived/C22/other-families.json", "x": "/outputs/sequential/hits/scenarios/*/id", "y": "/outputs/sequential/hits/scenarios/*/e_cluster/ever"},
+        {"label": "Kupiec, last 250 days, read every day", "document": "data/derived/C22/other-families.json", "x": "/outputs/sequential/hits/scenarios/*/id", "y": "/outputs/sequential/hits/scenarios/*/kupiec_trailing/ever"},
+        {"label": "Kupiec, all days so far, read every day", "document": "data/derived/C22/other-families.json", "x": "/outputs/sequential/hits/scenarios/*/id", "y": "/outputs/sequential/hits/scenarios/*/kupiec_cumulative/ever"},
+        {"label": "Traffic light, read every day", "document": "data/derived/C22/other-families.json", "x": "/outputs/sequential/hits/scenarios/*/id", "y": "/outputs/sequential/hits/scenarios/*/traffic_light/ever"}
+      ]
+    },
+    {
+      "id": "c22-sequential-grades-ever",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C22: share of histories rejected, grade monitors",
+      "alt": "Share of 2,000 simulated histories of five grades over 10 years (2,000 obligors per grade and year) that the product and the average monitors reject at some year, against the chi-square test across grades read every year and read once at year 10, when every true default probability is the predicted one times 1, 1.05, 1.1, 1.25, 1.5 and 2, with the level 0.05. With every PD right they reject 0.0, 0.7, 20.1 and 5.1 percent; at a factor of 1.1 24.7, 60.0, 100.0 and 100.0.",
+      "x": {"label": "Scenario of the default probabilities (every PD times a factor, 10 years)"},
+      "y": {"label": "Share of histories rejected at some year, or once at year 10"},
+      "refs": [
+        {"axis": "y", "value": {"document": "data/derived/C22/other-families.json", "pointer": "/outputs/sequential/method/alpha_level"}, "label": "Level of the monitors"}
+      ],
+      "series": [
+        {"label": "E-process, product of grades", "document": "data/derived/C22/other-families.json", "x": "/outputs/sequential/pd_grades/scenarios/*/id", "y": "/outputs/sequential/pd_grades/scenarios/*/e_product/ever"},
+        {"label": "E-process, average of grades", "document": "data/derived/C22/other-families.json", "x": "/outputs/sequential/pd_grades/scenarios/*/id", "y": "/outputs/sequential/pd_grades/scenarios/*/e_average/ever"},
+        {"label": "Chi-square across grades, read every year", "document": "data/derived/C22/other-families.json", "x": "/outputs/sequential/pd_grades/scenarios/*/id", "y": "/outputs/sequential/pd_grades/scenarios/*/chi2_every_year/ever"},
+        {"label": "Chi-square across grades, read once at year 10", "document": "data/derived/C22/other-families.json", "x": "/outputs/sequential/pd_grades/scenarios/*/id", "y": "/outputs/sequential/pd_grades/scenarios/*/chi2_one_shot_power"}
       ]
     }
   ]

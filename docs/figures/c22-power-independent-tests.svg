@@ -51,7 +51,7 @@
     }
   </style>
   <title id="ti">C22: power of the tests that assume independent defaults</title>
-  <desc id="de">Power at the 5 percent level of the binomial, Jeffreys, chi-square over grades, Hosmer-Lemeshow and Spiegelhalter tests against a probability applied that is lower than the true one by a factor of 1 to 3, with Wilson intervals as bands. At a factor of 1.25 they reject 76.0, 79.8, 66.1, 64.9, 94.6 percent of the time in that order, and all are above 99 percent at 1.5. A dashed reference line, Nominal level 0.05, lies at y = 0.05.</desc>
+  <desc id="de">Power at the 5 percent level of the binomial, Jeffreys, chi-square over grades, Hosmer-Lemeshow and Spiegelhalter tests against a probability applied that is lower than the true one by a factor of 1 to 3, with Wilson intervals as bands. At a factor of 1.25 they reject 76.1, 79.8, 66.1, 64.9, 94.6 percent of the time in that order, and all are above 99 percent at 1.5. A dashed reference line, Nominal level 0.05, lies at y = 0.05.</desc>
   <rect class="bg" x="0.5" y="0.5" width="719" height="471" rx="6"/>
   <text class="tt" x="16" y="26">C22: power of the tests that assume independent defaults</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>

@@ -51,7 +51,7 @@
     }
   </style>
   <title id="ti">C22: power of the discrimination tests against the loss of AUC</title>
-  <desc id="de">Power at the 5 percent level of the AUC test against the development AUC and of DeLong's test against a challenger, for a loss of AUC of 0 to 0.08 (150 defaulters), with Wilson intervals as bands. At a loss of 0.02 they reject 25.4 and 18.0 percent, at 0.05 81.5 and 71.6, at 0.08 99.1 and 97.8. A dashed reference line, Nominal level 0.05, lies at y = 0.05.</desc>
+  <desc id="de">Power at the 5 percent level of the AUC test against the development AUC and of DeLong's test against a challenger, for a loss of AUC of 0 to 0.08 (150 defaulters), with Wilson intervals as bands. At a loss of 0.02 they reject 25.5 and 18.0 percent, at 0.05 81.5 and 71.6, at 0.08 99.1 and 97.8. A dashed reference line, Nominal level 0.05, lies at y = 0.05.</desc>
   <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
   <text class="tt" x="16" y="26">C22: power of the discrimination tests against the loss of AUC</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>

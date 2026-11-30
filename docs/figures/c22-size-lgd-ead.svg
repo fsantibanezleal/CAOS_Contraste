@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 322" width="720" height="322" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .wk { stroke-width: 1.5; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    .wk { stroke: #1f2328; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+      .wk { stroke: #c9d1d9; }
+    }
+  </style>
+  <title id="ti">C22: measured size, LGD and EAD</title>
+  <desc id="de">Measured size at the 5 percent level of the 3 tests of the family lgd and ead in the null family of C22 (4,000 repetitions each unless stated), as a horizontal bar with its Wilson interval, against the nominal level 0.05 and the size bound 0.0606 as dashed lines. The largest rate is 5.4 percent (Downturn LGD coverage), the smallest 4.7 percent (LGD calibration by segment); none is above the bound. A dashed reference line, Nominal level 0.05, lies at y = 0.05. A dashed reference line, Size bound at 5 percent, lies at y = 0.06.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="321" rx="6"/>
+  <text class="tt" x="16" y="26">C22: measured size, LGD and EAD</text>
+  <clipPath id="pl"><rect x="203" y="45" width="498" height="160"/></clipPath>
+  <line class="gr" x1="208" y1="50" x2="208" y2="200"/>
+  <text class="tk" x="208" y="216" text-anchor="middle">0</text>
+  <line class="gr" x1="330" y1="50" x2="330" y2="200"/>
+  <text class="tk" x="330" y="216" text-anchor="middle">0.02</text>
+  <line class="gr" x1="452" y1="50" x2="452" y2="200"/>
+  <text class="tk" x="452" y="216" text-anchor="middle">0.04</text>
+  <line class="gr" x1="574" y1="50" x2="574" y2="200"/>
+  <text class="tk" x="574" y="216" text-anchor="middle">0.06</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="200"/>
+  <text class="tk" x="696" y="216" text-anchor="middle">0.08</text>
+  <text class="tk" x="200" y="79" text-anchor="end">LGD calibration by segment</text>
+  <text class="tk" x="200" y="129" text-anchor="end">LGD calibration over time</text>
+  <text class="tk" x="200" y="179" text-anchor="end">Downturn LGD coverage</text>
+  <line class="ax" x1="208" y1="50" x2="208" y2="200"/>
+  <line class="ax" x1="208" y1="200" x2="696" y2="200"/>
+  <text class="lb" x="452" y="238" text-anchor="middle">Rejection rate at the 5 percent level under the null</text>
+  <text class="lb" x="16" y="125" text-anchor="middle" transform="rotate(-90 16 125)">Test</text>
+  <g clip-path="url(#pl)">
+  <line class="rf" x1="513" y1="50" x2="513" y2="200"/>
+  <line class="rf" style="stroke-dasharray: 9 3" x1="577.96" y1="50" x2="577.96" y2="200"/>
+  <rect class="fs0" x="208" y="55" width="285.18" height="39"/>
+  <path class="wk" d="M455.85 74.5 H535.8 M455.85 71.5 V77.5 M535.8 71.5 V77.5"/>
+  <rect class="fs0" x="208" y="105" width="312.62" height="39"/>
+  <path class="wk" d="M481.5 124.5 H565 M481.5 121.5 V127.5 M565 121.5 V127.5"/>
+  <rect class="fs0" x="208" y="155" width="330.92" height="39"/>
+  <path class="wk" d="M498.66 174.5 H584.41 M498.66 171.5 V177.5 M584.41 171.5 V177.5"/>
+  </g>
+  <rect class="fs0" x="208" y="248" width="22" height="9"/>
+  <text class="lb lg" x="236" y="256">Measured rate with its Wilson interval</text>
+  <line class="rf" x1="508.8" y1="252" x2="530.8" y2="252"/>
+  <text class="lb lg" x="536.8" y="256">Nominal level 0.05</text>
+  <line class="rf" style="stroke-dasharray: 9 3" x1="208" y1="270" x2="230" y2="270"/>
+  <text class="lb lg" x="236" y="274">Size bound at 5 percent</text>
+  <text class="cp" x="208" y="311">Source: data/derived/C22/null.json, sha256 eee74c13be17</text>
+</svg>
