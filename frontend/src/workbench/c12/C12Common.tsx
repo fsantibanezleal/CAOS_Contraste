@@ -148,6 +148,7 @@ export function C12TestsView({ sel }: { sel: C12Sel | null }) {
               />
             }
           >
+            <div className="ct-c12-tests-table">
             <table className="caos-table ct-wrap-head" data-table="tests">
               <thead>
                 <tr>
@@ -176,6 +177,7 @@ export function C12TestsView({ sel }: { sel: C12Sel | null }) {
                 })}
               </tbody>
             </table>
+            </div>
           </ChartOverTable>
         )}
       </PlotCard>
