@@ -87,7 +87,7 @@ The same dependence shows on the matrix of the rule. The entry `C01/german` hold
 
 *The cells of the tier matrix held by `C01/german` (`data/derived/governance/inventory.json`, `entries[0].tier_block.tier_sensitivity`, fields `m`, `c` and `tier`).* Rows are the materiality score M and columns the
 complexity score C, both from 1 to 4. Reading A (regulatory use literal, complexity the mean) puts the entry at M 4 and C 2, Tier 1; the adopted reading B (graded, mean) at M 3 and C 2, Tier 2; reading C (literal, maximum) at M 4 and C 4,
-Tier 1; reading D (graded, maximum) at M 3 and C 4, Tier 1. Each filled cell carries its tier and agrees with the rule above (M 4 is Tier 1; M 3 with C below 3 is Tier 2, and with C 3 or more Tier 1). The twelve cells that read n/a are those in which the
+Tier 1; reading D (graded, maximum) at M 3 and C 4, Tier 1. Each filled cell carries its tier, 1 or 2 (the legend names the tiers present; the cells do not name their reading, the sentences above do), and agrees with the rule above (M 4 is Tier 1; M 3 with C below 3 is Tier 2, and with C 3 or more Tier 1). The twelve cells that read n/a (not available, never "the rule does not apply") are those in which the
 document holds no reading of this entry: the document commits the tier of the cells an entry reaches, not the sixteen tiers of the rule as a list, so this figure cannot draw the rule itself.
 
 ### Where the full treatment is
