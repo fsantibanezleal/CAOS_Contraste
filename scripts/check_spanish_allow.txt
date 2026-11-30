@@ -27,5 +27,5 @@ data-pipeline/pipeline/governance/reader.py :: hash  # the regular expressions t
 frontend/src/content/sources.ts :: testing  # the title of arXiv 2401.08892 as published ("... stress testing models"), a citation; only its locator "sección 4" is Spanish
 frontend/src/pages/Benchmark.tsx :: benchmark  # owned by U16-F12p: write "referencia comparativa" (lines 267, 277)
 frontend/src/pages/Introduction.tsx :: benchmark  # owned by U16-F12p: write "referencia comparativa" (line 172)
-data-pipeline/pipeline/core/readiness.py :: benchmark  # owned by the integrator: the Spanish of T_NO_RUNG (line 49) is mirrored by the catalog row c01-pd-rung (docs/contracts/catalog.md#missing-data-states, row c01-pd-rung, tests/test_readiness.py reads it), a shared row; write "responde el peldaño de referencia comparativa (P0)" in both in one change
+data-pipeline/pipeline/core/readiness.py :: benchmark  # owned by the integrator: the Spanish of T_NO_RUNG is mirrored by the catalog row c01-pd-rung (docs/contracts/catalog.md#missing-data-states, row c01-pd-rung, tests/test_readiness.py reads it), a shared row; write "responde el peldaño de referencia comparativa (P0)" in both in one change
 frontend/src/workbench/ModelViews.tsx :: Prior  # the TabPFN weights' licence as published, "Prior Labs License v1.1": a program's name
