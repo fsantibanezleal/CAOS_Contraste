@@ -18,7 +18,7 @@ A product may add tabs; it never drops below five.
 ![The App route of Contraste. On the left a rail holds the case and its variant, the decision (challenger, approval rate, LGD), the policy thresholds and one applicant. On the right the instrument has six groups: Model, Validation, Impact, Findings, Variants and Context. Every view names its lane and its data.](../figures/architecture-the-app.svg)
 
 *Figure: the first tab, as a worked example of the pattern below. Read the shape of a diagram that is a short title, a
-few boxes with a heading and one or two lines each, the live and replay marks written inside the boxes, and the closing
+few boxes with a heading and one or two lines each, the live marks written inside the boxes, and the closing
 sentence that names what every view carries (its lane, its data and the key of its selection). The file in the app is
 `frontend/src/architecture/01-the-app.svg`, written once with its English and Spanish labels and the shell's tokens;
 the picture here is the same drawing made standalone for the wiki by `scripts/make_doc_figures.py` (entry

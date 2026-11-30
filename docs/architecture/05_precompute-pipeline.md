@@ -51,6 +51,8 @@ conventions fixed before any model is fitted.
 **Where the full treatment is:** the technical report, in `manuscripts/contraste-technical-report/sections/17-proposed.tex` (equations
 `bs3-split` and `bs3-invariance`).
 
+## Running a bake
+
 A bake of every C01 fit and variant takes about 12 minutes on a workstation (the Taiwan ladder about 3.5, PLTR's
 cross-validation the longest part). Run a sandbox bake with `--output <dir>`; the canonical bake, which writes
 `data/derived/`, is a release operation.

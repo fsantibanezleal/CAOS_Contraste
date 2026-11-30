@@ -26,8 +26,9 @@ that sets champion and challenger side by side. It is the app's fourth architect
 
 ## The statistics the stage calls
 
-The stage re-implements none of these; they are the formulas of `riskvalidation`, as the technical report states them,
-and the design above fixes the sample, the references and the correlation each one reads.
+The stage re-implements none of the tests; they are the formulas of `riskvalidation`, as the technical report states them,
+beside the master scale, which is a convention of the pipeline, and the design above fixes the sample, the references and
+the correlation each one reads.
 
 **The master scale.** The grade of a PD is the index of the first band of the scale that contains it, with the upper
 bounds

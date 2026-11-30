@@ -36,9 +36,12 @@ drawing is the app's third architecture drawing (entry `architecture-web-flow` o
 
 ## The mathematics of the rows above
 
-Each equation below is the one the technical report states for the method; the TypeScript port computes exactly it, and
-the parity test of its row compares the port to the engine on points the pipeline exports. The full treatment of each is
-in the report, named at the end of its paragraph.
+Each equation below is the one the technical report states for the method. Where the live lane computes it (the
+scorecard's log-odds and PD, the EBM logit, the light of a p-value, the IRB capital, the C05 curve and bounds and the C22
+rejection probabilities), the TypeScript port computes that equation and the parity test of its row compares the port to
+the engine on points the pipeline exports; the weights of evidence, the information value, the points table, the EBM's
+shape functions and its calibration map are fitted offline and read from the artifact. The full treatment of each is in
+the report, named at the end of its paragraph.
 
 **The scorecard.** For an input cut into bins $i=1,\dots,n$, let $r_i^{E}$ and $r_i^{NE}$ be the numbers of defaults
 (events) and non-defaults in bin $i$, and $r_T^{E}$ and $r_T^{NE}$ their totals. The weight of evidence of the bin, and the
@@ -151,7 +154,7 @@ Full treatment: `07-ratings.tex` (equations `ratings-qmm`, `ratings-clopper`, `r
 
 **Exact size and power (C22).** A count test of the binomial, Vasicek-corrected or Jeffreys kind depends on the data only
 through the count $D$ and rejects at level $\alpha$ exactly when $D\ge k^{*}$, the smallest count whose p-value is below
-$\alpha$ under the probability applied. With $\bar F$ below the survival function of the binomial law, under a true
+$\alpha$ under the probability applied. With $\bar F$ the survival function of the binomial law (it appears in the equation below), under a true
 probability $\pi$ and asset correlation $\rho$ the probability of rejection is
 
 $$
@@ -171,7 +174,7 @@ with $q$ the confidence level and $\mathrm{PD}(x)$ the default probability given
 **Not transcribed here.** The expected loss at an approval rate (the LGD times the sum of the PD times the EAD of the
 approved) has no labelled equation in the report, and stays in the table above in words. The propagation of C04's
 portfolio by grade is not transcribed either: its equations are those of the web's case text
-(`frontend/src/content/cases/C04.tsx`), which this unit did not take from the report.
+(`frontend/src/content/cases/C04.tsx`), which have no labelled equation in the technical report.
 
 ## What is replayed and not live
 
