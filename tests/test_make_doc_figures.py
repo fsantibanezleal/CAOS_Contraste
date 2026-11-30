@@ -673,3 +673,52 @@ def test_each_with_a_null_value_leaves_no_bar_and_says_so(tmp_path):
     tree(tmp_path, [each_bar(series=[{"label": "m", "each": [{"document": DOC_REL, "x": "A", "y": "/total"}, {"document": DOC_REL, "x": "B", "y": "/rows/2/y"}]}])], doc)
     text = build(tmp_path)["e1"]
     assert "Series 'm' has 1 missing value (null in the document); no bar is drawn there." in text
+
+
+SEL = {"provenance": {"licence_classes": {}}, "rungs": [
+    {"rung": "P1", "bucket": 1, "fit": {"kind": "a"}, "v": 1.0, "x": 0.0},
+    {"rung": "P4", "bucket": 3, "fit": {"kind": "b"}, "v": 2.0, "x": 1.0},
+    {"rung": "P4", "bucket": 3.0, "fit": {"kind": "a"}, "v": 3.0, "x": 2.0},
+    {"rung": "P4", "bucket": 4, "fit": {"kind": "a"}, "v": 4.0, "x": 3.0},
+    {"other": 1}, {"rung": "a/b", "bucket": 9, "fit": {"kind": "c"}, "v": 5.0, "x": 4.0}]}
+
+
+@pytest.mark.parametrize("pointer,expected", [
+    ("/rungs/*[rung=P4]/v", [2.0, 3.0, 4.0]),
+    ("/rungs/*[rung=P4][bucket=3]/v", [2.0, 3.0]),        # a number equals its number: 3 and 3.0
+    ("/rungs/*[fit.kind=a]/v", [1.0, 3.0, 4.0]),           # a nested path with dots
+    ("/rungs/*[rung=P4][fit.kind=a][bucket=4]/v", [4.0]),
+    ("/rungs/*[bucket=3.0]/v", [2.0, 3.0]),
+    ("/rungs/*[rung=a~1b]/v", [5.0]),                      # a pointer escape inside a value
+])
+def test_a_selector_maps_over_the_matching_items_only_in_document_order(pointer, expected):
+    assert GEN.resolve("f", SEL, pointer) == expected
+
+
+@pytest.mark.parametrize("pointer,needle", [
+    ("/rungs/*[rung=P9]/v", "matches no item"),
+    ("/rungs/*[rong=P4]/v", "matches no item"),            # a typo in the field is an empty selection, never a silent one
+    ("/rungs/*[bucket=three]/v", "matches no item"),
+    ("/rungs/*[rung=P4/v", "malformed selector"),
+    ("/rungs/*[rung]/v", "malformed selector"),
+    ("/rungs/*[]/v", "malformed selector"),
+    ("/rungs/x*[rung=P4]/v", "does not resolve"),
+])
+def test_a_selector_that_matches_nothing_or_is_malformed_fails_naming_the_filter(pointer, needle):
+    with pytest.raises(GEN.FigureError) as err:
+        GEN.resolve("f1", SEL, pointer)
+    assert err.value.fid == "f1" and needle in err.value.reason, err.value.reason
+    assert pointer in err.value.reason
+
+
+def test_a_selector_fed_chart_draws_the_subset_and_x_and_y_must_carry_the_same_selection(tmp_path):
+    fig = chart(chart_kind="line", series=[{"label": "P4", "document": DOC_REL, "x": "/rungs/*[rung=P4]/x", "y": "/rungs/*[rung=P4]/v"}])
+    tree(tmp_path, [fig], SEL)
+    text = build(tmp_path)["c1"]
+    path = re.search(r'<path class="ls0"[^>]* d="([^"]+)"', text).group(1)
+    assert path.count("L") == 2 and text.count("<circle") == 3
+    other = tmp_path / "o"
+    other.mkdir()
+    tree(other, [chart(fid="c2", series=[{"label": "P4", "document": DOC_REL, "x": "/rungs/*[rung=P4]/x", "y": "/rungs/*[rung=P1]/v"}])], SEL)
+    err = fail_of(other)
+    assert err.fid == "c2" and "x has 3 values and y has 1" in err.reason

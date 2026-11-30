@@ -73,3 +73,12 @@ to one number of that point's document. Each document is licence-checked and pri
 {"label": "Loss", "each": [{"document": "data/derived/C04/a.json", "x": "Model A", "y": "/outputs/loss"},
                            {"document": "data/derived/C04/b.json", "x": "Model B", "y": "/outputs/loss"}]}
 ```
+
+**A subset of a list (`*[field=value]`).** A pointer segment maps over the matching items only, in document order; several filters
+narrow it and `field` may be a nested path with dots. A number equals its number, anything else compares as text. A filter that
+matches nothing fails naming itself.
+
+```json
+{"label": "P4, bucket 3", "document": "data/derived/C03/rungs.json",
+ "x": "/outputs/rungs/*[rung=P4][bucket=3]/x", "y": "/outputs/rungs/*[rung=P4][bucket=3]/pd"}
+```

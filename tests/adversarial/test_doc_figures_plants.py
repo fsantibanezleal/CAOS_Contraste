@@ -211,6 +211,7 @@ D1, D2 = "data/derived/P/doc.json", "data/derived/P/doc2.json"
 PDOC = {
     "provenance": {"licence_classes": {"src": "mirror-allowed"}},
     "names": ["g1", "g2", "g3"], "vals": [1.0, 2.0, 3.0], "total": 2.5, "list": [1.0, 2.0],
+    "rungs": [{"rung": "P1", "x": 0.0, "v": 1.0}, {"rung": "P4", "x": 1.0, "v": 2.0}, {"rung": "P4", "x": 2.0, "v": 3.0}],
 }
 PDOC2 = {"provenance": {"licence_classes": {"src": "mirror-allowed"}}, "total": 4.5}
 
@@ -223,6 +224,7 @@ def pchart(kind, **over):
 
 
 BASES = {
+    "line-select": pchart("line", series=[{"label": "P4", "document": D1, "x": "/rungs/*[rung=P4]/x", "y": "/rungs/*[rung=P4]/v"}]),
     "each-bar": pchart("bar", series=[{"label": "loss", "each": [{"document": D1, "x": "Model A", "y": "/total"},
                                                                    {"document": D2, "x": "Model B", "y": "/total"}]}]),
 }
@@ -233,6 +235,10 @@ PLANTS = [
     ("each-barred-licence", "each-bar", {"@doc2": {**PDOC2, "provenance": {"licence_classes": {"src": "link-only"}}}}, "link-only"),
     ("each-pointer-with-a-wildcard", "each-bar", {"series": [{"label": "m", "each": [{"document": D1, "x": "A", "y": "/list/*"}]}]}, "one number"),
     ("each-duplicate-category", "each-bar", {"series": [{"label": "m", "each": [{"document": D1, "x": "A", "y": "/total"}, {"document": D2, "x": "A", "y": "/total"}]}]}, "duplicate"),
+    ("selector-matches-nothing", "line-select", {"series": [{"label": "P4", "document": D1, "x": "/rungs/*[rung=P9]/x", "y": "/rungs/*[rung=P9]/v"}]}, "matches no item"),
+    ("selector-typo-in-the-field", "line-select", {"series": [{"label": "P4", "document": D1, "x": "/rungs/*[rong=P4]/x", "y": "/rungs/*[rong=P4]/v"}]}, "matches no item"),
+    ("selector-malformed", "line-select", {"series": [{"label": "P4", "document": D1, "x": "/rungs/*[rung]/x", "y": "/rungs/*[rung]/v"}]}, "malformed selector"),
+    ("selection-of-unequal-length", "line-select", {"series": [{"label": "P4", "document": D1, "x": "/rungs/*[rung=P4]/x", "y": "/rungs/*[rung=P1]/v"}]}, "unequal length"),
 ]
 
 

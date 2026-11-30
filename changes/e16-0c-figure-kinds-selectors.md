@@ -1,1 +1,2 @@
 - The wiki figure generator reads one value from each of several documents: a series `{label, each: [{document, x, y}]}` draws one bar or point per document, each with its caption line and licence check (E16-0c, BL-131).
+- A pointer segment `*[field=value]` of the wiki figure specification maps over the matching items of a list only (several filters, nested fields with dots); a filter that matches nothing fails naming itself (E16-0c).

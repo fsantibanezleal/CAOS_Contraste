@@ -41,6 +41,11 @@ values only):
    Every document gets its caption line and its licence check. ``each`` beside ``document``, ``x`` or ``y`` fails (series mixes
    'each'), as do an empty ``each``, a category that is not a string, a ``y`` that names a list or a non-number, and a category
    that repeats.
+2. ``*[field=value]``: a pointer segment that maps over the matching items of a list only, in document order; several filters
+   narrow it (``*[rung=P4][bucket=3]``) and ``field`` may be a nested path with dots (``fit.kind``). The comparison is on the JSON
+   value: a number equals its number (3 matches 3.0), anything else compares as text; an item that lacks the field does not match.
+   ``x`` and ``y`` of one series carry the same filters or resolve to the same length. A filter that matches no item fails naming
+   the filter (a typo in the field is an empty selection, never a silent one), and so does a selector that is not well formed.
 
 The output is deterministic: UTF-8, LF endings, no trailing space, the same bytes on every run and machine. ``--check`` writes
 nothing and fails (exit 1) when a committed figure differs from what the specification and the documents give today, when one is
@@ -189,6 +194,34 @@ def licence_check(fid: str, rel: str, doc: object, fig: dict) -> None:
             raise FigureError(fid, f"document {rel} carries the derived-only source {source}: the specification needs a 'derived_only' reason that a reviewer wrote")
 
 
+SELECT_RE = re.compile(r"^\*((?:\[[^\[\]=]+=[^\[\]]*\])+)$")
+FILTER_RE = re.compile(r"\[([^\[\]=]+)=([^\[\]]*)\]")
+ABSENT = object()
+
+
+def field_of(item: object, path: list[str]) -> object:
+    node = item
+    for key in path:
+        if not isinstance(node, dict) or key not in node:
+            return ABSENT
+        node = node[key]
+    return node
+
+
+def same_value(value: object, want: str) -> bool:
+    """The comparison of a selector: a number equals its number, anything else compares as text."""
+    if number(value):
+        try:
+            return float(want) == value
+        except ValueError:
+            return False
+    if isinstance(value, str):
+        return value == want
+    if value is None or isinstance(value, bool):
+        return want == json.dumps(value)
+    return json.dumps(value, sort_keys=True, separators=(",", ":")) == want
+
+
 def resolve(fid: str, doc: object, pointer: str) -> object:
     if not isinstance(pointer, str) or not pointer.startswith("/"):
         raise FigureError(fid, f"pointer {pointer!r} must start with '/'")
@@ -198,6 +231,18 @@ def resolve(fid: str, doc: object, pointer: str) -> object:
         if not rest:
             return node
         seg, tail = rest[0], rest[1:]
+        if seg.startswith("*") and seg != "*":
+            m = SELECT_RE.match(seg)
+            if not m:
+                raise FigureError(fid, f"pointer {pointer}: malformed selector {seg!r} (write *[field=value], several allowed)")
+            if not isinstance(node, list):
+                raise FigureError(fid, f"pointer {pointer} does not resolve: '{seg}' at {trail or '/'} is not a list")
+            filters = [(name.split("."), want) for name, want in FILTER_RE.findall(m.group(1))]
+            chosen = [(i, item) for i, item in enumerate(node)
+                      if all((v := field_of(item, path)) is not ABSENT and same_value(v, want) for path, want in filters)]
+            if not chosen:
+                raise FigureError(fid, f"pointer {pointer}: the filter {seg} matches no item of the list at {trail or '/'} ({len(node)} items)")
+            return [walk(item, tail, f"{trail}/{i}") for i, item in chosen]
         if seg == "*":
             if not isinstance(node, list):
                 raise FigureError(fid, f"pointer {pointer} does not resolve: '*' at {trail or '/'} is not a list")
