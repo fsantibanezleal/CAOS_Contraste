@@ -211,8 +211,8 @@ below a share of the standardised requirement, and during the phase-in a nationa
 
 ```math
 \begin{aligned}
-RWA&=\max\big(RWA_{\mathrm{nom}},\ f_t\,RWA_{\mathrm{SA}}\big),\qquad f_t=72.5\%\ \text{fully phased in},\\
-RWA^{\mathrm{cap}}&=\min\big(RWA,\ RWA_{\mathrm{nom}}\,(1+c)\big),\qquad c=25\%
+RWA&=\max\big(RWA_{\mathrm{nom}},\ f_t\,RWA_{\mathrm{SA}}\big),\qquad f_t=72.5\%\ \text{fully phased in},
+\\ RWA^{\mathrm{cap}}&=\min\big(RWA,\ RWA_{\mathrm{nom}}\,(1+c)\big),\qquad c=25\%
 \end{aligned}
 ```
 
@@ -734,8 +734,8 @@ cascade of expected shortfall scales the shortfall of each group of risk factors
 
 ```math
 \begin{aligned}
-ES&=\sqrt{\big(ES_T(P)\big)^2+\sum_{j\ge2}\Big(ES_T(P,j)\sqrt{\frac{LH_j-LH_{j-1}}{T}}\Big)^2},\\
-T&=10,\qquad LH_j=10,20,40,60,120\ \text{days}
+ES&=\sqrt{\big(ES_T(P)\big)^2+\sum_{j\ge2}\Big(ES_T(P,j)\sqrt{\frac{LH_j-LH_{j-1}}{T}}\Big)^2},
+\\ T&=10,\qquad LH_j=10,20,40,60,120\ \text{days}
 \end{aligned}
 ```
 
