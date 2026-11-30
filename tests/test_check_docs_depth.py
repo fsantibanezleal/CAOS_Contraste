@@ -164,6 +164,10 @@ def test_a_standing_word_in_a_heading_or_a_sentence_is_a_finding_and_a_reference
     assert any("bs-3" in f.lower() for f in m.findings)
     ok = "# Method\n\nText.\n\n## References\n\n- A. Author, A state-of-the-art review, 2020.\n"
     assert not GUARD.measure("docs/p.md", ok, tmp_path, set(), names).findings
+    domain = "# Governance: the model inventory, the tiers\n\n### Tier counts under the four readings\n\nTier 1 and Tier 2 capital.\n"
+    assert not GUARD.measure("docs/p.md", domain, tmp_path, set(), names).findings
+    for bad in ("# Classical methods\n", "The method tiers of the product.\n", "A SOTA engine.\n", "Three tiers of methods.\n"):
+        assert GUARD.measure("docs/p.md", bad, tmp_path, set(), names).findings, bad
     marked = "This is a classical mechanics note about state of the art tools. internal-name-ok\n"
     assert not GUARD.measure("docs/p.md", marked, tmp_path, set(), names).findings
 

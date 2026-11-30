@@ -72,6 +72,10 @@ def internal_names(root: Path):
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     module.LADDER = module.ladder_pattern(module.ladder_ids(root))
+    # The wiki differs from the README and the notebooks in one rule: the bare word "tier" in a heading is a domain term here (the
+    # model risk tiers of the governance module, Tier 1 and Tier 2 capital), not a method standing. The phrases that name a standing in
+    # a sentence (method tiers, state of the art, SOTA, the claim ids) and the bare "classical" in a heading stay as the module has them.
+    module.HEADING_WORDS = re.compile(r"\bclassical\b|\bcl[áa]sic[oa]s?\b", re.IGNORECASE)
     return module
 
 
