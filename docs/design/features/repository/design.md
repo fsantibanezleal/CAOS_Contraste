@@ -143,3 +143,11 @@ longer than `counts` and strictly increasing; the second series is outlined, not
 ```json
 {"label": "Null distribution", "document": "data/derived/C11/es-backtests.json", "edges": "/outputs/es_backtests/0/histogram/edges", "counts": "/outputs/es_backtests/0/histogram/counts"}
 ```
+
+**Dates.** An axis with `"scale": "date"` takes ISO strings (`YYYY-MM-DD`, `YYYY-MM`, `YYYY`) and places them by the days between them,
+with ticks at month, quarter, half-year or year starts labelled in ISO form. A string that is not ISO fails the figure, and dates out
+of order fail a line or a step.
+
+```json
+"x": {"label": "Date", "scale": "date"}, "series": [{"label": "a", "document": "data/derived/C12/calibration.json", "x": "/outputs/dates", "y": "/outputs/a"}]
+```

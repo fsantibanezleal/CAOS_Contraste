@@ -93,6 +93,13 @@ values only):
    outlined). A figure fails when the lists are not one apart (``edges has N values and counts M``), the edges are not numbers strictly
    increasing, or a pointer is missing. A null count leaves no bar and is counted in the description.
 
+9. Dates: an axis may hold ``scale: "date"`` (``min`` and ``max`` ISO strings too). Its values are ISO strings (``YYYY-MM-DD``,
+   ``YYYY-MM`` or ``YYYY``, the first day of the period) placed on a time axis in proportion to the days between them, with ticks at
+   month, quarter, half-year or year starts (the finest that gives at most nine; more years in steps of 2, 5, 10, 20) labelled in
+   the same ISO form (``2020-01``, ``2020``). ``each`` takes an ISO ``x`` and a ``refs`` line an ISO ``value`` on such an axis. A
+   string that is not an ISO date fails (``not an ISO date``); dates out of order fail for a ``line`` or ``step`` (the document order is
+   the series order), not for ``points``; a null date is a missing point. ``tick_factor`` does not apply to a date axis.
+
 The output is deterministic: UTF-8, LF endings, no trailing space, the same bytes on every run and machine. ``--check`` writes
 nothing and fails (exit 1) when a committed figure differs from what the specification and the documents give today, when one is
 missing, or when ``docs/figures/`` holds an SVG the specification does not list: a re-baked document cannot leave a stale figure.
@@ -109,6 +116,7 @@ import math
 import re
 import sys
 import xml.etree.ElementTree as ET
+from datetime import date
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -310,6 +318,47 @@ def number(v: object) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
 
+ISO_DATE = re.compile(r"^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$")
+
+
+def parse_date(fid: str, label: str, value: object) -> float:
+    """An ISO date (YYYY-MM-DD, YYYY-MM or YYYY; the first day of the period) as a day number."""
+    m = ISO_DATE.match(value) if isinstance(value, str) else None
+    try:
+        if not m or int(m.group(1)) < 1:
+            raise ValueError
+        return float(date(int(m.group(1)), int(m.group(2) or 1), int(m.group(3) or 1)).toordinal())
+    except ValueError:
+        raise FigureError(fid, f"{label}: {value!r} is not an ISO date (YYYY-MM-DD, YYYY-MM or YYYY)") from None
+
+
+def date_list(fid: str, label: str, pointer: str, value: object) -> list[float | None]:
+    if not isinstance(value, list) or not value:
+        raise FigureError(fid, f"{label} pointer {pointer} does not resolve to a non-empty list of ISO dates")
+    return [None if v is None else parse_date(fid, f"{label} pointer {pointer} at index {i}", v) for i, v in enumerate(value)]
+
+
+def iso(day: float) -> str:
+    return date.fromordinal(int(day)).isoformat()
+
+
+def date_ticks(lo: float, hi: float) -> tuple[float, float, list[float], list[str]]:
+    """Ticks at month, quarter, half-year or year starts (the finest that gives at most nine), the axis running from the first to the last."""
+    d0, d1 = date.fromordinal(int(math.floor(lo))), date.fromordinal(int(math.ceil(hi)))
+    m0 = d0.year * 12 + d0.month - 1
+    m1 = d1.year * 12 + d1.month - 1 + (0 if d1.day == 1 else 1)
+    for step in (1, 3, 6, 12, 24, 60, 120, 240, 600):
+        a, b = (m0 // step) * step, -(-m1 // step) * step
+        if b == a:
+            b += step
+        if (b - a) // step + 1 <= 9:
+            break
+    months = list(range(a, b + 1, step))
+    labels = [f"{k // 12:04d}" if step >= 12 else f"{k // 12:04d}-{k % 12 + 1:02d}" for k in months]
+    days = [float(date(k // 12, k % 12 + 1, 1).toordinal()) for k in months]
+    return days[0], days[-1], days, labels
+
+
 def numeric_list(fid: str, label: str, pointer: str, value: object) -> list[float | None]:
     if not isinstance(value, list) or not value:
         raise FigureError(fid, f"{label} pointer {pointer} does not resolve to a non-empty list of numbers")
@@ -401,10 +450,20 @@ class Axis:
 
     def __init__(self, fid: str, name: str, spec: dict, values: list[float], force_zero: bool = False, extra: list[float] | None = None) -> None:
         self.log = spec.get("scale", "linear") == "log"
-        if spec.get("scale", "linear") not in ("linear", "log"):
-            raise FigureError(fid, f"axis {name}: scale must be 'linear' or 'log'")
+        self.date = spec.get("scale", "linear") == "date"
+        if spec.get("scale", "linear") not in ("linear", "log", "date"):
+            raise FigureError(fid, f"axis {name}: scale must be 'linear', 'log' or 'date'")
         if not values:
             raise FigureError(fid, f"axis {name}: no value to draw")
+        if self.date:
+            if "tick_factor" in spec:
+                raise FigureError(fid, f"axis {name}: tick_factor applies to a linear axis")
+            lo = parse_date(fid, f"axis {name} min", spec["min"]) if "min" in spec else min(values)
+            hi = parse_date(fid, f"axis {name} max", spec["max"]) if "max" in spec else max(values)
+            both = (extra or []) + [lo, hi]
+            self.lo, self.hi, self.ticks, self.labels = date_ticks(min(both), max(both))
+            self.span = self.hi - self.lo
+            return
         factor = 1.0
         if "tick_factor" in spec:
             if not number(spec["tick_factor"]) or spec["tick_factor"] <= 0:
@@ -669,7 +728,7 @@ class Series:
         self.los: list[float | None] | None = None   # the interval, when the series has one: lo and hi beside y
         self.his: list[float | None] | None = None
         if "each" in spec:
-            self.from_each(fid, spec, read, categorical)
+            self.from_each(fid, spec, read, categorical, fig)
             self.check_interval(fid)
             return
         doc = read(spec.get("document"))
@@ -677,11 +736,13 @@ class Series:
             self.from_histogram(fid, spec, doc)
             return
         xp, yp = spec.get("x"), spec.get("y")
+        xdate, ydate = ((fig.get(k) or {}).get("scale") == "date" for k in ("x", "y"))
+        listing = lambda is_date: date_list if is_date else numeric_list
         if categorical:
             self.cats = category_names(fid, self.label, doc, xp)
         else:
-            self.xs = numeric_list(fid, f"series {self.label} x", xp, resolve(fid, doc, xp))
-        self.ys = numeric_list(fid, f"series {self.label} y", yp, resolve(fid, doc, yp))
+            self.xs = listing(xdate)(fid, f"series {self.label} x", xp, resolve(fid, doc, xp))
+        self.ys = listing(ydate)(fid, f"series {self.label} y", yp, resolve(fid, doc, yp))
         xn = len(self.cats) if categorical else len(self.xs)
         if xn != len(self.ys):
             raise FigureError(fid, f"series {self.label}: x has {xn} values and y has {len(self.ys)} (series of unequal length)")
@@ -728,7 +789,7 @@ class Series:
             if hi is not None and hi < y:
                 raise FigureError(fid, f"series {self.label}: hi {hi:g} is below y {y:g} at index {i}")
 
-    def from_each(self, fid: str, spec: dict, read, categorical: bool) -> None:
+    def from_each(self, fid: str, spec: dict, read, categorical: bool, fig: dict) -> None:
         """One value from each of several documents: each point is {document, x (its literal category), y (a pointer to one number)}."""
         if any(k in spec for k in ("document", "x", "y")):
             raise FigureError(fid, f"series {self.label} mixes 'each' with document, x or y: use one form")
@@ -746,6 +807,8 @@ class Series:
             x = item.get("x")
             if categorical:
                 x = check_text(fid, f"series {self.label} each[{i}] category (x)", x, 60)
+            elif (fig.get("x") or {}).get("scale") == "date":
+                x = parse_date(fid, f"series {self.label} each[{i}] x", x)
             elif not number(x):
                 raise FigureError(fid, f"series {self.label} each[{i}]: x must be a number on a numeric chart")
             xs.append(x)
@@ -807,6 +870,8 @@ def read_refs(fid: str, fig: dict, docs: Documents, cat: bool) -> list[tuple[str
             value = one_number(fid, f"refs[{i}] value", value.get("pointer"), doc)
             if value is None:
                 raise FigureError(fid, f"refs[{i}]: the value of the reference line is null in the document")
+        elif (fig.get(axis) or {}).get("scale") == "date":
+            value = parse_date(fid, f"refs[{i}] value", value)
         elif not number(value):
             raise FigureError(fid, f"refs[{i}]: value must be a number or {{document, pointer}}")
         if any(o[0] == axis and o[1] == float(value) and o[2] == label for o in out):
@@ -971,6 +1036,12 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
         raise FigureError(fid, f"series must list 1 to {len(pal['series'])} entries")
     cat = kind == "bar"
     series = [Series(fid, i, s, docs, fig, cat, kind == "histogram") for i, s in enumerate(sspecs)]
+    if (fig.get("x") or {}).get("scale") == "date" and kind in ("line", "step"):
+        for s in series:
+            days = [x for x in s.xs if x is not None]
+            at = next((i for i, (a, b) in enumerate(zip(days, days[1:]), 1) if b < a), None)
+            if at is not None:
+                raise FigureError(fid, f"series {s.label}: the dates are out of order at point {at} ({iso(days[at - 1])} then {iso(days[at])}); a {kind} follows the document order")
     xspec, yspec = fig.get("x") or {}, fig.get("y") or {}
     xlabel = check_text(fid, "x.label", xspec.get("label"), 90)
     ylabel = check_text(fid, "y.label", yspec.get("label"), 90)
@@ -1164,7 +1235,7 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
             what = "its line is broken there" if kind in ("line", "step") else "no marker is drawn there"
             notes.append(f"Series '{s.label}' has {s.missing} missing value{'s' if s.missing != 1 else ''} (null in the document); {what}.")
     for axis, value, label, _ in refs:
-        notes.append(f"A dashed reference line, {label}, lies at {axis} = {n(value)}.")
+        notes.append(f"A dashed reference line, {label}, lies at {axis} = {iso(value) if (fig.get(axis) or {}).get('scale') == 'date' else n(value)}.")
     add("</g>")
     legend_svg(add, rows, left, legend_top, L)
     for i, c in enumerate(captions):

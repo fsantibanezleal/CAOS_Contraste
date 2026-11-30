@@ -1302,3 +1302,84 @@ def test_a_histogram_with_unequal_lists_or_edges_out_of_order_fails_naming_the_f
     tree(tmp_path, [hist_chart(fid="hi2", series=[series])], HIST)
     err = fail_of(tmp_path)
     assert err.fid == "hi2" and needle in err.reason, err
+
+
+# ---- capability 9: dates
+
+DATES = {"provenance": {"licence_classes": {}}, "v": [1.0, 2.0, 3.0, 2.5, 4.0],
+         "years": ["2010", "2012", "2013", "2016", "2021"],
+         "months": ["2020-01", "2020-02", "2020-03", "2020-05", "2020-08"],
+         "days": ["2019-01-15", "2019-06-30", "2020-03-01", "2021-01-01", "2022-07-04"],
+         "mixed": ["2020", "2020-07", "2020-07-01", "2021-01-01", "2021-07"],
+         "back": ["2020-01-01", "2021-01-01", "2020-06-01", "2022-01-01", "2023-01-01"],
+         "bad": ["2020-01-01", "2020/02/01", "2020-03-01", "2020-04-01", "2020-05-01"]}
+
+
+def dated(fid="dt1", x="/days", kind="line", **over):
+    fig = chart(fid=fid, chart_kind=kind, x={"label": "date", "scale": "date"}, series=[{"label": "v", "document": DOC_REL, "x": x, "y": "/v"}])
+    fig.update(over)
+    return fig
+
+
+def x_ticks(text: str) -> list[str]:
+    return [t.text for t in ET.fromstring(text).iter(f"{SVG}text") if t.get("class") == "tk" and t.get("text-anchor") == "middle"]
+
+
+@pytest.mark.parametrize("key,expected", [
+    ("years", ["2010", "2012", "2014", "2016", "2018", "2020", "2022"]),                      # a span of years: year starts
+    ("days", ["2019-01", "2019-07", "2020-01", "2020-07", "2021-01", "2021-07", "2022-01", "2022-07", "2023-01"]),   # half years by the span
+    ("months", ["2020-01", "2020-02", "2020-03", "2020-04", "2020-05", "2020-06", "2020-07", "2020-08"]),
+])
+def test_a_date_axis_has_ticks_at_year_quarter_or_month_starts_chosen_by_the_span_and_labelled_in_iso_form(tmp_path, key, expected):
+    tree(tmp_path, [dated(x=f"/{key}")], DATES)
+    labels = x_ticks(build(tmp_path)["dt1"])
+    assert labels == expected, labels
+    assert build(tmp_path)["dt1"] == build(tmp_path)["dt1"]
+
+
+def test_dates_are_placed_in_proportion_to_the_days_between_them_whatever_their_form(tmp_path):
+    tree(tmp_path, [dated(x="/mixed", kind="points")], DATES)
+    root = ET.fromstring(build(tmp_path)["dt1"])
+    cx = [float(c.get("cx")) for c in root.iter(f"{SVG}circle") if c.get("class") == "fs0"][:5]
+    # 2020, 2020-07 and 2020-07-01 are 2020-01-01, 2020-07-01 and 2020-07-01: the last two coincide; 2021-01-01 and 2021-07 follow
+    assert cx[1] == pytest.approx(cx[2]) and cx[0] < cx[1] < cx[3] < cx[4]
+    assert (cx[1] - cx[0]) / (cx[3] - cx[0]) == pytest.approx(182 / 366, abs=0.001)
+
+
+def test_a_date_axis_takes_iso_bounds_and_an_iso_reference_and_each_takes_an_iso_category(tmp_path):
+    fig = dated(x="/days")
+    fig["x"] = {"label": "date", "scale": "date", "min": "2018-01-01", "max": "2024"}
+    fig["refs"] = [{"axis": "x", "value": "2020-06-30", "label": "Break"}]
+    tree(tmp_path, [fig], DATES)
+    labels = x_ticks(build(tmp_path)["dt1"])
+    assert labels[0].startswith("2018") and labels[-1].startswith("2024")
+    each = chart(fid="dt2", chart_kind="points", x={"label": "date", "scale": "date"},
+                 series=[{"label": "m", "each": [{"document": DOC_REL, "x": "2020-01-01", "y": "/total"}, {"document": DOC_REL, "x": "2021-01", "y": "/total"}]}])
+    other = tmp_path / "o"
+    other.mkdir()
+    tree(other, [each], {**DATES, "total": 2.0})
+    assert "dt2" in build(other)
+
+
+def test_a_null_date_is_a_missing_point_and_dates_out_of_order_are_fine_for_points(tmp_path):
+    tree(tmp_path, [dated(x="/back", kind="points")], {**DATES, "back": ["2020-01-01", None, "2020-06-01", "2022-01-01", "2019-01-01"]})
+    assert "has 1 missing value" in build(tmp_path)["dt1"]
+
+
+@pytest.mark.parametrize("x,kind,needle", [
+    ("/bad", "line", "not an ISO date"),
+    ("/v", "line", "not an ISO date"),                       # numbers are not dates
+    ("/back", "line", "out of order"),
+    ("/back", "step", "out of order"),
+])
+def test_a_date_that_is_not_iso_or_out_of_order_for_a_line_fails_naming_the_figure(tmp_path, x, kind, needle):
+    tree(tmp_path, [dated(fid="dt3", x=x, kind=kind)], DATES)
+    err = fail_of(tmp_path)
+    assert err.fid == "dt3" and needle in err.reason, err
+
+
+@pytest.mark.parametrize("bad", ["2020-13-01", "2020-02-30", "Jan 2020", "20200101", "2020-1-1", "2020-01-01T00:00", ""])
+def test_the_iso_forms_are_exact(tmp_path, bad):
+    tree(tmp_path, [dated(fid="dt4", kind="points")], {**DATES, "days": ["2019-01-15", bad, "2020-03-01", "2021-01-01", "2022-07-04"]})
+    err = fail_of(tmp_path)
+    assert err.fid == "dt4" and "not an ISO date" in err.reason, err
