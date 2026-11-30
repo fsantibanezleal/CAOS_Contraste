@@ -1002,3 +1002,42 @@ def test_an_interval_on_a_log_axis_needs_a_positive_bound(tmp_path):
     tree_i(tmp_path, fig, {**IDOC, "lo": [0.0, 2.0, None, 3.0]})
     err = fail_of(tmp_path)
     assert err.fid == "i4" and "log axis" in err.reason
+
+
+# ---- capability 7: composite categories and duplicate categories
+
+CDOC = {"provenance": {"licence_classes": {}}, "rows": [
+    {"rung": "P1", "level": 0.99, "v": 1.0}, {"rung": "P1", "level": 0.999, "v": 2.0},
+    {"rung": "P2", "level": 0.99, "v": 3.0}, {"rung": "P2", "level": 0.999, "v": 4.0}]}
+
+
+def test_a_composite_category_joins_the_values_of_its_pointers_with_a_comma_and_a_space(tmp_path):
+    fig = chart(fid="k1", chart_kind="bar", x={"label": "rung and level"}, series=[{"label": "v", "document": DOC_REL, "x": ["/rows/*/rung", "/rows/*/level"], "y": "/rows/*/v"}])
+    tree(tmp_path, [fig], CDOC)
+    text = build(tmp_path)["k1"]
+    assert [label_text(t) for t in category_labels(text)] == ["P1, 0.99", "P1, 0.999", "P2, 0.99", "P2, 0.999"] or \
+        sorted(label_text(t) for t in category_labels(text)) == sorted(["P1, 0.99", "P1, 0.999", "P2, 0.99", "P2, 0.999"])
+    assert build(tmp_path)["k1"] == text
+
+
+def test_a_composite_that_joins_a_selection_and_a_literal_free_pointer_list_works_with_each_series_sharing_categories(tmp_path):
+    two = [{"label": s, "document": DOC_REL, "x": ["/rows/*[rung=" + r + "]/level"], "y": "/rows/*[rung=" + r + "]/v"} for s, r in (("P1", "P1"), ("P2", "P2"))]
+    tree(tmp_path, [chart(fid="k2", chart_kind="bar", series=two)], CDOC)
+    text = build(tmp_path)["k2"]
+    assert [label_text(t) for t in category_labels(text)] == ["0.99", "0.999"]
+
+
+@pytest.mark.parametrize("x,needle", [
+    (["/rows/*/rung"], "duplicate category 'P1'"),                         # a plain duplicate: two bars overlapped silently before
+    ("/rows/*/rung", "duplicate category 'P1'"),
+    (["/rows/*/rung", "/rows/*/nowhere"], "does not resolve"),
+    (["/rows/*/rung", "/rows/*[rung=P1]/level"], "unequal"),
+    ([], "non-empty list of pointers"),
+    (["/rows/*/rung", 3], "must start with"),
+    (["/rows/*/v_null", "/rows/*/level"], "names"),
+])
+def test_a_duplicate_or_malformed_composite_category_fails_naming_the_figure(tmp_path, x, needle):
+    doc = {**CDOC, "rows": [{**r, "v_null": None} for r in CDOC["rows"]]}
+    tree(tmp_path, [chart(fid="k3", chart_kind="bar", series=[{"label": "v", "document": DOC_REL, "x": x, "y": "/rows/*/v"}])], doc)
+    err = fail_of(tmp_path)
+    assert err.fid == "k3" and needle in err.reason, err

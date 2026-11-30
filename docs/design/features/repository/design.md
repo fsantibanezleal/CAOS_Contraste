@@ -106,3 +106,11 @@ numbers; lo above y or hi below y fails the figure, and a null on both sides lea
 {"label": "Estimate", "document": "data/derived/C20/windows.json", "x": "/outputs/windows/*/window", "y": "/outputs/windows/*/auc",
  "lo": "/outputs/windows/*/auc_lo", "hi": "/outputs/windows/*/auc_hi"}
 ```
+
+**Composite categories.** `x` of a category chart may be a list of pointers; the category is their values joined by `, `. A category
+that repeats fails every category chart, because two bars would overlap.
+
+```json
+{"label": "VaR", "document": "data/derived/C10/credit-cards.json",
+ "x": ["/outputs/rungs/*/name", "/outputs/rungs/*/level"], "y": "/outputs/rungs/*/var"}
+```

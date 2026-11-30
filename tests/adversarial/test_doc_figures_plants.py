@@ -213,6 +213,7 @@ PDOC = {
     "names": ["g1", "g2", "g3"], "vals": [1.0, 2.0, 3.0], "total": 2.5, "list": [1.0, 2.0],
     "long_names": ["A-label-of-very-many-characters-%d-extends-far-beyond-the-margin" % i for i in range(14)], "many_vals": [1.0] * 14,
     "lo": [0.5, 1.5, 2.5], "hi": [1.5, 2.5, 3.5], "gt": [2.0, 3.0, 4.0],
+    "dups": ["a", "b", "a"], "groups": ["x", "x", "y"], "levels": [1, 2, 1],
     "holes": [{"v": 1.0}, None, {"v": 3.0}], "xs": [0.0, 1.0, 2.0],
     "rungs": [{"rung": "P1", "x": 0.0, "v": 1.0}, {"rung": "P4", "x": 1.0, "v": 2.0}, {"rung": "P4", "x": 2.0, "v": 3.0}],
 }
@@ -227,6 +228,7 @@ def pchart(kind, **over):
 
 
 BASES = {
+    "bar-composite": pchart("bar", series=[{"label": "v", "document": D1, "x": ["/groups", "/levels"], "y": "/vals"}]),
     "bar-interval": pchart("bar", series=[{"label": "v", "document": D1, "x": "/names", "y": "/vals", "lo": "/lo", "hi": "/hi"}]),
     "line-refs": pchart("line", series=[{"label": "r", "document": D1, "x": "/xs", "y": "/vals"}], refs=[{"axis": "y", "value": 2.0, "label": "Target"}]),
     "bar-labels": pchart("bar", series=[{"label": "v", "document": D1, "x": "/names", "y": "/vals"}]),
@@ -257,6 +259,9 @@ PLANTS = [
     ("interval-hi-below-y", "bar-interval", {"series": [{"label": "v", "document": D1, "x": "/names", "y": "/vals", "lo": "/lo", "hi": "/lo"}]}, "below y"),
     ("interval-with-lo-only", "bar-interval", {"series": [{"label": "v", "document": D1, "x": "/names", "y": "/vals", "lo": "/lo"}]}, "go together"),
     ("interval-of-unequal-length", "bar-interval", {"series": [{"label": "v", "document": D1, "x": "/names", "y": "/vals", "lo": "/lo", "hi": "/list"}]}, "unequal length"),
+    ("duplicate-category-drawn-twice", "bar-composite", {"series": [{"label": "v", "document": D1, "x": "/dups", "y": "/vals"}]}, "duplicate category 'a'"),
+    ("composite-that-still-repeats", "bar-composite", {"series": [{"label": "v", "document": D1, "x": ["/groups"], "y": "/vals"}]}, "duplicate category 'x'"),
+    ("composite-of-unequal-lists", "bar-composite", {"series": [{"label": "v", "document": D1, "x": ["/groups", "/list"], "y": "/vals"}]}, "unequal length"),
 ]
 
 

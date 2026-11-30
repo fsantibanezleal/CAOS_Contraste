@@ -67,6 +67,9 @@ values only):
    leaves no mark), the lengths differ, only one of ``lo`` and ``hi`` is given, or a log axis meets a bound that is not positive. The
    ``wk`` and ``bd`` rules are in the style block only of a figure that draws the mark.
 
+7. Composite categories: ``x`` of a category chart may be a list of pointers; the category is their values joined by ``", "``. A
+   category that repeats fails on every category chart (``duplicate category``), as do pointers whose lists differ in length.
+
 The output is deterministic: UTF-8, LF endings, no trailing space, the same bytes on every run and machine. ``--check`` writes
 nothing and fails (exit 1) when a committed figure differs from what the specification and the documents give today, when one is
 missing, or when ``docs/figures/`` holds an SVG the specification does not list: a re-baked document cannot leave a stale figure.
@@ -571,6 +574,27 @@ def one_number(fid: str, label: str, pointer: str, doc: object) -> float | None:
     return float(value)
 
 
+def category_names(fid: str, label: str, doc: object, xp: object) -> list[str]:
+    """The categories of a series: the values a pointer maps over, or, for a list of pointers, the values of each joined by ', '.
+    A category that repeats fails: each category is one bar."""
+    pointers = xp if isinstance(xp, list) else [xp]
+    if not pointers:
+        raise FigureError(fid, f"series {label}: x must be a pointer or a non-empty list of pointers")
+    columns = []
+    for pointer in pointers:
+        cats = resolve(fid, doc, pointer)
+        if not isinstance(cats, list) or not cats or any(c is None or isinstance(c, (bool, list, dict)) for c in cats):
+            raise FigureError(fid, f"series {label}: categories {pointer} must resolve to a non-empty list of names")
+        columns.append([str(c) for c in cats])
+    if any(len(c) != len(columns[0]) for c in columns):
+        raise FigureError(fid, f"series {label}: the pointers of a composite category resolve to lists of unequal length ({', '.join(str(len(c)) for c in columns)})")
+    names = [", ".join(parts) for parts in zip(*columns)]
+    dup = next((c for c in names if names.count(c) > 1), None)
+    if dup is not None:
+        raise FigureError(fid, f"series {label}: duplicate category {dup!r} (each category is one bar; add a pointer to the composite to tell them apart)")
+    return names
+
+
 class Series:
     def __init__(self, fid: str, idx: int, spec: dict, docs: Documents, fig: dict, categorical: bool) -> None:
         if not isinstance(spec, dict):
@@ -595,10 +619,7 @@ class Series:
         doc = read(spec.get("document"))
         xp, yp = spec.get("x"), spec.get("y")
         if categorical:
-            cats = resolve(fid, doc, xp)
-            if not isinstance(cats, list) or not cats or any(c is None or isinstance(c, (bool, list, dict)) for c in cats):
-                raise FigureError(fid, f"series {self.label}: categories {xp} must resolve to a non-empty list of names")
-            self.cats = [str(c) for c in cats]
+            self.cats = category_names(fid, self.label, doc, xp)
         else:
             self.xs = numeric_list(fid, f"series {self.label} x", xp, resolve(fid, doc, xp))
         self.ys = numeric_list(fid, f"series {self.label} y", yp, resolve(fid, doc, yp))
