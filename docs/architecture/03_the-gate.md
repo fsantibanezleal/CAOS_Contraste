@@ -24,6 +24,11 @@ budgets and the reasons; the measured run time decides the verdict but is delibe
 dirty git. The artifact's `lane` block takes the lane and the reasons, and the manifest entry takes the lane and the whole
 dictionary (`gate`). The drawing is entry `lane-gate-decision` of `docs/figures/figures.json`.*
 
+The export stage calls the gate with the engine flag false for every artifact it writes (`data-pipeline/pipeline/stages/export.py`),
+because every bake runs on the pipeline's engines: each committed artifact therefore carries the lane `precompute` with that
+reason, and none carries `live`. What the reader's browser recomputes is not a re-run of an artifact: it is the arithmetic of
+the TypeScript ports on committed records, described on [the live lane page](04_live-lane.md).
+
 ![Contraste end to end. Sources (public data, generators with a known truth, four licence classes) feed the offline pipeline: ingest, a leakage-safe split, the model ladder, the validation battery and the export of two contracts. The web replays the committed artifacts and recomputes the light parts live, held to the pipeline by parity tests.](../figures/architecture-lanes.svg)
 
 *Figure: the lanes the gate chooses between. Read the offline box (the export step writes the artifact and its verdict),
