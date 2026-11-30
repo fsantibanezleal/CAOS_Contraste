@@ -85,3 +85,8 @@ matches nothing fails naming itself.
 
 **A null item.** Under `*`, a null item (or a null the rest of the pointer meets inside an item) is a null value: a line breaks there,
 a bar is absent, and the figure's description counts them. A key that is missing stays a failure.
+
+**Category labels.** Every category of a bar chart is labelled and none is dropped. Labels that fit their band stay on one line, as
+before; the others wrap on spaces into at most three lines; the others all rotate by one angle with the anchor at the end and the
+margin below the plot grows to hold them. A label that fits none of the three fails the figure and names itself. Eleven committed
+bar charts whose labels were thinned to every second one now carry all of them.

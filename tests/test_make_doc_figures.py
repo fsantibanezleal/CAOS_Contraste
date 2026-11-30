@@ -747,3 +747,92 @@ def test_a_null_item_breaks_a_line_and_leaves_no_bar_and_the_description_counts_
     assert "Series 'r' has 1 missing value (null in the document); no bar is drawn there." in built["n2"]
     bars = re.findall(r'<rect class="fs0" x="[^"]+" y="[^"]+" width="[^"]+" height="[^"]+"/>', built["n2"])
     assert len(bars) == 3 + 1  # three bars and the legend swatch
+
+
+# ---- capability 4: every category is labelled; wrap, then rotate, then fail
+
+def cat_chart(names, fid="l1", **over):
+    doc = {"provenance": {"licence_classes": {}}, "names": names, "vals": [float(i + 1) for i in range(len(names))]}
+    fig = chart(fid=fid, chart_kind="bar", x={"label": "category"}, series=[{"label": "v", "document": DOC_REL, "x": "/names", "y": "/vals"}])
+    fig.update(over)
+    return fig, doc
+
+
+def category_labels(text: str) -> list[ET.Element]:
+    """The category labels of a bar chart: the tick texts below the plot (its bottom is at y 350; the y axis labels sit at x 66)."""
+    root = ET.fromstring(text)
+    out = []
+    for t in root.iter(f"{SVG}text"):
+        y = t.get("y") or next(iter(t)).get("y")
+        if t.get("class") == "tk" and float(y) > 350 and float(t.get("x") or next(iter(t)).get("x")) > 70:
+            out.append(t)
+    return out
+
+
+def label_text(el: ET.Element) -> str:
+    return " ".join(part.strip() for part in el.itertext() if part.strip())
+
+
+def svg_height(text: str) -> int:
+    return int(re.search(r'viewBox="0 0 \d+ (\d+)"', text).group(1))
+
+
+def test_labels_that_fit_on_one_line_are_one_plain_text_each_and_nothing_else_changes(tmp_path):
+    fig, doc = cat_chart(["Alpha", "Beta", "Gamma", "Delta"])
+    tree(tmp_path, [fig], doc)
+    text = build(tmp_path)["l1"]
+    labels = category_labels(text)
+    assert [label_text(t) for t in labels] == ["Alpha", "Beta", "Gamma", "Delta"]
+    assert all(t.get("text-anchor") == "middle" and t.get("transform") is None and len(t) == 0 for t in labels)
+    assert 'y="388"' in text and svg_height(text) == 454   # the x title at the plot bottom + 38, as before the rule
+
+
+@pytest.mark.parametrize("fid", ["c10-var-by-rung-credit-cards", "c01-grades-holdout"])
+def test_a_committed_figure_whose_labels_fit_keeps_its_bytes(fid):
+    built = GEN.build_all(ROOT, ROOT / "docs/figures/figures.json", PALETTE, [fid])
+    assert built[fid].encode("utf-8") == (ROOT / "docs/figures" / f"{fid}.svg").read_bytes()
+
+
+def test_labels_that_do_not_fit_wrap_on_spaces_into_at_most_three_lines_and_none_is_dropped(tmp_path):
+    names = ["Gaussian copula one factor", "Student-t copula", "Credit risk plus model", "Large homogeneous portfolio", "Granularity adjustment", "Importance sampling run"]
+    fig, doc = cat_chart(names)
+    tree(tmp_path, [fig], doc)
+    text = build(tmp_path)["l1"]
+    labels = category_labels(text)
+    assert [label_text(t) for t in labels] == names
+    assert all(t.get("transform") is None and 2 <= len(t) <= 3 for t in labels), [len(t) for t in labels]
+    assert all(len(t) >= 2 for t in labels) and max(len(t) for t in labels) <= 3
+    flat, flat_doc = cat_chart(["Alpha", "Beta"])
+    other = tmp_path / "o"
+    other.mkdir()
+    tree(other, [flat], flat_doc)
+    assert svg_height(text) > svg_height(build(other)["l1"])        # the margin below the plot holds the extra lines
+    assert build(tmp_path)["l1"] == text
+
+
+def test_labels_that_still_do_not_fit_are_all_rotated_by_one_angle_with_the_anchor_at_the_end(tmp_path):
+    names = [f"Observation-{i:02d}-long" for i in range(14)]
+    fig, doc = cat_chart(names)
+    tree(tmp_path, [fig], doc)
+    text = build(tmp_path)["l1"]
+    labels = category_labels(text)
+    assert [label_text(t) for t in labels] == names
+    angles = {re.match(r"rotate\((-?\d+)", t.get("transform")).group(1) for t in labels}
+    assert len(angles) == 1 and all(t.get("text-anchor") == "end" for t in labels)
+    root = ET.fromstring(text)
+    xs = [float(t.get("x")) for t in labels]
+    assert xs == sorted(xs) and min(xs) - 20 * 0.7 > 0
+    # the figure grows by the room the rotated labels need: the x title and the legend lie below the longest label
+    title = next(t for t in root.iter(f"{SVG}text") if label_text(t) == "category")
+    assert float(title.get("y")) > 350 + len(names[0]) * 11 * 0.6 * 0.7
+
+
+@pytest.mark.parametrize("names,needle", [
+    ([f"A-label-of-very-many-characters-{i}-extends-far-beyond-the-margin" for i in range(14)], "A-label-of-very-many"),
+    ([f"c{i}" for i in range(60)], "c0"),
+])
+def test_a_label_that_cannot_fit_even_rotated_fails_naming_it_and_nothing_is_drawn(tmp_path, names, needle):
+    fig, doc = cat_chart(names, fid="l2")
+    tree(tmp_path, [fig], doc)
+    err = fail_of(tmp_path)
+    assert err.fid == "l2" and needle in err.reason and "does not fit" in err.reason, err

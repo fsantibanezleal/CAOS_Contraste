@@ -48,6 +48,11 @@ values only):
    the filter (a typo in the field is an empty selection, never a silent one), and so does a selector that is not well formed.
 3. A null item under ``*``, or a null the rest of the pointer meets inside an item, is a null value: a line breaks there and a bar
    is absent, and the description counts them as it counts a null value. A key that is missing stays a failure.
+4. Category labels: every category is labelled, none is dropped. When every label fits its band on one line (the longest within 92
+   percent of it) the figure is drawn as before; otherwise each label wraps on spaces into at most three lines; otherwise all of
+   them rotate by one angle for the figure (the shallowest of 45, 60, 75 and 90 degrees at which the bands, the left edge and the
+   room below the plot, at most 260 px, hold every label) with the anchor at the end, and the margin below the plot grows to hold
+   them. A figure fails, naming the label, when even that does not fit (``the label ... does not fit``).
 
 The output is deterministic: UTF-8, LF endings, no trailing space, the same bytes on every run and machine. ``--check`` writes
 nothing and fails (exit 1) when a committed figure differs from what the specification and the documents give today, when one is
@@ -414,6 +419,86 @@ def style_block(pal: dict) -> str:
     return "\n".join(lines)
 
 
+LABEL_PX = 11           # the font size of a tick label
+LABEL_LINE = 13         # the pitch of a wrapped label
+MAX_WRAP = 3            # a wrapped label has at most three lines
+MAX_ROTATED = 260       # the room below the plot a rotated label may take (a label of about 40 characters at 60 degrees)
+ROTATIONS = (45, 60, 75, 90)
+FLAT_BLOCK = 22         # the room one line of labels takes below the plot, with its descent
+
+
+class CategoryLabels:
+    """How the labels of a category axis are drawn. One line each when every one fits its band (the longest label within 92 percent of
+    it); otherwise each wrapped on spaces into at most three lines; otherwise all rotated by one angle with the anchor at the end.
+    Never a label dropped: when even rotation cannot hold one, the figure fails naming it."""
+
+    def __init__(self, fid: str, names: list[str], band: float, first_x: float, pw: float) -> None:
+        self.names = names
+        self.band = band
+        self.mode = "flat"
+        self.lines: list[list[str]] = [[c] for c in names]
+        self.angle = 0
+        longest = max(names, key=lambda c: tw(c, LABEL_PX))
+        if math.ceil(tw(longest, LABEL_PX) * len(names) / (pw * 0.92)) <= 1:
+            self.block = FLAT_BLOCK
+            return
+        wrapped = [self.wrap(c, band * 0.92) for c in names]
+        if all(w is not None for w in wrapped):
+            self.mode, self.lines = "wrap", wrapped
+            self.block = FLAT_BLOCK + (max(len(w) for w in wrapped) - 1) * LABEL_LINE
+            return
+        self.mode = "rotate"
+        if band < LABEL_PX + 2:
+            raise FigureError(fid, f"the label {names[0]!r} does not fit: {len(names)} categories leave {band:.0f} px per label, too narrow even rotated")
+        width = max(tw(c, LABEL_PX) for c in names)
+        # one angle for the figure: the shallowest of 45, 60, 75 and 90 degrees at which the bands (one line pitch apart), the left edge
+        # of the figure and the room below the plot all hold every label
+        problem = ""
+        for angle in ROTATIONS:
+            rad = math.radians(angle)
+            if band < LABEL_PX * 1.2 / math.sin(rad):
+                problem = f"the label {names[0]!r} does not fit: {len(names)} categories leave {band:.0f} px per label, too narrow even rotated"
+                continue
+            if width * math.sin(rad) + 8 > MAX_ROTATED:
+                problem = f"the label {longest!r} does not fit: rotated by {angle} degrees it needs {width * math.sin(rad) + 8:.0f} px below the plot (at most {MAX_ROTATED})"
+                continue
+            off = next((c for i, c in enumerate(names) if first_x + i * band + 3 - tw(c, LABEL_PX) * math.cos(rad) < 6), None)
+            if off is not None:
+                problem = f"the label {off!r} does not fit: rotated by {angle} degrees it would leave the figure on the left"
+                continue
+            self.angle, problem = angle, ""
+            break
+        if problem:
+            raise FigureError(fid, problem)
+        self.block = int(math.ceil(width * math.sin(math.radians(self.angle)))) + 8 + 14
+
+    @staticmethod
+    def wrap(name: str, room: float) -> list[str] | None:
+        lines: list[str] = []
+        for word in name.split():
+            if tw(word, LABEL_PX) > room:
+                return None
+            if lines and tw(lines[-1] + " " + word, LABEL_PX) <= room:
+                lines[-1] += " " + word
+            else:
+                lines.append(word)
+        return lines if 1 <= len(lines) <= MAX_WRAP else None
+
+    def svg(self, left: float, plot_bottom: float) -> list[str]:
+        out = []
+        for i, lines in enumerate(self.lines):
+            x = left + (i + 0.5) * self.band
+            if self.mode == "flat":
+                out.append(f'<text class="tk" x="{n(x)}" y="{plot_bottom + 16}" text-anchor="middle">{escape(lines[0])}</text>')
+            elif self.mode == "wrap":
+                parts = "".join(f'<tspan x="{n(x)}" y="{plot_bottom + 16 + k * LABEL_LINE}">{escape(line + (" " if k < len(lines) - 1 else ""))}</tspan>' for k, line in enumerate(lines))
+                out.append(f'<text class="tk" text-anchor="middle">{parts}</text>')
+            else:
+                y = plot_bottom + 12
+                out.append(f'<text class="tk" x="{n(x + 3)}" y="{n(y)}" text-anchor="end" transform="rotate(-{self.angle} {n(x + 3)} {n(y)})">{escape(lines[0])}</text>')
+        return out
+
+
 def marker(shape: int, cx: float, cy: float, cls: str) -> str:
     r = 4.2
     if shape == 0:
@@ -586,7 +671,9 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
     if tw(fig["title"], 15) > W - 32:
         raise FigureError(fid, "the title does not fit the figure width")
     plot_bottom = top + ph
-    legend_top = plot_bottom + 56
+    labels = CategoryLabels(fid, series[0].cats, pw / len(series[0].cats), left + pw / len(series[0].cats) / 2, pw) if cat else None
+    extra = labels.block - FLAT_BLOCK if labels else 0
+    legend_top = plot_bottom + 56 + extra
     caption_top = legend_top + len(rows) * L["legend_row"] + 8
     height = caption_top + len(captions) * L["caption_row"] + 8
 
@@ -602,12 +689,8 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
         add(f'<line class="gr" x1="{left}" y1="{n(y)}" x2="{left + pw}" y2="{n(y)}"/>')
         add(f'<text class="tk" x="{left - 8}" y="{n(y + 3.5)}" text-anchor="end">{escape(lab)}</text>')
     if cat:
-        ncat = len(series[0].cats)
-        band = pw / ncat
-        every = max(1, math.ceil(max(tw(c, 11) for c in series[0].cats) * ncat / (pw * 0.92)))
-        for i, name in enumerate(series[0].cats):
-            if i % every == 0:
-                add(f'<text class="tk" x="{n(left + (i + 0.5) * band)}" y="{plot_bottom + 16}" text-anchor="middle">{escape(name)}</text>')
+        for el in labels.svg(left, plot_bottom):
+            add(el)
     else:
         for v, lab in zip(xaxis.ticks, xaxis.labels):
             x = px(v)
@@ -615,7 +698,7 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
             add(f'<text class="tk" x="{n(x)}" y="{plot_bottom + 16}" text-anchor="middle">{escape(lab)}</text>')
     add(f'<line class="ax" x1="{left}" y1="{top}" x2="{left}" y2="{plot_bottom}"/>')
     add(f'<line class="ax" x1="{left}" y1="{plot_bottom}" x2="{left + pw}" y2="{plot_bottom}"/>')
-    add(f'<text class="lb" x="{n(left + pw / 2)}" y="{plot_bottom + 38}" text-anchor="middle">{escape(xlabel)}</text>')
+    add(f'<text class="lb" x="{n(left + pw / 2)}" y="{plot_bottom + 38 + extra}" text-anchor="middle">{escape(xlabel)}</text>')
     add(f'<text class="lb" x="16" y="{n(top + ph / 2)}" text-anchor="middle" transform="rotate(-90 16 {n(top + ph / 2)})">{escape(ylabel)}</text>')
     # data
     add('<g clip-path="url(#pl)">')

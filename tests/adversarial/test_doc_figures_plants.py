@@ -211,6 +211,7 @@ D1, D2 = "data/derived/P/doc.json", "data/derived/P/doc2.json"
 PDOC = {
     "provenance": {"licence_classes": {"src": "mirror-allowed"}},
     "names": ["g1", "g2", "g3"], "vals": [1.0, 2.0, 3.0], "total": 2.5, "list": [1.0, 2.0],
+    "long_names": ["A-label-of-very-many-characters-%d-extends-far-beyond-the-margin" % i for i in range(14)], "many_vals": [1.0] * 14,
     "holes": [{"v": 1.0}, None, {"v": 3.0}], "xs": [0.0, 1.0, 2.0],
     "rungs": [{"rung": "P1", "x": 0.0, "v": 1.0}, {"rung": "P4", "x": 1.0, "v": 2.0}, {"rung": "P4", "x": 2.0, "v": 3.0}],
 }
@@ -225,6 +226,7 @@ def pchart(kind, **over):
 
 
 BASES = {
+    "bar-labels": pchart("bar", series=[{"label": "v", "document": D1, "x": "/names", "y": "/vals"}]),
     "line-null": pchart("line", series=[{"label": "r", "document": D1, "x": "/xs", "y": "/holes/*/v"}]),
     "line-select": pchart("line", series=[{"label": "P4", "document": D1, "x": "/rungs/*[rung=P4]/x", "y": "/rungs/*[rung=P4]/v"}]),
     "each-bar": pchart("bar", series=[{"label": "loss", "each": [{"document": D1, "x": "Model A", "y": "/total"},
@@ -242,6 +244,7 @@ PLANTS = [
     ("selector-malformed", "line-select", {"series": [{"label": "P4", "document": D1, "x": "/rungs/*[rung]/x", "y": "/rungs/*[rung]/v"}]}, "malformed selector"),
     ("selection-of-unequal-length", "line-select", {"series": [{"label": "P4", "document": D1, "x": "/rungs/*[rung=P4]/x", "y": "/rungs/*[rung=P1]/v"}]}, "unequal length"),
     ("missing-key-stays-a-failure-beside-a-null-item", "line-null", {"series": [{"label": "r", "document": D1, "x": "/xs", "y": "/holes/*/w"}]}, "no key 'w'"),
+    ("category-label-that-fits-nowhere", "bar-labels", {"series": [{"label": "v", "document": D1, "x": "/long_names", "y": "/many_vals"}]}, "A-label-of-very-many"),
 ]
 
 

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 454" width="720" height="454" role="img" aria-labelledby="ti de">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 543" width="720" height="543" role="img" aria-labelledby="ti de">
   <style>
     svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
     .bg { stroke-width: 1; }
@@ -51,7 +51,7 @@
   </style>
   <title id="ti">C08: error of the eight LGD rungs on the 2009-10 cohort</title>
   <desc id="de">Root mean squared error of the eight rungs of the LGD ladder of C08 on the 2009-10 cohort: OLS 0.3143, fractional logit 0.3109, beta 0.3142, hurdle 0.3108, gradient boosting 0.3029, Tobit 0.3157, random forest 0.3033 and neural network 0.3039. Gradient boosting is the lowest and the whole spread between rungs is about 0.013.</desc>
-  <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="542" rx="6"/>
   <text class="tt" x="16" y="26">C08: error of the eight LGD rungs on the 2009-10 cohort</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
   <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
@@ -64,13 +64,17 @@
   <text class="tk" x="66" y="128.5" text-anchor="end">0.3</text>
   <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
   <text class="tk" x="66" y="53.5" text-anchor="end">0.4</text>
-  <text class="tk" x="112.88" y="366" text-anchor="middle">L1-ols</text>
-  <text class="tk" x="268.38" y="366" text-anchor="middle">L3-beta</text>
-  <text class="tk" x="423.88" y="366" text-anchor="middle">L5-gradient-boosted</text>
-  <text class="tk" x="579.38" y="366" text-anchor="middle">L7-random-forest</text>
+  <text class="tk" x="115.88" y="362" text-anchor="end" transform="rotate(-45 115.88 362)">L1-ols</text>
+  <text class="tk" x="193.62" y="362" text-anchor="end" transform="rotate(-45 193.62 362)">L2-fractional-logit</text>
+  <text class="tk" x="271.38" y="362" text-anchor="end" transform="rotate(-45 271.38 362)">L3-beta</text>
+  <text class="tk" x="349.12" y="362" text-anchor="end" transform="rotate(-45 349.12 362)">L4-hurdle</text>
+  <text class="tk" x="426.88" y="362" text-anchor="end" transform="rotate(-45 426.88 362)">L5-gradient-boosted</text>
+  <text class="tk" x="504.62" y="362" text-anchor="end" transform="rotate(-45 504.62 362)">L6-tobit</text>
+  <text class="tk" x="582.38" y="362" text-anchor="end" transform="rotate(-45 582.38 362)">L7-random-forest</text>
+  <text class="tk" x="660.12" y="362" text-anchor="end" transform="rotate(-45 660.12 362)">L8-neural-network</text>
   <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
   <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
-  <text class="lb" x="385" y="388" text-anchor="middle">Rung of the LGD ladder</text>
+  <text class="lb" x="385" y="477" text-anchor="middle">Rung of the LGD ladder</text>
   <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Root mean squared error</text>
   <g clip-path="url(#pl)">
   <rect class="fs0" x="81.78" y="114.28" width="61.2" height="235.72"/>
@@ -82,7 +86,7 @@
   <rect class="fs0" x="548.27" y="122.51" width="61.2" height="227.49"/>
   <rect class="fs0" x="626.02" y="122.08" width="61.2" height="227.92"/>
   </g>
-  <rect class="fs0" x="74" y="398" width="22" height="9"/>
-  <text class="lb lg" x="102" y="406">RMSE on the cohort</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C08/dc-2009-10.json, sha256 32030df2acfa</text>
+  <rect class="fs0" x="74" y="487" width="22" height="9"/>
+  <text class="lb lg" x="102" y="495">RMSE on the cohort</text>
+  <text class="cp" x="74" y="532">Source: data/derived/C08/dc-2009-10.json, sha256 32030df2acfa</text>
 </svg>
