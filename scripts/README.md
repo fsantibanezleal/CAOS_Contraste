@@ -30,6 +30,7 @@ standard library only).
 | `check_manuscript_depth.py` | native LaTeX source, current complete report/paper content floors, section depth, authoritative method/contract/contribution coverage and result-supported titles; standard-library companions share the existing Markdown parser; independent scientific/visual acceptance remains a separate local publication gate |
 | `check_template_residue.py` | an instantiated product carries none of the example |
 | `check_doc_paths.py` | every repository path a document names exists |
+| `check_docs_depth.py` | each wiki page owes the depth of its class (`docs_depth_classes.json`: display equations and figures); every image is an existing SVG of `docs/figures/`, every such SVG is theme-aware with no colour outside its two palette blocks, display equation blocks are closed, no internal method name in a page; `--report` lists every page with its measures; not yet in CI (it enters with the last documentation unit of E16) |
 | `check_web_baseline.py` | the web's tokens, classes, numbers, images and animation loops |
 | `check_svg_animation.py` | an animated SVG carries its reduced-motion block and plays ten seconds at most (the shell's own analysis; needs `npm ci`) |
 | `check_deploy_place.py` | one deploy place, and only its files; plain `pages`/`vps` targets and structured static-plus-service VPS records are supported |
