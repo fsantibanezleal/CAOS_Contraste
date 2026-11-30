@@ -1006,6 +1006,58 @@
       ]
     },
     {
+      "id": "c11-z2-null-equity-2007-09",
+      "kind": "chart",
+      "chart": "histogram",
+      "title": "C11: simulated null of the Z2 statistic, equity window 2007-09",
+      "alt": "Histogram of the simulated null of the Acerbi-Szekely Z2 statistic for the age-weighted historical simulation at the 1 percent level in the equity window 2007-09 of C11: 10,000 simulated loss paths in 20 bins from -1.879 to 1.0, the largest bin holding 1,695. The 5 percent critical value is -0.782 and the 0.01 percent critical value -1.775; the realised statistic is -2.349, beyond the leftmost bin and below the 0.01 percent value, with a p-value of 0.0001.",
+      "derived_only": "Draws only the 20 counts and 21 edges of the simulated null histogram of the Z2 statistic of one model (the age-weighted historical simulation at the 1 percent level) and three scalar results of that test (the realised statistic and two critical values); the counts come from the engine's simulation under the tail-consistent null (CT-611), which holds no return and no loss, and a test result is an aggregate the derived-only class allows (docs/design/SDD.md, licence classes). The realised loss of this window is withheld in the document (grid.realised_loss.status is withheld-derived-only, CT-614 in docs/design/features/c11/requirements.md), and no daily return or loss can be read from the figure.",
+      "x": {"label": "Z2 statistic of the simulated loss paths"},
+      "y": {"label": "Simulated paths (of 10000)"},
+      "refs": [
+        {"axis": "x", "value": {"document": "data/derived/C11/equity-2007-09.json", "pointer": "/outputs/es_backtests/0/realised"}, "label": "Realised statistic"},
+        {"axis": "x", "value": {"document": "data/derived/C11/equity-2007-09.json", "pointer": "/outputs/es_backtests/0/critical_5pct"}, "label": "5% critical value"},
+        {"axis": "x", "value": {"document": "data/derived/C11/equity-2007-09.json", "pointer": "/outputs/es_backtests/0/critical_0_01pct"}, "label": "0.01% critical value"}
+      ],
+      "series": [
+        {"label": "Simulated null", "document": "data/derived/C11/equity-2007-09.json", "edges": "/outputs/es_backtests/0/histogram/edges", "counts": "/outputs/es_backtests/0/histogram/counts"}
+      ]
+    },
+    {
+      "id": "c11-z2-null-rates-2022",
+      "kind": "chart",
+      "chart": "histogram",
+      "title": "C11: simulated null of the Z2 statistic, rates window 2022",
+      "alt": "Histogram of the simulated null of the Acerbi-Szekely Z2 statistic for the age-weighted historical simulation at the 2.5 percent level in the rates window 2022 of C11: 10,000 simulated loss paths in 20 bins from -1.791 to 1.0, the largest bin holding 1,449. The 5 percent critical value is -0.707 and the 0.01 percent critical value -1.660; the realised statistic is -0.804, just below the 5 percent value and far above the 0.01 percent one, with a p-value of 0.0334.",
+      "derived_only": "Draws only the 20 counts and 21 edges of the simulated null histogram of the Z2 statistic of one model (the age-weighted historical simulation at the 2.5 percent level) and three scalar results of that test (the realised statistic and two critical values), in a window whose book is the 10-year Treasury par bond (mirror-allowed, its realised loss included in the document); the counts come from the engine's simulation under the tail-consistent null (CT-611), which holds no return, and no value of the Kenneth French series enters the figure, the derived-only class being listed in the provenance only because the case reads that series in other windows.",
+      "x": {"label": "Z2 statistic of the simulated loss paths"},
+      "y": {"label": "Simulated paths (of 10000)"},
+      "refs": [
+        {"axis": "x", "value": {"document": "data/derived/C11/rates-2022.json", "pointer": "/outputs/es_backtests/1/realised"}, "label": "Realised statistic"},
+        {"axis": "x", "value": {"document": "data/derived/C11/rates-2022.json", "pointer": "/outputs/es_backtests/1/critical_5pct"}, "label": "5% critical value"},
+        {"axis": "x", "value": {"document": "data/derived/C11/rates-2022.json", "pointer": "/outputs/es_backtests/1/critical_0_01pct"}, "label": "0.01% critical value"}
+      ],
+      "series": [
+        {"label": "Simulated null", "document": "data/derived/C11/rates-2022.json", "edges": "/outputs/es_backtests/1/histogram/edges", "counts": "/outputs/es_backtests/1/histogram/counts"}
+      ]
+    },
+    {
+      "id": "c11-var-paths-rates-2022",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C11: 99% VaR paths and realised loss in the rates window 2022",
+      "alt": "Daily 99 percent value at risk of three models of C11 and the realised loss of the 10-year Treasury position over the 249 forecast days of 2022-01-03 to 2022-12-30, as a share of the portfolio value. The EWMA (6 exceedances) runs from 0.0100 to 0.0181, the GJR-GARCH-t model (6) from 0.0082 to 0.0250 and the quantile network (11, the most of the three) from 0.0066 to 0.0278, against 2.49 expected. The realised loss ranges from -0.0244 to 0.0239, the largest on 2022-06-13.",
+      "derived_only": "Draws the 99 percent VaR of three models and the realised loss of one window whose book is the 10-year Treasury par bond: the Treasury par curve is mirror-allowed and the document holds the realised loss of this window (grid.realised_loss.status is included); no value of the Kenneth French series enters the figure, which the provenance lists because the case reads it in the other windows, and in those windows the realised loss is withheld (status withheld-derived-only) and no path is drawn.",
+      "x": {"label": "Forecast day", "scale": "date"},
+      "y": {"label": "Loss, share of the portfolio value"},
+      "series": [
+        {"label": "Realised loss", "document": "data/derived/C11/rates-2022.json", "x": "/outputs/grid/dates", "y": "/outputs/grid/realised_loss/loss"},
+        {"label": "EWMA, 99% VaR", "document": "data/derived/C11/rates-2022.json", "x": "/outputs/grid/dates", "y": "/outputs/models/5/by_level/0/var"},
+        {"label": "GJR-GARCH-t, 99% VaR", "document": "data/derived/C11/rates-2022.json", "x": "/outputs/grid/dates", "y": "/outputs/models/7/by_level/0/var"},
+        {"label": "Quantile network, 99% VaR", "document": "data/derived/C11/rates-2022.json", "x": "/outputs/grid/dates", "y": "/outputs/models/17/by_level/0/var"}
+      ]
+    },
+    {
       "id": "lane-gate-decision",
       "kind": "diagram",
       "title": "How the lane gate decides: four tests, one verdict, two records",
