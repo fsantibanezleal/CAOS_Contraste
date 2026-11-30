@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 454" width="720" height="454" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C01: ROC of LightGBM and XGBoost on the holdout</title>
+  <desc id="de">Receiver operating characteristic of the two gradient-boosting rungs of C01 on the locked holdout of the Taiwan fit, the true positive rate against the false positive rate over 101 cut-offs, for LightGBM (P4) and XGBoost, both with the same monotone constraints, with the diagonal of no discrimination. The two curves nearly coincide: at a false positive rate of about 0.21 both reach a true positive rate of about 0.63.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
+  <text class="tt" x="16" y="26">C01: ROC of LightGBM and XGBoost on the holdout</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0.0</text>
+  <line class="gr" x1="74" y1="290" x2="696" y2="290"/>
+  <text class="tk" x="66" y="293.5" text-anchor="end">0.2</text>
+  <line class="gr" x1="74" y1="230" x2="696" y2="230"/>
+  <text class="tk" x="66" y="233.5" text-anchor="end">0.4</text>
+  <line class="gr" x1="74" y1="170" x2="696" y2="170"/>
+  <text class="tk" x="66" y="173.5" text-anchor="end">0.6</text>
+  <line class="gr" x1="74" y1="110" x2="696" y2="110"/>
+  <text class="tk" x="66" y="113.5" text-anchor="end">0.8</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">1.0</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">0.0</text>
+  <line class="gr" x1="198.4" y1="50" x2="198.4" y2="350"/>
+  <text class="tk" x="198.4" y="366" text-anchor="middle">0.2</text>
+  <line class="gr" x1="322.8" y1="50" x2="322.8" y2="350"/>
+  <text class="tk" x="322.8" y="366" text-anchor="middle">0.4</text>
+  <line class="gr" x1="447.2" y1="50" x2="447.2" y2="350"/>
+  <text class="tk" x="447.2" y="366" text-anchor="middle">0.6</text>
+  <line class="gr" x1="571.6" y1="50" x2="571.6" y2="350"/>
+  <text class="tk" x="571.6" y="366" text-anchor="middle">0.8</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">1.0</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">False positive rate</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">True positive rate</text>
+  <g clip-path="url(#pl)">
+  <path class="rf" d="M74 350 L696 50"/>
+  <path class="ls0" fill="none" stroke-width="2" stroke-linejoin="round" d="M74 350 H75.69 V339.3 H77.9 V329.51 H79.95 V319.41 H82.16 V309.62 H85.8 V302.24 H87.58 V291.69 H89.44 V281.29 H92.28 V272.55 H95.74 V264.87 H99.03 V256.88 H102.84 V249.8 H106.75 V242.87 H110.92 V236.39 H115.44 V230.51 H120.06 V224.79 H124.23 V218.31 H129.11 V213.03 H134.08 V207.91 H139.85 V204.14 H144.99 V199.32 H150.58 V195.25 H156.53 V191.79 H162.12 V187.72 H167.18 V182.75 H173.13 V179.28 H178.18 V174.31 H184.31 V171.15 H190.43 V167.98 H196.64 V164.97 H202.23 V160.9 H208.36 V157.73 H214.75 V155.02 H221.4 V152.76 H227.97 V150.35 H234.27 V147.49 H240.84 V145.08 H247.67 V143.12 H254.59 V141.31 H260.89 V138.45 H267.19 V135.59 H274.03 V133.63 H281.04 V131.97 H287.87 V130.01 H294.7 V128.05 H301.18 V125.49 H308.28 V123.98 H314.94 V121.72 H321.5 V119.31 H327.89 V116.6 H334.19 V113.74 H340.5 V110.87 H347.15 V108.61 H354.25 V107.11 H360.55 V104.24 H367.74 V102.89 H374.66 V101.08 H381.41 V98.97 H388.33 V97.16 H395.34 V95.5 H402.53 V94.15 H409.45 V92.34 H416.37 V90.53 H423.56 V89.18 H430.48 V87.37 H437.31 V85.41 H444.32 V83.75 H451.51 V82.4 H458.97 V81.49 H466.16 V80.14 H473.17 V78.48 H479.91 V76.37 H486.83 V74.56 H494.11 V73.36 H500.94 V71.4 H507.95 V69.74 H515.32 V68.68 H522.68 V67.63 H529.87 V66.27 H537.33 V65.37 H544.6 V64.16 H551.88 V62.96 H559.6 V62.51 H567.32 V62.05 H574.78 V61.15 H581.97 V59.79 H588.98 V58.14 H596.16 V56.78 H603.71 V56.03 H611.43 V55.58 H619.24 V55.27 H626.87 V54.67 H634.06 V53.31 H642.04 V53.31 H649.59 V52.56 H657.13 V51.81 H664.85 V51.36 H672.75 V51.21 H680.29 V50.45 H688.19 V50.3 H696 V50"/>
+  <path class="ls1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4" d="M74 350 H75.42 V338.85 H78.08 V329.81 H80.03 V319.56 H82.43 V310.07 H85.63 V301.93 H87.58 V291.69 H89.62 V281.59 H92.37 V272.7 H96.27 V265.77 H99.47 V257.63 H102.58 V249.35 H106.3 V242.11 H110.83 V236.24 H115.18 V230.06 H119.88 V224.49 H124.49 V218.76 H129.46 V213.64 H133.9 V207.61 H139.05 V202.79 H144.11 V197.82 H149.7 V193.75 H155.38 V189.83 H160.7 V185.31 H166.65 V181.84 H172.95 V178.98 H178.63 V175.06 H184.22 V170.99 H190.7 V168.43 H196.64 V164.97 H202.32 V161.05 H208.71 V158.34 H215.1 V155.63 H221.4 V152.76 H227.61 V149.75 H234 V147.04 H240.39 V144.32 H247.23 V142.37 H253.44 V139.35 H260.09 V137.09 H266.84 V134.98 H273.49 V132.72 H280.24 V130.61 H287.16 V128.8 H294.17 V127.15 H301 V125.19 H307.57 V122.78 H314.23 V120.52 H321.33 V119.01 H328.07 V116.9 H335.08 V115.24 H341.92 V113.28 H348.57 V111.02 H355.14 V108.61 H362.06 V106.81 H368.63 V104.39 H375.11 V101.83 H382.65 V101.08 H388.77 V97.92 H396.31 V97.16 H403.41 V95.66 H410.34 V93.85 H417.52 V92.49 H424.62 V90.98 H431.55 V89.18 H438.38 V87.22 H444.95 V84.81 H452.4 V83.9 H459.23 V81.94 H466.07 V79.99 H473.25 V78.63 H480.71 V77.72 H488.08 V76.67 H495 V74.86 H501.83 V72.9 H509.28 V72 H516.47 V70.64 H523.22 V68.53 H530.41 V67.18 H537.86 V66.27 H545.31 V65.37 H552.24 V63.56 H559.07 V61.6 H566.52 V60.7 H573.89 V59.64 H581.61 V59.19 H589.24 V58.59 H596.87 V57.99 H604.59 V57.53 H612.05 V56.63 H619.5 V55.73 H627.4 V55.58 H635.12 V55.12 H642.58 V54.22 H649.76 V52.86 H657.4 V52.26 H664.94 V51.51 H672.75 V51.21 H680.29 V50.45 H688.19 V50.3 H696 V50"/>
+  </g>
+  <line class="ls0" stroke-width="2" x1="74" y1="402" x2="96" y2="402"/>
+  <text class="lb lg" x="102" y="406">P4 LightGBM</text>
+  <line class="ls1" stroke-width="2" stroke-dasharray="7 4" x1="196.6" y1="402" x2="218.6" y2="402"/>
+  <text class="lb lg" x="224.6" y="406">P4 XGBoost</text>
+  <line class="rf" x1="312.6" y1="402" x2="334.6" y2="402"/>
+  <text class="lb lg" x="340.6" y="406">No discrimination</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C01/holdout.json, sha256 605d721917b8</text>
+</svg>

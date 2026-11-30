@@ -65,6 +65,73 @@
       ]
     },
     {
+      "id": "fw-optbinning-pay0-event-rate",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C01: default rate by bin of the last repayment status (PAY_0)",
+      "alt": "Observed default rate in each bin of PAY_0, the repayment status of the latest month, on the training slice of the C01 Taiwan fit, as the optimal binning cut it: below -1.5 the rate is 0.131, from -1.5 to 0.5 it is 0.137, from 0.5 to 1.5 it is 0.338 and from 1.5 upwards 0.697. The Special and Missing rows both show 0.221, the overall default rate.",
+      "x": {"label": "Bin of PAY_0"},
+      "y": {"label": "Observed default rate"},
+      "series": [
+        {"label": "Default rate of the bin", "document": "data/derived/C01/models-taiwan.json", "x": "/model/1/details/bins", "y": "/model/1/details/event_rates"}
+      ]
+    },
+    {
+      "id": "fw-isotonic-maps",
+      "kind": "chart",
+      "chart": "step",
+      "title": "C01: the isotonic map of the EBM and of LightGBM",
+      "alt": "The isotonic map that turns the raw probability of a machine-learning rung into the PD, exported as thresholds, for the explainable boosting machine (P3, 58 thresholds, raw scores from 0.011 to 0.982) and for LightGBM (P4, 56 thresholds, raw scores from 0.021 to 0.849), both fitted on the calibration slice of the Taiwan fit. Both are non-decreasing steps that run from the floor of 0.000001 to the ceiling of 0.999999.",
+      "x": {"label": "Raw probability of the rung"},
+      "y": {"label": "Calibrated PD"},
+      "series": [
+        {"label": "P3 EBM", "document": "data/derived/C01/models-taiwan.json", "x": "/model/5/calibration/x", "y": "/model/5/calibration/y"},
+        {"label": "P4 LightGBM", "document": "data/derived/C01/models-taiwan.json", "x": "/model/6/calibration/x", "y": "/model/6/calibration/y"}
+      ]
+    },
+    {
+      "id": "fw-lightgbm-partial-dependence",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C01: partial dependence of LightGBM on three repayment statuses",
+      "alt": "Mean partial dependence of the monotone LightGBM rung (P4) on the raw log-odds scale, over 30 quantile levels of each input of the Taiwan fit, for the repayment status of the latest month (PAY_0) and of the second and third months back (PAY_2, PAY_3). All three inputs have the declared direction +1 and none of the curves moves against it (largest violation 0). PAY_0 rises from -1.73 to 0.38; PAY_2 and PAY_3 rise from about -1.5 to about -1.1.",
+      "x": {"label": "Repayment status (grid of the input)"},
+      "y": {"label": "Mean partial dependence (raw log-odds)"},
+      "series": [
+        {"label": "PAY_0", "document": "data/derived/C01/models-taiwan.json", "x": "/model/6/details/monotonicity/features/PAY_0/grid", "y": "/model/6/details/monotonicity/features/PAY_0/pdp"},
+        {"label": "PAY_2", "document": "data/derived/C01/models-taiwan.json", "x": "/model/6/details/monotonicity/features/PAY_2/grid", "y": "/model/6/details/monotonicity/features/PAY_2/pdp"},
+        {"label": "PAY_3", "document": "data/derived/C01/models-taiwan.json", "x": "/model/6/details/monotonicity/features/PAY_3/grid", "y": "/model/6/details/monotonicity/features/PAY_3/pdp"}
+      ]
+    },
+    {
+      "id": "fw-xgboost-roc-vs-lightgbm",
+      "kind": "chart",
+      "chart": "step",
+      "title": "C01: ROC of LightGBM and XGBoost on the holdout",
+      "alt": "Receiver operating characteristic of the two gradient-boosting rungs of C01 on the locked holdout of the Taiwan fit, the true positive rate against the false positive rate over 101 cut-offs, for LightGBM (P4) and XGBoost, both with the same monotone constraints, with the diagonal of no discrimination. The two curves nearly coincide: at a false positive rate of about 0.21 both reach a true positive rate of about 0.63.",
+      "x": {"label": "False positive rate"},
+      "y": {"label": "True positive rate"},
+      "diagonal": "No discrimination",
+      "series": [
+        {"label": "P4 LightGBM", "document": "data/derived/C01/holdout.json", "x": "/outputs/rungs/P4-lightgbm/roc/fpr", "y": "/outputs/rungs/P4-lightgbm/roc/tpr"},
+        {"label": "P4 XGBoost", "document": "data/derived/C01/holdout.json", "x": "/outputs/rungs/P4-xgboost/roc/fpr", "y": "/outputs/rungs/P4-xgboost/roc/tpr"}
+      ]
+    },
+    {
+      "id": "fw-tabpfn-german-reliability",
+      "kind": "chart",
+      "chart": "points",
+      "title": "C01: reliability of TabPFN and the scorecard on the German twin",
+      "alt": "Observed default rate against predicted PD for ten bins of 30 records of the 300-record holdout of the German twin, for the scorecard (P1) and TabPFN (P5), with the diagonal of perfect calibration. Both sets of points follow the diagonal with the scatter that 30 records per bin give; the highest bin of TabPFN predicts 0.718 and observes 0.667, that of the scorecard predicts 0.741 and observes 0.700.",
+      "x": {"label": "Predicted PD (mean of the bin)"},
+      "y": {"label": "Observed default rate"},
+      "diagonal": "Perfect calibration",
+      "series": [
+        {"label": "P1 Scorecard", "document": "data/derived/C01/german-twin.json", "x": "/outputs/rungs/P1-scorecard/reliability/*/pd", "y": "/outputs/rungs/P1-scorecard/reliability/*/dr"},
+        {"label": "P5 TabPFN", "document": "data/derived/C01/german-twin.json", "x": "/outputs/rungs/P5-tabpfn/reliability/*/pd", "y": "/outputs/rungs/P5-tabpfn/reliability/*/dr"}
+      ]
+    },
+    {
       "id": "c01-grades-holdout",
       "kind": "chart",
       "chart": "bar",
