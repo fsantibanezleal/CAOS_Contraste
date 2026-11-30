@@ -38,11 +38,11 @@ ENGINE_TAG = "v%d.%02d.%03d" % tuple(int(part) for part in ENGINE_PIN.split(".")
 ENGINE_RELEASE = f"https://pypi.org/project/riskvalidation/{ENGINE_PIN}/"  # the README Packages row links the PyPI release
 
 # sha256 of the three adopted scripts at the template release 0.10 (git show of scripts/<name> at its tag)
-# the sha256 of the scripts at template 0.15.006 (check_notebooks.py: prose `<` that starts no tag is text; run_notebooks.py: the external
+# the sha256 of the scripts at template 0.15.006 (run_notebooks.py moved to 0.15.014: the work tree holds manuscripts/; check_notebooks.py: prose `<` that starts no tag is text; run_notebooks.py: the external
 # role environment; check_readme_areas.py unchanged since v0.11.000)
 ADOPTED = {
     "check_notebooks.py": "7b93c487e5d286473861b2583d905a6f10bbfbb33d512f69e9c4edd870a4d8ce",
-    "run_notebooks.py": "c3765c617a807aed3daff899c182f946e024ff8a1eb132a00aa9ada18272513b",
+    "run_notebooks.py": "6c1645500aae827f6677a94f496933de65a61eb5aa92235b1590addff7ea29dc",
     "check_readme_areas.py": "1eb76a810d13aeebf12809a69490e8e1cac4cdf6f51516e0568e9d2c717e96e2",
 }
 
