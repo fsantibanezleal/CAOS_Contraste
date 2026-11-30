@@ -1,0 +1,1 @@
+- The caption of the homogeneity test equation on the Transitions methodology page typesets the pooled and period estimates (the hat p symbols) instead of writing them with an underscore, in both languages; the caption-mathematics test now also refuses an underscore subscript after a combining accent.
