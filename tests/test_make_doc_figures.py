@@ -1261,3 +1261,44 @@ def test_the_left_margin_grows_for_wide_tick_labels_and_stays_for_the_others(tmp
     tree(other, [narrow], narrow_doc)
     axis_x = lambda text: int(re.search(r'<line class="ax" x1="(\d+)"', text).group(1))
     assert axis_x(build(tmp_path)["t4"]) > 74 and axis_x(build(other)["t5"]) == 74
+
+
+# ---- capability 10: histogram
+
+HIST = {"provenance": {"licence_classes": {}}, "edges": [0.0, 1.0, 2.0, 4.0, 5.0], "counts": [2.0, 6.0, 9.0, 1.0], "counts2": [1.0, 4.0, 8.0, None],
+        "short": [1.0, 2.0, 3.0], "back": [0.0, 2.0, 1.0, 3.0, 4.0]}
+
+
+def hist_chart(fid="hi1", series=None, **over):
+    fig = chart(fid=fid, chart_kind="histogram", x={"label": "value"}, y={"label": "count"},
+                series=series or [{"label": "h", "document": DOC_REL, "edges": "/edges", "counts": "/counts"}])
+    fig.update(over)
+    return fig
+
+
+def test_a_histogram_draws_adjoining_bars_on_a_numeric_axis_and_the_second_series_is_outlined(tmp_path):
+    two = [{"label": "h", "document": DOC_REL, "edges": "/edges", "counts": "/counts"}, {"label": "g", "document": DOC_REL, "edges": "/edges", "counts": "/counts2"}]
+    tree(tmp_path, [hist_chart(series=two)], HIST)
+    text = build(tmp_path)["hi1"]
+    root = ET.fromstring(text)
+    filled = [r for r in root.iter(f"{SVG}rect") if "fs0" in (r.get("class") or "")][:4]
+    assert len(filled) == 4
+    xs = [(float(r.get("x")), float(r.get("x")) + float(r.get("width"))) for r in filled]
+    assert all(a[1] == pytest.approx(b[0], abs=0.02) for a, b in zip(xs, xs[1:]))            # adjoining
+    assert xs[2][1] - xs[2][0] > 1.9 * (xs[1][1] - xs[1][0])                                  # the wide bin is as wide as two narrow ones, on a numeric axis
+    outlined = [r for r in root.iter(f"{SVG}rect") if r.get("class") == "ls1" and r.get("fill") == "none"]
+    assert len(outlined) == 3 + 1 and not [r for r in root.iter(f"{SVG}rect") if "fs1" in (r.get("class") or "")]   # three bars and the legend swatch
+    assert "Series 'g' has 1 missing value (null in the document); no bar is drawn there." in text
+    assert build(tmp_path)["hi1"] == text
+
+
+@pytest.mark.parametrize("series,needle", [
+    ({"label": "h", "document": DOC_REL, "edges": "/edges", "counts": "/short"}, "edges has 5 values and counts 3"),
+    ({"label": "h", "document": DOC_REL, "edges": "/short", "counts": "/counts"}, "edges has 3 values and counts 4"),
+    ({"label": "h", "document": DOC_REL, "edges": "/back", "counts": "/counts"}, "strictly increasing"),
+    ({"label": "h", "document": DOC_REL, "edges": "/edges"}, "counts"),
+])
+def test_a_histogram_with_unequal_lists_or_edges_out_of_order_fails_naming_the_figure(tmp_path, series, needle):
+    tree(tmp_path, [hist_chart(fid="hi2", series=[series])], HIST)
+    err = fail_of(tmp_path)
+    assert err.fid == "hi2" and needle in err.reason, err

@@ -88,6 +88,11 @@ values only):
    factor, the data and the geometry do not change, and the figure fails when the axis label holds no unit in parentheses (the
    entry's author states it: ``Provision (CLP thousand million)``).
 
+10. ``chart: "histogram"``: series ``{label, document, edges, counts}`` (pointers; ``edges`` one longer than ``counts``): adjoining bars
+   on a numeric x axis (linear, log or date) from the lower bound or zero, several series allowed (the first filled, the others
+   outlined). A figure fails when the lists are not one apart (``edges has N values and counts M``), the edges are not numbers strictly
+   increasing, or a pointer is missing. A null count leaves no bar and is counted in the description.
+
 The output is deterministic: UTF-8, LF endings, no trailing space, the same bytes on every run and machine. ``--check`` writes
 nothing and fails (exit 1) when a committed figure differs from what the specification and the documents give today, when one is
 missing, or when ``docs/figures/`` holds an SVG the specification does not list: a re-baked document cannot leave a stale figure.
@@ -113,7 +118,7 @@ ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 TOKEN_RE = re.compile(r"var\(\s*--([a-z0-9-]+)\s*\)")
 BARRED_CLASSES = {"link-only", "unusable"}
-CHART_KINDS = ("line", "step", "bar", "points")
+CHART_KINDS = ("line", "step", "bar", "points", "histogram")
 TOKENS = ("bg", "surface", "surface-2", "border", "fg", "fg-subtle", "fg-faint", "accent", "accent-fg", "accent-soft", "accent-2",
           "magenta", "good", "warn", "bad", "step-1", "step-2", "step-3", "step-4", "step-5")
 DASHES = ("", "7 4", "2 3", "8 3 2 3", "12 4")
@@ -481,9 +486,11 @@ STATIC_RULES = [
 EXTRA_STATIC = {
     "wk": ".wk { stroke-width: 1.5; fill: none; }",
     "bd": ".bd { fill-opacity: 0.18; stroke: none; }",
+    "hs": ".hs { stroke-width: 0.8; }",
 }
 EXTRA_COLOUR = {
     "wk": lambda p: f".wk {{ stroke: {p['fg']}; }}",
+    "hs": lambda p: f".hs {{ stroke: {p['surface']}; }}",
 }
 
 
@@ -645,7 +652,7 @@ def category_names(fid: str, label: str, doc: object, xp: object) -> list[str]:
 
 
 class Series:
-    def __init__(self, fid: str, idx: int, spec: dict, docs: Documents, fig: dict, categorical: bool) -> None:
+    def __init__(self, fid: str, idx: int, spec: dict, docs: Documents, fig: dict, categorical: bool, hist: bool = False) -> None:
         if not isinstance(spec, dict):
             raise FigureError(fid, f"series {idx + 1} is not an object")
         self.label = check_text(fid, f"series {idx + 1} label", spec.get("label"), 60)
@@ -666,6 +673,9 @@ class Series:
             self.check_interval(fid)
             return
         doc = read(spec.get("document"))
+        if hist:
+            self.from_histogram(fid, spec, doc)
+            return
         xp, yp = spec.get("x"), spec.get("y")
         if categorical:
             self.cats = category_names(fid, self.label, doc, xp)
@@ -689,6 +699,20 @@ class Series:
             if not len(self.los) == len(self.his) == len(self.ys):
                 raise FigureError(fid, f"series {self.label}: y has {len(self.ys)} values, lo {len(self.los)} and hi {len(self.his)} (series of unequal length)")
         self.check_interval(fid)
+
+    def from_histogram(self, fid: str, spec: dict, doc: object) -> None:
+        """A histogram series: {edges, counts} pointers, edges strictly increasing and one longer than counts."""
+        for key in ("edges", "counts"):
+            if not isinstance(spec.get(key), str):
+                raise FigureError(fid, f"series {self.label}: a histogram series needs a '{key}' pointer")
+        edges = numeric_list(fid, f"series {self.label} edges", spec["edges"], resolve(fid, doc, spec["edges"]))
+        counts = numeric_list(fid, f"series {self.label} counts", spec["counts"], resolve(fid, doc, spec["counts"]))
+        if len(edges) != len(counts) + 1:
+            raise FigureError(fid, f"series {self.label}: edges has {len(edges)} values and counts {len(counts)} (edges must be one longer than counts)")
+        if any(e is None for e in edges) or any(b <= a for a, b in zip(edges, edges[1:])):
+            raise FigureError(fid, f"series {self.label}: the edges must be numbers strictly increasing")
+        self.xs, self.ys, self.points = edges, counts, []
+        self.missing = sum(1 for c in counts if c is None)
 
     def check_interval(self, fid: str) -> None:
         """Every interval holds its value: lo at or below y, hi at or above it; both null leaves no whisker, one null fails."""
@@ -829,6 +853,8 @@ def legend_svg(add, rows: list[list[tuple[str, str, int, float]]], left: float, 
             x = left + dx
             if ekind == "bar":
                 add(f'<rect class="fs{idx}" x="{n(x)}" y="{y - 8}" width="22" height="9"/>')
+            elif ekind == "hout":
+                add(f'<rect class="ls{idx}" fill="none" stroke-width="1.5" x="{n(x)}" y="{y - 8}" width="22" height="9"/>')
             elif ekind == "ref":
                 add(f'<line class="rf"{ref_dash(idx)} x1="{n(x)}" y1="{y - 4}" x2="{n(x + 22)}" y2="{y - 4}"/>')
             elif ekind == "points":
@@ -944,7 +970,7 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
     if not isinstance(sspecs, list) or not 1 <= len(sspecs) <= len(pal["series"]):
         raise FigureError(fid, f"series must list 1 to {len(pal['series'])} entries")
     cat = kind == "bar"
-    series = [Series(fid, i, s, docs, fig, cat) for i, s in enumerate(sspecs)]
+    series = [Series(fid, i, s, docs, fig, cat, kind == "histogram") for i, s in enumerate(sspecs)]
     xspec, yspec = fig.get("x") or {}, fig.get("y") or {}
     xlabel = check_text(fid, "x.label", xspec.get("label"), 90)
     ylabel = check_text(fid, "y.label", yspec.get("label"), 90)
@@ -963,9 +989,13 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
             raise FigureError(fid, "a diagonal needs a numeric x axis")
     ydata = [v for s in series for v in s.ys if v is not None]
     xdata = [] if cat else [x for s in series for x, y in s.points if x is not None and y is not None]
+    if kind == "histogram":
+        xdata = [e for s in series for e in s.xs]
     if not ydata or (not cat and not xdata):
         raise FigureError(fid, "no value to draw: every value is null")
-    if not cat:
+    if kind == "histogram":
+        pass
+    elif not cat:
         ydata = [y for s in series for x, y in s.points if x is not None and y is not None]
     for s in series:
         if s.los is not None:
@@ -989,7 +1019,7 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
         yaxis = Axis(fid, "y", {**yspec, "min": first.lo, "max": first.hi}, ydata)
     else:
         xaxis = None if cat else Axis(fid, "x", xspec, xdata, extra=xrefs)
-        yaxis = Axis(fid, "y", yspec, ydata, force_zero=cat, extra=yrefs)
+        yaxis = Axis(fid, "y", yspec, ydata, force_zero=cat or kind == "histogram", extra=yrefs)
     # the left margin holds the widest tick label of the y axis beside the rotated axis title (a figure whose labels fit keeps its margin)
     left = max(left, math.ceil(max(tw(lab, 11) for lab in yaxis.labels)) + 8 + 18)
     pw = W - left - right
@@ -1003,7 +1033,7 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
         return top + ph - yaxis.frac(v) * ph
 
     # legend rows, then caption lines, decide the height
-    entries = [(s.label, "bar" if cat else kind, s.idx) for s in series]
+    entries = [(s.label, "bar" if cat or (kind == "histogram" and s.idx == 0) else "hout" if kind == "histogram" else kind, s.idx) for s in series]
     if diagonal is not None:
         entries.append((diagonal, "ref", 0))
     entries += [(label, "ref", k) for k, (_, _, label, _) in enumerate(refs)]
@@ -1069,6 +1099,21 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
                 if s.los is not None and s.los[i] is not None:
                     add(whisker(x0 + max(each - 1, 1) / 2, py(s.los[i]), py(s.his[i])))
                     used_styles.add("wk")
+            if s.missing:
+                notes.append(f"Series '{s.label}' has {s.missing} missing value{'s' if s.missing != 1 else ''} (null in the document); no bar is drawn there.")
+            continue
+        if kind == "histogram":
+            base = py(yaxis.lo) if yaxis.log else py(max(yaxis.lo, min(0.0, yaxis.hi)))
+            for i, c in enumerate(s.ys):
+                if c is None:
+                    continue
+                x0, x1, y1 = px(s.xs[i]), px(s.xs[i + 1]), py(c)
+                geo = f'x="{n(x0)}" y="{n(min(y1, base))}" width="{n(x1 - x0)}" height="{n(max(abs(base - y1), 0.5))}"'
+                if s.idx == 0:
+                    add(f'<rect class="fs{s.idx} hs" {geo}/>')
+                    used_styles.add("hs")
+                else:
+                    add(f'<rect class="ls{s.idx}" fill="none" stroke-width="1.5" {geo}/>')
             if s.missing:
                 notes.append(f"Series '{s.label}' has {s.missing} missing value{'s' if s.missing != 1 else ''} (null in the document); no bar is drawn there.")
             continue

@@ -216,6 +216,7 @@ PDOC = {
     "dups": ["a", "b", "a"], "groups": ["x", "x", "y"], "levels": [1, 2, 1],
     "zeros": [1.0, 0.0, 3.0],
     "wide_names": ["x" * 60, "b", "c"],
+    "edges": [0.0, 1.0, 2.0, 3.0], "cnt": [1.0, 2.0, 3.0], "cnt_short": [1.0, 2.0], "edges_back": [0.0, 2.0, 1.0, 3.0],
     "holes": [{"v": 1.0}, None, {"v": 3.0}], "xs": [0.0, 1.0, 2.0],
     "rungs": [{"rung": "P1", "x": 0.0, "v": 1.0}, {"rung": "P4", "x": 1.0, "v": 2.0}, {"rung": "P4", "x": 2.0, "v": 3.0}],
 }
@@ -230,6 +231,7 @@ def pchart(kind, **over):
 
 
 BASES = {
+    "histogram": pchart("histogram", series=[{"label": "h", "document": D1, "edges": "/edges", "counts": "/cnt"}]),
     "line-factor": pchart("line", y={"label": "Provision (CLP thousand million)", "tick_factor": 1e-9}, series=[{"label": "r", "document": D1, "x": "/xs", "y": "/vals"}]),
     "bar-h": pchart("bar", orient="h", series=[{"label": "v", "document": D1, "x": "/names", "y": "/vals"}]),
     "bar-log": pchart("bar", y={"label": "y axis", "scale": "log"}, series=[{"label": "v", "document": D1, "x": "/names", "y": "/vals"}]),
@@ -273,6 +275,8 @@ PLANTS = [
     ("horizontal-label-over-45-percent-of-the-width", "bar-h", {"series": [{"label": "v", "document": D1, "x": "/wide_names", "y": "/vals"}]}, "45 percent"),
     ("orient-unknown", "bar-h", {"orient": "diagonal"}, "orient must be"),
     ("orient-on-a-line-chart", "bar-h", {"chart": "line"}, "orient applies to bar charts only"),
+    ("histogram-with-unequal-lists", "histogram", {"series": [{"label": "h", "document": D1, "edges": "/edges", "counts": "/cnt_short"}]}, "edges has 4 values and counts 2"),
+    ("histogram-with-edges-out-of-order", "histogram", {"series": [{"label": "h", "document": D1, "edges": "/edges_back", "counts": "/cnt"}]}, "strictly increasing"),
     ("tick-factor-without-a-unit-in-the-axis-label", "line-factor", {"y": {"label": "Provision", "tick_factor": 1e-9}}, "must state the unit in parentheses"),
     ("tick-factor-not-positive", "line-factor", {"y": {"label": "Provision (CLP)", "tick_factor": 0}}, "positive number"),
     ("tick-factor-on-a-log-axis", "line-factor", {"y": {"label": "Provision (CLP)", "tick_factor": 1e-3, "scale": "log"}}, "linear axis"),

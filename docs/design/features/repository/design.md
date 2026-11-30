@@ -136,3 +136,10 @@ the widest label of the y axis.
 ```json
 "y": {"label": "Provision (CLP thousand million)", "tick_factor": 1e-9}
 ```
+
+**Histogram.** `"chart": "histogram"` with series `{label, document, edges, counts}`: adjoining bars on a numeric axis, `edges` one
+longer than `counts` and strictly increasing; the second series is outlined, not filled.
+
+```json
+{"label": "Null distribution", "document": "data/derived/C11/es-backtests.json", "edges": "/outputs/es_backtests/0/histogram/edges", "counts": "/outputs/es_backtests/0/histogram/counts"}
+```
