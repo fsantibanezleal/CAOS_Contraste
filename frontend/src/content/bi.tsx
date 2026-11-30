@@ -63,6 +63,20 @@ export function WithQuotes({ text, lang = 'en', pageLang }: { text: string; lang
   );
 }
 
+/** A quotation of an English source inside the Spanish text of a page (E13-F3, R4 B15; the ruling of 2026-10-27): the original as the source
+ * writes it, marked translate="no" lang="en", then its Spanish rendering in guillemets. A rendering never stands alone in quotation marks as
+ * if it were the source's own words. */
+export function QuoteEs({ en, es }: { en: string; es: string }) {
+  return (
+    <>
+      <span translate="no" lang="en">
+        {`"${en}"`}
+      </span>
+      {` (en español: «${es}»)`}
+    </>
+  );
+}
+
 /** The Spanish renderings of the English quotations the documents print, keyed by the quotation as the document writes it. */
 export const QUOTE_ES: Record<string, string> = {
   'the significance level for the F-test is close to the nominal 0.05 level, whereas it is 0.001 for the DeLong test':
