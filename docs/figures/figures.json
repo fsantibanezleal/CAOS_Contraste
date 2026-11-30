@@ -890,6 +890,82 @@
       ]
     },
     {
+      "id": "c09-ccf-bias-by-level",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C09: bias of five CCF estimates against the known CCF by level",
+      "alt": "Bias against the known CCF of the level, with its 95 percent interval, of five of the 24 combinations of design, treatment and aggregator of C09, at the six acceleration levels, with the tolerance of plus and minus 0.02. The fixed-horizon untreated mean is -0.0017 at level 0 and -0.0011 at level 5, within the tolerance at every level; the cohort untreated pooled estimate is -0.258 at level 0 and -0.195 at level 5 and the variable-horizon one -0.182 and -0.127.",
+      "x": {"label": "Acceleration level (known CCF of the level)"},
+      "y": {"label": "Bias against the known CCF"},
+      "refs": [
+        {"axis": "y", "value": {"document": "data/derived/C09/level-3.json", "pointer": "/outputs/ccf_by_design/tolerance"}, "label": "Tolerance (upper)"},
+        {"axis": "y", "value": -0.02, "label": "Tolerance (lower)"}
+      ],
+      "series": [
+        {"label": "Fixed horizon, untreated, mean", "each": [
+          {"document": "data/derived/C09/level-0.json", "x": "Level 0 (0.600)", "y": "/outputs/ccf_by_design/rows/0/bias", "lo": "/outputs/ccf_by_design/rows/0/ci_low", "hi": "/outputs/ccf_by_design/rows/0/ci_high"},
+          {"document": "data/derived/C09/level-1.json", "x": "Level 1 (0.634)", "y": "/outputs/ccf_by_design/rows/0/bias", "lo": "/outputs/ccf_by_design/rows/0/ci_low", "hi": "/outputs/ccf_by_design/rows/0/ci_high"},
+          {"document": "data/derived/C09/level-2.json", "x": "Level 2 (0.664)", "y": "/outputs/ccf_by_design/rows/0/bias", "lo": "/outputs/ccf_by_design/rows/0/ci_low", "hi": "/outputs/ccf_by_design/rows/0/ci_high"},
+          {"document": "data/derived/C09/level-3.json", "x": "Level 3 (0.714)", "y": "/outputs/ccf_by_design/rows/0/bias", "lo": "/outputs/ccf_by_design/rows/0/ci_low", "hi": "/outputs/ccf_by_design/rows/0/ci_high"},
+          {"document": "data/derived/C09/level-4.json", "x": "Level 4 (0.754)", "y": "/outputs/ccf_by_design/rows/0/bias", "lo": "/outputs/ccf_by_design/rows/0/ci_low", "hi": "/outputs/ccf_by_design/rows/0/ci_high"},
+          {"document": "data/derived/C09/level-5.json", "x": "Level 5 (0.786)", "y": "/outputs/ccf_by_design/rows/0/bias", "lo": "/outputs/ccf_by_design/rows/0/ci_low", "hi": "/outputs/ccf_by_design/rows/0/ci_high"}
+        ]},
+        {"label": "Fixed horizon, untreated, pooled", "each": [
+          {"document": "data/derived/C09/level-0.json", "x": "Level 0 (0.600)", "y": "/outputs/ccf_by_design/rows/1/bias", "lo": "/outputs/ccf_by_design/rows/1/ci_low", "hi": "/outputs/ccf_by_design/rows/1/ci_high"},
+          {"document": "data/derived/C09/level-1.json", "x": "Level 1 (0.634)", "y": "/outputs/ccf_by_design/rows/1/bias", "lo": "/outputs/ccf_by_design/rows/1/ci_low", "hi": "/outputs/ccf_by_design/rows/1/ci_high"},
+          {"document": "data/derived/C09/level-2.json", "x": "Level 2 (0.664)", "y": "/outputs/ccf_by_design/rows/1/bias", "lo": "/outputs/ccf_by_design/rows/1/ci_low", "hi": "/outputs/ccf_by_design/rows/1/ci_high"},
+          {"document": "data/derived/C09/level-3.json", "x": "Level 3 (0.714)", "y": "/outputs/ccf_by_design/rows/1/bias", "lo": "/outputs/ccf_by_design/rows/1/ci_low", "hi": "/outputs/ccf_by_design/rows/1/ci_high"},
+          {"document": "data/derived/C09/level-4.json", "x": "Level 4 (0.754)", "y": "/outputs/ccf_by_design/rows/1/bias", "lo": "/outputs/ccf_by_design/rows/1/ci_low", "hi": "/outputs/ccf_by_design/rows/1/ci_high"},
+          {"document": "data/derived/C09/level-5.json", "x": "Level 5 (0.786)", "y": "/outputs/ccf_by_design/rows/1/bias", "lo": "/outputs/ccf_by_design/rows/1/ci_low", "hi": "/outputs/ccf_by_design/rows/1/ci_high"}
+        ]},
+        {"label": "Fixed horizon, bounded scale, mean", "each": [
+          {"document": "data/derived/C09/level-0.json", "x": "Level 0 (0.600)", "y": "/outputs/ccf_by_design/rows/6/bias", "lo": "/outputs/ccf_by_design/rows/6/ci_low", "hi": "/outputs/ccf_by_design/rows/6/ci_high"},
+          {"document": "data/derived/C09/level-1.json", "x": "Level 1 (0.634)", "y": "/outputs/ccf_by_design/rows/6/bias", "lo": "/outputs/ccf_by_design/rows/6/ci_low", "hi": "/outputs/ccf_by_design/rows/6/ci_high"},
+          {"document": "data/derived/C09/level-2.json", "x": "Level 2 (0.664)", "y": "/outputs/ccf_by_design/rows/6/bias", "lo": "/outputs/ccf_by_design/rows/6/ci_low", "hi": "/outputs/ccf_by_design/rows/6/ci_high"},
+          {"document": "data/derived/C09/level-3.json", "x": "Level 3 (0.714)", "y": "/outputs/ccf_by_design/rows/6/bias", "lo": "/outputs/ccf_by_design/rows/6/ci_low", "hi": "/outputs/ccf_by_design/rows/6/ci_high"},
+          {"document": "data/derived/C09/level-4.json", "x": "Level 4 (0.754)", "y": "/outputs/ccf_by_design/rows/6/bias", "lo": "/outputs/ccf_by_design/rows/6/ci_low", "hi": "/outputs/ccf_by_design/rows/6/ci_high"},
+          {"document": "data/derived/C09/level-5.json", "x": "Level 5 (0.786)", "y": "/outputs/ccf_by_design/rows/6/bias", "lo": "/outputs/ccf_by_design/rows/6/ci_low", "hi": "/outputs/ccf_by_design/rows/6/ci_high"}
+        ]},
+        {"label": "Cohort, untreated, pooled", "each": [
+          {"document": "data/derived/C09/level-0.json", "x": "Level 0 (0.600)", "y": "/outputs/ccf_by_design/rows/9/bias", "lo": "/outputs/ccf_by_design/rows/9/ci_low", "hi": "/outputs/ccf_by_design/rows/9/ci_high"},
+          {"document": "data/derived/C09/level-1.json", "x": "Level 1 (0.634)", "y": "/outputs/ccf_by_design/rows/9/bias", "lo": "/outputs/ccf_by_design/rows/9/ci_low", "hi": "/outputs/ccf_by_design/rows/9/ci_high"},
+          {"document": "data/derived/C09/level-2.json", "x": "Level 2 (0.664)", "y": "/outputs/ccf_by_design/rows/9/bias", "lo": "/outputs/ccf_by_design/rows/9/ci_low", "hi": "/outputs/ccf_by_design/rows/9/ci_high"},
+          {"document": "data/derived/C09/level-3.json", "x": "Level 3 (0.714)", "y": "/outputs/ccf_by_design/rows/9/bias", "lo": "/outputs/ccf_by_design/rows/9/ci_low", "hi": "/outputs/ccf_by_design/rows/9/ci_high"},
+          {"document": "data/derived/C09/level-4.json", "x": "Level 4 (0.754)", "y": "/outputs/ccf_by_design/rows/9/bias", "lo": "/outputs/ccf_by_design/rows/9/ci_low", "hi": "/outputs/ccf_by_design/rows/9/ci_high"},
+          {"document": "data/derived/C09/level-5.json", "x": "Level 5 (0.786)", "y": "/outputs/ccf_by_design/rows/9/bias", "lo": "/outputs/ccf_by_design/rows/9/ci_low", "hi": "/outputs/ccf_by_design/rows/9/ci_high"}
+        ]},
+        {"label": "Variable horizon, untreated, pooled", "each": [
+          {"document": "data/derived/C09/level-0.json", "x": "Level 0 (0.600)", "y": "/outputs/ccf_by_design/rows/17/bias", "lo": "/outputs/ccf_by_design/rows/17/ci_low", "hi": "/outputs/ccf_by_design/rows/17/ci_high"},
+          {"document": "data/derived/C09/level-1.json", "x": "Level 1 (0.634)", "y": "/outputs/ccf_by_design/rows/17/bias", "lo": "/outputs/ccf_by_design/rows/17/ci_low", "hi": "/outputs/ccf_by_design/rows/17/ci_high"},
+          {"document": "data/derived/C09/level-2.json", "x": "Level 2 (0.664)", "y": "/outputs/ccf_by_design/rows/17/bias", "lo": "/outputs/ccf_by_design/rows/17/ci_low", "hi": "/outputs/ccf_by_design/rows/17/ci_high"},
+          {"document": "data/derived/C09/level-3.json", "x": "Level 3 (0.714)", "y": "/outputs/ccf_by_design/rows/17/bias", "lo": "/outputs/ccf_by_design/rows/17/ci_low", "hi": "/outputs/ccf_by_design/rows/17/ci_high"},
+          {"document": "data/derived/C09/level-4.json", "x": "Level 4 (0.754)", "y": "/outputs/ccf_by_design/rows/17/bias", "lo": "/outputs/ccf_by_design/rows/17/ci_low", "hi": "/outputs/ccf_by_design/rows/17/ci_high"},
+          {"document": "data/derived/C09/level-5.json", "x": "Level 5 (0.786)", "y": "/outputs/ccf_by_design/rows/17/bias", "lo": "/outputs/ccf_by_design/rows/17/ci_low", "hi": "/outputs/ccf_by_design/rows/17/ci_high"}
+        ]}
+      ]
+    },
+    {
+      "id": "c09-ead-gap-by-band-level-0",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C09: relative EAD gap by utilisation band at level 0",
+      "alt": "Relative gap of the predicted against the realised EAD, in percent, in each of seven utilisation bands at the reference date, for four of the eight EAD models of C09 at level 0, with the amber (10 percent) and red (25 percent) thresholds on both sides. The fixed-horizon CCF model stays within 2.0 percent of zero in every band; the direct EAD model is -19.8 percent in the band of 1.0 to 1.5 and -57.2 percent in the band of 1.5 to 4.0; the cohort CCF model is 25.5 percent in the lowest band.",
+      "x": {"label": "Utilisation band at the reference date (lower, upper edge)"},
+      "y": {"label": "Relative gap of predicted against realised EAD (percent)", "tick_factor": 100},
+      "refs": [
+        {"axis": "y", "value": {"document": "data/derived/C09/level-0.json", "pointer": "/tests/24/extras/thresholds/gap_amber"}, "label": "Amber threshold"},
+        {"axis": "y", "value": -0.1, "label": "Amber threshold (negative side)"},
+        {"axis": "y", "value": {"document": "data/derived/C09/level-0.json", "pointer": "/tests/24/extras/thresholds/gap_red"}, "label": "Red threshold"},
+        {"axis": "y", "value": -0.25, "label": "Red threshold (negative side)"}
+      ],
+      "series": [
+        {"label": "Fixed-horizon CCF, floor and cap", "document": "data/derived/C09/level-0.json", "x": ["/outputs/ead_backtest/rows/*[model_id=ccf-fixed-horizon-floor-cap]/utilisation_lower", "/outputs/ead_backtest/rows/*[model_id=ccf-fixed-horizon-floor-cap]/utilisation_upper"], "y": "/outputs/ead_backtest/rows/*[model_id=ccf-fixed-horizon-floor-cap]/relative_gap"},
+        {"label": "Direct EAD", "document": "data/derived/C09/level-0.json", "x": ["/outputs/ead_backtest/rows/*[model_id=direct-ead]/utilisation_lower", "/outputs/ead_backtest/rows/*[model_id=direct-ead]/utilisation_upper"], "y": "/outputs/ead_backtest/rows/*[model_id=direct-ead]/relative_gap"},
+        {"label": "Utilisation change", "document": "data/derived/C09/level-0.json", "x": ["/outputs/ead_backtest/rows/*[model_id=utilisation-change]/utilisation_lower", "/outputs/ead_backtest/rows/*[model_id=utilisation-change]/utilisation_upper"], "y": "/outputs/ead_backtest/rows/*[model_id=utilisation-change]/relative_gap"},
+        {"label": "Cohort CCF, floor and cap", "document": "data/derived/C09/level-0.json", "x": ["/outputs/ead_backtest/rows/*[model_id=ccf-cohort-floor-cap]/utilisation_lower", "/outputs/ead_backtest/rows/*[model_id=ccf-cohort-floor-cap]/utilisation_upper"], "y": "/outputs/ead_backtest/rows/*[model_id=ccf-cohort-floor-cap]/relative_gap"}
+      ]
+    },
+    {
       "id": "architecture-the-app",
       "kind": "architecture",
       "source": "frontend/src/architecture/01-the-app.svg",
