@@ -221,7 +221,7 @@ describe('E13-F3b the mathematics of the methodology pages is well formed TeX', 
     ...[...src.matchAll(/<Tx\b[\s\S]*?\/>/g)].flatMap((m) => [...m[0].matchAll(/\$([^$]*)\$/g)].map((s) => s[1])),
   ];
   // a command named without its backslash: the names a page writes in words are listed apart, because plain words like "min" are text elsewhere
-  const BARE = new RegExp(`(^|[^A-Za-z${BACKSLASH}${BACKSLASH}])(mathrm|mathbb|tfrac|frac|sqrt|textstyle|bigl|bigr|alpha|beta|sigma|Sigma|Phi|varepsilon|theta|lambda|rho|Delta|dots|prime)(?![A-Za-z])`);
+  const BARE = new RegExp(`(^|[^A-Za-z${BACKSLASH}${BACKSLASH}])(mathrm|mathbb|hat|tfrac|frac|sqrt|textstyle|bigl|bigr|alpha|beta|sigma|Sigma|Phi|varepsilon|theta|lambda|rho|Delta|dots|prime)(?![A-Za-z])`);
   const BARE_CALL = new RegExp(`(^|[^A-Za-z${BACKSLASH}${BACKSLASH}])(max|min|sup|exp|sum)[({\\[_]`);
 
   it('no source of a methodology page holds a control character other than a tab or a line break', () => {
