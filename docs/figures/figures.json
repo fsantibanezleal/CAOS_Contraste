@@ -2192,6 +2192,52 @@
       ]
     },
     {
+      "id": "c21-controlled-log-odds-by-year-pair",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C21: controlled log odds ratio, Black against White, by year pair",
+      "alt": "Coefficient of the Black or African American indicator in the logistic model of approval with the permitted controls, for the six year pairs 2018-19 to 2023-24 of C21 (Delaware, HMDA), with its 95 percent interval, as a log odds ratio; zero is no gap. The estimates are -0.705, -0.690, -0.574, -0.640, -0.588, -0.620, each interval below zero: the largest gap is in 2018-19 (-0.793 to -0.617) and the smallest in 2020-21 (-0.662 to -0.486).",
+      "x": {"label": "Year pair (fit year and next year)"},
+      "y": {"label": "Log odds ratio of approval, with the permitted controls"},
+      "refs": [
+        {"axis": "y", "value": 0, "label": "No gap (odds ratio 1)"}
+      ],
+      "series": [
+        {"label": "Black or African American against White, 95 percent interval", "each": [{"document": "data/derived/C21/pair-2018-19.json", "x": "2018-19", "y": "/tests/16/extras/effect/coefficient", "lo": "/tests/16/extras/effect/lo", "hi": "/tests/16/extras/effect/hi"}, {"document": "data/derived/C21/pair-2019-20.json", "x": "2019-20", "y": "/tests/16/extras/effect/coefficient", "lo": "/tests/16/extras/effect/lo", "hi": "/tests/16/extras/effect/hi"}, {"document": "data/derived/C21/pair-2020-21.json", "x": "2020-21", "y": "/tests/16/extras/effect/coefficient", "lo": "/tests/16/extras/effect/lo", "hi": "/tests/16/extras/effect/hi"}, {"document": "data/derived/C21/pair-2021-22.json", "x": "2021-22", "y": "/tests/16/extras/effect/coefficient", "lo": "/tests/16/extras/effect/lo", "hi": "/tests/16/extras/effect/hi"}, {"document": "data/derived/C21/pair-2022-23.json", "x": "2022-23", "y": "/tests/16/extras/effect/coefficient", "lo": "/tests/16/extras/effect/lo", "hi": "/tests/16/extras/effect/hi"}, {"document": "data/derived/C21/pair-2023-24.json", "x": "2023-24", "y": "/tests/16/extras/effect/coefficient", "lo": "/tests/16/extras/effect/lo", "hi": "/tests/16/extras/effect/hi"}]}
+      ]
+    },
+    {
+      "id": "c21-situation-testing-share-and-gap-by-pair",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C21: significant situation tests and approval-rate gap by year pair",
+      "alt": "Share of the Black or African American complainants with a significant situation test (k 30, alpha 0.05) and the approval-rate gap of Black against White applicants (negative is a lower rate), for the six year pairs of C21, with the amber cut of 0.20 as a dashed line. The share is 0.263, 0.241, 0.187, 0.199, 0.225, 0.244 and the gap -0.158, -0.126, -0.102, -0.107, -0.135, -0.148; the share is above the cut in 2018-19, 2019-20, 2022-23 and 2023-24 and at or below it in 2020-21 and 2021-22.",
+      "x": {"label": "Year pair (fit year and next year)"},
+      "y": {"label": "Share (situation tests) or difference of rates (gap), decimal"},
+      "refs": [
+        {"axis": "y", "value": {"document": "data/derived/C21/pair-2018-19.json", "pointer": "/tests/94/extras/thresholds/amber"}, "label": "Amber cut of the share of significant complainants"}
+      ],
+      "series": [
+        {"label": "Complainants with a significant situation test", "each": [{"document": "data/derived/C21/pair-2018-19.json", "x": "2018-19", "y": "/tests/94/metric"}, {"document": "data/derived/C21/pair-2019-20.json", "x": "2019-20", "y": "/tests/94/metric"}, {"document": "data/derived/C21/pair-2020-21.json", "x": "2020-21", "y": "/tests/94/metric"}, {"document": "data/derived/C21/pair-2021-22.json", "x": "2021-22", "y": "/tests/94/metric"}, {"document": "data/derived/C21/pair-2022-23.json", "x": "2022-23", "y": "/tests/94/metric"}, {"document": "data/derived/C21/pair-2023-24.json", "x": "2023-24", "y": "/tests/94/metric"}]},
+        {"label": "Approval-rate gap, Black minus White", "each": [{"document": "data/derived/C21/pair-2018-19.json", "x": "2018-19", "y": "/tests/14/metric"}, {"document": "data/derived/C21/pair-2019-20.json", "x": "2019-20", "y": "/tests/14/metric"}, {"document": "data/derived/C21/pair-2020-21.json", "x": "2020-21", "y": "/tests/14/metric"}, {"document": "data/derived/C21/pair-2021-22.json", "x": "2021-22", "y": "/tests/14/metric"}, {"document": "data/derived/C21/pair-2022-23.json", "x": "2022-23", "y": "/tests/14/metric"}, {"document": "data/derived/C21/pair-2023-24.json", "x": "2023-24", "y": "/tests/14/metric"}]}
+      ]
+    },
+    {
+      "id": "c21-controlled-log-odds-by-race-2023-24",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C21: controlled log odds ratio by race group with its interval, 2023",
+      "alt": "Coefficient of each race group against White applicants in the logistic model of approval with the permitted controls, 2023 fit year of the pair 2023-24 of C21, as a log odds ratio with its 95 percent interval; zero is no gap. American Indian or Alaska Native -1.132 (-1.596 to -0.667); Asian -0.591 (-0.776 to -0.406); Black or African American -0.620 (-0.711 to -0.528); Native Hawaiian or Other Pacific Islander -0.996 (-1.654 to -0.338); 2 or more minority races -0.880 (-1.380 to -0.380).",
+      "x": {"label": "Group, against White applicants"},
+      "y": {"label": "Log odds ratio of approval, with the permitted controls"},
+      "refs": [
+        {"axis": "y", "value": 0, "label": "No gap (odds ratio 1)"}
+      ],
+      "series": [
+        {"label": "Controlled estimate, 95 percent interval", "document": "data/derived/C21/pair-2023-24.json", "x": "/outputs/attributes/0/contrasts/*/group", "y": "/outputs/attributes/0/contrasts/*/controlled/estimate/coefficient", "lo": "/outputs/attributes/0/contrasts/*/controlled/estimate/ci/lo", "hi": "/outputs/attributes/0/contrasts/*/controlled/estimate/ci/hi"}
+      ]
+    },
+    {
       "id": "c22-concentration-statistic-bounded",
       "kind": "chart",
       "chart": "line",
