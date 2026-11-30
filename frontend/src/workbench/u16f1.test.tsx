@@ -21,6 +21,7 @@ import { SeverityStatusBars, AppetiteSection } from './governance/RegisterView';
 import { ReportDocument } from './governance/ReportView';
 import { BatteryView } from './ValidationViews';
 import { Table } from '../pages/U6Sections';
+import { findingsSize } from '../pages/methodology/governance';
 import * as Benchmark from '../pages/Benchmark';
 import * as Figures from '../architecture/figures';
 
@@ -196,11 +197,14 @@ describe('VS-10: the Benchmark robustness chart has a table of its variants', ()
 
 describe('VS-11: the methodology prose counts the register as the register does', () => {
   const findings = json<{ counts: { total: number; by_case: unknown[] } }>('../../../data/derived/governance/findings.json');
-  it('states the total rows and the cases of findings.json, in both languages', () => {
+  it('states the total rows and the cases of findings.json, in both languages, read from the document', () => {
     const src = text('../pages/methodology/governance.tsx');
     expect(src).not.toMatch(/447/);
-    expect(src).toContain(`${findings.counts.total} finding rows in ${findings.counts.by_case.length} cases`);
-    expect(src).toContain(`${findings.counts.total} filas de hallazgos en ${findings.counts.by_case.length} casos`);
+    // the sentence is computed from the governance document since the third fix unit of the capture reviews (R4 P25, P26): a
+    // count written in the source went stale once, so the source holds none and the sentence is the document's
+    expect(src).not.toMatch(/\d{2,} (finding rows|filas de hallazgos)/);
+    expect(findingsSize(findings.counts, 'en')).toBe(`${findings.counts.total} finding rows in ${findings.counts.by_case.length} cases`);
+    expect(findingsSize(findings.counts, 'es')).toBe(`${findings.counts.total} filas de hallazgos en ${findings.counts.by_case.length} casos`);
   });
 });
 
