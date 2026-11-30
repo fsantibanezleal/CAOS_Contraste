@@ -123,7 +123,7 @@ describe('U16-R4 c05 and c06 on the committed C04 documents', () => {
     const es = text(html(<C04Results manifest={manifest} />, 'es'));
     expect(es).not.toMatch(/W hat|W tilde|W_init/);
     expect(es).toContain('Ŵ se juzga dentro del redondeo de sus entradas impresas');
-    expect(text(html(<C04Results manifest={manifest} />, 'en'))).toContain('W hat is judged within the rounding of its printed entries');
+    expect(text(html(<C04Results manifest={manifest} />, 'en'))).toContain('Ŵ is judged within the rounding of its printed entries');
     expect(src('./C04Common.tsx')).not.toContain('W hat de Engelmann');
   });
 

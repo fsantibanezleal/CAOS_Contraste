@@ -295,7 +295,7 @@ export function C14ContextView({ sel }: { sel: C14Sel | null }) {
           <dt>{pick({ en: 'Bank', es: 'Banco' }, lang)}</dt>
           <dd>{o.bank.name}</dd>
           <dt>{pick({ en: 'Balance-sheet aggregates', es: 'Agregados del balance' }, lang)}</dt>
-          <dd data-aggregates={o.bank.aggregates}>{pick({ en: 'real: the FDIC call reports', es: 'reales: los reportes de condición de la FDIC' }, lang)}</dd>
+          <dd data-aggregates={o.bank.aggregates}>{pick({ en: 'real: the FDIC call reports', es: 'reales: los Call Reports de la FDIC (informes consolidados de situación y resultados)' }, lang)}</dd>
           <dt>{pick({ en: 'Behaviour of deposits and loans', es: 'Conducta de depósitos y créditos' }, lang)}</dt>
           <dd data-behaviour={o.bank.behaviour}>{pick({ en: 'synthetic: stated assumptions, not the bank\'s models', es: 'sintética: supuestos declarados, no los modelos del banco' }, lang)}</dd>
           <dt>{pick({ en: 'Notice of the document', es: 'Aviso del documento' }, lang)}</dt>
@@ -316,7 +316,7 @@ export function C14ContextView({ sel }: { sel: C14Sel | null }) {
           <dd>{pick(o.data.rule, lang)}</dd>
           {o.data.call_reports.map((r) => (
             <Fragment key={r.report_date}>
-              <dt>{`${pick({ en: 'Call report', es: 'Reporte' }, lang)} ${r.report_date}`}</dt>
+              <dt>{`${pick({ en: 'Call Report', es: 'Call Report' }, lang)} ${r.report_date}`}</dt>
               <dd data-report={r.report_date}><ReportSource text={docText(r.source, lang)} /></dd>
             </Fragment>
           ))}

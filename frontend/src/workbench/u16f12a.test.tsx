@@ -225,7 +225,7 @@ describe('U16-F12a the names module (R4 c03 NB3, c22 M1, c23 M2, c18 m11, c04 m1
   it('c22 M1, c23 M2: the C18 design limit holds market and operational losses at their expected loss and keeps IRRBB out of the capital path', () => {
     const d = DESIGN_LIMITS['non-credit-losses-at-expected-loss'];
     expect(d.en).toBe('market and operational losses are held at their expected loss; IRRBB stays out of the capital path');
-    expect(d.es).toBe('las pérdidas de mercado y operacional se fijan en su pérdida esperada; el IRRBB queda fuera de la trayectoria de capital');
+    expect(d.es).toBe('las pérdidas de mercado y operacional se fijan en su pérdida esperada; el RMLB queda fuera de la trayectoria de capital');
     // the committed losses agree: no scenario carries an IRRBB loss
     for (const v of variantIds('C18').filter((x) => x !== 'reverse-stress')) {
       const losses = (committedData('C18', v).variant.outputs as { losses?: { scenario_losses?: Array<{ irrbb: number }> } }).losses?.scenario_losses ?? [];
@@ -234,7 +234,7 @@ describe('U16-F12a the names module (R4 c03 NB3, c22 M1, c23 M2, c18 m11, c04 m1
   });
   it('c18 m11: the C15 design limit names the three Annex 1 tests, and the Spanish says "reajustabilidad" as the case does', () => {
     expect(DESIGN_LIMITS['annex1-prioritised-bank-tests'].en).toMatch(/18 percent of the 12-month net interest and indexation margin/);
-    expect(DESIGN_LIMITS['annex1-prioritised-bank-tests'].es).toMatch(/18 por ciento del margen de intereses y reajustabilidad de 12 meses/);
+    expect(DESIGN_LIMITS['annex1-prioritised-bank-tests'].es).toMatch(/18 por ciento del margen neto de intereses y reajustes acumulado de doce meses/);
     expect(DESIGN_LIMITS['indexation-charge-is-a-standard-add-on'].es).toMatch(/reajustabilidad/);
     expect(DESIGN_LIMITS['indexation-charge-is-a-standard-add-on'].es).not.toMatch(/indexación/);
   });
@@ -274,7 +274,7 @@ describe('U16-F12a the changes the other units named in these files (F12d D3 ite
     expect(TEST_NAMES['ccr.quantlib_swaption_payer'].es).toBe('Opción sobre permuta pagadora frente a QuantLib 1.44');
     expect(TEST_NAMES['ccr.quantlib_swaption_receiver'].es).toBe('Opción sobre permuta receptora frente a QuantLib 1.44');
     expect(platformText('open-source-risk-engine 1.8.17.0 wheel, CPython 3.13', 'es')).not.toMatch(/wheel/);
-    expect(platformText('open-source-risk-engine 1.8.17.0 wheel, CPython 3.13', 'es')).toMatch(/paquete,/);
+    expect(platformText('open-source-risk-engine 1.8.17.0 wheel, CPython 3.13', 'es')).toMatch(/^el paquete open-source-risk-engine 1.8.17.0, /);
   });
   it('U16-F12g D3: a C11 tail level reads in words, and the Spanish test names carry no swap or benchmark', () => {
     expect(segmentName('alpha=0.025', { caseId: 'C11' })).toEqual({ en: '2.5\u00a0% tail (97.5\u00a0% VaR)', es: 'cola de 2,5\u00a0% (VaR al 97,5\u00a0%)' });

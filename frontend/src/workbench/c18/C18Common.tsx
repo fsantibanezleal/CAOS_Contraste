@@ -286,7 +286,7 @@ const CAPITAL_BASIS_TEXT: Record<string, Bi> = {
 const PRODUCER_TEXT: Record<string, Bi> = {
   'credit-grouped-copula-c07-segments': { en: 'The grouped copula of the engine on the C07 segments of Banco Andino', es: 'La cópula agrupada del motor sobre los segmentos C07 de Banco Andino' },
   'market-c11-mixed-portfolio-scaled-to-market-rwa': { en: 'The mixed-portfolio VaR and ES of C11, scaled to the market share of the RWA', es: 'El VaR y ES de la cartera mixta de C11, escalados a la parte de mercado de los APR' },
-  'irrbb-engine-simulation-c15-curve-and-book': { en: 'The IRRBB simulation of the engine on the curve and book of C15', es: 'La simulación IRRBB del motor sobre la curva y el libro de C15' },
+  'irrbb-engine-simulation-c15-curve-and-book': { en: 'The IRRBB simulation of the engine on the curve and book of C15', es: 'La simulación del RMLB (IRRBB) del motor sobre la curva y el libro de C15' },
   'operational-oprisk-aggregate-c17-parameters-scaled': { en: 'The operational aggregate of the engine from the C17 parameters, scaled to Banco Andino', es: 'El agregado operacional del motor con los parámetros de C17, escalado a Banco Andino' },
 };
 export const producerText = (id: string): Bi => PRODUCER_TEXT[id] ?? { en: id, es: id };
@@ -294,7 +294,7 @@ const PARAM_TEXT: Record<string, Bi> = {
   nu_set: { en: 'Degrees of freedom of the t copula', es: 'Grados de libertad de la cópula t' },
   correlation_matrix_base: { en: 'Inter-risk correlation, base', es: 'Correlación entre riesgos, base' },
   correlation_matrix_stress: { en: 'Inter-risk correlation, market-credit stress', es: 'Correlación entre riesgos, estrés mercado-crédito' },
-  ppnr_fee_ratio: { en: 'PPNR: fee income over NII', es: 'PPNR: comisiones sobre MFN' },
+  ppnr_fee_ratio: { en: 'PPNR: fee income over NII', es: 'PPNR: comisiones sobre NII' },
   ppnr_cost_ratio: { en: 'PPNR: cost over income', es: 'PPNR: costos sobre ingresos' },
   // the symbols are written as the stack writes them, c with its subscript (U16-R5 c24 n6, c25 n5)
   c_p2: { en: 'Pillar 2 of the bank (c_P2)', es: 'Pilar 2 del banco (c_P2)' },
@@ -639,7 +639,7 @@ export function FactorReadout({ sel }: { sel: C18Sel | null }) {
   const f = r?.factor_space.factors[i] ?? null;
   const g = r?.loss_model.gradient_clp_m_per_unit?.[i] ?? null;
   const gm = amount(g);
-  const unit: BiText | undefined = f ? { en: f.unit, es: unitEs(f.unit, 'es') } : undefined;
+  const unit: BiText | undefined = f ? { en: unitEs(f.unit, 'en'), es: unitEs(f.unit, 'es') } : undefined;
   return (
     <LiveReadout
       variant={sel?.data.variant}

@@ -10,7 +10,7 @@ import { SgcdNotice } from './C20Common';
 import { Labelled, LabelledOverTable, barMin, f3, int, pc1, type NamedParam } from './U14Common';
 import { TallBars, barBox } from './C20Common';
 import { ATTRIBUTE_TEXT, FAIR_TESTS, SHOCK_TEXT, outputsOf, text, type C20Sel } from './selection';
-import { windowName } from '../names';
+import { noiseShiftName, windowName } from '../names';
 import { testName } from './U14Common';
 import { es } from './localise';
 
@@ -108,7 +108,8 @@ export function shiftName(id: string): Bi {
   // the shifts of the other variants by their words (U16-R3 c20 B1: the flips printed fed-higher-risk-x0.25, noise-0.05, seed-42 and
   // decision-time-leak-unavailable)
   let n = /^noise-([\d.]+)$/.exec(id);
-  if (n) return Number(n[1]) === 1 ? { en: 'noise at 1 standard deviation', es: 'ruido de 1 desviación estándar' } : { en: `noise at ${n[1]} standard deviations`, es: `ruido de ${n[1].replace('.', ',')} desviaciones estándar` };
+  // one function names the noise shift here and in the evidence lines (R4 c24 n7)
+  if (n) return noiseShiftName(n[1]);
   if ((n = /^seed-(\d+)$/.exec(id))) return { en: `retraining seed ${n[1]}`, es: `semilla de reentrenamiento ${n[1]}` };
   if (id === 'decision-time-leak-unavailable') return { en: 'at decision time, without the leak', es: 'en el momento de la decisión, sin la fuga' };
   if (/^fed-higher-risk-x[\d.]+$/.test(id)) return windowName(id);

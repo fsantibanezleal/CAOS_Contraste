@@ -32,7 +32,8 @@ describe('U16-F2 C06', () => {
       for (const raw of RAW) expect(es, `${id}: ${raw}`).not.toContain(raw);
       expect(es).toContain('no disponible: falta la cuenta del titular');
       expect(es).not.toContain("Freddie Mac: the owner's account is missing");
-      expect(es).toContain('todas');
+      // the cohort "all" reads as the names module writes the whole portfolio (E13-F2, R5 c08 n2)
+      expect(es).toContain('toda la cartera');
     });
   }
 

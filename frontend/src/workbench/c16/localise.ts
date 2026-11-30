@@ -58,7 +58,7 @@ const TEXT: Map = {
   // the reference of a test with no note of its own (U16-R2 b06 m3 and b07 m1: the cell shows it)
   // liq.list_compounding_golden
   "dossier 05 E.1 line 237 (constant daily compounding on relevant days, Table 3.3 and para 107 of the LiST note) and the SDD acceptance row of the unit sizing; ECB Banking Supervision, Sensitivity analysis of liquidity risk, stress test 2019, methodological note (2019-02-06) and results annex (2019-10-07), https://www.bankingsupervision.europa.eu/":
-    "dossier 05 E.1 línea 237 (capitalización diaria constante sobre los días relevantes, Tabla 3.3 y párrafo 107 de la nota de LiST) y la fila de aceptación del SDD del dimensionamiento de la unidad; Supervisión Bancaria del BCE, Análisis de sensibilidad del riesgo de liquidez, prueba de estrés 2019, nota metodológica (2019-02-06) y anexo de resultados (2019-10-07), https://www.bankingsupervision.europa.eu/",
+    "dossier 05 E.1 línea 237 (capitalización diaria constante sobre los días relevantes, Tabla 3.3 y párrafo 107 de la nota de LiST) y la fila de aceptación del SDD; Supervisión Bancaria del BCE, Análisis de sensibilidad del riesgo de liquidez, prueba de estrés 2019, nota metodológica (2019-02-06) y anexo de resultados (2019-10-07), https://www.bankingsupervision.europa.eu/",
   // liq.cbc_haircut_rules
   "dossier 05 E.1 line 238 and line 480 (LiST note para 74, Table 2.1: the haircut order, the equity table, 30 and 50 percent); ECB Banking Supervision, Sensitivity analysis of liquidity risk, stress test 2019, methodological note (2019-02-06) and results annex (2019-10-07), https://www.bankingsupervision.europa.eu/":
     "dossier 05 E.1 línea 238 y línea 480 (nota de LiST párrafo 74, Tabla 2.1: el orden de los recortes, la tabla de acciones, 30 y 50 por ciento); Supervisión Bancaria del BCE, Análisis de sensibilidad del riesgo de liquidez, prueba de estrés 2019, nota metodológica (2019-02-06) y anexo de resultados (2019-10-07), https://www.bankingsupervision.europa.eu/",
@@ -76,19 +76,19 @@ const TEXT: Map = {
     "dossier 05 E.1 línea 236 define el efecto acantilado (NLP(35) - NLP(30)) / TA como un diagnóstico de la optimización de la ventana del LCR y no como un límite, así que las luces son convenciones (decisión Q14); Supervisión Bancaria del BCE, Análisis de sensibilidad del riesgo de liquidez, prueba de estrés 2019, nota metodológica (2019-02-06) y anexo de resultados (2019-10-07), https://www.bankingsupervision.europa.eu/",
   // liq.htm_loss_effect
   "dossier 05 lines 263, 278 and 480: the CBC and the survival period with and without held-to-maturity unrealised losses (Jiang, Matvos, Piskorski and Seru, doi:10.1016/j.jfineco.2024.103899)":
-    "dossier 05 líneas 263, 278 y 480: el CBC y el periodo de supervivencia con y sin pérdidas no realizadas de los valores mantenidos al vencimiento (Jiang, Matvos, Piskorski y Seru, doi:10.1016/j.jfineco.2024.103899)",
+    "dossier 05 líneas 263, 278 y 480: el CBC y el período de supervivencia con y sin pérdidas no realizadas de los valores mantenidos al vencimiento (Jiang, Matvos, Piskorski y Seru, doi:10.1016/j.jfineco.2024.103899)",
   // liq.htm_revaluation_vs_reported
   "dossier 05 line 263 and decision Q11: the HTM book revalued from its maturity profile under the Treasury curve through the engine's irrbb curves against the reported fair value SCHF (FDIC BankFind fields, addendum L3)":
-    "dossier 05 línea 263 y decisión Q11: la cartera HTM revalorada desde su perfil de vencimientos bajo la curva del Tesoro mediante las curvas irrbb del motor contra el valor razonable informado SCHF (campos de FDIC BankFind, anexo L3)",
+    "dossier 05 línea 263 y decisión Q11: la cartera HTM revalorada desde su perfil de vencimientos bajo la curva del Tesoro mediante las curvas de tasas de interés del motor contra el valor razonable informado SCHF (campos de FDIC BankFind, anexo L3)",
   // liq.uninsured_share_sensitivity
   "dossier 05 line 278: the survival period does not lengthen as the uninsured share of deposits rises":
-    "dossier 05 línea 278: el periodo de supervivencia no se alarga cuando sube la parte no asegurada de los depósitos",
+    "dossier 05 línea 278: el período de supervivencia no se alarga cuando sube la parte no asegurada de los depósitos",
   // liq.survival_monotone_in_severity
   "dossier 05 E.1 line 240 (median survival periods 176 and 122 days) and line 480, SDD line 329: the survival period does not lengthen as the severity rises; ECB Banking Supervision, Sensitivity analysis of liquidity risk, stress test 2019, methodological note (2019-02-06) and results annex (2019-10-07), https://www.bankingsupervision.europa.eu/":
-    "dossier 05 E.1 línea 240 (periodos de supervivencia medianos de 176 y 122 días) y línea 480, SDD línea 329: el periodo de supervivencia no se alarga cuando sube la severidad; Supervisión Bancaria del BCE, Análisis de sensibilidad del riesgo de liquidez, prueba de estrés 2019, nota metodológica (2019-02-06) y anexo de resultados (2019-10-07), https://www.bankingsupervision.europa.eu/",
+    "dossier 05 E.1 línea 240 (períodos de supervivencia medianos de 176 y 122 días) y línea 480, SDD línea 329: el período de supervivencia no se alarga cuando sube la severidad; Supervisión Bancaria del BCE, Análisis de sensibilidad del riesgo de liquidez, prueba de estrés 2019, nota metodológica (2019-02-06) y anexo de resultados (2019-10-07), https://www.bankingsupervision.europa.eu/",
   // liq.reverse_stress_round_trip
   "dossier 05 E.5 rung 5, line 279: the reverse liquidity stress round trip (the survival period at the solved multiplier equals the target)":
-    "dossier 05 E.5 peldaño 5, línea 279: el viaje de ida y vuelta de la prueba de estrés de liquidez inversa (el periodo de supervivencia en el multiplicador resuelto es igual al objetivo)",
+    "dossier 05 E.5 peldaño 5, línea 279: el viaje de ida y vuelta de la prueba de estrés de liquidez inversa (el período de supervivencia en el multiplicador resuelto es igual al objetivo)",
 };
 
 /** The names of the documents' ids, in words. */
@@ -129,6 +129,11 @@ export const C16_RULES: ReadonlyArray<Rule> = exact(TEXT);
 /** The English reader sentences of an engine note that carries a key (R3 c17 B4: "far = 35"). */
 const EN_TEXT: Map = {
   'not evaluated: the horizon of 5 days is shorter than far = 35': 'not evaluated: the horizon of 5 days is shorter than the far end of the cliff diagnostic, day 35',
+  // the engine's references name its own plan and code (R4 c19 n7, n10; c20 n3): the reader's sentence does not
+  'dossier 05 E.1 line 237 (constant daily compounding on relevant days, Table 3.3 and para 107 of the LiST note) and the SDD acceptance row of the unit sizing; ECB Banking Supervision, Sensitivity analysis of liquidity risk, stress test 2019, methodological note (2019-02-06) and results annex (2019-10-07), https://www.bankingsupervision.europa.eu/':
+    'dossier 05 E.1 line 237 (constant daily compounding on relevant days, Table 3.3 and para 107 of the LiST note) and the SDD acceptance row; ECB Banking Supervision, Sensitivity analysis of liquidity risk, stress test 2019, methodological note (2019-02-06) and results annex (2019-10-07), https://www.bankingsupervision.europa.eu/',
+  "dossier 05 line 263 and decision Q11: the HTM book revalued from its maturity profile under the Treasury curve through the engine's irrbb curves against the reported fair value SCHF (FDIC BankFind fields, addendum L3)":
+    "dossier 05 line 263 and decision Q11: the HTM book revalued from its maturity profile under the Treasury curve through the engine's interest rate curves against the reported fair value SCHF (FDIC BankFind fields, addendum L3)",
 };
 
 /** The Spanish of a document string, or the string itself in English or when no entry knows it; in both languages without the plan

@@ -70,7 +70,7 @@ describe('U16-F4 C14: the Spanish view', () => {
 
   it('V14-3: the note of a test row is written in Spanish in the Spanish view and kept in English in the English one', () => {
     const markup = () => visibleText(html(<ChangesView sel={selOf('vd-2022-q4')} />));
-    expect(markup()).toContain('2 change(s) coincide with a breach');
+    expect(markup()).toContain('2 changes coincide with a breach');
     setLang('es');
     expect(markup()).toContain('2 cambios coinciden con un exceso');
   });

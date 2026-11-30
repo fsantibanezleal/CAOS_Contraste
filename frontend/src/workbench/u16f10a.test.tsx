@@ -260,7 +260,7 @@ describe('U16-F10a the names module (c01 B4, c03 Q1, c20 B6, c23 B8, M1, c11 n3,
   it('names the C20 shifts of the flips view and puts the multiple first (c20 B1, M1)', () => {
     expect(windowName('fed-higher-risk-x0.25').en).toBe('0.25 times the Fed higher-risk drift');
     expect(windowName('fed-higher-risk-x0.25').es).toBe('0,25 veces la deriva de mayor riesgo de la Fed');
-    expect(segmentName('noise-0.05', { caseId: 'C20' })).toEqual({ en: 'input noise at 0.05 standard deviations', es: 'ruido en las entradas de 0,05 desviaciones estándar' });
+    expect(segmentName('noise-0.05', { caseId: 'C20' })).toEqual({ en: 'noise at 0.05 standard deviations', es: 'ruido de 0,05 desviaciones estándar' });
     expect(segmentName('seed-42', { caseId: 'C20' })).toEqual({ en: 'retraining seed 42', es: 'semilla de reentrenamiento 42' });
     expect(segmentName('decision-time-leak-unavailable', { caseId: 'C20' })?.en).toBe('at decision time, without the leak');
     expect(segmentName('slices-of-PAY_0', { caseId: 'C20' })?.en).toBe('slices of Repayment status, September 2005');
