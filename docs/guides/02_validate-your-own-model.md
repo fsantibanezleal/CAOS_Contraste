@@ -51,7 +51,9 @@ engine's default policy, policy and not regulation ([guide 03](03_read-a-validat
 
 ## The statistics behind the rows
 
-Each row of the table is one of the formulas below, as the engine computes it and the technical report states it.
+The rows of the table, and the grade concentration test run with `--reference`, use the formulas below (the plain
+binomial test is $P(\mathrm{Bin}(N,\mathrm{PD})\ge D)$, the p-value under independent defaults), as the engine computes
+them and the technical report states them.
 
 **The master scale.** The grade of a PD is the index of the first band that contains it, with the upper bounds
 

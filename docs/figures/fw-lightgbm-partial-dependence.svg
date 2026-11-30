@@ -50,7 +50,7 @@
     }
   </style>
   <title id="ti">C01: partial dependence of LightGBM on three repayment statuses</title>
-  <desc id="de">Mean partial dependence of the monotone LightGBM rung (P4) on the raw log-odds scale, over 30 quantile levels of each input of the Taiwan fit, for the repayment status of the latest month (PAY_0) and of the second and third months back (PAY_2, PAY_3). All three inputs have the declared direction +1 and none of the curves moves against it (largest violation 0). PAY_0 rises from -1.73 to 0.38; PAY_2 and PAY_3 rise from about -1.5 to about -1.1.</desc>
+  <desc id="de">Mean partial dependence of the monotone LightGBM rung (P4) on the raw log-odds scale, over 30 quantile levels of each input of the Taiwan fit, for the repayment status of September 2005, the latest month (PAY_0), and of August and July (PAY_2, PAY_3). All three inputs have the declared direction +1 and none of the curves moves against it (largest violation 0). PAY_0 rises from -1.73 to 0.38; PAY_2 and PAY_3 rise from about -1.5 to about -1.1.</desc>
   <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
   <text class="tt" x="16" y="26">C01: partial dependence of LightGBM on three repayment statuses</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>

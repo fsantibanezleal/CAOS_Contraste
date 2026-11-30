@@ -66,9 +66,10 @@ dropped. The WoE (sign convention: non-events over events, so a higher WoE is a 
 regression; the bins, as split points or category sets, go into the models artifact so the live scorer finds the same
 row. The single-variable benchmark (P0) and PLTR's categorical inputs (P2b) reuse these binnings.
 
-![Observed default rate in each bin of PAY_0, the repayment status of the latest month, on the training slice of the C01 Taiwan fit, as the optimal binning cut it: below -1.5 the rate is 0.131, from -1.5 to 0.5 it is 0.137, from 0.5 to 1.5 it is 0.338 and from 1.5 upwards 0.697. The Special and Missing rows both show 0.221, the overall default rate.](../../figures/fw-optbinning-pay0-event-rate.svg)
+![Default rate in each bin of PAY_0, the repayment status of the latest month, on the training slice of the C01 Taiwan fit, as the optimal binning cut it: below -1.5 the rate is 0.131, from -1.5 to 0.5 it is 0.137, from 0.5 to 1.5 it is 0.338 and from 1.5 upwards 0.697. The Special and Missing rows hold no training record; the benchmark gives an empty bin the training default rate, 0.221, so those two bars are not observed rates.](../../figures/fw-optbinning-pay0-event-rate.svg)
 
-*Figure: what a binning table says. Read the four bins of PAY_0 from left to right: the default rate is flat at about 0.13
+*Figure: what a binning table says. The last two bars, Special and Missing, are empty bins that carry the training
+default rate (`data-pipeline/pipeline/model/benchmark.py`, `fit_single_variable`). Read the four bins of PAY_0 from left to right: the default rate is flat at about 0.13
 below 0.5 and then climbs to 0.34 and 0.70, the monotone direction the declared trend asks for. The rates are the
 `event_rates` of the single-variable benchmark (P0) in `data/derived/C01/models-taiwan.json`, which reuses the scorecard's
 binning of that input. The figure does not show the weight of evidence of each bin (the points table of the scorecard

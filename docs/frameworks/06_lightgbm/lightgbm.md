@@ -63,7 +63,7 @@ along and are written into the models artifact: the partial-dependence grid (ind
 curves on 200 records and up to 30 quantiles of each constrained input never move against the declared direction,
 CT-110), the SHAP reason codes and their bootstrap stability ([08_shap](../08_shap/shap.md)).
 
-![Mean partial dependence of the monotone LightGBM rung (P4) on the raw log-odds scale, over 30 quantile levels of each input of the Taiwan fit, for the repayment status of the latest month (PAY_0) and of the second and third months back (PAY_2, PAY_3). All three inputs have the declared direction +1 and none of the curves moves against it (largest violation 0). PAY_0 rises from -1.73 to 0.38; PAY_2 and PAY_3 rise from about -1.5 to about -1.1.](../../figures/fw-lightgbm-partial-dependence.svg)
+![Mean partial dependence of the monotone LightGBM rung (P4) on the raw log-odds scale, over 30 quantile levels of each input of the Taiwan fit, for the repayment status of September 2005, the latest month (PAY_0), and of August and July (PAY_2, PAY_3). All three inputs have the declared direction +1 and none of the curves moves against it (largest violation 0). PAY_0 rises from -1.73 to 0.38; PAY_2 and PAY_3 rise from about -1.5 to about -1.1.](../../figures/fw-lightgbm-partial-dependence.svg)
 
 *Figure: the constraint at work. Read each curve left to right: the mean of the individual conditional expectation curves of
 the 200 records never falls, which is what a violation of zero in the models artifact means, and PAY_0 carries by far the

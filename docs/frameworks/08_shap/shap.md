@@ -11,8 +11,8 @@ contributions.
 
 ## The method
 
-The attribution is additive: the raw score $F(x)$ of a record equals a base value $\phi_0$ plus one Shapley value
-$\phi_j(x)$ per input. The pipeline checks the additivity as the largest gap, over the $R$ records $x_r$ scored, between
+The attribution is additive: the raw score $f(x)$ of a record equals a base value $\phi_0$ plus one Shapley value
+$\phi_i(x)$ per input $i$. The pipeline checks the additivity as the largest gap, over the $R$ records $x_r$ scored, between
 the model's output and the sum of its attributions,
 
 $$
@@ -21,7 +21,8 @@ $$
 
 with $\phi_i$ the Shapley value of input $i$ and $\phi_{ri}$ its value for record $r$. The reasons of record $i$ are the four
 inputs with the largest risk-raising contributions, $T_i=\operatorname{top}_4\{\phi_{ij}\}$, the practice the four-reason
-limit of Regulation B fixes. Because correlated inputs split credit arbitrarily, the stability of the reasons is measured
+limit of Regulation B fixes. Below, as in the report's boosting section, $i$ indexes a holdout record and $j$ an input.
+Because correlated inputs split credit arbitrarily, the stability of the reasons is measured
 by refitting on bootstrap resamples $b=1,\dots,B_r$ of the training slice and computing the mean overlap of the top-four
 sets for the same holdout records,
 
@@ -54,7 +55,7 @@ top4 = (-phi).argsort(axis=1)[:, :4]               # the four inputs that raise 
 records on the log-odds scale, and their stability: the mean overlap of the top four between the model and ten models
 refitted on bootstrap resamples of the training slice. Both go into the models artifact and the Model group.
 
-![Mean partial dependence of the monotone LightGBM rung (P4) on the raw log-odds scale, over 30 quantile levels of each input of the Taiwan fit, for the repayment status of the latest month (PAY_0) and of the second and third months back (PAY_2, PAY_3). All three inputs have the declared direction +1 and none of the curves moves against it (largest violation 0). PAY_0 rises from -1.73 to 0.38; PAY_2 and PAY_3 rise from about -1.5 to about -1.1.](../../figures/fw-lightgbm-partial-dependence.svg)
+![Mean partial dependence of the monotone LightGBM rung (P4) on the raw log-odds scale, over 30 quantile levels of each input of the Taiwan fit, for the repayment status of September 2005, the latest month (PAY_0), and of August and July (PAY_2, PAY_3). All three inputs have the declared direction +1 and none of the curves moves against it (largest violation 0). PAY_0 rises from -1.73 to 0.38; PAY_2 and PAY_3 rise from about -1.5 to about -1.1.](../../figures/fw-lightgbm-partial-dependence.svg)
 
 *Figure: the raw score that the Shapley values split. Read the curves as the mean effect of each input on the raw score, the
 quantity of the additive decomposition above: PAY_0 moves the score by about 2.1 log-odds over its grid, PAY_2 and PAY_3 by

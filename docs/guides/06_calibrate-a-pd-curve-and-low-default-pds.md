@@ -173,7 +173,7 @@ C05's Impact group shows that the calibration choice moves capital by double dig
 
 The observed rate of a grade is the quantity every approach above starts from. Let $n_i(t)$ be the ratings of grade $i$
 alive at the start of cohort year $t$ and $d_i(t)$ those that defaulted within the year, for the $T_i$ cohorts in which the
-grade has ratings, and $\hat p_i(t)=d_i(t)/n_i(t)$ the yearly rate. The long-run average of the guidelines (a simple
+grade has ratings, and $\hat p_i(t)=d_i(t)/n_i(t)$ the yearly rate. The long-run average of EBA/GL/2017/16 (paragraph 84, a simple
 average of the yearly rates counted by obligors) and the pooled, count-weighted rate are
 
 $$

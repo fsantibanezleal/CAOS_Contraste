@@ -62,10 +62,11 @@ pd_hat = clf.predict_proba(X_test)[:, 1]
 learned on the training slice and declared as categorical, eight estimators, CPU, a fixed seed. It is calibrated and
 tested like every other rung. A bake without the extra skips P5, and the German twin's artifacts then carry no P5 rung.
 
-![Observed default rate against predicted PD for ten bins of 30 records of the 300-record holdout of the German twin, for the scorecard (P1) and TabPFN (P5), with the diagonal of perfect calibration. Both sets of points follow the diagonal with the scatter that 30 records per bin give; the highest bin of TabPFN predicts 0.718 and observes 0.667, that of the scorecard predicts 0.741 and observes 0.700.](../../figures/fw-tabpfn-german-reliability.svg)
+![Observed default rate against predicted PD for ten bins of 30 records of the 300-record holdout of the German twin, for the scorecard (P1) and TabPFN (P5), with the diagonal of perfect calibration. The scorecard's points scatter about the diagonal; TabPFN's two lowest bins sit above it, with predicted PDs of 0.000001 and 0.006 and one and three defaults of 30 observed. The highest bin of TabPFN predicts 0.718 and observes 0.667, that of the scorecard predicts 0.741 and observes 0.700.](../../figures/fw-tabpfn-german-reliability.svg)
 
 *Figure: P5 beside the scorecard on the one fit that carries it. Read both sets of points against the diagonal: with 30
-records per bin a single default moves a point by 0.033, so a small sample's scatter is expected. The points come from `data/derived/C01/german-twin.json`. The figure does not show the Brier score or its
+records per bin a single default moves a point by 0.033, so a scatter of that size is expected; TabPFN's two lowest bins are not that
+scatter, since one and three defaults of 30 are observed where its PDs (0.000001 and 0.006) expect almost none. The points come from `data/derived/C01/german-twin.json`. The figure does not show the Brier score or its
 partition, and it is the German twin only: the technical report's reliability figures are on the Taiwan fit.*
 
 ## Caveats and licence

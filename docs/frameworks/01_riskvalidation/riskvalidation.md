@@ -35,8 +35,8 @@ $$
 \operatorname{se}=\sqrt{\frac{\widehat{\operatorname{size}}\,(1-\widehat{\operatorname{size}})}{B}},
 $$
 
-with $\mathbf{1}\{\cdot\}$ the indicator of the event. A test holds its size when its measured rate $\hat r$ over $n$
-repetitions stays within the one-sided bound that the Monte Carlo error allows at the 0.1 percent level,
+with $\mathbf{1}\{\cdot\}$ the indicator of the event. A test holds its size when its measured rate $\hat r=\widehat{\operatorname{size}}$ over
+$n=B$ repetitions stays within the one-sided bound that the Monte Carlo error allows at the 0.1 percent level,
 
 $$
 \hat r\le\alpha+z_{0.999}\sqrt{\frac{\alpha(1-\alpha)}{n}},

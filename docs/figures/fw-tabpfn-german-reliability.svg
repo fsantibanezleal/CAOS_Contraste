@@ -50,7 +50,7 @@
     }
   </style>
   <title id="ti">C01: reliability of TabPFN and the scorecard on the German twin</title>
-  <desc id="de">Observed default rate against predicted PD for ten bins of 30 records of the 300-record holdout of the German twin, for the scorecard (P1) and TabPFN (P5), with the diagonal of perfect calibration. Both sets of points follow the diagonal with the scatter that 30 records per bin give; the highest bin of TabPFN predicts 0.718 and observes 0.667, that of the scorecard predicts 0.741 and observes 0.700.</desc>
+  <desc id="de">Observed default rate against predicted PD for ten bins of 30 records of the 300-record holdout of the German twin, for the scorecard (P1) and TabPFN (P5), with the diagonal of perfect calibration. The scorecard's points scatter about the diagonal; TabPFN's two lowest bins sit above it, with predicted PDs of 0.000001 and 0.006 and one and three defaults of 30 observed. The highest bin of TabPFN predicts 0.718 and observes 0.667, that of the scorecard predicts 0.741 and observes 0.700.</desc>
   <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
   <text class="tt" x="16" y="26">C01: reliability of TabPFN and the scorecard on the German twin</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>

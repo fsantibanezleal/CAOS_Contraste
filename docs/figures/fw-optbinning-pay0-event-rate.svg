@@ -50,7 +50,7 @@
     }
   </style>
   <title id="ti">C01: default rate by bin of the last repayment status (PAY_0)</title>
-  <desc id="de">Observed default rate in each bin of PAY_0, the repayment status of the latest month, on the training slice of the C01 Taiwan fit, as the optimal binning cut it: below -1.5 the rate is 0.131, from -1.5 to 0.5 it is 0.137, from 0.5 to 1.5 it is 0.338 and from 1.5 upwards 0.697. The Special and Missing rows both show 0.221, the overall default rate.</desc>
+  <desc id="de">Observed default rate in each bin of PAY_0, the repayment status of the latest month, on the training slice of the C01 Taiwan fit, as the optimal binning cut it: below -1.5 the rate is 0.131, from -1.5 to 0.5 it is 0.137, from 0.5 to 1.5 it is 0.338 and from 1.5 upwards 0.697. The Special and Missing rows hold no training record; the benchmark gives an empty bin the training default rate, 0.221, so those two bars are not observed rates.</desc>
   <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
   <text class="tt" x="16" y="26">C01: default rate by bin of the last repayment status (PAY_0)</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
@@ -73,7 +73,7 @@
   <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
   <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
   <text class="lb" x="385" y="388" text-anchor="middle">Bin of PAY_0</text>
-  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Observed default rate</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Default rate of the bin (training slice)</text>
   <g clip-path="url(#pl)">
   <rect class="fs0" x="84.37" y="301.02" width="81.93" height="48.98"/>
   <rect class="fs0" x="188.03" y="298.61" width="81.93" height="51.39"/>

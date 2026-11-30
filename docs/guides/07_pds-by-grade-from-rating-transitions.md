@@ -55,7 +55,8 @@ which is the quantity behind the percentages above: a PD 34% below the truth is 
 to BB and part at the bottom of the scale. The rates come from
 `data/derived/C04/sp.json` (the long-run averages of the default page, D2, and of the transition page, D4), entry
 `c04-long-run-pd-by-grade` of `docs/figures/figures.json`. They are averages over all the years of each page; the 29% and
-19% quoted above are CEREP's, over the years both pages hold, so they are not read off this figure.*
+19% quoted above are pooled ratios over the cohorts both pages hold (`data/derived/C04/sp.json`,
+`/outputs/definition_gap/d4_over_d2`), so they are not read off this figure.*
 
 ## 2. The one-year matrix
 
