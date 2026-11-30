@@ -570,7 +570,7 @@
       "alt": "Average FZ0 loss of the models of C11 that forecast an ES in the rates window 2022, at the 99 and 97.5 percent levels; a lower value is a better forecast of the VaR and ES pair. The EWMA is the lowest at both levels (-3.811 and -4.002) and the rolling delta-normal model is the highest (-3.005 and -3.548). The rolling Cornish-Fisher model and the two VaR-only CAViaR models have no ES, so they have no FZ0 and no bar.",
       "derived_only": "Draws only the average FZ0 loss of each model at the 99 and 97.5 percent levels, one score per model and level, in a window whose book is the 10-year Treasury par bond (mirror-allowed, its realised loss included in the document); no value of the Kenneth French series enters the figure, and a window average is an aggregate result the derived-only class allows in any case. Confirmed by the review e16-5b-case-c11-market-review-2026-11-29.",
       "x": {"label": "Model of the ladder"},
-      "y": {"label": "Average FZ0 loss (lower is better)"},
+      "y": {"label": "Average FZ0 loss (lower is better)", "max": 0},
       "series": [
         {"label": "99% level", "document": "data/derived/C11/rates-2022.json", "x": "/outputs/models/*/model_id", "y": "/outputs/models/*/by_level/0/fz0_mean"},
         {"label": "97.5% level", "document": "data/derived/C11/rates-2022.json", "x": "/outputs/models/*/model_id", "y": "/outputs/models/*/by_level/1/fz0_mean"}
@@ -737,97 +737,6 @@
       ]
     },
     {
-      "id": "c20-auc-under-input-noise",
-      "kind": "chart",
-      "chart": "line",
-      "title": "C20: AUC of the Taiwan model against the input noise scale",
-      "alt": "AUC of the LightGBM model on the locked Taiwan holdout of C20 when Gaussian noise of 0, 0.05, 0.1, 0.25, 0.5 and 1 times each feature's standard deviation is added to the evaluation features only. The AUC is 0.777 without noise, 0.712 at 0.05, 0.706 at the preset scale 0.1, 0.694 at 0.25, 0.682 at 0.5 and 0.651 at 1. The control run that keeps every exact zero at zero is a single test row in the document, not a curve, and is not drawn.",
-      "x": {"label": "Noise scale (multiple of each feature's standard deviation)"},
-      "y": {"label": "AUC on the locked holdout"},
-      "series": [
-        {"label": "P4 LightGBM, Taiwan holdout", "document": "data/derived/C20/perturbation-grid.json", "x": "/outputs/rows/*/eps", "y": "/outputs/rows/*/metric/auc"}
-      ]
-    },
-    {
-      "id": "c20-auc-under-fed-sized-shifts",
-      "kind": "chart",
-      "chart": "line",
-      "title": "C20: AUC of the Polish model against the size of the shift",
-      "alt": "AUC of the LightGBM model on the locked Polish evaluation set of C20 under the three synthetic shifts sized by the Federal Reserve rating drift of the higher-risk portfolio (0.25, 0.5 and 1 times), against the shift score, the displacement of the model's five leading features in robust standard deviations. The AUC is 0.790 at the score 0.666, 0.773 at 1.082 and 0.691 at 5.314. The baseline without a shift is not a point of this series.",
-      "x": {"label": "Shift score (robust standard deviations of the five leading features)"},
-      "y": {"label": "AUC on the shifted evaluation set"},
-      "series": [
-        {"label": "P4 LightGBM, Polish holdout", "document": "data/derived/C20/fed-shift.json", "x": "/outputs/synthetic_shift/shifts/*/score", "y": "/outputs/synthetic_shift/shifts/*/metric/auc"}
-      ]
-    },
-    {
-      "id": "c20-conformal-coverage-by-window",
-      "kind": "chart",
-      "chart": "bar",
-      "title": "C20: split conformal coverage by window, Polish model",
-      "alt": "Coverage of the 90 percent split conformal sets of the Polish model of C20 on its baseline window and on the three shifted windows. The coverage is 0.895 at the baseline, 0.751 under the 0.25 times shift, 0.710 under the 0.5 times shift and 0.880 under the 1 times shift, each over 3,151 rows. The target of 0.90 is not drawn.",
-      "x": {"label": "Window"},
-      "y": {"label": "Coverage of the conformal sets"},
-      "series": [
-        {"label": "Coverage at alpha 0.1", "document": "data/derived/C20/fed-shift.json", "x": "/outputs/synthetic_shift/label_free/conformal/coverage_by_window/*/window", "y": "/outputs/synthetic_shift/label_free/conformal/coverage_by_window/*/coverage"}
-      ]
-    },
-    {
-      "id": "c21-odds-ratio-by-race-2023-24",
-      "kind": "chart",
-      "chart": "bar",
-      "title": "C21: odds ratio of approval against White applicants, 2023",
-      "alt": "Odds ratio of approval of each race group against White applicants in the 2023 fit year of the pair 2023-24 of C21 (Delaware, HMDA): the sample odds ratio of Fisher's exact test, with no control, and the odds ratio of the logistic model with the permitted controls. For Black or African American applicants they are 0.484 and 0.538; for American Indian or Alaska Native 0.203 and 0.322; for Native Hawaiian or Other Pacific Islander 0.282 and 0.369; for 2 or more minority races 0.379 and 0.415; for Asian applicants 0.999 and 0.554. A bar at 1 would be no gap. Statistical disparity only, no legal claim.",
-      "x": {"label": "Group, against White applicants"},
-      "y": {"label": "Odds ratio of approval"},
-      "series": [
-        {"label": "Unconditional (Fisher sample odds ratio)", "document": "data/derived/C21/pair-2023-24.json", "x": "/outputs/attributes/0/contrasts/*/group", "y": "/outputs/attributes/0/contrasts/*/fisher_exact/odds_ratio"},
-        {"label": "With the permitted controls", "document": "data/derived/C21/pair-2023-24.json", "x": "/outputs/attributes/0/contrasts/*/group", "y": "/outputs/attributes/0/contrasts/*/controlled/estimate/odds_ratio"}
-      ]
-    },
-    {
-      "id": "c21-four-fifths-ratio-by-race-2023",
-      "kind": "chart",
-      "chart": "bar",
-      "title": "C21: approval rate against the highest-rate group, 2023",
-      "alt": "Ratio of the approval rate of each race group to the rate of the highest-rate group (White applicants) in the 2023 fit year of C21, the quantity the four-fifths line reads. The ratios are 0.536 for American Indian or Alaska Native, 1.000 for Asian, 0.811 for Black or African American, 0.641 for Native Hawaiian or Other Pacific Islander, 1 for White and 0.735 for 2 or more minority races. The flag is decided on the exact counts, not on these floating-point ratios, and the line at 0.8 is not drawn.",
-      "x": {"label": "Race group"},
-      "y": {"label": "Approval rate over the highest group's rate"},
-      "series": [
-        {"label": "Ratio to the highest-rate group", "document": "data/derived/C21/pair-2023-24.json", "x": "/outputs/attributes/0/four_fifths/groups/*/group", "y": "/outputs/attributes/0/four_fifths/groups/*/ratio_to_highest"}
-      ]
-    },
-    {
-      "id": "c22-concentration-statistic-bounded",
-      "kind": "chart",
-      "chart": "line",
-      "title": "C22: the concentration statistic against the current CV, exact",
-      "alt": "Exact value of the ECB concentration statistic S(c) against the current coefficient of variation c of the grade frequencies, for ten grades with an initial coefficient of 0.3, 0.6 and 1 and for 26 grades with 0.6. The curve is not defined where the document holds no value and the line breaks there. For ten grades its largest value is 1.756 with the initial 0.3, 1.094 with 0.6 and 0.709 with 1, so only the first passes the 5 percent critical value 1.645 (not drawn); for 26 grades with 0.6 it reaches 1.823.",
-      "x": {"label": "Current coefficient of variation c"},
-      "y": {"label": "Statistic S(c) (reject at 5% above 1.645)"},
-      "series": [
-        {"label": "10 grades, initial CV 0.3", "document": "data/derived/C22/concentration.json", "x": "/outputs/exact_curves/0/x", "y": "/outputs/exact_curves/0/series/0/y"},
-        {"label": "10 grades, initial CV 0.6", "document": "data/derived/C22/concentration.json", "x": "/outputs/exact_curves/0/x", "y": "/outputs/exact_curves/0/series/1/y"},
-        {"label": "10 grades, initial CV 1", "document": "data/derived/C22/concentration.json", "x": "/outputs/exact_curves/0/x", "y": "/outputs/exact_curves/0/series/2/y"},
-        {"label": "26 grades, initial CV 0.6", "document": "data/derived/C22/concentration.json", "x": "/outputs/exact_curves/0/x", "y": "/outputs/exact_curves/0/series/3/y"}
-      ]
-    },
-    {
-      "id": "c22-published-rates-against-rerun",
-      "kind": "chart",
-      "chart": "points",
-      "title": "C22: published rejection rate against the rerun, every cell",
-      "alt": "Rejection rate printed in two published simulation studies against the rate the harness of C22 measures for the same cell: the 144 cells of Tables 7 and 8 of Basel Committee working paper 14 (25,000 runs each) and the 54 cells of Table 4 of Yurdakul and Naranjo (10,000 runs each). The dashed line is equality. Printed rates run from 0 to 1 and the largest difference between a printed and a measured rate is 0.0114 in the working-paper cells and 0.0228 in the second study; the documents count 143 of the 144 working-paper cells and 50 of the 54 cells of the second study as agreeing within 3.29 pooled standard errors.",
-      "x": {"label": "Rate printed in the published study"},
-      "y": {"label": "Rate measured by the rerun"},
-      "diagonal": "Rerun equals the print",
-      "derived_only": "Draws the published rejection rates of the two simulation tables beside the rates measured by the product's own harness, one point per cell: rates of simulation runs, that is test statistics and aggregates, which the derived-only class of both sources allows and which their artifacts already carry in data/derived/C22/clustering.json and drift.json (the PDFs and their tables as laid out are not reproduced). For a reviewer to confirm.",
-      "series": [
-        {"label": "BCBS WP14 Tables 7 and 8 (144 cells)", "document": "data/derived/C22/clustering.json", "x": "/outputs/golden/0/cells/*/published", "y": "/outputs/golden/0/cells/*/measured"},
-        {"label": "Yurdakul and Naranjo Table 4 (54 cells)", "document": "data/derived/C22/drift.json", "x": "/outputs/golden/0/cells/*/published", "y": "/outputs/golden/0/cells/*/measured"}
-      ]
-    },
-    {
       "id": "c15-delta-eve-legs-long-uf",
       "kind": "chart",
       "chart": "bar",
@@ -983,6 +892,97 @@
         {"label": "Truncated lognormal", "document": "data/derived/C17/xi-1-1.json", "x": "/outputs/cells/*/id", "y": "/outputs/cells/*/capital/lda_lognormal_truncated/n_defined"},
         {"label": "Splice", "document": "data/derived/C17/xi-1-1.json", "x": "/outputs/cells/*/id", "y": "/outputs/cells/*/capital/lda_splice/n_defined"},
         {"label": "Mean-adjusted, likelihood", "document": "data/derived/C17/xi-1-1.json", "x": "/outputs/cells/*/id", "y": "/outputs/cells/*/capital/sla_mean_adjusted/summary/n_defined"}
+      ]
+    },
+    {
+      "id": "c20-auc-under-input-noise",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C20: AUC of the Taiwan model against the input noise scale",
+      "alt": "AUC of the LightGBM model on the locked Taiwan holdout of C20 when Gaussian noise of 0, 0.05, 0.1, 0.25, 0.5 and 1 times each feature's standard deviation is added to the evaluation features only. The AUC is 0.777 without noise, 0.712 at 0.05, 0.706 at the preset scale 0.1, 0.694 at 0.25, 0.682 at 0.5 and 0.651 at 1. The control run that keeps every exact zero at zero is a single test row in the document, not a curve, and is not drawn.",
+      "x": {"label": "Noise scale (multiple of each feature's standard deviation)"},
+      "y": {"label": "AUC on the locked holdout"},
+      "series": [
+        {"label": "P4 LightGBM, Taiwan holdout", "document": "data/derived/C20/perturbation-grid.json", "x": "/outputs/rows/*/eps", "y": "/outputs/rows/*/metric/auc"}
+      ]
+    },
+    {
+      "id": "c20-auc-under-fed-sized-shifts",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C20: AUC of the Polish model against the size of the shift",
+      "alt": "AUC of the LightGBM model on the locked Polish evaluation set of C20 under the three synthetic shifts sized by the Federal Reserve rating drift of the higher-risk portfolio (0.25, 0.5 and 1 times), against the shift score, the displacement of the model's five leading features in robust standard deviations. The AUC is 0.790 at the score 0.666, 0.773 at 1.082 and 0.691 at 5.314. The baseline without a shift is not a point of this series.",
+      "x": {"label": "Shift score (robust standard deviations of the five leading features)"},
+      "y": {"label": "AUC on the shifted evaluation set"},
+      "series": [
+        {"label": "P4 LightGBM, Polish holdout", "document": "data/derived/C20/fed-shift.json", "x": "/outputs/synthetic_shift/shifts/*/score", "y": "/outputs/synthetic_shift/shifts/*/metric/auc"}
+      ]
+    },
+    {
+      "id": "c20-conformal-coverage-by-window",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C20: split conformal coverage by window, Polish model",
+      "alt": "Coverage of the 90 percent split conformal sets of the Polish model of C20 on its baseline window and on the three shifted windows. The coverage is 0.895 at the baseline, 0.751 under the 0.25 times shift, 0.710 under the 0.5 times shift and 0.880 under the 1 times shift, each over 3,151 rows. The target of 0.90 is not drawn.",
+      "x": {"label": "Window"},
+      "y": {"label": "Coverage of the conformal sets"},
+      "series": [
+        {"label": "Coverage at alpha 0.1", "document": "data/derived/C20/fed-shift.json", "x": "/outputs/synthetic_shift/label_free/conformal/coverage_by_window/*/window", "y": "/outputs/synthetic_shift/label_free/conformal/coverage_by_window/*/coverage"}
+      ]
+    },
+    {
+      "id": "c21-odds-ratio-by-race-2023-24",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C21: odds ratio of approval against White applicants, 2023",
+      "alt": "Odds ratio of approval of each race group against White applicants in the 2023 fit year of the pair 2023-24 of C21 (Delaware, HMDA): the sample odds ratio of Fisher's exact test, with no control, and the odds ratio of the logistic model with the permitted controls. For Black or African American applicants they are 0.484 and 0.538; for American Indian or Alaska Native 0.203 and 0.322; for Native Hawaiian or Other Pacific Islander 0.282 and 0.369; for 2 or more minority races 0.379 and 0.415; for Asian applicants 0.999 and 0.554. A bar at 1 would be no gap. Statistical disparity only, no legal claim.",
+      "x": {"label": "Group, against White applicants"},
+      "y": {"label": "Odds ratio of approval"},
+      "series": [
+        {"label": "Unconditional (Fisher sample odds ratio)", "document": "data/derived/C21/pair-2023-24.json", "x": "/outputs/attributes/0/contrasts/*/group", "y": "/outputs/attributes/0/contrasts/*/fisher_exact/odds_ratio"},
+        {"label": "With the permitted controls", "document": "data/derived/C21/pair-2023-24.json", "x": "/outputs/attributes/0/contrasts/*/group", "y": "/outputs/attributes/0/contrasts/*/controlled/estimate/odds_ratio"}
+      ]
+    },
+    {
+      "id": "c21-four-fifths-ratio-by-race-2023",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C21: approval rate against the highest-rate group, 2023",
+      "alt": "Ratio of the approval rate of each race group to the rate of the highest-rate group (White applicants) in the 2023 fit year of C21, the quantity the four-fifths line reads. The ratios are 0.536 for American Indian or Alaska Native, 1.000 for Asian, 0.811 for Black or African American, 0.641 for Native Hawaiian or Other Pacific Islander, 1 for White and 0.735 for 2 or more minority races. The flag is decided on the exact counts, not on these floating-point ratios, and the line at 0.8 is not drawn.",
+      "x": {"label": "Race group"},
+      "y": {"label": "Approval rate over the highest group's rate"},
+      "series": [
+        {"label": "Ratio to the highest-rate group", "document": "data/derived/C21/pair-2023-24.json", "x": "/outputs/attributes/0/four_fifths/groups/*/group", "y": "/outputs/attributes/0/four_fifths/groups/*/ratio_to_highest"}
+      ]
+    },
+    {
+      "id": "c22-concentration-statistic-bounded",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C22: the concentration statistic against the current CV, exact",
+      "alt": "Exact value of the ECB concentration statistic S(c) against the current coefficient of variation c of the grade frequencies, for ten grades with an initial coefficient of 0.3, 0.6 and 1 and for 26 grades with 0.6. The curve is not defined where the document holds no value and the line breaks there. For ten grades its largest value is 1.756 with the initial 0.3, 1.094 with 0.6 and 0.709 with 1, so only the first passes the 5 percent critical value 1.645 (not drawn); for 26 grades with 0.6 it reaches 1.823.",
+      "x": {"label": "Current coefficient of variation c"},
+      "y": {"label": "Statistic S(c) (reject at 5% above 1.645)"},
+      "series": [
+        {"label": "10 grades, initial CV 0.3", "document": "data/derived/C22/concentration.json", "x": "/outputs/exact_curves/0/x", "y": "/outputs/exact_curves/0/series/0/y"},
+        {"label": "10 grades, initial CV 0.6", "document": "data/derived/C22/concentration.json", "x": "/outputs/exact_curves/0/x", "y": "/outputs/exact_curves/0/series/1/y"},
+        {"label": "10 grades, initial CV 1", "document": "data/derived/C22/concentration.json", "x": "/outputs/exact_curves/0/x", "y": "/outputs/exact_curves/0/series/2/y"},
+        {"label": "26 grades, initial CV 0.6", "document": "data/derived/C22/concentration.json", "x": "/outputs/exact_curves/0/x", "y": "/outputs/exact_curves/0/series/3/y"}
+      ]
+    },
+    {
+      "id": "c22-published-rates-against-rerun",
+      "kind": "chart",
+      "chart": "points",
+      "title": "C22: published rejection rate against the rerun, every cell",
+      "alt": "Rejection rate printed in two published simulation studies against the rate the harness of C22 measures for the same cell: the 144 cells of Tables 7 and 8 of Basel Committee working paper 14 (25,000 runs each) and the 54 cells of Table 4 of Yurdakul and Naranjo (10,000 runs each). The dashed line is equality. Printed rates run from 0 to 1 and the largest difference between a printed and a measured rate is 0.0114 in the working-paper cells and 0.0228 in the second study; the documents count 143 of the 144 working-paper cells and 50 of the 54 cells of the second study as agreeing within 3.29 pooled standard errors.",
+      "x": {"label": "Rate printed in the published study"},
+      "y": {"label": "Rate measured by the rerun"},
+      "diagonal": "Rerun equals the print",
+      "derived_only": "Draws the published rejection rates of the two simulation tables beside the rates measured by the product's own harness, one point per cell: rates of simulation runs, that is test statistics and aggregates, which the derived-only class of both sources allows and which their artifacts already carry in data/derived/C22/clustering.json and drift.json (the PDFs and their tables as laid out are not reproduced). For a reviewer to confirm.",
+      "series": [
+        {"label": "BCBS WP14 Tables 7 and 8 (144 cells)", "document": "data/derived/C22/clustering.json", "x": "/outputs/golden/0/cells/*/published", "y": "/outputs/golden/0/cells/*/measured"},
+        {"label": "Yurdakul and Naranjo Table 4 (54 cells)", "document": "data/derived/C22/drift.json", "x": "/outputs/golden/0/cells/*/published", "y": "/outputs/golden/0/cells/*/measured"}
       ]
     }
   ]
