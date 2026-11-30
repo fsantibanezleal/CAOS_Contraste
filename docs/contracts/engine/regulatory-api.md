@@ -284,9 +284,10 @@ MF^{\mathrm{unmargined}}=\sqrt{\min\{\max\{M,\tfrac{10}{250}\},1\}},\qquad MF^{\
 
 with $`M`$ the residual maturity in years, floored at 10 business days (CRE52.48), and MPoR in business days. Mapping: $`M`$ is `maturity_years`, MPoR is
 `mpor_business_days`, and the return is $`MF^{\mathrm{margined}}`$ when `mpor_business_days` is given and $`MF^{\mathrm{unmargined}}`$ when it is `None`. The
-margined factor is the page's `1.5 sqrt(MPOR / 250)`. Open point, the contract unchanged: the page's unmargined form is `sqrt(min(M, 1))` and its
-invariant leaves the floor of MPoR to the caller, while the report's equation also floors $`M`$ at $`10/250`$ years (CRE52.48); the two coincide for
-$`M\ge10/250=0.04`$ years, which holds for every golden above, and differ below it (the report is quoted here, the decision is the contract's owner's).
+margined factor is the page's `1.5 sqrt(MPOR / 250)`. Known difference, the contract unchanged: the rule (CRE52.48) floors $`M`$ at ten business days, $`10/250=0.04`$ years;
+the engine at 1.1.0 computes `sqrt(min(M, 1))` without that floor, as the golden line of this function states; the two differ only below 0.04 years, and
+the goldens of this page and the committed documents lie above it. It is recorded as CAOS_RiskValidation issue 70; the golden line and the function follow
+when the product adopts the fixed engine.
 
 ### `riskvalidation.regulatory.sa_ccr.maturity_bucket`
 
@@ -788,5 +789,5 @@ the standardised measurement approach to operational risk ($`\mathrm{ORC}=\mathr
 its own, as the header says), and the equation of the liquidity coverage ratio and the net stable funding ratio, whose functions are U11's
 (`regulatory/lcr_nsfr.py`).
 
-One open point of the transcription, with the contract unchanged: the unmargined maturity factor, under `maturity_factor` (the report floors $`M`$ at
-$`10/250`$ years, the contract does not).
+One known difference between the rule and the engine at 1.1.0, with the contract unchanged: the unmargined maturity factor, under `maturity_factor` (the
+rule floors $`M`$ at ten business days, the engine does not; they differ only below 0.04 years; CAOS_RiskValidation issue 70).
