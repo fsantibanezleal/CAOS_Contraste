@@ -14,6 +14,41 @@ Its core depends only on NumPy and SciPy and the package is published on PyPI; t
 TypeScript ports held to the engine by parity tests, not the wheel (decision D16-9; Pyodide is admitted only by measurement, and none is
 planned: [04_live-lane.md](../../architecture/04_live-lane.md)).
 
+## How the engine's tests are judged
+
+A validation test is a decision on data the model did not use: a statistic $T$, a null hypothesis $H_0$ and a rejection
+region $R_\alpha$ at a level $\alpha$. Its two error rates are its size, the largest probability of rejecting a true
+null, and its power against a defect of severity $\delta$,
+
+$$
+\operatorname{size}(T,\alpha)=\sup_{\vartheta\in H_0}\mathbb{P}_\vartheta\bigl(T\in R_\alpha\bigr),\qquad
+\operatorname{power}(T,\alpha;\,\delta)=\mathbb{P}_{\vartheta_\delta}\bigl(T\in R_\alpha\bigr),
+$$
+
+where $\vartheta$ indexes the data-generating process and $\vartheta_\delta$ is a process in the alternative whose defect
+has severity $\delta$. Both are properties of the test on a class of data, not of its formula alone, so the product
+estimates them on generators whose truth is known. With $B$ independent repetitions, each carrying one random stream, the
+rejection rate and its Monte Carlo standard error are
+
+$$
+\widehat{\operatorname{size}}=\frac{1}{B}\sum_{b=1}^{B}\mathbf{1}\{T_b\in R_\alpha\},\qquad
+\operatorname{se}=\sqrt{\frac{\widehat{\operatorname{size}}\,(1-\widehat{\operatorname{size}})}{B}},
+$$
+
+with $\mathbf{1}\{\cdot\}$ the indicator of the event. A test holds its size when its measured rate $\hat r$ over $n$
+repetitions stays within the one-sided bound that the Monte Carlo error allows at the 0.1 percent level,
+
+$$
+\hat r\le\alpha+z_{0.999}\sqrt{\frac{\alpha(1-\alpha)}{n}},
+$$
+
+where $z_{0.999}$ is the 0.999 quantile of the standard normal law. A rate above it is not Monte Carlo noise. The light
+that a test returns is the only place where a convention enters, and it is policy, not regulation.
+
+**Where the full treatment is:** the technical report, in `manuscripts/contraste-technical-report/sections/02-problem.tex`
+("The tests as decisions under size and power": equations `problem-size-power` and `problem-mc`) and in
+`16-validation-tests.tex` (the rerun of the published size and power studies: equation `vt-sizebound`).
+
 ## Install (exact, verified)
 
 Pinned to its release tag until the first PyPI release, in `data-pipeline/requirements.txt`:
@@ -54,6 +89,13 @@ print(disc.disc_auc(pd_eval, y_eval, policy=policy, model_id="P1", segment="port
 
 Each `TestResult.to_dict()` is written unchanged into the variant artifact (`tests`); contract 2 checks its keys
 against `TEST_RESULT_KEYS`. The engine's version is recorded in every artifact's lineage.
+
+![The validation. A ladder of models P0 to P5 is fitted on a training slice, calibrated on a disjoint slice and tested on a locked holdout. The battery of the riskvalidation engine covers discrimination, calibration level, calibration fit, stability and concentration. Its results become findings S2 to S4, each citing its evidence, and an impact view compares champion and challenger.](../../figures/architecture-validation.svg)
+
+*Figure: where the engine sits. Read the ladder of models, then the battery of `riskvalidation` (discrimination, calibration
+level, calibration fit, stability and concentration, the families of the table above), then the findings with their
+severities and the impact view. The drawing does not show the size and power studies of the section above. It is the app's fourth architecture drawing
+(`frontend/src/architecture/04-the-validation.svg`), entry `architecture-validation` of `docs/figures/figures.json`.*
 
 `data-pipeline/pipeline/cases/c05_ldp_calibration.py` runs C05 on the 0.2.0 engines:
 

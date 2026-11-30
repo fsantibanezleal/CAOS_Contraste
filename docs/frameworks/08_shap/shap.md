@@ -9,6 +9,32 @@ its commentary says more than four are not likely to help (12 CFR 1002.9, commen
 scorecard the reasons are the point shortfalls; for a tree ensemble they are the largest risk-raising Shapley
 contributions.
 
+## The method
+
+The attribution is additive: the raw score $F(x)$ of a record equals a base value $\phi_0$ plus one Shapley value
+$\phi_j(x)$ per input. The pipeline checks the additivity as the largest gap, over the $R$ records $x_r$ scored, between
+the model's output and the sum of its attributions,
+
+$$
+f(x)=\phi_0+\sum_i\phi_i,\qquad \text{gap}=\max_r\Bigl|f(x_r)-\bigl(\phi_0+\sum_i\phi_{ri}\bigr)\Bigr|,
+$$
+
+with $\phi_i$ the Shapley value of input $i$ and $\phi_{ri}$ its value for record $r$. The reasons of record $i$ are the four
+inputs with the largest risk-raising contributions, $T_i=\operatorname{top}_4\{\phi_{ij}\}$, the practice the four-reason
+limit of Regulation B fixes. Because correlated inputs split credit arbitrarily, the stability of the reasons is measured
+by refitting on bootstrap resamples $b=1,\dots,B_r$ of the training slice and computing the mean overlap of the top-four
+sets for the same holdout records,
+
+$$
+O_b=\frac1{n_r}\sum_{i=1}^{n_r}\frac{|T_i\cap T_i^{(b)}|}{4},\qquad B_r=10,\ n_r=200,
+$$
+
+where $T_i^{(b)}$ is the set of four reasons of record $i$ under the model refitted on resample $b$.
+
+**Where the full treatment is:** the technical report, in `manuscripts/contraste-technical-report/sections/06-credit-scoring.tex`
+("Monotone gradient boosting with explicit calibration": equation `cs-overlap`) and in `16-validation-tests.tex` (the
+seeds, explanations and conformal coverage paragraph: equation `vt-additivity`).
+
 ## Install (exact, verified)
 
 `shap==0.52.0` in `data-pipeline/requirements.txt`. Verified 2026-10-05.
@@ -27,6 +53,14 @@ top4 = (-phi).argsort(axis=1)[:, :4]               # the four inputs that raise 
 `data-pipeline/pipeline/model/gbm.py` computes, for the LightGBM challenger, the four reason codes of 200 holdout
 records on the log-odds scale, and their stability: the mean overlap of the top four between the model and ten models
 refitted on bootstrap resamples of the training slice. Both go into the models artifact and the Model group.
+
+![Mean partial dependence of the monotone LightGBM rung (P4) on the raw log-odds scale, over 30 quantile levels of each input of the Taiwan fit, for the repayment status of the latest month (PAY_0) and of the second and third months back (PAY_2, PAY_3). All three inputs have the declared direction +1 and none of the curves moves against it (largest violation 0). PAY_0 rises from -1.73 to 0.38; PAY_2 and PAY_3 rise from about -1.5 to about -1.1.](../../figures/fw-lightgbm-partial-dependence.svg)
+
+*Figure: the raw score that the Shapley values split. Read the curves as the mean effect of each input on the raw score, the
+quantity of the additive decomposition above: PAY_0 moves the score by about 2.1 log-odds over its grid, PAY_2 and PAY_3 by
+about 0.4. The values are the `monotonicity` entry of the P4 model in `data/derived/C01/models-taiwan.json`
+(figure `fw-lightgbm-partial-dependence`). The figure does not show the Shapley values, the reason codes or their
+stability across the bootstrap resamples; that drawing is owed.*
 
 ## Caveats and licence
 
