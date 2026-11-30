@@ -197,7 +197,8 @@ def test_a_sign_inside_text_mode_and_an_html_entity_are_left_for_a_person(tmp_pa
 
 def test_the_fixer_never_changes_a_formula_beyond_its_delimiters_and_the_two_signs(tmp_path, capsys):
     formulas = ["a\\,b \\;c \\!d \\\\ e \\{x\\} k^{*} + m^{*} \\# \\% \\| x_1 y_2 = z < 3", "\\begin{aligned} a &= b \\\\ c &> d \\end{aligned}",
-                "x_{i}^{(k)} \\le y_{*} \\cdot_{*} z", "\\frac{a}{b} \\lt c \\_ d \\sum_{i=1}^{n}"]
+                "x_{i}^{(k)} \\le y_{*} \\cdot_{*} z", "\\frac{a}{b} \\lt c \\_ d \\sum_{i=1}^{n}",
+                "\\begin{aligned} a &= b \\\\\n c &> d \\\\\n \\\\\n e &= f \\\\\n\\end{aligned}"]
     page = ""
     for k, f in enumerate(formulas):
         page += f"Paragraph {k}:\n\n$$\n{f}\n$$\n\nand inline ${f.replace(chr(10), ' ')}$ span.\n\n"
@@ -211,8 +212,8 @@ def test_the_fixer_never_changes_a_formula_beyond_its_delimiters_and_the_two_sig
         """The formula with its two signs written bare and every blank removed: what must be equal before and after."""
         return re.sub(r"\s+", "", s.replace("\\lt", "<").replace("\\gt", ">"))
 
-    assert [norm(b) for b in blocks_after] == [norm(b) for b in blocks_before] and len(blocks_after) == 4
-    assert [norm(b) for b in inline_after] == [norm(b) for b in inline_before] and len(inline_after) == 4
+    assert [norm(b) for b in blocks_after] == [norm(b) for b in blocks_before] and len(blocks_after) == 5
+    assert [norm(b) for b in inline_after] == [norm(b) for b in inline_before] and len(inline_after) == 5
     # a formula without a bare sign is identical character for character
     assert blocks_after[2] == blocks_before[2] and inline_after[2] == inline_before[2]
     assert "$$" not in new.replace("\\$", "")
@@ -333,6 +334,57 @@ def test_a_span_glued_to_two_letters_is_a_finding_and_one_after_a_space_a_digit_
     assert new == "The prior Beta$`(1/2)`$ here.\n"
 
 
+# ----------------------------------------------------------------------------------------------------------- row breaks
+
+RB = "\\\\"
+
+
+def test_a_row_break_at_the_end_of_a_line_of_a_display_block_is_a_finding_and_one_at_the_start_or_with_a_spacing_argument_is_not(tmp_path, capsys):
+    code, out = check(tmp_path / "a", capsys, fence("a &= b " + RB + "\nc &= d"))
+    assert code == 1 and "a row break at the end of a line" in out and "start the next line with it" in out, out
+    for k, ok in enumerate([fence("a &= b\n" + RB + " c &= d"), fence("a &= b " + RB + "[2pt]\nc &= d"),
+                            fence("\\begin{aligned} a " + RB + " b \\end{aligned}"), fence("a \\" + RB + " x")]):
+        code, out = check(tmp_path / f"ok{k}", capsys, ok)
+        assert code == 0, (ok, out)
+    code, out = check(tmp_path / "legacy", capsys, "$$\na " + RB + "\nb\n$$\n")
+    assert out.count("a row break at the end of a line") == 1
+
+
+def test_the_fixer_moves_a_line_final_row_break_to_the_start_of_the_next_line(tmp_path, capsys):
+    new, out = fixed(tmp_path, capsys, fence("a &= b " + RB + "\nc &= d " + RB + "  \ne &= f"))
+    assert new == fence("a &= b\n" + RB + " c &= d\n" + RB + " e &= f"), new
+    assert "2 row break(s)" in out
+
+
+def test_a_line_that_holds_only_a_row_break_merges_into_the_start_of_the_next_line(tmp_path, capsys):
+    new, _ = fixed(tmp_path, capsys, fence("a\n" + RB + "\n  b"))
+    assert new == fence("a\n  " + RB + " b"), new
+
+
+def test_a_row_break_skips_blank_lines_keeps_the_prefix_and_converts_a_legacy_block(tmp_path, capsys):
+    new, _ = fixed(tmp_path / "a", capsys, "- item\n\n  $$\n  a " + RB + "\n  b " + RB + "\n  c\n  $$\n")
+    assert new == "- item\n\n  " + FENCE + "math\n  a\n  " + RB + " b\n  " + RB + " c\n  " + FENCE + "\n", new
+    new, _ = fixed(tmp_path / "b", capsys, "> $$\n> a " + RB + "\n> b\n> $$\n")
+    assert new == "> " + FENCE + "math\n> a\n> " + RB + " b\n> " + FENCE + "\n", new
+
+
+def test_a_row_break_ending_the_last_line_of_a_block_is_left_and_stays_a_finding(tmp_path, capsys):
+    t = tree(tmp_path, {"docs/p.md": fence("a " + RB + "\nb " + RB)})
+    code, out = run(t, capsys, "--fix", "docs/p.md")
+    assert (t / "docs/p.md").read_text(encoding="utf-8") == fence("a\n" + RB + " b " + RB)
+    assert code == 1 and "a row break at the end of a line" in out
+
+
+def test_the_row_break_fix_is_idempotent_and_changes_only_where_the_lines_break(tmp_path, capsys):
+    f = "\\begin{aligned}\na &= b " + RB + "\n&= c " + RB + "[3pt]\nd &= e " + RB + "\ng\n\\end{aligned}"
+    once, _ = fixed(tmp_path, capsys, fence(f))
+    code, out = run(tmp_path, capsys, "--fix", "docs/p.md")
+    assert (tmp_path / "docs/p.md").read_text(encoding="utf-8") == once and code == 0, out
+    body = re.search(FENCE + r"math\n(.*?)\n" + FENCE, once, re.S).group(1)
+    assert re.sub(r"\s+", "", body) == re.sub(r"\s+", "", f)
+    assert not any(ln.rstrip().endswith(RB) for ln in body.split("\n"))
+
+
 # ---------------------------------------------------------------------------------------------------- generated blocks
 
 def test_mathematics_inside_a_generated_block_is_a_finding_that_names_it_and_is_never_rewritten(tmp_path, capsys):
@@ -363,7 +415,7 @@ def test_the_default_pages_are_the_docs_pages_and_the_root_readme_and_a_named_pa
 def test_fix_prints_what_it_changed_per_page_and_a_clean_run_prints_the_summary(tmp_path, capsys):
     t = tree(tmp_path, {"docs/a.md": "$$\nx\n$$\n\n$y$\n", "docs/b.md": "plain\n"})
     code, out = run(t, capsys, "--fix")
-    assert code == 0 and "docs/a.md: 1 display block(s), 1 inline span(s), 0 sign(s) rewritten" in out and "docs/b.md" not in out.split("docs math:")[0], out
+    assert code == 0 and "docs/a.md: 1 display block(s), 1 inline span(s), 0 sign(s), 0 row break(s) rewritten" in out and "docs/b.md" not in out.split("docs math:")[0], out
     code, out = run(t, capsys)
     assert code == 0 and "0 finding(s)" in out, out
 

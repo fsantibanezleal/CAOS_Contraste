@@ -22,6 +22,8 @@ The check fails (exit 1), one line per finding, ``page:line: message``, when out
   and the guard says so when the files are absent), unbalanced braces, a ``\\begin`` without its ``\\end`` (or the reverse), a backtick, a
   blank line inside a display block, a ``|`` inside inline mathematics on a table row (a table cell splits on it even inside a code
   span: write ``\\vert``, ``\\lvert``, ``\\rvert``, ``\\mid`` or ``\\Vert``);
+- a line of a display block ends with a row break (two backslashes not followed by ``[``): GitHub appends a third backslash to it (measured:
+  written at the start of the next line, or with its spacing argument, it arrives unchanged), so the next line starts with it;
 - a dollar sign stands inside mathematics (GitHub escapes it, so ``\\text{... $m$}`` prints the dollars), or an inline span is glued to
   the two letters before it (``Beta$`(1/2,1/2)`$``: GitHub does not take it, measured; a space or a punctuation sign fixes it);
 - a display block or a code fence is never closed, or a legacy span holds a backtick or text follows its closing ``$$`` (neither can be
@@ -34,8 +36,10 @@ inline code span that is not the inline form, and HTML comments.
 
 ``--fix`` rewrites what it can decide and prints what it changed per page: a legacy display block to the fenced form, a legacy inline
 span to the inline form (a span that wraps a line break is joined into one line, the paragraph's other line breaks stay), a wrapped
-inline span to one line, and a bare ``<`` or ``>`` inside mathematics to ``\\lt `` or ``\\gt ``. It never changes a formula beyond its
-delimiters and those two signs, leaves every other finding for a person (the findings that remain are printed and the exit code is 1),
+inline span to one line, a bare ``<`` or ``>`` inside mathematics to ``\\lt `` or ``\\gt ``, and a row break that ends a line of a display
+block to the start of the next non-blank line of the block, followed by one space (a line left holding nothing is merged into that next
+line; a row break ending the last line of a block stays, and stays a finding). It never changes a formula beyond its
+delimiters, those two signs and where its lines break (the tokens and their order stay), leaves every other finding for a person (the findings that remain are printed and the exit code is 1),
 keeps CRLF files CRLF, leaves a page without mathematics byte for byte, and is idempotent.
 
 Standard library only. Usage: ``python scripts/check_docs_math.py [--fix] [--root DIR] [page ...]``; the default pages are the tracked
@@ -71,7 +75,9 @@ MACRO_DEF = re.compile(r"\\(?:newcommand|providecommand|DeclareMathOperator|NewD
 MACRO_DEF_PRIMITIVE = re.compile(r"\\def\s*\\([A-Za-z]+)")
 PREAMBLES = ("manuscripts/_shared/preamble.tex", "manuscripts/contraste-technical-report/preamble.tex", "manuscripts/contraste-technical-report/main.tex")
 
-MSG_DISPLAY = "legacy display block ($$): write it as a fenced math block (python scripts/check_docs_math.py --fix)"
+ROW_BREAK_END = re.compile(r"(?<!\\)(?:\\\\)+[ \t]*$")
+MSG_ROW_BREAK = "a row break at the end of a line: GitHub appends a backslash to it; start the next line with it (--fix does)"
+MSG_DISPLAY ="legacy display block ($$): write it as a fenced math block (python scripts/check_docs_math.py --fix)"
 MSG_INLINE = "legacy inline mathematics ($...$): write it as $`...`$ (python scripts/check_docs_math.py --fix)"
 MSG_MONEY = "a dollar sign that is not mathematics: write USD for an amount of money, or escape the sign as \\$"
 MSG_TABLE = "a | inside inline mathematics on a table row splits the cell even inside a code span: write \\vert, \\lvert, \\rvert, \\mid or \\Vert"
@@ -85,6 +91,7 @@ class Result:
     display: int = 0
     inline: int = 0
     signs: int = 0
+    breaks: int = 0
 
 
 def load_macros(root: Path) -> tuple[frozenset[str] | None, list[str]]:
@@ -260,6 +267,30 @@ def scan_inline(t: str) -> tuple[list[tuple[str, int, int, str]], list[int], lis
     return spans, money, dd
 
 
+def move_row_breaks(contents: list[str], prefixes: list[str]) -> tuple[list[str], list[str], int]:
+    """Move each row break (two backslashes) that ends a line to the start of the next non-blank line of the block, followed by one space.
+    A line left holding nothing is merged into that next line; a row break ending the last non-blank line stays. Returns the lines, their
+    prefixes and the number of row breaks moved. Only where the lines break changes: the formula's tokens keep their order."""
+    contents, prefixes, moved = list(contents), list(prefixes), 0
+    k = 0
+    while k < len(contents):
+        m = ROW_BREAK_END.search(contents[k])
+        nxt = next((j for j in range(k + 1, len(contents)) if contents[j].strip()), -1)
+        if not m or nxt < 0:
+            k += 1
+            continue
+        rest = contents[k][:m.start()].rstrip()
+        lead = contents[nxt][:len(contents[nxt]) - len(contents[nxt].lstrip())]
+        contents[nxt] = lead + "\\\\ " + contents[nxt].lstrip()
+        moved += 1
+        if rest.strip():
+            contents[k] = rest
+            k += 1
+        else:
+            del contents[k], prefixes[k]
+    return contents, prefixes, moved
+
+
 def join_lines(formula: str) -> str:
     return re.sub(r"[ \t]*\n[ \t]*", " ", formula)
 
@@ -291,13 +322,19 @@ def analyse(text: str, macros: frozenset[str] | None = None) -> Result:
         fixed, msgs, signs = check_formula(joined, macros)
         if any(not c.strip() for _, c in formula_lines):
             msgs.append("a blank line inside a display block")
+        contents = fixed.split("\n")
+        if any(ROW_BREAK_END.search(c) for c in contents):
+            msgs.append(MSG_ROW_BREAK)
         if legacy:
             add(first + 1, MSG_DISPLAY)
             res.display += 1
         for m in dict.fromkeys(msgs):
             add(first + 1, m)
         res.signs += signs
-        return [prefix + TICKS + "math"] + [p + c for (p, _), c in zip(formula_lines, fixed.split("\n"))] + [prefix + TICKS]
+        prefixes = [p for p, _ in formula_lines]
+        contents, prefixes, moved = move_row_breaks(contents, prefixes)
+        res.breaks += moved
+        return [prefix + TICKS + "math"] + [p + c for p, c in zip(prefixes, contents)] + [prefix + TICKS]
 
     i = 0
     while i < n:
@@ -550,7 +587,7 @@ def main(argv: list[str] | None = None) -> int:
         findings = res.findings
         if args.fix and res.text != text:
             path.write_bytes(res.text.replace("\n", eol).encode("utf-8"))
-            print(f"{rel}: {res.display} display block(s), {res.inline} inline span(s), {res.signs} sign(s) rewritten")
+            print(f"{rel}: {res.display} display block(s), {res.inline} inline span(s), {res.signs} sign(s), {res.breaks} row break(s) rewritten")
             findings = analyse(res.text, macros).findings
         for line_no, msg in findings:
             print(f"{rel}:{line_no}: {msg}")
