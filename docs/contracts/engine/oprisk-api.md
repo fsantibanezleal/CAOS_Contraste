@@ -390,6 +390,8 @@ where $`\mathcal{F}`$ is the discrete Fourier transform, $`G`$ the number of gri
 probability generating function of the frequency law (the report writes the Poisson one, $`\psi(z)=e^{\lambda(z-1)}`$ with $`\lambda`$ the Poisson parameter `lam`; the negative binomial and
 the binomial forms are in the invariants above, where the page writes $`\hat f=\mathcal{F}[f_{\mathrm{pad}}]`$ as `f_hat` and $`\hat h=\psi(\hat f)`$ as `h_hat`); $`h`$ is the returned array, the
 first $`G`$ entries of the inverse transform. The report states that zero padding guards against the wrap-around of a heavy tail and that a negative value beyond $`-10^{-12}`$ is refused as aliasing.
+The equation is the case `tilt = 0`; a positive `tilt` applies the exponential tilting stated in the Units line before the
+transform and removes it after.
 
 ### `riskvalidation.oprisk.aggregate.AnnualLossSample`
 

@@ -299,7 +299,7 @@ where $`\overline{PD}=1-(1-PD)^{1/H_{\mathrm{yrs}}}`$ is the annualised lifetime
 superscripts name the current estimate and the estimate at origination for the same remaining window, $`m(\cdot)`$ is a multiplier schedule that does not rise with the
 origination probability, and $`\delta`$ is an absolute floor. Symbols and their parameters in `sicr_quantitative`: $`\overline{PD}^{\mathrm{rep}}`$ is
 `pd_current_annualised`; $`\overline{PD}^{\mathrm{orig}}`$ is `pd_origination_annualised`; $`m(\cdot)`$ is read from `policy.multiplier_schedule`; $`\delta`$ is
-`policy.absolute_floor`; the constant $`3`$ is `policy.threefold_ratio` (default 3.0); the indicator is the returned `bool`. The report records that the ratio form follows the
+`policy.absolute_floor`; the constant $`3`$ is `policy.threefold_ratio` (default 3.0); the indicator is the entry of the returned boolean array `(A,)` for that account. The report records that the ratio form follows the
 Basel guidance on the relative and absolute change in default probability and that the threefold backstop is a supervisory expectation of the European Banking Authority and
 not part of IFRS 9, as the introduction of this module says; the schedule, the floor and the ratio are policy parameters the caller supplies.
 
@@ -494,6 +494,8 @@ def non_linearity_index(ecl_weighted: float, ecl_at_mean_path: float) -> float: 
   denominator is not positive. This is the C06 `non_linearity.index`.
 - Invariants: `NL >= 0` in the convex regime; `NL = 0` when the weighted and mean-path values coincide.
 - Golden (PD level, dossier 02 B.4): `non_linearity_index(0.026813479, 0.017997448) = 0.4898489` (0.48985 rounded), ratio 1.49, to 1e-6.
+
+Its equation, the second part of the report equation `prov-weighted`, is under `probability_weighted_ecl` above.
 
 ### `riskvalidation.provisions.ecl.weight_sensitivity`
 

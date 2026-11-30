@@ -288,7 +288,7 @@ $`G(z)=1/(1+e^{-z})`$ the logistic function:
 
 Symbols and their parameters in `fit_fractional_logit`: $`y_i`$ is `y[i]`, in the closed $`[0, 1]`$; $`x_i`$ is row `i` of `X`, which includes its intercept column; $`\beta`$ is
 `coefficients`, on the logit scale; $`G(x_i^{\top}\beta)`$ is the fitted mean $`\mu_i`$ that `predict_lgd` returns for `kind = "fractional-logit"`. The score equation
-$`X^{\top}(y-\mu)=0`$ of the invariants is the first-order condition of $`\ell`$. The same $`\ell`$ with the target $`\mathrm{EADF}=\mathrm{EAD}/L`$ in place of $`y`$ is what
+$`X^{\top}(y-\mu)=0`$ of the invariants is the first-order condition of $`\ell`$. The same $`\ell`$ with the target $`\mathrm{EADF}=\mathrm{EAD}/L`$, clipped to $`[0, 1]`$ and counted, in place of $`y`$ is what
 `fit_direct_ead` maximises, and the same $`\ell`$ restricted to the exposures with $`y \gt 0`$ is the severity stage of `fit_hurdle`.
 
 ### `riskvalidation.lgd_ead.lgd_models.fit_beta`
