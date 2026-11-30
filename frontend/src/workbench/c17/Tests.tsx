@@ -52,8 +52,8 @@ export function lightDetail(t: TestRow, lang: Lang): string | null {
       ? (lang === 'en' ? `; green below ${sig3(green, 'en')}, amber below ${sig3(amber, 'en')}` : `; verde bajo ${sig3(green, 'es')}, ámbar bajo ${sig3(amber, 'es')}`)
       : '';
     return lang === 'en'
-      ? `ILM ${sig3(before, 'en')} before and ${sig3(after, 'en')} after one added loss of EUR ${eur(loss, 'en')}: a jump of ${sig3(t.metric, 'en')}${cut}`
-      : `ILM ${sig3(before, 'es')} antes y ${sig3(after, 'es')} después de sumar una pérdida de EUR ${eur(loss, 'es')}: un salto de ${sig3(t.metric, 'es')}${cut}`;
+      ? `ILM ${sig3(before, 'en')} before and ${sig3(after, 'en')} after one added loss of ${eur(loss, 'en')} EUR: a jump of ${sig3(t.metric, 'en')}${cut}`
+      : `ILM ${sig3(before, 'es')} antes y ${sig3(after, 'es')} después de sumar una pérdida de ${eur(loss, 'es')} EUR: un salto de ${sig3(t.metric, 'es')}${cut}`;
   }
   if (t.test_id === 'oprisk.capital_stability' && t.statistic !== null && t.metric !== null && t.metric !== undefined) {
     return lang === 'en'

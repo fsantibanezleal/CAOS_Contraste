@@ -186,8 +186,8 @@ export function ByYearsView({ sel }: { sel: C17Sel | null }) {
         title={{ en: `Capital by years of data and threshold: ${rung.en}`, es: `Capital por años de datos y umbral: ${rung.es}` }}
         {...card}
         note={{
-          en: 'The same method on every cell of the grid: 5 or 10 years of recorded losses, and losses recorded from EUR 10,000 or from EUR 20,000. Each bar is the median over the independent histories of the cell; the spread of the histories is in the table. The grey bar is the true quantile.',
-          es: 'El mismo método en cada celda de la grilla: 5 o 10 años de pérdidas registradas, y pérdidas registradas desde EUR 10.000 o desde EUR 20.000. Cada barra es la mediana sobre las historias independientes de la celda; la dispersión de las historias está en la tabla. La barra gris es el cuantil verdadero.',
+          en: 'The same method on every cell of the grid: 5 or 10 years of recorded losses, and losses recorded from 10,000 EUR or from 20,000 EUR. Each bar is the median over the independent histories of the cell; the spread of the histories is in the table. The grey bar is the true quantile.',
+          es: 'El mismo método en cada celda de la grilla: 5 o 10 años de pérdidas registradas, y pérdidas registradas desde 10.000 EUR o desde 20.000 EUR. Cada barra es la mediana sobre las historias independientes de la celda; la dispersión de las historias está en la tabla. La barra gris es el cuantil verdadero.',
         }}
       >
         <div className="ct-c17-tall">
