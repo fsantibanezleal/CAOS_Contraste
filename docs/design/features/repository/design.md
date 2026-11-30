@@ -151,3 +151,15 @@ of order fail a line or a step.
 ```json
 "x": {"label": "Date", "scale": "date"}, "series": [{"label": "a", "document": "data/derived/C12/calibration.json", "x": "/outputs/dates", "y": "/outputs/a"}]
 ```
+
+**Box.** `"chart": "box"` draws, per category, five committed numbers (`min`, `q1`, `median`, `q3`, `max`; the generator computes no
+quantile, so the whiskers may be the committed 5th and 95th percentiles) as pointers over one list, or one number each through `each`;
+`points` draws committed outliers; `orient: "h"` is allowed. Numbers out of order fail the figure, naming the category.
+
+```json
+{"label": "Capital over truth", "each": [
+  {"document": "data/derived/C17/xi-0-8.json", "x": "LDA lognormal",
+   "min": "/outputs/cells/0/capital/lda_lognormal/ratio_to_truth/p05", "q1": "/outputs/cells/0/capital/lda_lognormal/ratio_to_truth/p25",
+   "median": "/outputs/cells/0/capital/lda_lognormal/ratio_to_truth/median", "q3": "/outputs/cells/0/capital/lda_lognormal/ratio_to_truth/p75",
+   "max": "/outputs/cells/0/capital/lda_lognormal/ratio_to_truth/p95"}]}
+```

@@ -1383,3 +1383,95 @@ def test_the_iso_forms_are_exact(tmp_path, bad):
     tree(tmp_path, [dated(fid="dt4", kind="points")], {**DATES, "days": ["2019-01-15", bad, "2020-03-01", "2021-01-01", "2022-07-04"]})
     err = fail_of(tmp_path)
     assert err.fid == "dt4" and "not an ISO date" in err.reason, err
+
+
+# ---- capability 11: box
+
+BOX = {"provenance": {"licence_classes": {}}, "rows": [
+    {"c": "A", "mn": 1.0, "q1": 2.0, "md": 3.0, "q3": 4.0, "mx": 6.0, "out": [7.5, 8.0]},
+    {"c": "B", "mn": 0.5, "q1": 1.5, "md": 2.0, "q3": 3.0, "mx": 4.0, "out": []},
+    {"c": "C", "mn": 2.0, "q1": 3.0, "md": 4.5, "q3": 5.0, "mx": 5.5, "out": [0.5]}],
+    "hole": [{"c": "A", "mn": 1.0, "q1": 2.0, "md": 3.0, "q3": 4.0, "mx": 6.0}, {"c": "B", "mn": None, "q1": None, "md": None, "q3": None, "mx": None}]}
+
+
+def box_series(prefix="/rows/*", **over):
+    s = {"label": "m", "document": DOC_REL, "x": prefix + "/c", "min": prefix + "/mn", "q1": prefix + "/q1", "median": prefix + "/md", "q3": prefix + "/q3", "max": prefix + "/mx"}
+    s.update(over)
+    return s
+
+
+def box_chart(fid="bx1", series=None, **over):
+    fig = chart(fid=fid, chart_kind="box", x={"label": "group"}, y={"label": "value"}, series=series or [box_series(points="/rows/*/out")])
+    fig.update(over)
+    return fig
+
+
+def classes(root, tag, cls):
+    return [e for e in root.iter(f"{SVG}{tag}") if e.get("class") == cls]
+
+
+def test_a_box_chart_draws_the_five_committed_numbers_and_the_committed_outliers_and_computes_nothing(tmp_path):
+    tree(tmp_path, [box_chart()], BOX)
+    text = build(tmp_path)["bx1"]
+    root = ET.fromstring(text)
+    assert len(classes(root, "rect", "fs0 bd")) == 3 and len(classes(root, "rect", "ls0")) == 3      # the outlines
+    assert len(classes(root, "path", "wk")) == 3                                                          # the medians
+    assert len(classes(root, "circle", "fs0")) == 3                                                       # 7.5, 8.0 and 0.5
+    assert [label_text(t) for t in category_labels(text)] == ["A", "B", "C"]
+    box_a = classes(root, "rect", "fs0 bd")[0]
+    median_a = classes(root, "path", "wk")[0]
+    top, bottom = float(box_a.get("y")), float(box_a.get("y")) + float(box_a.get("height"))
+    assert top < float(re.search(r"M[\d.]+ ([\d.]+)", median_a.get("d")).group(1)) < bottom
+    ticks = [float(t.text) for t in root.iter(f"{SVG}text") if t.get("class") == "tk" and t.get("x") == "66"]
+    assert max(ticks) >= 8.0 and min(ticks) <= 0.5                                                        # the axis holds the outliers
+    assert build(tmp_path)["bx1"] == text
+
+
+def test_a_box_may_be_given_point_by_point_through_each_and_grouped_series_sit_side_by_side(tmp_path):
+    each = {"label": "m", "each": [{"document": DOC_REL, "x": "Model A", "min": "/rows/0/mn", "q1": "/rows/0/q1", "median": "/rows/0/md", "q3": "/rows/0/q3", "max": "/rows/0/mx", "points": "/rows/0/out"},
+                                   {"document": DOC2_REL, "x": "Model B", "min": "/b/mn", "q1": "/b/q1", "median": "/b/md", "q3": "/b/q3", "max": "/b/mx"}]}
+    other = box_series(label="n")
+    fig = box_chart(series=[each, {**each, "label": "n"}])
+    tree(tmp_path, [fig], BOX)
+    add_doc(tmp_path, DOC2_REL, {**DOC2, "b": {"mn": 0.0, "q1": 1.0, "md": 2.0, "q3": 3.0, "mx": 4.0}})
+    text = build(tmp_path)["bx1"]
+    root = ET.fromstring(text)
+    a, b = classes(root, "rect", "fs0 bd"), classes(root, "rect", "fs1 bd")
+    assert len(a) == len(b) == 2 and float(b[0].get("x")) > float(a[0].get("x"))
+    assert f"sha256" in text and DOC2_REL in text
+    assert other["label"] == "n"
+
+
+def test_boxes_follow_orient_h_and_a_null_box_is_absent_and_counted(tmp_path):
+    tree(tmp_path, [box_chart(orient="h", series=[box_series(points="/rows/*/out")])], BOX)
+    root = ET.fromstring(build(tmp_path)["bx1"])
+    labels = [t for t in root.iter(f"{SVG}text") if t.get("text-anchor") == "end" and t.get("class") == "tk"]
+    assert [t.text for t in labels] == ["A", "B", "C"]
+    boxes = classes(root, "rect", "fs0 bd")
+    assert len(boxes) == 3 and float(boxes[0].get("width")) > float(boxes[0].get("height"))
+    other = tmp_path / "o"
+    other.mkdir()
+    tree(other, [box_chart(series=[box_series("/hole/*")])], BOX)
+    text = build(other)["bx1"]
+    assert len(classes(ET.fromstring(text), "rect", "fs0 bd")) == 1 and "has 1 missing value (null in the document); no box is drawn there." in text
+
+
+@pytest.mark.parametrize("series,doc,needle", [
+    (box_series(q1="/rows/*/q3", q3="/rows/*/q1"), BOX, "not ordered"),                       # q1 above q3
+    (box_series(median="/rows/*/mx"), BOX, "not ordered"),
+    (box_series(min="/rows/*/mx", max="/rows/*/mn"), BOX, "not ordered"),
+    ({k: v for k, v in box_series().items() if k != "q3"}, BOX, "needs a 'q3' pointer"),
+    (box_series(points="/rows/*/c"), BOX, "outlier"),
+    (box_series(), {**BOX, "rows": BOX["rows"] + [{**BOX["rows"][0]}]}, "duplicate category 'A'"),
+    (box_series(min="/rows/*[c=A]/mn"), BOX, "unequal length"),
+])
+def test_a_box_that_cannot_be_drawn_fails_naming_the_figure_the_category_and_the_reason(tmp_path, series, doc, needle):
+    tree(tmp_path, [box_chart(fid="bx2", series=[series])], doc)
+    err = fail_of(tmp_path)
+    assert err.fid == "bx2" and needle in err.reason, err
+
+
+def test_a_box_on_a_log_axis_needs_positive_numbers(tmp_path):
+    tree(tmp_path, [box_chart(fid="bx3", y={"label": "v", "scale": "log"}, series=[box_series("/rows/*", min="/rows/*/mn")])], {**BOX, "rows": [{**r, "mn": 0.0} for r in BOX["rows"]]})
+    err = fail_of(tmp_path)
+    assert err.fid == "bx3" and "log axis" in err.reason

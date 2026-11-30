@@ -100,6 +100,16 @@ values only):
    string that is not an ISO date fails (``not an ISO date``); dates out of order fail for a ``line`` or ``step`` (the document order is
    the series order), not for ``points``; a null date is a missing point. ``tick_factor`` does not apply to a date axis.
 
+11. ``chart: "box"``: per category five committed numbers, the series ``{label, document, x, min, q1, median, q3, max}`` with pointers
+   over one list (``x`` the categories, as for a bar chart, a list of pointers allowed), or ``{label, each: [{document, x, min, q1,
+   median, q3, max}, ...]}`` with one number each (``min`` and ``max`` are the ends of the whiskers: they may be the committed 5th and
+   95th percentiles). The generator computes no quantile. An optional ``points`` (one list of numbers per category; per item in
+   ``each``) draws committed outliers. A box is the series colour at the low opacity of the ``bd`` rule with its outline, the median
+   in the ``fg`` colour and the whiskers with caps; grouped series sit side by side; ``orient: "h"`` is allowed. A null box (all five
+   null) is absent and counted; the figure fails when the five numbers are not ordered (naming the category), a number is null
+   beside others, a pointer is missing or the lists differ in length, an outlier is not a number, a category repeats, or a log axis
+   meets a number that is not positive.
+
 The output is deterministic: UTF-8, LF endings, no trailing space, the same bytes on every run and machine. ``--check`` writes
 nothing and fails (exit 1) when a committed figure differs from what the specification and the documents give today, when one is
 missing, or when ``docs/figures/`` holds an SVG the specification does not list: a re-baked document cannot leave a stale figure.
@@ -126,7 +136,8 @@ ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 TOKEN_RE = re.compile(r"var\(\s*--([a-z0-9-]+)\s*\)")
 BARRED_CLASSES = {"link-only", "unusable"}
-CHART_KINDS = ("line", "step", "bar", "points", "histogram")
+CHART_KINDS = ("line", "step", "bar", "points", "histogram", "box")
+BOX_KEYS = ("min", "q1", "median", "q3", "max")
 TOKENS = ("bg", "surface", "surface-2", "border", "fg", "fg-subtle", "fg-faint", "accent", "accent-fg", "accent-soft", "accent-2",
           "magenta", "good", "warn", "bad", "step-1", "step-2", "step-3", "step-4", "step-5")
 DASHES = ("", "7 4", "2 3", "8 3 2 3", "12 4")
@@ -711,7 +722,7 @@ def category_names(fid: str, label: str, doc: object, xp: object) -> list[str]:
 
 
 class Series:
-    def __init__(self, fid: str, idx: int, spec: dict, docs: Documents, fig: dict, categorical: bool, hist: bool = False) -> None:
+    def __init__(self, fid: str, idx: int, spec: dict, docs: Documents, fig: dict, categorical: bool, hist: bool = False, box: bool = False) -> None:
         if not isinstance(spec, dict):
             raise FigureError(fid, f"series {idx + 1} is not an object")
         self.label = check_text(fid, f"series {idx + 1} label", spec.get("label"), 60)
@@ -727,6 +738,10 @@ class Series:
 
         self.los: list[float | None] | None = None   # the interval, when the series has one: lo and hi beside y
         self.his: list[float | None] | None = None
+        if box:
+            self.from_box(fid, spec, read)
+            self.check_interval(fid)
+            return
         if "each" in spec:
             self.from_each(fid, spec, read, categorical, fig)
             self.check_interval(fid)
@@ -760,6 +775,72 @@ class Series:
             if not len(self.los) == len(self.his) == len(self.ys):
                 raise FigureError(fid, f"series {self.label}: y has {len(self.ys)} values, lo {len(self.los)} and hi {len(self.his)} (series of unequal length)")
         self.check_interval(fid)
+
+    def from_box(self, fid: str, spec: dict, read) -> None:
+        """A box series: per category the five committed numbers min, q1, median, q3, max (the generator computes no quantile), given as
+        pointers over one list, or point by point through each; optional committed outliers (points)."""
+        name = f"series {self.label}"
+        cats: list[str] = []
+        five: list[list[float | None]] = [[] for _ in BOX_KEYS]
+        outs: list[list[float]] = []
+
+        def outliers(where: str, value: object) -> list[float]:
+            if value is None:
+                return []
+            if not isinstance(value, list) or any(not number(v) for v in value):
+                raise FigureError(fid, f"{name}: the outliers {where} must be a list of numbers (an outlier is a committed number)")
+            return [float(v) for v in value]
+
+        if "each" in spec:
+            if any(k in spec for k in ("document", "x", "points") + BOX_KEYS):
+                raise FigureError(fid, f"{name} mixes 'each' with document, x or the box pointers: use one form")
+            items = spec["each"]
+            if not isinstance(items, list) or not items:
+                raise FigureError(fid, f"{name}: 'each' must be a non-empty list of {{document, x, min, q1, median, q3, max}}")
+            for i, item in enumerate(items):
+                if not isinstance(item, dict):
+                    raise FigureError(fid, f"{name}: each[{i}] is not an object")
+                doc = read(item.get("document"))
+                cats.append(check_text(fid, f"{name} each[{i}] category (x)", item.get("x"), 60))
+                for k, key in enumerate(BOX_KEYS):
+                    if not isinstance(item.get(key), str):
+                        raise FigureError(fid, f"{name} each[{i}] needs a '{key}' pointer")
+                    five[k].append(one_number(fid, f"{name} each[{i}] {key}", item[key], doc))
+                outs.append(outliers(f"of each[{i}]", resolve(fid, doc, item["points"]) if "points" in item else None))
+            dup = next((c for c in cats if cats.count(c) > 1), None)
+            if dup is not None:
+                raise FigureError(fid, f"{name}: duplicate category {dup!r} (each category is one box)")
+        else:
+            doc = read(spec.get("document"))
+            cats = category_names(fid, self.label, doc, spec.get("x"))
+            for k, key in enumerate(BOX_KEYS):
+                if not isinstance(spec.get(key), str):
+                    raise FigureError(fid, f"{name} needs a '{key}' pointer")
+                five[k] = numeric_list(fid, f"{name} {key}", spec[key], resolve(fid, doc, spec[key]))
+                if len(five[k]) != len(cats):
+                    raise FigureError(fid, f"{name}: x has {len(cats)} values and {key} has {len(five[k])} (series of unequal length)")
+            if "points" in spec:
+                found = resolve(fid, doc, spec["points"])
+                if not isinstance(found, list) or len(found) != len(cats):
+                    raise FigureError(fid, f"{name}: points {spec['points']} must give one list of outliers per category (series of unequal length)")
+                outs = [outliers(f"of {c!r}", v) for c, v in zip(cats, found)]
+            else:
+                outs = [[] for _ in cats]
+        boxes: list[tuple[float, ...] | None] = []
+        for i, c in enumerate(cats):
+            nums = [five[k][i] for k in range(5)]
+            if all(v is None for v in nums):
+                boxes.append(None)
+                continue
+            if any(v is None for v in nums):
+                raise FigureError(fid, f"{name}: the box of {c!r} is partly null (its five numbers are all numbers or all null)")
+            if any(b < a for a, b in zip(nums, nums[1:])):
+                raise FigureError(fid, f"{name}: the five numbers of {c!r} are not ordered (min <= q1 <= median <= q3 <= max): {', '.join(f'{v:g}' for v in nums)}")
+            boxes.append(tuple(nums))
+        self.cats, self.boxes, self.outs = cats, boxes, outs
+        self.ys = [b[2] if b else None for b in boxes]
+        self.points = []
+        self.missing = sum(1 for b in boxes if b is None)
 
     def from_histogram(self, fid: str, spec: dict, doc: object) -> None:
         """A histogram series: {edges, counts} pointers, edges strictly increasing and one longer than counts."""
@@ -939,6 +1020,30 @@ def check_tick_factor(fid: str, name: str, spec: dict, label: str) -> None:
         raise FigureError(fid, f"axis {name}: tick_factor scales the tick labels, so the axis label {label!r} must state the unit in parentheses, for example 'Provision (CLP thousand million)'")
 
 
+def box_svg(idx: int, box: tuple[float, ...], outs: list[float], c: float, w: float, val, horizontal: bool) -> list[str]:
+    """One box at the centre c of its category, w thick, along a value axis mapped by val: the filled box (the series colour at the
+    low opacity of the bd rule) and its outline, the median, the whiskers to min and max with caps, and the committed outliers."""
+    def at(v: float, off: float) -> tuple[float, float]:
+        return (val(v), c + off) if horizontal else (c + off, val(v))
+
+    def frame(a: float, b: float) -> str:
+        (x0, y0), (x1, y1) = at(a, -w / 2), at(b, w / 2)
+        return f'x="{n(min(x0, x1))}" y="{n(min(y0, y1))}" width="{n(abs(x1 - x0))}" height="{n(abs(y1 - y0))}"'
+
+    def pt(v: float, off: float) -> str:
+        x, y = at(v, off)
+        return f"{n(x)} {n(y)}"
+
+    mn, q1, md, q3, mx = box
+    out = [f'<rect class="fs{idx} bd" {frame(q1, q3)}/>', f'<rect class="ls{idx}" fill="none" stroke-width="1.5" {frame(q1, q3)}/>',
+           f'<path class="wk" d="M{pt(md, -w / 2)} L{pt(md, w / 2)}"/>',
+           f'<path class="ls{idx}" fill="none" stroke-width="1.5" d="M{pt(q1, 0)} L{pt(mn, 0)} M{pt(mn, -w / 4)} L{pt(mn, w / 4)} M{pt(q3, 0)} L{pt(mx, 0)} M{pt(mx, -w / 4)} L{pt(mx, w / 4)}"/>']
+    for o in outs:
+        x, y = at(o, 0)
+        out.append(f'<circle class="fs{idx}" cx="{n(x)}" cy="{n(y)}" r="2.4"/>')
+    return out
+
+
 def whisker_h(cy: float, x_lo: float, x_hi: float) -> str:
     """An interval at y = cy of a horizontal bar: a stem from lo to hi with a cap of 3 px each side at both ends."""
     return (f'<path class="wk" d="M{n(x_lo)} {n(cy)} H{n(x_hi)} M{n(x_lo)} {n(cy - 3)} V{n(cy + 3)} M{n(x_hi)} {n(cy - 3)} V{n(cy + 3)}"/>')
@@ -962,7 +1067,7 @@ def build_hbar(fig: dict, series: list[Series], refs: list, yspec: dict, ydata: 
     nser = len(series)
     ph = max(150, len(names) * (13 * nser + 9))
     band = ph / len(names)
-    axis = Axis(fid, "y", yspec, ydata, force_zero=True, extra=yrefs)
+    axis = Axis(fid, "y", yspec, ydata, force_zero=fig.get("chart") != "box", extra=yrefs)
 
     def px(v: float) -> float:
         return left + axis.frac(v) * pw
@@ -1000,6 +1105,15 @@ def build_hbar(fig: dict, series: list[Series], refs: list, yspec: dict, ydata: 
     each = group / nser
     base = px(axis.lo) if axis.log else px(max(axis.lo, min(0.0, axis.hi)))
     for s in series:
+        if fig.get("chart") == "box":
+            for i, b in enumerate(s.boxes):
+                if b is not None:
+                    for el in box_svg(s.idx, b, s.outs[i], top + i * band + (band - group) / 2 + s.idx * each + max(each - 1, 1) / 2, max(each - 1, 1) * 0.7, px, True):
+                        add(el)
+            used_styles.update(("wk", "bd"))
+            if s.missing:
+                notes.append(f"Series '{s.label}' has {s.missing} missing value{'s' if s.missing != 1 else ''} (null in the document); no box is drawn there.")
+            continue
         for i, v in enumerate(s.ys):
             if v is None:
                 continue
@@ -1029,13 +1143,13 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
     orient = fig.get("orient", "v")
     if orient not in ("v", "h"):
         raise FigureError(fid, "orient must be 'v' (vertical bars, the default) or 'h' (horizontal bars)")
-    if orient == "h" and kind != "bar":
+    if orient == "h" and kind not in ("bar", "box"):
         raise FigureError(fid, "orient applies to bar charts only")
     sspecs = fig.get("series")
     if not isinstance(sspecs, list) or not 1 <= len(sspecs) <= len(pal["series"]):
         raise FigureError(fid, f"series must list 1 to {len(pal['series'])} entries")
-    cat = kind == "bar"
-    series = [Series(fid, i, s, docs, fig, cat, kind == "histogram") for i, s in enumerate(sspecs)]
+    cat = kind in ("bar", "box")
+    series = [Series(fid, i, s, docs, fig, cat, kind == "histogram", kind == "box") for i, s in enumerate(sspecs)]
     if (fig.get("x") or {}).get("scale") == "date" and kind in ("line", "step"):
         for s in series:
             days = [x for x in s.xs if x is not None]
@@ -1068,6 +1182,9 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
         pass
     elif not cat:
         ydata = [y for s in series for x, y in s.points if x is not None and y is not None]
+    if kind == "box":
+        for s in series:
+            ydata += [v for b in s.boxes if b for v in b] + [o for outs in s.outs for o in outs]
     for s in series:
         if s.los is not None:
             ydata += [v for y, lo, hi in zip(s.ys, s.los, s.his) if y is not None for v in (lo, hi) if v is not None]
@@ -1090,7 +1207,7 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
         yaxis = Axis(fid, "y", {**yspec, "min": first.lo, "max": first.hi}, ydata)
     else:
         xaxis = None if cat else Axis(fid, "x", xspec, xdata, extra=xrefs)
-        yaxis = Axis(fid, "y", yspec, ydata, force_zero=cat or kind == "histogram", extra=yrefs)
+        yaxis = Axis(fid, "y", yspec, ydata, force_zero=kind in ("bar", "histogram"), extra=yrefs)
     # the left margin holds the widest tick label of the y axis beside the rotated axis title (a figure whose labels fit keeps its margin)
     left = max(left, math.ceil(max(tw(lab, 11) for lab in yaxis.labels)) + 8 + 18)
     pw = W - left - right
@@ -1155,6 +1272,18 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
     used_styles: set[str] = set()
     for s in series:
         cls_l, cls_f = f"ls{s.idx}", f"fs{s.idx}"
+        if kind == "box":
+            ncat = len(s.cats)
+            band = pw / ncat
+            each = band * 0.8 / len(series)
+            for i, b in enumerate(s.boxes):
+                if b is not None:
+                    for el in box_svg(s.idx, b, s.outs[i], left + i * band + (band - band * 0.8) / 2 + s.idx * each + max(each - 1, 1) / 2, max(each - 1, 1) * 0.7, py, False):
+                        add(el)
+            used_styles.update(("wk", "bd"))
+            if s.missing:
+                notes.append(f"Series '{s.label}' has {s.missing} missing value{'s' if s.missing != 1 else ''} (null in the document); no box is drawn there.")
+            continue
         if cat:
             ncat = len(s.cats)
             band = pw / ncat

@@ -218,6 +218,7 @@ PDOC = {
     "wide_names": ["x" * 60, "b", "c"],
     "edges": [0.0, 1.0, 2.0, 3.0], "cnt": [1.0, 2.0, 3.0], "cnt_short": [1.0, 2.0], "edges_back": [0.0, 2.0, 1.0, 3.0],
     "dates": ["2020-01-01", "2020-06", "2021"], "dates_bad": ["2020-01-01", "2020/06/01", "2021"], "dates_back": ["2020-01-01", "2021-01-01", "2020-06-01"],
+    "bx": [{"c": "A", "mn": 1.0, "q1": 2.0, "md": 3.0, "q3": 4.0, "mx": 6.0}, {"c": "B", "mn": 0.5, "q1": 1.5, "md": 2.0, "q3": 3.0, "mx": 4.0}],
     "holes": [{"v": 1.0}, None, {"v": 3.0}], "xs": [0.0, 1.0, 2.0],
     "rungs": [{"rung": "P1", "x": 0.0, "v": 1.0}, {"rung": "P4", "x": 1.0, "v": 2.0}, {"rung": "P4", "x": 2.0, "v": 3.0}],
 }
@@ -232,6 +233,7 @@ def pchart(kind, **over):
 
 
 BASES = {
+    "box": pchart("box", series=[{"label": "m", "document": D1, "x": "/bx/*/c", "min": "/bx/*/mn", "q1": "/bx/*/q1", "median": "/bx/*/md", "q3": "/bx/*/q3", "max": "/bx/*/mx"}]),
     "line-dates": pchart("line", x={"label": "Date", "scale": "date"}, series=[{"label": "v", "document": D1, "x": "/dates", "y": "/vals"}]),
     "histogram": pchart("histogram", series=[{"label": "h", "document": D1, "edges": "/edges", "counts": "/cnt"}]),
     "line-factor": pchart("line", y={"label": "Provision (CLP thousand million)", "tick_factor": 1e-9}, series=[{"label": "r", "document": D1, "x": "/xs", "y": "/vals"}]),
@@ -281,6 +283,10 @@ PLANTS = [
     ("histogram-with-edges-out-of-order", "histogram", {"series": [{"label": "h", "document": D1, "edges": "/edges_back", "counts": "/cnt"}]}, "strictly increasing"),
     ("date-that-is-not-iso", "line-dates", {"series": [{"label": "v", "document": D1, "x": "/dates_bad", "y": "/vals"}]}, "not an ISO date"),
     ("dates-out-of-order-for-a-line", "line-dates", {"series": [{"label": "v", "document": D1, "x": "/dates_back", "y": "/vals"}]}, "out of order"),
+    ("box-with-q1-above-q3", "box", {"series": [{"label": "m", "document": D1, "x": "/bx/*/c", "min": "/bx/*/mn", "q1": "/bx/*/q3", "median": "/bx/*/md", "q3": "/bx/*/q1", "max": "/bx/*/mx"}]}, "not ordered"),
+    ("box-with-a-median-above-the-maximum", "box", {"series": [{"label": "m", "document": D1, "x": "/bx/*/c", "min": "/bx/*/mn", "q1": "/bx/*/q1", "median": "/bx/*/mx", "q3": "/bx/*/q3", "max": "/bx/*/md"}]}, "not ordered"),
+    ("box-without-its-q3-pointer", "box", {"series": [{"label": "m", "document": D1, "x": "/bx/*/c", "min": "/bx/*/mn", "q1": "/bx/*/q1", "median": "/bx/*/md", "max": "/bx/*/mx"}]}, "needs a 'q3' pointer"),
+    ("box-with-an-outlier-that-is-not-a-number", "box", {"series": [{"label": "m", "document": D1, "x": "/bx/*/c", "min": "/bx/*/mn", "q1": "/bx/*/q1", "median": "/bx/*/md", "q3": "/bx/*/q3", "max": "/bx/*/mx", "points": "/names"}]}, "outlier"),
     ("tick-factor-without-a-unit-in-the-axis-label", "line-factor", {"y": {"label": "Provision", "tick_factor": 1e-9}}, "must state the unit in parentheses"),
     ("tick-factor-not-positive", "line-factor", {"y": {"label": "Provision (CLP)", "tick_factor": 0}}, "positive number"),
     ("tick-factor-on-a-log-axis", "line-factor", {"y": {"label": "Provision (CLP)", "tick_factor": 1e-3, "scale": "log"}}, "linear axis"),
