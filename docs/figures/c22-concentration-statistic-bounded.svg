@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 472" width="720" height="472" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C22: the concentration statistic against the current CV, exact</title>
+  <desc id="de">Exact value of the ECB concentration statistic S(c) against the current coefficient of variation c of the grade frequencies, for ten grades with an initial coefficient of 0.3, 0.6 and 1 and for 26 grades with 0.6. The curve is not defined where the document holds no value and the line breaks there. For ten grades its largest value is 1.756 with the initial 0.3, 1.094 with 0.6 and 0.709 with 1, so only the first passes the 5 percent critical value 1.645 (not drawn); for 26 grades with 0.6 it reaches 1.823. Series '10 grades, initial CV 0.3' has 45 missing values (null in the document); its line is broken there. Series '10 grades, initial CV 0.6' has 51 missing values (null in the document); its line is broken there. Series '10 grades, initial CV 1' has 59 missing values (null in the document); its line is broken there. Series '26 grades, initial CV 0.6' has 11 missing values (null in the document); its line is broken there.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="471" rx="6"/>
+  <text class="tt" x="16" y="26">C22: the concentration statistic against the current CV, exact</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0.0</text>
+  <line class="gr" x1="74" y1="275" x2="696" y2="275"/>
+  <text class="tk" x="66" y="278.5" text-anchor="end">0.5</text>
+  <line class="gr" x1="74" y1="200" x2="696" y2="200"/>
+  <text class="tk" x="66" y="203.5" text-anchor="end">1.0</text>
+  <line class="gr" x1="74" y1="125" x2="696" y2="125"/>
+  <text class="tk" x="66" y="128.5" text-anchor="end">1.5</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">2.0</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">0</text>
+  <line class="gr" x1="198.4" y1="50" x2="198.4" y2="350"/>
+  <text class="tk" x="198.4" y="366" text-anchor="middle">1</text>
+  <line class="gr" x1="322.8" y1="50" x2="322.8" y2="350"/>
+  <text class="tk" x="322.8" y="366" text-anchor="middle">2</text>
+  <line class="gr" x1="447.2" y1="50" x2="447.2" y2="350"/>
+  <text class="tk" x="447.2" y="366" text-anchor="middle">3</text>
+  <line class="gr" x1="571.6" y1="50" x2="571.6" y2="350"/>
+  <text class="tk" x="571.6" y="366" text-anchor="middle">4</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">5</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Current coefficient of variation c</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Statistic S(c) (reject at 5% above 1.645)</text>
+  <g clip-path="url(#pl)">
+  <path class="ls0" fill="none" stroke-width="2" stroke-linejoin="round" d="M111.32 350 L117.54 268.52 L123.76 211.52 L129.98 171.04 L136.2 142.15 L142.42 121.67 L148.64 107.38 L154.86 97.72 L161.08 91.56 L167.3 88.06 L173.52 86.59 L179.74 86.65 L185.96 87.89 L192.18 90.01 L198.4 92.8 L204.62 96.09 L210.84 99.73 L217.06 103.62 L223.28 107.69 L229.5 111.86 L235.72 116.09 L241.94 120.34 L248.16 124.57 L254.38 128.77 L260.6 132.91 L266.82 136.99 L273.04 140.99 L279.26 144.9 L285.48 148.72 L291.7 152.46 L297.92 156.09 L304.14 159.63 L310.36 163.08 L316.58 166.43 L322.8 169.69 L329.02 172.85 L335.24 175.93 L341.46 178.92 L347.68 181.82 L353.9 184.64 L360.12 187.38 L366.34 190.04 L372.56 192.63 L378.78 195.14 L385 197.58 L391.22 199.95 L397.44 202.26 L403.66 204.5 L409.88 206.69 L416.1 208.81 L422.32 210.87 L428.54 212.88 L434.76 214.84 L440.98 216.75 L447.2 218.6"/>
+  <path class="ls1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4" d="M148.64 350 L154.86 313.96 L161.08 285.39 L167.3 262.69 L173.52 244.63 L179.74 230.3 L185.96 218.94 L192.18 210.01 L198.4 203.03 L204.62 197.65 L210.84 193.58 L217.06 190.58 L223.28 188.46 L229.5 187.06 L235.72 186.26 L241.94 185.96 L248.16 186.05 L254.38 186.48 L260.6 187.18 L266.82 188.11 L273.04 189.22 L279.26 190.48 L285.48 191.85 L291.7 193.33 L297.92 194.87 L304.14 196.48 L310.36 198.13 L316.58 199.81 L322.8 201.51 L329.02 203.22 L335.24 204.94 L341.46 206.66 L347.68 208.38 L353.9 210.08 L360.12 211.77 L366.34 213.45 L372.56 215.11 L378.78 216.75 L385 218.36 L391.22 219.96 L397.44 221.53 L403.66 223.08 L409.88 224.6 L416.1 226.1 L422.32 227.57 L428.54 229.01 L434.76 230.44 L440.98 231.83 L447.2 233.2"/>
+  <path class="ls2" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="2 3" d="M198.4 350 L204.62 333.07 L210.84 318.72 L217.06 306.52 L223.28 296.15 L229.5 287.33 L235.72 279.83 L241.94 273.45 L248.16 268.03 L254.38 263.43 L260.6 259.55 L266.82 256.27 L273.04 253.53 L279.26 251.25 L285.48 249.36 L291.7 247.82 L297.92 246.58 L304.14 245.61 L310.36 244.86 L316.58 244.31 L322.8 243.93 L329.02 243.71 L335.24 243.62 L341.46 243.65 L347.68 243.78 L353.9 244 L360.12 244.3 L366.34 244.66 L372.56 245.08 L378.78 245.56 L385 246.08 L391.22 246.63 L397.44 247.22 L403.66 247.84 L409.88 248.49 L416.1 249.15 L422.32 249.83 L428.54 250.52 L434.76 251.23 L440.98 251.94 L447.2 252.67"/>
+  <path class="ls3" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 3 2 3" d="M148.64 350 L154.86 289.93 L161.08 242.32 L167.3 204.48 L173.52 174.39 L179.74 150.49 L185.96 131.57 L192.18 116.68 L198.4 105.05 L204.62 96.09 L210.84 89.3 L217.06 84.3 L223.28 80.77 L229.5 78.44 L235.72 77.11 L241.94 76.59 L248.16 76.75 L254.38 77.47 L260.6 78.64 L266.82 80.18 L273.04 82.03 L279.26 84.13 L285.48 86.42 L291.7 88.88 L297.92 91.46 L304.14 94.13 L310.36 96.88 L316.58 99.68 L322.8 102.51 L329.02 105.37 L335.24 108.24 L341.46 111.1 L347.68 113.96 L353.9 116.8 L360.12 119.62 L366.34 122.42 L372.56 125.18 L378.78 127.91 L385 130.61 L391.22 133.26 L397.44 135.88 L403.66 138.46 L409.88 141 L416.1 143.49 L422.32 145.95 L428.54 148.36 L434.76 150.73 L440.98 153.05 L447.2 155.33 L453.42 157.58 L459.64 159.78 L465.86 161.94 L472.08 164.06 L478.3 166.14 L484.52 168.18 L490.74 170.18 L496.96 172.14 L503.18 174.07 L509.4 175.97 L515.62 177.82 L521.84 179.64 L528.06 181.43 L534.28 183.19 L540.5 184.91 L546.72 186.6 L552.94 188.26 L559.16 189.89 L565.38 191.49 L571.6 193.06 L577.82 194.6 L584.04 196.11 L590.26 197.6 L596.48 199.06 L602.7 200.5 L608.92 201.91 L615.14 203.29 L621.36 204.65 L627.58 205.99 L633.8 207.31 L640.02 208.6 L646.24 209.87 L652.46 211.12 L658.68 212.35 L664.9 213.55 L671.12 214.74 L677.34 215.91 L683.56 217.06 L689.78 218.19 L696 219.3"/>
+  </g>
+  <line class="ls0" stroke-width="2" x1="74" y1="402" x2="96" y2="402"/>
+  <text class="lb lg" x="102" y="406">10 grades, initial CV 0.3</text>
+  <line class="ls1" stroke-width="2" stroke-dasharray="7 4" x1="289" y1="402" x2="311" y2="402"/>
+  <text class="lb lg" x="317" y="406">10 grades, initial CV 0.6</text>
+  <line class="ls2" stroke-width="2" stroke-dasharray="2 3" x1="504" y1="402" x2="526" y2="402"/>
+  <text class="lb lg" x="532" y="406">10 grades, initial CV 1</text>
+  <line class="ls3" stroke-width="2" stroke-dasharray="8 3 2 3" x1="74" y1="420" x2="96" y2="420"/>
+  <text class="lb lg" x="102" y="424">26 grades, initial CV 0.6</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C22/concentration.json, sha256 62a33a8588cd</text>
+</svg>

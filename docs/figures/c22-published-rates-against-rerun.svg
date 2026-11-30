@@ -1,0 +1,294 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 486" width="720" height="486" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C22: published rejection rate against the rerun, every cell</title>
+  <desc id="de">Rejection rate printed in two published simulation studies against the rate the harness of C22 measures for the same cell: the 144 cells of Tables 7 and 8 of Basel Committee working paper 14 (25,000 runs each) and the 54 cells of Table 4 of Yurdakul and Naranjo (10,000 runs each). The dashed line is equality. Printed rates run from 0 to 1 and the largest difference between a printed and a measured rate is 0.0114 in the working-paper cells and 0.0228 in the second study; the documents count 143 of the 144 working-paper cells and 50 of the 54 cells of the second study as agreeing within 3.29 pooled standard errors.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="485" rx="6"/>
+  <text class="tt" x="16" y="26">C22: published rejection rate against the rerun, every cell</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0.0</text>
+  <line class="gr" x1="74" y1="290" x2="696" y2="290"/>
+  <text class="tk" x="66" y="293.5" text-anchor="end">0.2</text>
+  <line class="gr" x1="74" y1="230" x2="696" y2="230"/>
+  <text class="tk" x="66" y="233.5" text-anchor="end">0.4</text>
+  <line class="gr" x1="74" y1="170" x2="696" y2="170"/>
+  <text class="tk" x="66" y="173.5" text-anchor="end">0.6</text>
+  <line class="gr" x1="74" y1="110" x2="696" y2="110"/>
+  <text class="tk" x="66" y="113.5" text-anchor="end">0.8</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">1.0</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">0.0</text>
+  <line class="gr" x1="198.4" y1="50" x2="198.4" y2="350"/>
+  <text class="tk" x="198.4" y="366" text-anchor="middle">0.2</text>
+  <line class="gr" x1="322.8" y1="50" x2="322.8" y2="350"/>
+  <text class="tk" x="322.8" y="366" text-anchor="middle">0.4</text>
+  <line class="gr" x1="447.2" y1="50" x2="447.2" y2="350"/>
+  <text class="tk" x="447.2" y="366" text-anchor="middle">0.6</text>
+  <line class="gr" x1="571.6" y1="50" x2="571.6" y2="350"/>
+  <text class="tk" x="571.6" y="366" text-anchor="middle">0.8</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">1.0</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Rate printed in the published study</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Rate measured by the rerun</text>
+  <g clip-path="url(#pl)">
+  <path class="rf" d="M74 350 L696 50"/>
+  <circle class="fs0" cx="141.8" cy="318.5" r="4.2"/>
+  <circle class="fs0" cx="110.7" cy="333.02" r="4.2"/>
+  <circle class="fs0" cx="101.99" cy="336.66" r="4.2"/>
+  <circle class="fs0" cx="90.79" cy="342.1" r="4.2"/>
+  <circle class="fs0" cx="86.44" cy="344.53" r="4.2"/>
+  <circle class="fs0" cx="82.71" cy="346.03" r="4.2"/>
+  <circle class="fs0" cx="157.97" cy="310.48" r="4.2"/>
+  <circle class="fs0" cx="126.87" cy="325.6" r="4.2"/>
+  <circle class="fs0" cx="100.75" cy="337.44" r="4.2"/>
+  <circle class="fs0" cx="80.84" cy="346.62" r="4.2"/>
+  <circle class="fs0" cx="78.35" cy="348.12" r="4.2"/>
+  <circle class="fs0" cx="74.62" cy="349.58" r="4.2"/>
+  <circle class="fs0" cx="154.86" cy="312.28" r="4.2"/>
+  <circle class="fs0" cx="124.38" cy="325.92" r="4.2"/>
+  <circle class="fs0" cx="108.21" cy="333.51" r="4.2"/>
+  <circle class="fs0" cx="97.01" cy="339.43" r="4.2"/>
+  <circle class="fs0" cx="91.42" cy="342.03" r="4.2"/>
+  <circle class="fs0" cx="83.95" cy="345.31" r="4.2"/>
+  <circle class="fs0" cx="138.69" cy="319.48" r="4.2"/>
+  <circle class="fs0" cx="112.56" cy="331.18" r="4.2"/>
+  <circle class="fs0" cx="92.66" cy="340.99" r="4.2"/>
+  <circle class="fs0" cx="82.09" cy="346.56" r="4.2"/>
+  <circle class="fs0" cx="77.11" cy="348.72" r="4.2"/>
+  <circle class="fs0" cx="74.62" cy="349.58" r="4.2"/>
+  <circle class="fs0" cx="131.22" cy="322.68" r="4.2"/>
+  <circle class="fs0" cx="104.48" cy="335.66" r="4.2"/>
+  <circle class="fs0" cx="92.66" cy="341.4" r="4.2"/>
+  <circle class="fs0" cx="84.57" cy="345.2" r="4.2"/>
+  <circle class="fs0" cx="82.09" cy="346.77" r="4.2"/>
+  <circle class="fs0" cx="78.35" cy="348.34" r="4.2"/>
+  <circle class="fs0" cx="151.13" cy="314.2" r="4.2"/>
+  <circle class="fs0" cx="121.27" cy="327.88" r="4.2"/>
+  <circle class="fs0" cx="92.04" cy="341.36" r="4.2"/>
+  <circle class="fs0" cx="85.2" cy="344.86" r="4.2"/>
+  <circle class="fs0" cx="83.95" cy="345.39" r="4.2"/>
+  <circle class="fs0" cx="78.98" cy="347.95" r="4.2"/>
+  <circle class="fs0" cx="146.15" cy="314.56" r="4.2"/>
+  <circle class="fs0" cx="117.54" cy="328.99" r="4.2"/>
+  <circle class="fs0" cx="101.37" cy="336.62" r="4.2"/>
+  <circle class="fs0" cx="90.17" cy="341.76" r="4.2"/>
+  <circle class="fs0" cx="85.82" cy="344.01" r="4.2"/>
+  <circle class="fs0" cx="80.22" cy="346.77" r="4.2"/>
+  <circle class="fs0" cx="158.59" cy="309.4" r="4.2"/>
+  <circle class="fs0" cx="144.29" cy="316.04" r="4.2"/>
+  <circle class="fs0" cx="90.17" cy="342.25" r="4.2"/>
+  <circle class="fs0" cx="88.93" cy="342.7" r="4.2"/>
+  <circle class="fs0" cx="88.31" cy="342.87" r="4.2"/>
+  <circle class="fs0" cx="85.2" cy="344.62" r="4.2"/>
+  <circle class="fs0" cx="143.04" cy="317.65" r="4.2"/>
+  <circle class="fs0" cx="110.7" cy="333.16" r="4.2"/>
+  <circle class="fs0" cx="100.75" cy="337.77" r="4.2"/>
+  <circle class="fs0" cx="88.93" cy="343.32" r="4.2"/>
+  <circle class="fs0" cx="84.57" cy="345.46" r="4.2"/>
+  <circle class="fs0" cx="81.46" cy="346.89" r="4.2"/>
+  <circle class="fs0" cx="156.1" cy="309.39" r="4.2"/>
+  <circle class="fs0" cx="128.74" cy="323.86" r="4.2"/>
+  <circle class="fs0" cx="100.75" cy="337.16" r="4.2"/>
+  <circle class="fs0" cx="82.09" cy="346.16" r="4.2"/>
+  <circle class="fs0" cx="77.11" cy="348.49" r="4.2"/>
+  <circle class="fs0" cx="74.62" cy="349.6" r="4.2"/>
+  <circle class="fs0" cx="153.62" cy="311.35" r="4.2"/>
+  <circle class="fs0" cx="121.89" cy="326.11" r="4.2"/>
+  <circle class="fs0" cx="105.72" cy="334.74" r="4.2"/>
+  <circle class="fs0" cx="93.9" cy="340.38" r="4.2"/>
+  <circle class="fs0" cx="88.93" cy="342.94" r="4.2"/>
+  <circle class="fs0" cx="82.71" cy="346.18" r="4.2"/>
+  <circle class="fs0" cx="133.71" cy="321.57" r="4.2"/>
+  <circle class="fs0" cx="111.32" cy="332.26" r="4.2"/>
+  <circle class="fs0" cx="92.04" cy="341.61" r="4.2"/>
+  <circle class="fs0" cx="81.46" cy="346.7" r="4.2"/>
+  <circle class="fs0" cx="76.49" cy="348.66" r="4.2"/>
+  <circle class="fs0" cx="74.62" cy="349.63" r="4.2"/>
+  <circle class="fs0" cx="125.63" cy="325.84" r="4.2"/>
+  <circle class="fs0" cx="97.01" cy="338.71" r="4.2"/>
+  <circle class="fs0" cx="87.06" cy="343.57" r="4.2"/>
+  <circle class="fs0" cx="80.22" cy="347.14" r="4.2"/>
+  <circle class="fs0" cx="78.35" cy="348.14" r="4.2"/>
+  <circle class="fs0" cx="75.87" cy="349.17" r="4.2"/>
+  <circle class="fs0" cx="145.53" cy="316.44" r="4.2"/>
+  <circle class="fs0" cx="118.16" cy="329.08" r="4.2"/>
+  <circle class="fs0" cx="90.79" cy="342.28" r="4.2"/>
+  <circle class="fs0" cx="84.57" cy="344.86" r="4.2"/>
+  <circle class="fs0" cx="83.33" cy="345.55" r="4.2"/>
+  <circle class="fs0" cx="78.35" cy="347.88" r="4.2"/>
+  <circle class="fs0" cx="144.29" cy="317.4" r="4.2"/>
+  <circle class="fs0" cx="112.56" cy="331.99" r="4.2"/>
+  <circle class="fs0" cx="96.39" cy="339.87" r="4.2"/>
+  <circle class="fs0" cx="85.82" cy="344.7" r="4.2"/>
+  <circle class="fs0" cx="82.09" cy="346.3" r="4.2"/>
+  <circle class="fs0" cx="77.11" cy="348.24" r="4.2"/>
+  <circle class="fs0" cx="152.37" cy="313.7" r="4.2"/>
+  <circle class="fs0" cx="141.18" cy="318.3" r="4.2"/>
+  <circle class="fs0" cx="88.31" cy="343.02" r="4.2"/>
+  <circle class="fs0" cx="87.68" cy="343.57" r="4.2"/>
+  <circle class="fs0" cx="87.68" cy="343.69" r="4.2"/>
+  <circle class="fs0" cx="84.57" cy="345.14" r="4.2"/>
+  <circle class="fs0" cx="531.79" cy="127.81" r="4.2"/>
+  <circle class="fs0" cx="593.99" cy="98.11" r="4.2"/>
+  <circle class="fs0" cx="618.25" cy="85.92" r="4.2"/>
+  <circle class="fs0" cx="647.48" cy="72.66" r="4.2"/>
+  <circle class="fs0" cx="661.17" cy="66.28" r="4.2"/>
+  <circle class="fs0" cx="673.61" cy="60.33" r="4.2"/>
+  <circle class="fs0" cx="500.07" cy="143.01" r="4.2"/>
+  <circle class="fs0" cx="560.4" cy="114.13" r="4.2"/>
+  <circle class="fs0" cx="617.63" cy="86.68" r="4.2"/>
+  <circle class="fs0" cx="662.41" cy="65.92" r="4.2"/>
+  <circle class="fs0" cx="678.58" cy="58.42" r="4.2"/>
+  <circle class="fs0" cx="689.78" cy="52.53" r="4.2"/>
+  <circle class="fs0" cx="230.74" cy="273.73" r="4.2"/>
+  <circle class="fs0" cx="301.65" cy="238.46" r="4.2"/>
+  <circle class="fs0" cx="364.47" cy="208.1" r="4.2"/>
+  <circle class="fs0" cx="431.65" cy="176.17" r="4.2"/>
+  <circle class="fs0" cx="473.95" cy="156.57" r="4.2"/>
+  <circle class="fs0" cx="542.99" cy="122.53" r="4.2"/>
+  <circle class="fs0" cx="235.1" cy="269.95" r="4.2"/>
+  <circle class="fs0" cx="306.63" cy="234.76" r="4.2"/>
+  <circle class="fs0" cx="447.2" cy="167.18" r="4.2"/>
+  <circle class="fs0" cx="501.94" cy="142.8" r="4.2"/>
+  <circle class="fs0" cx="546.72" cy="122.46" r="4.2"/>
+  <circle class="fs0" cx="615.76" cy="89.65" r="4.2"/>
+  <circle class="fs0" cx="610.16" cy="91.62" r="4.2"/>
+  <circle class="fs0" cx="650.59" cy="71.8" r="4.2"/>
+  <circle class="fs0" cx="668.63" cy="63.02" r="4.2"/>
+  <circle class="fs0" cx="681.69" cy="56.86" r="4.2"/>
+  <circle class="fs0" cx="686.05" cy="54.74" r="4.2"/>
+  <circle class="fs0" cx="691.02" cy="52.21" r="4.2"/>
+  <circle class="fs0" cx="578.44" cy="105.91" r="4.2"/>
+  <circle class="fs0" cx="613.9" cy="87.99" r="4.2"/>
+  <circle class="fs0" cx="664.9" cy="64.62" r="4.2"/>
+  <circle class="fs0" cx="674.23" cy="60.26" r="4.2"/>
+  <circle class="fs0" cx="676.72" cy="59.28" r="4.2"/>
+  <circle class="fs0" cx="685.43" cy="55.28" r="4.2"/>
+  <circle class="fs0" cx="556.05" cy="115.42" r="4.2"/>
+  <circle class="fs0" cx="607.68" cy="91.21" r="4.2"/>
+  <circle class="fs0" cx="638.78" cy="76.41" r="4.2"/>
+  <circle class="fs0" cx="662.41" cy="66.25" r="4.2"/>
+  <circle class="fs0" cx="671.74" cy="61.68" r="4.2"/>
+  <circle class="fs0" cx="682.94" cy="55.96" r="4.2"/>
+  <circle class="fs0" cx="529.93" cy="128.76" r="4.2"/>
+  <circle class="fs0" cx="546.72" cy="120.94" r="4.2"/>
+  <circle class="fs0" cx="654.33" cy="70.72" r="4.2"/>
+  <circle class="fs0" cx="655.57" cy="69.99" r="4.2"/>
+  <circle class="fs0" cx="656.19" cy="69.88" r="4.2"/>
+  <circle class="fs0" cx="668.01" cy="66.92" r="4.2"/>
+  <rect class="fs1" x="597.88" y="90.05" width="8.4" height="8.4"/>
+  <rect class="fs1" x="214.73" y="277.28" width="8.4" height="8.4"/>
+  <rect class="fs1" x="117.07" y="323.21" width="8.4" height="8.4"/>
+  <rect class="fs1" x="656.35" y="62.93" width="8.4" height="8.4"/>
+  <rect class="fs1" x="355.3" y="208.7" width="8.4" height="8.4"/>
+  <rect class="fs1" x="205.4" y="279.86" width="8.4" height="8.4"/>
+  <rect class="fs1" x="689.93" y="46.55" width="8.4" height="8.4"/>
+  <rect class="fs1" x="619.03" y="83.36" width="8.4" height="8.4"/>
+  <rect class="fs1" x="512.04" y="137.09" width="8.4" height="8.4"/>
+  <rect class="fs1" x="499.6" y="137.03" width="8.4" height="8.4"/>
+  <rect class="fs1" x="115.83" y="323.81" width="8.4" height="8.4"/>
+  <rect class="fs1" x="112.72" y="325.73" width="8.4" height="8.4"/>
+  <rect class="fs1" x="623.38" y="79.88" width="8.4" height="8.4"/>
+  <rect class="fs1" x="237.74" y="263.54" width="8.4" height="8.4"/>
+  <rect class="fs1" x="230.28" y="266.84" width="8.4" height="8.4"/>
+  <rect class="fs1" x="689.31" y="47" width="8.4" height="8.4"/>
+  <rect class="fs1" x="589.17" y="92.78" width="8.4" height="8.4"/>
+  <rect class="fs1" x="583.57" y="95.42" width="8.4" height="8.4"/>
+  <rect class="fs1" x="418.12" y="175.76" width="8.4" height="8.4"/>
+  <rect class="fs1" x="87.84" y="336.92" width="8.4" height="8.4"/>
+  <rect class="fs1" x="110.85" y="325.46" width="8.4" height="8.4"/>
+  <rect class="fs1" x="588.55" y="90.14" width="8.4" height="8.4"/>
+  <rect class="fs1" x="179.27" y="289.28" width="8.4" height="8.4"/>
+  <rect class="fs1" x="253.29" y="251.81" width="8.4" height="8.4"/>
+  <rect class="fs1" x="689.93" y="46.79" width="8.4" height="8.4"/>
+  <rect class="fs1" x="559.31" y="102.86" width="8.4" height="8.4"/>
+  <rect class="fs1" x="621.51" y="76.64" width="8.4" height="8.4"/>
+  <rect class="fs1" x="299.32" y="231.59" width="8.4" height="8.4"/>
+  <rect class="fs1" x="72.29" y="344.51" width="8.4" height="8.4"/>
+  <rect class="fs1" x="105.25" y="325.16" width="8.4" height="8.4"/>
+  <rect class="fs1" x="551.85" y="112.19" width="8.4" height="8.4"/>
+  <rect class="fs1" x="122.67" y="317.78" width="8.4" height="8.4"/>
+  <rect class="fs1" x="293.72" y="237.11" width="8.4" height="8.4"/>
+  <rect class="fs1" x="689.93" y="46.7" width="8.4" height="8.4"/>
+  <rect class="fs1" x="548.12" y="115.07" width="8.4" height="8.4"/>
+  <rect class="fs1" x="663.19" y="59.96" width="8.4" height="8.4"/>
+  <rect class="fs1" x="169.32" y="297.83" width="8.4" height="8.4"/>
+  <rect class="fs1" x="69.8" y="345.65" width="8.4" height="8.4"/>
+  <rect class="fs1" x="107.12" y="328.55" width="8.4" height="8.4"/>
+  <rect class="fs1" x="488.41" y="143.3" width="8.4" height="8.4"/>
+  <rect class="fs1" x="87.22" y="336.74" width="8.4" height="8.4"/>
+  <rect class="fs1" x="364.01" y="203.21" width="8.4" height="8.4"/>
+  <rect class="fs1" x="689.93" y="46.31" width="8.4" height="8.4"/>
+  <rect class="fs1" x="517.64" y="123.17" width="8.4" height="8.4"/>
+  <rect class="fs1" x="685.58" y="48.23" width="8.4" height="8.4"/>
+  <rect class="fs1" x="82.24" y="340.22" width="8.4" height="8.4"/>
+  <rect class="fs1" x="69.8" y="345.8" width="8.4" height="8.4"/>
+  <rect class="fs1" x="101.52" y="329.15" width="8.4" height="8.4"/>
+  <rect class="fs1" x="388.89" y="193.88" width="8.4" height="8.4"/>
+  <rect class="fs1" x="72.29" y="344.84" width="8.4" height="8.4"/>
+  <rect class="fs1" x="487.16" y="146.66" width="8.4" height="8.4"/>
+  <rect class="fs1" x="691.18" y="46.1" width="8.4" height="8.4"/>
+  <rect class="fs1" x="485.92" y="143.03" width="8.4" height="8.4"/>
+  <rect class="fs1" x="691.18" y="45.83" width="8.4" height="8.4"/>
+  </g>
+  <circle class="fs0" cx="85" cy="402" r="4.2"/>
+  <text class="lb lg" x="102" y="406">BCBS WP14 Tables 7 and 8 (144 cells)</text>
+  <rect class="fs1" x="368.4" y="397.8" width="8.4" height="8.4"/>
+  <text class="lb lg" x="389.6" y="406">Yurdakul and Naranjo Table 4 (54 cells)</text>
+  <line class="rf" x1="74" y1="420" x2="96" y2="420"/>
+  <text class="lb lg" x="102" y="424">Rerun equals the print</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C22/clustering.json, sha256 1d7c3f0e690b</text>
+  <text class="cp" x="74" y="475">Source: data/derived/C22/drift.json, sha256 8308c01b2c20</text>
+</svg>
