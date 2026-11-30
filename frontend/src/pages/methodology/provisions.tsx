@@ -13,12 +13,16 @@ import { methodologyMeta } from './provisions.meta';
 const W = 480;
 const H = 262;
 
-function Box({ x, y, w, h, title, sub, tone }: { x: number; y: number; w: number; h: number; title: string; sub: string; tone?: 'accent' | 'good' }) {
+function Box({ x, y, w, h, title, sub, tone }: { x: number; y: number; w: number; h: number; title: string; sub: string | [string, string]; tone?: 'accent' | 'good' }) {
+  // a sub-line that would not fit the box is given as two lines, the second 11 units below the first, inside the box (ADR-0071)
+  const lines = typeof sub === 'string' ? [sub] : sub;
   return (
     <g>
       <rect className={`dg-box${tone ? ` ${tone}` : ''}`} x={x} y={y} width={w} height={h} rx={6} />
       <text className={`dg-box-title${tone === 'accent' ? ' accent' : ''}`} x={x + w / 2} y={y + h / 2 - 2} textAnchor="middle">{title}</text>
-      <text className="dg-box-sub" x={x + w / 2} y={y + h / 2 + 13} textAnchor="middle">{sub}</text>
+      {lines.map((line, i) => (
+        <text key={i} className="dg-box-sub" x={x + w / 2} y={y + h / 2 + 13 + i * 11} textAnchor="middle">{line}</text>
+      ))}
     </g>
   );
 }
@@ -40,7 +44,7 @@ function RegimesFigure() {
           <text className="dg-box-sub" x={8} y={r.y + 53}>{r.role[1]}</text>
         </g>
       ))}
-      <Box x={124} y={14} w={200} h={60} title={t('Group: PE = PI x PDI', 'Grupal: PE = PI x PDI')} sub={t('max(standard, internal)', 'el mayor: estándar o interno')} />
+      <Box x={124} y={14} w={200} h={60} title={t('Group: PE = PI x PDI', 'Grupal: PE = PI x PDI')} sub={[t('the larger of', 'el mayor de los dos:'), t('standard and internal', 'estándar o interno')]} />
       <Box x={336} y={14} w={136} h={60} title={t('Individual', 'Individual')} sub="A1-A6, B1-B4, C1-C6" />
       <Box x={124} y={96} w={108} h={60} tone="accent" title={t('Stage 1', 'Etapa 1')} sub={t('12-month ECL', 'PCE a 12 meses')} />
       <Box x={244} y={96} w={108} h={60} tone="accent" title={t('Stage 2', 'Etapa 2')} sub={t('lifetime ECL', 'PCE de vida')} />
