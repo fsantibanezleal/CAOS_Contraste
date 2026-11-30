@@ -6,11 +6,12 @@ Every Markdown page of ``docs/`` outside ``docs/design/`` belongs to one class o
 framework card, an engine API page, an architecture page, a guide, the governance page ...) or is exempt by name with its reason. A class
 owes a minimum of display equations and of figures. The check fails (exit 1), naming the page, when
 
-- a page is below its class: a display equation is a ``$$`` block (several lines, or one line) or a ``math`` fence, and a figure is a
+- a page is below its class: a display equation is a fenced block whose info string is ``math`` (the one form of display mathematics
+  the wiki writes, ``scripts/check_docs_math.py``; a ``$$`` block counts as none), and a figure is a
   distinct link to an SVG file of ``docs/figures/`` that exists;
 - a page is in no class, or in two, or the class table names a page that does not exist;
 - an image target (``![](...)``, ``<img src>``, a reference-style image) is not an existing SVG of ``docs/figures/``;
-- a display equation block is never closed or is empty, or a ``math`` or other code fence is never closed;
+- a ``math`` fence is empty, or a ``math`` or other code fence is never closed;
 - a page holds an internal method name in a heading or a sentence (the names of ``scripts/check_internal_names.py``: "state of the
   art", "classical" in a heading, ``BS-<n>``, the ids of the SDD's method ladder; a References section is skipped);
 - an SVG of ``docs/figures/`` (linked or not) is not well-formed, reads a CSS variable, holds a colour outside its two palette blocks, or
@@ -109,7 +110,6 @@ def measure(rel: str, text: str, root: Path, existing: set[str], names=None) -> 
     lines = text.splitlines()
     defs = {mm.group(1).strip().lower(): mm.group(2) for ln in lines if (mm := REF_DEF.match(ln))}
     fence: tuple[str, int, str, int] | None = None  # (char, length, info, opening line)
-    block_open = 0  # line where a $$ block opened, 0 when none
     block_text: list[str] = []
     targets: list[tuple[int, str]] = []
     for n, line in enumerate(lines, 1):
@@ -126,26 +126,9 @@ def measure(rel: str, text: str, root: Path, existing: set[str], names=None) -> 
                 block_text.append(line)
             continue
         if fm:
-            if block_open:
-                m.findings.append(f"{rel}:{block_open}: display equation block opened here is never closed (a code fence starts at line {n})")
-                block_open, block_text = 0, []
             fence, block_text = (fm.group(1)[0], len(fm.group(1)), fm.group(2), n), []
             continue
         plain = CODE_SPAN.sub("", line)
-        parts = plain.split("$$")
-        for i, piece in enumerate(parts):
-            if block_open:
-                block_text.append(piece)
-            if i == len(parts) - 1:
-                break
-            if block_open:  # this delimiter closes the block
-                if any(b.strip() for b in block_text):
-                    m.equations += 1
-                else:
-                    m.findings.append(f"{rel}:{block_open}: empty display equation block")
-                block_open, block_text = 0, []
-            else:  # this delimiter opens one
-                block_open, block_text = n, []
         for t in IMAGE.findall(plain) + IMG_TAG.findall(plain):
             targets.append((n, t))
         for ref in IMAGE_REF.findall(plain):
@@ -156,8 +139,6 @@ def measure(rel: str, text: str, root: Path, existing: set[str], names=None) -> 
                 targets.append((n, url))
     if fence:
         m.findings.append(f"{rel}:{fence[3]}: code fence ({fence[2] or 'plain'}) is never closed")
-    if block_open:
-        m.findings.append(f"{rel}:{block_open}: display equation block opened here is never closed")
     valid: set[str] = set()
     for n, target in targets:
         path = resolve_target(rel, target)

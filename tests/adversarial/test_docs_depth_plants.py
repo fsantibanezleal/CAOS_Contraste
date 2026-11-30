@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 GOOD = (ROOT / "docs/figures/c01-grades-holdout.svg").read_text(encoding="utf-8")
 CASE = "docs/cases/C01.md"
-BODY = "# C01\n\nWords of the page.\n\n" + "$$\nx = 1\n$$\n\n" * 3 + "![The grades](../figures/c01-grades-holdout.svg)\n"
+BODY = "# C01\n\nWords of the page.\n\n" + "```math\nx = 1\n```\n\n" * 3 + "![The grades](../figures/c01-grades-holdout.svg)\n"
 
 
 def repo(tmp: Path, pages: dict[str, str] | None = None, *, table: dict | None = None) -> Path:
@@ -83,7 +83,7 @@ def test_an_svg_that_still_reads_a_variable_of_the_shell_fails(tmp_path):
 
 
 def test_an_unclosed_equation_block_fails_naming_the_line(tmp_path):
-    r = guard(repo(tmp_path, {CASE: BODY + "\nThen\n\n$$\ny = 2\n"}))
+    r = guard(repo(tmp_path, {CASE: BODY + "\nThen\n\n```math\ny = 2\n"}))
     assert r.returncode == 1 and "never closed" in r.stdout and f"{CASE}:" in r.stdout
 
 
@@ -98,7 +98,7 @@ def test_the_exempt_pages_owe_nothing_and_are_named_in_the_report(tmp_path):
 
 
 def test_a_page_below_its_class_fails_and_the_report_shows_its_measures(tmp_path):
-    t = repo(tmp_path, {CASE: "# C01\n\n$$\nx\n$$\n"})
+    t = repo(tmp_path, {CASE: "# C01\n\n```math\nx\n```\n"})
     r = guard(t, "--report")
     assert r.returncode == 1 and "1/3" in r.stdout and "0/1" in r.stdout and "below" in r.stdout
 

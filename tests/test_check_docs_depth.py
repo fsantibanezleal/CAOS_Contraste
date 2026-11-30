@@ -34,7 +34,7 @@ GOOD_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" role="
   <rect class="a" width="10" height="10"/>
 </svg>
 """
-EQ = "$$\nx = 1\n$$\n"
+EQ = "```math\nx = 1\n```\n"
 
 
 def sample_path(entry: dict) -> str:
@@ -96,13 +96,12 @@ def test_the_real_class_table_has_every_page_in_one_class_and_the_inventory_coun
 
 # ------------------------------------------------------------------------------------------------------- measures
 
-def test_display_equations_are_counted_by_blocks_one_line_blocks_and_math_fences_only(tmp_path):
+def test_display_equations_are_counted_as_fenced_math_blocks_only(tmp_path):
+    """A display equation is a fenced math block (ADR-0056, BL-131): the legacy dollar forms are the mathematics guard's findings and count as none."""
     text = ("$$\na\n$$\n\n$$ b $$\n\n```math\nc\n```\n\n`$$ not $$`\n\n```text\n$$\nnot an equation\n$$\n```\n\n"
-            "Inline $x$ is not display.\n")
-    path = tmp_path / "p.md"
-    path.write_text(text, encoding="utf-8")
+            "```math\nd \\\\\ne\n```\n\nInline $x$ and $`y`$ are not display.\n")
     m = GUARD.measure("docs/p.md", text, tmp_path, set())
-    assert m.equations == 3 and not m.findings, m.findings
+    assert m.equations == 2 and not m.findings, m.findings
 
 
 def test_a_figure_is_a_distinct_valid_link_to_an_svg_of_docs_figures(tmp_path):
@@ -147,11 +146,13 @@ def test_a_reference_style_image_is_resolved_and_an_undefined_one_is_a_finding(t
 
 # ------------------------------------------------------------------------------------------------------ equations
 
-def test_an_unclosed_display_block_an_empty_block_and_an_unclosed_fence_are_findings(tmp_path):
-    cases = {"$$\nx = 1\n": "never closed", "$$\n\n$$\n": "empty", "```math\nx\n": "code fence", "text $$ x\n\nmore": "never closed"}
+def test_an_unclosed_math_fence_an_empty_one_and_an_unclosed_code_fence_are_findings_and_a_dollar_block_is_not_this_guards_business(tmp_path):
+    cases = {"```math\nx\n": "code fence", "```math\n\n```\n": "empty math fence", "```text\nx\n": "code fence"}
     for text, needle in cases.items():
         m = GUARD.measure("docs/p.md", text, tmp_path, set())
         assert any(needle in f for f in m.findings), (text, m.findings)
+    for text in ("$$\nx = 1\n", "$$\n\n$$\n", "text $$ x\n\nmore"):  # check_docs_math.py reports these
+        assert not GUARD.measure("docs/p.md", text, tmp_path, set()).findings, text
 
 
 # --------------------------------------------------------------------------------------------- standing words
