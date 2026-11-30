@@ -1,0 +1,66 @@
+{
+  "comment": "The palette of the wiki figures (scripts/make_doc_figures.py): the token values of the shell's two themes, copied here so the generator runs without frontend/node_modules; tests/test_make_doc_figures.py compares them with the installed shell when it is present.",
+  "shell": {
+    "package": "@fasl-work/caos-app-shell",
+    "version": "0.26.3",
+    "file": "styles.css"
+  },
+  "fonts": {
+    "sans": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+    "mono": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace"
+  },
+  "light": {
+    "bg": "#f6f8fa",
+    "surface": "#ffffff",
+    "surface-2": "#f0f3f6",
+    "border": "#d0d7de",
+    "fg": "#1f2328",
+    "fg-subtle": "#57606a",
+    "fg-faint": "#656d77",
+    "accent": "#0969da",
+    "accent-fg": "#ffffff",
+    "accent-soft": "#ddf4ff",
+    "accent-2": "#0a7886",
+    "magenta": "#b93785",
+    "good": "#197c36",
+    "warn": "#946300",
+    "bad": "#cf222e",
+    "step-1": "#0550ae",
+    "step-2": "#0969da",
+    "step-3": "#6639ba",
+    "step-4": "#1a7f37",
+    "step-5": "#9a6700"
+  },
+  "dark": {
+    "bg": "#0d1117",
+    "surface": "#161b22",
+    "surface-2": "#1c2230",
+    "border": "#30363d",
+    "fg": "#c9d1d9",
+    "fg-subtle": "#9aa6b2",
+    "fg-faint": "#828b97",
+    "accent": "#58a6ff",
+    "accent-fg": "#0d1117",
+    "accent-soft": "#132036",
+    "accent-2": "#3fb1c8",
+    "magenta": "#f778ba",
+    "good": "#3fb950",
+    "warn": "#d29922",
+    "bad": "#f85149",
+    "step-1": "#56d4e5",
+    "step-2": "#79c0ff",
+    "step-3": "#d2a8ff",
+    "step-4": "#7ee787",
+    "step-5": "#ffca80"
+  },
+  "series": ["accent", "magenta", "accent-2", "warn", "step-3"],
+  "layout": {
+    "width": 720,
+    "plot_height": 300,
+    "left": 74,
+    "right": 24,
+    "top": 50,
+    "legend_row": 18,
+    "caption_row": 14
+  }
+}

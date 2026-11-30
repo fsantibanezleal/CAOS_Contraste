@@ -1,0 +1,93 @@
+{
+  "comment": "The wiki figures. scripts/make_doc_figures.py writes docs/figures/<id>.svg from this list; `--check` fails when a committed figure differs from what this list and the documents give. A documentation page links a figure as ![alt](../figures/<id>.svg) and never edits the SVG.",
+  "figures": [
+    {
+      "id": "architecture-the-app",
+      "kind": "architecture",
+      "source": "frontend/src/architecture/01-the-app.svg",
+      "title": "The App route: the rail and the six groups of the instrument",
+      "alt": "The App route of Contraste. On the left a rail holds the case and its variant, the decision (challenger, approval rate, LGD), the policy thresholds and one applicant. On the right the instrument has six groups: Model, Validation, Impact, Findings, Variants and Context. Every view names its lane and its data."
+    },
+    {
+      "id": "architecture-lanes",
+      "kind": "architecture",
+      "source": "frontend/src/architecture/02-lanes.svg",
+      "title": "Three lanes: offline computes, replay shows, live recomputes",
+      "alt": "Contraste end to end. Sources (public data, generators with a known truth, four licence classes) feed the offline pipeline: ingest, a leakage-safe split, the model ladder, the validation battery and the export of two contracts. The web replays the committed artifacts and recomputes the light parts live, held to the pipeline by parity tests."
+    },
+    {
+      "id": "architecture-web-flow",
+      "kind": "architecture",
+      "source": "frontend/src/architecture/03-web-flow.svg",
+      "title": "The web: from the index to a view, and the gate that walks it",
+      "alt": "How the web loads a case. The index lists the cases, a case manifest lists its variants, and each model or variant artifact is fetched once. The rail's selection is the key of every view, a view that has not caught up shows itself stale, parity tests hold the live computations to the pipeline, and a measured gate walks every route before a deploy."
+    },
+    {
+      "id": "architecture-validation",
+      "kind": "architecture",
+      "source": "frontend/src/architecture/04-the-validation.svg",
+      "title": "The validation: what a validator and a supervisor would run",
+      "alt": "The validation. A ladder of models P0 to P5 is fitted on a training slice, calibrated on a disjoint slice and tested on a locked holdout. The battery of the riskvalidation engine covers discrimination, calibration level, calibration fit, stability and concentration. Its results become findings S2 to S4, each citing its evidence, and an impact view compares champion and challenger."
+    },
+    {
+      "id": "architecture-data-contracts",
+      "kind": "architecture",
+      "source": "frontend/src/architecture/05-data-contracts.svg",
+      "title": "Data in, artifacts out: every byte with its licence",
+      "alt": "Data in, artifacts out. The source registry and the fetch script feed a licence manifest with a hash for every file. Contract 1 states what may enter, in eight families, and rejects, flags or excludes each record. Contract 2 states what the pipeline commits: manifests, model records and variant artifacts with their lineage. Guards in CI and the web's two-way contract test hold both."
+    },
+    {
+      "id": "c01-reliability-holdout",
+      "kind": "chart",
+      "chart": "points",
+      "title": "C01: reliability of the scorecard and the EBM on the holdout",
+      "alt": "Observed default rate against predicted PD for ten bins of the C01 holdout, for the scorecard (P1) and the explainable boosting machine (P3), with the diagonal of perfect calibration. Both sets of points follow the diagonal from about 5 percent to about 70 percent; the highest bin of the scorecard predicts 71 percent and observes 68 percent.",
+      "x": {"label": "Predicted PD (mean of the bin)"},
+      "y": {"label": "Observed default rate"},
+      "diagonal": "Perfect calibration",
+      "series": [
+        {"label": "P1 scorecard", "document": "data/derived/C01/holdout.json", "x": "/outputs/rungs/P1-scorecard/reliability/*/pd", "y": "/outputs/rungs/P1-scorecard/reliability/*/dr"},
+        {"label": "P3 EBM (calibrated)", "document": "data/derived/C01/holdout.json", "x": "/outputs/rungs/P3-ebm/reliability/*/pd", "y": "/outputs/rungs/P3-ebm/reliability/*/dr"}
+      ]
+    },
+    {
+      "id": "c01-roc-holdout",
+      "kind": "chart",
+      "chart": "step",
+      "title": "C01: ROC curve of the scorecard and the EBM on the holdout",
+      "alt": "Receiver operating characteristic of the C01 holdout, the true positive rate against the false positive rate over 101 cut-offs, for the scorecard (P1) and the explainable boosting machine (P3). Both curves rise well above the diagonal of no discrimination; at a false positive rate of about 0.16 the true positive rate is about 0.56 for the scorecard and 0.57 for the EBM.",
+      "x": {"label": "False positive rate"},
+      "y": {"label": "True positive rate"},
+      "diagonal": "No discrimination",
+      "series": [
+        {"label": "P1 scorecard", "document": "data/derived/C01/holdout.json", "x": "/outputs/rungs/P1-scorecard/roc/fpr", "y": "/outputs/rungs/P1-scorecard/roc/tpr"},
+        {"label": "P3 EBM (calibrated)", "document": "data/derived/C01/holdout.json", "x": "/outputs/rungs/P3-ebm/roc/fpr", "y": "/outputs/rungs/P3-ebm/roc/tpr"}
+      ]
+    },
+    {
+      "id": "c01-grades-holdout",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C01: holdout applicants by grade of the scorecard",
+      "alt": "Number of holdout applicants in each of the twelve grades of the C01 scorecard master scale. Grades G01 to G04 are empty, G08 is the largest with 3,101 applicants, G07 follows with 1,862, and G12 holds 818.",
+      "x": {"label": "Grade of the master scale"},
+      "y": {"label": "Applicants in the holdout"},
+      "series": [
+        {"label": "Applicants", "document": "data/derived/C01/holdout.json", "x": "/outputs/rungs/P1-scorecard/grades/*/grade", "y": "/outputs/rungs/P1-scorecard/grades/*/n"}
+      ]
+    },
+    {
+      "id": "c17-exceedance-xi-0-8",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C17: annual loss exceedance at tail index 0.8",
+      "alt": "Probability that the annual operational loss exceeds a level, on log axes, for the C17 synthetic history with a known truth at tail index 0.8: the Monte Carlo estimate over ten million years and the Panjer recursion on a fixed grid. The probability is about 0.27 at EUR 5.65 million and falls to about 0.00006 at EUR 1.63 billion. The recursion has no value on the last three grid points.",
+      "x": {"label": "Annual loss (EUR)", "scale": "log"},
+      "y": {"label": "Probability of exceeding the loss", "scale": "log"},
+      "series": [
+        {"label": "Monte Carlo", "document": "data/derived/C17/xi-0-8.json", "x": "/outputs/exceedance/grid_eur", "y": "/outputs/exceedance/monte_carlo/exceedance"},
+        {"label": "Panjer recursion", "document": "data/derived/C17/xi-0-8.json", "x": "/outputs/exceedance/grid_eur", "y": "/outputs/exceedance/panjer/exceedance"}
+      ]
+    }
+  ]
+}
