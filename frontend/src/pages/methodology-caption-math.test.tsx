@@ -191,9 +191,13 @@ describe('E13-F3b the mathematics of the methodology pages is well formed TeX', 
   const dir = new URL('./methodology/', import.meta.url);
   const sources = [...readdirSync(dir).filter((f) => f.endsWith('.tsx')).map((f) => new URL(f, dir)), new URL('./Methodology.tsx', import.meta.url), new URL('./MethodologyExtras.tsx', import.meta.url), new URL('./MethodologyTransitions.tsx', import.meta.url)];
   const BACKSLASH = String.fromCharCode(92);
+  // the backtick as a character code: a regular expression literal that holds one makes the requirements guard's scanner read the
+  // rest of this file as a string, and the tests below it then have no name it can resolve
+  const TICK = String.fromCharCode(96);
+  const RAW_TEX = new RegExp(`<Im tex=\\{String\\.raw${TICK}([^${TICK}]*)${TICK}\\}`, 'g');
   /** The TeX of every Im and Tx of a source: the String.raw and the plain tex of an Im, and the dollar-delimited parts of a Tx. */
   const texOf = (src: string): string[] => [
-    ...[...src.matchAll(/<Im tex=\{String\.raw`([^`]*)`\}/g)].map((m) => m[1]),
+    ...[...src.matchAll(RAW_TEX)].map((m) => m[1]),
     ...[...src.matchAll(/<Im tex="([^"]*)"/g)].map((m) => m[1]),
     ...[...src.matchAll(/<Tx\b[\s\S]*?\/>/g)].flatMap((m) => [...m[0].matchAll(/\$([^$]*)\$/g)].map((s) => s[1])),
   ];
