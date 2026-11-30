@@ -32,16 +32,14 @@
       "id": "c10-var-by-rung-credit-cards",
       "kind": "chart",
       "chart": "bar",
+      "orient": "h",
       "title": "C10: VaR of the illustrative credit-card portfolio by model",
-      "alt": "Value at risk of the illustrative credit-card portfolio of C10 (USD 100 million) at 99 and 99.9 percent for five rungs: the large homogeneous portfolio, the one-factor Gaussian copula, the Student-t copula, CreditRisk+ and the granularity adjustment. At 99.9 percent they are about 3.74, 3.87, 15.60, 3.83 and 3.83 million USD; at 99 percent 3.18, 3.28, 10.94, 3.26 and 3.22 million. The Student-t copula is about four times the others at 99.9 percent and about 3.4 times at 99 percent. The two-sector Gaussian copula and importance sampling of the Gaussian copula are not drawn, and importance sampling of the Student-t copula is not evaluated (its measures are null).",
-      "x": {"label": "Confidence level of the VaR"},
-      "y": {"label": "Value at risk (USD)"},
+      "alt": "Value at risk of the illustrative credit-card portfolio of C10 (USD 100 million) at 99 and 99.9 percent for the eight rungs of the ladder. At 99.9 percent: 3.74 million USD for the large homogeneous portfolio, 3.87 for the one-factor Gaussian copula, 3.61 for the Gaussian copula with sector factors, 15.60 for the Student-t copula, 3.83 for CreditRisk+, 3.83 for the granularity adjustment and 3.87 for importance sampling of the Gaussian copula; at 99 percent 3.18, 3.28, 3.10, 10.94, 3.26, 3.22 and 3.27. Importance sampling of the Student-t copula is not evaluated (its measures are null) and has no bar.",
+      "x": {"label": "Model of the ladder"},
+      "y": {"label": "Value at risk (USD million)", "tick_factor": 1e-06},
       "series": [
-        {"label": "LHP", "document": "data/derived/C10/credit-cards.json", "x": "/outputs/rungs/0/measures/*/level", "y": "/outputs/rungs/0/measures/*/var"},
-        {"label": "Gaussian copula, 1 factor", "document": "data/derived/C10/credit-cards.json", "x": "/outputs/rungs/0/measures/*/level", "y": "/outputs/rungs/1/measures/*/var"},
-        {"label": "Student-t copula", "document": "data/derived/C10/credit-cards.json", "x": "/outputs/rungs/0/measures/*/level", "y": "/outputs/rungs/3/measures/*/var"},
-        {"label": "CreditRisk+", "document": "data/derived/C10/credit-cards.json", "x": "/outputs/rungs/0/measures/*/level", "y": "/outputs/rungs/4/measures/*/var"},
-        {"label": "LHP + granularity adjustment", "document": "data/derived/C10/credit-cards.json", "x": "/outputs/rungs/0/measures/*/level", "y": "/outputs/rungs/5/measures/*/var"}
+        {"label": "99% level", "document": "data/derived/C10/credit-cards.json", "x": "/outputs/rungs/*/label/en", "y": "/outputs/rungs/*/measures/0/var"},
+        {"label": "99.9% level", "document": "data/derived/C10/credit-cards.json", "x": "/outputs/rungs/*/label/en", "y": "/outputs/rungs/*/measures/1/var"}
       ]
     },
     {
@@ -66,6 +64,91 @@
       "y": {"label": "Density"},
       "series": [
         {"label": "Fitted density", "document": "data/derived/C10/residential.json", "x": "/outputs/fitted_distribution/curve/x", "y": "/outputs/fitted_distribution/curve/pdf"}
+      ]
+    },
+    {
+      "id": "c10-correlation-by-loan-type",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C10: fitted asset correlation of the five loan types",
+      "alt": "Asset correlation of the five loan types of C10 fitted on the years before 2007: the maximum-likelihood estimate with its 95 percent profile interval, the method-of-moments estimate with its bootstrap interval and the IRB correlation of the class. Commercial and industrial 0.064 (0.038 to 0.116), 0.043 (0.019 to 0.076) and 0.196; commercial real estate 0.238 (0.144 to 0.407), 0.156 (0.052 to 0.229) and 0.265; residential 0.013, 0.013 and 0.150; credit cards 0.013, 0.012 and 0.040; other consumer 0.011, 0.010 and 0.122.",
+      "x": {"label": "Loan type"},
+      "y": {"label": "Asset correlation", "min": 0},
+      "series": [
+        {"label": "Maximum likelihood, profile interval", "each": [
+          {"document": "data/derived/C10/commercial-industrial.json", "x": "Commercial and industrial", "y": "/outputs/fit/maximum_likelihood/rho/estimate", "lo": "/outputs/fit/maximum_likelihood/rho/ci_low", "hi": "/outputs/fit/maximum_likelihood/rho/ci_high"},
+          {"document": "data/derived/C10/commercial-real-estate.json", "x": "Commercial real estate", "y": "/outputs/fit/maximum_likelihood/rho/estimate", "lo": "/outputs/fit/maximum_likelihood/rho/ci_low", "hi": "/outputs/fit/maximum_likelihood/rho/ci_high"},
+          {"document": "data/derived/C10/residential.json", "x": "Residential real estate", "y": "/outputs/fit/maximum_likelihood/rho/estimate", "lo": "/outputs/fit/maximum_likelihood/rho/ci_low", "hi": "/outputs/fit/maximum_likelihood/rho/ci_high"},
+          {"document": "data/derived/C10/credit-cards.json", "x": "Credit cards", "y": "/outputs/fit/maximum_likelihood/rho/estimate", "lo": "/outputs/fit/maximum_likelihood/rho/ci_low", "hi": "/outputs/fit/maximum_likelihood/rho/ci_high"},
+          {"document": "data/derived/C10/other-consumer.json", "x": "Other consumer", "y": "/outputs/fit/maximum_likelihood/rho/estimate", "lo": "/outputs/fit/maximum_likelihood/rho/ci_low", "hi": "/outputs/fit/maximum_likelihood/rho/ci_high"}
+        ]},
+        {"label": "Method of moments, bootstrap interval", "each": [
+          {"document": "data/derived/C10/commercial-industrial.json", "x": "Commercial and industrial", "y": "/outputs/fit/moments/rho/estimate", "lo": "/outputs/fit/moments/rho/ci_low", "hi": "/outputs/fit/moments/rho/ci_high"},
+          {"document": "data/derived/C10/commercial-real-estate.json", "x": "Commercial real estate", "y": "/outputs/fit/moments/rho/estimate", "lo": "/outputs/fit/moments/rho/ci_low", "hi": "/outputs/fit/moments/rho/ci_high"},
+          {"document": "data/derived/C10/residential.json", "x": "Residential real estate", "y": "/outputs/fit/moments/rho/estimate", "lo": "/outputs/fit/moments/rho/ci_low", "hi": "/outputs/fit/moments/rho/ci_high"},
+          {"document": "data/derived/C10/credit-cards.json", "x": "Credit cards", "y": "/outputs/fit/moments/rho/estimate", "lo": "/outputs/fit/moments/rho/ci_low", "hi": "/outputs/fit/moments/rho/ci_high"},
+          {"document": "data/derived/C10/other-consumer.json", "x": "Other consumer", "y": "/outputs/fit/moments/rho/estimate", "lo": "/outputs/fit/moments/rho/ci_low", "hi": "/outputs/fit/moments/rho/ci_high"}
+        ]},
+        {"label": "IRB correlation of the class", "each": [
+          {"document": "data/derived/C10/commercial-industrial.json", "x": "Commercial and industrial", "y": "/outputs/irb_reference/irb_correlation"},
+          {"document": "data/derived/C10/commercial-real-estate.json", "x": "Commercial real estate", "y": "/outputs/irb_reference/irb_correlation"},
+          {"document": "data/derived/C10/residential.json", "x": "Residential real estate", "y": "/outputs/irb_reference/irb_correlation"},
+          {"document": "data/derived/C10/credit-cards.json", "x": "Credit cards", "y": "/outputs/irb_reference/irb_correlation"},
+          {"document": "data/derived/C10/other-consumer.json", "x": "Other consumer", "y": "/outputs/irb_reference/irb_correlation"}
+        ]}
+      ]
+    },
+    {
+      "id": "c10-tail-position-by-loan-type",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C10: the 2007-2012 years in the distribution fitted before them",
+      "alt": "Value of the distribution fitted before 2007 at each evaluation year's net charge-off rate, 2007 to 2012, for the five loan types of C10, with the dashed 99 percent level. Residential real estate is 0.9719 in 2007 and 1.0 from 2008 to 2012, so five years are above 0.99; other consumer is 0.9658, 0.9997, 1.0 and 0.9982 in 2007 to 2010, above 0.99 in three years (2008 to 2010); credit cards reaches 0.9999 in 2009 and 2010 (two years); commercial real estate peaks at 0.9657 and commercial and industrial at 0.9562, so neither passes 0.99.",
+      "x": {"label": "Year"},
+      "y": {"label": "Fitted distribution function at the year's rate", "min": 0, "max": 1},
+      "refs": [
+        {"axis": "y", "value": {"document": "data/derived/C10/credit-cards.json", "pointer": "/outputs/backtest/rows/1/level"}, "label": "99% level"}
+      ],
+      "series": [
+        {"label": "Commercial and industrial", "document": "data/derived/C10/commercial-industrial.json", "x": "/outputs/annual_rates/*[window=evaluation]/year", "y": "/outputs/annual_rates/*[window=evaluation]/fitted_cdf"},
+        {"label": "Commercial real estate", "document": "data/derived/C10/commercial-real-estate.json", "x": "/outputs/annual_rates/*[window=evaluation]/year", "y": "/outputs/annual_rates/*[window=evaluation]/fitted_cdf"},
+        {"label": "Residential real estate", "document": "data/derived/C10/residential.json", "x": "/outputs/annual_rates/*[window=evaluation]/year", "y": "/outputs/annual_rates/*[window=evaluation]/fitted_cdf"},
+        {"label": "Credit cards", "document": "data/derived/C10/credit-cards.json", "x": "/outputs/annual_rates/*[window=evaluation]/year", "y": "/outputs/annual_rates/*[window=evaluation]/fitted_cdf"},
+        {"label": "Other consumer", "document": "data/derived/C10/other-consumer.json", "x": "/outputs/annual_rates/*[window=evaluation]/year", "y": "/outputs/annual_rates/*[window=evaluation]/fitted_cdf"}
+      ]
+    },
+    {
+      "id": "c10-loss-distribution-credit-cards",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C10: distribution function of the loss by model, credit cards",
+      "alt": "Distribution function of the loss of the illustrative credit-card portfolio of C10, from 0.99 to 1.0, on the 64-point loss grid of five rungs: the large homogeneous portfolio, the one-factor and the sector-factor Gaussian copulas, the Student-t copula and CreditRisk+, with the dashed line at the 99.9 percent level. The four curves that are not the Student-t copula rise through the 99.9 percent line at about 4 million USD (their 99.9 percent values at risk are 3.74, 3.87, 3.61 and 3.83 million); the Student-t copula crosses it at about 15 million USD (its value at risk is 15.60 million).",
+      "x": {"label": "Loss of the portfolio (USD million)", "tick_factor": 1e-06, "min": 2000000},
+      "y": {"label": "Distribution function of the loss", "min": 0.99, "max": 1},
+      "refs": [
+        {"axis": "y", "value": {"document": "data/derived/C10/credit-cards.json", "pointer": "/outputs/rungs/0/measures/1/level"}, "label": "99.9% level"}
+      ],
+      "series": [
+        {"label": "LHP", "document": "data/derived/C10/credit-cards.json", "x": "/outputs/rungs/0/distribution/loss", "y": "/outputs/rungs/0/distribution/cdf"},
+        {"label": "Gaussian copula, 1 factor", "document": "data/derived/C10/credit-cards.json", "x": "/outputs/rungs/1/distribution/loss", "y": "/outputs/rungs/1/distribution/cdf"},
+        {"label": "Gaussian copula, 2 factors", "document": "data/derived/C10/credit-cards.json", "x": "/outputs/rungs/2/distribution/loss", "y": "/outputs/rungs/2/distribution/cdf"},
+        {"label": "Student-t copula", "document": "data/derived/C10/credit-cards.json", "x": "/outputs/rungs/3/distribution/loss", "y": "/outputs/rungs/3/distribution/cdf"},
+        {"label": "CreditRisk+", "document": "data/derived/C10/credit-cards.json", "x": "/outputs/rungs/4/distribution/loss", "y": "/outputs/rungs/4/distribution/cdf"}
+      ]
+    },
+    {
+      "id": "c10-granularity-by-names",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C10: granularity adjustment against the recursion, two loan types",
+      "alt": "Gap of the portfolio value at risk (99.9 percent) above the large-portfolio value, as a share of exposure, against the number of identical names from 10 to 2,000, for the granularity adjustment formula and the CreditRisk+ recursion that serves as its reference, on the credit-card and other-consumer books of C10. Credit cards: formula 0.1816 at 10 names and 0.00091 at 2,000, recursion 0.1218 and 0.00075; other consumer: formula 0.1298 and 0.00065, recursion 0.0494 and 0.00056. The formula is above the recursion at every size.",
+      "x": {"label": "Number of identical names", "scale": "log"},
+      "y": {"label": "Gap above the large-portfolio VaR (share of exposure)", "scale": "log"},
+      "series": [
+        {"label": "Credit cards, formula", "document": "data/derived/C10/credit-cards.json", "x": "/outputs/granularity/by_n_names/*/n_names", "y": "/outputs/granularity/by_n_names/*/ga"},
+        {"label": "Credit cards, recursion", "document": "data/derived/C10/credit-cards.json", "x": "/outputs/granularity/by_n_names/*/n_names", "y": "/outputs/granularity/by_n_names/*/truth_ga"},
+        {"label": "Other consumer, formula", "document": "data/derived/C10/other-consumer.json", "x": "/outputs/granularity/by_n_names/*/n_names", "y": "/outputs/granularity/by_n_names/*/ga"},
+        {"label": "Other consumer, recursion", "document": "data/derived/C10/other-consumer.json", "x": "/outputs/granularity/by_n_names/*/n_names", "y": "/outputs/granularity/by_n_names/*/truth_ga"}
       ]
     },
     {
