@@ -3,6 +3,7 @@
 // `content/citations/<unit>.ts` and edits nothing else. A citation id defined in two files is an error that names both
 // files: two units must not silently disagree about one reference.
 import type { Citation } from '@fasl-work/caos-app-shell';
+import { ANNOTATIONS_ES } from './citations/base';
 
 type CitationFile = { CITATIONS?: Citation[] };
 
@@ -42,9 +43,15 @@ export function spanishAuthors(citation: string): string {
   return citation.slice(0, year).replace(AFTER_INITIAL, ' y ') + citation.slice(year);
 }
 
+/** The annotations of a reference in Spanish ("in force 2023-01-01" reads "vigente desde 2023-01-01"; E13 F3, R4 P14, P20): the rules of
+ * `citations/base.ts`; the title, the venue and the names stay as published. */
+export function spanishAnnotations(citation: string): string {
+  return ANNOTATIONS_ES.reduce((text, [pattern, es]) => text.replace(pattern, es), citation);
+}
+
 const byLang: Partial<Record<'en' | 'es', Citation[]>> = {};
-/** The reference list in the language of the reader: Spanish writes "y" between authors; English is the registry as it is. */
+/** The reference list in the language of the reader: Spanish writes "y" between authors and its annotations in Spanish; English is the registry as it is. */
 export function citationsIn(lang: 'en' | 'es'): Citation[] {
   if (lang === 'en') return CITATIONS;
-  return (byLang.es ??= CITATIONS.map((c) => ({ ...c, citation: spanishAuthors(c.citation) })));
+  return (byLang.es ??= CITATIONS.map((c) => ({ ...c, citation: spanishAnnotations(spanishAuthors(c.citation)) })));
 }

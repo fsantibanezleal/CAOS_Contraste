@@ -72,3 +72,26 @@ export const CITATIONS: Citation[] = [
   { id: 'schuermannhanson2004', label: { en: 'Schuermann and Hanson 2004', es: 'Schuermann y Hanson 2004' }, citation: 'Schuermann, T., Hanson, S. (2004). Estimating probabilities of default. Federal Reserve Bank of New York Staff Report 190; published as Hanson, S. G., Schuermann, T. (2006), Confidence intervals for probabilities of default, Journal of Banking and Finance 30(8), 2281-2301.', url: 'https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr190.pdf' },
   { id: 'engelmann2024', label: 'Engelmann 2024', citation: 'Engelmann, B. (2024). Spurious default probability projections in credit risk stress testing models. arXiv 2401.08892v1.', doi: '10.48550/arXiv.2401.08892' },
 ];
+
+/**
+ * The annotations of a reference in Spanish (E13 F3, R4 P14, P20): the words around the bibliographic record that say a date, a version or the
+ * state of the text ("in force", "fetched", "updated"), in the order they are tried. The title, the venue, the authors' names and the publisher
+ * stay as published; the Spanish list applies these after it has written "y" between authors (ruling 3). A reference with none is unchanged.
+ */
+export const ANNOTATIONS_ES: ReadonlyArray<readonly [RegExp, string]> = [
+  [/updated (\d{4})/g, 'actualizado en $1'],
+  [/; a further version scheduled for (\S+) is not compared/g, '; otra versión prevista para $1 no se compara'],
+  [/\bversion in force (\d{4}-\d{2}-\d{2})/g, 'versión vigente desde $1'],
+  [/\bin force (\d{4}-\d{2}-\d{2})/g, 'vigente desde $1'],
+  [/\bpublished (\d{4}-\d{2}-\d{2})/g, 'publicado el $1'],
+  [/; published as /g, '; publicado como '],
+  [/\((\d+) pages, fetched (\d{4}-\d{2}-\d{2})\)/g, '($1 páginas, consultado el $2)'],
+  [/\(fetched through the eCFR API on (\d{4}-\d{2}-\d{2})\)/g, '(obtenido por la API de eCFR el $1)'],
+  [/\bfetched (\d{4}-\d{2}-\d{2})/g, 'consultado el $1'],
+  [/\bversion 2\.8 calibrated to December 2025: the public document carries a notice that restricts its use to a market participant's own commercial transactions\./g, 'versión 2.8 calibrada a diciembre de 2025: el documento público lleva un aviso que restringe su uso a las transacciones comerciales propias de un participante del mercado.'],
+  [/\bversion (\d)/g, 'versión $1'],
+  [/\beffective March 14, 2022 to March 12, 2023/g, 'vigente del 14 de marzo de 2022 al 12 de marzo de 2023'],
+  [/\beffective (\d{4}-\d{2}-\d{2})/g, 'vigente desde $1'],
+  [/\(MSCI Research Insight; gated, the primary text was not retrieved\)\. MSCI press release of (\d{4}-\d{2}-\d{2})\./g, '(MSCI Research Insight; de acceso restringido, no se obtuvo el texto primario). Comunicado de prensa de MSCI del $1.'],
+  [/Reproduction authorised provided the source is acknowledged\./g, 'Reproducción autorizada con mención de la fuente.'],
+];
