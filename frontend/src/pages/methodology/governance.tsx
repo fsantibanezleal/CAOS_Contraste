@@ -6,7 +6,7 @@
 // tier count, band, deadline, frequency, threshold and the opinion rule is a stated convention of Contraste, said to be one
 // wherever it appears. The recommendation is the rule's output on the evidence; Contraste approves no model (SDD non-goal 1).
 import { Callout, Cite, DocSection, Figure, formatNumber, useShellLang } from '@fasl-work/caos-app-shell';
-import { Equation, P, T, useT } from '../../content/bi';
+import { Equation, Im, P, T, useT } from '../../content/bi';
 import { tierColor } from '../../workbench/governance/DependencyMap';
 import { GOVERNANCE_FILES, RULE_OUTPUT_LABEL, TIER_RULE_TEX, tierOf, useGovernance, type GovFindings } from '../../workbench/governance/model';
 import type { MethodologySection } from '../methodologyRegistry';
@@ -105,7 +105,7 @@ function Body() {
         />
         <Equation
           tex="L=\max\left(L_{\mathrm{sev}},\,L_{\mathrm{RWEA}}\right),\quad L_{\mathrm{sev}}=\begin{cases}4&\exists\,S1\\3&\exists\,S2\\2&\exists\,S3\ \text{or}\ S4\\1&\text{none}\end{cases},\quad L_{\mathrm{RWEA}}=\begin{cases}4&s\ge 0.10\\3&0.05\le s<0.10\\\text{none}&s<0.05\end{cases}"
-          caption={<T en={<>The opinion level L of an entry: L<sub>sev</sub> from the most severe open finding, L_RWEA from the share s of RWEA of a finding's anchor where it has one. The rule is a convention of Contraste (dossier 06 UNVERIFIED item 30); the 5 and 10 percent cut points are the ECB's.</>} es={<>El nivel de opinión L de una entrada: L<sub>sev</sub> desde el hallazgo abierto más severo, L_RWEA desde la fracción s de RWEA del ancla de un hallazgo donde la tiene. La regla es una convención de Contraste (dossier 06 SIN VERIFICAR punto 30); los puntos de corte de 5 y 10 por ciento son los del BCE.</>} />}
+          caption={<T en={<>The opinion level L of an entry: <Im tex={String.raw`L_{\mathrm{sev}}`} /> from the most severe open finding, <Im tex={String.raw`L_{\mathrm{RWEA}}`} /> from the share <Im tex="s" /> of RWEA of a finding's anchor where it has one. The rule is a convention of Contraste (dossier 06 UNVERIFIED item 30); the 5 and 10 percent cut points are the ECB's.</>} es={<>El nivel de opinión L de una entrada: <Im tex={String.raw`L_{\mathrm{sev}}`} /> desde el hallazgo abierto más severo, <Im tex={String.raw`L_{\mathrm{RWEA}}`} /> desde la fracción <Im tex="s" /> de RWEA del ancla de un hallazgo donde la tiene. La regla es una convención de Contraste (dossier 06 SIN VERIFICAR punto 30); los puntos de corte de 5 y 10 por ciento son los del BCE.</>} />}
         />
         <P
           en="The recommendation is the rule's text for the level: approve, approve with conditions, or remediate before use. It is shown with its label, and the label is part of the recommendation:"
