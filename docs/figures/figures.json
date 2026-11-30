@@ -507,6 +507,155 @@
       ]
     },
     {
+      "id": "c04-estimator-error-cohort-duration-em",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C04: error of three PD estimators by grade, known truth",
+      "alt": "Root mean squared error of the one-year PD of each of the seven grades of the known-truth family markov of C04 (200 repetitions of five annual snapshots), for the cohort, duration and EM estimators, on a log axis, beside the true PD of the grade. For AAA (true PD 0.66 basis points) the error is 3.68 basis points for the cohort and 0.82 for the duration; for CCC to C (true PD 8.1 percent) it is 0.79 and 0.68 percent. From AA upward the error grows with the grade.",
+      "x": {"label": "Grade"},
+      "y": {"label": "RMSE of the one-year PD (probability, log scale)", "scale": "log"},
+      "series": [
+        {"label": "Cohort", "each": [
+          {"document": "data/derived/C04/markov.json", "x": "AAA", "y": "/outputs/rungs/0/estimators/cohort/rmse/0"},
+          {"document": "data/derived/C04/markov.json", "x": "AA", "y": "/outputs/rungs/0/estimators/cohort/rmse/1"},
+          {"document": "data/derived/C04/markov.json", "x": "A", "y": "/outputs/rungs/0/estimators/cohort/rmse/2"},
+          {"document": "data/derived/C04/markov.json", "x": "BBB", "y": "/outputs/rungs/0/estimators/cohort/rmse/3"},
+          {"document": "data/derived/C04/markov.json", "x": "BB", "y": "/outputs/rungs/0/estimators/cohort/rmse/4"},
+          {"document": "data/derived/C04/markov.json", "x": "B", "y": "/outputs/rungs/0/estimators/cohort/rmse/5"},
+          {"document": "data/derived/C04/markov.json", "x": "CCC to C", "y": "/outputs/rungs/0/estimators/cohort/rmse/6"}
+        ]},
+        {"label": "Duration", "each": [
+          {"document": "data/derived/C04/markov.json", "x": "AAA", "y": "/outputs/rungs/0/estimators/duration/rmse/0"},
+          {"document": "data/derived/C04/markov.json", "x": "AA", "y": "/outputs/rungs/0/estimators/duration/rmse/1"},
+          {"document": "data/derived/C04/markov.json", "x": "A", "y": "/outputs/rungs/0/estimators/duration/rmse/2"},
+          {"document": "data/derived/C04/markov.json", "x": "BBB", "y": "/outputs/rungs/0/estimators/duration/rmse/3"},
+          {"document": "data/derived/C04/markov.json", "x": "BB", "y": "/outputs/rungs/0/estimators/duration/rmse/4"},
+          {"document": "data/derived/C04/markov.json", "x": "B", "y": "/outputs/rungs/0/estimators/duration/rmse/5"},
+          {"document": "data/derived/C04/markov.json", "x": "CCC to C", "y": "/outputs/rungs/0/estimators/duration/rmse/6"}
+        ]},
+        {"label": "EM", "each": [
+          {"document": "data/derived/C04/markov.json", "x": "AAA", "y": "/outputs/rungs/0/estimators/em/rmse/0"},
+          {"document": "data/derived/C04/markov.json", "x": "AA", "y": "/outputs/rungs/0/estimators/em/rmse/1"},
+          {"document": "data/derived/C04/markov.json", "x": "A", "y": "/outputs/rungs/0/estimators/em/rmse/2"},
+          {"document": "data/derived/C04/markov.json", "x": "BBB", "y": "/outputs/rungs/0/estimators/em/rmse/3"},
+          {"document": "data/derived/C04/markov.json", "x": "BB", "y": "/outputs/rungs/0/estimators/em/rmse/4"},
+          {"document": "data/derived/C04/markov.json", "x": "B", "y": "/outputs/rungs/0/estimators/em/rmse/5"},
+          {"document": "data/derived/C04/markov.json", "x": "CCC to C", "y": "/outputs/rungs/0/estimators/em/rmse/6"}
+        ]},
+        {"label": "True PD", "each": [
+          {"document": "data/derived/C04/markov.json", "x": "AAA", "y": "/outputs/rungs/0/estimators/cohort/truth/0"},
+          {"document": "data/derived/C04/markov.json", "x": "AA", "y": "/outputs/rungs/0/estimators/cohort/truth/1"},
+          {"document": "data/derived/C04/markov.json", "x": "A", "y": "/outputs/rungs/0/estimators/cohort/truth/2"},
+          {"document": "data/derived/C04/markov.json", "x": "BBB", "y": "/outputs/rungs/0/estimators/cohort/truth/3"},
+          {"document": "data/derived/C04/markov.json", "x": "BB", "y": "/outputs/rungs/0/estimators/cohort/truth/4"},
+          {"document": "data/derived/C04/markov.json", "x": "B", "y": "/outputs/rungs/0/estimators/cohort/truth/5"},
+          {"document": "data/derived/C04/markov.json", "x": "CCC to C", "y": "/outputs/rungs/0/estimators/cohort/truth/6"}
+        ]}
+      ]
+    },
+    {
+      "id": "c04-estimator-error-repairs-jlt",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C04: error of the matrix repairs by grade, known truth",
+      "alt": "Root mean squared error of the one-year PD of each of the seven grades of the known-truth family markov of C04 (200 repetitions of five annual snapshots), for the diagonal repair, the weighted repair and the Jarrow, Lando, Turnbull adjustment, on a log axis, beside the true PD of the grade. For AAA (true PD 0.66 basis points) the error is 3.76 basis points for the diagonal repair and 3.70 for the weighted repair; for CCC to C (true PD 8.1 percent) it is 0.79 and 0.79 percent. From AA upward the error grows with the grade.",
+      "x": {"label": "Grade"},
+      "y": {"label": "RMSE of the one-year PD (probability, log scale)", "scale": "log"},
+      "series": [
+        {"label": "Diagonal repair", "each": [
+          {"document": "data/derived/C04/markov.json", "x": "AAA", "y": "/outputs/rungs/0/estimators/diagonal/rmse/0"},
+          {"document": "data/derived/C04/markov.json", "x": "AA", "y": "/outputs/rungs/0/estimators/diagonal/rmse/1"},
+          {"document": "data/derived/C04/markov.json", "x": "A", "y": "/outputs/rungs/0/estimators/diagonal/rmse/2"},
+          {"document": "data/derived/C04/markov.json", "x": "BBB", "y": "/outputs/rungs/0/estimators/diagonal/rmse/3"},
+          {"document": "data/derived/C04/markov.json", "x": "BB", "y": "/outputs/rungs/0/estimators/diagonal/rmse/4"},
+          {"document": "data/derived/C04/markov.json", "x": "B", "y": "/outputs/rungs/0/estimators/diagonal/rmse/5"},
+          {"document": "data/derived/C04/markov.json", "x": "CCC to C", "y": "/outputs/rungs/0/estimators/diagonal/rmse/6"}
+        ]},
+        {"label": "Weighted repair", "each": [
+          {"document": "data/derived/C04/markov.json", "x": "AAA", "y": "/outputs/rungs/0/estimators/weighted/rmse/0"},
+          {"document": "data/derived/C04/markov.json", "x": "AA", "y": "/outputs/rungs/0/estimators/weighted/rmse/1"},
+          {"document": "data/derived/C04/markov.json", "x": "A", "y": "/outputs/rungs/0/estimators/weighted/rmse/2"},
+          {"document": "data/derived/C04/markov.json", "x": "BBB", "y": "/outputs/rungs/0/estimators/weighted/rmse/3"},
+          {"document": "data/derived/C04/markov.json", "x": "BB", "y": "/outputs/rungs/0/estimators/weighted/rmse/4"},
+          {"document": "data/derived/C04/markov.json", "x": "B", "y": "/outputs/rungs/0/estimators/weighted/rmse/5"},
+          {"document": "data/derived/C04/markov.json", "x": "CCC to C", "y": "/outputs/rungs/0/estimators/weighted/rmse/6"}
+        ]},
+        {"label": "Jarrow, Lando, Turnbull", "each": [
+          {"document": "data/derived/C04/markov.json", "x": "AAA", "y": "/outputs/rungs/0/estimators/jlt/rmse/0"},
+          {"document": "data/derived/C04/markov.json", "x": "AA", "y": "/outputs/rungs/0/estimators/jlt/rmse/1"},
+          {"document": "data/derived/C04/markov.json", "x": "A", "y": "/outputs/rungs/0/estimators/jlt/rmse/2"},
+          {"document": "data/derived/C04/markov.json", "x": "BBB", "y": "/outputs/rungs/0/estimators/jlt/rmse/3"},
+          {"document": "data/derived/C04/markov.json", "x": "BB", "y": "/outputs/rungs/0/estimators/jlt/rmse/4"},
+          {"document": "data/derived/C04/markov.json", "x": "B", "y": "/outputs/rungs/0/estimators/jlt/rmse/5"},
+          {"document": "data/derived/C04/markov.json", "x": "CCC to C", "y": "/outputs/rungs/0/estimators/jlt/rmse/6"}
+        ]},
+        {"label": "True PD", "each": [
+          {"document": "data/derived/C04/markov.json", "x": "AAA", "y": "/outputs/rungs/0/estimators/cohort/truth/0"},
+          {"document": "data/derived/C04/markov.json", "x": "AA", "y": "/outputs/rungs/0/estimators/cohort/truth/1"},
+          {"document": "data/derived/C04/markov.json", "x": "A", "y": "/outputs/rungs/0/estimators/cohort/truth/2"},
+          {"document": "data/derived/C04/markov.json", "x": "BBB", "y": "/outputs/rungs/0/estimators/cohort/truth/3"},
+          {"document": "data/derived/C04/markov.json", "x": "BB", "y": "/outputs/rungs/0/estimators/cohort/truth/4"},
+          {"document": "data/derived/C04/markov.json", "x": "B", "y": "/outputs/rungs/0/estimators/cohort/truth/5"},
+          {"document": "data/derived/C04/markov.json", "x": "CCC to C", "y": "/outputs/rungs/0/estimators/cohort/truth/6"}
+        ]}
+      ]
+    },
+    {
+      "id": "c04-cohort-zero-share-by-grade",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C04: share of zero cohort PDs by grade, known truth",
+      "alt": "Share of the 200 repetitions of the known-truth family markov of C04 in which the pooled cohort estimator gives exactly zero for the one-year PD of each grade, with its Wilson 95 percent interval. AAA is zero in 99 percent of the repetitions and AA in 83 percent; the share falls with the grade and is 0 percent for CCC to C.",
+      "x": {"label": "Grade"},
+      "y": {"label": "Repetitions with a cohort PD of exactly zero (share)", "min": 0, "max": 1},
+      "series": [
+        {"label": "Share of repetitions", "each": [
+          {"document": "data/derived/C04/markov.json", "x": "AAA", "y": "/outputs/rungs/0/estimators/cohort/zero/0/rate", "lo": "/outputs/rungs/0/estimators/cohort/zero/0/wilson_low", "hi": "/outputs/rungs/0/estimators/cohort/zero/0/wilson_high"},
+          {"document": "data/derived/C04/markov.json", "x": "AA", "y": "/outputs/rungs/0/estimators/cohort/zero/1/rate", "lo": "/outputs/rungs/0/estimators/cohort/zero/1/wilson_low", "hi": "/outputs/rungs/0/estimators/cohort/zero/1/wilson_high"},
+          {"document": "data/derived/C04/markov.json", "x": "A", "y": "/outputs/rungs/0/estimators/cohort/zero/2/rate", "lo": "/outputs/rungs/0/estimators/cohort/zero/2/wilson_low", "hi": "/outputs/rungs/0/estimators/cohort/zero/2/wilson_high"},
+          {"document": "data/derived/C04/markov.json", "x": "BBB", "y": "/outputs/rungs/0/estimators/cohort/zero/3/rate", "lo": "/outputs/rungs/0/estimators/cohort/zero/3/wilson_low", "hi": "/outputs/rungs/0/estimators/cohort/zero/3/wilson_high"},
+          {"document": "data/derived/C04/markov.json", "x": "BB", "y": "/outputs/rungs/0/estimators/cohort/zero/4/rate", "lo": "/outputs/rungs/0/estimators/cohort/zero/4/wilson_low", "hi": "/outputs/rungs/0/estimators/cohort/zero/4/wilson_high"},
+          {"document": "data/derived/C04/markov.json", "x": "B", "y": "/outputs/rungs/0/estimators/cohort/zero/5/rate", "lo": "/outputs/rungs/0/estimators/cohort/zero/5/wilson_low", "hi": "/outputs/rungs/0/estimators/cohort/zero/5/wilson_high"},
+          {"document": "data/derived/C04/markov.json", "x": "CCC to C", "y": "/outputs/rungs/0/estimators/cohort/zero/6/rate", "lo": "/outputs/rungs/0/estimators/cohort/zero/6/wilson_low", "hi": "/outputs/rungs/0/estimators/cohort/zero/6/wilson_high"}
+        ]}
+      ]
+    },
+    {
+      "id": "c04-anchored-coverage-at-k9",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C04: coverage of the B-grade PD at k 9 by treatment and design",
+      "alt": "Coverage of the true one-year PD of grade B by the interval of each treatment of the withdrawals in the study of the anchored bounds of C04, at k 9 (withdrawal ten times as likely before default), 200 repetitions per design, with the nominal 0.95 and the 0.5 of the criterion. In the first-year cohort the four treatments cover 86.5, 86.5, 93.5 and 100.0 percent (removed, kept, followed, anchored); in the five cohorts pooled 13.5, 5.5, 69.0 and 100.0 percent.",
+      "x": {"label": "Design of the study"},
+      "y": {"label": "Coverage of the true PD of grade B", "min": 0, "max": 1},
+      "refs": [
+        {"axis": "y", "value": {"document": "data/derived/C04/withdrawals.json", "pointer": "/outputs/bounds_verdict/level"}, "label": "Nominal level"},
+        {"axis": "y", "value": {"document": "data/derived/C04/withdrawals.json", "pointer": "/outputs/bounds_verdict/rows/3/threshold"}, "label": "Criterion for the existing treatments (below)"}
+      ],
+      "series": [
+        {"label": "Removed (k 1)", "each": [
+          {"document": "data/derived/C04/withdrawals.json", "x": "First-year cohort", "y": "/outputs/bounds_verdict/rows/3/value"},
+          {"document": "data/derived/C04/withdrawals.json", "x": "Five cohorts pooled", "y": "/outputs/bounds_verdict/rows/10/value"},
+          {"document": "data/derived/C04/withdrawals.json", "x": "First year, ten times the cohort", "y": "/outputs/bounds_verdict/rows/15/value"}
+        ]},
+        {"label": "Kept (k 0)", "each": [
+          {"document": "data/derived/C04/withdrawals.json", "x": "First-year cohort", "y": "/outputs/bounds_verdict/rows/4/value"},
+          {"document": "data/derived/C04/withdrawals.json", "x": "Five cohorts pooled", "y": "/outputs/bounds_verdict/rows/11/value"},
+          {"document": "data/derived/C04/withdrawals.json", "x": "First year, ten times the cohort", "y": "/outputs/bounds_verdict/rows/16/value"}
+        ]},
+        {"label": "Followed (oracle)", "each": [
+          {"document": "data/derived/C04/withdrawals.json", "x": "First-year cohort", "y": "/outputs/bounds_verdict/rows/5/value"},
+          {"document": "data/derived/C04/withdrawals.json", "x": "Five cohorts pooled", "y": "/outputs/bounds_verdict/rows/12/value"},
+          {"document": "data/derived/C04/withdrawals.json", "x": "First year, ten times the cohort", "y": "/outputs/bounds_verdict/rows/17/value"}
+        ]},
+        {"label": "Anchored", "each": [
+          {"document": "data/derived/C04/withdrawals.json", "x": "First-year cohort", "y": "/outputs/bounds_verdict/rows/2/value"},
+          {"document": "data/derived/C04/withdrawals.json", "x": "Five cohorts pooled", "y": "/outputs/bounds_verdict/rows/9/value"},
+          {"document": "data/derived/C04/withdrawals.json", "x": "First year, ten times the cohort", "y": "/outputs/bounds_verdict/rows/14/value"}
+        ]}
+      ]
+    },
+    {
       "id": "c05-ldp-bounds-grade-a",
       "kind": "chart",
       "chart": "line",
