@@ -749,6 +749,132 @@
       ]
     },
     {
+      "id": "c08-rmse-regressions-by-cohort",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C08: error of five regression rungs on the six test cohorts",
+      "alt": "Root mean squared error of the OLS, fractional logit, beta, hurdle and Tobit rungs on each of the six test default cohorts of C08, placed by the first year of the cohort (2003, 2007, 2009, 2011, 2014 and 2020). In the 2009-10 cohort the error is 0.3143, 0.3109, 0.3142, 0.3108, 0.3157; in the 2014-19 cohort it is 0.2825, 0.2850, 0.2849, 0.2849, 0.2830, the lowest of the six cohorts for every rung, in the order of the legend.",
+      "x": {"label": "First year of the test default cohort", "scale": "date"},
+      "y": {"label": "Root mean squared error"},
+      "series": [
+        {"label": "OLS", "each": [
+          {"document": "data/derived/C08/dc-2003-06.json", "x": "2003", "y": "/outputs/rung_comparison/0/rmse"},
+          {"document": "data/derived/C08/dc-2007-08.json", "x": "2007", "y": "/outputs/rung_comparison/0/rmse"},
+          {"document": "data/derived/C08/dc-2009-10.json", "x": "2009", "y": "/outputs/rung_comparison/0/rmse"},
+          {"document": "data/derived/C08/dc-2011-13.json", "x": "2011", "y": "/outputs/rung_comparison/0/rmse"},
+          {"document": "data/derived/C08/dc-2014-19.json", "x": "2014", "y": "/outputs/rung_comparison/0/rmse"},
+          {"document": "data/derived/C08/dc-2020-23.json", "x": "2020", "y": "/outputs/rung_comparison/0/rmse"}
+        ]},
+        {"label": "Fractional logit", "each": [
+          {"document": "data/derived/C08/dc-2003-06.json", "x": "2003", "y": "/outputs/rung_comparison/1/rmse"},
+          {"document": "data/derived/C08/dc-2007-08.json", "x": "2007", "y": "/outputs/rung_comparison/1/rmse"},
+          {"document": "data/derived/C08/dc-2009-10.json", "x": "2009", "y": "/outputs/rung_comparison/1/rmse"},
+          {"document": "data/derived/C08/dc-2011-13.json", "x": "2011", "y": "/outputs/rung_comparison/1/rmse"},
+          {"document": "data/derived/C08/dc-2014-19.json", "x": "2014", "y": "/outputs/rung_comparison/1/rmse"},
+          {"document": "data/derived/C08/dc-2020-23.json", "x": "2020", "y": "/outputs/rung_comparison/1/rmse"}
+        ]},
+        {"label": "Beta regression", "each": [
+          {"document": "data/derived/C08/dc-2003-06.json", "x": "2003", "y": "/outputs/rung_comparison/2/rmse"},
+          {"document": "data/derived/C08/dc-2007-08.json", "x": "2007", "y": "/outputs/rung_comparison/2/rmse"},
+          {"document": "data/derived/C08/dc-2009-10.json", "x": "2009", "y": "/outputs/rung_comparison/2/rmse"},
+          {"document": "data/derived/C08/dc-2011-13.json", "x": "2011", "y": "/outputs/rung_comparison/2/rmse"},
+          {"document": "data/derived/C08/dc-2014-19.json", "x": "2014", "y": "/outputs/rung_comparison/2/rmse"},
+          {"document": "data/derived/C08/dc-2020-23.json", "x": "2020", "y": "/outputs/rung_comparison/2/rmse"}
+        ]},
+        {"label": "Hurdle", "each": [
+          {"document": "data/derived/C08/dc-2003-06.json", "x": "2003", "y": "/outputs/rung_comparison/3/rmse"},
+          {"document": "data/derived/C08/dc-2007-08.json", "x": "2007", "y": "/outputs/rung_comparison/3/rmse"},
+          {"document": "data/derived/C08/dc-2009-10.json", "x": "2009", "y": "/outputs/rung_comparison/3/rmse"},
+          {"document": "data/derived/C08/dc-2011-13.json", "x": "2011", "y": "/outputs/rung_comparison/3/rmse"},
+          {"document": "data/derived/C08/dc-2014-19.json", "x": "2014", "y": "/outputs/rung_comparison/3/rmse"},
+          {"document": "data/derived/C08/dc-2020-23.json", "x": "2020", "y": "/outputs/rung_comparison/3/rmse"}
+        ]},
+        {"label": "Tobit", "each": [
+          {"document": "data/derived/C08/dc-2003-06.json", "x": "2003", "y": "/outputs/rung_comparison/5/rmse"},
+          {"document": "data/derived/C08/dc-2007-08.json", "x": "2007", "y": "/outputs/rung_comparison/5/rmse"},
+          {"document": "data/derived/C08/dc-2009-10.json", "x": "2009", "y": "/outputs/rung_comparison/5/rmse"},
+          {"document": "data/derived/C08/dc-2011-13.json", "x": "2011", "y": "/outputs/rung_comparison/5/rmse"},
+          {"document": "data/derived/C08/dc-2014-19.json", "x": "2014", "y": "/outputs/rung_comparison/5/rmse"},
+          {"document": "data/derived/C08/dc-2020-23.json", "x": "2020", "y": "/outputs/rung_comparison/5/rmse"}
+        ]}
+      ]
+    },
+    {
+      "id": "c08-rmse-learners-by-cohort",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C08: error of the learning rungs and the logit on the six test cohorts",
+      "alt": "Root mean squared error of the fractional logit, gradient boosting, random forest and neural network rungs on each of the six test default cohorts of C08, placed by the first year of the cohort (2003, 2007, 2009, 2011, 2014 and 2020). In the 2009-10 cohort the error is 0.3109, 0.3029, 0.3033, 0.3039; in the 2014-19 cohort it is 0.2850, 0.2754, 0.2749, 0.2789, the lowest of the six cohorts for every rung, in the order of the legend.",
+      "x": {"label": "First year of the test default cohort", "scale": "date"},
+      "y": {"label": "Root mean squared error"},
+      "series": [
+        {"label": "Fractional logit", "each": [
+          {"document": "data/derived/C08/dc-2003-06.json", "x": "2003", "y": "/outputs/rung_comparison/1/rmse"},
+          {"document": "data/derived/C08/dc-2007-08.json", "x": "2007", "y": "/outputs/rung_comparison/1/rmse"},
+          {"document": "data/derived/C08/dc-2009-10.json", "x": "2009", "y": "/outputs/rung_comparison/1/rmse"},
+          {"document": "data/derived/C08/dc-2011-13.json", "x": "2011", "y": "/outputs/rung_comparison/1/rmse"},
+          {"document": "data/derived/C08/dc-2014-19.json", "x": "2014", "y": "/outputs/rung_comparison/1/rmse"},
+          {"document": "data/derived/C08/dc-2020-23.json", "x": "2020", "y": "/outputs/rung_comparison/1/rmse"}
+        ]},
+        {"label": "Gradient boosting", "each": [
+          {"document": "data/derived/C08/dc-2003-06.json", "x": "2003", "y": "/outputs/rung_comparison/4/rmse"},
+          {"document": "data/derived/C08/dc-2007-08.json", "x": "2007", "y": "/outputs/rung_comparison/4/rmse"},
+          {"document": "data/derived/C08/dc-2009-10.json", "x": "2009", "y": "/outputs/rung_comparison/4/rmse"},
+          {"document": "data/derived/C08/dc-2011-13.json", "x": "2011", "y": "/outputs/rung_comparison/4/rmse"},
+          {"document": "data/derived/C08/dc-2014-19.json", "x": "2014", "y": "/outputs/rung_comparison/4/rmse"},
+          {"document": "data/derived/C08/dc-2020-23.json", "x": "2020", "y": "/outputs/rung_comparison/4/rmse"}
+        ]},
+        {"label": "Random forest", "each": [
+          {"document": "data/derived/C08/dc-2003-06.json", "x": "2003", "y": "/outputs/rung_comparison/6/rmse"},
+          {"document": "data/derived/C08/dc-2007-08.json", "x": "2007", "y": "/outputs/rung_comparison/6/rmse"},
+          {"document": "data/derived/C08/dc-2009-10.json", "x": "2009", "y": "/outputs/rung_comparison/6/rmse"},
+          {"document": "data/derived/C08/dc-2011-13.json", "x": "2011", "y": "/outputs/rung_comparison/6/rmse"},
+          {"document": "data/derived/C08/dc-2014-19.json", "x": "2014", "y": "/outputs/rung_comparison/6/rmse"},
+          {"document": "data/derived/C08/dc-2020-23.json", "x": "2020", "y": "/outputs/rung_comparison/6/rmse"}
+        ]},
+        {"label": "Neural network", "each": [
+          {"document": "data/derived/C08/dc-2003-06.json", "x": "2003", "y": "/outputs/rung_comparison/7/rmse"},
+          {"document": "data/derived/C08/dc-2007-08.json", "x": "2007", "y": "/outputs/rung_comparison/7/rmse"},
+          {"document": "data/derived/C08/dc-2009-10.json", "x": "2009", "y": "/outputs/rung_comparison/7/rmse"},
+          {"document": "data/derived/C08/dc-2011-13.json", "x": "2011", "y": "/outputs/rung_comparison/7/rmse"},
+          {"document": "data/derived/C08/dc-2014-19.json", "x": "2014", "y": "/outputs/rung_comparison/7/rmse"},
+          {"document": "data/derived/C08/dc-2020-23.json", "x": "2020", "y": "/outputs/rung_comparison/7/rmse"}
+        ]}
+      ]
+    },
+    {
+      "id": "c08-reliability-2009-10",
+      "kind": "chart",
+      "chart": "points",
+      "title": "C08: reliability by bucket on the 2009-10 test cohort",
+      "alt": "Mean realised LGD proxy against the mean predicted LGD proxy of each of the five buckets of the test cohort 2009-10 of C08, for the fractional logit, gradient boosting, random forest and neural network rungs, with the line where realised equals predicted. The first bucket of the fractional logit is predicted at 0.597 and realised at 0.629, its fifth at 0.920 and 0.951; gradient boosting predicts 0.570 and 0.926 in the first and fifth buckets and realises 0.555 and 0.949.",
+      "diagonal": "Realised equals predicted",
+      "x": {"label": "Mean predicted LGD proxy of the bucket"},
+      "y": {"label": "Mean realised LGD proxy of the bucket"},
+      "series": [
+        {"label": "Fractional logit", "document": "data/derived/C08/dc-2009-10.json", "x": "/outputs/calibration_by_bucket/*[rung_id=L2-fractional-logit]/predicted/value", "y": "/outputs/calibration_by_bucket/*[rung_id=L2-fractional-logit]/realised/value"},
+        {"label": "Gradient boosting", "document": "data/derived/C08/dc-2009-10.json", "x": "/outputs/calibration_by_bucket/*[rung_id=L5-gradient-boosted]/predicted/value", "y": "/outputs/calibration_by_bucket/*[rung_id=L5-gradient-boosted]/realised/value"},
+        {"label": "Random forest", "document": "data/derived/C08/dc-2009-10.json", "x": "/outputs/calibration_by_bucket/*[rung_id=L7-random-forest]/predicted/value", "y": "/outputs/calibration_by_bucket/*[rung_id=L7-random-forest]/realised/value"},
+        {"label": "Neural network", "document": "data/derived/C08/dc-2009-10.json", "x": "/outputs/calibration_by_bucket/*[rung_id=L8-neural-network]/predicted/value", "y": "/outputs/calibration_by_bucket/*[rung_id=L8-neural-network]/realised/value"}
+      ]
+    },
+    {
+      "id": "c08-reliability-2014-19",
+      "kind": "chart",
+      "chart": "points",
+      "title": "C08: reliability by bucket on the 2014-19 test cohort",
+      "alt": "Mean realised LGD proxy against the mean predicted LGD proxy of each of the five buckets of the test cohort 2014-19 of C08, for the fractional logit, gradient boosting, random forest and neural network rungs, with the line where realised equals predicted. The first bucket of the fractional logit is predicted at 0.441 and realised at 0.509, its fifth at 0.865 and 0.857; gradient boosting predicts 0.444 and 0.873 in the first and fifth buckets and realises 0.492 and 0.881.",
+      "diagonal": "Realised equals predicted",
+      "x": {"label": "Mean predicted LGD proxy of the bucket"},
+      "y": {"label": "Mean realised LGD proxy of the bucket"},
+      "series": [
+        {"label": "Fractional logit", "document": "data/derived/C08/dc-2014-19.json", "x": "/outputs/calibration_by_bucket/*[rung_id=L2-fractional-logit]/predicted/value", "y": "/outputs/calibration_by_bucket/*[rung_id=L2-fractional-logit]/realised/value"},
+        {"label": "Gradient boosting", "document": "data/derived/C08/dc-2014-19.json", "x": "/outputs/calibration_by_bucket/*[rung_id=L5-gradient-boosted]/predicted/value", "y": "/outputs/calibration_by_bucket/*[rung_id=L5-gradient-boosted]/realised/value"},
+        {"label": "Random forest", "document": "data/derived/C08/dc-2014-19.json", "x": "/outputs/calibration_by_bucket/*[rung_id=L7-random-forest]/predicted/value", "y": "/outputs/calibration_by_bucket/*[rung_id=L7-random-forest]/realised/value"},
+        {"label": "Neural network", "document": "data/derived/C08/dc-2014-19.json", "x": "/outputs/calibration_by_bucket/*[rung_id=L8-neural-network]/predicted/value", "y": "/outputs/calibration_by_bucket/*[rung_id=L8-neural-network]/realised/value"}
+      ]
+    },
+    {
       "id": "c09-ccf-estimates-vs-truth",
       "kind": "chart",
       "chart": "points",
