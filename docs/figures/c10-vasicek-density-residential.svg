@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 454" width="720" height="454" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C10: fitted Vasicek density of the yearly loss rate, residential</title>
+  <desc id="de">Density of the yearly loss rate under the Vasicek distribution fitted by maximum likelihood to the residential real estate series of C10 (PD 0.0014, correlation 0.0129), at 80 rates from 0.0004 to 0.0268. The density is sharply peaked, its largest value in the grid is 840.6, and it has a long right tail that carries the stress years.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
+  <text class="tt" x="16" y="26">C10: fitted Vasicek density of the yearly loss rate, residential</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="290" x2="696" y2="290"/>
+  <text class="tk" x="66" y="293.5" text-anchor="end">200</text>
+  <line class="gr" x1="74" y1="230" x2="696" y2="230"/>
+  <text class="tk" x="66" y="233.5" text-anchor="end">400</text>
+  <line class="gr" x1="74" y1="170" x2="696" y2="170"/>
+  <text class="tk" x="66" y="173.5" text-anchor="end">600</text>
+  <line class="gr" x1="74" y1="110" x2="696" y2="110"/>
+  <text class="tk" x="66" y="113.5" text-anchor="end">800</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">1000</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">0.00</text>
+  <line class="gr" x1="281.33" y1="50" x2="281.33" y2="350"/>
+  <text class="tk" x="281.33" y="366" text-anchor="middle">0.01</text>
+  <line class="gr" x1="488.67" y1="50" x2="488.67" y2="350"/>
+  <text class="tk" x="488.67" y="366" text-anchor="middle">0.02</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">0.03</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Yearly loss rate</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Density</text>
+  <g clip-path="url(#pl)">
+  <path class="ls0" fill="none" stroke-width="2" stroke-linejoin="round" d="M82 343.68 L88.94 222.87 L95.88 97.83 L102.82 122.91 L109.75 206.61 L116.69 274.49 L123.63 314 L130.57 333.76 L137.51 342.9 L144.45 346.94 L151.39 348.69 L158.32 349.44 L165.26 349.76 L172.2 349.9 L179.14 349.95 L186.08 349.98 L193.02 349.99 L199.96 350 L206.89 350 L213.83 350 L220.77 350 L227.71 350 L234.65 350 L241.59 350 L248.53 350 L255.46 350 L262.4 350 L269.34 350 L276.28 350 L283.22 350 L290.16 350 L297.1 350 L304.03 350 L310.97 350 L317.91 350 L324.85 350 L331.79 350 L338.73 350 L345.67 350 L352.6 350 L359.54 350 L366.48 350 L373.42 350 L380.36 350 L387.3 350 L394.24 350 L401.17 350 L408.11 350 L415.05 350 L421.99 350 L428.93 350 L435.87 350 L442.8 350 L449.74 350 L456.68 350 L463.62 350 L470.56 350 L477.5 350 L484.44 350 L491.37 350 L498.31 350 L505.25 350 L512.19 350 L519.13 350 L526.07 350 L533.01 350 L539.94 350 L546.88 350 L553.82 350 L560.76 350 L567.7 350 L574.64 350 L581.58 350 L588.51 350 L595.45 350 L602.39 350 L609.33 350 L616.27 350 L623.21 350 L630.15 350"/>
+  </g>
+  <line class="ls0" stroke-width="2" x1="74" y1="402" x2="96" y2="402"/>
+  <text class="lb lg" x="102" y="406">Fitted density</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C10/residential.json, sha256 a4d83a97e719</text>
+</svg>

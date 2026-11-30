@@ -2,6 +2,184 @@
   "comment": "The wiki figures. scripts/make_doc_figures.py writes docs/figures/<id>.svg from this list; `--check` fails when a committed figure differs from what this list and the documents give. A documentation page links a figure as ![alt](../figures/<id>.svg) and never edits the SVG.",
   "figures": [
     {
+      "id": "c10-size-power-ml-moments",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C10: rejection rate of the test of rho = 0.12 on the simulator",
+      "alt": "Share of 400 replications in which the test of the null correlation 0.12 at the 5 percent level rejects, against the known correlation of the simulator of C10 (known PD 0.02), for the maximum-likelihood estimate and the method of moments, with series of 22 and of 40 years. At the null (0.12) the maximum-likelihood test rejects 0.0525 of the time at 22 years and 0.06 at 40; the method of moments rejects 0.185 and 0.13. At a known correlation of 0.24 the maximum-likelihood power is 0.725 at 22 years and 0.9675 at 40, against 0.085 and 0.305 for the moments.",
+      "x": {"label": "Known asset correlation of the simulator"},
+      "y": {"label": "Rejection rate of H0: rho = 0.12"},
+      "series": [
+        {"label": "ML, 22 years", "document": "data/derived/C10/grid-22.json", "x": "/outputs/cells/*/known_rho", "y": "/outputs/cells/*/estimators/0/rejection_rate"},
+        {"label": "Moments, 22 years", "document": "data/derived/C10/grid-22.json", "x": "/outputs/cells/*/known_rho", "y": "/outputs/cells/*/estimators/1/rejection_rate"},
+        {"label": "ML, 40 years", "document": "data/derived/C10/grid-40.json", "x": "/outputs/cells/*/known_rho", "y": "/outputs/cells/*/estimators/0/rejection_rate"},
+        {"label": "Moments, 40 years", "document": "data/derived/C10/grid-40.json", "x": "/outputs/cells/*/known_rho", "y": "/outputs/cells/*/estimators/1/rejection_rate"}
+      ]
+    },
+    {
+      "id": "c10-fitted-cdf-residential",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C10: position of each year in the fitted distribution, residential",
+      "alt": "For each year of the Federal Reserve Board's residential real estate series in C10, the value of the fitted Vasicek distribution function at the year's net charge-off rate, 1991 to 2012 (the fit window is 1991 to 2006; 1985 to 1990 have no rate and no bar). The fit years stay below 0.99, for example 0.0742 in 2005 and 0.2401 in 2006. In the evaluation window 2007 sits at 0.9719 and 2008 to 2012 sit at 1.0 in the document, so five of six years are above the 0.99 level.",
+      "x": {"label": "Year"},
+      "y": {"label": "Fitted distribution function at the year's rate"},
+      "series": [
+        {"label": "Fitted CDF of the year's rate", "document": "data/derived/C10/residential.json", "x": "/outputs/annual_rates/*/year", "y": "/outputs/annual_rates/*/fitted_cdf"}
+      ]
+    },
+    {
+      "id": "c10-var-by-rung-credit-cards",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C10: VaR of the illustrative credit-card portfolio by model",
+      "alt": "Value at risk of the illustrative credit-card portfolio of C10 (USD 100 million) at 99 and 99.9 percent for five rungs of the model ladder: the large homogeneous portfolio, the Gaussian copula with one factor, the Student-t copula, CreditRisk+ and the large-portfolio value with the granularity adjustment. At 99.9 percent they are about 3.74, 3.87, 15.60, 3.83 and 3.83 million USD; at 99 percent 3.18, 3.28, 10.94, 3.26 and 3.22 million. The Student-t copula is four to five times the others. The two-sector Gaussian copula and importance sampling are not drawn.",
+      "x": {"label": "Confidence level of the VaR"},
+      "y": {"label": "Value at risk (USD)"},
+      "series": [
+        {"label": "LHP", "document": "data/derived/C10/credit-cards.json", "x": "/outputs/rungs/0/measures/*/level", "y": "/outputs/rungs/0/measures/*/var"},
+        {"label": "Gaussian copula, 1 factor", "document": "data/derived/C10/credit-cards.json", "x": "/outputs/rungs/0/measures/*/level", "y": "/outputs/rungs/1/measures/*/var"},
+        {"label": "Student-t copula", "document": "data/derived/C10/credit-cards.json", "x": "/outputs/rungs/0/measures/*/level", "y": "/outputs/rungs/3/measures/*/var"},
+        {"label": "CreditRisk+", "document": "data/derived/C10/credit-cards.json", "x": "/outputs/rungs/0/measures/*/level", "y": "/outputs/rungs/4/measures/*/var"},
+        {"label": "LHP + granularity adjustment", "document": "data/derived/C10/credit-cards.json", "x": "/outputs/rungs/0/measures/*/level", "y": "/outputs/rungs/5/measures/*/var"}
+      ]
+    },
+    {
+      "id": "c10-profile-likelihood-residential",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C10: profile log-likelihood of the asset correlation, residential",
+      "alt": "Profile log-likelihood of the asset correlation of the residential real estate series of C10, over 42 correlations from 0.0035 to 0.0547, with the default probability maximised at each point. The maximum is 99.265 at the estimate 0.0129; the likelihood-ratio cutoff, 97.344 (a drop of 1.92), is not drawn, and the 95 percent interval it cuts is 0.0070 to 0.0278.",
+      "x": {"label": "Asset correlation"},
+      "y": {"label": "Profile log-likelihood"},
+      "series": [
+        {"label": "Profile log-likelihood", "document": "data/derived/C10/residential.json", "x": "/outputs/profile_likelihood/rho", "y": "/outputs/profile_likelihood/log_likelihood"}
+      ]
+    },
+    {
+      "id": "c10-vasicek-density-residential",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C10: fitted Vasicek density of the yearly loss rate, residential",
+      "alt": "Density of the yearly loss rate under the Vasicek distribution fitted by maximum likelihood to the residential real estate series of C10 (PD 0.0014, correlation 0.0129), at 80 rates from 0.0004 to 0.0268. The density is sharply peaked, its largest value in the grid is 840.6, and it has a long right tail that carries the stress years.",
+      "x": {"label": "Yearly loss rate"},
+      "y": {"label": "Density"},
+      "series": [
+        {"label": "Fitted density", "document": "data/derived/C10/residential.json", "x": "/outputs/fitted_distribution/curve/x", "y": "/outputs/fitted_distribution/curve/pdf"}
+      ]
+    },
+    {
+      "id": "c12-exposure-profiles-netting-set",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C12: EE, ENE and 95% PFE of the netting set, uncollateralised",
+      "alt": "Expected exposure, expected negative exposure and the 95 percent potential future exposure of the four-swap netting set of C12 without collateral, in USD on the 33-date grid from 0.083 to 9.5 years. The expected exposure peaks at 294,524 USD at 5 years and the PFE at 894,000 USD at 5 years; the expected negative exposure peaks at 114,904 USD at 0.917 years and is the larger of the two before the first year.",
+      "x": {"label": "Years from the valuation date"},
+      "y": {"label": "Exposure (USD)"},
+      "series": [
+        {"label": "EE", "document": "data/derived/C12/netting-set.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/exposure/ee/values"},
+        {"label": "ENE", "document": "data/derived/C12/netting-set.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/exposure/ene/values"},
+        {"label": "PFE 95%", "document": "data/derived/C12/netting-set.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/exposure/pfe/values"}
+      ]
+    },
+    {
+      "id": "c12-ee-by-collateral",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C12: expected exposure of the netting set by collateral variant",
+      "alt": "Expected exposure of the netting set of C12 on the 33-date grid, uncollateralised and under the credit support annex with a margin period of 10 business days, with 20 business days, and with the dynamic initial margin. The peaks are 294,524 USD uncollateralised, 23,084 USD with the 10-day period, 33,639 USD with the 20-day period and 221 USD with initial margin, so the last curve lies on the axis.",
+      "x": {"label": "Years from the valuation date"},
+      "y": {"label": "Expected exposure (USD)"},
+      "series": [
+        {"label": "No collateral", "document": "data/derived/C12/netting-set.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/exposure/ee/values"},
+        {"label": "CSA, 10 days", "document": "data/derived/C12/csa-mpor-10d.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/exposure/ee/values"},
+        {"label": "CSA, 20 days", "document": "data/derived/C12/csa-mpor-20d.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/exposure/ee/values"},
+        {"label": "CSA, 10 days, with initial margin", "document": "data/derived/C12/with-im.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/exposure/ee/values"}
+      ]
+    },
+    {
+      "id": "c12-cva-wrong-way-b",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C12: CVA of the netting set against the wrong-way parameter b",
+      "alt": "CVA of the netting set of C12 in USD against the parameter b of the hazard rate (per USD million of portfolio value) on the grid -2, 0, 1, 2 and 4. The CVA is 4,756 USD at b = -2 (right-way), 9,478 USD at b = 0, which equals the independent CVA, 12,440 at 1, 15,595 at 2 and 21,707 at 4 (wrong-way).",
+      "x": {"label": "b (per USD million of portfolio value)"},
+      "y": {"label": "CVA (USD)"},
+      "series": [
+        {"label": "CVA", "document": "data/derived/C12/wrong-way-risk.json", "x": "/outputs/wrong_way_risk/sweep/*/b", "y": "/outputs/wrong_way_risk/sweep/*/cva/amount"}
+      ]
+    },
+    {
+      "id": "c12-hw-mean-reversion-history",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C12: calibrated mean reversion against the years of history",
+      "alt": "Mean reversion a of the Hull-White model calibrated at each of the 309 monthly dates of the backtest of C12 from the expanding window that starts in 1990, against the years of history behind it. The first date has 10.06 years and a = 0.602; the last has 35.73 years and a = 0.167. Over the 309 dates a ranges from 0.100 to 0.620.",
+      "x": {"label": "Years of history in the window"},
+      "y": {"label": "Mean reversion a (per year)"},
+      "series": [
+        {"label": "a", "document": "data/derived/C12/models-hw1f-treasury-2000-2025.json", "x": "/fit/calibrations/*/history_years", "y": "/fit/calibrations/*/a"}
+      ]
+    },
+    {
+      "id": "c12-backtest-w2-book",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C12: Anderson-Darling statistic of the book value, by horizon",
+      "alt": "Anderson-Darling statistic W^2 of the probability integral transforms of the netting-set value at the six horizons of the exposure backtest of C12, beside the 5 percent critical value simulated under the model. W^2 is 121.95, 103.99, 100.78, 103.06, 102.97 and 155.42 at 10 and 20 business days and 1, 3, 6 and 12 months; the critical values are 2.39, 2.73, 2.54, 6.58, 11.81 and 24.05, so every horizon is rejected.",
+      "x": {"label": "Horizon"},
+      "y": {"label": "W^2"},
+      "series": [
+        {"label": "W^2 of the book value", "document": "data/derived/C12/netting-set.json", "x": "/outputs/backtest/book_horizons/*/horizon", "y": "/outputs/backtest/book_horizons/*/w2"},
+        {"label": "Critical value at 5%, simulated", "document": "data/derived/C12/netting-set.json", "x": "/outputs/backtest/book_horizons/*/horizon", "y": "/outputs/backtest/book_horizons/*/critical_simulated/p05"}
+      ]
+    },
+    {
+      "id": "c13-lag-ladder",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C13: detection of a stale volatility by lag, complement and PLA",
+      "alt": "Share of 1,000 replications of the stale-volatility variant of C13 flagged at each lag of the volatility (5, 10, 20 and 40 days, one value each), at a size of 1 percent per statistic, by the rolling-mean Spearman statistic, the Wald statistic and the absolute-value Spearman statistic of the complement, and by the regulatory PLA (amber or red). The rolling statistic flags 0.576, 0.975, 0.999 and 1.0; the absolute Spearman 0.045, 0.256, 0.767 and 0.941; the Wald 0.024, 0.06, 0.142 and 0.287; the regulatory PLA 0, 0, 0 and 0.002.",
+      "x": {"label": "Lag of the volatility in the risk model (days)"},
+      "y": {"label": "Share of replications flagged"},
+      "series": [
+        {"label": "Rolling-mean Spearman", "document": "data/derived/C13/stale-volatility.json", "x": "/outputs/pla_complement/lag_ladder/*/lag_days", "y": "/outputs/pla_complement/lag_ladder/*/per_statistic/spearman_roll/rate"},
+        {"label": "Absolute-value Spearman", "document": "data/derived/C13/stale-volatility.json", "x": "/outputs/pla_complement/lag_ladder/*/lag_days", "y": "/outputs/pla_complement/lag_ladder/*/per_statistic/spearman_abs/rate"},
+        {"label": "Wald", "document": "data/derived/C13/stale-volatility.json", "x": "/outputs/pla_complement/lag_ladder/*/lag_days", "y": "/outputs/pla_complement/lag_ladder/*/per_statistic/wald/rate"},
+        {"label": "Regulatory PLA, amber or red", "document": "data/derived/C13/stale-volatility.json", "x": "/outputs/pla_complement/lag_ladder/*/lag_days", "y": "/outputs/pla_complement/lag_ladder/*/pla_amber_or_red/rate"}
+      ]
+    },
+    {
+      "id": "c13-size-power-complement",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C13: power and false alarms of the complement against its size",
+      "alt": "Share of replications flagged by the rolling-mean Spearman statistic and by the Wald statistic of the complement in C13, at sizes of 0.1, 0.5, 1, 2 and 5 percent per statistic: the power on 1,000 stale-volatility replications and the false-alarm rate on 1,000 held-out replications of the exact model. The rolling statistic has a power of 0.991 at 0.1 percent and 1.0 from 2 percent, with false alarms from 0.001 to 0.043; the Wald power is 0.069 to 0.263 with false alarms from 0 to 0.044.",
+      "x": {"label": "Size allowed to each statistic", "scale": "log"},
+      "y": {"label": "Share of replications flagged"},
+      "series": [
+        {"label": "Rolling Spearman, power", "document": "data/derived/C13/stale-volatility.json", "x": "/outputs/pla_complement/by_size/*/size", "y": "/outputs/pla_complement/by_size/*/spearman_roll/rate"},
+        {"label": "Rolling Spearman, false alarms", "document": "data/derived/C13/stale-volatility.json", "x": "/outputs/pla_complement/by_size/*/size", "y": "/outputs/pla_complement/by_size/*/spearman_roll_held_out/rate"},
+        {"label": "Wald, power", "document": "data/derived/C13/stale-volatility.json", "x": "/outputs/pla_complement/by_size/*/size", "y": "/outputs/pla_complement/by_size/*/wald/rate"},
+        {"label": "Wald, false alarms", "document": "data/derived/C13/stale-volatility.json", "x": "/outputs/pla_complement/by_size/*/size", "y": "/outputs/pla_complement/by_size/*/wald_held_out/rate"}
+      ]
+    },
+    {
+      "id": "c13-hpl-rtpl-examples",
+      "kind": "chart",
+      "chart": "points",
+      "title": "C13: hypothetical against risk-theoretical P&L, three variants",
+      "alt": "Daily hypothetical P&L against the risk-theoretical P&L over the 250 days of the replication with the median Spearman statistic of three variants of C13, as decimals of the desk notional, with the line where the two are equal. With nothing planted the points hug the line (Spearman 0.992, KS 0.032, green); with the missing basis they scatter around it (0.711, 0.104, amber); with the one-day dating lag they form a cloud with no relation (-0.007, 0.028, red).",
+      "x": {"label": "Risk-theoretical P&L (decimal of the notional)"},
+      "y": {"label": "Hypothetical P&L (decimal of the notional)"},
+      "diagonal": "HPL equals RTPL",
+      "series": [
+        {"label": "No deficiency", "document": "data/derived/C13/none.json", "x": "/outputs/example/rtpl", "y": "/outputs/example/hpl"},
+        {"label": "Missing basis", "document": "data/derived/C13/missing-basis.json", "x": "/outputs/example/rtpl", "y": "/outputs/example/hpl"},
+        {"label": "Time misalignment", "document": "data/derived/C13/time-misalignment.json", "x": "/outputs/example/rtpl", "y": "/outputs/example/hpl"}
+      ]
+    },
+    {
       "id": "c06-term-structure-scenarios-2010-12",
       "kind": "chart",
       "chart": "line",
@@ -514,6 +692,48 @@
         {"from": "live", "to": "d-live"},
         {"from": "d-live", "to": "fail", "label": "no"},
         {"from": "d-live", "to": "released", "label": "yes"}
+      ]
+    },
+    {
+      "id": "c14-shock-shapes-2022-q2",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C14: shift of the zero rate under five of the six shocks",
+      "alt": "Shift of the zero curve in basis points at the 19 bucket midpoints (0.0028 to 25 years, logarithmic axis) under five of the six standardised shocks for the US dollar with the 2024 sizes of 200, 300 and 225 basis points, as the C14 document of 2022-Q2 holds them: the parallel increase is flat at 200; the short increase starts at about 300 and decays to 0.6; the steepener runs from about -195 to 202 and the flattener from about 240 to -134, both crossing zero between 2.5 and 4.5 years. The parallel decrease, the mirror of the first, is not drawn.",
+      "x": {"label": "Bucket midpoint (years)", "scale": "log"},
+      "y": {"label": "Shift of the zero rate (bp)"},
+      "series": [
+        {"label": "Parallel up", "document": "data/derived/C14/vd-2022-q2.json", "x": "/outputs/ladder/0/repricing_gap/*/midpoint_years", "y": "/outputs/scenarios/0/shocks/0/shape_bp"},
+        {"label": "Short up", "document": "data/derived/C14/vd-2022-q2.json", "x": "/outputs/ladder/0/repricing_gap/*/midpoint_years", "y": "/outputs/scenarios/0/shocks/4/shape_bp"},
+        {"label": "Steepener", "document": "data/derived/C14/vd-2022-q2.json", "x": "/outputs/ladder/0/repricing_gap/*/midpoint_years", "y": "/outputs/scenarios/0/shocks/2/shape_bp"},
+        {"label": "Flattener", "document": "data/derived/C14/vd-2022-q2.json", "x": "/outputs/ladder/0/repricing_gap/*/midpoint_years", "y": "/outputs/scenarios/0/shocks/3/shape_bp"},
+        {"label": "Short down", "document": "data/derived/C14/vd-2022-q2.json", "x": "/outputs/ladder/0/repricing_gap/*/midpoint_years", "y": "/outputs/scenarios/0/shocks/5/shape_bp"}
+      ]
+    },
+    {
+      "id": "c14-delta-eve-by-shock-2022-q2",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C14: delta EVE by shock under the two deposit treatments",
+      "alt": "Change in economic value of equity for the six standardised shocks at 2022-Q2 with the 2024 sizes, in thousands of US dollars with a positive bar a loss, under the capped behavioural treatment of the non-maturity deposits and with every non-maturity deposit overnight. The behavioural treatment loses 3.4 billion at most (the steepener); the contractual treatment loses 12.6 billion under the parallel increase, and the parallel decrease and the flattener are gains under both.",
+      "x": {"label": "Shock"},
+      "y": {"label": "Delta EVE (USD thousand, positive is a loss)"},
+      "series": [
+        {"label": "Behavioural", "document": "data/derived/C14/vd-2022-q2.json", "x": "/outputs/scenarios/0/shocks/*/shock", "y": "/outputs/scenarios/0/shocks/*/delta_eve"},
+        {"label": "Contractual", "document": "data/derived/C14/vd-2022-q2.json", "x": "/outputs/scenarios/1/shocks/*/shock", "y": "/outputs/scenarios/1/shocks/*/delta_eve"}
+      ]
+    },
+    {
+      "id": "c14-repricing-gap-2022-q2",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C14: repricing gap by bucket under the two deposit treatments",
+      "alt": "Repricing gap, assets less liabilities slotted by next repricing date, of the banking book of Silicon Valley Bank at 2022-06-30 in thousands of US dollars, for the 19 buckets of SRP31.96 (bucket 1 overnight, bucket 19 beyond 20 years), with the capped behavioural core split of the non-maturity deposits and with every non-maturity deposit in the overnight bucket. The overnight gap is about -76.4 billion in the behavioural treatment and -172.8 billion in the contractual one; buckets 10 and 11 are negative only in the behavioural treatment.",
+      "x": {"label": "Bucket of SRP31.96 (1 is overnight)"},
+      "y": {"label": "Repricing gap (USD thousand)"},
+      "series": [
+        {"label": "Behavioural", "document": "data/derived/C14/vd-2022-q2.json", "x": "/outputs/ladder/0/repricing_gap/*/bucket", "y": "/outputs/ladder/0/repricing_gap/*/gap"},
+        {"label": "Contractual", "document": "data/derived/C14/vd-2022-q2.json", "x": "/outputs/ladder/1/repricing_gap/*/bucket", "y": "/outputs/ladder/1/repricing_gap/*/gap"}
       ]
     }
   ]

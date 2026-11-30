@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 454" width="720" height="454" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C10: position of each year in the fitted distribution, residential</title>
+  <desc id="de">For each year of the Federal Reserve Board's residential real estate series in C10, the value of the fitted Vasicek distribution function at the year's net charge-off rate, 1991 to 2012 (the fit window is 1991 to 2006; 1985 to 1990 have no rate and no bar). The fit years stay below 0.99, for example 0.0742 in 2005 and 0.2401 in 2006. In the evaluation window 2007 sits at 0.9719 and 2008 to 2012 sit at 1.0 in the document, so five of six years are above the 0.99 level. Series 'Fitted CDF of the year's rate' has 6 missing values (null in the document); no bar is drawn there.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
+  <text class="tt" x="16" y="26">C10: position of each year in the fitted distribution, residential</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0.0</text>
+  <line class="gr" x1="74" y1="290" x2="696" y2="290"/>
+  <text class="tk" x="66" y="293.5" text-anchor="end">0.2</text>
+  <line class="gr" x1="74" y1="230" x2="696" y2="230"/>
+  <text class="tk" x="66" y="233.5" text-anchor="end">0.4</text>
+  <line class="gr" x1="74" y1="170" x2="696" y2="170"/>
+  <text class="tk" x="66" y="173.5" text-anchor="end">0.6</text>
+  <line class="gr" x1="74" y1="110" x2="696" y2="110"/>
+  <text class="tk" x="66" y="113.5" text-anchor="end">0.8</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">1.0</text>
+  <text class="tk" x="85.11" y="366" text-anchor="middle">1985</text>
+  <text class="tk" x="129.54" y="366" text-anchor="middle">1987</text>
+  <text class="tk" x="173.96" y="366" text-anchor="middle">1989</text>
+  <text class="tk" x="218.39" y="366" text-anchor="middle">1991</text>
+  <text class="tk" x="262.82" y="366" text-anchor="middle">1993</text>
+  <text class="tk" x="307.25" y="366" text-anchor="middle">1995</text>
+  <text class="tk" x="351.68" y="366" text-anchor="middle">1997</text>
+  <text class="tk" x="396.11" y="366" text-anchor="middle">1999</text>
+  <text class="tk" x="440.54" y="366" text-anchor="middle">2001</text>
+  <text class="tk" x="484.96" y="366" text-anchor="middle">2003</text>
+  <text class="tk" x="529.39" y="366" text-anchor="middle">2005</text>
+  <text class="tk" x="573.82" y="366" text-anchor="middle">2007</text>
+  <text class="tk" x="618.25" y="366" text-anchor="middle">2009</text>
+  <text class="tk" x="662.68" y="366" text-anchor="middle">2011</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Year</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Fitted distribution function at the year's rate</text>
+  <g clip-path="url(#pl)">
+  <rect class="fs0" x="209.51" y="94.48" width="16.77" height="255.52"/>
+  <rect class="fs0" x="231.72" y="69.77" width="16.77" height="280.23"/>
+  <rect class="fs0" x="253.94" y="89.76" width="16.77" height="260.24"/>
+  <rect class="fs0" x="276.15" y="152.27" width="16.77" height="197.73"/>
+  <rect class="fs0" x="298.36" y="233.57" width="16.77" height="116.43"/>
+  <rect class="fs0" x="320.58" y="295.42" width="16.77" height="54.58"/>
+  <rect class="fs0" x="342.79" y="306.03" width="16.77" height="43.97"/>
+  <rect class="fs0" x="365.01" y="327.73" width="16.77" height="22.27"/>
+  <rect class="fs0" x="387.22" y="240.02" width="16.77" height="109.98"/>
+  <rect class="fs0" x="409.44" y="233.57" width="16.77" height="116.43"/>
+  <rect class="fs0" x="431.65" y="66.52" width="16.77" height="283.48"/>
+  <rect class="fs0" x="453.86" y="147.49" width="16.77" height="202.51"/>
+  <rect class="fs0" x="476.08" y="94.48" width="16.77" height="255.52"/>
+  <rect class="fs0" x="498.29" y="277.98" width="16.77" height="72.02"/>
+  <rect class="fs0" x="520.51" y="327.73" width="16.77" height="22.27"/>
+  <rect class="fs0" x="542.72" y="277.98" width="16.77" height="72.02"/>
+  <rect class="fs0" x="564.94" y="58.43" width="16.77" height="291.57"/>
+  <rect class="fs0" x="587.15" y="50" width="16.77" height="300"/>
+  <rect class="fs0" x="609.36" y="50" width="16.77" height="300"/>
+  <rect class="fs0" x="631.58" y="50" width="16.77" height="300"/>
+  <rect class="fs0" x="653.79" y="50" width="16.77" height="300"/>
+  <rect class="fs0" x="676.01" y="50" width="16.77" height="300"/>
+  </g>
+  <rect class="fs0" x="74" y="398" width="22" height="9"/>
+  <text class="lb lg" x="102" y="406">Fitted CDF of the year's rate</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C10/residential.json, sha256 a4d83a97e719</text>
+</svg>
