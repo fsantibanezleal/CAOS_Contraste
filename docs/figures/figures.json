@@ -158,7 +158,7 @@
       "title": "C12: EE, ENE and 95% PFE of the netting set, uncollateralised",
       "alt": "Expected exposure, expected negative exposure and the 95 percent potential future exposure of the four-swap netting set of C12 without collateral, in USD on the 33-date grid from 0.083 to 9.5 years. The expected exposure peaks at 294,524 USD at 5 years and the PFE at 894,000 USD at 5 years; the expected negative exposure peaks at 114,904 USD at 0.917 years and is the larger of the two before the first year.",
       "x": {"label": "Years from the valuation date"},
-      "y": {"label": "Exposure (USD)"},
+      "y": {"label": "Exposure (USD thousand)", "tick_factor": 0.001},
       "series": [
         {"label": "EE (undiscounted)", "document": "data/derived/C12/netting-set.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/exposure/ee/values"},
         {"label": "ENE (undiscounted)", "document": "data/derived/C12/netting-set.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/exposure/ene/values"},
@@ -185,9 +185,12 @@
       "kind": "chart",
       "chart": "line",
       "title": "C12: CVA of the netting set against the wrong-way parameter b",
-      "alt": "CVA of the netting set of C12 in USD against the parameter b of the hazard rate (per USD million of portfolio value) on the grid -2, 0, 1, 2 and 4. The CVA is 4,756 USD at b = -2 (right-way), 9,478 USD at b = 0, which equals the independent CVA, 12,440 at 1, 15,595 at 2 and 21,707 at 4 (wrong-way).",
+      "alt": "CVA of the netting set of C12 in USD against the parameter b of the hazard rate (per USD million of portfolio value) on the grid -2, 0, 1, 2 and 4, with a dashed line at the CVA under independence of exposure and default, 9,478 USD. The CVA is 4,756 USD at b = -2 (right-way), 9,478 USD at b = 0, which lies on the dashed line, 12,440 at 1, 15,595 at 2 and 21,707 at 4 (wrong-way).",
       "x": {"label": "b (per USD million of portfolio value)"},
       "y": {"label": "CVA (USD)"},
+      "refs": [
+        {"axis": "y", "value": {"document": "data/derived/C12/wrong-way-risk.json", "pointer": "/outputs/wrong_way_risk/independent_cva/amount"}, "label": "Independent exposure and default"}
+      ],
       "series": [
         {"label": "CVA", "document": "data/derived/C12/wrong-way-risk.json", "x": "/outputs/wrong_way_risk/sweep/*/b", "y": "/outputs/wrong_way_risk/sweep/*/cva/amount"}
       ]
@@ -201,7 +204,7 @@
       "x": {"label": "Years of history in the window"},
       "y": {"label": "Mean reversion a (per year)"},
       "series": [
-        {"label": "a", "document": "data/derived/C12/models-hw1f-treasury-2000-2025.json", "x": "/fit/calibrations/*/history_years", "y": "/fit/calibrations/*/a"}
+        {"label": "Mean reversion of the Hull-White model", "document": "data/derived/C12/models-hw1f-treasury-2000-2025.json", "x": "/fit/calibrations/*/history_years", "y": "/fit/calibrations/*/a"}
       ]
     },
     {
@@ -209,12 +212,165 @@
       "kind": "chart",
       "chart": "bar",
       "title": "C12: Anderson-Darling statistic of the book value, by horizon",
-      "alt": "Anderson-Darling statistic W^2 of the probability integral transforms of the netting-set value at the six horizons of the exposure backtest of C12, beside the 5 percent critical value simulated under the model. W^2 is 121.95, 103.99, 100.78, 103.06, 102.97 and 155.42 at 10 and 20 business days and 1, 3, 6 and 12 months; the critical values are 2.39, 2.73, 2.54, 6.58, 11.81 and 24.05, so every horizon is rejected.",
+      "alt": "Anderson-Darling statistic of the probability integral transforms of the netting-set value at the six horizons of the exposure backtest of C12, beside the 5 percent critical value simulated under the model. The statistic is 121.95, 103.99, 100.78, 103.06, 102.97 and 155.42 at 10 and 20 business days and 1, 3, 6 and 12 months; the critical values are 2.39, 2.73, 2.54, 6.58, 11.81 and 24.05, so every horizon is rejected.",
       "x": {"label": "Horizon"},
-      "y": {"label": "W^2"},
+      "y": {"label": "Anderson-Darling statistic"},
       "series": [
-        {"label": "W^2 of the book value", "document": "data/derived/C12/netting-set.json", "x": "/outputs/backtest/book_horizons/*/horizon", "y": "/outputs/backtest/book_horizons/*/w2"},
+        {"label": "Anderson-Darling statistic of the book value", "document": "data/derived/C12/netting-set.json", "x": "/outputs/backtest/book_horizons/*/horizon", "y": "/outputs/backtest/book_horizons/*/w2"},
         {"label": "Critical value at 5%, simulated", "document": "data/derived/C12/netting-set.json", "x": "/outputs/backtest/book_horizons/*/horizon", "y": "/outputs/backtest/book_horizons/*/critical_simulated/p05"}
+      ]
+    },
+    {
+      "id": "c12-hw-a-by-date",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C12: calibrated mean reversion by calibration date",
+      "alt": "Mean reversion a of the Hull-White model calibrated at each of the 309 month-end dates from 2000-01-31 to 2025-09-30 of the backtest of C12, from the expanding window that starts in 1990. It is 0.602 at the first date, peaks at 0.620 on 2001-01-31, falls to its lowest value of 0.100 on 2003-06-30 and ends at 0.168 on 2025-09-30.",
+      "x": {"label": "Calibration date (expanding window from 1990)", "scale": "date"},
+      "y": {"label": "Mean reversion a (per year)"},
+      "series": [
+        {"label": "Mean reversion of the Hull-White model", "document": "data/derived/C12/models-hw1f-treasury-2000-2025.json", "x": "/fit/calibrations/*/backtest_date", "y": "/fit/calibrations/*/a"}
+      ]
+    },
+    {
+      "id": "c12-hw-sigma-by-date",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C12: calibrated volatility by calibration date",
+      "alt": "Volatility sigma of the Hull-White model calibrated at each of the 309 month-end dates from 2000-01-31 to 2025-09-30 of the backtest of C12. It is 0.00912 at the first date, falls to 0.00857 on 2007-05-31, rises to its highest value of 0.01123 on 2008-10-31 and then falls to 0.00880 on 2025-09-30.",
+      "x": {"label": "Calibration date (expanding window from 1990)", "scale": "date"},
+      "y": {"label": "Volatility sigma (per square-root year)"},
+      "series": [
+        {"label": "Volatility of the short rate", "document": "data/derived/C12/models-hw1f-treasury-2000-2025.json", "x": "/fit/calibrations/*/backtest_date", "y": "/fit/calibrations/*/sigma"}
+      ]
+    },
+    {
+      "id": "c12-sensitivity-ee",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C12: sensitivity of the expected exposure to the calibration",
+      "alt": "Expected exposure of the four-swap netting set of C12 on the 33-date grid for the base calibration and for the mean reversion and the volatility moved by one standard error, in USD thousand. Every curve peaks at 5 years: 294.5 for the base, 258.9 with the mean reversion one standard error higher, 353.0 with it lower, 295.6 with the volatility higher and 293.4 with it lower.",
+      "x": {"label": "Years from the valuation date"},
+      "y": {"label": "Expected exposure (USD thousand)", "tick_factor": 0.001},
+      "series": [
+        {"label": "Base", "document": "data/derived/C12/netting-set.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/calibration_sensitivity/0/ee/values"},
+        {"label": "Mean reversion plus one standard error", "document": "data/derived/C12/netting-set.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/calibration_sensitivity/1/ee/values"},
+        {"label": "Mean reversion minus one standard error", "document": "data/derived/C12/netting-set.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/calibration_sensitivity/2/ee/values"},
+        {"label": "Volatility plus one standard error", "document": "data/derived/C12/netting-set.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/calibration_sensitivity/3/ee/values"},
+        {"label": "Volatility minus one standard error", "document": "data/derived/C12/netting-set.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/calibration_sensitivity/4/ee/values"}
+      ]
+    },
+    {
+      "id": "c12-sensitivity-pfe",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C12: sensitivity of the 95% PFE to the calibration",
+      "alt": "The 95 percent potential future exposure of the four-swap netting set of C12 on the 33-date grid for the base calibration and for the mean reversion and the volatility moved by one standard error, in USD thousand. Every curve peaks at 5 years: 894.0 for the base, 723.2 with the mean reversion one standard error higher, 1,149.3 with it lower, 899.1 with the volatility higher and 888.9 with it lower.",
+      "x": {"label": "Years from the valuation date"},
+      "y": {"label": "Potential future exposure, 95% (USD thousand)", "tick_factor": 0.001},
+      "series": [
+        {"label": "Base", "document": "data/derived/C12/netting-set.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/calibration_sensitivity/0/pfe/values"},
+        {"label": "Mean reversion plus one standard error", "document": "data/derived/C12/netting-set.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/calibration_sensitivity/1/pfe/values"},
+        {"label": "Mean reversion minus one standard error", "document": "data/derived/C12/netting-set.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/calibration_sensitivity/2/pfe/values"},
+        {"label": "Volatility plus one standard error", "document": "data/derived/C12/netting-set.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/calibration_sensitivity/3/pfe/values"},
+        {"label": "Volatility minus one standard error", "document": "data/derived/C12/netting-set.json", "x": "/outputs/exposure/time_grid_years", "y": "/outputs/calibration_sensitivity/4/pfe/values"}
+      ]
+    },
+    {
+      "id": "c12-regulatory-measures",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C12: standardised and model measures of the same netting set",
+      "alt": "Four measures of the counterparty exposure of the netting set of C12 in USD on a log axis, for the uncollateralised set, the two credit support annexes and the dynamic initial margin: the SA-CCR exposure at default (451,739, 158,104, 217,794 and 83,254), 1.4 times the EEPE (83,936, 31,889, 46,457 and 298), the stressed EEPE (23,163, 12,777, 18,908 and 135) and the BA-CVA capital (58,196, 20,368, 28,058 and 10,725). With initial margin 1.4 times the EEPE and the stressed EEPE fall by more than two orders of magnitude and the other two measures by a factor of about 5.",
+      "x": {"label": "Variant of the netting set"},
+      "y": {"label": "USD (log scale)", "scale": "log"},
+      "series": [
+        {"label": "SA-CCR exposure at default", "each": [
+          {"document": "data/derived/C12/netting-set.json", "x": "Netting set", "y": "/outputs/sa_ccr/ead/amount"},
+          {"document": "data/derived/C12/csa-mpor-10d.json", "x": "CSA, MPoR 10 days", "y": "/outputs/sa_ccr/ead/amount"},
+          {"document": "data/derived/C12/csa-mpor-20d.json", "x": "CSA, MPoR 20 days", "y": "/outputs/sa_ccr/ead/amount"},
+          {"document": "data/derived/C12/with-im.json", "x": "With initial margin", "y": "/outputs/sa_ccr/ead/amount"}
+        ]},
+        {"label": "1.4 x EEPE", "each": [
+          {"document": "data/derived/C12/netting-set.json", "x": "Netting set", "y": "/outputs/regulatory_comparison/alpha_times_eepe/amount"},
+          {"document": "data/derived/C12/csa-mpor-10d.json", "x": "CSA, MPoR 10 days", "y": "/outputs/regulatory_comparison/alpha_times_eepe/amount"},
+          {"document": "data/derived/C12/csa-mpor-20d.json", "x": "CSA, MPoR 20 days", "y": "/outputs/regulatory_comparison/alpha_times_eepe/amount"},
+          {"document": "data/derived/C12/with-im.json", "x": "With initial margin", "y": "/outputs/regulatory_comparison/alpha_times_eepe/amount"}
+        ]},
+        {"label": "Stressed EEPE", "each": [
+          {"document": "data/derived/C12/netting-set.json", "x": "Netting set", "y": "/outputs/regulatory_comparison/stressed/effective_epe/amount"},
+          {"document": "data/derived/C12/csa-mpor-10d.json", "x": "CSA, MPoR 10 days", "y": "/outputs/regulatory_comparison/stressed/effective_epe/amount"},
+          {"document": "data/derived/C12/csa-mpor-20d.json", "x": "CSA, MPoR 20 days", "y": "/outputs/regulatory_comparison/stressed/effective_epe/amount"},
+          {"document": "data/derived/C12/with-im.json", "x": "With initial margin", "y": "/outputs/regulatory_comparison/stressed/effective_epe/amount"}
+        ]},
+        {"label": "BA-CVA capital", "each": [
+          {"document": "data/derived/C12/netting-set.json", "x": "Netting set", "y": "/outputs/ba_cva/capital/amount"},
+          {"document": "data/derived/C12/csa-mpor-10d.json", "x": "CSA, MPoR 10 days", "y": "/outputs/ba_cva/capital/amount"},
+          {"document": "data/derived/C12/csa-mpor-20d.json", "x": "CSA, MPoR 20 days", "y": "/outputs/ba_cva/capital/amount"},
+          {"document": "data/derived/C12/with-im.json", "x": "With initial margin", "y": "/outputs/ba_cva/capital/amount"}
+        ]}
+      ]
+    },
+    {
+      "id": "c12-girr-weighted-sensitivities",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C12: weighted GIRR sensitivities of the netting set by tenor",
+      "alt": "Weighted general interest rate risk sensitivities of the netting set of C12, divided by the square root of 2, at the ten tenors 0.25 to 30 years, in USD thousand: 0 at 0.25 years, -11.0 at 0.5, 3.2 at 1, 5.8 at 2, 101.2 at 3, -148.3 at 5, 565.7 at 10 and 0 at 15, 20 and 30. The 10 year tenor carries the largest weighted sensitivity.",
+      "x": {"label": "GIRR tenor (years)"},
+      "y": {"label": "Weighted sensitivity (USD thousand)", "tick_factor": 0.001},
+      "series": [
+        {"label": "Netting set, weights divided by the square root of 2", "each": [
+          {"document": "data/derived/C12/netting-set.json", "x": "0.25", "y": "/outputs/girr/weighted_sensitivities/0"},
+          {"document": "data/derived/C12/netting-set.json", "x": "0.5", "y": "/outputs/girr/weighted_sensitivities/1"},
+          {"document": "data/derived/C12/netting-set.json", "x": "1", "y": "/outputs/girr/weighted_sensitivities/2"},
+          {"document": "data/derived/C12/netting-set.json", "x": "2", "y": "/outputs/girr/weighted_sensitivities/3"},
+          {"document": "data/derived/C12/netting-set.json", "x": "3", "y": "/outputs/girr/weighted_sensitivities/4"},
+          {"document": "data/derived/C12/netting-set.json", "x": "5", "y": "/outputs/girr/weighted_sensitivities/5"},
+          {"document": "data/derived/C12/netting-set.json", "x": "10", "y": "/outputs/girr/weighted_sensitivities/6"},
+          {"document": "data/derived/C12/netting-set.json", "x": "15", "y": "/outputs/girr/weighted_sensitivities/7"},
+          {"document": "data/derived/C12/netting-set.json", "x": "20", "y": "/outputs/girr/weighted_sensitivities/8"},
+          {"document": "data/derived/C12/netting-set.json", "x": "30", "y": "/outputs/girr/weighted_sensitivities/9"}
+        ]}
+      ]
+    },
+    {
+      "id": "c12-girr-charge-by-scenario",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C12: GIRR bucket charge by correlation scenario",
+      "alt": "Bucket charge of the general interest rate risk delta in USD thousand under the low, medium and high correlation scenarios for the single swap and the netting set of C12: 639.1, 643.1 and 647.1 for the single swap and 516.1, 518.0 and 520.0 for the netting set. The scenario moves the charge by 0.8 to 1.3 percent and netting lowers it by about 20 percent.",
+      "x": {"label": "Variant of the book"},
+      "y": {"label": "Bucket charge (USD thousand)", "tick_factor": 0.001, "min": 0},
+      "series": [
+        {"label": "Low correlation", "each": [
+          {"document": "data/derived/C12/single-swap.json", "x": "Single swap", "y": "/outputs/girr/scenarios/0/k_b"},
+          {"document": "data/derived/C12/netting-set.json", "x": "Netting set", "y": "/outputs/girr/scenarios/0/k_b"}
+        ]},
+        {"label": "Medium correlation", "each": [
+          {"document": "data/derived/C12/single-swap.json", "x": "Single swap", "y": "/outputs/girr/scenarios/1/k_b"},
+          {"document": "data/derived/C12/netting-set.json", "x": "Netting set", "y": "/outputs/girr/scenarios/1/k_b"}
+        ]},
+        {"label": "High correlation", "each": [
+          {"document": "data/derived/C12/single-swap.json", "x": "Single swap", "y": "/outputs/girr/scenarios/2/k_b"},
+          {"document": "data/derived/C12/netting-set.json", "x": "Netting set", "y": "/outputs/girr/scenarios/2/k_b"}
+        ]}
+      ]
+    },
+    {
+      "id": "c12-ore-gaps-ee",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C12: expected exposure of the engine against ORE, difference",
+      "alt": "Difference between the expected exposure of the open-source reference engine ORE and the engine of C12 on the 33-date grid, in USD, for five variants. The single swap and the netting set differ by up to 2,126 USD at 5.5 years; the credit support annex variants are mostly negative, to -1,455 USD (10 days) and -1,309 (20 days, at 8 years); the initial-margin variant stays within 172 USD. The standardised difference is not drawn.",
+      "x": {"label": "Years from the valuation date"},
+      "y": {"label": "ORE minus engine, expected exposure (USD)"},
+      "series": [
+        {"label": "Single swap", "document": "data/derived/C12/single-swap.json", "x": "/outputs/ore_reconciliation/agreement/*/t", "y": "/outputs/ore_reconciliation/agreement/*/difference"},
+        {"label": "Netting set", "document": "data/derived/C12/netting-set.json", "x": "/outputs/ore_reconciliation/agreement/*/t", "y": "/outputs/ore_reconciliation/agreement/*/difference"},
+        {"label": "CSA, MPoR 10 days", "document": "data/derived/C12/csa-mpor-10d.json", "x": "/outputs/ore_reconciliation/agreement/*/t", "y": "/outputs/ore_reconciliation/agreement/*/difference"},
+        {"label": "CSA, MPoR 20 days", "document": "data/derived/C12/csa-mpor-20d.json", "x": "/outputs/ore_reconciliation/agreement/*/t", "y": "/outputs/ore_reconciliation/agreement/*/difference"},
+        {"label": "CSA, MPoR 10 days, with initial margin", "document": "data/derived/C12/with-im.json", "x": "/outputs/ore_reconciliation/agreement/*/t", "y": "/outputs/ore_reconciliation/agreement/*/difference"}
       ]
     },
     {

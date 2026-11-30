@@ -50,7 +50,7 @@
     }
   </style>
   <title id="ti">C12: CVA of the netting set against the wrong-way parameter b</title>
-  <desc id="de">CVA of the netting set of C12 in USD against the parameter b of the hazard rate (per USD million of portfolio value) on the grid -2, 0, 1, 2 and 4. The CVA is 4,756 USD at b = -2 (right-way), 9,478 USD at b = 0, which equals the independent CVA, 12,440 at 1, 15,595 at 2 and 21,707 at 4 (wrong-way).</desc>
+  <desc id="de">CVA of the netting set of C12 in USD against the parameter b of the hazard rate (per USD million of portfolio value) on the grid -2, 0, 1, 2 and 4, with a dashed line at the CVA under independence of exposure and default, 9,478 USD. The CVA is 4,756 USD at b = -2 (right-way), 9,478 USD at b = 0, which lies on the dashed line, 12,440 at 1, 15,595 at 2 and 21,707 at 4 (wrong-way). A dashed reference line, Independent exposure and default, lies at y = 9477.77.</desc>
   <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
   <text class="tt" x="16" y="26">C12: CVA of the netting set against the wrong-way parameter b</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
@@ -79,6 +79,7 @@
   <text class="lb" x="385" y="388" text-anchor="middle">b (per USD million of portfolio value)</text>
   <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">CVA (USD)</text>
   <g clip-path="url(#pl)">
+  <line class="rf" x1="74" y1="236.27" x2="696" y2="236.27"/>
   <path class="ls0" fill="none" stroke-width="2" stroke-linejoin="round" d="M74 292.93 L281.33 236.27 L385 200.73 L488.67 162.86 L696 89.52"/>
   <circle class="fs0" cx="74" cy="292.93" r="2.6"/>
   <circle class="fs0" cx="281.33" cy="236.27" r="2.6"/>
@@ -88,5 +89,7 @@
   </g>
   <line class="ls0" stroke-width="2" x1="74" y1="402" x2="96" y2="402"/>
   <text class="lb lg" x="102" y="406">CVA</text>
+  <line class="rf" x1="143.8" y1="402" x2="165.8" y2="402"/>
+  <text class="lb lg" x="171.8" y="406">Independent exposure and default</text>
   <text class="cp" x="74" y="443">Source: data/derived/C12/wrong-way-risk.json, sha256 95f7199427d3</text>
 </svg>

@@ -50,7 +50,7 @@
     }
   </style>
   <title id="ti">C12: Anderson-Darling statistic of the book value, by horizon</title>
-  <desc id="de">Anderson-Darling statistic W^2 of the probability integral transforms of the netting-set value at the six horizons of the exposure backtest of C12, beside the 5 percent critical value simulated under the model. W^2 is 121.95, 103.99, 100.78, 103.06, 102.97 and 155.42 at 10 and 20 business days and 1, 3, 6 and 12 months; the critical values are 2.39, 2.73, 2.54, 6.58, 11.81 and 24.05, so every horizon is rejected.</desc>
+  <desc id="de">Anderson-Darling statistic of the probability integral transforms of the netting-set value at the six horizons of the exposure backtest of C12, beside the 5 percent critical value simulated under the model. The statistic is 121.95, 103.99, 100.78, 103.06, 102.97 and 155.42 at 10 and 20 business days and 1, 3, 6 and 12 months; the critical values are 2.39, 2.73, 2.54, 6.58, 11.81 and 24.05, so every horizon is rejected.</desc>
   <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
   <text class="tt" x="16" y="26">C12: Anderson-Darling statistic of the book value, by horizon</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
@@ -73,7 +73,7 @@
   <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
   <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
   <text class="lb" x="385" y="388" text-anchor="middle">Horizon</text>
-  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">W^2</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Anderson-Darling statistic</text>
   <g clip-path="url(#pl)">
   <rect class="fs0" x="84.37" y="167.08" width="40.47" height="182.92"/>
   <rect class="fs0" x="188.03" y="194.01" width="40.47" height="155.99"/>
@@ -89,8 +89,8 @@
   <rect class="fs1" x="644.17" y="313.92" width="40.47" height="36.08"/>
   </g>
   <rect class="fs0" x="74" y="398" width="22" height="9"/>
-  <text class="lb lg" x="102" y="406">W^2 of the book value</text>
-  <rect class="fs1" x="262.6" y="398" width="22" height="9"/>
-  <text class="lb lg" x="290.6" y="406">Critical value at 5%, simulated</text>
+  <text class="lb lg" x="102" y="406">Anderson-Darling statistic of the book value</text>
+  <rect class="fs1" x="414.4" y="398" width="22" height="9"/>
+  <text class="lb lg" x="442.4" y="406">Critical value at 5%, simulated</text>
   <text class="cp" x="74" y="443">Source: data/derived/C12/netting-set.json, sha256 1b6c5e4e50eb</text>
 </svg>
