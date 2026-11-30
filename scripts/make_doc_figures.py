@@ -52,7 +52,7 @@ DASHES = ("", "7 4", "2 3", "8 3 2 3", "12 4")
 MAX_TITLE = 70
 MAX_ALT = 700
 # text the content standards refuse (ADR-0067): controls, the em-dash, arrows, pictographs
-BAD_TEXT = re.compile("[\u0000-\u0008\u000b-\u001f\u007f-\u009f—←-⇿⬀-⯿\U0001f000-\U0001faff☀-➿]")
+BAD_RANGES = ((0x00, 0x08), (0x0B, 0x1F), (0x7F, 0x9F), (0x2014, 0x2014), (0x2190, 0x21FF), (0x2600, 0x27BF), (0x2B00, 0x2BFF), (0x1F000, 0x1FAFF))
 
 ET.register_namespace("", SVG_NS)
 
@@ -108,7 +108,7 @@ def check_text(fid: str, label: str, value: object, limit: int) -> str:
         raise FigureError(fid, f"{label} is missing")
     if len(value) > limit:
         raise FigureError(fid, f"{label} is {len(value)} characters, the limit is {limit}")
-    if BAD_TEXT.search(value):
+    if any(lo <= ord(c) <= hi for c in value for lo, hi in BAD_RANGES):
         raise FigureError(fid, f"{label} holds a control character, an em-dash, an arrow or a pictograph (ADR-0067)")
     return value.strip()
 

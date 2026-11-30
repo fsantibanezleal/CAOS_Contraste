@@ -189,7 +189,8 @@ def test_a_pointer_with_escapes_and_a_wildcard_resolves():
     ({"series": [{"label": "r", "document": DOC_REL, "x": "/grid", "y": "tail"}]}, "must start with"),
     ({"series": [{"label": "r", "document": DOC_REL, "x": "/grid", "y": "/rows/*/y"}, {"label": "s", "document": DOC_REL, "x": "/grid", "y": "/names"}]}, "non-numeric"),
     ({"title": "x" * 71}, "limit is 70"),
-    ({"alt": "A line — with an em-dash."}, "em-dash"),
+    ({"alt": "A line " + chr(0x2014) + " with an em-dash."}, "em-dash"),
+    ({"title": "A title " + chr(0x2192) + " with an arrow"}, "an arrow"),
     ({"chart": "pie"}, "chart must be one of"),
 ])
 def test_each_failure_names_the_figure_and_the_reason(tmp_path, over, needle):
@@ -279,7 +280,7 @@ def test_two_builds_give_the_same_bytes_and_the_text_is_clean(tmp_path):
         data = text.encode("utf-8")
         assert b"\r" not in data and data.endswith(b"\n") and not data.endswith(b"\n\n"), fid
         assert all(line == line.rstrip() for line in text.splitlines()), fid
-        assert not re.search("[—←-⇿\u0000-\u0008\u000b-\u001f]", text), fid
+        assert not any(ord(c) == 0x2014 or 0x2190 <= ord(c) <= 0x21FF or ord(c) < 0x09 or 0x0B <= ord(c) <= 0x1F for c in text), fid
         ET.fromstring(text)
 
 

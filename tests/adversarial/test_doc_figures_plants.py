@@ -133,7 +133,7 @@ def test_the_committed_figures_use_no_variable_and_no_colour_outside_their_two_p
         outside = text.replace(style, "")
         assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgb\(|hsl\(|var\(", outside), path.name
         assert "var(" not in text and "--color-" not in text and "--font-" not in text and "l-es" not in text, path.name
-        assert not re.search("[—←-⇿]", text), path.name
+        assert not any(0x2190 <= ord(c) <= 0x21FF or ord(c) == 0x2014 for c in text), path.name
 
 
 def test_the_generator_imports_only_the_standard_library_and_runs_without_site_packages():
