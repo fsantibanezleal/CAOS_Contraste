@@ -198,26 +198,33 @@ export function C10FindingsView({ sel }: { sel: C10Sel | null }) {
 
 type AnyVariant = VariantArtifact<C10Outputs | C10GridOutputs>;
 
-/** The variants side by side: the fitted correlation of each loan type and the size of each simulator length. Pick one to load it. */
+/**
+ * The variants side by side: the fitted correlation of each loan type (real data) and the size of each simulator length (synthetic data), two
+ * cards, each with the badge of its own provenance, since a badge never covers two provenances (E13 ruling 8, R4 C31; it replaces the one card
+ * that carried the loaded variant's badge over both tables, R3 c11 m-P). Pick one to load it.
+ */
 export function C10VariantsTable({ variants, onPick, current }: { variants: Array<{ id: string; title: BiText; v: AnyVariant }>; onPick: (id: string) => void; current: string }) {
   const lang = useShellLang();
-  // the badge is the loaded variant's truth status, not the first row's (R3 c11 m-P: "Real data" on a simulator grid)
-  const card = useCard((variants.find((x) => x.id === current) ?? variants[0])?.v as unknown as VariantArtifact | undefined);
   const loans = variants.filter((x) => x.v.outputs.kind === 'loan-type') as Array<{ id: string; title: BiText; v: VariantArtifact<C10Outputs> }>;
   const grids = variants.filter((x) => x.v.outputs.kind === 'correlation-grid') as Array<{ id: string; title: BiText; v: VariantArtifact<C10GridOutputs> }>;
+  // each card's badge is the truth status of its own variants: the loaded one when it is of the card's kind, else the first of the kind
+  const loanCard = useCard((loans.find((x) => x.id === current) ?? loans[0])?.v as unknown as VariantArtifact | undefined);
+  const gridCard = useCard((grids.find((x) => x.id === current) ?? grids[0])?.v as unknown as VariantArtifact | undefined);
   const backtest99 = (v: VariantArtifact<C10Outputs>) => v.outputs.backtest.rows.find((r) => r.level === 0.99) ?? null;
   const sizeCell = (v: VariantArtifact<C10GridOutputs>) => v.outputs.cells.find((c) => c.role === 'size') ?? null;
   const link = (id: string, title: BiText) => (
     <button type="button" className="ct-linkbutton" onClick={() => onPick(id)}>{pick(title, lang)}</button>
   );
   return (
+    <ViewsRow shares={loans.length > 0 && grids.length > 0 ? [3, 2] : undefined}>
+      {loans.length > 0 ? (
     <PlotCard
       fill
-      title={{ en: 'The loan types and the simulator', es: 'Los tipos de crédito y el simulador' }}
-      {...card}
+      title={{ en: 'The loan types', es: 'Los tipos de crédito' }}
+      {...loanCard}
       note={{
-        en: 'The fitted asset correlation of each Federal Reserve loan type against the IRB correlation of its regulatory class, and the exact size of the correlation test on the simulator at each series length. Pick a row to load it.',
-        es: 'La correlación de activos ajustada de cada tipo de crédito de la Reserva Federal contra la correlación IRB de su clase regulatoria, y el tamaño exacto de la prueba de correlación en el simulador con cada largo de serie. Elija una fila para cargarla.',
+        en: 'The fitted asset correlation of each Federal Reserve loan type against the IRB correlation of its regulatory class. Pick a row to load it.',
+        es: 'La correlación de activos ajustada de cada tipo de crédito de la Reserva Federal contra la correlación IRB de su clase regulatoria. Elija una fila para cargarla.',
       }}
     >
       <ChartOverTable
@@ -232,7 +239,6 @@ export function C10VariantsTable({ variants, onPick, current }: { variants: Arra
           />
         }
       >
-        {loans.length > 0 ? (
           <table className="caos-table ct-wrap-head" data-table="variants-c10-loans">
             <thead>
               <tr>
@@ -256,8 +262,19 @@ export function C10VariantsTable({ variants, onPick, current }: { variants: Arra
               })}
             </tbody>
           </table>
-        ) : null}
-        {grids.length > 0 ? (
+      </ChartOverTable>
+    </PlotCard>
+      ) : null}
+      {grids.length > 0 ? (
+        <PlotCard
+          fill
+          title={{ en: 'The simulator', es: 'El simulador' }}
+          {...gridCard}
+          note={{
+            en: 'The exact size of the correlation test on the simulator at each series length. Pick a row to load it.',
+            es: 'El tamaño exacto de la prueba de correlación en el simulador con cada largo de serie. Elija una fila para cargarla.',
+          }}
+        >
           <table className="caos-table ct-wrap-head" data-table="variants-c10-grids">
             <thead>
               <tr>
@@ -282,9 +299,9 @@ export function C10VariantsTable({ variants, onPick, current }: { variants: Arra
               })}
             </tbody>
           </table>
-        ) : null}
-      </ChartOverTable>
-    </PlotCard>
+        </PlotCard>
+      ) : null}
+    </ViewsRow>
   );
 }
 
@@ -296,11 +313,7 @@ export function C10VariantsView({ sel, onPick }: { sel: C10Sel | null; onPick: (
   const variants = (all.data as unknown as AnyVariant[])
     .filter((v) => v.outputs.kind === 'loan-type' || v.outputs.kind === 'correlation-grid')
     .map((v) => ({ id: v.variant_id, title: entries.find((e) => e.variant_id === v.variant_id)?.short_title ?? { en: v.variant_id, es: v.variant_id }, v }));
-  return (
-    <ViewsRow>
-      <C10VariantsTable variants={variants} onPick={onPick} current={sel.data.variant.variant_id} />
-    </ViewsRow>
-  );
+  return <C10VariantsTable variants={variants} onPick={onPick} current={sel.data.variant.variant_id} />;
 }
 
 /** The case, the Federal Reserve table and the quarters it lacks, the windows; or the simulator and its generator. */

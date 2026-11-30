@@ -42,6 +42,36 @@ export function lossMarks(rung: C10Rung | undefined, level: number, currency: st
   return marks;
 }
 
+/** The quantile at which the loss density's axis ends (E13 ruling 7, R4 C19, C28): the 99.99th percentile of the widest model drawn. */
+export const LOSS_AXIS_QUANTILE = 0.9999;
+
+/** The first grid loss of a curve at which its distribution function reaches p (a point of the document), null when it never does. */
+function lossAtQuantile(c: { loss: readonly number[]; cdf: readonly number[] }, p: number): number | null {
+  const i = c.cdf.findIndex((v) => v >= p);
+  return i < 0 ? null : c.loss[i];
+}
+
+/**
+ * The x grid of the loss density and where it ends. The grid spans the rung in focus (the LHP overlay only where the rung has support, U16-R2
+ * b05 m1) and is cut at the 99.99th percentile of the widest model drawn, so the body of the density is readable and not a spike at the start of
+ * a grid that runs to the far tail. A curve whose distribution function does not reach the quantile on its grid ends where its grid ends. The
+ * document keeps the whole grid: only the drawing is cut, and `truncated` says whether it was.
+ */
+export function lossAxis(
+  own: { loss: readonly number[]; cdf: readonly number[] },
+  overlay: { loss: readonly number[]; cdf: readonly number[] } | null,
+): { grid: number[]; end: number; truncated: boolean } {
+  const own0 = own.loss[0] ?? 0;
+  const own1 = own.loss[own.loss.length - 1] ?? 0;
+  const whole = unionX(own.loss, (overlay?.loss ?? []).filter((x) => x >= own0 && x <= own1));
+  const ends = [lossAtQuantile(own, LOSS_AXIS_QUANTILE) ?? own1];
+  // the overlay is drawn only inside the rung's support, so its end never passes the rung's
+  if (overlay) ends.push(Math.min(lossAtQuantile(overlay, LOSS_AXIS_QUANTILE) ?? Number.POSITIVE_INFINITY, own1));
+  const end = Math.max(...ends);
+  const grid = whole.filter((x) => x <= end);
+  return { grid, end, truncated: grid.length < whole.length };
+}
+
 function NoRung({ sel, reason }: { sel: C10Sel; reason: string }) {
   const lang = useShellLang();
   const card = useCard(sel.data.variant);
@@ -69,11 +99,10 @@ export function LossView({ sel }: { sel: C10Sel | null }) {
   const lhp = rung.id === 'c1-lhp' ? undefined : rungOf(o, 'c1-lhp');
   const overlay = lhp?.evaluated && lhp.distribution ? lhp.distribution : null;
   const d = rung.distribution;
-  // the axis spans the rung in focus: the LHP overlay is drawn only where this rung has support, so a narrow rung is not squeezed into a tenth of the plot (U16-R2 b05 m1)
-  const own0 = d.loss[0] ?? 0;
-  const own1 = d.loss[d.loss.length - 1] ?? 0;
-  const grid = unionX(d.loss, (overlay?.loss ?? []).filter((x) => x >= own0 && x <= own1));
+  // the axis spans the rung in focus up to the stated quantile (E13 ruling 7)
+  const { grid, truncated } = lossAxis(d, overlay);
   const { div, unit } = moneyAxis(grid[grid.length - 1] ?? 0, ccy);
+  const pct = (lang: 'en' | 'es') => formatNumber(LOSS_AXIS_QUANTILE * 100, lang, { decimals: 2 });
   const own = alignTo(d.loss, d.density, grid).map((v) => (v === null ? null : v * div));
   const lhpLine = overlay ? alignTo(overlay.loss, overlay.density, grid).map((v) => (v === null ? null : v * div)) : null;
   const marks = lossMarks(rung, sel.level, ccy);
@@ -95,8 +124,8 @@ export function LossView({ sel }: { sel: C10Sel | null }) {
         title={{ en: 'The loss distribution of the portfolio', es: 'La distribución de pérdidas de la cartera' }}
         {...card}
         note={{
-          en: `${rung.label.en}: the density of the one-year portfolio loss in ${unit.en}, with the expected loss, the VaR and the expected shortfall at ${lv.en} marked and, for a sampled rung, their Monte Carlo standard error. The dashed curve is the large homogeneous portfolio of the first rung: the infinitely granular approximation, which has no name concentration, never the true loss distribution of this portfolio.`,
-          es: `${rung.label.es}: la densidad de la pérdida de la cartera en un año en ${unit.es}, con la pérdida esperada, el VaR y el déficit esperado al ${lv.es} marcados y, para un peldaño muestreado, su error estándar de Monte Carlo. La curva punteada es la cartera homogénea grande del primer peldaño: la aproximación infinitamente granular, que no tiene concentración por nombre, nunca la distribución de pérdidas verdadera de esta cartera.`,
+          en: `${rung.label.en}: the density of the one-year portfolio loss in ${unit.en}, with the expected loss, the VaR and the expected shortfall at ${lv.en} marked and, for a sampled rung, their Monte Carlo standard error. The dashed curve is the large homogeneous portfolio of the first rung: the infinitely granular approximation, which has no name concentration, never the true loss distribution of this portfolio.${truncated ? ` The axis ends at the ${pct('en')}th percentile of the widest model drawn, so the body of the density is readable; the document keeps the whole grid.` : ''}`,
+          es: `${rung.label.es}: la densidad de la pérdida de la cartera en un año en ${unit.es}, con la pérdida esperada, el VaR y el déficit esperado al ${lv.es} marcados y, para un peldaño muestreado, su error estándar de Monte Carlo. La curva punteada es la cartera homogénea grande del primer peldaño: la aproximación infinitamente granular, que no tiene concentración por nombre, nunca la distribución de pérdidas verdadera de esta cartera.${truncated ? ` El eje termina en el percentil ${pct('es')} del modelo más ancho dibujado, para que se lea el cuerpo de la densidad; el documento conserva toda la grilla.` : ''}`,
         }}
       >
         <NoticeFlow notice={o.portfolio.notice}>

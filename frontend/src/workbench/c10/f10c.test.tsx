@@ -119,12 +119,15 @@ describe('U16-F10c, C10 (R3 c11)', () => {
     for (const c of g.cells) for (const e of c.estimators) expect(markup).toContain(formatNumber(e.rmse, 'en', { percent: true, decimals: 2 }).replace(/\s/g, ' '));
   });
 
-  it('m-P: the Variants card carries the truth status of the loaded variant', () => {
+  it('m-P: no card of the Variants view carries the badge of a variant of another provenance (E13 ruling 8: two cards, replacing the loaded variant\'s one badge over both)', () => {
     const variants = [...LOANS, ...GRIDS].map((id) => ({ id, title: { en: id, es: id }, v: committed<VariantArtifact>("C10", `${id}.json`) })) as unknown as Parameters<typeof C10VariantsTable>[0]['variants'];
     for (const current of ['commercial-industrial', 'grid-22']) {
       const markup = html(<C10VariantsTable variants={variants} onPick={() => undefined} current={current} />);
-      const prov = /data-provenance="([^"]+)"/.exec(markup)?.[1];
-      expect(prov, current).toBe(current.startsWith('grid') ? 'synthetic' : 'real');
+      const provs = [...markup.matchAll(/data-provenance="([^"]+)"/g)].map((m) => m[1]);
+      expect(new Set(provs), current).toEqual(new Set(['real', 'synthetic']));
+      // the loan table follows the real badge and the simulator table the synthetic one
+      expect(markup.lastIndexOf('data-provenance="real"'), current).toBeLessThan(markup.indexOf('data-table="variants-c10-loans"'));
+      expect(markup.lastIndexOf('data-provenance="synthetic"'), current).toBeLessThan(markup.indexOf('data-table="variants-c10-grids"'));
     }
   });
 
