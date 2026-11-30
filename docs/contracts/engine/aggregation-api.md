@@ -238,7 +238,7 @@ Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Theory" o
 L_k=F_k^{-1}(U_k),\qquad L=\sum_{k=1}^{K}L_k
 ```
 
-where $`F_k^{-1}`$ is the marginal quantile function in money. Mapping to the signature: $`F_k^{-1}`$ is `ppfs[k]`, $`U`$ is the draw of `simulate_copula_uniforms` for `corr`, `family`, `nu` and `seed`, $`L_k`$ is column `k` of the (S, K) result with $`S`$ equal to `n_draws`, and the row sum of the result is a draw of $`L`$. The code-span statement `L_k = ppf_k(U_k)` is the same equation.
+where $`F_k^{-1}`$ is the marginal quantile function in money. Mapping to the signature: $`F_k^{-1}`$ is `ppfs[k]`, $`U`$ is a draw of the copula of `corr`, `family` and `nu` under `seed`, by the same sampler as `simulate_copula_uniforms`, drawn in chunks of `chunk_size`, $`L_k`$ is column `k` of the (S, K) result with $`S`$ equal to `n_draws`, and the row sum of the result is a draw of $`L`$. The code-span statement `L_k = ppf_k(U_k)` is the same equation.
 
 ### `riskvalidation.aggregation.copulas.t_tail_dependence`
 
@@ -585,7 +585,7 @@ def correlation_stress(base: float, stressed: float, amber: float = 0.10, tolera
 - Light: red when `statistic < -tolerance` (capital falls when a correlation rises); amber when `statistic > amber`; green otherwise.
 - Golden: `base = 100`, `stressed = 105`: `statistic = 0.05`, green; `stressed = 112`: amber; `stressed = 95`: red.
 
-Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Parameters" of the subsection on capital aggregation). The correlation matrix of the case, ordered as credit, market, IRRBB and operational risk, and its stressed version with the market-credit entry raised to 0.8 (the entries are those of the generated numbers of the report, written from the stored case):
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Parameters" of the subsection on capital aggregation). The correlation matrix of the case, ordered as credit, market, IRRBB and operational risk, and its stressed version with the market-credit entry raised to 0.8 (the entries are the C18 input that the bake passes, not a parameter of the function: the committed document `data/derived/C18/models-banco-andino.json`, keys `correlation_matrix_base.matrix` and `correlation_matrix_stress.matrix`):
 
 ```math
 R=\begin{pmatrix} 1.0 & 0.5 & 0.5 & 0.2 \\ 0.5 & 1.0 & 0.5 & 0.2 \\ 0.5 & 0.5 & 1.0 & 0.2 \\ 0.2 & 0.2 & 0.2 & 1.0 \end{pmatrix},\qquad
