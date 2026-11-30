@@ -1350,6 +1350,53 @@
       ]
     },
     {
+      "id": "c05-calibrated-pd-curves-2010",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C05: calibrated PD of five approaches by grade, S&P 2010",
+      "alt": "Calibrated PD of each of the 17 rating grades of the S&P study of C05 for 2010, from five approaches (invariant default profile, invariant accuracy ratio, scaled PDs, scaled likelihood ratio and the 2009 curve unchanged), on a log axis. For BBB the PDs are 0.165, 0.114, 0.131, 0.098 and 0.495 percent; for CCC-C they are 12.971, 14.518, 12.775, 15.576 and 48.354 percent.",
+      "derived_only": "Draws only the PD curve that each of five approaches computes for the 17 grades, 85 engine results; the document also holds the observed default rates and the rating profiles, and none of them is drawn.",
+      "x": {"label": "Grade"},
+      "y": {"label": "Calibrated PD (log scale)", "scale": "log"},
+      "series": [
+        {"label": "Invariant default profile", "document": "data/derived/C05/sp-2010.json", "x": "/outputs/grades", "y": "/outputs/approaches/A1-idp/curve"},
+        {"label": "Invariant accuracy ratio", "document": "data/derived/C05/sp-2010.json", "x": "/outputs/grades", "y": "/outputs/approaches/A2-iar/curve"},
+        {"label": "Scaled PDs", "document": "data/derived/C05/sp-2010.json", "x": "/outputs/grades", "y": "/outputs/approaches/A3-spd/curve"},
+        {"label": "Scaled likelihood ratio", "document": "data/derived/C05/sp-2010.json", "x": "/outputs/grades", "y": "/outputs/approaches/A4-slr/curve"},
+        {"label": "2009 curve unchanged", "document": "data/derived/C05/sp-2010.json", "x": "/outputs/grades", "y": "/outputs/approaches/C1-ipc/curve"}
+      ]
+    },
+    {
+      "id": "c05-ldp-bounds-independent-published",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C05: PD upper bounds of the published example, independent defaults",
+      "alt": "Most prudent upper bound of the PD of grades A, B and C of the published example of C05 (100, 400 and 300 obligors, 0, 2 and 1 defaults) under independent defaults, at the confidence levels 0.5, 0.75, 0.9, 0.95, 0.99 and 0.999, on a log axis. At the level 0.75 the bounds are 0.638, 0.729 and 0.895 percent; at 0.999 they are 1.623, 1.853 and 3.036 percent.",
+      "derived_only": "Draws only the most prudent upper bounds of the PD of the three grades at six confidence levels, 18 values, which the product engine computes from the counts of the example (100, 400 and 300 obligors with 0, 2 and 1 defaults) and from the asset correlation 0.12 of the correlated form; the document also holds the numbers the paper prints, and none of them is drawn.",
+      "x": {"label": "Confidence level"},
+      "y": {"label": "Most prudent upper bound of the PD (log scale)", "scale": "log"},
+      "series": [
+        {"label": "Grade A", "document": "data/derived/C05/ldp-published.json", "x": "/outputs/gammas", "y": "/outputs/bounds/independent/*/0"},
+        {"label": "Grade B", "document": "data/derived/C05/ldp-published.json", "x": "/outputs/gammas", "y": "/outputs/bounds/independent/*/1"},
+        {"label": "Grade C", "document": "data/derived/C05/ldp-published.json", "x": "/outputs/gammas", "y": "/outputs/bounds/independent/*/2"}
+      ]
+    },
+    {
+      "id": "c05-ldp-bounds-correlated-published",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C05: PD upper bounds of the published example, correlated defaults",
+      "alt": "Most prudent upper bound of the PD of grades A, B and C of the published example of C05 (100, 400 and 300 obligors, 0, 2 and 1 defaults) under defaults with an asset correlation of 0.12, at the confidence levels 0.5, 0.75, 0.9, 0.95, 0.99 and 0.999, on a log axis. At the level 0.75 the bounds are 1.415, 1.581 and 1.754 percent; at 0.999 they are 10.075, 10.912 and 13.133 percent.",
+      "derived_only": "Draws only the most prudent upper bounds of the PD of the three grades at six confidence levels, 18 values, which the product engine computes from the counts of the example (100, 400 and 300 obligors with 0, 2 and 1 defaults) and from the asset correlation 0.12 of the correlated form; the document also holds the numbers the paper prints, and none of them is drawn.",
+      "x": {"label": "Confidence level"},
+      "y": {"label": "Most prudent upper bound of the PD (log scale)", "scale": "log"},
+      "series": [
+        {"label": "Grade A", "document": "data/derived/C05/ldp-published.json", "x": "/outputs/gammas", "y": "/outputs/bounds/correlated/*/0"},
+        {"label": "Grade B", "document": "data/derived/C05/ldp-published.json", "x": "/outputs/gammas", "y": "/outputs/bounds/correlated/*/1"},
+        {"label": "Grade C", "document": "data/derived/C05/ldp-published.json", "x": "/outputs/gammas", "y": "/outputs/bounds/correlated/*/2"}
+      ]
+    },
+    {
       "id": "governance-tiers-by-reading",
       "kind": "chart",
       "chart": "bar",
