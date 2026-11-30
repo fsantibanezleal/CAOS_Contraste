@@ -6,7 +6,7 @@
 without the shell's stylesheet, so every file is self-contained: the light palette in a ``<style>`` block, the dark palette in one
 ``@media (prefers-color-scheme: dark)`` block, real text, a generic font family, no variable of the shell and no colour anywhere else.
 
-Two kinds of figure:
+Three kinds of figure:
 
 - ``architecture``: one of the app's architecture drawings (``frontend/src/architecture/*.svg``) made standalone: the shell's tokens
   (``var(--color-*)``, ``var(--font-*)``) become the embedded palette (``scripts/doc_figures_palette.json``, the token values of the
@@ -19,6 +19,19 @@ Two kinds of figure:
   and the reason, and nothing is written, when a document is missing, a pointer does not resolve, a value is not a finite number,
   a series has unequal lengths, a log axis meets a value that is not positive, or a document's licence class keeps it out of the
   repository (``link-only``, ``unusable``; ``derived-only`` only with a ``derived_only`` reason written in the specification).
+- ``diagram``: a flow or decision diagram drawn from its entry, with nothing laid out automatically. The entry holds ``height``
+  (the width is the palette's), ``nodes``, ``edges`` and optional ``sources``. A node is ``{id, role, x, y, w, h, label}`` with whole
+  numbers on the canvas grid and ``label`` a list of text lines; the role picks its colours from the palette and its shape:
+  ``step`` (a rounded box), ``decision`` (a diamond), ``result`` (a pill with a ``good`` outline), ``store`` (a dashed box). An edge
+  is ``{from, to, route, label}``: ``straight`` joins facing sides whose centres are aligned, ``hv`` leaves a side horizontally and
+  arrives at the top or bottom of the target, ``vh`` leaves the top or bottom vertically and arrives at a side; the arrow head is a
+  drawn triangle. ``sources`` lists repository files, each printed as a caption line. A figure fails, naming its id, the node or
+  edge and the reason, and nothing is written, when a role is unknown, a node lies outside the canvas (a 6 px margin) or over the
+  title (y under 38), two nodes come within 4 px, an id repeats, an edge names a missing node, joins a node to itself or repeats,
+  a straight edge is not aligned, an elbow does not fit, a segment is under 14 px, an edge goes through a node, an edge label would
+  cover a node, an edge or another label, a label is empty or holds an em-dash or an arrow, a source file is absent, or a label
+  line does not fit: in a box at 12 px text and 0.6 em per character within the width less 12 px (and the lines within the height
+  less 8 px), in a diamond within the width inscribed at that line.
 
 The output is deterministic: UTF-8, LF endings, no trailing space, the same bytes on every run and machine. ``--check`` writes
 nothing and fails (exit 1) when a committed figure differs from what the specification and the documents give today, when one is
@@ -126,8 +139,8 @@ def read_spec(path: Path) -> list[dict]:
         if fid in seen:
             raise FigureError(fid, "the id appears twice")
         seen.add(fid)
-        if fig.get("kind") not in ("architecture", "chart"):
-            raise FigureError(fid, "kind must be 'architecture' or 'chart'")
+        if fig.get("kind") not in ("architecture", "chart", "diagram"):
+            raise FigureError(fid, "kind must be 'architecture', 'chart' or 'diagram'")
         check_text(fid, "title", fig.get("title"), MAX_TITLE)
         check_text(fid, "alt", fig.get("alt"), MAX_ALT)
     return figures
@@ -565,11 +578,11 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
     return assemble(fig, pal, W, height, out, description), description
 
 
-def assemble(fig: dict, pal: dict, width: int, height: int, body: list[str], description: str, comment: str | None = None) -> str:
+def assemble(fig: dict, pal: dict, width: int, height: int, body: list[str], description: str, comment: str | None = None, style: str | None = None) -> str:
     lines = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" role="img" aria-labelledby="ti de">' % (width, height, width, height)]
     if comment:
         lines.append(f"  <!-- {comment} -->")
-    lines += ["  <style>", style_block(pal), "  </style>"]
+    lines += ["  <style>", style or style_block(pal), "  </style>"]
     lines.append(f'  <title id="ti">{escape(fig["title"].strip())}</title>')
     lines.append(f'  <desc id="de">{escape(description)}</desc>')
     lines += ["  " + b for b in body]
@@ -684,6 +697,323 @@ def convert_architecture(fig: dict, root: Path, pal: dict) -> tuple[str, str]:
     return text, description
 
 
+# --------------------------------------------------------------------------------------------------------------- diagram
+
+ROLES = ("step", "decision", "result", "store")
+ROUTES = ("straight", "hv", "vh")
+CORNER = {"step": 4, "result": 14, "store": 2}   # the rounding of each rectangular role; a decision is a diamond
+NODE_FONT, EDGE_FONT, LINE_H = 12, 11, 15
+HEAD_LEN, HEAD_HALF = 8, 3.5
+MIN_SEGMENT = 14       # a segment shorter than this cannot carry an arrow head and a visible shaft
+MARGIN = 6             # the free band at the edges of the canvas
+TITLE_BAND = 38        # nodes start below the title line
+CLEARANCE = 2          # two nodes keep 2 px each side of their rectangles: 4 px apart at least
+CAPTION_ROW = 14
+MAX_LINE = 60
+MAX_EDGE_LABEL = 24
+MAX_SOURCES = 6
+
+DIAGRAM_STATIC = [
+    "svg { font-family: %(sans)s; }",
+    ".bg { stroke-width: 1; }",
+    ".tt { font-size: 15px; font-weight: 700; }",
+    ".nt { font-size: 12px; }",
+    ".el { font-size: 11px; }",
+    ".cp { font-size: 10px; font-family: %(mono)s; }",
+    ".nd { stroke-width: 1.4; }",
+    ".nd-store { stroke-dasharray: 5 3; }",
+    ".ed { fill: none; stroke-width: 1.6; stroke-linejoin: round; }",
+]
+
+
+def diagram_css(pal: dict, mode: str) -> list[str]:
+    p = pal[mode]
+    return [
+        f".bg {{ fill: {p['surface']}; stroke: {p['border']}; }}",
+        f".tt {{ fill: {p['fg']}; }}",
+        f".nt {{ fill: {p['fg']}; }}",
+        f".el {{ fill: {p['fg-subtle']}; }}",
+        f".cp {{ fill: {p['fg-subtle']}; }}",
+        f".nd-step {{ fill: {p['surface-2']}; stroke: {p['border']}; }}",
+        f".nd-decision {{ fill: {p['accent-soft']}; stroke: {p['accent']}; }}",
+        f".nd-result {{ fill: {p['surface']}; stroke: {p['good']}; }}",
+        f".nd-store {{ fill: {p['surface']}; stroke: {p['accent-2']}; }}",
+        f".ed {{ stroke: {p['fg-subtle']}; }}",
+        f".eh {{ fill: {p['fg-subtle']}; }}",
+    ]
+
+
+def diagram_style(pal: dict) -> str:
+    fonts = {"sans": pal["fonts"]["sans"], "mono": pal["fonts"]["mono"]}
+    lines = ["    " + r % fonts for r in DIAGRAM_STATIC]
+    lines += ["    " + r for r in diagram_css(pal, "light")]
+    lines.append("    @media (prefers-color-scheme: dark) {")
+    lines += ["      " + r for r in diagram_css(pal, "dark")]
+    lines.append("    }")
+    return "\n".join(lines)
+
+
+def whole(fid: str, what: str, value: object, lo: int, hi: int | None = None) -> int:
+    if not isinstance(value, int) or isinstance(value, bool) or value < lo or (hi is not None and value > hi):
+        span = f"a whole number from {lo} to {hi}" if hi is not None else f"a whole number of {lo} or more"
+        raise FigureError(fid, f"{what} must be {span}")
+    return value
+
+
+class Node:
+    """One box of a diagram on the grid of its specification: id, role, rectangle and label lines."""
+
+    def __init__(self, fid: str, spec: object, index: int) -> None:
+        if not isinstance(spec, dict):
+            raise FigureError(fid, f"nodes[{index}] is not an object")
+        nid = spec.get("id")
+        if not isinstance(nid, str) or not ID_RE.match(nid):
+            raise FigureError(fid, f"node id {nid!r} must be lowercase letters, digits and hyphens")
+        self.id = nid
+        if spec.get("role") not in ROLES:
+            raise FigureError(fid, f"node {nid}: role {spec.get('role')!r} is not one of {', '.join(ROLES)}")
+        self.role = spec["role"]
+        self.x = whole(fid, f"node {nid}: x", spec.get("x"), 0)
+        self.y = whole(fid, f"node {nid}: y", spec.get("y"), 0)
+        self.w = whole(fid, f"node {nid}: w", spec.get("w"), 1)
+        self.h = whole(fid, f"node {nid}: h", spec.get("h"), 1)
+        label = spec.get("label")
+        if not isinstance(label, list) or not label:
+            raise FigureError(fid, f"node {nid}: label is missing (a list of text lines)")
+        self.label = [check_text(fid, f"node {nid} label", line, MAX_LINE) for line in label]
+
+    @property
+    def cx(self) -> float:
+        return self.x + self.w / 2
+
+    @property
+    def cy(self) -> float:
+        return self.y + self.h / 2
+
+    @property
+    def right(self) -> int:
+        return self.x + self.w
+
+    @property
+    def bottom(self) -> int:
+        return self.y + self.h
+
+    def fit(self, fid: str) -> None:
+        """Every label line fits the shape at the stated width estimate, or the figure is refused with this node's id."""
+        count = len(self.label)
+        block = count * LINE_H
+        if self.role == "decision":
+            half = self.h / 2
+            for i, line in enumerate(self.label):
+                far = max(abs(-block / 2 + i * LINE_H), abs(-block / 2 + (i + 1) * LINE_H))
+                room = self.w * (1 - far / half) - 4 if far < half else 0.0
+                if tw(line, NODE_FONT) > room:
+                    raise FigureError(fid, f"node {self.id}: the label line {line!r} ({tw(line, NODE_FONT):.0f} px) does not fit the diamond ({room:.0f} px at that line)")
+            return
+        for line in self.label:
+            if tw(line, NODE_FONT) > self.w - 12:
+                raise FigureError(fid, f"node {self.id}: the label line {line!r} ({tw(line, NODE_FONT):.0f} px) does not fit the box ({self.w - 12} px)")
+        if block > self.h - 8:
+            raise FigureError(fid, f"node {self.id}: {count} label lines need {block} px, which does not fit the box ({self.h - 8} px)")
+
+
+def segment_hits(p: tuple[float, float], q: tuple[float, float], rect: tuple[float, float, float, float]) -> bool:
+    """True when the axis-aligned segment p-q meets the rectangle (x0, y0, x1, y1), edges included."""
+    x0, x1 = sorted((p[0], q[0]))
+    y0, y1 = sorted((p[1], q[1]))
+    return x0 <= rect[2] and x1 >= rect[0] and y0 <= rect[3] and y1 >= rect[1]
+
+
+def edge_points(fid: str, a: Node, b: Node, route: str) -> list[tuple[float, float]]:
+    """The polyline of an edge: straight between facing sides whose centres are aligned, or one elbow (hv: leave sideways,
+    arrive vertically; vh: leave vertically, arrive sideways)."""
+    name = f"edge {a.id} to {b.id}"
+    if route == "straight":
+        if abs(a.cx - b.cx) < 0.01:
+            if b.y >= a.bottom:
+                return [(a.cx, a.bottom), (a.cx, b.y)]
+            if b.bottom <= a.y:
+                return [(a.cx, a.y), (a.cx, b.bottom)]
+            raise FigureError(fid, f"{name}: the two nodes share rows, so no vertical edge joins them")
+        if abs(a.cy - b.cy) < 0.01:
+            if b.x >= a.right:
+                return [(a.right, a.cy), (b.x, a.cy)]
+            if b.right <= a.x:
+                return [(a.x, a.cy), (b.right, a.cy)]
+            raise FigureError(fid, f"{name}: the two nodes share columns, so no horizontal edge joins them")
+        raise FigureError(fid, f"{name} is not straight: the centres share neither x nor y (use the route hv or vh, or align the nodes)")
+    if route == "hv":
+        if b.cx >= a.right:
+            start = (a.right, a.cy)
+        elif b.cx <= a.x:
+            start = (a.x, a.cy)
+        else:
+            raise FigureError(fid, f"{name}: no hv elbow, the target's centre lies above or below the source")
+        if b.y >= a.cy:
+            end = (b.cx, b.y)
+        elif b.bottom <= a.cy:
+            end = (b.cx, b.bottom)
+        else:
+            raise FigureError(fid, f"{name}: no hv elbow, the target spans the row of the source's centre")
+        return [start, (b.cx, a.cy), end]
+    if b.cy >= a.bottom:
+        start = (a.cx, a.bottom)
+    elif b.cy <= a.y:
+        start = (a.cx, a.y)
+    else:
+        raise FigureError(fid, f"{name}: no vh elbow, the target's centre lies beside the source")
+    if b.x >= a.cx:
+        end = (b.x, b.cy)
+    elif b.right <= a.cx:
+        end = (b.right, b.cy)
+    else:
+        raise FigureError(fid, f"{name}: no vh elbow, the target spans the column of the source's centre")
+    return [start, (a.cx, b.cy), end]
+
+
+class Edge:
+    def __init__(self, fid: str, spec: object, index: int, nodes: dict[str, Node]) -> None:
+        if not isinstance(spec, dict):
+            raise FigureError(fid, f"edges[{index}] is not an object")
+        src, dst = spec.get("from"), spec.get("to")
+        for end in (src, dst):
+            if end not in nodes:
+                raise FigureError(fid, f"edge {src} to {dst}: unknown node {end!r}")
+        self.src, self.dst = nodes[src], nodes[dst]
+        name = f"edge {src} to {dst}"
+        if src == dst:
+            raise FigureError(fid, f"{name} joins a node to itself")
+        self.route = spec.get("route", "straight")
+        if self.route not in ROUTES:
+            raise FigureError(fid, f"{name}: route {self.route!r} must be one of {', '.join(ROUTES)}")
+        self.label = check_text(fid, f"{name} label", spec["label"], MAX_EDGE_LABEL) if "label" in spec else None
+        self.points = edge_points(fid, self.src, self.dst, self.route)
+        for p, q in zip(self.points, self.points[1:]):
+            if abs(p[0] - q[0]) + abs(p[1] - q[1]) < MIN_SEGMENT:
+                raise FigureError(fid, f"{name} is too short: a segment under {MIN_SEGMENT} px cannot carry its arrow head")
+        self.box: tuple[float, float, float, float] | None = None
+        self.label_at: tuple[float, float, str] | None = None
+        if self.label:
+            p, q = max(zip(self.points, self.points[1:]), key=lambda s: abs(s[0][0] - s[1][0]) + abs(s[0][1] - s[1][1]))
+            width = tw(self.label, EDGE_FONT)
+            if p[1] == q[1]:  # horizontal: centred above the line
+                mid, base = (p[0] + q[0]) / 2, p[1] - 5
+                self.box = (mid - width / 2, base - 9, mid + width / 2, base + 2)
+                self.label_at = (mid, base, "middle")
+            else:  # vertical: to the right of the line, level with its middle
+                mid, base = (p[1] + q[1]) / 2, (p[1] + q[1]) / 2 + 4
+                self.box = (p[0] + 7, base - 9, p[0] + 7 + width, base + 2)
+                self.label_at = (p[0] + 7, base, "start")
+
+
+def arrow_head(p: tuple[float, float], q: tuple[float, float]) -> str:
+    """The head at q of the segment p-q: a drawn triangle (an arrow is never a character)."""
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    length = math.hypot(dx, dy)
+    ux, uy = dx / length, dy / length
+    bx, by = q[0] - ux * HEAD_LEN, q[1] - uy * HEAD_LEN
+    px, py = -uy * HEAD_HALF, ux * HEAD_HALF
+    pts = [(q[0], q[1]), (bx + px, by + py), (bx - px, by - py)]
+    return " ".join(f"{n(x)},{n(y)}" for x, y in pts)
+
+
+def build_diagram(fig: dict, root: Path, pal: dict) -> tuple[str, str]:
+    """(the SVG text, the description): a flow or decision diagram drawn from the nodes and edges of its specification."""
+    fid = fig["id"]
+    width = pal["layout"]["width"]
+    height = whole(fid, "height", fig.get("height"), 120, 2000)
+    if tw(fig["title"], 15) > width - 32:
+        raise FigureError(fid, "the title does not fit the figure width")
+    sources = fig.get("sources", [])
+    if not isinstance(sources, list) or len(sources) > MAX_SOURCES or any(not isinstance(s, str) for s in sources):
+        raise FigureError(fid, f"sources must be a list of at most {MAX_SOURCES} repository paths")
+    for s in sources:
+        if s.startswith("/") or ".." in s.split("/") or "\\" in s or not s.strip():
+            raise FigureError(fid, f"source {s!r} is not a file of the repository")
+        if not (root / s).is_file():
+            raise FigureError(fid, f"source {s} does not exist")
+        if tw(f"Source: {s}", 10) > width - 32:
+            raise FigureError(fid, f"the caption line for source {s} does not fit the figure width")
+    caption_top = height - 8 - len(sources) * CAPTION_ROW
+    limit = caption_top - 6 if sources else height - MARGIN
+    specs = fig.get("nodes")
+    if not isinstance(specs, list) or not specs:
+        raise FigureError(fid, "nodes must be a non-empty list")
+    nodes: dict[str, Node] = {}
+    for i, spec in enumerate(specs):
+        node = Node(fid, spec, i)
+        if node.id in nodes:
+            raise FigureError(fid, f"node {node.id} appears twice")
+        nodes[node.id] = node
+        if node.x < MARGIN or node.right > width - MARGIN or node.bottom > limit:
+            raise FigureError(fid, f"node {node.id} lies outside the canvas (x {MARGIN} to {width - MARGIN}, y to {limit})")
+        if node.y < TITLE_BAND:
+            raise FigureError(fid, f"node {node.id} would cover the title (y must be at least {TITLE_BAND})")
+        node.fit(fid)
+    items = list(nodes.values())
+    for i, a in enumerate(items):
+        for b in items[i + 1:]:
+            if a.x - CLEARANCE < b.right + CLEARANCE and b.x - CLEARANCE < a.right + CLEARANCE and a.y - CLEARANCE < b.bottom + CLEARANCE and b.y - CLEARANCE < a.bottom + CLEARANCE:
+                raise FigureError(fid, f"node {a.id} overlaps node {b.id}")
+    especs = fig.get("edges")
+    if not isinstance(especs, list):
+        raise FigureError(fid, "edges must be a list")
+    edges: list[Edge] = []
+    seen: set[tuple[str, str]] = set()
+    for i, spec in enumerate(especs):
+        edge = Edge(fid, spec, i, nodes)
+        if (edge.src.id, edge.dst.id) in seen:
+            raise FigureError(fid, f"edge {edge.src.id} to {edge.dst.id} appears twice")
+        seen.add((edge.src.id, edge.dst.id))
+        for p, q in zip(edge.points, edge.points[1:]):
+            for node in items:
+                if segment_hits(p, q, (node.x + 1, node.y + 1, node.right - 1, node.bottom - 1)):
+                    raise FigureError(fid, f"edge {edge.src.id} to {edge.dst.id} goes through the node {node.id}")
+        edges.append(edge)
+    for k, edge in enumerate(edges):
+        if edge.box is None:
+            continue
+        name = f"edge {edge.src.id} to {edge.dst.id}"
+        x0, y0, x1, y1 = edge.box
+        if x0 < MARGIN or x1 > width - MARGIN or y0 < MARGIN or y1 > limit:
+            raise FigureError(fid, f"{name}: the label {edge.label!r} does not fit the canvas beside its arrow")
+        for node in items:
+            if x0 < node.right and x1 > node.x and y0 < node.bottom and y1 > node.y:
+                raise FigureError(fid, f"{name}: the label {edge.label!r} does not fit beside its arrow, it would cover the node {node.id}")
+        for other in edges:
+            if other is not edge and any(segment_hits(p, q, edge.box) for p, q in zip(other.points, other.points[1:])):
+                raise FigureError(fid, f"{name}: the label {edge.label!r} would be crossed by the edge {other.src.id} to {other.dst.id}")
+        for other in edges[k + 1:]:
+            if other.box and x0 < other.box[2] and x1 > other.box[0] and y0 < other.box[3] and y1 > other.box[1]:
+                raise FigureError(fid, f"{name}: the label {edge.label!r} overlaps the label of the edge {other.src.id} to {other.dst.id}")
+
+    out: list[str] = []
+    add = out.append
+    add(f'<rect class="bg" x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="6"/>')
+    add(f'<text class="tt" x="16" y="26">{escape(fig["title"].strip())}</text>')
+    for edge in edges:
+        d = " L".join(f"{n(x)} {n(y)}" for x, y in edge.points)
+        add(f'<path class="ed" d="M{d}"/>')
+        add(f'<polygon class="eh" points="{arrow_head(edge.points[-2], edge.points[-1])}"/>')
+    for node in items:
+        if node.role == "decision":
+            pts = f"{n(node.cx)},{node.y} {node.right},{n(node.cy)} {n(node.cx)},{node.bottom} {node.x},{n(node.cy)}"
+            add(f'<polygon class="nd nd-decision" points="{pts}"/>')
+        else:
+            add(f'<rect class="nd nd-{node.role}" x="{node.x}" y="{node.y}" width="{node.w}" height="{node.h}" rx="{CORNER[node.role]}"/>')
+        count = len(node.label)
+        for i, line in enumerate(node.label):
+            add(f'<text class="nt" x="{n(node.cx)}" y="{n(node.cy + (i - (count - 1) / 2) * LINE_H + 4)}" text-anchor="middle">{escape(line)}</text>')
+    for edge in edges:
+        if edge.label_at:
+            x, y, anchor = edge.label_at
+            add(f'<text class="el" x="{n(x)}" y="{n(y)}" text-anchor="{anchor}">{escape(edge.label)}</text>')
+    for i, s in enumerate(sources):
+        add(f'<text class="cp" x="16" y="{caption_top + (i + 1) * CAPTION_ROW - 3}">{escape("Source: " + s)}</text>')
+    description = fig["alt"].strip()
+    return assemble(fig, pal, width, height, out, description, style=diagram_style(pal)), description
+
+
 # ------------------------------------------------------------------------------------------------------------- driver
 
 def build_all(root: Path, spec_path: Path, palette_path: Path, only: list[str] | None = None) -> dict[str, str]:
@@ -701,6 +1031,8 @@ def build_all(root: Path, spec_path: Path, palette_path: Path, only: list[str] |
             continue
         if fig["kind"] == "architecture":
             out[fig["id"]], _ = convert_architecture(fig, root, pal)
+        elif fig["kind"] == "diagram":
+            out[fig["id"]], _ = build_diagram(fig, root, pal)
         else:
             out[fig["id"]], _ = build_chart(fig, docs, pal)
     return out

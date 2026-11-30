@@ -15,7 +15,7 @@ standard library only).
 | `precompute.sh` / `precompute.ps1` | forwards to external generation; `--release` (`-Release`) explicitly promotes the validated staged set, never CI |
 | `dev.sh` / `dev.ps1`, `smoke.sh` / `smoke.ps1` | local development and a sandboxed smoke run |
 | `instantiate.py` | makes a product from the template (identity, licence, version, deploy place) |
-| `make_doc_figures.py` | writes every wiki figure (`docs/figures/<id>.svg`) from `docs/figures/figures.json`: an architecture drawing made standalone with the shell's palette embedded (`doc_figures_palette.json`), or a line, step, bar or points chart read by JSON pointer from the committed documents of `data/derived/`, each with a light and a dark palette, a caption naming its document and hash; `--check` fails on a stale, missing or unlisted figure (standard library only) |
+| `make_doc_figures.py` | writes every wiki figure (`docs/figures/<id>.svg`) from `docs/figures/figures.json`: an architecture drawing made standalone with the shell's palette embedded (`doc_figures_palette.json`), or a line, step, bar or points chart read by JSON pointer from the committed documents of `data/derived/`, or a flow or decision diagram drawn from the nodes, edges and positions of its entry (nothing laid out automatically, a label that does not fit is refused), each with a light and a dark palette, a caption naming its document and hash or its source files; `--check` fails on a stale, missing or unlisted figure (standard library only) |
 
 ## Guards
 

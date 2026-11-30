@@ -64,6 +64,35 @@ def chart(fid="c1", chart_kind="line", **over):
     return fig
 
 
+def node(nid, role, x, y, w, h, *label):
+    return {"id": nid, "role": role, "x": x, "y": y, "w": w, "h": h, "label": list(label)}
+
+
+def diagram(fid="dg-1", **over):
+    """A flow on a grid: a step, a decision, a result, a store, a straight edge, a vertical-then-horizontal elbow and a
+    horizontal-then-vertical elbow, with edge labels."""
+    fig = {
+        "id": fid, "kind": "diagram", "title": "A fixture diagram", "alt": "A diagram of a fixture flow.", "height": 380,
+        "nodes": [
+            node("s1", "step", 20, 50, 200, 44, "Read the input"),
+            node("d1", "decision", 20, 118, 200, 60, "Is it valid?"),
+            node("r1", "result", 300, 126, 200, 44, "Accept", "write the record"),
+            node("st", "store", 20, 218, 200, 44, "The record"),
+            node("t2", "step", 560, 200, 140, 44, "Second step"),
+            node("t3", "step", 300, 300, 200, 44, "Third step"),
+        ],
+        "edges": [
+            {"from": "s1", "to": "d1", "label": "next"},
+            {"from": "d1", "to": "r1", "label": "yes"},
+            {"from": "d1", "to": "st", "label": "no"},
+            {"from": "r1", "to": "t2", "route": "vh"},
+            {"from": "st", "to": "t3", "route": "hv", "label": "then"},
+        ],
+    }
+    fig.update(over)
+    return fig
+
+
 def tree(tmp: Path, figures: list[dict], doc=DOC) -> Path:
     (tmp / "data/derived/T").mkdir(parents=True)
     (tmp / DOC_REL).write_text(json.dumps(doc), encoding="utf-8")
@@ -268,6 +297,7 @@ def every_figure(tmp: Path) -> dict[str, str]:
             chart(fid="ch-bar", chart_kind="bar", series=[{"label": "c", "document": DOC_REL, "x": "/names", "y": "/counts"}])
             for k in ("line", "step", "bar", "points")]
     figs.append({"id": "arch-1", "kind": "architecture", "source": "frontend/src/architecture/01-x.svg", "title": "A converted drawing", "alt": "A drawing with one box."})
+    figs.append(diagram())
     tree(tmp, figs)
     return build(tmp)
 
@@ -389,6 +419,167 @@ def test_the_hash_of_a_document_ignores_crlf(tmp_path):
 
 def test_the_committed_figures_equal_the_specification_today():
     assert GEN.main(["--check"]) == 0
+
+
+# ---------------------------------------------------------------------------------------- diagram kind (E16-0b, RP-044)
+
+def by_id(fig: dict, nid: str) -> dict:
+    return next(n for n in fig["nodes"] if n["id"] == nid)
+
+
+def test_a_diagram_is_well_formed_with_title_description_every_label_and_every_edge_label(tmp_path):
+    tree(tmp_path, [diagram()])
+    root = ET.fromstring(build(tmp_path)["dg-1"])
+    assert root.tag == f"{SVG}svg" and root.get("role") == "img" and root.get("viewBox") == "0 0 720 380"
+    assert root.find(f"{SVG}title").text == "A fixture diagram"
+    assert root.find(f"{SVG}desc").text == "A diagram of a fixture flow."
+    texts = [t.text for t in root.iter(f"{SVG}text")]
+    for want in ("A fixture diagram", "Read the input", "Is it valid?", "Accept", "write the record", "The record", "next", "yes", "no", "then"):
+        assert want in texts, (want, texts)
+
+
+def test_a_diagram_draws_each_role_its_own_shape_and_one_head_per_edge(tmp_path):
+    tree(tmp_path, [diagram()])
+    root = ET.fromstring(build(tmp_path)["dg-1"])
+    by_class: dict[str, list[ET.Element]] = {}
+    for el in root.iter():
+        for c in (el.get("class") or "").split():
+            by_class.setdefault(c, []).append(el)
+    assert [e.tag for e in by_class["nd-decision"]] == [f"{SVG}polygon"]
+    assert len(by_class["nd-decision"][0].get("points").split()) == 4  # a diamond
+    for role in ("step", "result", "store"):
+        assert all(e.tag == f"{SVG}rect" for e in by_class[f"nd-{role}"]), role
+    assert len(by_class["nd-step"]) == 3 and len(by_class["nd-result"]) == 1 and len(by_class["nd-store"]) == 1
+    assert len(by_class["ed"]) == 5 and len(by_class["eh"]) == 5  # five edges, each with a drawn head
+
+
+def test_a_straight_edge_and_both_elbows_are_drawn_between_the_anchors_of_their_nodes(tmp_path):
+    tree(tmp_path, [diagram()])
+    text = build(tmp_path)["dg-1"]
+    ds = re.findall(r'<path class="ed" d="([^"]+)"', text)
+    assert "M120 94 L120 118" in ds  # s1 bottom centre to d1 top centre
+    assert "M220 148 L300 148" in ds  # d1 right vertex to r1 left side
+    assert "M400 170 L400 222 L560 222" in ds  # vertical first, then horizontal into the left side of t2
+    assert "M220 240 L400 240 L400 300" in ds  # horizontal first, then vertical into the top of t3
+
+
+def test_a_diagram_with_sources_prints_one_caption_line_per_source(tmp_path):
+    tree(tmp_path, [diagram(sources=["scripts/doc_figures_palette.json"])])
+    texts = [t.text for t in ET.fromstring(build(tmp_path)["dg-1"]).iter(f"{SVG}text")]
+    assert "Source: scripts/doc_figures_palette.json" in texts
+
+
+def test_two_diagram_builds_give_the_same_bytes(tmp_path):
+    tree(tmp_path, [diagram()])
+    first = build(tmp_path)["dg-1"]
+    assert first == build(tmp_path)["dg-1"]
+    assert first.endswith("</svg>\n") and "\r" not in first
+
+
+def moved(nid, **kw):
+    def fn(fig):
+        by_id(fig, nid).update(kw)
+    return fn
+
+
+def relabel(nid, label):
+    return moved(nid, label=label)
+
+
+def edge0(**kw):
+    def fn(fig):
+        fig["edges"][0].update(kw)
+    return fn
+
+
+def add_edge(**e):
+    def fn(fig):
+        fig["edges"].append(e)
+    return fn
+
+
+LONG = "A label far too long for its box"
+REFUSALS = [
+    (moved("d1", role="oval"), "role 'oval'", "d1"),
+    (moved("r1", x=600), "outside the canvas", "r1"),
+    (moved("r1", y=360), "outside the canvas", "r1"),
+    (moved("s1", y=10), "title", "s1"),
+    (moved("r1", x=100, y=130), "overlaps", "r1"),
+    (moved("t3", w=0), "w must be", "t3"),
+    (moved("t3", w=200.5), "w must be", "t3"),
+    (moved("t3", id="s1"), "appears twice", "s1"),
+    (moved("t3", id="Bad Id"), "node id", "Bad Id"),
+    (relabel("s1", [LONG]), "does not fit", "s1"),
+    (relabel("d1", ["Is this value a valid one?"]), "does not fit", "d1"),
+    (relabel("r1", ["one", "two", "three", "four"]), "does not fit", "r1"),
+    (relabel("s1", []), "label is missing", "s1"),
+    (relabel("s1", [""]), "label is missing", "s1"),
+    (relabel("s1", "a string"), "label is missing", "s1"),
+    (relabel("s1", ["Next " + chr(0x2192) + " step"]), "an arrow", "s1"),
+    (relabel("s1", ["Dash " + chr(0x2014) + " here"]), "em-dash", "s1"),
+    (edge0(to="nowhere"), "unknown node 'nowhere'", "nowhere"),
+    (edge0(**{"from": "nowhere"}), "unknown node 'nowhere'", "nowhere"),
+    (edge0(route="arc"), "route", "s1"),
+    (edge0(label=LONG * 3), "label", "s1"),
+    (edge0(label=""), "label is missing", "s1"),
+    (edge0(to="r1"), "not straight", "r1"),
+    (add_edge(**{"from": "s1", "to": "st"}), "goes through the node d1", "d1"),
+    (add_edge(**{"from": "s1", "to": "s1"}), "itself", "s1"),
+    (add_edge(**{"from": "s1", "to": "d1", "label": "again"}), "twice", "d1"),
+    (add_edge(**{"from": "r1", "to": "d1", "route": "hv"}), "elbow", "d1"),
+    (moved("d1", y=102), "too short", "d1"),
+    ({"height": 200}, "outside the canvas", "st"),
+    ({"height": 5000}, "height", "dg-1"),
+    ({"nodes": []}, "nodes", "dg-1"),
+    ({"edges": "x"}, "edges", "dg-1"),
+    ({"sources": ["docs/nowhere.py"]}, "does not exist", "docs/nowhere.py"),
+    ({"sources": ["../escape.py"]}, "repository", "../escape.py"),
+]
+
+
+@pytest.mark.parametrize("change,needle,named", REFUSALS)
+def test_a_diagram_that_cannot_be_drawn_names_the_figure_the_node_and_the_reason_and_writes_nothing(tmp_path, change, needle, named, capsys):
+    fig = diagram()
+    if callable(change):
+        change(fig)
+    else:
+        fig.update(change)
+    tree(tmp_path, [fig])
+    err = fail_of(tmp_path)
+    assert err.fid == "dg-1" and needle in err.reason and named in str(err), err
+    assert GEN.main(["--root", str(tmp_path)]) == 1
+    assert not list((tmp_path / "docs/figures").glob("*.svg"))
+    assert "nothing was written" in capsys.readouterr().out
+
+
+def test_the_control_of_the_refusals_is_a_valid_diagram(tmp_path):
+    tree(tmp_path, [diagram()])
+    assert "dg-1" in build(tmp_path)
+
+
+def test_a_diagram_label_that_just_fits_is_drawn_and_one_character_more_is_refused(tmp_path):
+    # a step box of width 200 holds (200 - 12) / (12 * 0.6) = 26 characters
+    fits = diagram()
+    by_id(fits, "s1")["label"] = ["x" * 26]
+    tree(tmp_path, [fits])
+    assert "dg-1" in build(tmp_path)
+    over = diagram()
+    by_id(over, "s1")["label"] = ["x" * 27]
+    other = tmp_path / "o"
+    other.mkdir()
+    tree(other, [over])
+    assert "s1" in fail_of(other).reason
+
+
+def test_the_existing_kinds_are_unchanged_by_the_third_kind(tmp_path):
+    figs = [chart(), {"id": "arch-1", "kind": "architecture", "source": "frontend/src/architecture/01-x.svg", "title": "T", "alt": "A."}]
+    tree(tmp_path, figs)
+    alone = build(tmp_path)
+    other = tmp_path / "o"
+    other.mkdir()
+    tree(other, [*figs, diagram()])
+    assert {k: v for k, v in build(other).items() if k != "dg-1"} == alone
+    assert GEN.main(["--check"]) == 0  # the committed figures (every kind) still equal what the specification gives
 
 
 # ------------------------------------------------------------------------------------------------------------- palette
