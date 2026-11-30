@@ -24,6 +24,19 @@ Read it as: on 9,000 obligors the champion assigned an average PD of 21.91% and 
 prior the posterior probability that the true rate is below the applied PD is 0.31, so there is no evidence of
 under-estimation.
 
+That reading is the Jeffreys test's definition applied to the row. For a grade (here the portfolio) with $N$ obligors, $D$
+defaults and a probability of default $\mathrm{PD}$ applied, the test gives the true probability the prior
+Beta$(1/2,1/2)$, so that its posterior is Beta$(D+\tfrac12,N-D+\tfrac12)$, and the p-value is the posterior probability that
+the true probability is below the one applied,
+
+$$
+p_{\mathrm{J}}=F_{\mathrm{Beta}(D+\frac12,\,N-D+\frac12)}(\mathrm{PD}),
+$$
+
+with $F$ the distribution function of the posterior. The null is that the applied probability is not below the true one,
+so a small $p_{\mathrm{J}}$ means the PD applied is too low. In the row, $N$ is the `n` (9,000), $D$ the `n_events` (1,991)
+and $\mathrm{PD}$ the applied PD (21.91%); the result is the p-value of 0.3095.
+
 ## The lights are policy, not regulation
 
 Green, amber and red come from the thresholds in the engine's versioned policy file: conventional 5% and 1%
@@ -34,6 +47,35 @@ unless the artifact carries a regulatory paragraph for it (CT-104), and the App'
 amber and red levels and re-lights every committed result the same way the engine does. A light that is
 `not_evaluated` means the policy holds no threshold for the test (a descriptive measure) or the statistic is
 undefined (a grade with no obligors); `error` means the test raised, with the exception in `notes`.
+
+The classification is one of two rules, by the kind of the test. A test with a p-value is coloured by the p-value, a test
+with a metric by the metric,
+
+$$
+\text{light}=\begin{cases}\text{red}&p<\alpha_{\mathrm{red}}\\ \text{amber}&p<\alpha_{\mathrm{amber}}\\ \text{green}&\text{otherwise}\end{cases}
+\qquad\text{and}\qquad
+\text{light}=\begin{cases}\text{red}&m\ge m_{\mathrm{red}}\\ \text{amber}&m\ge m_{\mathrm{amber}}\\ \text{green}&\text{otherwise,}\end{cases}
+$$
+
+where $p$ is the p-value, $m$ the metric, $\alpha_{\mathrm{amber}}=0.05$ and $\alpha_{\mathrm{red}}=0.01$ in the default
+policy, and the cut points $m_{\mathrm{amber}}$ and $m_{\mathrm{red}}$ of a metric rule are those of the policy. The row
+above (`alpha_amber` 0.05, `alpha_red` 0.01, p-value 0.3095) is green under the first rule. A test that cannot be
+evaluated returns the light `not_evaluated` with its reason and no number; it is never coloured.
+
+A multi-year test colours years instead of grades: the traffic-lights test colours the standardised default rate of each
+year, $R_t=(D_t-N_tp_t)/\sqrt{N_tp_t(1-p_t)}$, green, yellow, orange or red at fixed cut-offs of the normal law. Under the
+null the colour counts $(A_g,A_y,A_o,A_r)$ over the $T$ years are multinomial; the profiles are ordered by
+
+$$
+V=1000A_g+100A_y+10A_o+A_r,
+$$
+
+and the p-value is $P[V\le V_{\mathrm{obs}}]$, computed by exact multinomial enumeration, with $V_{\mathrm{obs}}$ the value
+of the observed profile. A single-snapshot case such as C01 has no such count, so its artifacts carry no row of this test.
+
+**Where the full treatment is:** the technical report, in `manuscripts/contraste-technical-report/sections/16-validation-tests.tex`
+("The test catalogue": equations `vt-light`, `vt-jeffreys` and `vt-traffic`). The report's figure of the lights by case is
+not reproduced in the wiki.
 
 ## Findings and severity
 
