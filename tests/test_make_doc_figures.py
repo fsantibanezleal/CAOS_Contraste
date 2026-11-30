@@ -1475,3 +1475,98 @@ def test_a_box_on_a_log_axis_needs_positive_numbers(tmp_path):
     tree(tmp_path, [box_chart(fid="bx3", y={"label": "v", "scale": "log"}, series=[box_series("/rows/*", min="/rows/*/mn")])], {**BOX, "rows": [{**r, "mn": 0.0} for r in BOX["rows"]]})
     err = fail_of(tmp_path)
     assert err.fid == "bx3" and "log axis" in err.reason
+
+
+# ---- capability 12: matrix
+
+MAT = {"provenance": {"licence_classes": {}}, "rows": ["r1", "r2", "r3"], "cols": ["c1", "c2", "c3", "c4"],
+       "cells": [[0.1, 0.2, 0.35, 0.9], [0.5, None, 0.05, 0.4], [0.8, 0.6, 0.3, 0.15]],
+       "flat": [{"r": "r1", "c": "c2", "v": 1}, {"r": "r2", "c": "c1", "v": 2}, {"r": "r3", "c": "c4", "v": 3}, {"r": "r1", "c": "c1", "v": 1}],
+       "wide": [[0.123456789 * (i + 1) for i in range(20)]], "many": [[0.1, 0.2, 0.3, 0.4], [0.5, 0.6, 0.7, 0.8], [0.9, 1.0, 1.1, 1.2]]}
+
+
+def matrix(fid="mx1", **over):
+    fig = {"id": fid, "kind": "chart", "chart": "matrix", "title": "A fixture matrix", "alt": "A matrix of fixture values.",
+           "x": {"label": "columns"}, "y": {"label": "rows"}, "document": DOC_REL, "rows": "/rows", "cols": "/cols", "cells": "/cells", "levels": [0.2, 0.5]}
+    fig.update(over)
+    return fig
+
+
+def mx_cells(text: str):
+    """(class, text) of every cell in row order: a rect of class m1..m5 or me, and the text drawn at its centre."""
+    root = ET.fromstring(text)
+    rects = [r for r in root.iter(f"{SVG}rect") if re.fullmatch(r"m[1-5e]", r.get("class") or "") and float(r.get("height")) == 28]
+    texts = [t for t in root.iter(f"{SVG}text") if t.get("class") in ("mt", "tk me-t")]
+    out = []
+    for r in rects:
+        cx, cy = float(r.get("x")) + float(r.get("width")) / 2, float(r.get("y")) + float(r.get("height")) / 2
+        hit = [t.text for t in texts if abs(float(t.get("x")) - cx) < 0.6 and abs(float(t.get("y")) - cy) < 8]
+        out.append((r.get("class"), hit[0] if len(hit) == 1 else None))
+    return out
+
+
+def test_a_matrix_fills_each_cell_from_a_ramp_by_its_level_and_every_cell_carries_its_value_as_text(tmp_path):
+    tree(tmp_path, [matrix()], MAT)
+    text = build(tmp_path)["mx1"]
+    cells = mx_cells(text)
+    assert len(cells) == 12
+    assert [c for c, _ in cells] == ["m1", "m2", "m2", "m3", "m3", "me", "m1", "m2", "m3", "m3", "m2", "m1"]
+    assert all(t is not None for _, t in cells), cells                            # colour is never the only carrier
+    assert [t for _, t in cells][:4] == ["0.1", "0.2", "0.35", "0.9"] and cells[5][1] == "n/a"
+    style = style_of(text)
+    light = style.split("@media")[0]
+    palette = json.loads(PALETTE.read_text(encoding="utf-8"))["light"]
+    for j in (1, 2, 3):
+        assert f".m{j} {{ fill: {palette[f'step-{j}']}" in light
+    assert "1 cell" in text and "n/a" in text                                      # the description says one cell has no value
+    texts = [t.text for t in ET.fromstring(text).iter(f"{SVG}text")]
+    assert "below 0.2" in texts and "0.2 to below 0.5" in texts and "0.5 or more" in texts      # the legend names the levels
+    assert [t for t in texts if t in ("r1", "r2", "r3")] == ["r1", "r2", "r3"] and all(c in texts for c in MAT["cols"])
+    assert build(tmp_path)["mx1"] == text
+
+
+def test_without_levels_the_distinct_committed_values_are_the_levels_when_there_are_at_most_five(tmp_path):
+    fig = matrix(cells="/small", levels=None)
+    del fig["levels"]
+    tree(tmp_path, [fig], {**MAT, "small": [[1, 2, 3, 1], [2, 3, 1, 2], [3, 1, 2, 3]]})
+    text = build(tmp_path)["mx1"]
+    assert [c for c, _ in mx_cells(text)][:3] == ["m1", "m2", "m3"]
+    texts = [t.text for t in ET.fromstring(text).iter(f"{SVG}text")]
+    assert "1" in texts and "2" in texts and "3" in texts
+
+
+def test_cells_may_be_given_as_row_col_value_pointers_over_one_list_and_a_missing_cell_is_n_a(tmp_path):
+    fig = matrix(cells={"row": "/flat/*/r", "col": "/flat/*/c", "value": "/flat/*/v"}, levels=[2])
+    tree(tmp_path, [fig], {**MAT, "flat": MAT["flat"][:3]})
+    cells = mx_cells(build(tmp_path)["mx1"])
+    assert cells[1] == ("m1", "1") and cells[4] == ("m2", "2") and cells[11] == ("m2", "3") and cells[0] == ("me", "n/a")
+    assert sum(1 for c, _ in cells if c == "me") == 9
+
+
+def test_rows_and_columns_may_be_literal_lists(tmp_path):
+    tree(tmp_path, [matrix(rows=["a", "b", "c"], cols=[1, 2, 3, 4])], MAT)
+    texts = [t.text for t in ET.fromstring(build(tmp_path)["mx1"]).iter(f"{SVG}text")]
+    assert "a" in texts and "4" in texts
+
+
+@pytest.mark.parametrize("over,doc,needle", [
+    ({"levels": [0.1, 0.2, 0.3, 0.4, 0.5]}, MAT, "at most 4"),
+    ({"levels": [0.5, 0.2]}, MAT, "strictly increasing"),
+    ({"levels": ["a"]}, MAT, "numbers"),
+    ({"cells": "/many", "levels": None}, MAT, "more than five distinct values"),
+    ({"cells": "/cells", "rows": "/cols"}, MAT, "3 rows"),
+    ({"rows": ["a", "a", "b"]}, MAT, "duplicate row label 'a'"),
+    ({"cols": "/cols", "cells": {"row": "/flat/*/r", "col": "/flat/*/c", "value": "/flat/*/v"}, "rows": "/rows"}, {**MAT, "flat": MAT["flat"] + [MAT["flat"][0]]}, "twice"),
+    ({"cells": {"row": "/flat/*/r", "col": "/flat/*/c", "value": "/flat/*/v"}}, {**MAT, "flat": [{"r": "zz", "c": "c1", "v": 1}]}, "no row 'zz'"),
+    ({"cells": {"row": "/flat/*/r", "col": "/flat/*/c"}}, MAT, "needs row, col and value"),
+    ({"rows": ["r"], "cells": "/wide", "cols": "/wide0"}, {**MAT, "wide0": [str(i) for i in range(20)]}, "does not fit its cell"),
+    ({"cells": "/nowhere"}, MAT, "does not resolve"),
+    ({"cells": "/rows"}, MAT, "rows of numbers"),
+])
+def test_a_matrix_that_cannot_be_drawn_fails_naming_the_figure_and_the_reason(tmp_path, over, doc, needle):
+    fig = matrix(fid="mx2", **over)
+    if fig.get("levels") is None:
+        fig.pop("levels", None)
+    tree(tmp_path, [fig], doc)
+    err = fail_of(tmp_path)
+    assert err.fid == "mx2" and needle in err.reason, err

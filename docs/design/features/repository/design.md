@@ -163,3 +163,16 @@ quantile, so the whiskers may be the committed 5th and 95th percentiles) as poin
    "median": "/outputs/cells/0/capital/lda_lognormal/ratio_to_truth/median", "q3": "/outputs/cells/0/capital/lda_lognormal/ratio_to_truth/p75",
    "max": "/outputs/cells/0/capital/lda_lognormal/ratio_to_truth/p95"}]}
 ```
+
+**Matrix.** `"chart": "matrix"` draws a grid of committed numbers: `rows` and `cols` (pointers to label lists or literal lists), `cells`
+(a pointer to a list of rows of numbers, or `{row, col, value}` pointers over one list; a cell the list lacks reads `n/a`), and `levels`
+(up to four increasing thresholds; without them the distinct committed values, when there are at most five). Each cell is filled from the
+palette's step-1 to step-5 ramp and carries its value as text, and a legend names the levels. The governance tier rule (materiality by
+complexity) would be written this way once its 5 by 5 matrix of tiers is a committed list; today the documents commit the tier of each
+reading of one entry (`/outputs/entries/0/tier_block/tier_sensitivity/*/m`, `c`, `tier`), which the `{row, col, value}` form reads.
+
+```json
+{"chart": "matrix", "x": {"label": "Complexity score C"}, "y": {"label": "Materiality score M"}, "document": "data/derived/governance/inventory.json",
+ "rows": [0, 1, 2, 3, 4], "cols": [0, 1, 2, 3, 4],
+ "cells": {"row": "/outputs/entries/0/tier_block/tier_sensitivity/*/m", "col": "/outputs/entries/0/tier_block/tier_sensitivity/*/c", "value": "/outputs/entries/0/tier_block/tier_sensitivity/*/tier"}}
+```

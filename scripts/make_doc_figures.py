@@ -110,6 +110,17 @@ values only):
    beside others, a pointer is missing or the lists differ in length, an outlier is not a number, a category repeats, or a log axis
    meets a number that is not positive.
 
+12. ``chart: "matrix"``: ``{document, rows, cols, cells, levels}`` beside ``x.label`` (the columns) and ``y.label`` (the rows). ``rows`` and
+   ``cols`` are pointers to lists of labels or literal lists; ``cells`` is a pointer to a list of rows of numbers (null allowed),
+   or ``{row, col, value}``, three pointers over one list (a cell the list does not hold is ``n/a``). Each cell is filled from the
+   ramp of the palette's ``step-1`` to ``step-5`` tokens by level and carries its value as text (up to four significant digits;
+   the text is ``accent-fg`` on the cell; a null cell is empty and reads ``n/a``), the column labels follow the rule of
+   capability 4, and a legend names the levels. ``levels`` is a list of at most four increasing thresholds (below the first,
+   each interval, the last or more); without it the distinct committed values are the levels, when there are at most five. A figure
+   fails when the shape of ``cells`` does not fit the labels, a label repeats, a row or column name is unknown or a cell repeats,
+   the thresholds are not increasing or more than four, more than five distinct values come without ``levels``, or a value does not
+   fit its cell (``does not fit its cell``).
+
 The output is deterministic: UTF-8, LF endings, no trailing space, the same bytes on every run and machine. ``--check`` writes
 nothing and fails (exit 1) when a committed figure differs from what the specification and the documents give today, when one is
 missing, or when ``docs/figures/`` holds an SVG the specification does not list: a re-baked document cannot leave a stale figure.
@@ -136,7 +147,7 @@ ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 TOKEN_RE = re.compile(r"var\(\s*--([a-z0-9-]+)\s*\)")
 BARRED_CLASSES = {"link-only", "unusable"}
-CHART_KINDS = ("line", "step", "bar", "points", "histogram", "box")
+CHART_KINDS = ("line", "step", "bar", "points", "histogram", "box", "matrix")
 BOX_KEYS = ("min", "q1", "median", "q3", "max")
 TOKENS = ("bg", "surface", "surface-2", "border", "fg", "fg-subtle", "fg-faint", "accent", "accent-fg", "accent-soft", "accent-2",
           "magenta", "good", "warn", "bad", "step-1", "step-2", "step-3", "step-4", "step-5")
@@ -557,10 +568,16 @@ EXTRA_STATIC = {
     "wk": ".wk { stroke-width: 1.5; fill: none; }",
     "bd": ".bd { fill-opacity: 0.18; stroke: none; }",
     "hs": ".hs { stroke-width: 0.8; }",
+    "mt": ".mt { font-size: 12px; }",
+    "me": ".me { stroke-width: 1; }",
+    **{f"m{j}": f".m{j} {{ stroke-width: 1; }}" for j in range(1, 6)},
 }
 EXTRA_COLOUR = {
     "wk": lambda p: f".wk {{ stroke: {p['fg']}; }}",
     "hs": lambda p: f".hs {{ stroke: {p['surface']}; }}",
+    "mt": lambda p: f".mt {{ fill: {p['accent-fg']}; }}",
+    "me": lambda p: f".me {{ fill: {p['surface-2']}; stroke: {p['surface']}; }}",
+    **{f"m{j}": (lambda j: lambda p: f".m{j} {{ fill: {p[f'step-{j}']}; stroke: {p['surface']}; }}")(j) for j in range(1, 6)},
 }
 
 
@@ -999,6 +1016,8 @@ def legend_svg(add, rows: list[list[tuple[str, str, int, float]]], left: float, 
             x = left + dx
             if ekind == "bar":
                 add(f'<rect class="fs{idx}" x="{n(x)}" y="{y - 8}" width="22" height="9"/>')
+            elif ekind == "cell":
+                add(f'<rect class="m{idx + 1}" x="{n(x)}" y="{y - 8}" width="22" height="9"/>')
             elif ekind == "hout":
                 add(f'<rect class="ls{idx}" fill="none" stroke-width="1.5" x="{n(x)}" y="{y - 8}" width="22" height="9"/>')
             elif ekind == "ref":
@@ -1135,11 +1154,144 @@ def build_hbar(fig: dict, series: list[Series], refs: list, yspec: dict, ydata: 
     return assemble(fig, pal, W, height, out, description, style=style_block(pal, used_styles)), description
 
 
+def label_list(fid: str, what: str, spec: object, doc: object) -> list[str]:
+    """The row or column labels of a matrix: a pointer to a list of labels, or the literal list."""
+    value = resolve(fid, doc, spec) if isinstance(spec, str) else spec
+    if not isinstance(value, list) or not value or any(v is None or isinstance(v, (bool, list, dict)) for v in value):
+        raise FigureError(fid, f"{what} must be a pointer to a non-empty list of labels, or a literal list of them")
+    labels = [str(v) for v in value]
+    dup = next((c for c in labels if labels.count(c) > 1), None)
+    if dup is not None:
+        raise FigureError(fid, f"duplicate {what[:-1] if what.endswith('s') else what} label {dup!r}")
+    return labels
+
+
+MAX_LEVELS = 5          # the ramp has the palette's five step tokens
+CELL_H = 28
+
+
+def build_matrix(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
+    """A matrix of committed numbers: row and column labels, one cell per (row, column) filled from the ramp of the palette's step tokens by
+    level, each cell carrying its value as text (colour is never the only carrier), and a legend that names the levels."""
+    fid = fig["id"]
+    xlabel = check_text(fid, "x.label", (fig.get("x") or {}).get("label"), 90)
+    ylabel = check_text(fid, "y.label", (fig.get("y") or {}).get("label"), 90)
+    rel = fig.get("document")
+    doc, digest = docs.get(fid, rel)
+    licence_check(fid, rel, doc, fig)
+    rows, cols = label_list(fid, "rows", fig.get("rows"), doc), label_list(fid, "cols", fig.get("cols"), doc)
+    spec = fig.get("cells")
+    grid: list[list[float | None]] = [[None] * len(cols) for _ in rows]
+    if isinstance(spec, dict):
+        if not all(isinstance(spec.get(k), str) for k in ("row", "col", "value")):
+            raise FigureError(fid, "cells as pointers needs row, col and value (three pointers over one list)")
+        parts = [resolve(fid, doc, spec[k]) for k in ("row", "col", "value")]
+        if any(not isinstance(p, list) for p in parts) or len({len(p) for p in parts}) != 1:
+            raise FigureError(fid, "the row, col and value pointers must resolve to lists of the same length")
+        seen: set[tuple[int, int]] = set()
+        for r, c, v in zip(*parts):
+            if str(r) not in rows or str(c) not in cols:
+                raise FigureError(fid, f"a cell names no row {str(r)!r} or no column {str(c)!r} among the labels")
+            at = (rows.index(str(r)), cols.index(str(c)))
+            if at in seen:
+                raise FigureError(fid, f"the cell ({r}, {c}) appears twice in the list")
+            seen.add(at)
+            if v is not None and not number(v):
+                raise FigureError(fid, f"the cell ({r}, {c}) holds a non-numeric value {v!r}")
+            grid[at[0]][at[1]] = None if v is None else float(v)
+    else:
+        found = resolve(fid, doc, spec)
+        if not isinstance(found, list) or any(not isinstance(r, list) for r in found) or any(v is not None and not number(v) for r in found if isinstance(r, list) for v in r):
+            raise FigureError(fid, f"cells {spec} must be a list of rows of numbers (or null)")
+        if len(found) != len(rows) or any(len(r) != len(cols) for r in found):
+            raise FigureError(fid, f"cells has {len(found)} rows and {len(found[0]) if found else 0} columns, the labels give {len(rows)} rows and {len(cols)} columns")
+        grid = [[None if v is None else float(v) for v in r] for r in found]
+    values = sorted({v for r in grid for v in r if v is not None})
+    if not values:
+        raise FigureError(fid, "no value to draw: every cell is null")
+    levels = fig.get("levels")
+    if levels is not None:
+        if not isinstance(levels, list) or any(not number(t) for t in levels):
+            raise FigureError(fid, "levels must be a list of numbers (the thresholds between the levels)")
+        if len(levels) > MAX_LEVELS - 1:
+            raise FigureError(fid, f"levels lists {len(levels)} thresholds, at most {MAX_LEVELS - 1} (the ramp has {MAX_LEVELS} steps)")
+        if any(b <= a for a, b in zip(levels, levels[1:])):
+            raise FigureError(fid, "the thresholds of levels must be strictly increasing")
+        names = ([f"below {num_text(levels[0])}"] + [f"{num_text(a)} to below {num_text(b)}" for a, b in zip(levels, levels[1:])] + [f"{num_text(levels[-1])} or more"]) if levels else [""]
+        klass = lambda v: sum(1 for t in levels if v >= t)
+    else:
+        if len(values) > MAX_LEVELS:
+            raise FigureError(fid, f"{len(values)} distinct values and no 'levels': a matrix with more than five distinct values needs levels (thresholds)")
+        names = [num_text(v) for v in values]
+        klass = lambda v: values.index(v)
+    L = pal["layout"]
+    W, right, top = L["width"], L["right"], L["top"]
+    left = max(L["left"], math.ceil(max(tw(r, LABEL_PX) for r in rows)) + 8 + 28)
+    pw = W - left - right
+    cw, ph = pw / len(cols), CELL_H * len(rows)
+    text_of = lambda v: "n/a" if v is None else num_text(v)
+    for i, r in enumerate(grid):
+        for j, v in enumerate(r):
+            if tw(text_of(v), 12) > cw - 4:
+                raise FigureError(fid, f"the value {text_of(v)!r} of the cell ({rows[i]}, {cols[j]}) does not fit its cell ({cw:.0f} px wide)")
+    labels = CategoryLabels(fid, cols, cw, left + cw / 2, pw, ph)
+    entries = [(name, "cell", j) for j, name in enumerate(names)]
+    rows_l = legend_rows(entries, pw)
+    from types import SimpleNamespace
+    captions = caption_lines(fid, [SimpleNamespace(docs=[(rel, digest)])], [], W, left)
+    if tw(fig["title"], 15) > W - 32:
+        raise FigureError(fid, "the title does not fit the figure width")
+    plot_bottom = top + ph
+    extra = labels.block - FLAT_BLOCK
+    legend_top = plot_bottom + 56 + extra
+    caption_top = legend_top + len(rows_l) * L["legend_row"] + 8
+    height = caption_top + len(captions) * L["caption_row"] + 8
+    out: list[str] = []
+    add = out.append
+    add(f'<rect class="bg" x="0.5" y="0.5" width="{W - 1}" height="{height - 1}" rx="6"/>')
+    add(f'<text class="tt" x="16" y="26">{escape(fig["title"])}</text>')
+    used = {"mt", "me"} & set()
+    empty = 0
+    for i, r in enumerate(grid):
+        for j, v in enumerate(r):
+            x, y = left + j * cw, top + i * CELL_H
+            cls = "me" if v is None else f"m{klass(v) + 1}"
+            used.add(cls)
+            add(f'<rect class="{cls}" x="{n(x)}" y="{n(y)}" width="{n(cw)}" height="{CELL_H}"/>')
+            if v is None:
+                empty += 1
+                add(f'<text class="tk me-t" x="{n(x + cw / 2)}" y="{n(y + CELL_H / 2 + 4)}" text-anchor="middle">n/a</text>')
+            else:
+                used.add("mt")
+                add(f'<text class="mt" x="{n(x + cw / 2)}" y="{n(y + CELL_H / 2 + 4)}" text-anchor="middle">{escape(text_of(v))}</text>')
+    for i, name in enumerate(rows):
+        add(f'<text class="tk" x="{left - 8}" y="{n(top + i * CELL_H + CELL_H / 2 + 4)}" text-anchor="end">{escape(name)}</text>')
+    for el in labels.svg(left, plot_bottom):
+        add(el)
+    add(f'<text class="lb" x="{n(left + pw / 2)}" y="{plot_bottom + 38 + extra}" text-anchor="middle">{escape(xlabel)}</text>')
+    add(f'<text class="lb" x="16" y="{n(top + ph / 2)}" text-anchor="middle" transform="rotate(-90 16 {n(top + ph / 2)})">{escape(ylabel)}</text>')
+    legend_svg(add, rows_l, left, legend_top, L)
+    used.update(f"m{j + 1}" for j in range(len(names)))
+    for i, c in enumerate(captions):
+        add(f'<text class="cp" x="{left}" y="{caption_top + (i + 1) * L["caption_row"] - 3}">{escape(c)}</text>')
+    note = f" {empty} cell{'s' if empty != 1 else ''} hold no value (null in the document) and read n/a." if empty else ""
+    description = fig["alt"].strip() + note
+    return assemble(fig, pal, W, height, out, description, style=style_block(pal, used)), description
+
+
+def num_text(v: float) -> str:
+    """A committed number as the text of a cell or a level: up to four significant digits."""
+    s = f"{v:.4g}"
+    return "0" if float(s) == 0 else s
+
+
 def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
     """(the SVG text, the description with its notes)."""
     fid, kind = fig["id"], fig.get("chart")
     if kind not in CHART_KINDS:
         raise FigureError(fid, f"chart must be one of {', '.join(CHART_KINDS)}")
+    if kind == "matrix":
+        return build_matrix(fig, docs, pal)
     orient = fig.get("orient", "v")
     if orient not in ("v", "h"):
         raise FigureError(fid, "orient must be 'v' (vertical bars, the default) or 'h' (horizontal bars)")

@@ -219,6 +219,7 @@ PDOC = {
     "edges": [0.0, 1.0, 2.0, 3.0], "cnt": [1.0, 2.0, 3.0], "cnt_short": [1.0, 2.0], "edges_back": [0.0, 2.0, 1.0, 3.0],
     "dates": ["2020-01-01", "2020-06", "2021"], "dates_bad": ["2020-01-01", "2020/06/01", "2021"], "dates_back": ["2020-01-01", "2021-01-01", "2020-06-01"],
     "bx": [{"c": "A", "mn": 1.0, "q1": 2.0, "md": 3.0, "q3": 4.0, "mx": 6.0}, {"c": "B", "mn": 0.5, "q1": 1.5, "md": 2.0, "q3": 3.0, "mx": 4.0}],
+    "mrows": ["r1", "r2"], "mcols": ["c1", "c2"], "mcells": [[1.0, 2.0], [3.0, 4.0]], "mlong": [[0.123456789] * 40], "mcols40": [str(i) for i in range(40)],
     "holes": [{"v": 1.0}, None, {"v": 3.0}], "xs": [0.0, 1.0, 2.0],
     "rungs": [{"rung": "P1", "x": 0.0, "v": 1.0}, {"rung": "P4", "x": 1.0, "v": 2.0}, {"rung": "P4", "x": 2.0, "v": 3.0}],
 }
@@ -233,6 +234,8 @@ def pchart(kind, **over):
 
 
 BASES = {
+    "matrix": {"id": "p1", "kind": "chart", "chart": "matrix", "title": "A planted matrix", "alt": "A matrix used to plant one defect.", "x": {"label": "columns"}, "y": {"label": "rows"},
+               "document": D1, "rows": "/mrows", "cols": "/mcols", "cells": "/mcells", "levels": [2.5]},
     "box": pchart("box", series=[{"label": "m", "document": D1, "x": "/bx/*/c", "min": "/bx/*/mn", "q1": "/bx/*/q1", "median": "/bx/*/md", "q3": "/bx/*/q3", "max": "/bx/*/mx"}]),
     "line-dates": pchart("line", x={"label": "Date", "scale": "date"}, series=[{"label": "v", "document": D1, "x": "/dates", "y": "/vals"}]),
     "histogram": pchart("histogram", series=[{"label": "h", "document": D1, "edges": "/edges", "counts": "/cnt"}]),
@@ -287,6 +290,12 @@ PLANTS = [
     ("box-with-a-median-above-the-maximum", "box", {"series": [{"label": "m", "document": D1, "x": "/bx/*/c", "min": "/bx/*/mn", "q1": "/bx/*/q1", "median": "/bx/*/mx", "q3": "/bx/*/q3", "max": "/bx/*/md"}]}, "not ordered"),
     ("box-without-its-q3-pointer", "box", {"series": [{"label": "m", "document": D1, "x": "/bx/*/c", "min": "/bx/*/mn", "q1": "/bx/*/q1", "median": "/bx/*/md", "max": "/bx/*/mx"}]}, "needs a 'q3' pointer"),
     ("box-with-an-outlier-that-is-not-a-number", "box", {"series": [{"label": "m", "document": D1, "x": "/bx/*/c", "min": "/bx/*/mn", "q1": "/bx/*/q1", "median": "/bx/*/md", "q3": "/bx/*/q3", "max": "/bx/*/mx", "points": "/names"}]}, "outlier"),
+    ("matrix-whose-shape-does-not-fit-its-labels", "matrix", {"cols": ["c1", "c2", "c3"]}, "cells has 2 rows and 2 columns"),
+    ("matrix-with-a-repeated-row-label", "matrix", {"rows": ["r1", "r1"]}, "duplicate row label"),
+    ("matrix-with-thresholds-out-of-order", "matrix", {"levels": [3.0, 1.0]}, "strictly increasing"),
+    ("matrix-with-more-than-five-distinct-values-and-no-levels", "matrix", {"cells": "/mfive", "levels": None, "@doc": {**PDOC, "mfive": [[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]]}, "rows": ["a", "b", "c"]}, "more than five distinct values"),
+    ("matrix-cell-value-wider-than-its-cell", "matrix", {"rows": ["r"], "cols": "/mcols40", "cells": "/mlong"}, "does not fit its cell"),
+    ("matrix-cell-pointer-names-no-such-row", "matrix", {"cells": {"row": "/names", "col": "/names", "value": "/vals"}}, "no row"),
     ("tick-factor-without-a-unit-in-the-axis-label", "line-factor", {"y": {"label": "Provision", "tick_factor": 1e-9}}, "must state the unit in parentheses"),
     ("tick-factor-not-positive", "line-factor", {"y": {"label": "Provision (CLP)", "tick_factor": 0}}, "positive number"),
     ("tick-factor-on-a-log-axis", "line-factor", {"y": {"label": "Provision (CLP)", "tick_factor": 1e-3, "scale": "log"}}, "linear axis"),
@@ -310,6 +319,7 @@ def test_a_planted_defect_of_a_new_form_is_refused_naming_the_figure_and_the_rea
     control = planted_tree(tmp_path / "control", json.loads(json.dumps(BASES[base])), PDOC2, PDOC)
     assert run(control, "--out", str(tmp_path / "control-out")).returncode == 0, "the control must draw"
     fig = {**json.loads(json.dumps(BASES[base])), **{k: v for k, v in patch.items() if not k.startswith("@")}}
+    fig = {k: v for k, v in fig.items() if v is not None}
     planted = planted_tree(tmp_path / "plant", fig, patch.get("@doc2", PDOC2), patch.get("@doc", PDOC))
     out = tmp_path / "out"
     r = run(planted, "--out", str(out))
