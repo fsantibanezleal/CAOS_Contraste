@@ -4,12 +4,14 @@ Owner: U13-S (unit sizing `plans/contraste/units/U13-sizing.md`, CAOS_MANAGE). I
 `riskvalidation.validation.stress` (repository CAOS_RiskValidation, released with the one engine tag of batch 3, R1 of the sizing); called
 by the C18 bake (U13-P1). The tests of every function are written by U13-E2 against this file: a function exists with exactly the
 signature below, and each golden value or invariant is a test. Changing a signature, a unit or a golden value is a breaking change (a new
-major version of this contract). Sources: dossier 05 (`wip/contraste/05-market-ccr-alm-liquidity-oprisk-stress-sota-2026-10-04.md`, H.1
+major version of this contract). Sources: dossier 05 (the market, counterparty, balance-sheet, liquidity, operational risk and stress methods dossier of 2026-10-04, in the coordination repository, H.1
 the three-layer architecture, H.2 scenario generation, H.4 the EBA 2025 test, H.5 reverse stress, H.7 what validators test), dossier 04 (I.1
 to I.2, the satellites and the conditional PD), dossier 03 (B.2, B.4, the Annex 3 rows, G.4 the Chilean capital stack, H.2 the P2G proxy, M the
 Santander Chile capital figures), dossier 01 (J.4 the reverse stress formulation), the U13 research addendum
 (`wip/contraste/u13-research-addendum-2026-10-18.md`, F6 the EBA note, F7 the Annex 3 form, F8 the NGFS variables) and the unit sizing
 decisions Q5 to Q13, E2 to E5.
+
+Where the mathematics is derived: the equations of this page are transcribed from the technical report of the product (`manuscripts/contraste-technical-report/sections/`). The subsection "Macro satellites and the scenario chain to capital" of `15-aggregation-stress.tex` holds the satellite, its probit link, the least squares estimates, the transposition of a published path, the capital path and the back-cast statistics; the subsection "Vector autoregression conditional forecasts and growth-at-risk quantile satellites" of the same file holds the vector autoregression, its conditional forecast and the growth-at-risk quantile regressions and skewed Student $t$ density. The subsection "Replication of the Federal Reserve supervisory credit-loss models" of the same file states that the replication is not part of the engine, which agrees with the Scope paragraph above: this page has no supervisory function, so the three equations of that subsection (the expected loss with its default probability regression and loss rate, the loss given default with the exposure at default, and the acceptance tolerance) are not owed here. The case page already carries the same equations with their results; each function section below adds the mapping from the symbols of the equation to the parameters and the return of the function. A function with no labelled equation in the report (the link inverse, the conversion of a deviation to a level, the reversion to the baseline, the vintage check, the plan of the capital years, the pre-provision net revenue row, the internal capital target, the Chilean stack, the proxy of the Pillar 2 guidance, the Annex 3 summary, the static balance sheet, the reverse stress and its plausibility, the fit of the skewed density, and the validation tests other than the back-cast) carries none here.
 
 Scope. Decision E1 of the sizing (2026-10-19) keeps C19 (supervisory stress model replication) planned: no Federal Reserve portfolio type is
 replicable from the public record, so `riskvalidation/stress/supervisory.py` is void, this contract has no supervisory function and no
@@ -70,6 +72,14 @@ def link(name: str, p: np.ndarray) -> np.ndarray: ...
 - Golden: `link("probit", 0.5) = 0.0`; `link("logit", 0.2) = -1.3863` (computed, `ln 0.25`); `link("identity", -0.0003) = -0.0003`.
 - Invariants: strictly increasing; `ValueError` for a probit or logit `p` outside `(0, 1)` (a non-positive rate: use the identity link) and for an unknown name; the identity link takes any finite `p`.
 
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Theory" of the subsection on macro satellites). The probit link is the choice consistent with the one-factor asymptotic model: with asset correlation $\rho$, a through-the-cycle default probability $\bar p$ and a systematic factor $Z_t$, the default rate of a large portfolio equals the conditional default probability of a name, so that:
+
+$$
+\Phi^{-1}(\mathrm{DR}_t)=\frac{\Phi^{-1}(\bar p)-\sqrt{\rho}\,Z_t}{\sqrt{1-\rho}}
+$$
+
+which is a linear function of the latent credit cycle $Z_t$; regressing the probit of the rate on macroeconomic variables is therefore a regression of the cycle on them. Mapping to the signature: $\mathrm{DR}_t$ is `p`, $\Phi^{-1}$ is `link("probit", p)`, and the left side is the result. The parameters $\rho$ and $\bar p$ and the factor $Z_t$ are not parameters of `link`: they are those of the reused `engines.vasicek.conditional_pd` and `implied_factor` (the probit round trip DR to Z to DR of the Invariants of `inverse_link`). The identity link is the linear form of the Federal Reserve's own default probability regression, used for the segments whose rate is zero or negative in some quarters.
+
 ### `riskvalidation.stress.satellites.inverse_link`
 
 ```python
@@ -114,6 +124,20 @@ def fit_satellite(rates: np.ndarray, regressors: np.ndarray, regressor_names: Se
 - Golden: an exact line, `link(rate) = 1 + 2 x` with `ar_order = 0` and one regressor at lag 0 over four quarters `x = (0, 1, 2, 3)`: estimates `(1.0, 2.0)`, standard errors `(0.0, 0.0)`, `r_squared = 1.0`; the estimates equal `numpy.linalg.lstsq` to `1e-10`.
 - Invariants: only quarters inside `[window_start, window_end]` enter; `ValueError` for a window outside the data, a gap in `quarters` (a missing quarter inside the window is never filled; one outside it is out of the window), a probit or logit fit on a non-positive rate (the reason reads "a probit or logit fit on a non-positive rate: the link needs a rate in (0, 1); use the identity link"), a probit or logit rate of 1 or more, a regressor name outside the agency list (`real_gdp_growth`, `unemployment_rate`, `cpi_inflation`, `treasury_3m`, `treasury_5y`, `treasury_10y`, `mortgage_rate`, `prime_rate`: the BBB corporate yield and the third-party index levels are not read, decision Q7), fewer observations than coefficients; `r_squared` in `[0, 1]`.
 
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Theory" of the subsection on macro satellites). The satellite of a segment default or loss rate $\mathrm{DR}_t$ is the autoregressive distributed-lag form, estimated by ordinary least squares on an explicit window with the classical standard errors:
+
+$$
+g(\mathrm{DR}_{t})=\alpha+\sum_{k=1}^{p}\phi_k\,g(\mathrm{DR}_{t-k})+\sum_{l=0}^{q}\beta_l^{\top}X_{t-l}+\varepsilon_t
+$$
+
+$$
+\hat\beta=\arg\min_{\beta}\Vert y-X\beta\Vert^{2},\qquad
+s^{2}=\frac{\Vert y-X\hat\beta\Vert^{2}}{n-k},\qquad
+\widehat{\mathrm{se}}(\hat\beta_j)=\sqrt{s^{2}\bigl[(X^{\top}X)^{-1}\bigr]_{jj}}
+$$
+
+where $g$ is a link function (probit $\Phi^{-1}$, logit or identity), $\alpha$ is the intercept, $\phi_k$ are the autoregressive coefficients of order $p$, $X_t$ is the vector of macroeconomic regressors with distributed-lag coefficients $\beta_l$ up to lag $q$, $\varepsilon_t$ is the error, $y$ is the vector of link values, $X$ the design matrix with an intercept, the lags and the regressors, $n$ the number of observations of the window after the largest lag and $k$ the number of coefficients. The report states that the form is generic in the family of macroeconomic credit risk models and is not an equation of either paper it cites. Mapping to the signature: $g$ is `link_name`, $\mathrm{DR}_t$ is `rates` (taken through the link), $p$ is `ar_order`, the regressors $X_t$ are `regressors` with the names `regressor_names` and the lags `lags`, $\alpha$ is the coefficient `intercept`, $\phi_k$ are `ar_1` and following, $\beta_l$ are `<regressor>_lag<l>`, $\hat\beta$ is `estimates`, $\widehat{\mathrm{se}}$ is `std_errors`, $n$ is `n_obs`, $k$ is the length of `coefficient_names`, and the window is `window_start` to `window_end`. The code-span formula `sqrt(diag(s^2 (X'X)^-1))` is the same estimator. The page does not say whether `residual_sd` is $s$ of the equation with the divisor $n-k$: UNVERIFIED.
+
 ### `riskvalidation.stress.satellites.SatelliteProjection`
 
 ```python
@@ -136,6 +160,8 @@ def project_scenario(fit: SatelliteFit, last_link_values: np.ndarray, regressor_
 - Golden (computed): `alpha = 0`, `phi_1 = 0.5`, one regressor at lag 0 with `beta = 0.1`, last link value `1.0`, path `(2.0, 2.0)`: link values `(0.7, 0.55)` and probit rates `(0.758036, 0.708840)`.
 - Invariants: monotone in the path: a regressor path that is weakly higher everywhere gives weakly higher link values when every `beta >= 0`; `ValueError` for shapes that do not match the fit; the conditional PD under a scenario and the implied factor are the reused `engines.vasicek` functions, not rewritten here.
 
+Mathematics (the same equation as `fit_satellite`, run forward). The projection plugs the transposed scenario path into the fitted equation, quarter by quarter, with the fitted coefficients and no error term, and recovers the rate through the inverse link. Mapping to the signature: $g(\mathrm{DR}_{t-k})$ of the first quarters are `last_link_values`, $X_{t-l}$ before the jump-off are `regressor_history` and the later ones are `regressor_path`, the coefficients are those of `fit`, and $g^{-1}$ of the projected link value is the `rates` of the result. The golden above is this recursion: $0.5\cdot1.0+0.1\cdot2.0=0.7$, then $0.5\cdot0.7+0.1\cdot2.0=0.55$.
+
 ## Module `riskvalidation/stress/paths.py`
 
 Scenario path handling: the shape of a published path (its change from its jump-off) transposed onto the last observed value, reversion to the baseline after the published horizon, annual to quarterly conversion, deviation paths, and the check that a path's vintage does not postdate the observation date (SDD l.169). The engine form of the rule `cases/c06/macro.py` applies in the product (R14); its migration to this function is BL-079, and the engine test compares the two on C06's committed history.
@@ -150,6 +176,14 @@ def transpose_path(levels: np.ndarray, source_jump_off: float, target_value: flo
 - Golden: `levels = (6, 8, 10)`, `source_jump_off = 5`, `target_value = 3`, `n = 3`: `[4.0, 6.0, 8.0]`.
 - Invariants: the first difference of the result equals that of the source; `ValueError` for `n` above the length of `levels` (extend with `revert_to_baseline`).
 - A level path of a growth regressor (the NGFS GDP level, `baseline-times-percent-deviation`): the transposed quarters of year `y` all carry that year's growth in percent, `(level_y / level_(y-1) - 1) * 100`, with `level_0` the source jump-off level; `semantics.py` `violations` checks it.
+
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Theory" of the subsection on macro satellites). A scenario published after the model's reporting date cannot be used as if it were known then, so the shape of the published path, its change from its own jump-off, is transposed onto the last observed value of the same series, with the periods aligned by their distance from the jump-off:
+
+$$
+x^{\mathrm{target}}_{k}=x^{\mathrm{target}}_{0}+\bigl(L_{k}-L_{0}\bigr)
+$$
+
+where $L_k$ is the published level in period $k$ after the jump-off $L_0$ and $x^{\mathrm{target}}_{0}$ is the last observed value. Mapping to the signature: $L_k$ is `levels`, $L_0$ is `source_jump_off`, $x^{\mathrm{target}}_{0}$ is `target_value` and the first `n` values of $x^{\mathrm{target}}_{k}$ are the result. The golden above is this equation: $3+(6-5)$, $3+(8-5)$, $3+(10-5)$.
 
 ### `riskvalidation.stress.paths.revert_to_baseline`
 
@@ -170,6 +204,14 @@ def annual_to_quarterly(year_end_levels: np.ndarray, jump_off_level: float) -> n
 - Units: any; returns `4 * len(year_end_levels)` values. Quarter `k` (1 to 4) of year `y` is `prev + (cur - prev) k / 4`, the year-end levels joined linearly from the jump-off level; the fourth quarter equals the year-end level. Whether the EBA workbook values are year averages or year-end values is UNVERIFIED in the research record (F6); this contract treats them as year-end levels and the bake states it.
 - Golden: `year_end_levels = (6, 8)`, `jump_off_level = 4`: `[4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0]`.
 - Invariants: every year-end value is reproduced exactly; the result is piecewise linear.
+
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Theory" of the subsection on macro satellites). An annual path is joined linearly to quarterly values:
+
+$$
+x_{y,k}=x_{y-1}+(x_{y}-x_{y-1})\frac{k}{4}
+$$
+
+where $x_{y,k}$ is quarter $k$ of year $y$ from the year-end levels $x_{y-1}$ and $x_y$. Mapping to the signature: $x_y$ is `year_end_levels[y - 1]`, $x_0$ is `jump_off_level`, $k$ runs from 1 to 4 and $x_{y,k}$ is the element `4 (y - 1) + k - 1` of the result. The code-span rule `prev + (cur - prev) k / 4` is the same equation.
 
 ### `riskvalidation.stress.paths.level_from_deviation`
 
@@ -204,6 +246,15 @@ def cet1_path_loss_only(cet1_0: float, losses: Sequence[float]) -> np.ndarray: .
 - Units: money; `losses` (Y,) the losses of each year, not negative; returns (Y,) CET1 at each year end.
 - Golden: RWA 100, `cet1_0 = 11.0` (11 percent), `losses = (1.0, 2.0, 1.5)`: `[10.0, 8.0, 6.5]`, ratios `(0.10, 0.08, 0.065)` (hand-computed).
 - Invariants: nonincreasing; the last value is `cet1_0 - sum(losses)`; `ValueError` for a negative loss.
+
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Theory" of the subsection on macro satellites). The projected losses are turned into the capital path and the capital ratio on a static balance sheet:
+
+$$
+\mathrm{CET1}_y=\mathrm{CET1}_0-\sum_{j\le y}\ell_j,\qquad
+\frac{\mathrm{CET1}_y}{\mathrm{RWA}}
+$$
+
+where $\mathrm{RWA}$ is constant on the static balance sheet. The loss-only path credits no revenue: it is a depletion, not a forecast of capital. Mapping to the signature: $\mathrm{CET1}_0$ is `cet1_0`, $\ell_j$ is `losses[j - 1]`, $\mathrm{CET1}_y$ is the element `y - 1` of the result, and the ratio is formed by the caller, with the same RWA in every year. The loss $\ell_y=\sum_{c}E_c\,\bar r_{c,y}+\mathrm{EL}^{\mathrm{mkt}}+\mathrm{EL}^{\mathrm{op}}$ of the same equation in the report is built by the caller from the projected rates of `project_scenario` and the class map of the case, and is no function of this page.
 
 ### `riskvalidation.stress.capital.PpnrRow`
 
@@ -407,6 +458,15 @@ def fit_var(y: np.ndarray, lags: int) -> VarFit: ...
 - Golden: data generated by `y_t = A y_(t-1)` exactly, with `A = [[0.5, 0], [0.2, 0.8]]`, recovers `A` to `1e-10` and `intercept = 0`.
 - Invariants: `ValueError` for `T <= lags * n + 1`.
 
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Theory" of the subsection on the vector autoregression and growth-at-risk). A vector autoregression of order $p$ for $n$ variables is:
+
+$$
+y_t=c+\sum_{l=1}^{p}A_l\,y_{t-l}+u_t,\qquad u_t\sim(0,\Sigma),\qquad
+\hat\Sigma=\frac{U^{\top}U}{T-p-(np+1)}
+$$
+
+where $y_t$ is the vector of the variables, $c$ the intercept, $A_l$ the coefficient matrices, $u_t$ the shock with covariance $\Sigma$, $U$ the matrix of the residuals of the equation-by-equation least squares fit, and $T$ the number of observations. Mapping to the signature: $y$ is `y` ((T, n)), $p$ is `lags`, $c$ is `intercept`, $A_l$ are `coefficients[l - 1]`, and $\hat\Sigma$ is `sigma`. The page does not state the divisor of `sigma`: it is UNVERIFIED that the engine uses the report's $T-p-(np+1)$. The refusal `T <= lags * n + 1` of the Invariants line is a weaker bound than the one that this divisor needs to be positive for $p\ge1$ (the report's divisor is positive only when $T>np+p+1$); the page is left as it is.
+
 ### `riskvalidation.stress.scenario_models.var_conditional_forecast`
 
 ```python
@@ -417,6 +477,16 @@ def var_conditional_forecast(fit: VarFit, y_history: np.ndarray, path: np.ndarra
 - Golden (hand-computed, diagonal `sigma`): `A = [[0.5, 0], [0.2, 0.8]]`, `y_0 = (1, 1)`, the first variable conditioned on `(2.0, 3.0)`: the second variable is `(1.0, 1.2)` (`0.2 * 1 + 0.8 * 1`, then `0.2 * 2.0 + 0.8 * 1.0`); with no conditioning the forecast is `A^h y_0 = ((0.5, 1.0), (0.25, 0.9))`.
 - Invariants: the conditioned columns equal `path` exactly; with a diagonal `sigma` the other variables follow their own equations with the conditioned path substituted; with correlated shocks the conditional mean uses the regression of the free shocks on the conditioned ones (Waggoner and Zha form, UNVERIFIED against the paper: the dossier names the method only).
 
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Theory" of the subsection on the vector autoregression and growth-at-risk). A stress scenario is a conditional forecast: the variables in a set $c$ follow a given path and the free variables $f$ respond. With $\hat y_t=c+\sum_l A_ly_{t-l}$ the unconditional one-step prediction, the conditional mean of period $t$ is:
+
+$$
+y_{c,t}=\mathrm{path}_t,\qquad
+u_{c,t}=y_{c,t}-\hat y_{c,t},\qquad
+y_{f,t}=\hat y_{f,t}+\Sigma_{fc}\,\Sigma_{cc}^{-1}\,u_{c,t}
+$$
+
+where $\Sigma_{fc}$ and $\Sigma_{cc}$ are the blocks of $\Sigma$ for the free and the conditioned variables; with a diagonal $\Sigma$ the free variables follow their own equations with the conditioned path substituted. Mapping to the signature: $\mathrm{path}_t$ is `path[t - 1]`, the conditioned set is `conditioned`, $c$, $A_l$ and $\Sigma$ are `fit.intercept`, `fit.coefficients` and `fit.sigma`, the last $p$ observations are `y_history`, and $y_t$ is the row `t - 1` of the result; the columns of `conditioned` equal `path` exactly, as the first equation states. The period-by-period form is a conditional mean and states no forecast density. The golden above is the diagonal case: the second variable follows $0.2\cdot y_{1,t-1}+0.8\cdot y_{2,t-1}$ with the conditioned first variable substituted.
+
 ### `riskvalidation.stress.scenario_models.skewed_t_pdf`
 
 ```python
@@ -426,6 +496,14 @@ def skewed_t_pdf(y: np.ndarray, mu: float, sigma: float, alpha: float, nu: float
 - Units: `y` in the unit of the growth rate; `sigma > 0`, `nu > 0`. The Azzalini-Capitanio skewed t density `f(y) = (2 / sigma) t((y - mu) / sigma; nu) T(alpha (y - mu) / sigma sqrt((nu + 1) / (nu + ((y - mu) / sigma)^2)); nu + 1)` (05 l.390; Adrian, Boyarchenko and Giannone 2019).
 - Golden (computed): `alpha = 0` reduces to the Student t: `skewed_t_pdf(0, 0, 1, 0, 5) = 0.379607` (`t_5` density at 0); the density integrates to `1` to `1e-6` for `(mu, sigma, alpha, nu) = (0, 1, 2, 5)`.
 - Invariants: nonnegative; the mode shifts to the sign of `alpha`; `ValueError` for `sigma <= 0` or `nu <= 0`.
+
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Theory" of the subsection on the vector autoregression and growth-at-risk). The second step of growth-at-risk fits a skewed Student $t$ density to the estimated quantiles; the density is:
+
+$$
+f(y;\mu,\sigma,\alpha,\nu)=\frac{2}{\sigma}\,t\Big(\frac{y-\mu}{\sigma};\nu\Big)T\Bigg(\alpha\,\frac{y-\mu}{\sigma}\sqrt{\frac{\nu+1}{\nu+\Big(\frac{y-\mu}{\sigma}\Big)^{2}}};\ \nu+1\Bigg)
+$$
+
+where $\mu,\sigma$ are the location and scale, $\alpha$ the skewness and $\nu$ the degrees of freedom of the skewed $t$ density, and $t(\cdot;\nu)$ and $T(\cdot;\nu)$ the Student $t$ density and distribution function. Mapping to the signature: $y$ is `y`, $\mu$ is `mu`, $\sigma$ is `sigma`, $\alpha$ is `alpha`, $\nu$ is `nu` and $f$ is the result. The code-span formula above is the same equation; at $\alpha=0$ the second factor is $T(0;\nu+1)=\frac12$ and the density reduces to the Student $t$ density, the golden $0.379607$.
 
 ### `riskvalidation.stress.scenario_models.SkewedTFit`
 
@@ -452,6 +530,19 @@ def gar_quantile_regressions(y: np.ndarray, x: np.ndarray, taus: Sequence[float]
 - Golden: an exact line `y = 1 + 2 x` gives `(1.0, 2.0)` at every tau to `1e-6`.
 - Invariants: the fitted quantiles are weakly increasing in tau at the sample mean of `x` for the golden-like data; `ValueError` for a tau outside `(0, 1)`.
 
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Theory" of the subsection on the vector autoregression and growth-at-risk). Step one of growth-at-risk is a set of quantile regressions of the growth over the next $h$ quarters on a vector of current conditions, where the target is the average of the quarterly annualised growth rates:
+
+$$
+y_{t+h}=\frac1h\sum_{j=1}^{h}g_{t+j}
+$$
+
+$$
+\hat\beta_\tau=\arg\min_{\beta}\sum_t\bigl[\tau\,\mathbb{1}(y_{t+h}\ge x_t\beta)+(1-\tau)\,\mathbb{1}(y_{t+h}<x_t\beta)\bigr]\lvert y_{t+h}-x_t\beta\rvert,\qquad
+\hat Q_{y_{t+h}\mid x_t}(\tau)=x_t\hat\beta_\tau
+$$
+
+where $g_t$ is the annualised growth rate of real GDP of quarter $t$, $\tau$ is the quantile level, $\beta$ the regression coefficient vector and $\hat Q$ the conditional quantile. Mapping to the signature: $y_{t+h}$ is `y` (the average annualised growth, (T,)), $x_t$ is the row `t` of `x` (with a constant column), $\tau$ is an element of `taus`, $\hat\beta_\tau$ is the row of the result for that level, and $x_t\hat\beta_\tau$ is the fitted quantile. The page names the Chicago Fed financial conditions index as a regressor of the step; the report states that the case substitutes real GDP growth and the spread of the ten-year Treasury yield over the prime rate, because that index is not a series of the agencies the case reads, and calls the substitution named and not the paper's variable. The function takes any `x`, so the two statements agree.
+
 ### `riskvalidation.stress.scenario_models.fit_skewed_t_to_quantiles`
 
 ```python
@@ -477,6 +568,16 @@ def satellite_backcast(predicted: np.ndarray, realised: np.ndarray, quarters: Se
 - Invariants: `statistic` is the RMSE; `metric` is the peak timing error in quarters (predicted peak quarter less realised peak quarter); the size ratio `peak_predicted / peak_realised` is in `extras["peak_ratio"]` with `thresholds = {"peak_amber": peak_amber, "peak_red": peak_red, "timing_quarters": timing_quarters}`; the test returns `error` (light) with its reason when `fit_end` is not before the first quarter of the episode (leakage).
 - Light: green when `|1 - peak_ratio| <= peak_amber` and `|timing| <= timing_quarters`; amber when `|1 - peak_ratio| <= peak_red`; red otherwise.
 - Golden: predicted peak `1.0`, realised peak `1.2` (ratio `0.8333`, deviation `0.1667`) one quarter apart: green; predicted peak `0.4` against `1.2` (deviation `0.6667`): red (2.0.0: the 1.0.0 golden `0.5` gives `0.5833`, inside `peak_red` 0.60, which the light rule makes amber; U13 decision Z8).
+
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Comparison and acceptance" of the subsection on macro satellites). For an episode with predicted rates $\hat y_t$ and realised rates $y_t$ the engine returns the size and timing statistics of the back-cast:
+
+$$
+\mathrm{RMSE}=\sqrt{\frac1n\sum_t(\hat y_t-y_t)^{2}},\qquad
+\rho_{\mathrm{peak}}=\frac{\max_t\hat y_t}{\max_t y_t},\qquad
+\Delta=\arg\max_t\hat y_t-\arg\max_t y_t
+$$
+
+where $\rho_{\mathrm{peak}}$ is the ratio of the predicted to the realised peak and $\Delta$ is the timing error of the peak in quarters. Mapping to the signature: $\hat y_t$ is `predicted`, $y_t$ is `realised`, $\mathrm{RMSE}$ is `statistic`, $\rho_{\mathrm{peak}}$ is `extras["peak_ratio"]`, $\Delta$ is `metric` (the predicted peak quarter less the realised peak quarter), and the report's light rule is the page's: green when $\lvert\rho_{\mathrm{peak}}-1\rvert$ is at most `peak_amber` and the timing error at most `timing_quarters`, amber up to `peak_red`, red otherwise. The report states that the test refuses a fit window that reaches the episode, which is the `error` light of the Invariants line when `fit_end` is not before the episode.
 
 ### `riskvalidation.validation.stress.sensitivity_monotonicity`
 
