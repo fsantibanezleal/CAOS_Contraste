@@ -4,7 +4,8 @@
 computation is light enough to be rerun live in the browser:
 
 - its engine is pure Python with its wheels in the live set (`numpy`, `scipy`, `statsmodels` and the pure
-  `riskvalidation` wheel, all of which Pyodide ships or loads), and
+  `riskvalidation` wheel: the set a Pyodide runtime could host, which makes the gate an offline proxy for a lane that is not wired,
+  see [04](04_live-lane.md)), and
 - one run finishes within `RUN_MS_GATE` (1500 ms), and
 - the artifact is within `TRACE_BYTES_GATE` (256 KiB).
 

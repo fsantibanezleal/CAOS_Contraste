@@ -59,5 +59,5 @@ print(report["lights"])
 write_report(report, "/path/outside/the/repository")
 ```
 
-The web's own upload, which runs the same battery in the browser under Pyodide, arrives with the engine's PyPI
-release (backlog BL-039).
+The web has no upload: the battery runs on your machine through `data-pipeline/validate.py` or the engine's PyPI package, and the web
+only re-lights its committed results under your policy ([the live lane](../architecture/04_live-lane.md)).

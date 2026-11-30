@@ -565,15 +565,20 @@ touched; raw data are read from the device data root (`CONTRASTE_DATA`) and are 
   It runs on a workstation, never in CI (ADR-0074).
 - **Replay.** The SPA reads the committed artifacts for first paint and for every value marked precomputed. GBM
   scores are always replayed: ONNX Runtime Web has no tree-ensemble kernel.
-- **Live.** The SPA bundles the pinned `riskvalidation` pure wheel and loads it in a Pyodide worker (numpy, scipy
-  and statsmodels ship with Pyodide). Live offers: re-running any validation test with user-set thresholds,
-  segments and windows on replayed inputs; the regulatory calculators; ECL recompute with user scenario weights
-  and SICR settings on a replayed account sample; IRRBB shocks on the case balance sheet; small LDA and Vasicek
-  simulations; scorecard and EBM scoring (additive, parity-checked). A live feature is admitted only when
-  `data-pipeline/pipeline/core/gate.py` measures cold start, run time and payload under the gate and the parity
-  test reproduces the committed value (tolerance 1e-9 for deterministic functions, the Monte Carlo error bound for
-  simulations). TypeScript ports are used only where the measured gate rejects Pyodide; they then carry their own
-  parity tests.
+- **Live.** The live lane is TypeScript ports in the bundle (`frontend/src/engine/` and the ports that sit beside a
+  case), each held to the engine by a parity test on points the pipeline exports (decision D16-9; the page of record is
+  `docs/architecture/04_live-lane.md`). No Pyodide runtime is loaded and no wheel is bundled. Live offers: scorecard and
+  EBM scoring of an applicant (additive, points and scores exact, probabilities and logits at 1e-9); every validation
+  light re-lit under the reader's policy from the committed p-values; the decision and the capital at the reader's
+  approval rate and LGD; C05's PD curves, most prudent bounds and IRB capital; C22's exact size and power of the count
+  tests; C04's rating-matrix projection, PD intervals and IRB capital by grade; the regulatory calculators of the
+  regulation map; and C12's SA-CCR and BA-CVA. A validation test is never re-run in the browser, and the fitted models,
+  the ECL engine, the IRRBB shocks and the loss-distribution and Vasicek simulations are replayed from the committed
+  artifacts. A live feature is admitted only with a parity test that reproduces the committed value (1e-9 relative for a
+  deterministic function) and a requirement row with its gate. `data-pipeline/pipeline/core/gate.py` classifies each
+  artifact offline (pure Python, wheels in its allowed set, one run within 1500 ms, a trace within 256 KiB). Pyodide is
+  admitted only by measurement of its cold start, run time and payload in the browser, feature by feature; no such
+  measurement exists, so none is used.
 - **API.** Dormant (`app/`). No ADR-0002 trigger: no server state, no private data, no request-time compute.
 
 ## Method ladder
@@ -1202,18 +1207,18 @@ One place only, decided in the plan: **`github-pages` with a `CNAME` on `contras
 (`deploy/TARGET` = `pages`, checked by `scripts/check_deploy_place.py`; the template's VPS files were removed at
 instantiation). Driver: the repository is public and every web capability is static replay or client-side compute;
 no ADR-0002 backend trigger exists (no server state, no private data, no request-time compute). Measured guard at
-every release: the published site under GitHub Pages' 1 GB limit and every committed file under 100 MB
-(`scripts/check_artifacts.py`); Pyodide is loaded from its CDN, not from the bundle. The Pyodide cold start with
-`riskvalidation` loaded (median of 5, cold cache) is measured to admit live features (`Lanes`), not to choose the
-host. The deploy runs only after CI passes on `main` and ends with `scripts/check_live.py` against the published
-site.
+every release: every artifact a manifest names exists, is not empty, has the byte size its manifest records and carries
+the lane its gate verdict gives (`scripts/check_artifacts.py`); the payload of the published site against GitHub Pages'
+1 GB limit is read from the release run (see the budgets table) and no script enforces it. No Pyodide runtime is
+loaded: the live lane is TypeScript in the bundle (`Lanes`), so the host serves static files only. The deploy runs only
+after CI passes on `main` and ends with `scripts/check_live.py` against the published site.
 
 ## Risks and kill criteria
 
 | Risk | Kill or re-scope criterion |
 |---|---|
 | Freddie Mac terms do not allow derived aggregates in a public web | C06 and C08 publish the SBA twin; Freddie Mac results stay offline |
-| Pyodide cold start too slow | live features move to TypeScript ports with parity tests, or to replay only, per measurement |
+| A live feature needs the engine in the browser | decision D16-9: the feature is a TypeScript port with a parity test, or it stays replay; Pyodide is admitted only by measurement and none has been made |
 | ORE 1.8.17.0 will not install or run on the workstation | C12 uses QuantLib plus the analytic HW1F check only, and its ORE reconciliation rows are `not_evaluated` with the error, stated |
 | A golden value cannot be reproduced | the method or test is not shipped until it is |
 | Scope (22 cases, 17 units) | units ship vertically; nothing is presented as done until the convergence verdict |
