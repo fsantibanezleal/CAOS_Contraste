@@ -250,19 +250,19 @@ and had a power of 28 percent. The light now reads the observed drop against the
   p=\frac{1+\#\{r:\ \Delta^{*}_r\ge\Delta_{\mathrm{obs}}\}}{R+1},
   \label{eq:vt-shift-p}
 \end{equation}
-where $R$ counts the draws whose worst subsample holds both classes (a draw with a single class is skipped, \cref{alg:vt-shift}), and
-which is valid under the null because the evaluation rows are then exchangeable with the development rows \citep{validation-tests:phipson2010}. The overfit gap is $M_{\mathrm{train}}-M_{\mathrm{test}}$ for a metric where higher is
+where $R\le R_0$ counts, of the $R_0$ draws requested, those whose worst subsample holds both classes (a draw with a single class is skipped, \cref{alg:vt-shift}). The $p$-value
+is valid under the null because the evaluation rows are then exchangeable with the development rows \citep{validation-tests:phipson2010}. The overfit gap is $M_{\mathrm{train}}-M_{\mathrm{test}}$ for a metric where higher is
 better, flagged when it exceeds $\tau$, and the weak spots are the slices of at least 30 rows whose mean error exceeds a multiple $k$ of the overall mean.
 
 \begin{algorithm}[htbp]
 \caption{The development-only reference of the shift-resilience test.}
 \label{alg:vt-shift}
 \begin{algorithmic}[1]
-\Require development features and labels $(X_d,y_d)$, evaluation features $X_e$ with $n_e$ rows, a fitted predictor, the share $h$ of worst rows, the number of draws $R$
+\Require development features and labels $(X_d,y_d)$, evaluation features $X_e$ with $n_e$ rows, a fitted predictor, the share $h$ of worst rows, the number of draws $R_0$
 \State require $|X_d|\ge 2n_e$ and the development labels; otherwise \Return \emph{not evaluated} with the reason
 \State score each evaluation row by the cross-fitted resemblance probability of \cref{eq:vt-shift-score}; keep the $m=\lceil h\,n_e\rceil$ rows of highest score
 \State $\Delta_{\mathrm{obs}}\gets\mathrm{AUC}_{\mathrm{full}}-\mathrm{AUC}_{\mathrm{worst}}$ on the evaluation rows
-\For{$r=1,\dots,R$}
+\For{$r=1,\dots,R_0$}
   \State draw without replacement $n_e$ development rows as a pseudo-evaluation set; the other development rows are the pseudo-development set
   \State refit the resemblance score, keep the $m$ worst pseudo-evaluation rows, and compute $\Delta^{*}_r$ as in line 3; skip the draw if that subsample holds a single class
 \EndFor
@@ -322,7 +322,7 @@ no counterfactual dataset.
 shift matters; a stable AUC across seeds is not a stable model; the conformal coverage is marginal and not conditional on a segment; a fairness disparity describes a sample and not its cause. The parameters in Contraste are the cut points of \cref{tab:vt-policy}, the noise grid of case C20 (0, 0.05, 0.1, 0.25, 0.5 and 1 times the feature
 spread, with the preset scale 0.1), 20 retraining seeds and 100 refits for the reason codes, the top four reasons as the reason codes, a worst share of 0.1 and 199 development draws for the shift reference, the 90 percent conformal level, $k=30$ and $\alpha=0.05$ for the situation test with the range normalisation, and the 95 percent level of the
 intervals. They were chosen by measurement where a planted defect allowed it: the amber cut of the situation-testing share is 0.20, which the size-and-power rule selects on one of the four designs measured, because at 0.10 the rule raised a false alarm on about one null draw in five on the design that selects it, the complainants sharing neighbours so that the significant share is more variable than a binomial count. Complexity follows the
-algorithms: a robustness grid costs one prediction pass per scale, $O(|\text{grid}|\,np)$; the shift reference refits the resemblance score $R+1$ times with five folds each, each fit a Newton iteration of $O(np^2+p^3)$ per step; the conformal quantile sorts in $O(n\log n)$; the logistic decision model costs $O(q^2n+q^3)$ per Newton step for $q$
+algorithms: a robustness grid costs one prediction pass per scale, $O(|\text{grid}|\,np)$; the shift reference refits the resemblance score $R_0+1$ times with five folds each, each fit a Newton iteration of $O(np^2+p^3)$ per step; the conformal quantile sorts in $O(n\log n)$; the logistic decision model costs $O(q^2n+q^3)$ per Newton step for $q$
 coefficients; the situation test computes the distance of each complainant to every row, $O(c\,np)$ for $c$ complainants, and selects the $k$ nearest.
 
 \begingroup\emergencystretch=3em
@@ -503,7 +503,7 @@ when no effect exists, because the sign is then a coin flip, and the equal-oppor
 \paragraph{Case C20: the tests find an overfit model, an input-sensitive model and a planted leak.} \Cref{tab:vt-c20-lights} gives the lights of the machine-learning tests in the six variants of case C20, with \vtCtwentyRed{} red, \vtCtwentyAmber{} amber and \vtCtwentyGreen{} green rows, and \vtCtwentyNotEval{} not evaluated, over all of them, and \cref{tab:vt-c20-stats} the statistics behind them (\cref{fig:vt-c20}). The leakage screen catches the planted column: the single-feature AUC of the future-status code is
 \vtCTwoZeroLeakAuc{}, the model's development AUC is \vtCTwoZeroDevAuc{} and its decision-time AUC \vtCTwoZeroDecAuc{}, and \vtCTwoZeroLeakViol{} feature values are dated after the observation date; the resemblance AUC of development against out-of-time is \vtCTwoZeroResAuc{}, so that this screen alone would have missed the leak, which is why the screens are read together. Input noise of 0.1 times each feature's spread costs the Taiwan
 model \vtCTwoZeroRobLoss{} AUC points, a red light, against \vtCTwoZeroRobCtl{} points for the control run. Over 20 retraining seeds the AUC of the boosted model has a mean of \vtCTwoZeroSeedMean{} and a standard deviation of \vtCTwoZeroSeedSd{}, a green light, yet \vtCTwoZeroSeedFlip{} percent of the obligors change grade between seeds, the mean rank correlation of the attributions is \vtCTwoZeroSeedTau{} and the top-four reasons overlap only \vtCTwoZeroReasonLgbm{} and \vtCTwoZeroReasonXgb{} for the two models, an amber light:
-a stable AUC does not make a stable explanation. The Shapley additivity gap of XGBoost is \vtCTwoZeroAddXgb{}, above the tolerance of $10^{-9}$ that the policy sets, while that of LightGBM is below it. On the Federal Reserve shift probes the observed drop in AUC on the worst subsample is \vtCTwoZeroSrDrop{} and its p-value against \vtCTwoZeroSrPerm{} development draws is \vtCTwoZeroSrP{}, the smallest value that $R=\vtCTwoZeroSrPerm{}$ draws can give, with a 95th percentile of the null drops of \vtCTwoZeroSrNullPNineFive{}; the conformal coverage of the 90 percent sets is \vtCTwoZeroCovBase{} in the baseline window, near the target, and \vtCTwoZeroCovPooled{} over the pooled windows, a red light. The findings are those of the planted
+a stable AUC does not make a stable explanation. The Shapley additivity gap of XGBoost is \vtCTwoZeroAddXgb{}, above the tolerance of $10^{-9}$ that the policy sets, while that of LightGBM is below it. On the Federal Reserve shift probes the observed drop in AUC on the worst subsample is \vtCTwoZeroSrDrop{} and its p-value against \vtCTwoZeroSrPerm{} development draws is \vtCTwoZeroSrP{}, the smallest value that $R_0=\vtCTwoZeroSrPerm{}$ draws can give when none is skipped, with a 95th percentile of the null drops of \vtCTwoZeroSrNullPNineFive{}; the conformal coverage of the 90 percent sets is \vtCTwoZeroCovBase{} in the baseline window, near the target, and \vtCTwoZeroCovPooled{} over the pooled windows, a red light. The findings are those of the planted
 and public data; they say nothing of the quality of a bank's model.
 
 \input{tables/validation-tests-c20-lights}

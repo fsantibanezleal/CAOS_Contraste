@@ -206,7 +206,7 @@ M&=\min\!\left(5,\ \frac{\sum_{t_k\le1}\mathrm{EEE}_k\Delta t_kdf_k+\sum_{t_k>1}
 \end{aligned}
 \label{eq:ccr-eff}
 \end{equation}
-with $\mathrm{EEE}_{t_0}$ the current exposure, $T_{\max}$ the longest maturity and $df_k$ the discount factors; the EEPE is the weighted average of CRE53.13, whose denominator is the time the profile covers and which equals the plain sum when the profile covers one year; when every contract matures within the year the effective maturity is 1, and the cap is five years. In Contraste the
+with $\mathrm{EEE}_{t_0}$ the current exposure, $T_{\max}$ the longest maturity and $df_k$ the discount factors; the EEPE is the average of the effective EE that the text of CRE53.13 defines (over the first year, or until all contracts mature when they mature sooner), so the sum of its equation 3 is divided by the time the profile covers, which leaves it unchanged when the profile covers one year; when every contract matures within the year the effective maturity is 1, and the cap is five years. In Contraste the
 effective EE starts from zero and the current exposure is the replacement cost of the SA-CCR block. The regulatory exposure at default under the model is $1.4$ times the EEPE, and the engine states the measures and
 applies no multiplier; the factor 1.4 is applied where Contraste compares the measures (Section~\ref{sec:results-ccr}). The expectation of the model is taken in the risk-neutral measure of the simulation; the footnote of CRE53.12 states that the expectation should in theory be under
 the actual distribution and that supervisors do not mandate which distribution is used, so the profiles are those of the model's measure and the PFE is a quantile in that measure.
