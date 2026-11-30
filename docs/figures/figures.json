@@ -826,6 +826,33 @@
         {"label": "BCBS WP14 Tables 7 and 8 (144 cells)", "document": "data/derived/C22/clustering.json", "x": "/outputs/golden/0/cells/*/published", "y": "/outputs/golden/0/cells/*/measured"},
         {"label": "Yurdakul and Naranjo Table 4 (54 cells)", "document": "data/derived/C22/drift.json", "x": "/outputs/golden/0/cells/*/published", "y": "/outputs/golden/0/cells/*/measured"}
       ]
+    },
+    {
+      "id": "c15-delta-eve-legs-long-uf",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C15: delta EVE of the two legs and of their pair, long UF book",
+      "alt": "Change in economic value of the long UF variant of Banco Andino for the six shocks of RAN 21-13 Annex 1, in CLP million with a positive bar a loss: the pesos leg, the UF leg (UR) and the pair of the two with the 50 percent offset. Under the parallel increase the pesos leg is a gain of 1,810 and the UF leg a loss of 94,721, so the pair is 93,816; under the parallel decrease and the flattener the UF leg is a gain and the pair is 0.",
+      "x": {"label": "Shock"},
+      "y": {"label": "Delta EVE (CLP million, positive is a loss)"},
+      "series": [
+        {"label": "Pesos leg", "document": "data/derived/C15/long-uf.json", "x": "/outputs/eve/rows/*/shock", "y": "/outputs/eve/rows/*/clp/delta_eve"},
+        {"label": "UF leg (UR)", "document": "data/derived/C15/long-uf.json", "x": "/outputs/eve/rows/*/shock", "y": "/outputs/eve/rows/*/ur/delta_eve"},
+        {"label": "Pair with the offset", "document": "data/derived/C15/long-uf.json", "x": "/outputs/eve/rows/*/shock", "y": "/outputs/eve/rows/*/pair/with_offset"}
+      ]
+    },
+    {
+      "id": "c15-offset-on-off-pair",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C15: the pair of the two legs with and without the offset",
+      "alt": "Delta EVE of the pair of the pesos and UF legs of the offset variant of Banco Andino (a long UF book funded in long pesos bonds), in CLP million with a positive bar a loss, for the six shocks, with the 50 percent offset of the gain leg and without it. The two differ where the legs have opposite signs: under the parallel increase 81,173 with the offset and 94,721 without it, under the steepener 42,165 and 58,400, and under the flattener 7,550 and 28,517.",
+      "x": {"label": "Shock"},
+      "y": {"label": "Delta EVE of the pair (CLP million)"},
+      "series": [
+        {"label": "With the offset", "document": "data/derived/C15/offset-on-off.json", "x": "/outputs/eve/rows/*/shock", "y": "/outputs/eve/rows/*/pair/with_offset"},
+        {"label": "Without the offset", "document": "data/derived/C15/offset-on-off.json", "x": "/outputs/eve/rows/*/shock", "y": "/outputs/eve/rows/*/pair/without_offset"}
+      ]
     }
   ]
 }
