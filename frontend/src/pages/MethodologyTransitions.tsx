@@ -85,10 +85,7 @@ export function Migrations() {
         />
         <Equation
           tex={String.raw`M_{SVD}(P) = \frac{1}{n} \sum_{i=1}^{n} \sigma_i(P - I), \qquad M_{tr}(P) = \frac{n - \operatorname{tr} P}{n - 1}`}
-          caption={t(
-            'σ_i the singular values; n the number of states. Both are 0 for the identity (nobody moves); C04 computes them for every annual cohort of an agency, against its speculative-grade default rate.',
-            'σ_i los valores singulares; n el número de estados. Ambos son 0 para la identidad (nadie se mueve); C04 los calcula para cada cohorte anual de una agencia, frente a su tasa de incumplimiento especulativa.',
-          )}
+          caption={<T en={<><Im tex={String.raw`\sigma_i`} /> the singular values; n the number of states. Both are 0 for the identity (nobody moves); C04 computes them for every annual cohort of an agency, against its speculative-grade default rate.</>} es={<><Im tex={String.raw`\sigma_i`} /> los valores singulares; n el número de estados. Ambos son 0 para la identidad (nadie se mueve); C04 los calcula para cada cohorte anual de una agencia, frente a su tasa de incumplimiento especulativa.</>} />}
         />
               <h3 className="ct-sub">
           <T en="The through-the-cycle portfolio a matrix implies" es="La cartera a lo largo del ciclo que implica una matriz" />

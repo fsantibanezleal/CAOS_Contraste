@@ -106,7 +106,8 @@ function readerText(fragment: string, lang: Lang): string {
 const ASCII_MATH: Array<[string, RegExp]> = [
   // a letter with a combining accent (the hat of an estimate) counts as the letter: "p̂_ij" is ASCII mathematics too
   // and a subscript opened with a parenthesis, "LH_(j-1)", is refused as well
-  ['underscore subscript', /[A-Za-z̀-ͯ]_[A-Za-z0-9(]/],
+  // a Greek letter counts as a letter too: "σ_i" is ASCII mathematics
+  ['underscore subscript', /[A-Za-z̀-ͯͰ-Ͽ]_[A-Za-z0-9(]/],
   ['caret exponent', /\^/],
   ['hypothesis H0 or H1', /\bH[01]\b/],
   ['function call', /\b(?:max|min|argmax|argmin)\(/],
