@@ -9,7 +9,7 @@
 // is said to be one and what the dossiers mark UNVERIFIED stays marked in the callout. Every display equation carries a
 // caption that defines its symbols. One file exports one section, with one honest callout for the topic.
 import { Callout, Cite, DocSection, Figure, SubTabs } from '@fasl-work/caos-app-shell';
-import { Equation, P, Ref, T, useT } from '../../content/bi';
+import { Equation, Im, P, Ref, T, useT } from '../../content/bi';
 import type { MethodologySection } from '../methodologyRegistry';
 import { methodologyMeta } from './ml-validation.meta';
 
@@ -144,7 +144,7 @@ function ExplainPart() {
       />
       <Equation
         tex={String.raw`\phi_i = \sum_{S \subseteq F\setminus\{i\}} \frac{|S|!\,(|F|-|S|-1)!}{|F|!}\bigl[f_x(S\cup\{i\}) - f_x(S)\bigr], \qquad f(x) = \phi_0 + \sum_i \phi_i`}
-        caption={<T en={<>The Shapley value and its additivity (dossier 06, C.7; Lundberg and Lee 2017): F the set of features, S a subset not holding i, f<sub>x</sub>(S) the expected model output given the features in S (interventional or observational, a choice to document), phi<sub>i</sub> the contribution of feature i and phi<sub>0</sub> the base value. Additivity is a test of its own: the attributions of an observation must add to its prediction.</>} es={<>El valor de Shapley y su aditividad (dossier 06, C.7; Lundberg y Lee 2017): F el conjunto de variables, S un subconjunto que no contiene a i, f<sub>x</sub>(S) la salida esperada del modelo dadas las variables de S (intervencional u observacional, una decisión por documentar), phi<sub>i</sub> la contribución de la variable i y phi<sub>0</sub> el valor base. La aditividad es una prueba por sí misma: las atribuciones de una observación deben sumar su predicción.</>} />}
+        caption={<T en={<>The Shapley value and its additivity (dossier 06, C.7; Lundberg and Lee 2017): F the set of features, S a subset not holding i, f<sub>x</sub>(S) the expected model output given the features in S (interventional or observational, a choice to document), <Im tex="\phi_i" /> the contribution of feature i and <Im tex="\phi_0" /> the base value. Additivity is a test of its own: the attributions of an observation must add to its prediction.</>} es={<>El valor de Shapley y su aditividad (dossier 06, C.7; Lundberg y Lee 2017): F el conjunto de variables, S un subconjunto que no contiene a i, f<sub>x</sub>(S) la salida esperada del modelo dadas las variables de S (intervencional u observacional, una decisión por documentar), <Im tex="\phi_i" /> la contribución de la variable i y <Im tex="\phi_0" /> el valor base. La aditividad es una prueba por sí misma: las atribuciones de una observación deben sumar su predicción.</>} />}
       />
       <P
         en={<>The explainers are themselves validated, as the ECB guide asks: the stability of the attributions across seeds and resamples, the rank agreement between SHAP and the accumulated local effect or the partial dependence, the monotonicity and sign checks against the expected economic rationale, which the EBA recommends, and the documented weaknesses of each. In C20 the agreement is the Spearman correlation between the mean absolute SHAP importance of each feature and the range of its effect curve, and a null correlation says why it is null. A low agreement does not say which explainer is right; it says the two tell different stories about one model, which a validator must resolve before the reasons reach a customer.</>}
