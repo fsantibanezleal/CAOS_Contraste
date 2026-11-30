@@ -30,6 +30,11 @@ export type Lang = 'en' | 'es';
 
 const sum = (a: readonly number[]) => a.reduce((s, x) => s + x, 0);
 
+/** Engelmann's portfolio as a symbol in a sentence (R5 c05 n1): Ŵ and W̃ in both languages, never the paper's "W hat" in English
+ * beside the Spanish symbol; the subscript of W_init is a word in parentheses where a string cannot carry one. */
+export const portfolioSymbol = (name: string, lang: Lang): string =>
+  lang === 'es' ? engelmannName(name, 'es') : ({ 'W hat': 'Ŵ', 'W tilde': 'W̃' } as Record<string, string>)[name] ?? name.replace(/^W_init( \d+)?$/, 'W (init)$1');
+
 /** A PD, a rate or a share as a percentage, three significant digits by default. */
 export const pctText = (lang: Lang, v: number | null | undefined, digits = 3): string => formatNumber(v, lang, { percent: true, digits });
 
@@ -261,8 +266,8 @@ export function paperAgreements(p: PublishedVariant): PaperAgreement[] {
       agree: checks.filter(Boolean).length,
       total: checks.length,
       detail: {
-        en: `TTC PD printed ${pctText('en', e.ttc_pd.printed, 4)}, recomputed ${pctText('en', e.ttc_pd.recomputed, 5)}${rounding.length ? `; ${rounding.map((q) => `${q.name} is judged within the rounding of its printed entries${q.pd0.note ? ` (${q.pd0.note.en})` : ''}`).join('; ')}` : ''}`,
-        es: `PD TTC impresa ${pctText('es', e.ttc_pd.printed, 4)}, recalculada ${pctText('es', e.ttc_pd.recomputed, 5)}${rounding.length ? `; ${rounding.map((q) => `${engelmannName(q.name, 'es')} se juzga dentro del redondeo de sus entradas impresas${q.pd0.note ? ` (${q.pd0.note.es})` : ''}`).join('; ')}` : ''}`,
+        en: `TTC PD printed ${pctText('en', e.ttc_pd.printed, 4)}, recomputed ${pctText('en', e.ttc_pd.recomputed, 5)}${rounding.length ? `; ${rounding.map((q) => `${portfolioSymbol(q.name, 'en')} is judged within the rounding of its printed entries${q.pd0.note ? ` (${q.pd0.note.en})` : ''}`).join('; ')}` : ''}`,
+        es: `PD TTC impresa ${pctText('es', e.ttc_pd.printed, 4)}, recalculada ${pctText('es', e.ttc_pd.recomputed, 5)}${rounding.length ? `; ${rounding.map((q) => `${portfolioSymbol(q.name, 'es')} se juzga dentro del redondeo de sus entradas impresas${q.pd0.note ? ` (${q.pd0.note.es})` : ''}`).join('; ')}` : ''}`,
       },
     },
   ];

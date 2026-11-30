@@ -46,7 +46,7 @@ export function UninsuredShareView({ sel }: { sel: C16Sel | null }) {
         {...card}
         note={{
           en: `The survival period of the variant when the uninsured share of the domestic deposits (DEPUNA over DEPDOM) takes each value of the grid, a convention of the case; a larger uninsured share runs faster.${drawn ? ' The document\'s own share is marked.' : ''}`,
-          es: `El periodo de supervivencia de la variante cuando la parte no asegurada de los depósitos domésticos (DEPUNA sobre DEPDOM) toma cada valor de la grilla, una convención del caso; una parte no asegurada mayor sale más rápido.${drawn ? ' Se marca la parte propia del documento.' : ''}`,
+          es: `El período de supervivencia de la variante cuando la parte no asegurada de los depósitos domésticos (DEPUNA sobre DEPDOM) toma cada valor de la grilla, una convención del caso; una parte no asegurada mayor sale más rápido.${drawn ? ' Se marca la parte propia del documento.' : ''}`,
         }}
       >
         <ChartOverTable
@@ -56,7 +56,7 @@ export function UninsuredShareView({ sel }: { sel: C16Sel | null }) {
                 height="fill"
                 x={{ values: rows.map((r) => r.share), label: { en: 'Uninsured share of the domestic deposits', es: 'Parte no asegurada de los depósitos domésticos' }, format: { percent: true, decimals: 0 } }}
                 y={{ label: { en: 'Survival period (days)', es: 'Supervivencia (días)' }, format: { decimals: 0 } }}
-                series={[{ label: { en: 'Survival period', es: 'Periodo de supervivencia' }, values: days, color: '--color-accent', width: 2.6, mode: 'points', size: 10 }]}
+                series={[{ label: { en: 'Survival period', es: 'Período de supervivencia' }, values: days, color: '--color-accent', width: 2.6, mode: 'points', size: 10 }]}
                 marks={own >= rows[0].share && own <= rows[rows.length - 1].share ? [{ x: own, label: { en: `This document: ${SHARE(own, 'en')}`, es: `Este documento: ${SHARE(own, 'es')}` } }] : []}
               />
             ) : (
@@ -68,7 +68,7 @@ export function UninsuredShareView({ sel }: { sel: C16Sel | null }) {
             <thead>
               <tr>
                 <th>{pick({ en: 'Uninsured share', es: 'Parte no asegurada' }, lang)}</th>
-                <th className="ct-text">{pick({ en: 'Survival period', es: 'Periodo de supervivencia' }, lang)}</th>
+                <th className="ct-text">{pick({ en: 'Survival period', es: 'Período de supervivencia' }, lang)}</th>
               </tr>
             </thead>
             <tbody>
@@ -108,7 +108,7 @@ export function HtmLossView({ sel }: { sel: C16Sel | null }) {
         {...card}
         note={{
           en: 'The survival period when the unrealised loss on the held-to-maturity book is a multiple of the reported loss: 1 is the reported loss and 0 is no loss. The chart draws the survival period of each multiple; the table keeps the whole amounts of the loss and the CBC. The multiples are a grid, a convention of the case.',
-          es: 'El periodo de supervivencia cuando la pérdida no realizada de la cartera mantenida al vencimiento es un múltiplo de la pérdida reportada: 1 es la pérdida reportada y 0 es sin pérdida. El gráfico dibuja el periodo de supervivencia de cada múltiplo; la tabla conserva los montos completos de la pérdida y del CBC. Los múltiplos son una grilla, una convención del caso.',
+          es: 'El período de supervivencia cuando la pérdida no realizada de la cartera mantenida al vencimiento es un múltiplo de la pérdida reportada: 1 es la pérdida reportada y 0 es sin pérdida. El gráfico dibuja el período de supervivencia de cada múltiplo; la tabla conserva los montos completos de la pérdida y del CBC. Los múltiplos son una grilla, una convención del caso.',
         }}
       >
         <ChartOverTable
@@ -119,7 +119,7 @@ export function HtmLossView({ sel }: { sel: C16Sel | null }) {
                 x={{ values: rows.map((r) => r.multiple), label: { en: 'Multiple of the reported HTM loss', es: 'Múltiplo de la pérdida HTM reportada' }, format: { digits: 3 } }}
                 y={{ label: { en: 'Survival period (days)', es: 'Supervivencia (días)' }, format: { decimals: 0 } }}
                 series={[
-                  { label: { en: 'Survival period', es: 'Periodo de supervivencia' }, values: days, color: '--color-bad', width: 2.6, mode: 'points', size: 10 },
+                  { label: { en: 'Survival period', es: 'Período de supervivencia' }, values: days, color: '--color-bad', width: 2.6, mode: 'points', size: 10 },
                   // a multiple that survives the horizon is drawn at the horizon, labelled so, never left out (R4 c19 m5)
                   ...(survivesAt.some((d) => d !== null)
                     ? [{ label: { en: `Survives the horizon, drawn at day ${o.variant.horizon_days}`, es: `Sobrevive el horizonte, dibujado en el día ${o.variant.horizon_days}` }, values: survivesAt, color: '--color-good' as const, width: 2.6, mode: 'points' as const, size: 10 }]
@@ -138,7 +138,7 @@ export function HtmLossView({ sel }: { sel: C16Sel | null }) {
                 <th>{pick({ en: 'Multiple', es: 'Múltiplo' }, lang)}</th>
                 <th>{pick({ en: `Unrealised loss (${pick(MONEY_UNIT, 'en')})`, es: `Pérdida no realizada (${pick(MONEY_UNIT, 'es')})` }, lang)}</th>
                 <th>{pick({ en: `CBC (${pick(MONEY_UNIT, 'en')})`, es: `CBC (${pick(MONEY_UNIT, 'es')})` }, lang)}</th>
-                <th className="ct-text">{pick({ en: 'Survival period', es: 'Periodo de supervivencia' }, lang)}</th>
+                <th className="ct-text">{pick({ en: 'Survival period', es: 'Período de supervivencia' }, lang)}</th>
               </tr>
             </thead>
             <tbody>
@@ -191,7 +191,7 @@ export function ReverseCurveView({ sel }: { sel: C16Sel | null }) {
                 height="fill"
                 x={{ values: b.curve.map((p) => p.multiplier), log: true, label: { en: 'Multiplier of the daily run-off rates (logarithmic)', es: 'Multiplicador de las tasas diarias de salida (logarítmico)' }, format: { digits: 3 } }}
                 y={{ label: { en: 'Survival period (days)', es: 'Supervivencia (días)' }, format: { decimals: 0 } }}
-                series={[{ label: { en: 'Survival period under the multiplier', es: 'Periodo de supervivencia bajo el multiplicador' }, values: days, color: '--color-accent', width: 2.6, mode: 'points', size: 9 }]}
+                series={[{ label: { en: 'Survival period under the multiplier', es: 'Período de supervivencia bajo el multiplicador' }, values: days, color: '--color-accent', width: 2.6, mode: 'points', size: 9 }]}
                 marks={[
                   ...(solved !== null ? [{ x: solved, label: { en: `Solved: ${formatNumber(solved, 'en', { digits: 4 })}`, es: `Resuelto: ${formatNumber(solved, 'es', { digits: 4 })}` } }] : []),
                   ...(picked !== null && picked !== solved ? [{ x: picked, label: { en: `Point: ${formatNumber(picked, 'en', { digits: 4 })}`, es: `Punto: ${formatNumber(picked, 'es', { digits: 4 })}` } }] : []),
@@ -220,7 +220,7 @@ export function ReverseCurveView({ sel }: { sel: C16Sel | null }) {
             <thead>
               <tr>
                 <th>{pick({ en: 'Multiplier', es: 'Multiplicador' }, lang)}</th>
-                <th className="ct-text">{pick({ en: 'Survival period', es: 'Periodo de supervivencia' }, lang)}</th>
+                <th className="ct-text">{pick({ en: 'Survival period', es: 'Período de supervivencia' }, lang)}</th>
               </tr>
             </thead>
             <tbody>
@@ -266,7 +266,7 @@ export function ReverseBasesView({ sel }: { sel: C16Sel | null }) {
               height="fill"
               orientation="horizontal"
               data={bases.map((b) => ({ id: b.base_id, label: text(BASE_TEXT, b.base_id), value: b.solved.status === 'solved' ? b.solved.multiplier : null, tone: 'accent' as const, highlight: b.base_id === sel.base, hint: b.solved.refusal_reason ?? undefined }))}
-              axis={{ label: { en: `Multiplier of the daily run-off rates at which the survival period first falls to ${r.target.days} days`, es: `Multiplicador de las tasas diarias de salida con que el periodo de supervivencia cae por primera vez a ${r.target.days} días` }, format: { digits: 4 } }}
+              axis={{ label: { en: `Multiplier of the daily run-off rates at which the survival period first falls to ${r.target.days} days`, es: `Multiplicador de las tasas diarias de salida con que el período de supervivencia cae por primera vez a ${r.target.days} días` }, format: { digits: 4 } }}
             />
           }
         >

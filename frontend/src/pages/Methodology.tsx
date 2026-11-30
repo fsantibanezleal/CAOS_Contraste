@@ -326,7 +326,7 @@ export function Methodology() {
             tabs: [
               { id: 'model-risk', label: t('Model risk', 'Riesgo de modelo'), content: <ModelRisk /> },
               { id: 'scorecards', label: t('Scorecards', 'Tarjetas de puntuación'), content: <Scorecards /> },
-              { id: 'glass-box', label: t('Glass-box models', 'Modelos de caja de vidrio'), content: <GlassBox /> },
+              { id: 'glass-box', label: t('Glass-box models', 'Modelos de caja de cristal'), content: <GlassBox /> },
               { id: 'boosting', label: t('Boosting and TabPFN', 'Potenciación y TabPFN'), content: <Boosting /> },
               ...registered('models', lang),
             ],

@@ -84,10 +84,12 @@ export function C04WriteUp() {
       />
       <Equation
         tex={String.raw`W'_t = W'_{t-1}\, T\, I_w + \left(W'_{t-1}\, T\, V_w\right) O', \qquad W'_{ttc} = W'_{ttc}\, T\, I_w + \left(W'_{ttc}\, T\, V_w\right) O'`}
-        caption={t(
-          'Engelmann (2024), equations (9) and (10): I_w the identity with its last diagonal entry zero (the write-off), V_w the default column, O the origination mix; Theorem 1 gives the unique TTC portfolio, reached from any start.',
-          'Engelmann (2024), ecuaciones (9) y (10): I_w la identidad con su último elemento diagonal en cero (el castigo), V_w la columna de incumplimiento, O la mezcla de originación; el Teorema 1 da la única cartera TTC, alcanzada desde cualquier inicio.',
-        )}
+        caption={
+          <T
+            en={<>Engelmann (2024), equations (9) and (10): I<sub>w</sub> the identity with its last diagonal entry zero (the write-off), V<sub>w</sub> the default column, O the origination mix; Theorem 1 gives the unique TTC portfolio, reached from any start.</>}
+            es={<>Engelmann (2024), ecuaciones (9) y (10): I<sub>w</sub> la identidad con su último elemento diagonal en cero (el castigo), V<sub>w</sub> la columna de incumplimiento, O la mezcla de originación; el Teorema 1 da la única cartera TTC, alcanzada desde cualquier inicio.</>}
+          />
+        }
       />
       <h3>{t('Limits', 'Límites')}</h3>
       <L

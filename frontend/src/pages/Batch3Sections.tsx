@@ -573,11 +573,11 @@ export function batch3ExperimentTables(manifest: CaseManifest, vs: Variant[], la
       );
     case 'C16':
       return one(
-        [t('Scenario', 'Escenario'), t('Survival period', 'Periodo de supervivencia'), t('LCR', 'LCR'), t('Run-off multiplier at the target (reverse stress)', 'Multiplicador de salidas en la meta (estrés inverso)')],
+        [t('Scenario', 'Escenario'), t('Survival period', 'Período de supervivencia'), t('LCR', 'LCR'), t('Run-off multiplier at the target (reverse stress)', 'Multiplicador de salidas en la meta (estrés inverso)')],
         c16Row,
         t(
           'A survival period is a day of the horizon, or "survives the horizon" with the horizon, and never a number that stands in for it; the LCR is a Basel formula on call-report aggregates, not the reported ratio; the reverse stress solves the multiple of the daily run-off rates at which the survival falls to the target.',
-          'Un periodo de supervivencia es un día del horizonte, o "sobrevive el horizonte" con el horizonte, y nunca un número que lo reemplace; el LCR es una fórmula de Basilea sobre agregados del reporte de llamada, no la razón informada; el estrés inverso resuelve el múltiplo de las tasas diarias de salida con el que la supervivencia cae a la meta.',
+          'Un período de supervivencia es un día del horizonte, o "sobrevive el horizonte" con el horizonte, y nunca un número que lo reemplace; el LCR es una fórmula de Basilea sobre agregados del Call Report de la FDIC (informe consolidado de situación y resultados), no la razón informada; el estrés inverso resuelve el múltiplo de las tasas diarias de salida con el que la supervivencia cae a la meta.',
         ),
         1,
       );

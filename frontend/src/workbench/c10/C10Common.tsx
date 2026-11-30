@@ -450,7 +450,7 @@ export function RungReadout({ sel }: { sel: C10Sel | null }) {
   const m = r && sel ? measureOf(r, sel.level) : null;
   const ccy = o?.currency ?? '';
   const level = sel ? levelBi(sel.level) : { en: '', es: '' };
-  const why: BiText = r && !r.evaluated ? { en: 'This rung did not run, so it has no number.', es: 'Este escalón no corrió, así que no tiene número.' } : { en: 'Not in this document.', es: 'No está en este documento.' };
+  const why: BiText = r && !r.evaluated ? { en: 'This rung did not run, so it has no number.', es: 'Este peldaño no corrió, así que no tiene número.' } : { en: 'Not in this document.', es: 'No está en este documento.' };
   // three rows: the VaR's Monte Carlo error is in the rung view's measure table beside it (a fourth row made the rail
   // scroll at 1280 x 800 in Spanish in the gate's wide font, ADR-0071 rule 6)
   const [elM, varM, esM] = moneySet([m?.el ?? null, m?.var ?? null, m?.es ?? null], ccy);
@@ -458,7 +458,7 @@ export function RungReadout({ sel }: { sel: C10Sel | null }) {
   return (
     <LiveReadout
       variant={sel?.data.variant}
-      title={{ en: `This rung at ${level.en}`, es: `Este escalón al ${level.es}` }}
+      title={{ en: `This rung at ${level.en}`, es: `Este peldaño al ${level.es}` }}
       items={[
         { label: { en: 'Expected loss', es: 'Pérdida esperada' }, ...elM, hint: m ? { en: 'The mean of the portfolio loss over one year.', es: 'La media de la pérdida de la cartera en un año.' } : why },
         { label: { en: 'VaR', es: 'VaR' }, ...varM, hint: { en: 'The loss the portfolio does not exceed with the confidence of the level.', es: 'La pérdida que la cartera no supera con la confianza del nivel.' } },
@@ -522,7 +522,7 @@ export function GroupReadout({ sel }: { sel: C10Sel | null }) {
       items={[
         { label: { en: 'Share of the VaR', es: 'Parte del VaR' }, value: row?.share_var ?? null, unitless: true, format: { percent: true, decimals: 2 }, hint: { en: 'The Euler contribution of the group to the VaR, over the VaR.', es: 'La contribución de Euler del grupo al VaR, sobre el VaR.' } },
         { label: { en: 'Share of the ES', es: 'Parte del ES' }, value: row?.share_es ?? null, unitless: true, format: { percent: true, decimals: 2 }, hint: { en: 'The Euler contribution of the group to the expected shortfall, over the ES.', es: 'La contribución de Euler del grupo al déficit esperado, sobre el ES.' } },
-        { label: { en: 'Contribution to the VaR', es: 'Contribución al VaR' }, ...money(row?.rc_var ?? null, ccy), hint: { en: 'In money, from the sampled rung that carries Euler contributions.', es: 'En dinero, del escalón muestreado que trae contribuciones de Euler.' } },
+        { label: { en: 'Contribution to the VaR', es: 'Contribución al VaR' }, ...money(row?.rc_var ?? null, ccy), hint: { en: 'In money, from the sampled rung that carries Euler contributions.', es: 'En dinero, del peldaño muestreado que trae contribuciones de Euler.' } },
       ]}
     />
   );

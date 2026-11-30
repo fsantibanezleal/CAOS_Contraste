@@ -57,7 +57,7 @@ export const NOT_REVERSE: BiText = { en: 'Not available: this document is a scen
 export function survivalSentence(s: Pick<C16Survival, 'kind' | 'day' | 'horizon_days'> | null | undefined, lang: Lang): string {
   if (!s) return formatNumber(null, lang);
   if (s.kind === 'day' && s.day !== null) {
-    return lang === 'es' ? `Periodo de supervivencia: día ${s.day}, el primer día en que la posición neta de liquidez (NLP) pasa a negativa.` : `Survival period: day ${s.day}, the first day on which the net liquidity position (NLP) turns negative.`;
+    return lang === 'es' ? `Período de supervivencia: día ${s.day}, el primer día en que la posición neta de liquidez (NLP) pasa a negativa.` : `Survival period: day ${s.day}, the first day on which the net liquidity position (NLP) turns negative.`;
   }
   return lang === 'es'
     ? `Sobrevive el horizonte de ${s.horizon_days} días: la NLP no pasa a negativa dentro de él, así que no hay un día de supervivencia que mostrar.`
@@ -85,7 +85,7 @@ const TEST_TEXT: Record<string, BiText> = {
   'liq.nlp_identity': { en: 'NLP identity on the ladder', es: 'Identidad de la NLP en la escalera' },
   'liq.cliff_effect_diagnostic': { en: 'Cliff-effect diagnostic', es: 'Diagnóstico del efecto acantilado' },
   'liq.runoff_vs_generator_truth': { en: 'Run-off against the generator truth', es: 'Salida de depósitos contra la verdad del generador' },
-  'liq.survival_monotone_in_severity': { en: 'Survival period shortens with severity', es: 'El periodo de supervivencia se acorta con la severidad' },
+  'liq.survival_monotone_in_severity': { en: 'Survival period shortens with severity', es: 'El período de supervivencia se acorta con la severidad' },
   'liq.uninsured_share_sensitivity': { en: 'Sensitivity to the uninsured share', es: 'Sensibilidad a la parte no asegurada' },
   'liq.htm_loss_effect': { en: 'Effect of the HTM unrealised loss on the CBC', es: 'Efecto de la pérdida no realizada HTM en el CBC' },
   'liq.htm_revaluation_vs_reported': { en: 'HTM revaluation against the reported fair value', es: 'Revaluación HTM contra el valor razonable reportado' },
@@ -229,7 +229,7 @@ export function C16VariantsTable({ variants, onPick, current, medians }: { varia
       {...card}
       note={{
         en: 'The five variants of the SDD at the last call report before the run. The bars give the survival period of each variant that has a daily path and one that is reached, in relevant days (US business days), with the LiST medians, which the annex gives in calendar days, converted to relevant days through the calendar of the call report; a variant that survives its horizon is in the table with its horizon and has no bar, and the LCR gives a ratio and no daily path. Pick a variant to load it.',
-        es: 'Las cinco variantes del SDD en el último reporte de llamada antes de la corrida. Las barras dan el periodo de supervivencia de cada variante con trayectoria diaria que lo alcanza, en días relevantes (días hábiles de EE. UU.), con las medianas de LiST, que el anexo da en días calendario, convertidas a días relevantes con el calendario del reporte de llamada; una variante que sobrevive su horizonte está en la tabla con su horizonte y no tiene barra, y el LCR da una razón y no una trayectoria diaria. Elija una variante para cargarla.',
+        es: 'Las cinco variantes del SDD en el último Call Report de la FDIC (informe consolidado de situación y resultados) antes de la corrida. Las barras dan el período de supervivencia de cada variante con trayectoria diaria que lo alcanza, en días relevantes (días hábiles de EE. UU.), con las medianas de LiST, que el anexo da en días calendario, convertidas a días relevantes con el calendario del Call Report; una variante que sobrevive su horizonte está en la tabla con su horizonte y no tiene barra, y el LCR da una razón y no una trayectoria diaria. Elija una variante para cargarla.',
       }}
     >
       {/* the drawing at its size (seven bars) and the table in the height it leaves, not the shared 42 % box: at 1280 the box ended on
@@ -238,11 +238,11 @@ export function C16VariantsTable({ variants, onPick, current, medians }: { varia
         chartHeight={`${Math.max(bars.length, 2) * 1.5 + 3}rem`}
         chart={
           <BarChart
-            title={{ en: 'Survival period by variant, in relevant days', es: 'Periodo de supervivencia por variante, en días relevantes' }}
+            title={{ en: 'Survival period by variant, in relevant days', es: 'Período de supervivencia por variante, en días relevantes' }}
             height="fill"
             orientation="horizontal"
             data={bars}
-            axis={{ label: { en: 'Survival period: the first relevant day on which the NLP turns negative', es: 'Periodo de supervivencia: el primer día relevante en que la NLP pasa a negativa' }, unit: { en: 'relevant days', es: 'días relevantes' }, format: { decimals: 0 } }}
+            axis={{ label: { en: 'Survival period: the first relevant day on which the NLP turns negative', es: 'Período de supervivencia: el primer día relevante en que la NLP pasa a negativa' }, unit: { en: 'relevant days', es: 'días relevantes' }, format: { decimals: 0 } }}
           />
         }
       >
@@ -252,7 +252,7 @@ export function C16VariantsTable({ variants, onPick, current, medians }: { varia
               <th className="ct-text">{pick({ en: 'Variant', es: 'Variante' }, lang)}</th>
               <th className="ct-text ct-wide-only">{pick({ en: 'Scenario', es: 'Escenario' }, lang)}</th>
               <th>{pick({ en: 'Horizon (days)', es: 'Horizonte (días)' }, lang)}</th>
-              <th className="ct-text">{pick({ en: 'Survival period', es: 'Periodo de supervivencia' }, lang)}</th>
+              <th className="ct-text">{pick({ en: 'Survival period', es: 'Período de supervivencia' }, lang)}</th>
               <th>{pick({ en: 'LCR, Basel formula', es: 'LCR, fórmula de Basilea' }, lang)}</th>
               <th className="ct-wide-only">{pick({ en: 'Modelled outflow of the model base', es: 'Salida modelada de la base del modelo' }, lang)}</th>
             </tr>
@@ -302,7 +302,7 @@ export function C16ReverseCard({ reverse, current, onPick }: { reverse: VariantA
       {...card}
       note={{
         en: 'The multiplier of the daily run-off rates at which each base scenario first falls to the target survival period; a base whose ladder is shorter than the target is refused. Pick the reverse stress to load it.',
-        es: 'El multiplicador de las tasas diarias de salida con el que cada escenario base cae por primera vez al periodo de supervivencia objetivo; una base cuya escalera es más corta que el objetivo se rechaza. Elija la prueba de estrés inversa para cargarla.',
+        es: 'El multiplicador de las tasas diarias de salida con el que cada escenario base cae por primera vez al período de supervivencia objetivo; una base cuya escalera es más corta que el objetivo se rechaza. Elija la prueba de estrés inversa para cargarla.',
       }}
     >
       <TableBox lone>
@@ -323,7 +323,7 @@ function C16ReverseTable({ reverse, current, onPick }: { reverse: VariantArtifac
           <th className="ct-text">
             <button type="button" className="ct-linkbutton" onClick={() => onPick(reverse.variant_id)}>{pick({ en: 'Reverse stress: base scenario', es: 'Estrés inverso: escenario base' }, lang)}</button>
           </th>
-          <th className="ct-text">{pick({ en: 'Survival period of the base', es: 'Periodo de supervivencia de la base' }, lang)}</th>
+          <th className="ct-text">{pick({ en: 'Survival period of the base', es: 'Período de supervivencia de la base' }, lang)}</th>
           <th>{pick({ en: `Multiplier for ${r.target.days} days`, es: `Multiplicador para ${r.target.days} días` }, lang)}</th>
         </tr>
       </thead>
@@ -597,11 +597,11 @@ export function C16ContextView({ sel }: { sel: C16Sel | null }) {
           <dt>{pick({ en: 'Bank', es: 'Banco' }, lang)}</dt>
           <dd>{bankName(base.bank.name, lang)}</dd>
           <dt>{pick({ en: 'What is real and what is synthetic', es: 'Qué es real y qué es sintético' }, lang)}</dt>
-          <dd>{pick({ en: 'The balance-sheet aggregates are real, from the FDIC call reports; the behaviour of the depositors and the deposits are synthetic, from a generator with a known truth.', es: 'Los agregados del balance son reales, de los reportes de llamada de la FDIC; el comportamiento de los depositantes y los depósitos son sintéticos, de un generador con verdad conocida.' }, lang)}</dd>
+          <dd>{pick({ en: 'The balance-sheet aggregates are real, from the FDIC call reports; the behaviour of the depositors and the deposits are synthetic, from a generator with a known truth.', es: 'Los agregados del balance son reales, de los Call Reports de la FDIC (informes consolidados de situación y resultados); el comportamiento de los depositantes y los depósitos son sintéticos, de un generador con verdad conocida.' }, lang)}</dd>
           <dt>{pick({ en: 'Notice of the document', es: 'Aviso del documento' }, lang)}</dt>
           <dd>{pick(base.bank.notice, lang)}</dd>
           <dt>{pick({ en: 'The LCR', es: 'El LCR' }, lang)}</dt>
-          <dd>{pick({ en: 'A Basel formula applied to call-report aggregates with stated assumptions, never the bank\'s reported or regulatory LCR.', es: 'Una fórmula de Basilea aplicada a agregados del reporte de llamada con supuestos declarados, nunca el LCR reportado ni regulatorio del banco.' }, lang)}</dd>
+          <dd>{pick({ en: 'A Basel formula applied to call-report aggregates with stated assumptions, never the bank\'s reported or regulatory LCR.', es: 'Una fórmula de Basilea aplicada a agregados del Call Report con supuestos declarados, nunca el LCR reportado ni regulatorio del banco.' }, lang)}</dd>
           <dt>{pick({ en: 'Valuation date and money', es: 'Fecha de valoración y dinero' }, lang)}</dt>
           <dd>{`${base.valuation_date}; ${pick(MONEY_UNIT, lang)}`}</dd>
           {o ? (
@@ -610,7 +610,7 @@ export function C16ContextView({ sel }: { sel: C16Sel | null }) {
               <dd data-variant-id={o.variant.id}>{`${pick(o.variant.label, lang)}. ${pick(o.variant.description, lang)}`}</dd>
               <dt>{pick({ en: 'Scenario', es: 'Escenario' }, lang)}</dt>
               <dd>{`${scenarioPhrase(o.variant.scenario_family, o.variant.phase, lang)}, ${o.variant.horizon_days} ${pick({ en: 'days', es: 'días' }, lang)}`}</dd>
-              <dt>{pick({ en: 'Call reports read', es: 'Reportes de llamada leídos' }, lang)}</dt>
+              <dt>{pick({ en: 'Call reports read', es: 'Call Reports leídos' }, lang)}</dt>
               <dd>{`${o.data.call_reports.map((c) => c.report_date).sort().join(', ')}; ${pick({ en: 'data cut-off', es: 'corte de datos' }, lang)} ${o.data.data_cutoff}`}</dd>
               <dt>{pick({ en: 'Dating rule', es: 'Regla de fechas' }, lang)}</dt>
               <dd>{pick(o.data.rule, lang)}</dd>
@@ -688,7 +688,7 @@ export function DayReadout({ sel }: { sel: C16Sel | null }) {
       variant={sel?.data.variant}
       title={sel ? { en: `Day ${sel.day}`, es: `Día ${sel.day}` } : { en: 'The day', es: 'El día' }}
       items={[
-        { label: { en: 'NLP', es: 'NLP' }, value: nlp.value, unit: nlp.unit, format: nlp.format, hint: { en: 'The net liquidity position: the CBC less the cumulative stressed outflows plus the inflows, on this day; the survival period is the first day it is negative.', es: 'El CBC menos las salidas acumuladas bajo estrés más las entradas, en este día; el periodo de supervivencia es el primer día en que es negativa.' } },
+        { label: { en: 'NLP', es: 'NLP' }, value: nlp.value, unit: nlp.unit, format: nlp.format, hint: { en: 'The net liquidity position: the CBC less the cumulative stressed outflows plus the inflows, on this day; the survival period is the first day it is negative.', es: 'El CBC menos las salidas acumuladas bajo estrés más las entradas, en este día; el período de supervivencia es el primer día en que es negativa.' } },
         { label: { en: 'CBC', es: 'CBC' }, value: cbc.value, unit: cbc.unit, format: cbc.format, hint: { en: 'The counterbalancing capacity: unencumbered liquid assets after haircuts, usable by this day.', es: 'La capacidad de contrapeso: activos líquidos sin gravamen tras los recortes, utilizables a este día.' } },
         { label: { en: 'Net outflow', es: 'Salida neta' }, value: net.value, unit: net.unit, format: net.format, hint: { en: 'The cumulative stressed outflows less the inflows since the valuation date.', es: 'Las salidas acumuladas bajo estrés menos las entradas desde la fecha de valoración.' } },
         { label: { en: 'Date', es: 'Fecha' }, text: l && i >= 0 ? { en: l.dates[i], es: l.dates[i] } : NA, hint: { en: 'The business day of this ladder day, on the calendar the case states.', es: 'El día hábil de este día de la escalera, en el calendario que declara el caso.' } },
@@ -744,7 +744,7 @@ export function MappingReadout({ sel }: { sel: C16Sel | null }) {
       variant={sel?.data.variant}
       title={{ en: 'The mapping', es: 'El mapeo' }}
       items={[
-        { label: { en: 'LCR', es: 'LCR' }, value: m?.ratio ?? null, unitless: true, format: SHARE_FORMAT, hint: { en: 'A Basel formula on call-report aggregates under this mapping of the uninsured balance; not the bank\'s reported LCR.', es: 'Una fórmula de Basilea sobre agregados del reporte de llamada bajo este mapeo del saldo no asegurado; no el LCR reportado del banco.' } },
+        { label: { en: 'LCR', es: 'LCR' }, value: m?.ratio ?? null, unitless: true, format: SHARE_FORMAT, hint: { en: 'A Basel formula on call-report aggregates under this mapping of the uninsured balance; not the bank\'s reported LCR.', es: 'Una fórmula de Basilea sobre agregados del Call Report bajo este mapeo del saldo no asegurado; no el LCR reportado del banco.' } },
         { label: { en: 'Uninsured', es: 'Sin seguro' }, value: out.value, unit: out.unit, format: out.format, hint: { en: 'The 30-day outflow of the uninsured balance at the rate of the mapped category.', es: 'La salida a 30 días del saldo no asegurado a la tasa de la categoría asignada.' } },
         { label: { en: 'Net outflows', es: 'Salidas netas' }, value: net.value, unit: net.unit, format: net.format, hint: { en: 'Outflows less the inflows counted, which are capped at 75 percent of the outflows.', es: 'Las salidas menos las entradas contadas, que tienen un tope de 75 por ciento de las salidas.' } },
       ]}
@@ -761,8 +761,8 @@ export function BaseReadout({ sel }: { sel: C16Sel | null }) {
       variant={sel?.data.variant}
       title={b ? b.label : { en: 'The base scenario', es: 'El escenario base' }}
       items={[
-        { label: { en: 'Base', es: 'Base' }, text: b ? { en: survivalText(b.base_survival, 'en'), es: survivalText(b.base_survival, 'es') } : NA, hint: { en: 'The survival period of the base scenario before any multiplier (survival of the base).', es: 'El periodo de supervivencia del escenario base antes de todo multiplicador.' } },
-        { label: { en: 'Solved', es: 'Resuelto' }, value: b?.solved.multiplier ?? null, unitless: true, format: { digits: 4 }, hint: { en: 'The multiple of the daily run-off rates at which the survival period first falls to the target; not available when the target is refused.', es: 'El múltiplo de las tasas diarias de salida con que el periodo de supervivencia cae por primera vez al objetivo; no disponible cuando el objetivo se rechaza.' } },
+        { label: { en: 'Base', es: 'Base' }, text: b ? { en: survivalText(b.base_survival, 'en'), es: survivalText(b.base_survival, 'es') } : NA, hint: { en: 'The survival period of the base scenario before any multiplier (survival of the base).', es: 'El período de supervivencia del escenario base antes de todo multiplicador.' } },
+        { label: { en: 'Solved', es: 'Resuelto' }, value: b?.solved.multiplier ?? null, unitless: true, format: { digits: 4 }, hint: { en: 'The multiple of the daily run-off rates at which the survival period first falls to the target; not available when the target is refused.', es: 'El múltiplo de las tasas diarias de salida con que el período de supervivencia cae por primera vez al objetivo; no disponible cuando el objetivo se rechaza.' } },
         { label: { en: 'Cap', es: 'Tope' }, value: b?.max_multiplier ?? null, unitless: true, format: { digits: 4 }, hint: { en: 'The largest multiple that keeps every daily rate below 1.', es: 'El mayor múltiplo que mantiene toda tasa diaria bajo 1.' } },
       ]}
     />
@@ -780,7 +780,7 @@ export function PointReadout({ sel }: { sel: C16Sel | null }) {
       title={{ en: 'The point of the curve', es: 'El punto de la curva' }}
       items={[
         { label: { en: 'Multiplier', es: 'Multiplicador' }, value: p?.multiplier ?? null, unitless: true, format: { digits: 4 }, hint: { en: 'The factor applied to every daily run-off rate of the base scenario.', es: 'El factor aplicado a toda tasa diaria de salida del escenario base.' } },
-        { label: { en: 'Survival period', es: 'Periodo de supervivencia' }, text: p ? { en: survivalText(p.survival, 'en'), es: survivalText(p.survival, 'es') } : NA, hint: { en: 'A day, or survives the horizon with the horizon, under this multiplier.', es: 'Un día, o sobrevive el horizonte con el horizonte, bajo este multiplicador.' } },
+        { label: { en: 'Survival period', es: 'Período de supervivencia' }, text: p ? { en: survivalText(p.survival, 'en'), es: survivalText(p.survival, 'es') } : NA, hint: { en: 'A day, or survives the horizon with the horizon, under this multiplier.', es: 'Un día, o sobrevive el horizonte con el horizonte, bajo este multiplicador.' } },
       ]}
     />
   );

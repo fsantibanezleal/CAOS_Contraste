@@ -76,9 +76,9 @@ export function GlassBoxExtra() {
         <ShapeFigure />
       </Figure>
       <Limit
-        title={{ en: 'A glass box is exact, not necessarily right', es: 'Una caja de vidrio es exacta, no necesariamente correcta' }}
+        title={{ en: 'A glass box is exact, not necessarily right', es: 'Una caja de cristal es exacta, no necesariamente correcta' }}
         en="A glass-box model shows exactly what it does, not that what it does is right: a shape function can be smooth and wrong, and the gain of a challenger is a claim only with its interval and its paired test."
-        es="Un modelo de caja de vidrio muestra exactamente lo que hace, no que lo que hace sea correcto: una función de forma puede ser suave y errada, y la ganancia de un retador es una afirmación solo con su intervalo y su prueba pareada."
+        es="Un modelo de caja de cristal muestra exactamente lo que hace, no que lo que hace sea correcto: una función de forma puede ser suave y errada, y la ganancia de un retador es una afirmación solo con su intervalo y su prueba pareada."
       />
     </>
   );

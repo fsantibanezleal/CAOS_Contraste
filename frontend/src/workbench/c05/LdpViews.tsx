@@ -136,8 +136,8 @@ export function ScalingView({ sel }: { sel: C05Sel | null }) {
         provenance={prov}
         dataKey={stateKey}
         note={{
-          en: 'One factor K for every grade makes the obligor-weighted mean of the bounds equal the most prudent bound of the whole portfolio (the best grade\'s): ordering and ratios kept, the reading as confidence bounds given up. The paper proposes it at a moderate level.',
-          es: 'Un factor K común a todos los grados iguala la media ponderada de las cotas a la cota más prudente de toda la cartera (la del mejor grado): se conservan el orden y las razones y se abandona su lectura como cotas de confianza. El artículo lo propone a un nivel moderado.',
+          en: 'One factor K for every grade makes the obligor-weighted mean of the bounds equal the most prudent bound of the whole portfolio (the best grade\'s): ordering and ratios kept, the reading as confidence bounds given up. The scaled columns are computed on the independent bounds. The paper proposes it at a moderate level.',
+          es: 'Un factor K común a todos los grados iguala la media ponderada de las cotas a la cota más prudente de toda la cartera (la del mejor grado): se conservan el orden y las razones y se abandona su lectura como cotas de confianza. Las columnas escaladas se calculan sobre las cotas independientes. El artículo lo propone a un nivel moderado.',
         }}
       >
         <div className="ct-scroll" data-caos-flow="">
