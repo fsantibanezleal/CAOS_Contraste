@@ -3,7 +3,7 @@
 // and the paragraphs that tie it to what the cases measured. Every fact below is in the case write-ups of the
 // repository (docs/cases/C01.md, C04.md, C22.md) or in the sections that these blocks follow.
 import { Callout, Cite, Figure } from '@fasl-work/caos-app-shell';
-import { Equation, P, T, useT } from '../content/bi';
+import { Equation, P, T, Tx, useT } from '../content/bi';
 import { ChainFigure, HomogeneityFigure, LadderFigure, PowerFigure, PsiFigure, ReliabilityFigure, RocFigure, ScorecardFigure, ShapeFigure } from './DocFigures';
 
 const Limit = ({ title, en, es }: { title: { en: string; es: string }; en: string; es: string }) => (
@@ -185,10 +185,9 @@ export function StabilityExtra() {
 }
 
 export function MigrationsExtra() {
-  const t = useT();
   return (
     <>
-      <Figure caption={t('A rating chain, schematic: the grades move among themselves with probabilities p_ij, and default is the absorbing state that never leaves.', 'Una cadena de calificaciones, esquemática: los grados se mueven entre sí con probabilidades p_ij, y el incumplimiento es el estado absorbente que nunca se abandona.')}>
+      <Figure caption={<Tx en="A rating chain, schematic: the grades move among themselves with probabilities $p_{ij}$, and default is the absorbing state that never leaves." es="Una cadena de calificaciones, esquemática: los grados se mueven entre sí con probabilidades $p_{ij}$, y el incumplimiento es el estado absorbente que nunca se abandona." />}>
         <ChainFigure />
       </Figure>
       <Limit
