@@ -36,6 +36,57 @@ Every tier count, exposure band, deadline, frequency and appetite limit is a con
 the dossier UNVERIFIED list). None is a requirement of any supervisor. The ECB opinion levels and its 5 and 10 percent cut points on an RWEA anchor are the
 ECB's (Instructions of February 2019, section 2.4.2); the rule that turns findings into a level is a convention (W15-7).
 
+## The two rules in equations
+
+Two rules of the module are stated as mathematics, and both are conventions of Contraste. The technical report carries no labelled equation for
+either of them (it describes the governance documents in its contract sections), so the source of the two equations below is the web: the tier rule is
+`TIER_RULE_TEX` in `frontend/src/workbench/governance/model.ts` (shown on the Methodology page, section on model tiering) and the opinion level is
+the equation of the Methodology page's section on the overall opinion (`frontend/src/pages/methodology/governance.tsx`). They are transcribed with
+their symbols and nothing is derived. The word tier here is the model risk tier of the inventory, not a standing of any method.
+
+The tier of an inventory entry is read from the 4 by 4 matrix of its materiality and its complexity. $M$ is the materiality, the maximum of three
+scores from 1 to 4 (the exposure band, the regulatory use and the decision criticality), and $C$ is the complexity score, the mean of the factor
+scores rounded half up, also from 1 to 4; Tier 1 is the most material:
+
+$$
+\mathrm{Tier}=\begin{cases}
+1 & M=4\ \text{or}\ (M=3\ \text{and}\ C\ge 3)\\
+2 & M=3\ \text{or}\ (M=2\ \text{and}\ C\ge 3)\\
+3 & M=2\ \text{or}\ (M=1\ \text{and}\ C\ge 3)\\
+4 & \text{otherwise}
+\end{cases}
+$$
+
+The opinion level $L$ of an entry, from 1 (adequate with no deficiencies) to 4 (severe deficiencies), is the larger of two levels. $L_{\mathrm{sev}}$
+comes from the most severe open finding of the entry (those open or overdue and not risk accepted; S1 is critical and S4 minor), and
+$L_{\mathrm{RWEA}}$ from the share $s$ of risk-weighted exposure amounts of a finding's quantitative anchor where it has one, at the ECB's cut points of 5
+and 10 percent; where the anchor gives no level the term is absent, so the share can only raise the level and a critical finding is never lowered by
+a small share:
+
+$$
+\begin{aligned}
+L&=\max\left(L_{\mathrm{sev}},\,L_{\mathrm{RWEA}}\right),\\
+L_{\mathrm{sev}}&=\begin{cases}4&\exists\,S1\\3&\exists\,S2\\2&\exists\,S3\ \text{or}\ S4\\1&\text{none}\end{cases},\qquad
+L_{\mathrm{RWEA}}=\begin{cases}4&s\ge 0.10\\3&0.05\le s<0.10\\\text{none}&s<0.05\end{cases}
+\end{aligned}
+$$
+
+The tiering rests on two choices, the regulatory use literal or graded and the complexity as the mean or as the maximum of its factors, so the
+inventory records the tier under four readings, A to D, and adopts one of them (the reading B, graded and mean, W15-3). The figure shows how many
+entries fall in each tier under each reading, read from `data/derived/governance/inventory.json` (`tier_counts`):
+
+![Number of inventory entries in each model risk tier under the four readings of the tiering rubric](figures/governance-tiers-by-reading.svg)
+
+*Entries by tier under the four readings.* Each group of bars is one reading and each bar one tier. The adopted reading (B) puts 18 entries
+in Tier 1 and 15 in Tier 2; the other three readings put almost every entry in Tier 1, and one entry stays in Tier 4 under all four, which shows
+how much a tier rests on the rubric. The inventory table below gives the tier of each entry under the adopted reading.
+
+### Where the full treatment is
+
+The governance module is described in the Methodology page of the app (the sections on model tiering, the findings, the overall opinion and the model
+risk appetite, `frontend/src/pages/methodology/governance.tsx`) and its computations are the engine's (`riskvalidation.governance`, contract
+`engine-governance-api`); the technical report describes the governance documents in its contract sections and carries no labelled equation for either rule, which this page reports rather than fills.
+
 ## Results
 
 <!-- governance-results:begin -->
