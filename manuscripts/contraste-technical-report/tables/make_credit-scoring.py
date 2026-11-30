@@ -1,7 +1,9 @@
 """Tables and number macros of the credit-scoring section (sections/06-credit-scoring.tex), built from the committed
 artifacts under ``data/derived`` (cases C01, C02 and C03) through ``figkit``; nothing in the section is typed by hand.
 
-    E:/_venvs/contraste-u16-i/Scripts/python.exe manuscripts/contraste-technical-report/tables/make_credit-scoring.py
+    <pipeline python> manuscripts/contraste-technical-report/tables/make_credit-scoring.py
+
+(``<pipeline python>`` is the interpreter of the product's ``.venv-pipeline``.)
 
 Writes ``tables/credit-scoring-<name>.tex`` (booktabs tables, one per result table of the section) and
 ``tables/credit-scoring-numbers.tex`` (``\\newcommand`` macros ``\\cs...``, one per number the prose reads, so that the text

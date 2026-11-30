@@ -3,7 +3,9 @@
 ``data-pipeline/config/sources.json``, the design document ``docs/design/SDD.md`` and the macros the method sections
 already read from the same artifacts; nothing in those sections is typed by hand.
 
-    E:/_venvs/contraste-u16-i/Scripts/python.exe manuscripts/contraste-technical-report/tables/make_results.py
+    <pipeline python> manuscripts/contraste-technical-report/tables/make_results.py
+
+(``<pipeline python>`` is the interpreter of the product's ``.venv-pipeline``.)
 
 Writes, into ``tables/``:
 

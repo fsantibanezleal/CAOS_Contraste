@@ -2,7 +2,9 @@
 as vector PDF in ``manuscripts/contraste-technical-report/figures/aggregation-stress-*.pdf``, drawn from the committed artifacts of
 case C18 under ``data/derived/C18`` with the shared style of ``manuscripts/_shared/figkit.py`` (readable in grayscale).
 
-    E:/_venvs/contraste-u16-i/Scripts/python.exe manuscripts/contraste-technical-report/figures/make_aggregation-stress.py
+    <pipeline python> manuscripts/contraste-technical-report/figures/make_aggregation-stress.py
+
+(``<pipeline python>`` is the interpreter of the product's ``.venv-pipeline``.)
 """
 from __future__ import annotations
 

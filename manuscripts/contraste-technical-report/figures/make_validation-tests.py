@@ -5,7 +5,9 @@ Every figure is a vector PDF drawn from the committed documents of cases C20, C2
 
 Run from the repository root::
 
-    E:/_venvs/contraste-u16-i/Scripts/python.exe manuscripts/contraste-technical-report/figures/make_validation-tests.py
+    <pipeline python> manuscripts/contraste-technical-report/figures/make_validation-tests.py
+
+(``<pipeline python>`` is the interpreter of the product's ``.venv-pipeline``.)
 """
 from __future__ import annotations
 

@@ -9,7 +9,9 @@ the analytic anchors, by a call to the ``riskvalidation`` engine; nothing is typ
 
 Run from the repository root::
 
-    E:/_venvs/contraste-u16-i/Scripts/python.exe manuscripts/contraste-technical-report/tables/make_credit-capital.py
+    <pipeline python> manuscripts/contraste-technical-report/tables/make_credit-capital.py
+
+(``<pipeline python>`` is the interpreter of the product's ``.venv-pipeline``.)
 
 ``--registry <file.json>`` also writes every macro with its value and the source it was read from (an audit aid).
 The figure script ``figures/make_credit-capital.py`` imports ``load`` and the helpers of this module.
