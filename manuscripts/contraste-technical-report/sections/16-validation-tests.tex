@@ -250,6 +250,7 @@ and had a power of 28 percent. The light now reads the observed drop against the
   p=\frac{1+\#\{r:\ \Delta^{*}_r\ge\Delta_{\mathrm{obs}}\}}{R+1},
   \label{eq:vt-shift-p}
 \end{equation}
+where $R$ counts the draws whose worst subsample holds both classes (a draw with a single class is skipped, \cref{alg:vt-shift}), and
 which is valid under the null because the evaluation rows are then exchangeable with the development rows \citep{validation-tests:phipson2010}. The overfit gap is $M_{\mathrm{train}}-M_{\mathrm{test}}$ for a metric where higher is
 better, flagged when it exceeds $\tau$, and the weak spots are the slices of at least 30 rows whose mean error exceeds a multiple $k$ of the overall mean.
 
@@ -309,7 +310,7 @@ The controlled disparity fits a logistic decision model on the protected indicat
 $\mathrm{logit}\,P(\hat Y_i=1)=\beta_0+\sum_j\beta_ja_{ij}+\sum_l\gamma_lc_{il}$, by iteratively reweighted least squares, $\beta^{(t+1)}=\beta^{(t)}+(X^{\top}WX)^{-1}X^{\top}(y-\mu)$ with $W=\mathrm{diag}(\mu_i(1-\mu_i))$, and reports the odds ratio $e^{\hat\beta}$ with a
 Wald interval; a linear model does the same for the rate spread. Replication refits the estimate on the next year and compares its sign and size. Situation testing follows the counterfactual algorithm of
 \citet{validation-tests:alvarez2025}: for each complainant $c$ of the protected group the distance to every row is the mean of the overlap measure for categorical attributes and the range-normalised absolute difference for continuous ones,
-the $k$ nearest rows of the protected group and of the other groups give the shares of negative decisions $p_c$ and $p_t$, and the claim is significant when
+the $k$ nearest rows of the protected group, the complainant excluded (the control group), and the $k$ nearest rows of the other groups (the test group) give, respectively, the shares of negative decisions $p_c$ and $p_t$, and the claim is significant when
 \begin{equation}
   \Delta p=p_c-p_t,\qquad w_\alpha=z_\alpha\sqrt{\frac{p_c(1-p_c)+p_t(1-p_t)}{k}},\qquad \Delta p-w_\alpha>\tau,
   \label{eq:vt-situation}
