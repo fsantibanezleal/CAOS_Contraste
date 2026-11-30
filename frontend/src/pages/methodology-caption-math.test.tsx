@@ -3,7 +3,8 @@
 // serves, in both languages, and reads the rendered markup: the text of every caption (the shell's figcaption and equation caption) and of
 // every SVG label, after the typeset mathematics (KaTeX, sub, sup, a tspan with a baseline shift) is set aside.
 import type { ReactNode } from 'react';
-import { CitationsProvider } from '@fasl-work/caos-app-shell';
+import { readFileSync, readdirSync } from 'node:fs';
+import { CitationsProvider, InlineMath } from '@fasl-work/caos-app-shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CITATIONS } from '../content/citations';
 import { html, setLang } from '../workbench/c03/u6-testkit';
@@ -110,10 +111,11 @@ const ASCII_MATH: Array<[string, RegExp]> = [
 ];
 
 interface Place {
-  kind: 'caption' | 'label';
+  kind: 'caption' | 'label' | 'prose';
   text: string;
 }
-function places(markup: string, lang: Lang): Place[] {
+function places(markup: string, lang: Lang, prose = false): Place[] {
+  if (prose) return [...elements(markup, /<(p)\b[^>]*>/), ...elements(markup, /<(li)\b[^>]*>/)].map((c): Place => ({ kind: 'prose', text: readerText(c, lang) }));
   const captions = [...elements(markup, /<(figcaption)\b[^>]*>/), ...elements(markup, /<(\w+)\b[^>]*class="[^"]*\bequation-caption\b[^"]*"[^>]*>/)];
   // a label inside a `tspan` of a `text` is read with its text; the SVG `text` elements are the unit
   const labels = elements(markup, /<(text)\b[^>]*>/);
@@ -124,9 +126,9 @@ function places(markup: string, lang: Lang): Place[] {
 }
 
 /** Every refused caption or label of a page as `kind: "text" (pattern)`. */
-function refused(markup: string, lang: Lang): string[] {
+function refused(markup: string, lang: Lang, prose = false): string[] {
   const out: string[] = [];
-  for (const p of places(markup, lang)) {
+  for (const p of places(markup, lang, prose)) {
     for (const [name, re] of ASCII_MATH) {
       for (const m of p.text.matchAll(new RegExp(re.source, 'g'))) out.push(`${p.kind} (${name}): "${p.text.slice(Math.max(0, m.index - 30), m.index + 40)}"`);
     }
@@ -164,4 +166,68 @@ describe('E13-F3b no caption and no drawing label of a methodology page writes m
       expect(refused(page(lang), lang)).toEqual([]);
     });
   }
+});
+
+describe('E13-F3b no paragraph and no list item of a methodology page writes mathematics as ASCII (R4 P21, the rule that a symbol is typeset the same way wherever it is met)', () => {
+  afterEach(() => setLang('en'));
+  for (const lang of LANGS) {
+    it(`the body prose of the whole methodology (${lang})`, () => {
+      expect(refused(page(lang), lang, true)).toEqual([]);
+    });
+  }
+});
+
+// A TeX string that lost its backslashes (a shell or a script read `\b` as a backspace and dropped `\max`) still renders as italic letters, and one
+// with a control character fails in KaTeX: both are caught here, from the rendered markup and from the sources.
+describe('E13-F3b the mathematics of the methodology pages is well formed TeX', () => {
+  afterEach(() => setLang('en'));
+  for (const lang of LANGS) {
+    it(`no inline or display mathematics of the whole methodology fails to parse (${lang})`, () => {
+      const errors = [...page(lang).matchAll(/<span class="katex-error" title="([^"]*)"[^>]*>([^<]*)</g)].map((m) => `${m[2]} (${m[1].slice(0, 80)})`);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  const dir = new URL('./methodology/', import.meta.url);
+  const sources = [...readdirSync(dir).filter((f) => f.endsWith('.tsx')).map((f) => new URL(f, dir)), new URL('./Methodology.tsx', import.meta.url), new URL('./MethodologyExtras.tsx', import.meta.url), new URL('./MethodologyTransitions.tsx', import.meta.url)];
+  const BACKSLASH = String.fromCharCode(92);
+  /** The TeX of every Im and Tx of a source: the String.raw and the plain tex of an Im, and the dollar-delimited parts of a Tx. */
+  const texOf = (src: string): string[] => [
+    ...[...src.matchAll(/<Im tex=\{String\.raw`([^`]*)`\}/g)].map((m) => m[1]),
+    ...[...src.matchAll(/<Im tex="([^"]*)"/g)].map((m) => m[1]),
+    ...[...src.matchAll(/<Tx\b[\s\S]*?\/>/g)].flatMap((m) => [...m[0].matchAll(/\$([^$]*)\$/g)].map((s) => s[1])),
+  ];
+  // a command named without its backslash: the names a page writes in words are listed apart, because plain words like "min" are text elsewhere
+  const BARE = new RegExp(`(^|[^A-Za-z${BACKSLASH}${BACKSLASH}])(mathrm|mathbb|tfrac|frac|sqrt|textstyle|bigl|bigr|alpha|beta|sigma|Sigma|Phi|varepsilon|theta|lambda|rho|Delta|dots|prime)(?![A-Za-z])`);
+  const BARE_CALL = new RegExp(`(^|[^A-Za-z${BACKSLASH}${BACKSLASH}])(max|min|sup|exp|sum)[({\\[_]`);
+
+  it('no source of a methodology page holds a control character other than a tab or a line break', () => {
+    const found: string[] = [];
+    for (const f of sources) {
+      readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
+        for (const ch of line) if (ch.charCodeAt(0) < 32 && ch !== '\t' && ch !== '\r') found.push(`${f.pathname.split('/').pop()}:${i + 1}: code ${ch.charCodeAt(0)}`);
+      });
+    }
+    expect(found).toEqual([]);
+  });
+
+  it('no TeX string of an Im or a Tx holds a control character or names a command without its backslash', () => {
+    const found: string[] = [];
+    let checked = 0;
+    for (const f of sources) {
+      for (const tex of texOf(readFileSync(f, 'utf8'))) {
+        checked++;
+        if ([...tex].some((ch) => ch.charCodeAt(0) < 32) || BARE.test(tex) || BARE_CALL.test(tex)) found.push(`${f.pathname.split('/').pop()}: ${JSON.stringify(tex)}`);
+      }
+    }
+    expect(checked).toBeGreaterThan(150);
+    expect(found).toEqual([]);
+  });
+
+  it('the detectors see a damaged string (a backspace for \\b, a missing backslash) and a broken one', () => {
+    const damaged = [`max${String.fromCharCode(8)}igl[x`, 'mathrm{WS}', 'beta = 0.25', `${BACKSLASH}frac{1`];
+    expect(damaged.slice(0, 3).every((s) => [...s].some((ch) => ch.charCodeAt(0) < 32) || BARE.test(s) || BARE_CALL.test(s))).toBe(true);
+    const broken = html(<InlineMath tex={damaged[3]} />);
+    expect(broken).toContain('katex-error');
+  });
 });
