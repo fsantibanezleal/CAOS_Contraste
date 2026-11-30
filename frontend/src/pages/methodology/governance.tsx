@@ -5,10 +5,10 @@
 // SR 26-2, PRA SS1/23, OSFI E-23 and the ECB reporting instructions were read at their primary sources on 2026-10-20. Every
 // tier count, band, deadline, frequency, threshold and the opinion rule is a stated convention of Contraste, said to be one
 // wherever it appears. The recommendation is the rule's output on the evidence; Contraste approves no model (SDD non-goal 1).
-import { Callout, Cite, DocSection, Figure, useShellLang } from '@fasl-work/caos-app-shell';
+import { Callout, Cite, DocSection, Figure, formatNumber, useShellLang } from '@fasl-work/caos-app-shell';
 import { Equation, P, T, useT } from '../../content/bi';
 import { tierColor } from '../../workbench/governance/DependencyMap';
-import { RULE_OUTPUT_LABEL, TIER_RULE_TEX, tierOf } from '../../workbench/governance/model';
+import { GOVERNANCE_FILES, RULE_OUTPUT_LABEL, TIER_RULE_TEX, tierOf, useGovernance, type GovFindings } from '../../workbench/governance/model';
 import type { MethodologySection } from '../methodologyRegistry';
 import { methodologyMeta } from './governance.meta';
 
@@ -46,9 +46,20 @@ function TierRuleFigure() {
   );
 }
 
+/** The size of the findings register as the severity paragraph says it, read from the governance document (E13-F3, R4 P25, P26: the text
+ * wrote the row count by hand and let it go stale): "N finding rows in M cases", N and M from `counts`; before the document is read, or when it is absent, no number. */
+export function findingsSize(counts: { total: number; by_case: readonly unknown[] } | null, lang: 'en' | 'es'): string {
+  if (!counts) return lang === 'es' ? 'las filas de hallazgos de cada caso' : 'the finding rows of every case';
+  const rows = formatNumber(counts.total, lang, { decimals: 0 });
+  const cases = formatNumber(counts.by_case.length, lang, { decimals: 0 });
+  return lang === 'es' ? `${rows} filas de hallazgos en ${cases} casos` : `${rows} finding rows in ${cases} cases`;
+}
+
 function Body() {
   const t = useT();
   const lang = useShellLang();
+  const register = useGovernance<GovFindings>(GOVERNANCE_FILES.findings);
+  const size = register.state === 'ready' ? register.data.counts : null;
   return (
     <>
       <DocSection area="method" kind="classical" title={{ en: 'Model governance: tiers, findings, opinion and appetite', es: 'Gobernanza de modelos: niveles, hallazgos, opinión y apetito' }} refs={['ss123', 'sr262', 'osfie23', 'ecbtrim', 'ecb2019', 'osfibackgrounder', 'osfie23letter']}>
@@ -78,8 +89,8 @@ function Body() {
           <T en="Findings: severity, status and deadlines" es="Hallazgos: severidad, estado y plazos" />
         </h3>
         <P
-          en={<>The ECB scores supervisory findings on a scale from F1, a low impact, to F4, a very high one <Cite id="ecbtrim" />. The product keeps its own direction, S1 critical to S4 minor, because 745 finding rows in 21 cases and their views already use it, and shows beside every severity its ECB F equivalent: S1 is F4, S2 is F3, S3 is F2 and S4 is F1. The direction of dossier 06 (S1 low) is a convention, not a requirement, so the mapping is stated rather than the direction changed.</>}
-          es={<>El BCE califica los hallazgos supervisores en una escala de F1, un impacto bajo, a F4, uno muy alto <Cite id="ecbtrim" />. El producto conserva su propia dirección, S1 crítico a S4 menor, porque 745 filas de hallazgos en 21 casos y sus vistas ya la usan, y muestra junto a cada severidad su equivalente F del BCE: S1 es F4, S2 es F3, S3 es F2 y S4 es F1. La dirección del dossier 06 (S1 bajo) es una convención, no un requisito, así que se declara la correspondencia en vez de cambiar la dirección.</>}
+          en={<>The ECB scores supervisory findings on a scale from F1, a low impact, to F4, a very high one <Cite id="ecbtrim" />. The product keeps its own direction, S1 critical to S4 minor, because {findingsSize(size, 'en')} and their views already use it, and shows beside every severity its ECB F equivalent: S1 is F4, S2 is F3, S3 is F2 and S4 is F1. The direction of dossier 06 (S1 low) is a convention, not a requirement, so the mapping is stated rather than the direction changed.</>}
+          es={<>El BCE califica los hallazgos supervisores en una escala de F1, un impacto bajo, a F4, uno muy alto <Cite id="ecbtrim" />. El producto conserva su propia dirección, S1 crítico a S4 menor, porque {findingsSize(size, 'es')} y sus vistas ya la usan, y muestra junto a cada severidad su equivalente F del BCE: S1 es F4, S2 es F3, S3 es F2 y S4 es F1. La dirección del dossier 06 (S1 bajo) es una convención, no un requisito, así que se declara la correspondencia en vez de cambiar la dirección.</>}
         />
         <P
           en="The register adds what the validation workflow needs and the case documents lack: the quantitative anchor (the statistic or metric of the cited test row, or an absence with its reason), the owner role, a due date counted from the raised date by a deadline table of severity by tier, the ageing and an overdue flag. The seven states (open, action plan agreed, in progress, submitted for closure, validated and closed, overdue, risk accepted) are those of the workflow; the product's three statuses map to them (open to open, accepted to risk accepted, closed to validated and closed). Every deadline is a convention: no regulatory source prescribes days."
