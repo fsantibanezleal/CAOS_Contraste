@@ -50,7 +50,7 @@
     }
   </style>
   <title id="ti">C20: split conformal coverage by window, Polish model</title>
-  <desc id="de">Coverage of the 90 percent split conformal sets of the Polish model of C20 on its baseline window and on the three shifted windows. The coverage is 0.895 at the baseline, 0.751 under the 0.25 times shift, 0.710 under the 0.5 times shift and 0.880 under the 1 times shift, each over 3,151 rows. The target of 0.90 is not drawn.</desc>
+  <desc id="de">Coverage of the 90 percent split conformal sets of the Polish model of C20 on its baseline window and on the three shifted windows, with the target coverage of 0.90 as a dashed line. The coverage is 0.895, 0.751, 0.710, 0.880 in the baseline, the 0.25 times, the 0.5 times and the 1 times windows, each over 3,151 rows; the three shifted windows lie below the target. A dashed reference line, Target coverage, lies at y = 0.9.</desc>
   <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
   <text class="tt" x="16" y="26">C20: split conformal coverage by window, Polish model</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
@@ -75,6 +75,7 @@
   <text class="lb" x="385" y="388" text-anchor="middle">Window</text>
   <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Coverage of the conformal sets</text>
   <g clip-path="url(#pl)">
+  <line class="rf" x1="74" y1="80" x2="696" y2="80"/>
   <rect class="fs0" x="89.55" y="81.61" width="123.4" height="268.39"/>
   <rect class="fs0" x="245.05" y="124.74" width="123.4" height="225.26"/>
   <rect class="fs0" x="400.55" y="137.02" width="123.4" height="212.98"/>
@@ -82,5 +83,7 @@
   </g>
   <rect class="fs0" x="74" y="398" width="22" height="9"/>
   <text class="lb lg" x="102" y="406">Coverage at alpha 0.1</text>
+  <line class="rf" x1="262.6" y1="402" x2="284.6" y2="402"/>
+  <text class="lb lg" x="290.6" y="406">Target coverage</text>
   <text class="cp" x="74" y="443">Source: data/derived/C20/fed-shift.json, sha256 e8b8a6e21f8c</text>
 </svg>

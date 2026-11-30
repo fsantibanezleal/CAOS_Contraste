@@ -50,7 +50,7 @@
     }
   </style>
   <title id="ti">C20: AUC of the Taiwan model against the input noise scale</title>
-  <desc id="de">AUC of the LightGBM model on the locked Taiwan holdout of C20 when Gaussian noise of 0, 0.05, 0.1, 0.25, 0.5 and 1 times each feature's standard deviation is added to the evaluation features only. The AUC is 0.777 without noise, 0.712 at 0.05, 0.706 at the preset scale 0.1, 0.694 at 0.25, 0.682 at 0.5 and 0.651 at 1. The control run that keeps every exact zero at zero is a single test row in the document, not a curve, and is not drawn.</desc>
+  <desc id="de">AUC of the LightGBM model on the locked Taiwan holdout of C20 when Gaussian noise of 0, 0.05, 0.1, 0.25, 0.5 and 1 times each feature's standard deviation is added to the evaluation features only, and in a control run that keeps every exact zero at zero. Perturbing every input the AUC is 0.777, 0.712, 0.706, 0.694, 0.682, 0.651; with the zeros kept it is 0.777, 0.772, 0.769, 0.759, 0.746, 0.726.</desc>
   <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
   <text class="tt" x="16" y="26">C20: AUC of the Taiwan model against the input noise scale</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
@@ -86,8 +86,17 @@
   <circle class="fs0" cx="229.5" cy="262.46" r="2.6"/>
   <circle class="fs0" cx="385" cy="286.7" r="2.6"/>
   <circle class="fs0" cx="696" cy="348.72" r="2.6"/>
+  <path class="ls1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4" d="M74 95.92 L105.1 106.26 L136.2 112.1 L229.5 132.34 L385 157.99 L696 197.88"/>
+  <circle class="fs1" cx="74" cy="95.92" r="2.6"/>
+  <circle class="fs1" cx="105.1" cy="106.26" r="2.6"/>
+  <circle class="fs1" cx="136.2" cy="112.1" r="2.6"/>
+  <circle class="fs1" cx="229.5" cy="132.34" r="2.6"/>
+  <circle class="fs1" cx="385" cy="157.99" r="2.6"/>
+  <circle class="fs1" cx="696" cy="197.88" r="2.6"/>
   </g>
   <line class="ls0" stroke-width="2" x1="74" y1="402" x2="96" y2="402"/>
   <text class="lb lg" x="102" y="406">P4 LightGBM, Taiwan holdout</text>
+  <line class="ls1" stroke-width="2" stroke-dasharray="7 4" x1="302.2" y1="402" x2="324.2" y2="402"/>
+  <text class="lb lg" x="330.2" y="406">Control: exact zeros kept at zero</text>
   <text class="cp" x="74" y="443">Source: data/derived/C20/perturbation-grid.json, sha256 cd24e18e1745</text>
 </svg>

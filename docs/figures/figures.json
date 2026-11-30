@@ -2054,11 +2054,12 @@
       "kind": "chart",
       "chart": "line",
       "title": "C20: AUC of the Taiwan model against the input noise scale",
-      "alt": "AUC of the LightGBM model on the locked Taiwan holdout of C20 when Gaussian noise of 0, 0.05, 0.1, 0.25, 0.5 and 1 times each feature's standard deviation is added to the evaluation features only. The AUC is 0.777 without noise, 0.712 at 0.05, 0.706 at the preset scale 0.1, 0.694 at 0.25, 0.682 at 0.5 and 0.651 at 1. The control run that keeps every exact zero at zero is a single test row in the document, not a curve, and is not drawn.",
+      "alt": "AUC of the LightGBM model on the locked Taiwan holdout of C20 when Gaussian noise of 0, 0.05, 0.1, 0.25, 0.5 and 1 times each feature's standard deviation is added to the evaluation features only, and in a control run that keeps every exact zero at zero. Perturbing every input the AUC is 0.777, 0.712, 0.706, 0.694, 0.682, 0.651; with the zeros kept it is 0.777, 0.772, 0.769, 0.759, 0.746, 0.726.",
       "x": {"label": "Noise scale (multiple of each feature's standard deviation)"},
       "y": {"label": "AUC on the locked holdout"},
       "series": [
-        {"label": "P4 LightGBM, Taiwan holdout", "document": "data/derived/C20/perturbation-grid.json", "x": "/outputs/rows/*/eps", "y": "/outputs/rows/*/metric/auc"}
+        {"label": "P4 LightGBM, Taiwan holdout", "document": "data/derived/C20/perturbation-grid.json", "x": "/outputs/rows/*/eps", "y": "/outputs/rows/*/metric/auc"},
+        {"label": "Control: exact zeros kept at zero", "document": "data/derived/C20/perturbation-grid.json", "x": "/tests/1/extras/grid", "y": "/tests/1/extras/auc"}
       ]
     },
     {
@@ -2078,11 +2079,14 @@
       "kind": "chart",
       "chart": "bar",
       "title": "C20: split conformal coverage by window, Polish model",
-      "alt": "Coverage of the 90 percent split conformal sets of the Polish model of C20 on its baseline window and on the three shifted windows. The coverage is 0.895 at the baseline, 0.751 under the 0.25 times shift, 0.710 under the 0.5 times shift and 0.880 under the 1 times shift, each over 3,151 rows. The target of 0.90 is not drawn.",
+      "alt": "Coverage of the 90 percent split conformal sets of the Polish model of C20 on its baseline window and on the three shifted windows, with the target coverage of 0.90 as a dashed line. The coverage is 0.895, 0.751, 0.710, 0.880 in the baseline, the 0.25 times, the 0.5 times and the 1 times windows, each over 3,151 rows; the three shifted windows lie below the target.",
       "x": {"label": "Window"},
       "y": {"label": "Coverage of the conformal sets"},
       "series": [
         {"label": "Coverage at alpha 0.1", "document": "data/derived/C20/fed-shift.json", "x": "/outputs/synthetic_shift/label_free/conformal/coverage_by_window/*/window", "y": "/outputs/synthetic_shift/label_free/conformal/coverage_by_window/*/coverage"}
+      ],
+      "refs": [
+        {"axis": "y", "value": {"document": "data/derived/C20/fed-shift.json", "pointer": "/outputs/synthetic_shift/label_free/conformal/target_coverage"}, "label": "Target coverage"}
       ]
     },
     {
