@@ -114,3 +114,6 @@ that repeats fails every category chart, because two bars would overlap.
 {"label": "VaR", "document": "data/derived/C10/credit-cards.json",
  "x": ["/outputs/rungs/*/name", "/outputs/rungs/*/level"], "y": "/outputs/rungs/*/var"}
 ```
+
+**Bars on a log axis.** With `"y": {"label": "...", "scale": "log"}` the bars rise from the lower bound of the axis. A value, a
+bound or a reference line that is not positive fails the figure.

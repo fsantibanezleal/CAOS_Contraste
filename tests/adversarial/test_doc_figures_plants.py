@@ -214,6 +214,7 @@ PDOC = {
     "long_names": ["A-label-of-very-many-characters-%d-extends-far-beyond-the-margin" % i for i in range(14)], "many_vals": [1.0] * 14,
     "lo": [0.5, 1.5, 2.5], "hi": [1.5, 2.5, 3.5], "gt": [2.0, 3.0, 4.0],
     "dups": ["a", "b", "a"], "groups": ["x", "x", "y"], "levels": [1, 2, 1],
+    "zeros": [1.0, 0.0, 3.0],
     "holes": [{"v": 1.0}, None, {"v": 3.0}], "xs": [0.0, 1.0, 2.0],
     "rungs": [{"rung": "P1", "x": 0.0, "v": 1.0}, {"rung": "P4", "x": 1.0, "v": 2.0}, {"rung": "P4", "x": 2.0, "v": 3.0}],
 }
@@ -228,6 +229,7 @@ def pchart(kind, **over):
 
 
 BASES = {
+    "bar-log": pchart("bar", y={"label": "y axis", "scale": "log"}, series=[{"label": "v", "document": D1, "x": "/names", "y": "/vals"}]),
     "bar-composite": pchart("bar", series=[{"label": "v", "document": D1, "x": ["/groups", "/levels"], "y": "/vals"}]),
     "bar-interval": pchart("bar", series=[{"label": "v", "document": D1, "x": "/names", "y": "/vals", "lo": "/lo", "hi": "/hi"}]),
     "line-refs": pchart("line", series=[{"label": "r", "document": D1, "x": "/xs", "y": "/vals"}], refs=[{"axis": "y", "value": 2.0, "label": "Target"}]),
@@ -262,6 +264,9 @@ PLANTS = [
     ("duplicate-category-drawn-twice", "bar-composite", {"series": [{"label": "v", "document": D1, "x": "/dups", "y": "/vals"}]}, "duplicate category 'a'"),
     ("composite-that-still-repeats", "bar-composite", {"series": [{"label": "v", "document": D1, "x": ["/groups"], "y": "/vals"}]}, "duplicate category 'x'"),
     ("composite-of-unequal-lists", "bar-composite", {"series": [{"label": "v", "document": D1, "x": ["/groups", "/list"], "y": "/vals"}]}, "unequal length"),
+    ("log-bar-with-a-zero-value", "bar-log", {"series": [{"label": "v", "document": D1, "x": "/names", "y": "/zeros"}]}, "log axis needs positive"),
+    ("log-bar-with-a-zero-bound", "bar-log", {"y": {"label": "y axis", "scale": "log", "min": 0}}, "log axis needs positive"),
+    ("log-bar-with-a-negative-reference", "bar-log", {"refs": [{"axis": "y", "value": -1.0, "label": "Ref"}]}, "log axis needs positive"),
 ]
 
 

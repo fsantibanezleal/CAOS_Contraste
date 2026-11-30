@@ -70,6 +70,9 @@ values only):
 7. Composite categories: ``x`` of a category chart may be a list of pointers; the category is their values joined by ``", "``. A
    category that repeats fails on every category chart (``duplicate category``), as do pointers whose lists differ in length.
 
+8. Bars on a log axis (``y.scale: "log"``) rise from the axis's lower bound (a decade). A value, a bound (``min``, ``max``) or a
+   reference line that is not positive fails (``a log axis needs positive values``).
+
 The output is deterministic: UTF-8, LF endings, no trailing space, the same bytes on every run and machine. ``--check`` writes
 nothing and fails (exit 1) when a committed figure differs from what the specification and the documents give today, when one is
 missing, or when ``docs/figures/`` holds an SVG the specification does not list: a re-baked document cannot leave a stale figure.
@@ -361,9 +364,9 @@ class Axis:
             raise FigureError(fid, f"axis {name}: no value to draw")
         lo = spec["min"] if number(spec.get("min")) else min(values)
         hi = spec["max"] if number(spec.get("max")) else max(values)
-        if force_zero and not number(spec.get("min")):
+        if force_zero and not self.log and not number(spec.get("min")):
             lo = min(lo, 0.0)
-        if force_zero and not number(spec.get("max")):
+        if force_zero and not self.log and not number(spec.get("max")):
             hi = max(hi, 0.0)
         extra = extra or []
         if extra:   # a reference value outside the axis: the axis grows to include it, whatever bounds the specification fixes
@@ -875,7 +878,7 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
             band = pw / ncat
             group = band * 0.8
             each = group / len(series)
-            base = py(max(yaxis.lo, min(0.0, yaxis.hi)))
+            base = py(yaxis.lo) if yaxis.log else py(max(yaxis.lo, min(0.0, yaxis.hi)))   # on a log axis the bars rise from its lower bound
             for i, y in enumerate(s.ys):
                 if y is None:
                     continue

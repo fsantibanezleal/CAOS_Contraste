@@ -1041,3 +1041,48 @@ def test_a_duplicate_or_malformed_composite_category_fails_naming_the_figure(tmp
     tree(tmp_path, [chart(fid="k3", chart_kind="bar", series=[{"label": "v", "document": DOC_REL, "x": x, "y": "/rows/*/v"}])], doc)
     err = fail_of(tmp_path)
     assert err.fid == "k3" and needle in err.reason, err
+
+
+# ---- capability 8: bars on a log axis
+
+LDOC = {"provenance": {"licence_classes": {}}, "names": ["a", "b", "c"], "v": [0.5, 20.0, 3000.0], "zero": [0.5, 0.0, 3.0], "neg": [0.5, -2.0, 3.0]}
+
+
+def log_bar(fid="g1", y=None, ref=None, v="/v"):
+    fig = chart(fid=fid, chart_kind="bar", x={"label": "c"}, y=y or {"label": "value", "scale": "log"}, series=[{"label": "v", "document": DOC_REL, "x": "/names", "y": v}])
+    if ref is not None:
+        fig["refs"] = [{"axis": "y", "value": ref, "label": "Ref"}]
+    return fig
+
+
+def test_bars_on_a_log_axis_rise_from_the_lower_bound_of_the_axis(tmp_path):
+    tree(tmp_path, [log_bar()], LDOC)
+    text = build(tmp_path)["g1"]
+    bars = [r for r in ET.fromstring(text).iter(f"{SVG}rect") if r.get("class") == "fs0"][:3]
+    assert len(bars) == 3
+    for b in bars:
+        assert float(b.get("y")) + float(b.get("height")) == pytest.approx(350.0, abs=0.01)   # the bottom of the plot, the axis bound
+    heights = [float(b.get("height")) for b in bars]
+    assert heights == sorted(heights)
+    assert ">1e-1<" in text and ">1e4<" in text or ">1e0<" in text   # decades on the axis
+    assert build(tmp_path)["g1"] == text
+
+
+def test_a_log_bar_chart_with_a_reference_line_inside_or_outside_the_decades_draws(tmp_path):
+    tree(tmp_path, [log_bar(ref=10.0), log_bar(fid="g2", ref=1e6)], LDOC)
+    built = build(tmp_path)
+    assert len(ref_lines(built["g1"])) == 2 and ">1e6<" in built["g2"]
+
+
+@pytest.mark.parametrize("kw,needle", [
+    ({"v": "/zero"}, "log axis needs positive values"),
+    ({"v": "/neg"}, "log axis needs positive values"),
+    ({"y": {"label": "value", "scale": "log", "min": 0}}, "log axis needs positive values"),
+    ({"y": {"label": "value", "scale": "log", "min": -1}}, "log axis needs positive values"),
+    ({"ref": 0.0}, "log axis needs positive values"),
+    ({"ref": -5.0}, "log axis needs positive values"),
+])
+def test_a_log_bar_chart_fails_on_a_value_a_bound_or_a_reference_that_is_not_positive(tmp_path, kw, needle):
+    tree(tmp_path, [log_bar(fid="g3", **kw)], LDOC)
+    err = fail_of(tmp_path)
+    assert err.fid == "g3" and needle in err.reason, err

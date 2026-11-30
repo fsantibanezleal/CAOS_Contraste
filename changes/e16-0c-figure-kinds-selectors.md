@@ -5,3 +5,4 @@
 - A chart entry of the wiki figure specification may hold `refs`: dashed reference lines (a number, or one number read from a document with its caption and licence check) named in the legend on every chart kind; a value outside the axis grows the axis (E16-0c).
 - A series of the wiki figure specification may hold `lo` and `hi` pointers beside `y`: whiskers on bar and points charts, a band on line and step charts (the opacity lives in the style block); lo above y, hi below y and a half-null interval fail the figure (E16-0c).
 - The category of a wiki bar is a list of pointers joined by a comma and a space (composite categories), and a category that repeats now fails every category chart instead of overlapping two bars (E16-0c).
+- Bars rise from the lower bound of a log axis in the wiki figures; a value, a bound or a reference line that is not positive fails (E16-0c).
