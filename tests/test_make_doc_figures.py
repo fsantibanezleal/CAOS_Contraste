@@ -1152,3 +1152,28 @@ def test_a_horizontal_chart_that_cannot_be_drawn_fails_naming_the_figure_and_the
     tree(tmp_path, [hbar(fid="h2", **over)], doc)
     err = fail_of(tmp_path)
     assert err.fid == "h2" and needle in err.reason, err
+
+
+# ---- capability 15: rotation only for moderate labels, otherwise the figure says to use orient "h"
+
+def test_long_category_names_are_not_rotated_into_a_tall_margin_the_figure_fails_and_names_orient_h(tmp_path):
+    names = ["American Indian or Alaska Native", "Asian", "Black or African American", "Native Hawaiian or Other Pacific Islander", "White", "2 or more minority races"]
+    fig, doc = cat_chart(names, fid="l3")
+    tree(tmp_path, [fig], doc)
+    err = fail_of(tmp_path)
+    assert err.fid == "l3" and "Native Hawaiian or Other Pacific Islander" in err.reason and 'orient: "h"' in err.reason and "40 percent" in err.reason, err
+    other = tmp_path / "o"
+    other.mkdir()
+    tree(other, [{**fig, "orient": "h"}], doc)
+    assert "l3" in build(other)
+
+
+def test_rotated_labels_take_at_most_forty_percent_of_the_plot_height(tmp_path):
+    for count, label in ((14, "Observation-{:02d}-long"), (10, "Quarterly-obs-{:02d}")):
+        sub = tmp_path / str(count)
+        sub.mkdir()
+        fig, doc = cat_chart([label.format(i) for i in range(count)], fid="l4")
+        tree(sub, [fig], doc)
+        text = build(sub)["l4"]
+        title = next(t for t in ET.fromstring(text).iter(f"{SVG}text") if label_text(t) == "category")
+        assert float(title.get("y")) - 350 <= 0.4 * 300 + 16 + 22 + 14   # the rotated labels, the gap and the x title

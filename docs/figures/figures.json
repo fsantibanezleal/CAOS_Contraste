@@ -947,6 +947,7 @@
       "id": "c21-four-fifths-ratio-by-race-2023",
       "kind": "chart",
       "chart": "bar",
+      "orient": "h",
       "title": "C21: approval rate against the highest-rate group, 2023",
       "alt": "Ratio of the approval rate of each race group to the rate of the highest-rate group (White applicants) in the 2023 fit year of C21, the quantity the four-fifths line reads. The ratios are 0.536 for American Indian or Alaska Native, 1.000 for Asian, 0.811 for Black or African American, 0.641 for Native Hawaiian or Other Pacific Islander, 1 for White and 0.735 for 2 or more minority races. The flag is decided on the exact counts, not on these floating-point ratios, and the line at 0.8 is not drawn.",
       "x": {"label": "Race group"},

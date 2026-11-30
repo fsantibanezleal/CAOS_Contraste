@@ -50,9 +50,10 @@ values only):
    is absent, and the description counts them as it counts a null value. A key that is missing stays a failure.
 4. Category labels: every category is labelled, none is dropped. When every label fits its band on one line (the longest within 92
    percent of it) the figure is drawn as before; otherwise each label wraps on spaces into at most three lines; otherwise all of
-   them rotate by one angle for the figure (the shallowest of 45, 60, 75 and 90 degrees at which the bands, the left edge and the
-   room below the plot, at most 260 px, hold every label) with the anchor at the end, and the margin below the plot grows to hold
-   them. A figure fails, naming the label, when even that does not fit (``the label ... does not fit``).
+   them rotate by one angle for the figure (the shallowest of 45, 60, 75 and 90 degrees at which the bands and the left edge hold
+   every label and they take at most 40 percent of the plot's height) with the anchor at the end, and the margin below the plot grows
+   to hold them. A figure fails, naming the label, when even that does not fit (``the label ... does not fit``) and says the entry
+   should use ``orient: "h"`` (capability 14).
 
 5. ``refs``: an entry may hold ``refs: [{axis, value, label}, ...]``, a dashed line across the plot named in the legend, on every kind
    of chart (``axis: "y"`` or ``"x"``; on a category chart ``"y"`` only). ``value`` is a number or ``{document, pointer}`` (one
@@ -466,7 +467,7 @@ def style_block(pal: dict, used: set[str] | None = None) -> str:
 LABEL_PX = 11           # the font size of a tick label
 LABEL_LINE = 13         # the pitch of a wrapped label
 MAX_WRAP = 3            # a wrapped label has at most three lines
-MAX_ROTATED = 260       # the room below the plot a rotated label may take (a label of about 40 characters at 60 degrees)
+MAX_ROTATED_SHARE = 0.4  # the rotated labels take at most this share of the plot height
 ROTATIONS = (45, 60, 75, 90)
 FLAT_BLOCK = 22         # the room one line of labels takes below the plot, with its descent
 
@@ -476,7 +477,7 @@ class CategoryLabels:
     it); otherwise each wrapped on spaces into at most three lines; otherwise all rotated by one angle with the anchor at the end.
     Never a label dropped: when even rotation cannot hold one, the figure fails naming it."""
 
-    def __init__(self, fid: str, names: list[str], band: float, first_x: float, pw: float) -> None:
+    def __init__(self, fid: str, names: list[str], band: float, first_x: float, pw: float, ph: float) -> None:
         self.names = names
         self.band = band
         self.mode = "flat"
@@ -493,7 +494,7 @@ class CategoryLabels:
             return
         self.mode = "rotate"
         if band < LABEL_PX + 2:
-            raise FigureError(fid, f"the label {names[0]!r} does not fit: {len(names)} categories leave {band:.0f} px per label, too narrow even rotated")
+            raise FigureError(fid, f"the label {names[0]!r} does not fit: {len(names)} categories leave {band:.0f} px per label, too narrow even rotated; the entry should use orient: \"h\" (horizontal bars)")
         width = max(tw(c, LABEL_PX) for c in names)
         # one angle for the figure: the shallowest of 45, 60, 75 and 90 degrees at which the bands (one line pitch apart), the left edge
         # of the figure and the room below the plot all hold every label
@@ -503,8 +504,8 @@ class CategoryLabels:
             if band < LABEL_PX * 1.2 / math.sin(rad):
                 problem = f"the label {names[0]!r} does not fit: {len(names)} categories leave {band:.0f} px per label, too narrow even rotated"
                 continue
-            if width * math.sin(rad) + 8 > MAX_ROTATED:
-                problem = f"the label {longest!r} does not fit: rotated by {angle} degrees it needs {width * math.sin(rad) + 8:.0f} px below the plot (at most {MAX_ROTATED})"
+            if width * math.sin(rad) > MAX_ROTATED_SHARE * ph:
+                problem = f"the label {longest!r} does not fit: rotated by {angle} degrees it needs {width * math.sin(rad):.0f} px below the plot (at most {int(MAX_ROTATED_SHARE * 100)} percent of its height, {MAX_ROTATED_SHARE * ph:.0f} px)"
                 continue
             off = next((c for i, c in enumerate(names) if first_x + i * band + 3 - tw(c, LABEL_PX) * math.cos(rad) < 6), None)
             if off is not None:
@@ -513,7 +514,7 @@ class CategoryLabels:
             self.angle, problem = angle, ""
             break
         if problem:
-            raise FigureError(fid, problem)
+            raise FigureError(fid, problem + '; the entry should use orient: "h" (horizontal bars) for long category names')
         self.block = int(math.ceil(width * math.sin(math.radians(self.angle)))) + 8 + 14
 
     @staticmethod
@@ -956,7 +957,7 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
     if tw(fig["title"], 15) > W - 32:
         raise FigureError(fid, "the title does not fit the figure width")
     plot_bottom = top + ph
-    labels = CategoryLabels(fid, series[0].cats, pw / len(series[0].cats), left + pw / len(series[0].cats) / 2, pw) if cat else None
+    labels = CategoryLabels(fid, series[0].cats, pw / len(series[0].cats), left + pw / len(series[0].cats) / 2, pw, ph) if cat else None
     extra = labels.block - FLAT_BLOCK if labels else 0
     legend_top = plot_bottom + 56 + extra
     caption_top = legend_top + len(rows) * L["legend_row"] + 8
