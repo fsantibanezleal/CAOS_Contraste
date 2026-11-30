@@ -1,0 +1,253 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 454" width="720" height="454" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C06: cumulative PD of the reference loan by rung at 2010-12-31</title>
+  <desc id="de">Cumulative probability of default of the reference loan of C06 over its age, in quarterly steps, for the four lifetime PD rungs fitted at the reporting date 2010-12-31 (Kaplan-Meier, discrete-time hazard, Cox and PC-Hazard). At the age of 120 months the curves reach 0.214 (Kaplan-Meier), 0.651 (discrete-time hazard), 0.308 (Cox) and 0.188 (PC-Hazard).</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
+  <text class="tt" x="16" y="26">C06: cumulative PD of the reference loan by rung at 2010-12-31</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="275" x2="696" y2="275"/>
+  <text class="tk" x="66" y="278.5" text-anchor="end">0.2</text>
+  <line class="gr" x1="74" y1="200" x2="696" y2="200"/>
+  <text class="tk" x="66" y="203.5" text-anchor="end">0.4</text>
+  <line class="gr" x1="74" y1="125" x2="696" y2="125"/>
+  <text class="tk" x="66" y="128.5" text-anchor="end">0.6</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">0.8</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">0</text>
+  <line class="gr" x1="281.33" y1="50" x2="281.33" y2="350"/>
+  <text class="tk" x="281.33" y="366" text-anchor="middle">50</text>
+  <line class="gr" x1="488.67" y1="50" x2="488.67" y2="350"/>
+  <text class="tk" x="488.67" y="366" text-anchor="middle">100</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">150</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Loan age (months)</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Cumulative probability of default</text>
+  <g clip-path="url(#pl)">
+  <path class="ls0" fill="none" stroke-width="2" stroke-linejoin="round" d="M86.44 350 L98.88 350 L111.32 349.92 L123.76 349.5 L136.2 348.48 L148.64 346.89 L161.08 344.72 L173.52 342.07 L185.96 339.08 L198.4 335.7 L210.84 332 L223.28 328.1 L235.72 324.15 L248.16 320.17 L260.6 316.13 L273.04 312.15 L285.48 308.37 L297.92 304.86 L310.36 301.57 L322.8 298.5 L335.24 295.62 L347.68 292.92 L360.12 290.43 L372.56 288.13 L385 286.1 L397.44 284.24 L409.88 282.55 L422.32 281 L434.76 279.61 L447.2 278.32 L459.64 277.09 L472.08 276 L484.52 275.03 L496.96 274.12 L509.4 273.23 L521.84 272.53 L534.28 271.71 L546.72 271.05 L559.16 270.44 L571.6 269.83"/>
+  <circle class="fs0" cx="86.44" cy="350" r="2.6"/>
+  <circle class="fs0" cx="98.88" cy="350" r="2.6"/>
+  <circle class="fs0" cx="111.32" cy="349.92" r="2.6"/>
+  <circle class="fs0" cx="123.76" cy="349.5" r="2.6"/>
+  <circle class="fs0" cx="136.2" cy="348.48" r="2.6"/>
+  <circle class="fs0" cx="148.64" cy="346.89" r="2.6"/>
+  <circle class="fs0" cx="161.08" cy="344.72" r="2.6"/>
+  <circle class="fs0" cx="173.52" cy="342.07" r="2.6"/>
+  <circle class="fs0" cx="185.96" cy="339.08" r="2.6"/>
+  <circle class="fs0" cx="198.4" cy="335.7" r="2.6"/>
+  <circle class="fs0" cx="210.84" cy="332" r="2.6"/>
+  <circle class="fs0" cx="223.28" cy="328.1" r="2.6"/>
+  <circle class="fs0" cx="235.72" cy="324.15" r="2.6"/>
+  <circle class="fs0" cx="248.16" cy="320.17" r="2.6"/>
+  <circle class="fs0" cx="260.6" cy="316.13" r="2.6"/>
+  <circle class="fs0" cx="273.04" cy="312.15" r="2.6"/>
+  <circle class="fs0" cx="285.48" cy="308.37" r="2.6"/>
+  <circle class="fs0" cx="297.92" cy="304.86" r="2.6"/>
+  <circle class="fs0" cx="310.36" cy="301.57" r="2.6"/>
+  <circle class="fs0" cx="322.8" cy="298.5" r="2.6"/>
+  <circle class="fs0" cx="335.24" cy="295.62" r="2.6"/>
+  <circle class="fs0" cx="347.68" cy="292.92" r="2.6"/>
+  <circle class="fs0" cx="360.12" cy="290.43" r="2.6"/>
+  <circle class="fs0" cx="372.56" cy="288.13" r="2.6"/>
+  <circle class="fs0" cx="385" cy="286.1" r="2.6"/>
+  <circle class="fs0" cx="397.44" cy="284.24" r="2.6"/>
+  <circle class="fs0" cx="409.88" cy="282.55" r="2.6"/>
+  <circle class="fs0" cx="422.32" cy="281" r="2.6"/>
+  <circle class="fs0" cx="434.76" cy="279.61" r="2.6"/>
+  <circle class="fs0" cx="447.2" cy="278.32" r="2.6"/>
+  <circle class="fs0" cx="459.64" cy="277.09" r="2.6"/>
+  <circle class="fs0" cx="472.08" cy="276" r="2.6"/>
+  <circle class="fs0" cx="484.52" cy="275.03" r="2.6"/>
+  <circle class="fs0" cx="496.96" cy="274.12" r="2.6"/>
+  <circle class="fs0" cx="509.4" cy="273.23" r="2.6"/>
+  <circle class="fs0" cx="521.84" cy="272.53" r="2.6"/>
+  <circle class="fs0" cx="534.28" cy="271.71" r="2.6"/>
+  <circle class="fs0" cx="546.72" cy="271.05" r="2.6"/>
+  <circle class="fs0" cx="559.16" cy="270.44" r="2.6"/>
+  <circle class="fs0" cx="571.6" cy="269.83" r="2.6"/>
+  <path class="ls1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4" d="M86.44 349.99 L98.88 348.94 L111.32 347.93 L123.76 342.89 L136.2 338.24 L148.64 330.07 L161.08 322.45 L173.52 312.41 L185.96 302.67 L198.4 293.2 L210.84 284.19 L223.28 272.86 L235.72 261.95 L248.16 251.86 L260.6 242.12 L273.04 232.51 L285.48 223.24 L297.92 214.3 L310.36 205.69 L322.8 197.39 L335.24 189.38 L347.68 181.66 L360.12 174.22 L372.56 169.24 L385 164.38 L397.44 159.64 L409.88 155.01 L422.32 150.51 L434.76 146.11 L447.2 141.83 L459.64 137.65 L472.08 133.58 L484.52 129.61 L496.96 125.74 L509.4 121.97 L521.84 118.29 L534.28 114.7 L546.72 111.21 L559.16 107.8 L571.6 105.87"/>
+  <circle class="fs1" cx="86.44" cy="349.99" r="2.6"/>
+  <circle class="fs1" cx="98.88" cy="348.94" r="2.6"/>
+  <circle class="fs1" cx="111.32" cy="347.93" r="2.6"/>
+  <circle class="fs1" cx="123.76" cy="342.89" r="2.6"/>
+  <circle class="fs1" cx="136.2" cy="338.24" r="2.6"/>
+  <circle class="fs1" cx="148.64" cy="330.07" r="2.6"/>
+  <circle class="fs1" cx="161.08" cy="322.45" r="2.6"/>
+  <circle class="fs1" cx="173.52" cy="312.41" r="2.6"/>
+  <circle class="fs1" cx="185.96" cy="302.67" r="2.6"/>
+  <circle class="fs1" cx="198.4" cy="293.2" r="2.6"/>
+  <circle class="fs1" cx="210.84" cy="284.19" r="2.6"/>
+  <circle class="fs1" cx="223.28" cy="272.86" r="2.6"/>
+  <circle class="fs1" cx="235.72" cy="261.95" r="2.6"/>
+  <circle class="fs1" cx="248.16" cy="251.86" r="2.6"/>
+  <circle class="fs1" cx="260.6" cy="242.12" r="2.6"/>
+  <circle class="fs1" cx="273.04" cy="232.51" r="2.6"/>
+  <circle class="fs1" cx="285.48" cy="223.24" r="2.6"/>
+  <circle class="fs1" cx="297.92" cy="214.3" r="2.6"/>
+  <circle class="fs1" cx="310.36" cy="205.69" r="2.6"/>
+  <circle class="fs1" cx="322.8" cy="197.39" r="2.6"/>
+  <circle class="fs1" cx="335.24" cy="189.38" r="2.6"/>
+  <circle class="fs1" cx="347.68" cy="181.66" r="2.6"/>
+  <circle class="fs1" cx="360.12" cy="174.22" r="2.6"/>
+  <circle class="fs1" cx="372.56" cy="169.24" r="2.6"/>
+  <circle class="fs1" cx="385" cy="164.38" r="2.6"/>
+  <circle class="fs1" cx="397.44" cy="159.64" r="2.6"/>
+  <circle class="fs1" cx="409.88" cy="155.01" r="2.6"/>
+  <circle class="fs1" cx="422.32" cy="150.51" r="2.6"/>
+  <circle class="fs1" cx="434.76" cy="146.11" r="2.6"/>
+  <circle class="fs1" cx="447.2" cy="141.83" r="2.6"/>
+  <circle class="fs1" cx="459.64" cy="137.65" r="2.6"/>
+  <circle class="fs1" cx="472.08" cy="133.58" r="2.6"/>
+  <circle class="fs1" cx="484.52" cy="129.61" r="2.6"/>
+  <circle class="fs1" cx="496.96" cy="125.74" r="2.6"/>
+  <circle class="fs1" cx="509.4" cy="121.97" r="2.6"/>
+  <circle class="fs1" cx="521.84" cy="118.29" r="2.6"/>
+  <circle class="fs1" cx="534.28" cy="114.7" r="2.6"/>
+  <circle class="fs1" cx="546.72" cy="111.21" r="2.6"/>
+  <circle class="fs1" cx="559.16" cy="107.8" r="2.6"/>
+  <circle class="fs1" cx="571.6" cy="105.87" r="2.6"/>
+  <path class="ls2" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="2 3" d="M98.88 350 L111.32 349.96 L123.76 349.67 L136.2 348.78 L148.64 347.23 L161.08 345.02 L173.52 342.21 L185.96 338.95 L198.4 335.22 L210.84 331.01 L223.28 326.46 L235.72 321.57 L248.16 316.59 L260.6 311.43 L273.04 306.06 L285.48 300.81 L297.92 295.72 L310.36 290.85 L322.8 286.23 L335.24 281.7 L347.68 277.23 L360.12 272.95 L372.56 269.01 L385 265.49 L397.44 262.14 L409.88 259.09 L422.32 256.15 L434.76 253.54 L447.2 251.18 L459.64 248.81 L472.08 246.68 L484.52 244.79 L496.96 243.12 L509.4 241.38 L521.84 239.9 L534.28 238.43 L546.72 237.08 L559.16 235.84 L571.6 234.68"/>
+  <circle class="fs2" cx="98.88" cy="350" r="2.6"/>
+  <circle class="fs2" cx="111.32" cy="349.96" r="2.6"/>
+  <circle class="fs2" cx="123.76" cy="349.67" r="2.6"/>
+  <circle class="fs2" cx="136.2" cy="348.78" r="2.6"/>
+  <circle class="fs2" cx="148.64" cy="347.23" r="2.6"/>
+  <circle class="fs2" cx="161.08" cy="345.02" r="2.6"/>
+  <circle class="fs2" cx="173.52" cy="342.21" r="2.6"/>
+  <circle class="fs2" cx="185.96" cy="338.95" r="2.6"/>
+  <circle class="fs2" cx="198.4" cy="335.22" r="2.6"/>
+  <circle class="fs2" cx="210.84" cy="331.01" r="2.6"/>
+  <circle class="fs2" cx="223.28" cy="326.46" r="2.6"/>
+  <circle class="fs2" cx="235.72" cy="321.57" r="2.6"/>
+  <circle class="fs2" cx="248.16" cy="316.59" r="2.6"/>
+  <circle class="fs2" cx="260.6" cy="311.43" r="2.6"/>
+  <circle class="fs2" cx="273.04" cy="306.06" r="2.6"/>
+  <circle class="fs2" cx="285.48" cy="300.81" r="2.6"/>
+  <circle class="fs2" cx="297.92" cy="295.72" r="2.6"/>
+  <circle class="fs2" cx="310.36" cy="290.85" r="2.6"/>
+  <circle class="fs2" cx="322.8" cy="286.23" r="2.6"/>
+  <circle class="fs2" cx="335.24" cy="281.7" r="2.6"/>
+  <circle class="fs2" cx="347.68" cy="277.23" r="2.6"/>
+  <circle class="fs2" cx="360.12" cy="272.95" r="2.6"/>
+  <circle class="fs2" cx="372.56" cy="269.01" r="2.6"/>
+  <circle class="fs2" cx="385" cy="265.49" r="2.6"/>
+  <circle class="fs2" cx="397.44" cy="262.14" r="2.6"/>
+  <circle class="fs2" cx="409.88" cy="259.09" r="2.6"/>
+  <circle class="fs2" cx="422.32" cy="256.15" r="2.6"/>
+  <circle class="fs2" cx="434.76" cy="253.54" r="2.6"/>
+  <circle class="fs2" cx="447.2" cy="251.18" r="2.6"/>
+  <circle class="fs2" cx="459.64" cy="248.81" r="2.6"/>
+  <circle class="fs2" cx="472.08" cy="246.68" r="2.6"/>
+  <circle class="fs2" cx="484.52" cy="244.79" r="2.6"/>
+  <circle class="fs2" cx="496.96" cy="243.12" r="2.6"/>
+  <circle class="fs2" cx="509.4" cy="241.38" r="2.6"/>
+  <circle class="fs2" cx="521.84" cy="239.9" r="2.6"/>
+  <circle class="fs2" cx="534.28" cy="238.43" r="2.6"/>
+  <circle class="fs2" cx="546.72" cy="237.08" r="2.6"/>
+  <circle class="fs2" cx="559.16" cy="235.84" r="2.6"/>
+  <circle class="fs2" cx="571.6" cy="234.68" r="2.6"/>
+  <path class="ls3" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 3 2 3" d="M86.44 350 L98.88 349.99 L111.32 349.89 L123.76 349.45 L136.2 348.46 L148.64 346.91 L161.08 344.92 L173.52 341.96 L185.96 338.57 L198.4 334.8 L210.84 330.69 L223.28 326.51 L235.72 322.54 L248.16 318.52 L260.6 315.02 L273.04 311.41 L285.48 307.84 L297.92 305.3 L310.36 302.61 L322.8 300.32 L335.24 298.32 L347.68 296.46 L360.12 294.65 L372.56 292.85 L385 291.26 L397.44 289.88 L409.88 288.78 L422.32 287.8 L434.76 286.51 L447.2 285.76 L459.64 285.06 L472.08 284.24 L484.52 283.64 L496.96 282.93 L509.4 282.21 L521.84 281.67 L534.28 281.12 L546.72 280.54 L559.16 279.98 L571.6 279.43"/>
+  <circle class="fs3" cx="86.44" cy="350" r="2.6"/>
+  <circle class="fs3" cx="98.88" cy="349.99" r="2.6"/>
+  <circle class="fs3" cx="111.32" cy="349.89" r="2.6"/>
+  <circle class="fs3" cx="123.76" cy="349.45" r="2.6"/>
+  <circle class="fs3" cx="136.2" cy="348.46" r="2.6"/>
+  <circle class="fs3" cx="148.64" cy="346.91" r="2.6"/>
+  <circle class="fs3" cx="161.08" cy="344.92" r="2.6"/>
+  <circle class="fs3" cx="173.52" cy="341.96" r="2.6"/>
+  <circle class="fs3" cx="185.96" cy="338.57" r="2.6"/>
+  <circle class="fs3" cx="198.4" cy="334.8" r="2.6"/>
+  <circle class="fs3" cx="210.84" cy="330.69" r="2.6"/>
+  <circle class="fs3" cx="223.28" cy="326.51" r="2.6"/>
+  <circle class="fs3" cx="235.72" cy="322.54" r="2.6"/>
+  <circle class="fs3" cx="248.16" cy="318.52" r="2.6"/>
+  <circle class="fs3" cx="260.6" cy="315.02" r="2.6"/>
+  <circle class="fs3" cx="273.04" cy="311.41" r="2.6"/>
+  <circle class="fs3" cx="285.48" cy="307.84" r="2.6"/>
+  <circle class="fs3" cx="297.92" cy="305.3" r="2.6"/>
+  <circle class="fs3" cx="310.36" cy="302.61" r="2.6"/>
+  <circle class="fs3" cx="322.8" cy="300.32" r="2.6"/>
+  <circle class="fs3" cx="335.24" cy="298.32" r="2.6"/>
+  <circle class="fs3" cx="347.68" cy="296.46" r="2.6"/>
+  <circle class="fs3" cx="360.12" cy="294.65" r="2.6"/>
+  <circle class="fs3" cx="372.56" cy="292.85" r="2.6"/>
+  <circle class="fs3" cx="385" cy="291.26" r="2.6"/>
+  <circle class="fs3" cx="397.44" cy="289.88" r="2.6"/>
+  <circle class="fs3" cx="409.88" cy="288.78" r="2.6"/>
+  <circle class="fs3" cx="422.32" cy="287.8" r="2.6"/>
+  <circle class="fs3" cx="434.76" cy="286.51" r="2.6"/>
+  <circle class="fs3" cx="447.2" cy="285.76" r="2.6"/>
+  <circle class="fs3" cx="459.64" cy="285.06" r="2.6"/>
+  <circle class="fs3" cx="472.08" cy="284.24" r="2.6"/>
+  <circle class="fs3" cx="484.52" cy="283.64" r="2.6"/>
+  <circle class="fs3" cx="496.96" cy="282.93" r="2.6"/>
+  <circle class="fs3" cx="509.4" cy="282.21" r="2.6"/>
+  <circle class="fs3" cx="521.84" cy="281.67" r="2.6"/>
+  <circle class="fs3" cx="534.28" cy="281.12" r="2.6"/>
+  <circle class="fs3" cx="546.72" cy="280.54" r="2.6"/>
+  <circle class="fs3" cx="559.16" cy="279.98" r="2.6"/>
+  <circle class="fs3" cx="571.6" cy="279.43" r="2.6"/>
+  </g>
+  <line class="ls0" stroke-width="2" x1="74" y1="402" x2="96" y2="402"/>
+  <text class="lb lg" x="102" y="406">Kaplan-Meier</text>
+  <line class="ls1" stroke-width="2" stroke-dasharray="7 4" x1="203.2" y1="402" x2="225.2" y2="402"/>
+  <text class="lb lg" x="231.2" y="406">Discrete-time hazard</text>
+  <line class="ls2" stroke-width="2" stroke-dasharray="2 3" x1="385.2" y1="402" x2="407.2" y2="402"/>
+  <text class="lb lg" x="413.2" y="406">Cox</text>
+  <line class="ls3" stroke-width="2" stroke-dasharray="8 3 2 3" x1="455" y1="402" x2="477" y2="402"/>
+  <text class="lb lg" x="483" y="406">PC-Hazard</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C06/models-rd-2010-12.json, sha256 8496b38fb19d</text>
+</svg>

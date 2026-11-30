@@ -297,9 +297,163 @@
       "title": "C06: Brier score of the four lifetime PD rungs at 2010-12-31",
       "alt": "Pooled Brier score of the four lifetime PD rungs of C06 at the reporting date 2010-12-31, over the horizons of 6 to 36 months: Kaplan-Meier 0.0279, discrete-time hazard 0.0341, Cox 0.0274 and PC-Hazard 0.0272. A lower value is a smaller squared gap between the pooled predicted and observed cumulative default.",
       "x": {"label": "Rung of the lifetime PD ladder"},
-      "y": {"label": "Pooled Brier score (document field integrated_brier)"},
+      "y": {"label": "Pooled Brier score over the horizons of 6 to 36 months"},
       "series": [
         {"label": "Brier score", "document": "data/derived/C06/rd-2010-12.json", "x": "/outputs/rung_comparison/*/rung_id", "y": "/outputs/rung_comparison/*/integrated_brier"}
+      ]
+    },
+    {
+      "id": "c06-baseline-curves-by-rung-2010-12",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C06: cumulative PD of the reference loan by rung at 2010-12-31",
+      "alt": "Cumulative probability of default of the reference loan of C06 over its age, in quarterly steps, for the four lifetime PD rungs fitted at the reporting date 2010-12-31 (Kaplan-Meier, discrete-time hazard, Cox and PC-Hazard). At the age of 120 months the curves reach 0.214 (Kaplan-Meier), 0.651 (discrete-time hazard), 0.308 (Cox) and 0.188 (PC-Hazard).",
+      "x": {"label": "Loan age (months)"},
+      "y": {"label": "Cumulative probability of default"},
+      "series": [
+        {"label": "Kaplan-Meier", "document": "data/derived/C06/models-rd-2010-12.json", "x": "/fit/ladder/0/baseline/months", "y": "/fit/ladder/0/baseline/cumulative_pd"},
+        {"label": "Discrete-time hazard", "document": "data/derived/C06/models-rd-2010-12.json", "x": "/fit/ladder/1/baseline/months", "y": "/fit/ladder/1/baseline/cumulative_pd"},
+        {"label": "Cox", "document": "data/derived/C06/models-rd-2010-12.json", "x": "/fit/ladder/2/baseline/months", "y": "/fit/ladder/2/baseline/cumulative_pd"},
+        {"label": "PC-Hazard", "document": "data/derived/C06/models-rd-2010-12.json", "x": "/fit/ladder/3/baseline/months", "y": "/fit/ladder/3/baseline/cumulative_pd"}
+      ]
+    },
+    {
+      "id": "c06-lifetime-backtest-all-cohorts-2010-12",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C06: lifetime PD backtest at 2010-12-31, all cohorts pooled",
+      "alt": "Pooled predicted cumulative default of the four lifetime PD rungs of C06 fitted at 2010-12-31, against the observed cumulative default (Kaplan-Meier) of the loans followed after the date, at 6, 12, 18, 24, 30, 36 months, for all cohorts pooled, with the Vasicek band of the PC-Hazard rung. At 36 months the observed value is 0.042 and the predictions are 0.087 (Kaplan-Meier), 0.171 (discrete-time hazard), 0.070 (Cox) and 0.052 (PC-Hazard).",
+      "x": {"label": "Months after the reporting date"},
+      "y": {"label": "Cumulative default"},
+      "series": [
+        {"label": "Kaplan-Meier", "document": "data/derived/C06/rd-2010-12.json", "x": "/tests/0/extras/months", "y": "/tests/0/extras/predicted"},
+        {"label": "Discrete-time hazard", "document": "data/derived/C06/rd-2010-12.json", "x": "/tests/7/extras/months", "y": "/tests/7/extras/predicted"},
+        {"label": "Cox", "document": "data/derived/C06/rd-2010-12.json", "x": "/tests/14/extras/months", "y": "/tests/14/extras/predicted"},
+        {"label": "PC-Hazard, with its Vasicek band", "document": "data/derived/C06/rd-2010-12.json", "x": "/tests/21/extras/months", "y": "/tests/21/extras/predicted", "lo": "/tests/21/extras/band_low", "hi": "/tests/21/extras/band_high"},
+        {"label": "Observed (Kaplan-Meier)", "document": "data/derived/C06/rd-2010-12.json", "x": "/tests/0/extras/months", "y": "/tests/0/extras/observed"}
+      ]
+    },
+    {
+      "id": "c06-decile-calibration-12-months-2010-12",
+      "kind": "chart",
+      "chart": "points",
+      "title": "C06: calibration by decile at 12 months, 2010-12-31",
+      "alt": "Observed cumulative default (Aalen-Johansen) against the predicted cumulative PD of each of the ten risk deciles at 12 months, for the Cox and PC-Hazard rungs of C06 fitted at 2010-12-31, with the line where observed equals predicted. In the riskiest decile Cox predicts 0.060 and the observed value is 0.009; PC-Hazard predicts 0.062 and the observed value is 0.059.",
+      "diagonal": "Observed equals predicted",
+      "x": {"label": "Predicted cumulative PD"},
+      "y": {"label": "Observed cumulative default (Aalen-Johansen)"},
+      "series": [
+        {"label": "Cox", "document": "data/derived/C06/models-rd-2010-12.json", "x": "/model/2/details/decile_calibration/*[months=12]/predicted_cumulative_pd", "y": "/model/2/details/decile_calibration/*[months=12]/observed_aalen_johansen"},
+        {"label": "PC-Hazard", "document": "data/derived/C06/models-rd-2010-12.json", "x": "/model/3/details/decile_calibration/*[months=12]/predicted_cumulative_pd", "y": "/model/3/details/decile_calibration/*[months=12]/observed_aalen_johansen"}
+      ]
+    },
+    {
+      "id": "c06-decile-calibration-36-months-2010-12",
+      "kind": "chart",
+      "chart": "points",
+      "title": "C06: calibration by decile at 36 months, 2010-12-31",
+      "alt": "Observed cumulative default (Aalen-Johansen) against the predicted cumulative PD of each of the ten risk deciles at 36 months, for the Cox and PC-Hazard rungs of C06 fitted at 2010-12-31, with the line where observed equals predicted. In the riskiest decile Cox predicts 0.197 and the observed value is 0.034; PC-Hazard predicts 0.191 and the observed value is 0.087.",
+      "diagonal": "Observed equals predicted",
+      "x": {"label": "Predicted cumulative PD"},
+      "y": {"label": "Observed cumulative default (Aalen-Johansen)"},
+      "series": [
+        {"label": "Cox", "document": "data/derived/C06/models-rd-2010-12.json", "x": "/model/2/details/decile_calibration/*[months=36]/predicted_cumulative_pd", "y": "/model/2/details/decile_calibration/*[months=36]/observed_aalen_johansen"},
+        {"label": "PC-Hazard", "document": "data/derived/C06/models-rd-2010-12.json", "x": "/model/3/details/decile_calibration/*[months=36]/predicted_cumulative_pd", "y": "/model/3/details/decile_calibration/*[months=36]/observed_aalen_johansen"}
+      ]
+    },
+    {
+      "id": "c06-decile-gap-pch-vs-cox-by-date",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C06: mean decile gap of PC-Hazard and Cox by reporting date",
+      "alt": "Mean absolute gap between the predicted and the observed cumulative default (Aalen-Johansen) over the ten deciles and the horizons of 12, 24 and 36 months, for the PC-Hazard and Cox rungs of C06 at each of the six reporting dates, in percentage points. PC-Hazard is 1.41, 3.30, 1.13, 1.95, 1.88 and 1.31 against Cox at 1.64, 2.96, 2.06, 2.53, 2.46 and 1.70, in date order; Cox is the smaller gap at 2008-12-31 only.",
+      "x": {"label": "Reporting date"},
+      "y": {"label": "Mean absolute decile gap (percentage points)", "tick_factor": 100},
+      "series": [
+        {"label": "PC-Hazard", "each": [
+          {"document": "data/derived/C06/models-rd-2006-12.json", "x": "2006-12-31", "y": "/model/3/details/evaluation/mean_abs_decile_gap_aalen_johansen/pch_mean"},
+          {"document": "data/derived/C06/models-rd-2008-12.json", "x": "2008-12-31", "y": "/model/3/details/evaluation/mean_abs_decile_gap_aalen_johansen/pch_mean"},
+          {"document": "data/derived/C06/models-rd-2010-12.json", "x": "2010-12-31", "y": "/model/3/details/evaluation/mean_abs_decile_gap_aalen_johansen/pch_mean"},
+          {"document": "data/derived/C06/models-rd-2019-12.json", "x": "2019-12-31", "y": "/model/3/details/evaluation/mean_abs_decile_gap_aalen_johansen/pch_mean"},
+          {"document": "data/derived/C06/models-rd-2020-06.json", "x": "2020-06-30", "y": "/model/3/details/evaluation/mean_abs_decile_gap_aalen_johansen/pch_mean"},
+          {"document": "data/derived/C06/models-rd-2023-06.json", "x": "2023-06-30", "y": "/model/3/details/evaluation/mean_abs_decile_gap_aalen_johansen/pch_mean"}
+        ]},
+        {"label": "Cox", "each": [
+          {"document": "data/derived/C06/models-rd-2006-12.json", "x": "2006-12-31", "y": "/model/3/details/evaluation/mean_abs_decile_gap_aalen_johansen/cox_mean"},
+          {"document": "data/derived/C06/models-rd-2008-12.json", "x": "2008-12-31", "y": "/model/3/details/evaluation/mean_abs_decile_gap_aalen_johansen/cox_mean"},
+          {"document": "data/derived/C06/models-rd-2010-12.json", "x": "2010-12-31", "y": "/model/3/details/evaluation/mean_abs_decile_gap_aalen_johansen/cox_mean"},
+          {"document": "data/derived/C06/models-rd-2019-12.json", "x": "2019-12-31", "y": "/model/3/details/evaluation/mean_abs_decile_gap_aalen_johansen/cox_mean"},
+          {"document": "data/derived/C06/models-rd-2020-06.json", "x": "2020-06-30", "y": "/model/3/details/evaluation/mean_abs_decile_gap_aalen_johansen/cox_mean"},
+          {"document": "data/derived/C06/models-rd-2023-06.json", "x": "2023-06-30", "y": "/model/3/details/evaluation/mean_abs_decile_gap_aalen_johansen/cox_mean"}
+        ]}
+      ]
+    },
+    {
+      "id": "c06-ecl-by-stage-and-date",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C06: model ECL of Stage 1 and Stage 2 at the six reporting dates",
+      "alt": "Model expected credit loss of Stage 1 (12 months) and of Stage 2 (lifetime) at each of the six reporting dates of C06, in USD billion. Stage 1 is 0.46, 0.80, 0.52, 0.58, 0.12 and 0.78 and Stage 2 is 0.00, 0.07, 3.03, 0.00, 19.46 and 0.00, in date order.",
+      "x": {"label": "Reporting date"},
+      "y": {"label": "Expected credit loss (USD billion)", "tick_factor": 1e-09},
+      "series": [
+        {"label": "Stage 1", "each": [
+          {"document": "data/derived/C06/rd-2006-12.json", "x": "2006-12-31", "y": "/impact/ecl_stage1/value"},
+          {"document": "data/derived/C06/rd-2008-12.json", "x": "2008-12-31", "y": "/impact/ecl_stage1/value"},
+          {"document": "data/derived/C06/rd-2010-12.json", "x": "2010-12-31", "y": "/impact/ecl_stage1/value"},
+          {"document": "data/derived/C06/rd-2019-12.json", "x": "2019-12-31", "y": "/impact/ecl_stage1/value"},
+          {"document": "data/derived/C06/rd-2020-06.json", "x": "2020-06-30", "y": "/impact/ecl_stage1/value"},
+          {"document": "data/derived/C06/rd-2023-06.json", "x": "2023-06-30", "y": "/impact/ecl_stage1/value"}
+        ]},
+        {"label": "Stage 2", "each": [
+          {"document": "data/derived/C06/rd-2006-12.json", "x": "2006-12-31", "y": "/impact/ecl_stage2/value"},
+          {"document": "data/derived/C06/rd-2008-12.json", "x": "2008-12-31", "y": "/impact/ecl_stage2/value"},
+          {"document": "data/derived/C06/rd-2010-12.json", "x": "2010-12-31", "y": "/impact/ecl_stage2/value"},
+          {"document": "data/derived/C06/rd-2019-12.json", "x": "2019-12-31", "y": "/impact/ecl_stage2/value"},
+          {"document": "data/derived/C06/rd-2020-06.json", "x": "2020-06-30", "y": "/impact/ecl_stage2/value"},
+          {"document": "data/derived/C06/rd-2023-06.json", "x": "2023-06-30", "y": "/impact/ecl_stage2/value"}
+        ]}
+      ]
+    },
+    {
+      "id": "c06-ecl-backtest-ratio-by-date",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C06: realised loss over the 12-month ECL at each reporting date",
+      "alt": "Ratio of the realised loss of the 12 months after each reporting date to the 12-month model expected credit loss, at the six reporting dates of C06, with the line at 1.0 where the loss equals the allowance. The ratio is 0.75, 1.05, 0.47, 0.56, 0.07 and 0.64 in date order.",
+      "x": {"label": "Reporting date"},
+      "y": {"label": "Realised 12-month loss over the 12-month ECL"},
+      "refs": [
+        {"axis": "y", "value": 1, "label": "Realised loss equals the allowance"}
+      ],
+      "series": [
+        {"label": "Realised over ECL", "each": [
+          {"document": "data/derived/C06/rd-2006-12.json", "x": "2006-12-31", "y": "/impact/ecl_backtest_ratio/value"},
+          {"document": "data/derived/C06/rd-2008-12.json", "x": "2008-12-31", "y": "/impact/ecl_backtest_ratio/value"},
+          {"document": "data/derived/C06/rd-2010-12.json", "x": "2010-12-31", "y": "/impact/ecl_backtest_ratio/value"},
+          {"document": "data/derived/C06/rd-2019-12.json", "x": "2019-12-31", "y": "/impact/ecl_backtest_ratio/value"},
+          {"document": "data/derived/C06/rd-2020-06.json", "x": "2020-06-30", "y": "/impact/ecl_backtest_ratio/value"},
+          {"document": "data/derived/C06/rd-2023-06.json", "x": "2023-06-30", "y": "/impact/ecl_backtest_ratio/value"}
+        ]}
+      ]
+    },
+    {
+      "id": "c06-ecl-nonlinearity-by-date",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C06: non-linearity of the ECL in the scenarios at each date",
+      "alt": "Non-linearity index of the expected credit loss at the six reporting dates of C06, the excess in percent of the probability-weighted loss over the loss at the weighted mean macroeconomic path. The index is 0.21, 2.12, -0.07, 2.32, 1.28 and 0.62 in date order.",
+      "x": {"label": "Reporting date"},
+      "y": {"label": "Non-linearity index of the ECL (percent)", "tick_factor": 100},
+      "series": [
+        {"label": "Non-linearity index", "each": [
+          {"document": "data/derived/C06/rd-2006-12.json", "x": "2006-12-31", "y": "/impact/nl_index/value"},
+          {"document": "data/derived/C06/rd-2008-12.json", "x": "2008-12-31", "y": "/impact/nl_index/value"},
+          {"document": "data/derived/C06/rd-2010-12.json", "x": "2010-12-31", "y": "/impact/nl_index/value"},
+          {"document": "data/derived/C06/rd-2019-12.json", "x": "2019-12-31", "y": "/impact/nl_index/value"},
+          {"document": "data/derived/C06/rd-2020-06.json", "x": "2020-06-30", "y": "/impact/nl_index/value"},
+          {"document": "data/derived/C06/rd-2023-06.json", "x": "2023-06-30", "y": "/impact/nl_index/value"}
+        ]}
       ]
     },
     {

@@ -71,7 +71,7 @@
   <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
   <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
   <text class="lb" x="385" y="388" text-anchor="middle">Rung of the lifetime PD ladder</text>
-  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Pooled Brier score (document field integrated_brier)</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Pooled Brier score over the horizons of 6 to 36 months</text>
   <g clip-path="url(#pl)">
   <rect class="fs0" x="89.55" y="140.55" width="123.4" height="209.45"/>
   <rect class="fs0" x="245.05" y="94.3" width="123.4" height="255.7"/>
