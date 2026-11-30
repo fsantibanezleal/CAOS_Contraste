@@ -23,6 +23,21 @@ import { TableBox } from '../TableBox';
 type Lang = 'en' | 'es';
 const NA: BiText = { en: formatNumber(null, 'en'), es: formatNumber(null, 'es') };
 export const cell = (v: number | null | undefined, lang: Lang) => formatNumber(v, lang, { decimals: 0 });
+/**
+ * The decimals one drawing or one column of amounts prints (E13 ruling 10, R4 D01: "700" beside the mark "699.5"): the decimals that give the
+ * smallest nonzero amount of the set four significant digits (the precision of the shell's money marks), never negative and at most three, the
+ * same for every amount of the set, so neighbours differ where they differ. A set of thousands stays whole dollars.
+ */
+export function amountDecimals(values: ReadonlyArray<number | null | undefined>): number {
+  const nonzero = values.filter((v): v is number => typeof v === 'number' && Number.isFinite(v) && v !== 0).map(Math.abs);
+  if (nonzero.length === 0) return 0;
+  return Math.min(3, Math.max(0, 3 - Math.floor(Math.log10(Math.min(...nonzero)))));
+}
+/** The formatter of one drawing's or column's amounts: every amount of `values` printed with the decimals `amountDecimals` states. */
+export function cellsOf(values: ReadonlyArray<number | null | undefined>): (v: number | null | undefined, lang: Lang) => string {
+  const decimals = amountDecimals(values);
+  return (v, lang) => formatNumber(v, lang, { decimals });
+}
 export const digits = (v: number | null | undefined, lang: Lang) => formatNumber(v, lang, { digits: 4 });
 export const SHARE = (v: number | null | undefined, lang: Lang) => formatNumber(v, lang, { percent: true, decimals: 2 });
 /** Years on a time axis or in a cell: 0.25, 1, 10. */
