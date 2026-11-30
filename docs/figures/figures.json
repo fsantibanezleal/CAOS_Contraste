@@ -429,6 +429,19 @@
       ]
     },
     {
+      "id": "c11-traffic-light-cumulative",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C11: cumulative probability of the Basel exception counts",
+      "alt": "Cumulative probability, in percent, of 0 to 10 exceptions of the 99 percent VaR in 250 days under correct coverage, as the models document of C11 records the Basel table: 8.11, 28.58, 54.32, 75.81 and 89.22 for 0 to 4 exceptions (green zone), 95.88, 98.63, 99.6, 99.89 and 99.97 for 5 to 9 (amber zone) and 99.99 for 10 (red zone).",
+      "derived_only": "The document is the models document of the case, and this figure draws only the regulatory table of the traffic light (MAR32.9), a table of the Basel rule that holds no return of the Kenneth French series. Written by the documentation unit E16-5b; for a reviewer to confirm.",
+      "x": {"label": "Exceptions in 250 days"},
+      "y": {"label": "Cumulative probability (percent)"},
+      "series": [
+        {"label": "Cumulative probability", "document": "data/derived/C11/models-ladder.json", "x": "/fit/traffic_light/rows/*/exceptions", "y": "/fit/traffic_light/rows/*/cumulative_probability_pct"}
+      ]
+    },
+    {
       "id": "lane-gate-decision",
       "kind": "diagram",
       "title": "How the lane gate decides: four tests, one verdict, two records",
