@@ -53,7 +53,7 @@
     }
   </style>
   <title id="ti">C17: standardised approach and splice over the true quantile</title>
-  <desc id="de">Median of the 99.9 percent capital over the true quantile for the standardised measurement approach and for the splice, with the 5th to 95th percentile as whiskers, at tail indices 0.6, 0.8, 0.96 and 1.1 (ten years, threshold EUR 20,000, log axis). The standardised approach is 3.98, 0.87, 0.24, 0.077 times the true quantile; the splice 0.84, 0.91, 0.93, 0.73, with whiskers about two orders of magnitude wide. A dashed reference line, True quantile (ratio 1), lies at y = 1.</desc>
+  <desc id="de">Median of the 99.9 percent capital over the true quantile for the standardised measurement approach and for the splice, with the 5th to 95th percentile as whiskers, at tail indices 0.6, 0.8, 0.96 and 1.1 (ten years, threshold EUR 20,000, log axis). The standardised approach is 3.98, 0.87, 0.24, 0.077 times the true quantile; the splice 0.84, 0.91, 0.93, 0.73, with whiskers whose 95th percentile is 24, 78, 143 and 222 times the 5th. A dashed reference line, True quantile (ratio 1), lies at y = 1.</desc>
   <rect class="bg" x="0.5" y="0.5" width="719" height="495" rx="6"/>
   <text class="tt" x="16" y="26">C17: standardised approach and splice over the true quantile</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>

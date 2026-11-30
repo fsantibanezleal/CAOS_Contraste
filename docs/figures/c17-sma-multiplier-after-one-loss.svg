@@ -50,7 +50,7 @@
     }
   </style>
   <title id="ti">C17: internal loss multiplier after one loss is added to a history</title>
-  <desc id="de">Internal loss multiplier of the standardised approach after one loss of EUR 0, 18, 45, 90 or 180 million is added to the first history, against the loss component that results (EUR million), for the four generators. The four lines lie on one curve: the multiplier rises from 0.735 at a loss component of 51.6 million to 1.20 at 322 million, and crosses 1 near EUR 190 million.</desc>
+  <desc id="de">Internal loss multiplier of the standardised approach after one loss of EUR 0, 18, 45, 90 or 180 million is added to the first history, against the loss component that results (EUR million), for the four generators. The four lines lie on one curve: for the first generator the multiplier rises from 0.735 at a loss component of 51.6 million to 1.20 at 322 million, and the multiplier is 1 at a loss component of EUR 180 million, the business indicator component.</desc>
   <rect class="bg" x="0.5" y="0.5" width="719" height="495" rx="6"/>
   <text class="tt" x="16" y="26">C17: internal loss multiplier after one loss is added to a history</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>

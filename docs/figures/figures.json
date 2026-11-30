@@ -2376,11 +2376,15 @@
       "kind": "chart",
       "chart": "line",
       "title": "C17: fitted tail index against the threshold of the fit",
-      "alt": "Fitted tail index of the generalised Pareto fit against the threshold of the fit (EUR 20,000, 40,000, 80,000 and 160,000), median over the 1000 histories of ten years and band from the 5th to the 95th percentile, for true tail indices 0.6, 0.8, 0.96 and 1.1, with the line at 1. At the threshold of EUR 20,000 the medians are 0.591, 0.799, 0.961, 1.10; the band of the true index 0.96 is 0.794 to 1.12 and crosses 1.",
+      "alt": "Fitted tail index of the generalised Pareto fit against the threshold of the fit (EUR 20,000, 40,000, 80,000 and 160,000), median over the histories of ten years on which the fit returned a tail index (982 to 1000 of 1000) and band from the 5th to the 95th percentile, for true tail indices 0.6, 0.8, 0.96 and 1.1, with a dashed line at the true index of each generator and at 1. At the threshold of EUR 20,000 the medians are 0.591, 0.799, 0.961, 1.10; the band of the true index 0.96 is 0.794 to 1.12 and crosses 1.",
       "x": {"label": "Threshold of the generalised Pareto fit (EUR thousand)", "tick_factor": 0.001, "min": 0},
       "y": {"label": "Fitted tail index"},
       "refs": [
-        {"axis": "y", "value": 1, "label": "Tail index 1 (infinite mean from here)"}
+        {"axis": "y", "value": 1, "label": "Tail index 1 (infinite mean from here)"},
+        {"axis": "y", "value": {"document": "data/derived/C17/xi-0-6.json", "pointer": "/outputs/tail_index"}, "label": "True tail index 0.6"},
+        {"axis": "y", "value": {"document": "data/derived/C17/xi-0-8.json", "pointer": "/outputs/tail_index"}, "label": "True tail index 0.8"},
+        {"axis": "y", "value": {"document": "data/derived/C17/xi-0-96.json", "pointer": "/outputs/tail_index"}, "label": "True tail index 0.96"},
+        {"axis": "y", "value": {"document": "data/derived/C17/xi-1-1.json", "pointer": "/outputs/tail_index"}, "label": "True tail index 1.1"}
       ],
       "series": [
         {"label": "Tail index 0.6", "document": "data/derived/C17/xi-0-6.json", "x": "/outputs/cells/3/threshold_stability/*/threshold_eur", "y": "/outputs/cells/3/threshold_stability/*/tail_index/median", "lo": "/outputs/cells/3/threshold_stability/*/tail_index/p05", "hi": "/outputs/cells/3/threshold_stability/*/tail_index/p95"},
@@ -2394,7 +2398,7 @@
       "kind": "chart",
       "chart": "line",
       "title": "C17: internal loss multiplier after one loss is added to a history",
-      "alt": "Internal loss multiplier of the standardised approach after one loss of EUR 0, 18, 45, 90 or 180 million is added to the first history, against the loss component that results (EUR million), for the four generators. The four lines lie on one curve: the multiplier rises from 0.735 at a loss component of 51.6 million to 1.20 at 322 million, and crosses 1 near EUR 190 million.",
+      "alt": "Internal loss multiplier of the standardised approach after one loss of EUR 0, 18, 45, 90 or 180 million is added to the first history, against the loss component that results (EUR million), for the four generators. The four lines lie on one curve: for the first generator the multiplier rises from 0.735 at a loss component of 51.6 million to 1.20 at 322 million, and the multiplier is 1 at a loss component of EUR 180 million, the business indicator component.",
       "x": {"label": "Loss component after the added loss (EUR million)", "tick_factor": 1e-06},
       "y": {"label": "Internal loss multiplier"},
       "series": [
@@ -2409,7 +2413,7 @@
       "kind": "chart",
       "chart": "bar",
       "title": "C17: standardised approach and splice over the true quantile",
-      "alt": "Median of the 99.9 percent capital over the true quantile for the standardised measurement approach and for the splice, with the 5th to 95th percentile as whiskers, at tail indices 0.6, 0.8, 0.96 and 1.1 (ten years, threshold EUR 20,000, log axis). The standardised approach is 3.98, 0.87, 0.24, 0.077 times the true quantile; the splice 0.84, 0.91, 0.93, 0.73, with whiskers about two orders of magnitude wide.",
+      "alt": "Median of the 99.9 percent capital over the true quantile for the standardised measurement approach and for the splice, with the 5th to 95th percentile as whiskers, at tail indices 0.6, 0.8, 0.96 and 1.1 (ten years, threshold EUR 20,000, log axis). The standardised approach is 3.98, 0.87, 0.24, 0.077 times the true quantile; the splice 0.84, 0.91, 0.93, 0.73, with whiskers whose 95th percentile is 24, 78, 143 and 222 times the 5th.",
       "x": {"label": "True tail index of the generator"},
       "y": {"label": "99.9 percent capital over the true quantile (1 is the truth)", "scale": "log", "min": 0.01, "max": 100},
       "refs": [
