@@ -2,6 +2,22 @@
 // per language (R4 P14, P20). Each test failed before its fix.
 import { describe, expect, it } from 'vitest';
 import { CITATIONS, citationsIn, spanishAnnotations } from './citations';
+import { texIn } from './bi';
+
+describe('E13-F3 the percent of an equation (R4 P23)', () => {
+  it('a percent sign after a number takes the space the shell writes between them, in both languages', () => {
+    expect(texIn('K \\ge 4.5\\% + 2.5\\%', 'es')).toBe('K \\ge 4{,}5\\,\\% + 2{,}5\\,\\%');
+    expect(texIn('K \\ge 4.5\\% + 2.5\\%', 'en')).toBe('K \\ge 4.5\\,\\% + 2.5\\,\\%');
+    expect(texIn('\\mathrm{Adj}_{15\\%} = 100\\%', 'es')).toBe('\\mathrm{Adj}_{15\\,\\%} = 100\\,\\%');
+  });
+  it('a percent that already has its space, and a sign after a symbol, are left as they are', () => {
+    expect(texIn('x\\,\\% + p\\%', 'es')).toBe('x\\,\\% + p\\%');
+    expect(texIn('5\\,\\%', 'en')).toBe('5\\,\\%');
+  });
+  it('an equation with no percent is unchanged in English', () => {
+    expect(texIn('a + b', 'en')).toBe('a + b');
+  });
+});
 
 /** The English words an annotation of a reference carries (a date, a version, a state of the text); a title or a venue is never matched. */
 const ENGLISH_ANNOTATION = /\b(in force|updated \d{4}|fetched|effective (?:\d|March)|published \d{4}|version (?:\d|in force)|scheduled for|retrieved|was opened|were opened|gated|Reproduction authori[sz]ed|calibrated to)\b/;

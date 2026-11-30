@@ -96,10 +96,16 @@ export const TEX_ES: Record<string, string> = {
   'full ': 'completo',
 };
 
-/** `tex` in the page's language: on the Spanish page each \text{} or \mathrm{} word of TEX_ES in Spanish, and a decimal point a comma. */
+/** A percent sign right after a digit takes the space the shell writes between a number and its sign ("4.5 %"): a thin, unbreakable space in
+ * math (E13-F3, R4 P23; the product's text rule holds in both languages). A sign that already has its space is not touched. */
+const PERCENT_AFTER_DIGIT = /(\d)\\%/g;
+
+/** `tex` in the page's language: the percent form in both languages; on the Spanish page each \text{} or \mathrm{} word of TEX_ES in Spanish,
+ * and a decimal point a comma. */
 export function texIn(tex: string, lang: 'en' | 'es'): string {
-  if (lang !== 'es') return tex;
-  return tex
+  const spaced = tex.replace(PERCENT_AFTER_DIGIT, '$1\\,\\%');
+  if (lang !== 'es') return spaced;
+  return spaced
     .replace(/\\(text|mathrm|textrm)\{([^{}]*)\}/g, (all, cmd: string, arg: string) => (TEX_ES[arg] !== undefined ? `\\${cmd}{${TEX_ES[arg]}}` : all))
     .replace(/(\d)\.(\d)/g, '$1{,}$2');
 }
