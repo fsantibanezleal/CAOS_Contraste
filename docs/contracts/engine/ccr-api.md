@@ -190,8 +190,8 @@ on a zero-coupon bond maturing at $`S`$ with strike $`K`$ quoted as a bond price
 
 ```math
 \begin{aligned}
-\sigma_p&=\sigma\,B(T,S)\sqrt{\frac{1-e^{-2aT}}{2a}},\qquad h=\frac{\ln\frac{P(0,S)}{K\,P(0,T)}}{\sigma_p}+\frac{\sigma_p}{2},\\
-\mathrm{ZBC}&=P(0,S)\,N(h)-K\,P(0,T)\,N(h-\sigma_p),
+\sigma_p&=\sigma\,B(T,S)\sqrt{\frac{1-e^{-2aT}}{2a}},\qquad h=\frac{\ln\frac{P(0,S)}{K\,P(0,T)}}{\sigma_p}+\frac{\sigma_p}{2},
+\\ \mathrm{ZBC}&=P(0,S)\,N(h)-K\,P(0,T)\,N(h-\sigma_p),
 \end{aligned}
 ```
 
@@ -301,8 +301,8 @@ of the close-out), and the floating leg is
 
 ```math
 \begin{aligned}
-V^{\mathrm{float}}(t)&=N\big(P(t,T_{0}')-P(t,T_n)\big),\quad t\text{ on or before a reset, }T_0'\text{ the next reset},\\
-V^{\mathrm{float}}(t)&=N\tau L_j\,P(t,T_{j+1})+N\big(P(t,T_{j+1})-P(t,T_n)\big),\quad T_j\lt t\lt T_{j+1},
+V^{\mathrm{float}}(t)&=N\big(P(t,T_{0}')-P(t,T_n)\big),\quad t\text{ on or before a reset, }T_0'\text{ the next reset},
+\\ V^{\mathrm{float}}(t)&=N\tau L_j\,P(t,T_{j+1})+N\big(P(t,T_{j+1})-P(t,T_n)\big),\quad T_j\lt t\lt T_{j+1},
 \end{aligned}
 ```
 
