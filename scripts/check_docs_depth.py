@@ -14,6 +14,9 @@ owes a minimum of display equations and of figures. The check fails (exit 1), na
 - a ``math`` fence is empty, or a ``math`` or other code fence is never closed;
 - a page holds an internal method name in a heading or a sentence (the names of ``scripts/check_internal_names.py``: "state of the
   art", "classical" in a heading, ``BS-<n>``, the ids of the SDD's method ladder; a References section is skipped);
+- a page names a technical-report equation by a label that carries an internal id (``bs<digits>-<word>``, for example ``bs3-split``, with
+  or without backticks; a file name and the inside of a code fence are not labels, and a line marked ``internal-name-ok`` is exempt): the
+  wiki names the report's subsection by its title;
 - an SVG of ``docs/figures/`` (linked or not) is not well-formed, reads a CSS variable, holds a colour outside its two palette blocks, or
   is not theme-aware: a ``<style>`` with the light palette and one ``@media (prefers-color-scheme: dark)`` block, or ``currentColor`` only.
 
@@ -44,6 +47,11 @@ IMAGE_REF = re.compile(r"!\[[^\]]*\]\[([^\]]*)\]")
 IMG_TAG = re.compile(r"<img\b[^>]*?\bsrc\s*=\s*[\"']([^\"']+)[\"']", re.I)
 REF_DEF = re.compile(r"^\s{0,3}\[([^\]]+)\]:\s*<?(\S+?)>?(?:\s+.*)?$")
 SCHEME = re.compile(r"^(?:[a-zA-Z][a-zA-Z0-9+.-]*:|//)")
+# an equation label of the technical report that carries an internal id (``bs3-split``), with or without backticks; a file name (a
+# suffix or a folder before it) is not a label
+REPORT_LABEL = re.compile(r"(?<![\w./-])bs\d+-[a-z][a-z0-9]*(?![\w-]|\.\w)")
+LABEL_MARK = "internal-name-ok"
+LABEL_RULE = "CAOS_MANAGE conventions/method-tiers-and-manuscripts.md section 0"
 HEX = re.compile(r"#[0-9a-fA-F]{3,8}\b")
 COLOUR_FN = re.compile(r"\b(?:rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\(", re.I)
 DARK = re.compile(r"@media\s*\(\s*prefers-color-scheme\s*:\s*dark\s*\)", re.I)
@@ -128,6 +136,9 @@ def measure(rel: str, text: str, root: Path, existing: set[str], names=None) -> 
         if fm:
             fence, block_text = (fm.group(1)[0], len(fm.group(1)), fm.group(2), n), []
             continue
+        if LABEL_MARK not in line:
+            for lm in REPORT_LABEL.finditer(line):
+                m.findings.append(f"{rel}:{n}: the report label {lm.group(0)!r} carries an internal id (internal; name the subsection by its title, {LABEL_RULE})")
         plain = CODE_SPAN.sub("", line)
         for t in IMAGE.findall(plain) + IMG_TAG.findall(plain):
             targets.append((n, t))

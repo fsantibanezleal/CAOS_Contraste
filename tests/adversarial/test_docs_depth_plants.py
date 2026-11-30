@@ -116,3 +116,14 @@ def test_the_guard_imports_only_the_standard_library_and_runs_without_site_packa
 def test_the_pages_under_docs_design_never_fail_the_guard(tmp_path):
     r = guard(repo(tmp_path, {"docs/design/features/x/design.md": "$$\nunclosed\n![x](nowhere.png)\n# The state of the art\n"}))
     assert r.returncode == 0, r.stdout
+
+
+def test_a_report_label_with_an_internal_id_planted_in_a_passing_page_fails_naming_the_line_and_the_control_passes(tmp_path):
+    control = guard(repo(tmp_path / "c"))
+    assert control.returncode == 0, control.stdout
+    plant = BODY + "\nThe equation is labelled `bs3-split` in the report.\n"
+    r = guard(repo(tmp_path / "p", {CASE: plant}))
+    line = len(plant.splitlines())
+    assert r.returncode == 1 and f"{CASE}:{line}:" in r.stdout and "bs3-split" in r.stdout and "name the subsection by its title" in r.stdout, r.stdout
+    fenced = guard(repo(tmp_path / "f", {CASE: BODY + "\n```text\nbs3-split\n```\n\nThe label `ratings-lra` is fine.\n"}))
+    assert fenced.returncode == 0, fenced.stdout

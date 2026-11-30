@@ -286,3 +286,17 @@ def test_the_real_tree_is_reported_page_by_page(capsys):
     rows = [ln for ln in out.splitlines() if ln.startswith("| docs/")]
     assert len(rows) == len(on_disk) and "not in any class" not in out
     assert out.count("exempt: ") == 10 and code in (0, 1)
+
+
+# ---------------------------------------------------------------------------------- report labels with an internal id
+
+def test_a_report_label_that_carries_an_internal_id_is_a_finding_and_a_label_without_one_a_file_name_a_fence_and_a_marked_line_are_not(tmp_path):
+    for text in ("The equation `bs3-split` of the report.\n", "See bs12-iqr for the interval.\n", "Label (bs10-betabin) here.\n"):
+        m = GUARD.measure("docs/p.md", text, tmp_path, set())
+        assert any("bs" in f and "name the subsection by its title" in f and f.startswith("docs/p.md:1:") for f in m.findings), (text, m.findings)
+    two = GUARD.measure("docs/p.md", "ok\n\nA `bs3-split` then bs4-roll.\n", tmp_path, set())
+    assert [f.split(":")[1] for f in two.findings] == ["3", "3"], two.findings
+    clean = ("The label `ratings-lra` and the file bs3-split.json and docs/figures/bs3-split.svg stay.\n\n"
+             "```text\nbs3-split in a fence\n```\n\n~~~\nbs4-roll\n~~~\n\nA marked line bs3-split. internal-name-ok\n\nUpper BS-3 is the other rule and absbs3-x is no label.\n")
+    m = GUARD.measure("docs/p.md", clean, tmp_path, set())
+    assert not [f for f in m.findings if "name the subsection by its title" in f], m.findings
