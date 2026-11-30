@@ -75,12 +75,12 @@ golden values) the moment recovery data exists, for instance the Freddie Mac los
 
 The proxy is the ratio of the report (equation `lgd-ead-proxy`, subsection "The loss-given-default ladder"); no function of this contract computes it, the C08 bake does:
 
-$$
+```math
 y_i \;=\; \frac{\mathrm{GCO}_i}{\mathrm{GA}_i}
-$$
+```
 
-with $y_i$ the proxy of defaulted exposure $i$, $\mathrm{GCO}_i$ the gross charge-off amount (`GrossChargeOffAmount`) and $\mathrm{GA}_i$ the gross approved amount
-(`GrossApproval`). A value outside $[0, 1]$ is kept and flagged by `range_flag`, never clipped.
+with $`y_i`$ the proxy of defaulted exposure $`i`$, $`\mathrm{GCO}_i`$ the gross charge-off amount (`GrossChargeOffAmount`) and $`\mathrm{GA}_i`$ the gross approved amount
+(`GrossApproval`). A value outside $`[0, 1]`$ is kept and flagged by `range_flag`, never clipped.
 
 ## Module `riskvalidation/lgd_ead/workout.py`
 
@@ -121,14 +121,14 @@ def workout_lgd(ead: np.ndarray, times: np.ndarray, recoveries: np.ndarray, cost
 The realised workout LGD of an exposure is one minus the discounted net recoveries over the exposure at default (report equation `lgd-ead-workout`, subsection "The
 loss-given-default ladder"):
 
-$$
+```math
 \mathrm{LGD}_i \;=\; 1-\frac{\sum_{t}\bigl(R_{i,t}-C_{i,t}-A_{i,t}\bigr)(1+r_i)^{-t}}{\mathrm{EAD}_i}
-$$
+```
 
-Symbols and their parameters in `workout_lgd`: $\mathrm{EAD}_i$ is `ead[i]`; $t > 0$ is a cash-flow time in years since default, `times[i, k]`; $R_{i,t}$,
-$C_{i,t}$ and $A_{i,t}$ are the recovery, the cost and the further drawing at that time, `recoveries[i, k]`, `costs[i, k]` and `drawings[i, k]` (the `Add` of the
-formula above); $r_i$ is the discount rate per year, `rate` (a scalar or `rate[i]`); $\mathrm{LGD}_i$ is the returned `result[i]`, not clipped. The report's form and the
-code-span form agree term by term, with the sum over $t$ written as the sum over the column index `k`.
+Symbols and their parameters in `workout_lgd`: $`\mathrm{EAD}_i`$ is `ead[i]`; $`t \gt 0`$ is a cash-flow time in years since default, `times[i, k]`; $`R_{i,t}`$,
+$`C_{i,t}`$ and $`A_{i,t}`$ are the recovery, the cost and the further drawing at that time, `recoveries[i, k]`, `costs[i, k]` and `drawings[i, k]` (the `Add` of the
+formula above); $`r_i`$ is the discount rate per year, `rate` (a scalar or `rate[i]`); $`\mathrm{LGD}_i`$ is the returned `result[i]`, not clipped. The report's form and the
+code-span form agree term by term, with the sum over $`t`$ written as the sum over the column index `k`.
 
 ### `riskvalidation.lgd_ead.workout.range_flag`
 
@@ -234,12 +234,12 @@ def endpoint_transform(y: np.ndarray, epsilon: float) -> np.ndarray: ...
 
 The adjustment moves the endpoints of the response inside the open unit interval (report equation `lgd-ead-endpoint`, subsection "The loss-given-default ladder"):
 
-$$
+```math
 y^{\epsilon}_i=\min\bigl(\max(y_i,\epsilon),\,1-\epsilon\bigr),\qquad \epsilon\in(0,\tfrac12)
-$$
+```
 
-Symbols and their parameters in `endpoint_transform`: $y_i$ is `y[i]`; $\epsilon$ is `epsilon`, in $(0, 0.5)$ as the invariant requires; $y^{\epsilon}_i$ is
-`result[i]`. The report notes that the beta density exists only on $(0, 1)$, which is why `fit_beta` applies this transform before its fit.
+Symbols and their parameters in `endpoint_transform`: $`y_i`$ is `y[i]`; $`\epsilon`$ is `epsilon`, in $`(0, 0.5)`$ as the invariant requires; $`y^{\epsilon}_i`$ is
+`result[i]`. The report notes that the beta density exists only on $`(0, 1)`$, which is why `fit_beta` applies this transform before its fit.
 
 ### `riskvalidation.lgd_ead.lgd_models.LgdFit`
 
@@ -280,16 +280,16 @@ def fit_fractional_logit(X: np.ndarray, y: np.ndarray, names: tuple[str, ...] | 
   `y = [0, 0.5, 0.5, 1.0]` gives `coefficients = [-1.098612, 2.197225]` (that is `[ln(1/3), 2 ln 3]`), and the fitted means are `[0.25, 0.75]`.
 
 The fractional logit maximises the Bernoulli quasi-likelihood (report equation `lgd-ead-fracl`, subsection "The loss-given-default ladder"), with
-$G(z)=1/(1+e^{-z})$ the logistic function:
+$`G(z)=1/(1+e^{-z})`$ the logistic function:
 
-$$
+```math
 \ell(\beta)\;=\;\sum_{i}\Bigl[y_i\log G(x_i^{\top}\beta)+(1-y_i)\log\bigl(1-G(x_i^{\top}\beta)\bigr)\Bigr],\qquad \mathbb{E}[y\mid x]=G(x^{\top}\beta)
-$$
+```
 
-Symbols and their parameters in `fit_fractional_logit`: $y_i$ is `y[i]`, in the closed $[0, 1]$; $x_i$ is row `i` of `X`, which includes its intercept column; $\beta$ is
-`coefficients`, on the logit scale; $G(x_i^{\top}\beta)$ is the fitted mean $\mu_i$ that `predict_lgd` returns for `kind = "fractional-logit"`. The score equation
-$X^{\top}(y-\mu)=0$ of the invariants is the first-order condition of $\ell$. The same $\ell$ with the target $\mathrm{EADF}=\mathrm{EAD}/L$ in place of $y$ is what
-`fit_direct_ead` maximises, and the same $\ell$ restricted to the exposures with $y > 0$ is the severity stage of `fit_hurdle`.
+Symbols and their parameters in `fit_fractional_logit`: $`y_i`$ is `y[i]`, in the closed $`[0, 1]`$; $`x_i`$ is row `i` of `X`, which includes its intercept column; $`\beta`$ is
+`coefficients`, on the logit scale; $`G(x_i^{\top}\beta)`$ is the fitted mean $`\mu_i`$ that `predict_lgd` returns for `kind = "fractional-logit"`. The score equation
+$`X^{\top}(y-\mu)=0`$ of the invariants is the first-order condition of $`\ell`$. The same $`\ell`$ with the target $`\mathrm{EADF}=\mathrm{EAD}/L`$ in place of $`y`$ is what
+`fit_direct_ead` maximises, and the same $`\ell`$ restricted to the exposures with $`y \gt 0`$ is the severity stage of `fit_hurdle`.
 
 ### `riskvalidation.lgd_ead.lgd_models.fit_beta`
 
@@ -449,13 +449,13 @@ def ccf_observations(drawn: np.ndarray, limit: np.ndarray, ead: float,
 The credit conversion factor is the share of the undrawn amount drawn by the default date, and the exposure at default is its inverse (report equation `lgd-ead-ccf`,
 subsection "Credit conversion factor and exposure at default estimators"):
 
-$$
+```math
 \mathrm{CCF}\;=\;\frac{\mathrm{EAD}-E(t_r)}{L(t_r)-E(t_r)},\qquad \mathrm{EAD}\;=\;E(t_r)+\mathrm{CCF}\,\bigl(L(t_r)-E(t_r)\bigr)
-$$
+```
 
-Symbols and their parameters in `ccf_observations` (the first form) and `ead_from_ccf` (the second form): $t_r$ is a reference date before the default date, an entry of
-`reference_index`; $E(t_r)$ is the drawn amount, `drawn[ref]` (the `drawn` argument of `ead_from_ccf`); $L(t_r)$ is the limit, `limit[ref]` (the `limit` argument of
-`ead_from_ccf`); $L(t_r)-E(t_r)$ is the returned `undrawn`; $\mathrm{EAD}$ is `ead` in `ccf_observations` and the result of `ead_from_ccf`; $\mathrm{CCF}$ is the
+Symbols and their parameters in `ccf_observations` (the first form) and `ead_from_ccf` (the second form): $`t_r`$ is a reference date before the default date, an entry of
+`reference_index`; $`E(t_r)`$ is the drawn amount, `drawn[ref]` (the `drawn` argument of `ead_from_ccf`); $`L(t_r)`$ is the limit, `limit[ref]` (the `limit` argument of
+`ead_from_ccf`); $`L(t_r)-E(t_r)`$ is the returned `undrawn`; $`\mathrm{EAD}`$ is `ead` in `ccf_observations` and the result of `ead_from_ccf`; $`\mathrm{CCF}`$ is the
 returned `ccf` in `ccf_observations` and the `ccf` argument of `ead_from_ccf`. The first form is defined only where the undrawn amount is positive, and the function
 returns NaN elsewhere, as the invariants state. This is the European convention (`convention.name = "eu-undrawn"`); `to_us_terms` returns the three ratios of both
 conventions.
@@ -474,13 +474,13 @@ def aggregate_ccf(ccf: np.ndarray, undrawn: np.ndarray, aggregator: str) -> floa
 
 The pooled aggregator is the undrawn-weighted mean of the observed factors, the estimate that is right in currency (report equation `lgd-ead-pooled`, same subsection):
 
-$$
+```math
 \hat\theta_{\mathrm{pooled}}\;=\;\frac{\sum_k u_k\,\mathrm{CCF}_k}{\sum_k u_k}\;=\;\frac{\sum_k\bigl(\mathrm{EAD}_k-E_k\bigr)}{\sum_k\bigl(L_k-E_k\bigr)},\qquad u_k=L_k-E_k
-$$
+```
 
-Symbols and their parameters in `aggregate_ccf` with `aggregator = "pooled"`: $k$ runs over the finite entries of the observations; $\mathrm{CCF}_k$ is `ccf[k]`;
-$u_k$ is `undrawn[k]`; $\hat\theta_{\mathrm{pooled}}$ is the returned float. The middle form is the code-span form `sum(ccf * undrawn) / sum(undrawn)` and the right
-form is `sum(EAD - E) / sum(L - E)`; the two agree because $u_k\,\mathrm{CCF}_k=\mathrm{EAD}_k-E_k$ by the first form of the equation under `ccf_observations`. The `mean`
+Symbols and their parameters in `aggregate_ccf` with `aggregator = "pooled"`: $`k`$ runs over the finite entries of the observations; $`\mathrm{CCF}_k`$ is `ccf[k]`;
+$`u_k`$ is `undrawn[k]`; $`\hat\theta_{\mathrm{pooled}}`$ is the returned float. The middle form is the code-span form `sum(ccf * undrawn) / sum(undrawn)` and the right
+form is `sum(EAD - E) / sum(L - E)`; the two agree because $`u_k\,\mathrm{CCF}_k=\mathrm{EAD}_k-E_k`$ by the first form of the equation under `ccf_observations`. The `mean`
 aggregator is the unweighted mean of the finite factors and has no labelled equation in the report.
 
 ### `riskvalidation.lgd_ead.ccf.TreatedCcf`
@@ -729,15 +729,15 @@ def lgd_calibration_by_segment(realised: np.ndarray, predicted: np.ndarray, segm
 - Golden: `realised = [0.4, 0.5, 0.6]`, `predicted = [0.3, 0.3, 0.3]` gives `statistic = 3.464102`, `p_value = 0.074180` (two-sided, two degrees of freedom: `1 - t / sqrt(t^2 + 2)`), `metric = 0.2`,
   `light = "green"`.
 
-The statistic is the paired $t$ of the calibration gap (report equation `lgd-ead-gap`, subsection "The loss-given-default ladder"), with the interval of the mean gap:
+The statistic is the paired $`t`$ of the calibration gap (report equation `lgd-ead-gap`, subsection "The loss-given-default ladder"), with the interval of the mean gap:
 
-$$
+```math
 \bar d=\frac1N\sum_{i=1}^{N}(y_i-\hat y_i),\qquad t=\frac{\bar d}{s_d/\sqrt N},\qquad \bar d\pm t_{0.975,\,N-1}\,\frac{s_d}{\sqrt N}
-$$
+```
 
-with $s_d$ the sample standard deviation of $d_i=y_i-\hat y_i$. Symbols and their parameters in `lgd_calibration_by_segment`: $y_i$ is `realised[i]`; $\hat y_i$ is
-`predicted[i]`; $N$ is the number of observations; $\bar d$ is `metric` (the mean gap, `mean(d)` of the invariants); $s_d$ is `sd(d)` with `ddof = 1`; $t$ is `statistic`
-on $N-1$ degrees of freedom, whose two-sided tail is `p_value`; the interval is `extras["ci_low"]` and `extras["ci_high"]`. A positive gap means the model
+with $`s_d`$ the sample standard deviation of $`d_i=y_i-\hat y_i`$. Symbols and their parameters in `lgd_calibration_by_segment`: $`y_i`$ is `realised[i]`; $`\hat y_i`$ is
+`predicted[i]`; $`N`$ is the number of observations; $`\bar d`$ is `metric` (the mean gap, `mean(d)` of the invariants); $`s_d`$ is `sd(d)` with `ddof = 1`; $`t`$ is `statistic`
+on $`N-1`$ degrees of freedom, whose two-sided tail is `p_value`; the interval is `extras["ci_low"]` and `extras["ci_high"]`. A positive gap means the model
 under-predicts. The light cut points (`alpha_amber` and `alpha_red`) are Contraste's internal acceptance criterion in the report as here, not a regulatory threshold.
 
 ### `riskvalidation.validation.lgd_ead.lgd_calibration_over_time`
@@ -822,14 +822,14 @@ def ccf_estimator_bias(estimates: np.ndarray, truth: float, tolerance: float, mo
 The bias, its interval and the error of the estimator over independent replications are (report equation `lgd-ead-bias`, subsection "Credit conversion factor and exposure at
 default estimators"):
 
-$$
+```math
 \hat b=\frac1R\sum_{r=1}^{R}\bigl(\hat\theta_r-\mathrm{CCF}^{\star}\bigr),\qquad \hat b\pm t_{0.975,R-1}\frac{s_e}{\sqrt R},\qquad \mathrm{RMSE}=\Bigl(\frac1R\sum_{r}\bigl(\hat\theta_r-\mathrm{CCF}^{\star}\bigr)^{2}\Bigr)^{1/2}
-$$
+```
 
-with $s_e$ the standard deviation of the errors over the replications. Symbols and their parameters in `ccf_estimator_bias`: $R$ is the number of entries of `estimates`;
-$\hat\theta_r$ is `estimates[r]`; $\mathrm{CCF}^{\star}$ is `truth`; the error $\hat\theta_r-\mathrm{CCF}^{\star}$ is `e[r]` of the invariants; $\hat b$ is `metric`, which equals
-`ccf_bias(mean(estimates), truth)`; $s_e$ is `sd(e)`; the interval is `extras["ci_low"]` and `extras["ci_high"]`; $\mathrm{RMSE}$ is `extras["rmse"]`. The report's light, green
-when $|\hat b|$ is within the tolerance and amber within twice it, is the `Light` rule above with `tolerance` the document `ccf_by_design.tolerance`, an assumption of the case.
+with $`s_e`$ the standard deviation of the errors over the replications. Symbols and their parameters in `ccf_estimator_bias`: $`R`$ is the number of entries of `estimates`;
+$`\hat\theta_r`$ is `estimates[r]`; $`\mathrm{CCF}^{\star}`$ is `truth`; the error $`\hat\theta_r-\mathrm{CCF}^{\star}`$ is `e[r]` of the invariants; $`\hat b`$ is `metric`, which equals
+`ccf_bias(mean(estimates), truth)`; $`s_e`$ is `sd(e)`; the interval is `extras["ci_low"]` and `extras["ci_high"]`; $`\mathrm{RMSE}`$ is `extras["rmse"]`. The report's light, green
+when $`|\hat b|`$ is within the tolerance and amber within twice it, is the `Light` rule above with `tolerance` the document `ccf_by_design.tolerance`, an assumption of the case.
 
 ## Golden values summary
 
