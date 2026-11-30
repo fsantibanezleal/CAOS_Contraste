@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 528" width="720" height="528" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C06: PC-Hazard calibration by decile at 24 months, five other dates</title>
+  <desc id="de">Observed cumulative default (Aalen-Johansen) against the predicted cumulative PD of the ten risk deciles at 24 months for the PC-Hazard rung of C06 fitted at the reporting dates 2006-12, 2008-12, 2019-12, 2020-06 and 2023-06, with the line where observed equals predicted. In the riskiest decile the predicted and observed values are 0.091 and 0.147 at 2006-12, 0.125 and 0.286 at 2008-12, 0.097 and 0.020 at 2019-12, 0.095 and 0.022 at 2020-06, 0.083 and 0.022 at 2023-06.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="527" rx="6"/>
+  <text class="tt" x="16" y="26">C06: PC-Hazard calibration by decile at 24 months, five other dates</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="250" x2="696" y2="250"/>
+  <text class="tk" x="66" y="253.5" text-anchor="end">0.1</text>
+  <line class="gr" x1="74" y1="150" x2="696" y2="150"/>
+  <text class="tk" x="66" y="153.5" text-anchor="end">0.2</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">0.3</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">0</text>
+  <line class="gr" x1="281.33" y1="50" x2="281.33" y2="350"/>
+  <text class="tk" x="281.33" y="366" text-anchor="middle">0.1</text>
+  <line class="gr" x1="488.67" y1="50" x2="488.67" y2="350"/>
+  <text class="tk" x="488.67" y="366" text-anchor="middle">0.2</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">0.3</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Predicted cumulative PD</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Observed cumulative default (Aalen-Johansen)</text>
+  <g clip-path="url(#pl)">
+  <path class="rf" d="M74 350 L696 50"/>
+  <circle class="fs0" cx="79.28" cy="344.83" r="4.2"/>
+  <circle class="fs0" cx="86.56" cy="342.69" r="4.2"/>
+  <circle class="fs0" cx="93.04" cy="337.77" r="4.2"/>
+  <circle class="fs0" cx="101.87" cy="329.23" r="4.2"/>
+  <circle class="fs0" cx="111.69" cy="313.51" r="4.2"/>
+  <circle class="fs0" cx="120.16" cy="307.63" r="4.2"/>
+  <circle class="fs0" cx="129.61" cy="304.69" r="4.2"/>
+  <circle class="fs0" cx="143.28" cy="295.52" r="4.2"/>
+  <circle class="fs0" cx="168.38" cy="265.38" r="4.2"/>
+  <circle class="fs0" cx="263.11" cy="203.29" r="4.2"/>
+  <rect class="fs1" x="76.07" y="341.23" width="8.4" height="8.4"/>
+  <rect class="fs1" x="82.03" y="336.92" width="8.4" height="8.4"/>
+  <rect class="fs1" x="89.48" y="328.97" width="8.4" height="8.4"/>
+  <rect class="fs1" x="99.27" y="322.91" width="8.4" height="8.4"/>
+  <rect class="fs1" x="111.68" y="309.11" width="8.4" height="8.4"/>
+  <rect class="fs1" x="128.26" y="292.11" width="8.4" height="8.4"/>
+  <rect class="fs1" x="145.83" y="266.23" width="8.4" height="8.4"/>
+  <rect class="fs1" x="165.59" y="242.81" width="8.4" height="8.4"/>
+  <rect class="fs1" x="199.39" y="210.03" width="8.4" height="8.4"/>
+  <rect class="fs1" x="328.62" y="59.8" width="8.4" height="8.4"/>
+  <path class="fs2" d="M79.31 344.4 L84.51 349.6 L79.31 354.8 L74.11 349.6 Z"/>
+  <path class="fs2" d="M87.45 343.86 L92.65 349.06 L87.45 354.26 L82.25 349.06 Z"/>
+  <path class="fs2" d="M94.15 342.34 L99.35 347.54 L94.15 352.74 L88.95 347.54 Z"/>
+  <path class="fs2" d="M103.27 340.6 L108.47 345.8 L103.27 351 L98.07 345.8 Z"/>
+  <path class="fs2" d="M115.07 337.06 L120.27 342.26 L115.07 347.46 L109.87 342.26 Z"/>
+  <path class="fs2" d="M129.2 332.73 L134.4 337.93 L129.2 343.13 L124 337.93 Z"/>
+  <path class="fs2" d="M144.64 328.39 L149.84 333.59 L144.64 338.79 L139.44 333.59 Z"/>
+  <path class="fs2" d="M160.66 320.7 L165.86 325.9 L160.66 331.1 L155.46 325.9 Z"/>
+  <path class="fs2" d="M185.51 322.84 L190.71 328.04 L185.51 333.24 L180.31 328.04 Z"/>
+  <path class="fs2" d="M275.03 324.5 L280.23 329.7 L275.03 334.9 L269.83 329.7 Z"/>
+  <path class="fs3" d="M79.68 344.3 L84.88 353.7 L74.48 353.7 Z"/>
+  <path class="fs3" d="M87.77 343.66 L92.97 353.06 L82.57 353.06 Z"/>
+  <path class="fs3" d="M94.78 341.28 L99.98 350.68 L89.58 350.68 Z"/>
+  <path class="fs3" d="M104.27 339.77 L109.47 349.17 L99.07 349.17 Z"/>
+  <path class="fs3" d="M116.04 335.06 L121.24 344.46 L110.84 344.46 Z"/>
+  <path class="fs3" d="M129.25 331.17 L134.45 340.57 L124.05 340.57 Z"/>
+  <path class="fs3" d="M144.49 324.22 L149.69 333.62 L139.29 333.62 Z"/>
+  <path class="fs3" d="M160.12 320.15 L165.32 329.55 L154.92 329.55 Z"/>
+  <path class="fs3" d="M185.34 320.79 L190.54 330.19 L180.14 330.19 Z"/>
+  <path class="fs3" d="M270.12 322.75 L275.32 332.15 L264.92 332.15 Z"/>
+  <circle class="fs4" cx="78.03" cy="349.04" r="4.2"/>
+  <circle class="fs4" cx="84.88" cy="346.79" r="4.2"/>
+  <circle class="fs4" cx="90.68" cy="345.55" r="4.2"/>
+  <circle class="fs4" cx="98.77" cy="341.56" r="4.2"/>
+  <circle class="fs4" cx="109.79" cy="339.22" r="4.2"/>
+  <circle class="fs4" cx="122.32" cy="336.56" r="4.2"/>
+  <circle class="fs4" cx="136.87" cy="333.4" r="4.2"/>
+  <circle class="fs4" cx="153.23" cy="328.03" r="4.2"/>
+  <circle class="fs4" cx="174.84" cy="324.73" r="4.2"/>
+  <circle class="fs4" cx="245.57" cy="327.67" r="4.2"/>
+  </g>
+  <circle class="fs0" cx="85" cy="402" r="4.2"/>
+  <text class="lb lg" x="102" y="406">2006-12</text>
+  <rect class="fs1" x="177" y="397.8" width="8.4" height="8.4"/>
+  <text class="lb lg" x="198.2" y="406">2008-12</text>
+  <path class="fs2" d="M277.4 396.8 L282.6 402 L277.4 407.2 L272.2 402 Z"/>
+  <text class="lb lg" x="294.4" y="406">2019-12</text>
+  <path class="fs3" d="M373.6 396.8 L378.8 406.2 L368.4 406.2 Z"/>
+  <text class="lb lg" x="390.6" y="406">2020-06</text>
+  <circle class="fs4" cx="469.8" cy="402" r="4.2"/>
+  <text class="lb lg" x="486.8" y="406">2023-06</text>
+  <line class="rf" x1="74" y1="420" x2="96" y2="420"/>
+  <text class="lb lg" x="102" y="424">Observed equals predicted</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C06/models-rd-2006-12.json, sha256 6ee24868521c</text>
+  <text class="cp" x="74" y="475">Source: data/derived/C06/models-rd-2008-12.json, sha256 7023da26112e</text>
+  <text class="cp" x="74" y="489">Source: data/derived/C06/models-rd-2019-12.json, sha256 a9c4fa5c2b95</text>
+  <text class="cp" x="74" y="503">Source: data/derived/C06/models-rd-2020-06.json, sha256 f00f2c880d79</text>
+  <text class="cp" x="74" y="517">Source: data/derived/C06/models-rd-2023-06.json, sha256 a77e9cfc78dd</text>
+</svg>

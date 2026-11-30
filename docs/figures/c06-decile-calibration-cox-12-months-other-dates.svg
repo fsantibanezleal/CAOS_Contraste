@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 528" width="720" height="528" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C06: Cox calibration by decile at 12 months, five other dates</title>
+  <desc id="de">Observed cumulative default (Aalen-Johansen) against the predicted cumulative PD of the ten risk deciles at 12 months for the Cox rung of C06 fitted at the reporting dates 2006-12, 2008-12, 2019-12, 2020-06 and 2023-06, with the line where observed equals predicted. In the riskiest decile the predicted and observed values are 0.041 and 0.015 at 2006-12, 0.049 and 0.050 at 2008-12, 0.042 and 0.003 at 2019-12, 0.041 and 0.003 at 2020-06, 0.035 and 0.006 at 2023-06.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="527" rx="6"/>
+  <text class="tt" x="16" y="26">C06: Cox calibration by decile at 12 months, five other dates</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="290" x2="696" y2="290"/>
+  <text class="tk" x="66" y="293.5" text-anchor="end">0.01</text>
+  <line class="gr" x1="74" y1="230" x2="696" y2="230"/>
+  <text class="tk" x="66" y="233.5" text-anchor="end">0.02</text>
+  <line class="gr" x1="74" y1="170" x2="696" y2="170"/>
+  <text class="tk" x="66" y="173.5" text-anchor="end">0.03</text>
+  <line class="gr" x1="74" y1="110" x2="696" y2="110"/>
+  <text class="tk" x="66" y="113.5" text-anchor="end">0.04</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">0.05</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">0</text>
+  <line class="gr" x1="198.4" y1="50" x2="198.4" y2="350"/>
+  <text class="tk" x="198.4" y="366" text-anchor="middle">0.01</text>
+  <line class="gr" x1="322.8" y1="50" x2="322.8" y2="350"/>
+  <text class="tk" x="322.8" y="366" text-anchor="middle">0.02</text>
+  <line class="gr" x1="447.2" y1="50" x2="447.2" y2="350"/>
+  <text class="tk" x="447.2" y="366" text-anchor="middle">0.03</text>
+  <line class="gr" x1="571.6" y1="50" x2="571.6" y2="350"/>
+  <text class="tk" x="571.6" y="366" text-anchor="middle">0.04</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">0.05</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Predicted cumulative PD</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Observed cumulative default (Aalen-Johansen)</text>
+  <g clip-path="url(#pl)">
+  <path class="rf" d="M74 350 L696 50"/>
+  <circle class="fs0" cx="82.66" cy="325.79" r="4.2"/>
+  <circle class="fs0" cx="97.55" cy="293.76" r="4.2"/>
+  <circle class="fs0" cx="116.84" cy="267.78" r="4.2"/>
+  <circle class="fs0" cx="140.94" cy="241.55" r="4.2"/>
+  <circle class="fs0" cx="169.34" cy="245.08" r="4.2"/>
+  <circle class="fs0" cx="202.88" cy="258.7" r="4.2"/>
+  <circle class="fs0" cx="241.27" cy="276.1" r="4.2"/>
+  <circle class="fs0" cx="293.5" cy="262.23" r="4.2"/>
+  <circle class="fs0" cx="378.61" cy="261.73" r="4.2"/>
+  <circle class="fs0" cx="584.04" cy="259.2" r="4.2"/>
+  <rect class="fs1" x="89.22" y="321.28" width="8.4" height="8.4"/>
+  <rect class="fs1" x="121.8" y="252.21" width="8.4" height="8.4"/>
+  <rect class="fs1" x="158.35" y="191.05" width="8.4" height="8.4"/>
+  <rect class="fs1" x="200.43" y="91.93" width="8.4" height="8.4"/>
+  <rect class="fs1" x="242.48" y="77.43" width="8.4" height="8.4"/>
+  <rect class="fs1" x="287.19" y="101.42" width="8.4" height="8.4"/>
+  <rect class="fs1" x="333.76" y="147.03" width="8.4" height="8.4"/>
+  <rect class="fs1" x="390.85" y="158.63" width="8.4" height="8.4"/>
+  <rect class="fs1" x="468.02" y="198.69" width="8.4" height="8.4"/>
+  <rect class="fs1" x="676.62" y="48.42" width="8.4" height="8.4"/>
+  <path class="fs2" d="M88.11 342.92 L93.31 348.12 L88.11 353.32 L82.91 348.12 Z"/>
+  <path class="fs2" d="M121.45 335.95 L126.65 341.15 L121.45 346.35 L116.25 341.15 Z"/>
+  <path class="fs2" d="M149.41 334.6 L154.61 339.8 L149.41 345 L144.21 339.8 Z"/>
+  <path class="fs2" d="M177.03 319.58 L182.23 324.78 L177.03 329.98 L171.83 324.78 Z"/>
+  <path class="fs2" d="M214.54 304.55 L219.74 309.75 L214.54 314.95 L209.34 309.75 Z"/>
+  <path class="fs2" d="M257.71 294.89 L262.91 300.09 L257.71 305.29 L252.51 300.09 Z"/>
+  <path class="fs2" d="M302.79 282.82 L307.99 288.02 L302.79 293.22 L297.59 288.02 Z"/>
+  <path class="fs2" d="M351.36 295.97 L356.56 301.17 L351.36 306.37 L346.16 301.17 Z"/>
+  <path class="fs2" d="M415.19 314.48 L420.39 319.68 L415.19 324.88 L409.99 319.68 Z"/>
+  <path class="fs2" d="M592.5 327.63 L597.7 332.83 L592.5 338.03 L587.3 332.83 Z"/>
+  <path class="fs3" d="M93.54 344.53 L98.74 353.93 L88.34 353.93 Z"/>
+  <path class="fs3" d="M129.05 340.41 L134.25 349.81 L123.85 349.81 Z"/>
+  <path class="fs3" d="M155.15 335.47 L160.35 344.87 L149.95 344.87 Z"/>
+  <path class="fs3" d="M182.38 323.94 L187.58 333.34 L177.18 333.34 Z"/>
+  <path class="fs3" d="M220.86 312.97 L226.06 322.37 L215.66 322.37 Z"/>
+  <path class="fs3" d="M262.59 295.95 L267.79 305.35 L257.39 305.35 Z"/>
+  <path class="fs3" d="M307.19 295.68 L312.39 305.08 L301.99 305.08 Z"/>
+  <path class="fs3" d="M353.12 290.19 L358.32 299.59 L347.92 299.59 Z"/>
+  <path class="fs3" d="M413.4 303.63 L418.6 313.03 L408.2 313.03 Z"/>
+  <path class="fs3" d="M580.83 327.24 L586.03 336.64 L575.63 336.64 Z"/>
+  <circle class="fs4" cx="84.54" cy="344.77" r="4.2"/>
+  <circle class="fs4" cx="110.38" cy="337.34" r="4.2"/>
+  <circle class="fs4" cx="133.75" cy="333.22" r="4.2"/>
+  <circle class="fs4" cx="155.35" cy="324.96" r="4.2"/>
+  <circle class="fs4" cx="184.58" cy="313.13" r="4.2"/>
+  <circle class="fs4" cx="229.96" cy="312.3" r="4.2"/>
+  <circle class="fs4" cx="276.92" cy="301.02" r="4.2"/>
+  <circle class="fs4" cx="325.05" cy="297.17" r="4.2"/>
+  <circle class="fs4" cx="378.69" cy="307.35" r="4.2"/>
+  <circle class="fs4" cx="510.72" cy="314.78" r="4.2"/>
+  </g>
+  <circle class="fs0" cx="85" cy="402" r="4.2"/>
+  <text class="lb lg" x="102" y="406">2006-12</text>
+  <rect class="fs1" x="177" y="397.8" width="8.4" height="8.4"/>
+  <text class="lb lg" x="198.2" y="406">2008-12</text>
+  <path class="fs2" d="M277.4 396.8 L282.6 402 L277.4 407.2 L272.2 402 Z"/>
+  <text class="lb lg" x="294.4" y="406">2019-12</text>
+  <path class="fs3" d="M373.6 396.8 L378.8 406.2 L368.4 406.2 Z"/>
+  <text class="lb lg" x="390.6" y="406">2020-06</text>
+  <circle class="fs4" cx="469.8" cy="402" r="4.2"/>
+  <text class="lb lg" x="486.8" y="406">2023-06</text>
+  <line class="rf" x1="74" y1="420" x2="96" y2="420"/>
+  <text class="lb lg" x="102" y="424">Observed equals predicted</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C06/models-rd-2006-12.json, sha256 6ee24868521c</text>
+  <text class="cp" x="74" y="475">Source: data/derived/C06/models-rd-2008-12.json, sha256 7023da26112e</text>
+  <text class="cp" x="74" y="489">Source: data/derived/C06/models-rd-2019-12.json, sha256 a9c4fa5c2b95</text>
+  <text class="cp" x="74" y="503">Source: data/derived/C06/models-rd-2020-06.json, sha256 f00f2c880d79</text>
+  <text class="cp" x="74" y="517">Source: data/derived/C06/models-rd-2023-06.json, sha256 a77e9cfc78dd</text>
+</svg>
