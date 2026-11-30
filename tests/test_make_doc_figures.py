@@ -184,7 +184,8 @@ def test_ticks_of_one_axis_share_one_precision():
     for lo, hi in [(0.0, 1.0), (0.043, 0.081), (0.0, 3101.0), (-2.5, 7.5), (0.0, 0.0012)]:
         a_lo, a_hi, step, dec = GEN.nice_axis(lo, hi)
         labels = [GEN.label_number(v, dec) for v in GEN.tick_values(a_lo, a_hi, step, dec)]
-        assert len({len(l.split(".")[1]) if "." in l else 0 for l in labels}) == 1, labels
+        nonzero = [l for l in labels if l != "0"]      # zero prints "0" whatever the precision of the others
+        assert len({len(l.split(".")[1]) if "." in l else 0 for l in nonzero}) == 1, labels
         assert a_lo <= lo and a_hi >= hi
 
 
@@ -192,7 +193,7 @@ def test_a_log_axis_uses_decades_and_refuses_a_value_that_is_not_positive(tmp_pa
     fig = chart(series=[{"label": "t", "document": DOC_REL, "x": "/grid", "y": "/tail"}], x={"label": "x", "scale": "log"}, y={"label": "y", "scale": "log"})
     tree(tmp_path, [fig])
     text = build(tmp_path)["c1"]
-    assert ">1e1<" in text and ">1e4<" in text and ">1e-3<" in text
+    assert ">10<" in text and ">10000<" in text and ">0.001<" in text
     bad = chart(fid="c2", series=[{"label": "r", "document": DOC_REL, "x": "/grid", "y": "/rows/*/x"}], y={"label": "y", "scale": "log"})
     other = tmp_path / "o"
     other.mkdir()
@@ -1064,14 +1065,14 @@ def test_bars_on_a_log_axis_rise_from_the_lower_bound_of_the_axis(tmp_path):
         assert float(b.get("y")) + float(b.get("height")) == pytest.approx(350.0, abs=0.01)   # the bottom of the plot, the axis bound
     heights = [float(b.get("height")) for b in bars]
     assert heights == sorted(heights)
-    assert ">1e-1<" in text and ">1e4<" in text or ">1e0<" in text   # decades on the axis
+    assert ">0.1<" in text and ">10000<" in text   # decades on the axis, plain numbers
     assert build(tmp_path)["g1"] == text
 
 
 def test_a_log_bar_chart_with_a_reference_line_inside_or_outside_the_decades_draws(tmp_path):
     tree(tmp_path, [log_bar(ref=10.0), log_bar(fid="g2", ref=1e6)], LDOC)
     built = build(tmp_path)
-    assert len(ref_lines(built["g1"])) == 2 and ">1e6<" in built["g2"]
+    assert len(ref_lines(built["g1"])) == 2 and ">1000000<" in built["g2"]
 
 
 @pytest.mark.parametrize("kw,needle", [
@@ -1177,3 +1178,86 @@ def test_rotated_labels_take_at_most_forty_percent_of_the_plot_height(tmp_path):
         text = build(sub)["l4"]
         title = next(t for t in ET.fromstring(text).iter(f"{SVG}text") if label_text(t) == "category")
         assert float(title.get("y")) - 350 <= 0.4 * 300 + 16 + 22 + 14   # the rotated labels, the gap and the x title
+
+
+# ---- capability 13: tick labels
+
+def y_ticks(text: str) -> list[str]:
+    return [t.text for t in ET.fromstring(text).iter(f"{SVG}text") if t.get("class") == "tk" and t.get("text-anchor") == "end"]
+
+
+def scaled(values, fid="t1", y=None, kind="points", **over):
+    doc = {"provenance": {"licence_classes": {}}, "xs": [float(i) for i in range(len(values))], "ys": values}
+    fig = chart(fid=fid, chart_kind=kind, y=y or {"label": "value"}, series=[{"label": "s", "document": DOC_REL, "x": "/xs", "y": "/ys"}], **over)
+    return fig, doc
+
+
+def test_zero_prints_as_zero_on_every_axis_and_plain_digits_below_one_thousand_million(tmp_path):
+    for i, (values, expected) in enumerate((
+        ([0.0, 1.0], ["0", "0.2", "0.4", "0.6", "0.8", "1.0"]),
+        ([0.0, 5e7], ["0", "10000000", "20000000", "30000000", "40000000", "50000000"]),
+        ([-2e8, 5e7], ["-200000000", "-150000000", "-100000000", "-50000000", "0", "50000000"]),
+        ([0.0, 25000.0], ["0", "5000", "10000", "15000", "20000", "25000"]),
+    )):
+        sub = tmp_path / str(i)
+        sub.mkdir()
+        fig, doc = scaled(values)
+        tree(sub, [fig], doc)
+        assert y_ticks(build(sub)["t1"]) == expected, values
+
+
+def test_from_one_thousand_million_the_exponent_form_has_one_mantissa_format_and_never_prints_0e0(tmp_path):
+    for i, (values, expected) in enumerate((
+        ([0.0, 5e10], ["0", "1e10", "2e10", "3e10", "4e10", "5e10"]),
+        ([-5e10, 5e10], ["-5e10", "0", "5e10"]),
+        ([0.0, 3e9], None),
+    )):
+        sub = tmp_path / str(i)
+        sub.mkdir()
+        fig, doc = scaled(values)
+        tree(sub, [fig], doc)
+        labels = y_ticks(build(sub)["t1"])
+        assert "0e0" not in labels and "0" in labels, labels
+        assert len({len(l.split("e")[0].split(".")[1]) if "." in l.split("e")[0] else 0 for l in labels if l != "0"}) == 1, labels   # one mantissa format
+        assert all("e" in l or l == "0" for l in labels), labels
+
+
+def test_a_log_axis_prints_plain_numbers_from_0_0001_to_1000000_and_the_exponent_form_beyond():
+    assert [GEN.decade_label(e) for e in range(-4, 7)] == ["0.0001", "0.001", "0.01", "0.1", "1", "10", "100", "1000", "10000", "100000", "1000000"]
+    assert GEN.decade_label(-5) == "1e-5" and GEN.decade_label(7) == "1e7" and GEN.decade_label(10) == "1e10"
+
+
+def test_a_tick_factor_scales_the_labels_only_and_the_geometry_does_not_change(tmp_path):
+    plain, doc = scaled([0.0, 5e10], fid="t1", kind="line")
+    factor, _ = scaled([0.0, 5e10], fid="t2", kind="line", y={"label": "Provision (CLP thousand million)", "tick_factor": 1e-9})
+    tree(tmp_path, [plain, factor], doc)
+    built = build(tmp_path)
+    assert y_ticks(built["t2"]) == ["0", "10", "20", "30", "40", "50"]
+    strip = lambda s: re.sub(r"<text[^>]*>[^<]*</text>|<title.*?</desc>", "", s, flags=re.S)
+    assert strip(built["t1"]) == strip(built["t2"])
+    assert build(tmp_path) == built
+
+
+@pytest.mark.parametrize("y,needle", [
+    ({"label": "Provision", "tick_factor": 1e-9}, "must state the unit in parentheses"),
+    ({"label": "Provision (CLP)", "tick_factor": 0}, "positive number"),
+    ({"label": "Provision (CLP)", "tick_factor": "1e-9"}, "positive number"),
+    ({"label": "Provision (CLP)", "tick_factor": -1.0}, "positive number"),
+    ({"label": "Provision (CLP)", "tick_factor": 1e-3, "scale": "log"}, "linear axis"),
+])
+def test_a_tick_factor_needs_a_positive_number_a_linear_axis_and_a_unit_in_the_axis_label(tmp_path, y, needle):
+    fig, doc = scaled([1.0, 5.0], fid="t3", y=y)
+    tree(tmp_path, [fig], doc)
+    err = fail_of(tmp_path)
+    assert err.fid == "t3" and needle in err.reason, err
+
+
+def test_the_left_margin_grows_for_wide_tick_labels_and_stays_for_the_others(tmp_path):
+    wide, wide_doc = scaled([-2e8, 5e7], fid="t4")
+    narrow, narrow_doc = scaled([0.0, 1.0], fid="t5")
+    other = tmp_path / "o"
+    other.mkdir()
+    tree(tmp_path, [wide], wide_doc)
+    tree(other, [narrow], narrow_doc)
+    axis_x = lambda text: int(re.search(r'<line class="ax" x1="(\d+)"', text).group(1))
+    assert axis_x(build(tmp_path)["t4"]) > 74 and axis_x(build(other)["t5"]) == 74

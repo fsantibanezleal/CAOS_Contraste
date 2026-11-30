@@ -81,6 +81,13 @@ values only):
    long category names. A figure fails when a label needs more than 45 percent of the width, ``orient`` is neither ``"v"`` nor
    ``"h"``, or the chart is not a bar chart.
 
+13. Tick labels: zero prints ``0`` on every axis. A linear axis prints plain digits (no exponent) below one thousand million, with one
+   number of decimals for the whole axis; from one thousand million up (or below 1e-6) it prints the exponent form with one mantissa
+   format for the whole axis (``2e10``, ``-5e10``). A log axis prints 0.0001 to 1000000 as plain numbers and the exponent form beyond.
+   An axis may hold ``tick_factor`` (a positive number such as 1e-6; linear axes only): the tick labels show the value times the
+   factor, the data and the geometry do not change, and the figure fails when the axis label holds no unit in parentheses (the
+   entry's author states it: ``Provision (CLP thousand million)``).
+
 The output is deterministic: UTF-8, LF endings, no trailing space, the same bytes on every run and machine. ``--check`` writes
 nothing and fails (exit 1) when a committed figure differs from what the specification and the documents give today, when one is
 missing, or when ``docs/figures/`` holds an SVG the specification does not list: a re-baked document cannot leave a stale figure.
@@ -351,7 +358,30 @@ def tick_values(lo: float, hi: float, step: float, decimals: int) -> list[float]
 
 def label_number(v: float, decimals: int) -> str:
     s = f"{v:.{decimals}f}"
-    return s[1:] if s.startswith("-") and float(s) == 0 else s
+    return "0" if float(s) == 0 else s     # zero prints "0" on every axis, whatever the precision of the others
+
+
+PLAIN_BELOW = 1e9       # a linear axis prints plain digits below one thousand million, the exponent form from there
+PLAIN_ABOVE = 1e-6      # and below this magnitude (more than six decimals) the exponent form again
+
+
+def decade_label(e: int) -> str:
+    """10 to the e on a log axis: plain from 0.0001 to 1000000, the exponent form beyond."""
+    if 0 <= e <= 6:
+        return "1" + "0" * e
+    if -4 <= e < 0:
+        return "0." + "0" * (-e - 1) + "1"
+    return f"1e{e}"
+
+
+def linear_labels(shown: list[float], decimals: int) -> list[str]:
+    """The tick labels of a linear axis: plain digits with one precision, or, from one thousand million up, the exponent form with one
+    mantissa format for the whole axis; zero is "0" in both."""
+    biggest = max(abs(v) for v in shown)
+    if biggest >= PLAIN_BELOW or 0 < biggest < PLAIN_ABOVE:
+        p = science_digits(shown)
+        return ["0" if v == 0 else f"{v:.{p}e}".replace("e+0", "e").replace("e-0", "e-").replace("e+", "e") for v in shown]
+    return [label_number(v, decimals) for v in shown]
 
 
 def science_digits(values: list[float]) -> int:
@@ -370,6 +400,13 @@ class Axis:
             raise FigureError(fid, f"axis {name}: scale must be 'linear' or 'log'")
         if not values:
             raise FigureError(fid, f"axis {name}: no value to draw")
+        factor = 1.0
+        if "tick_factor" in spec:
+            if not number(spec["tick_factor"]) or spec["tick_factor"] <= 0:
+                raise FigureError(fid, f"axis {name}: tick_factor must be a positive number")
+            if self.log:
+                raise FigureError(fid, f"axis {name}: tick_factor applies to a linear axis")
+            factor = float(spec["tick_factor"])
         lo = spec["min"] if number(spec.get("min")) else min(values)
         hi = spec["max"] if number(spec.get("max")) else max(values)
         if force_zero and not self.log and not number(spec.get("min")):
@@ -387,16 +424,17 @@ class Axis:
                 self.hi_e += 1
             stride = max(1, math.ceil((self.hi_e - self.lo_e) / 7))
             self.ticks = [10.0 ** e for e in range(self.lo_e, self.hi_e + 1, stride)]
-            self.labels = [f"1e{e}" for e in range(self.lo_e, self.hi_e + 1, stride)]
+            self.labels = [decade_label(e) for e in range(self.lo_e, self.hi_e + 1, stride)]
             self.lo, self.hi = 10.0 ** self.lo_e, 10.0 ** self.hi_e
         else:
             self.lo, self.hi, step, decimals = nice_axis(lo, hi)
             self.ticks = tick_values(self.lo, self.hi, step, decimals)
-            if max(abs(self.lo), abs(self.hi)) >= 1e6 or (0 < max(abs(self.lo), abs(self.hi)) < 1e-4):
-                p = science_digits(self.ticks)
-                self.labels = [f"{v:.{p}e}".replace("e+0", "e").replace("e-0", "e-").replace("e+", "e") for v in self.ticks]
+            if factor != 1.0:   # the labels show the value times the factor; the data and the geometry do not change
+                step = round(step * factor, 12)
+                decimals = max(0, -decade(step))
+                self.labels = linear_labels([round(t * factor, decimals + 3) for t in self.ticks], decimals)
             else:
-                self.labels = [label_number(v, decimals) for v in self.ticks]
+                self.labels = linear_labels(self.ticks, decimals)
         self.span = (math.log10(self.hi) - math.log10(self.lo)) if self.log else (self.hi - self.lo)
 
     def frac(self, v: float) -> float:
@@ -801,6 +839,15 @@ def legend_svg(add, rows: list[list[tuple[str, str, int, float]]], left: float, 
             add(f'<text class="lb lg" x="{n(x + 28)}" y="{y}">{escape(label)}</text>')
 
 
+UNIT_RE = re.compile(r"\([^()]+\)")
+
+
+def check_tick_factor(fid: str, name: str, spec: dict, label: str) -> None:
+    """An axis with a tick_factor shows scaled labels: its title must state the unit in parentheses (the entry's author writes it)."""
+    if "tick_factor" in spec and not UNIT_RE.search(label):
+        raise FigureError(fid, f"axis {name}: tick_factor scales the tick labels, so the axis label {label!r} must state the unit in parentheses, for example 'Provision (CLP thousand million)'")
+
+
 def whisker_h(cy: float, x_lo: float, x_hi: float) -> str:
     """An interval at y = cy of a horizontal bar: a stem from lo to hi with a cap of 3 px each side at both ends."""
     return (f'<path class="wk" d="M{n(x_lo)} {n(cy)} H{n(x_hi)} M{n(x_lo)} {n(cy - 3)} V{n(cy + 3)} M{n(x_hi)} {n(cy - 3)} V{n(cy + 3)}"/>')
@@ -901,6 +948,9 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
     xspec, yspec = fig.get("x") or {}, fig.get("y") or {}
     xlabel = check_text(fid, "x.label", xspec.get("label"), 90)
     ylabel = check_text(fid, "y.label", yspec.get("label"), 90)
+    check_tick_factor(fid, "y", yspec, ylabel)
+    if not cat:
+        check_tick_factor(fid, "x", xspec, xlabel)
     if cat:
         if any(s.cats != series[0].cats for s in series):
             raise FigureError(fid, "the series of a bar chart must share the same categories in the same order")
@@ -940,6 +990,11 @@ def build_chart(fig: dict, docs: Documents, pal: dict) -> tuple[str, str]:
     else:
         xaxis = None if cat else Axis(fid, "x", xspec, xdata, extra=xrefs)
         yaxis = Axis(fid, "y", yspec, ydata, force_zero=cat, extra=yrefs)
+    # the left margin holds the widest tick label of the y axis beside the rotated axis title (a figure whose labels fit keeps its margin)
+    left = max(left, math.ceil(max(tw(lab, 11) for lab in yaxis.labels)) + 8 + 18)
+    pw = W - left - right
+    if pw < 200:
+        raise FigureError(fid, f"the tick labels of the y axis (up to {max(yaxis.labels, key=len)!r}) leave a plot narrower than 200 px: set a tick_factor and a unit")
 
     def px(v: float) -> float:
         return left + xaxis.frac(v) * pw

@@ -55,7 +55,7 @@
   <text class="tt" x="16" y="26">C03: observed against predicted 5-year PD by decile, FY2006-07</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
   <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
-  <text class="tk" x="66" y="353.5" text-anchor="end">0.0</text>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0</text>
   <line class="gr" x1="74" y1="250" x2="696" y2="250"/>
   <text class="tk" x="66" y="253.5" text-anchor="end">0.2</text>
   <line class="gr" x1="74" y1="150" x2="696" y2="150"/>
@@ -63,7 +63,7 @@
   <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
   <text class="tk" x="66" y="53.5" text-anchor="end">0.6</text>
   <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
-  <text class="tk" x="74" y="366" text-anchor="middle">0.0</text>
+  <text class="tk" x="74" y="366" text-anchor="middle">0</text>
   <line class="gr" x1="281.33" y1="50" x2="281.33" y2="350"/>
   <text class="tk" x="281.33" y="366" text-anchor="middle">0.2</text>
   <line class="gr" x1="488.67" y1="50" x2="488.67" y2="350"/>

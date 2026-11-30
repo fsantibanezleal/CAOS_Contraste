@@ -127,3 +127,12 @@ needs more than 45 percent of the width fails the figure.
 {"id": "c21-example", "kind": "chart", "chart": "bar", "orient": "h", "title": "...", "alt": "...",
  "x": {"label": "Race group"}, "y": {"label": "Ratio"}, "series": [{"label": "Ratio", "document": "...", "x": "/names", "y": "/ratio"}]}
 ```
+
+**Tick labels and `tick_factor`.** Zero prints `0` on every axis; a linear axis prints plain digits below one thousand million with one
+precision for the whole axis and the exponent form (one mantissa format, `2e10`) from there; a log axis prints 0.0001 to 1000000 as
+plain numbers. An axis may scale its labels (not its data) and must then state the unit in its title; the left margin grows to hold
+the widest label of the y axis.
+
+```json
+"y": {"label": "Provision (CLP thousand million)", "tick_factor": 1e-9}
+```

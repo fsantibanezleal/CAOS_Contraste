@@ -55,7 +55,7 @@
   <text class="tt" x="16" y="26">C21: approval rate against the highest-rate group, 2023</text>
   <clipPath id="pl"><rect x="302" y="45" width="399" height="160"/></clipPath>
   <line class="gr" x1="307" y1="50" x2="307" y2="200"/>
-  <text class="tk" x="307" y="216" text-anchor="middle">0.0</text>
+  <text class="tk" x="307" y="216" text-anchor="middle">0</text>
   <line class="gr" x1="384.8" y1="50" x2="384.8" y2="200"/>
   <text class="tk" x="384.8" y="216" text-anchor="middle">0.2</text>
   <line class="gr" x1="462.6" y1="50" x2="462.6" y2="200"/>
