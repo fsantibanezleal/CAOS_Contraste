@@ -314,7 +314,7 @@ The difference of the shares of negative decisions of the two comparison groups 
 \Delta p=p_c-p_t.
 ```
 
-Here $`p_c`$ and $`p_t`$ are the shares of negative decisions among the $`k`$ nearest rows of the two groups to which the report gives the subscripts $`c`$ and $`t`$. Mapping to the signature: $`\Delta p`$ is the first element `delta_p` of the result and $`p_c`$ and $`p_t`$ are the second and third, `p_c` and `p_t`, computed from `decision_control` and `decision_test` with the value `negative` counted as a negative decision.
+Here $`p_c`$ is the share of negative decisions among the $`k`$ nearest rows of the protected group, the complainant excluded (the control group, `decision_control`), and $`p_t`$ among the $`k`$ nearest rows of the other groups (the test group, `decision_test`). Mapping to the signature: $`\Delta p`$ is the first element `delta_p` of the result and $`p_c`$ and $`p_t`$ are the second and third, `p_c` and `p_t`, computed from `decision_control` and `decision_test` with the value `negative` counted as a negative decision.
 
 ### `riskvalidation.fairness.situation.wald_interval_one_sided`
 
