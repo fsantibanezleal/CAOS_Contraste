@@ -50,7 +50,7 @@
     }
   </style>
   <title id="ti">C16: net liquidity position under three run-off variants</title>
-  <desc id="de">Net liquidity position of the bank at 2022-12-31 in thousands of US dollars against the relevant day, for the LiST Adverse and Extreme run-off rates and for the Adverse rates with the held-to-maturity book valued at fair value in the counterbalancing capacity, over the 125-day horizon. The position starts positive and falls below zero on day 62 under the Adverse rates, on day 41 under the Extreme rates and on day 44 with the held-to-maturity loss; at day 125 the minimum is about -41.0, -65.6 and -55.4 billion.</desc>
+  <desc id="de">Net liquidity position of the bank at 2022-12-31 in billions of US dollars (the documents hold thousands) against the relevant day, for the LiST Adverse and Extreme run-off rates and for the Adverse rates with the held-to-maturity book valued at fair value in the counterbalancing capacity, over the 125-day horizon. The position starts positive and falls below zero on day 62 under the Adverse rates, on day 41 under the Extreme rates and on day 44 with the held-to-maturity loss; at day 125 the minimum is about -41.0, -65.6 and -55.4 billion.</desc>
   <rect class="bg" x="0.5" y="0.5" width="719" height="481" rx="6"/>
   <text class="tt" x="16" y="26">C16: net liquidity position under three run-off variants</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
