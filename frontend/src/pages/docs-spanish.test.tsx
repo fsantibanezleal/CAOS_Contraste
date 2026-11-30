@@ -10,6 +10,7 @@ import type { ReactNode } from 'react';
 import { CitationsProvider } from '@fasl-work/caos-app-shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CITATIONS } from '../content/citations';
+import { TEX_ES } from '../content/bi';
 import { html, setLang } from '../workbench/c03/u6-testkit';
 
 type TabDef = { id: string; label: ReactNode; content: ReactNode };
@@ -134,6 +135,47 @@ describe('the documentation pages in Spanish (R3 c24 B2, c25 B1 and B2)', () => 
     const es = architecture.tabs.map((t) => `${t.es} ${t.body_es}`).join(' ');
     expect(dump('architecture', englishIn(es))).toEqual([]);
   });
+});
+
+/** The TeX source of every display and inline equation of a page as the Spanish page draws it (the `<annotation>` KaTeX keeps of its input,
+ * after `texIn`): the reader text above drops it, and KaTeX's own spans split a subscript word into letters, so the English words of a
+ * subscript (\mathrm{init}) or a hyphen-joined word (\text{log-odds}) never reached the check (E13-F3, R4 G05). */
+function texSources(m: string): string[] {
+  return [...m.matchAll(/<annotation encoding="application\/x-tex">([\s\S]*?)<\/annotation>/g)].map((x) => decode(x[1]));
+}
+/** The words an equation sets as text or as a roman symbol: the arguments of \text, \mathrm, \textrm, \operatorname and \mathit. */
+function texWords(tex: string): string {
+  return [...tex.matchAll(/\\(?:text|mathrm|textrm|operatorname|mathit|mathsf)\{([^{}]*)\}/g)].map((x) => x[1]).join(' ');
+}
+
+describe('the equations of the Spanish pages, read from their TeX (R4 G05)', () => {
+  afterEach(() => setLang('en'));
+
+  /** The words of an equation's text that the product translates (the keys of TEX_ES whose Spanish differs) and that are still English on the page. */
+  const untranslated = (words: string): string[] =>
+    words.split(/[^\p{L}-]+/u).filter((w) => w && Object.entries(TEX_ES).some(([k, v]) => k.trim() === w && v.trim() !== w));
+
+  it('the check sees what the rendered text hides: a planted subscript word and a hyphen-joined word are found, a Spanish one is not', () => {
+    const planted = ['K_{\\mathrm{reduced}} + \\text{log-odds}', 'x_{\\mathrm{init}}', 'a_{\\mathrm{inicial}} + \\text{razón de momios}'].map(texWords).join(' ');
+    expect([...englishIn(planted).map((r) => r.split(' :: ')[0]), ...untranslated(planted)].sort()).toEqual(['init', 'log-odds', 'reduced', 'reduced']);
+  });
+
+  for (const page of Object.keys(PAGES) as Array<keyof typeof PAGES>) {
+    it(`${page}: the pages draw equations whose source the check can read`, () => {
+      expect(texSources(markup(page, 'es')).length).toBeGreaterThan(page === 'Implementation' ? -1 : 0);
+    });
+    it(`${page}: no English word in the text or the roman symbols of an equation, subscripts and hyphen-joined words included`, () => {
+      const rows = texSources(markup(page, 'es'))
+        .map((tex) => texWords(tex))
+        .filter(Boolean)
+        .flatMap((words) => [...englishIn(words), ...untranslated(words).map((w) => `${w} :: untranslated word of TEX_ES`)]);
+      expect(dump(`${page} tex`, rows)).toEqual([]);
+    });
+    it(`${page}: no decimal point and no percent glued to its number in a Spanish equation`, () => {
+      const rows = texSources(markup(page, 'es')).flatMap((tex) => [...tex.matchAll(/\d\.\d|\d\\%/g)].map((x) => `${x[0]} :: ${tex.slice(Math.max(0, (x.index ?? 0) - 30), (x.index ?? 0) + 30)}`));
+      expect(dump(`${page} tex number`, rows)).toEqual([]);
+    });
+  }
 });
 
 describe('no plan code and no code identifier in reader text, in either language (R3 c24 B4, c25 B4, c26 B1)', () => {
