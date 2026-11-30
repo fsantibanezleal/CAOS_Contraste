@@ -235,8 +235,8 @@ the distribution function and the value at risk
 
 ```math
 \begin{aligned}
-\Pr(L_\infty\le x)&=\Phi\!\left(\frac{\sqrt{1-\rho}\,\Phi^{-1}(x)-\Phi^{-1}(\mathrm{PD})}{\sqrt{\rho}}\right),\\
-\operatorname{VaR}_q(L_\infty)&=\Phi\!\left(\frac{\Phi^{-1}(\mathrm{PD})+\sqrt{\rho}\,\Phi^{-1}(q)}{\sqrt{1-\rho}}\right),
+\Pr(L_\infty\le x)&=\Phi\!\left(\frac{\sqrt{1-\rho}\,\Phi^{-1}(x)-\Phi^{-1}(\mathrm{PD})}{\sqrt{\rho}}\right),
+\\ \operatorname{VaR}_q(L_\infty)&=\Phi\!\left(\frac{\Phi^{-1}(\mathrm{PD})+\sqrt{\rho}\,\Phi^{-1}(q)}{\sqrt{1-\rho}}\right),
 \end{aligned}
 ```
 
@@ -263,8 +263,8 @@ this: for a corporate exposure the capital requirement per unit of exposure is
 ```math
 \begin{aligned}
 K&=\left[\mathrm{LGD}\,\Phi\!\left(\frac{\Phi^{-1}(\mathrm{PD})}{\sqrt{1-R}}+\sqrt{\frac{R}{1-R}}\,\Phi^{-1}(0.999)\right)-\mathrm{PD}\cdot\mathrm{LGD}\right]
-\frac{1+(M - 2.5)\,b}{1-1.5\,b},\\
-b&=\big(0.11852-0.05478\ln\mathrm{PD}\big)^2
+\frac{1+(M - 2.5)\,b}{1-1.5\,b},
+\\ b&=\big(0.11852-0.05478\ln\mathrm{PD}\big)^2
 \end{aligned}
 ```
 
@@ -276,9 +276,9 @@ $`w_{35}(\mathrm{PD})=(1-e^{-35\,\mathrm{PD}})/(1-e^{-35})`$,
 
 ```math
 \begin{aligned}
-R_{\mathrm{corp}}&=0.12\,w+0.24\,(1-w),& R_{\mathrm{HVCRE}}&=0.12\,w+0.30\,(1-w),\\
-R_{\mathrm{mort}}&=0.15,& R_{\mathrm{QRRE}}&=0.04,\\
-R_{\mathrm{other}}&=0.03\,w_{35}+0.16\,(1-w_{35}),
+R_{\mathrm{corp}}&=0.12\,w+0.24\,(1-w),& R_{\mathrm{HVCRE}}&=0.12\,w+0.30\,(1-w),
+\\ R_{\mathrm{mort}}&=0.15,& R_{\mathrm{QRRE}}&=0.04,
+\\ R_{\mathrm{other}}&=0.03\,w_{35}+0.16\,(1-w_{35}),
 \end{aligned}
 ```
 
@@ -474,8 +474,8 @@ $`1-\sigma_k^2(P_k-\mu_k)=(1+\sigma_k^2\mu_k)(1-t_kQ_k)`$ and $`-\ln(1-t_kQ_k)=\
 ```math
 \begin{aligned}
 a_0&=-\sum_iw_{0,i}p_i-\sum_k\frac{\ln(1+\sigma_k^2\mu_k)}{\sigma_k^2},\qquad
-a_j=\sum_{i:\nu_i=j}w_{0,i}p_i+\sum_k\frac{b_{kj}}{\sigma_k^2},\\
-b_{kj}&=t_k\,q_{kj}+\frac{t_k}{j}\sum_{l\lt j}(j-l)\,b_{k,j-l}\,q_{kl},
+a_j=\sum_{i:\nu_i=j}w_{0,i}p_i+\sum_k\frac{b_{kj}}{\sigma_k^2},
+\\ b_{kj}&=t_k\,q_{kj}+\frac{t_k}{j}\sum_{l\lt j}(j-l)\,b_{k,j-l}\,q_{kl},
 \end{aligned}
 ```
 
@@ -760,8 +760,8 @@ differentiable risk measure $`\varrho`$ and the loss $`L(u)=\sum_iu_iL_i`$, the 
 
 ```math
 \begin{aligned}
-\varrho(L)&=\sum_iu_i\left.\frac{\partial\varrho(L(u))}{\partial u_i}\right|_{u=1},\\
-\mathrm{RC}_i^{\operatorname{VaR}}&=\mathbb{E}\big[L_i\mid L=\operatorname{VaR}_q(L)\big],\qquad
+\varrho(L)&=\sum_iu_i\left.\frac{\partial\varrho(L(u))}{\partial u_i}\right|_{u=1},
+\\ \mathrm{RC}_i^{\operatorname{VaR}}&=\mathbb{E}\big[L_i\mid L=\operatorname{VaR}_q(L)\big],\qquad
 \mathrm{RC}_i^{\operatorname{ES}}=\mathbb{E}\big[L_i\mid L\ge\operatorname{VaR}_q(L)\big].
 \end{aligned}
 ```
