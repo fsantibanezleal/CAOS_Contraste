@@ -956,6 +956,34 @@
         {"label": "Predicted by the satellite", "document": "data/derived/C18/baseline.json", "x": "/outputs/backcast/per_loan_type/3/quarters/*/quarter_end", "y": "/outputs/backcast/per_loan_type/3/quarters/*/predicted"},
         {"label": "Realised", "document": "data/derived/C18/baseline.json", "x": "/outputs/backcast/per_loan_type/3/quarters/*/quarter_end", "y": "/outputs/backcast/per_loan_type/3/quarters/*/realised"}
       ]
+    },
+    {
+      "id": "c18-euler-contribution-es",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C18: Euler contribution against standalone shortfall",
+      "derived_only": "The figure draws the Euler contribution of each of the four risks to the aggregate expected shortfall under the Gaussian copula and the standalone expected shortfall of each risk, in CLP million, which are aggregate results of the case's simulations read from data/derived/C18/baseline.json; it draws no series and no value of the NGFS scenario, the one derived-only source that document lists, and the class allows derived aggregates; for a reviewer to confirm.",
+      "alt": "Contribution of each risk to the expected shortfall of the aggregate (Gaussian copula, one year, 99.9 percent) and the standalone expected shortfall of the same risk, in CLP million. Each contribution is below its standalone shortfall: credit 254,919 against 346,949, market 275,996 against 355,803, interest rate risk 78,543 against 106,382 and operational risk 99,932 against 171,091, the largest relative benefit (41.6 percent).",
+      "x": {"label": "Risk"},
+      "y": {"label": "Expected shortfall (CLP million)"},
+      "series": [
+        {"label": "Euler contribution", "document": "data/derived/C18/baseline.json", "x": "/outputs/aggregation/euler/allocation/*/risk", "y": "/outputs/aggregation/euler/allocation/*/contribution_clp_m"},
+        {"label": "Standalone shortfall", "document": "data/derived/C18/baseline.json", "x": "/outputs/aggregation/marginals/*/risk", "y": "/outputs/aggregation/marginals/*/es_clp_m"}
+      ]
+    },
+    {
+      "id": "c17-defined-histories-xi-1-1",
+      "kind": "chart",
+      "chart": "bar",
+      "title": "C17: histories with a capital at tail index 1.1",
+      "alt": "Number of the 1000 synthetic histories on which the engine returned a capital at tail index 1.1 (infinite mean), for the four cells of history length and collection threshold: the truncated lognormal, the splice and the mean-adjusted single loss approximation on the likelihood fit. The truncated lognormal is defined on 23 to 335 histories, the splice on 128 to 443 and the mean-adjusted form on 88 to 268; the 10-year history with the EUR 10,000 threshold has the fewest.",
+      "x": {"label": "Cell: years of history and collection threshold (EUR)"},
+      "y": {"label": "Histories with a capital (of 1000)"},
+      "series": [
+        {"label": "Truncated lognormal", "document": "data/derived/C17/xi-1-1.json", "x": "/outputs/cells/*/id", "y": "/outputs/cells/*/capital/lda_lognormal_truncated/n_defined"},
+        {"label": "Splice", "document": "data/derived/C17/xi-1-1.json", "x": "/outputs/cells/*/id", "y": "/outputs/cells/*/capital/lda_splice/n_defined"},
+        {"label": "Mean-adjusted, likelihood", "document": "data/derived/C17/xi-1-1.json", "x": "/outputs/cells/*/id", "y": "/outputs/cells/*/capital/sla_mean_adjusted/summary/n_defined"}
+      ]
     }
   ]
 }
