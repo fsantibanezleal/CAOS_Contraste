@@ -82,3 +82,6 @@ matches nothing fails naming itself.
 {"label": "P4, bucket 3", "document": "data/derived/C03/rungs.json",
  "x": "/outputs/rungs/*[rung=P4][bucket=3]/x", "y": "/outputs/rungs/*[rung=P4][bucket=3]/pd"}
 ```
+
+**A null item.** Under `*`, a null item (or a null the rest of the pointer meets inside an item) is a null value: a line breaks there,
+a bar is absent, and the figure's description counts them. A key that is missing stays a failure.

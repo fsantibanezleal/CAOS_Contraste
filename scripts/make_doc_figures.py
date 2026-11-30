@@ -46,6 +46,8 @@ values only):
    value: a number equals its number (3 matches 3.0), anything else compares as text; an item that lacks the field does not match.
    ``x`` and ``y`` of one series carry the same filters or resolve to the same length. A filter that matches no item fails naming
    the filter (a typo in the field is an empty selection, never a silent one), and so does a selector that is not well formed.
+3. A null item under ``*``, or a null the rest of the pointer meets inside an item, is a null value: a line breaks there and a bar
+   is absent, and the description counts them as it counts a null value. A key that is missing stays a failure.
 
 The output is deterministic: UTF-8, LF endings, no trailing space, the same bytes on every run and machine. ``--check`` writes
 nothing and fails (exit 1) when a committed figure differs from what the specification and the documents give today, when one is
@@ -227,9 +229,11 @@ def resolve(fid: str, doc: object, pointer: str) -> object:
         raise FigureError(fid, f"pointer {pointer!r} must start with '/'")
     segs = [s.replace("~1", "/").replace("~0", "~") for s in pointer.split("/")[1:]]
 
-    def walk(node: object, rest: list[str], trail: str) -> object:
+    def walk(node: object, rest: list[str], trail: str, inside: bool = False) -> object:
         if not rest:
             return node
+        if node is None and inside:
+            return None   # a null item, or a null met inside an item of a mapped list, is a null value
         seg, tail = rest[0], rest[1:]
         if seg.startswith("*") and seg != "*":
             m = SELECT_RE.match(seg)
@@ -242,17 +246,17 @@ def resolve(fid: str, doc: object, pointer: str) -> object:
                       if all((v := field_of(item, path)) is not ABSENT and same_value(v, want) for path, want in filters)]
             if not chosen:
                 raise FigureError(fid, f"pointer {pointer}: the filter {seg} matches no item of the list at {trail or '/'} ({len(node)} items)")
-            return [walk(item, tail, f"{trail}/{i}") for i, item in chosen]
+            return [walk(item, tail, f"{trail}/{i}", True) for i, item in chosen]
         if seg == "*":
             if not isinstance(node, list):
                 raise FigureError(fid, f"pointer {pointer} does not resolve: '*' at {trail or '/'} is not a list")
-            return [walk(item, tail, f"{trail}/{i}") for i, item in enumerate(node)]
+            return [walk(item, tail, f"{trail}/{i}", True) for i, item in enumerate(node)]
         if isinstance(node, dict):
             if seg not in node:
                 raise FigureError(fid, f"pointer {pointer} does not resolve: no key '{seg}' at {trail or '/'}")
-            return walk(node[seg], tail, f"{trail}/{seg}")
+            return walk(node[seg], tail, f"{trail}/{seg}", inside)
         if isinstance(node, list) and seg.isdigit() and int(seg) < len(node):
-            return walk(node[int(seg)], tail, f"{trail}/{seg}")
+            return walk(node[int(seg)], tail, f"{trail}/{seg}", inside)
         raise FigureError(fid, f"pointer {pointer} does not resolve: '{seg}' at {trail or '/'}")
 
     return walk(doc, segs, "")

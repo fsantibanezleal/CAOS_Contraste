@@ -722,3 +722,28 @@ def test_a_selector_fed_chart_draws_the_subset_and_x_and_y_must_carry_the_same_s
     tree(other, [chart(fid="c2", series=[{"label": "P4", "document": DOC_REL, "x": "/rungs/*[rung=P4]/x", "y": "/rungs/*[rung=P1]/v"}])], SEL)
     err = fail_of(other)
     assert err.fid == "c2" and "x has 3 values and y has 1" in err.reason
+
+
+NULLS = {"provenance": {"licence_classes": {}}, "names": ["a", "b", "c", "d"], "xs": [0.0, 1.0, 2.0, 3.0],
+         "rows": [{"v": 1.0, "fit": {"v": 1.5}}, None, {"v": 3.0, "fit": None}, {"v": 4.0, "fit": {"v": 4.5}}]}
+
+
+def test_a_null_item_or_a_null_inside_an_item_is_a_null_value_but_a_missing_key_stays_a_failure():
+    assert GEN.resolve("f", NULLS, "/rows/*/v") == [1.0, None, 3.0, 4.0]
+    assert GEN.resolve("f", NULLS, "/rows/*/fit/v") == [1.5, None, None, 4.5]
+    with pytest.raises(GEN.FigureError) as err:
+        GEN.resolve("f", NULLS, "/rows/*/nowhere")
+    assert "no key 'nowhere'" in err.value.reason
+    with pytest.raises(GEN.FigureError):  # a null outside any '*' is still a pointer that does not resolve
+        GEN.resolve("f", NULLS, "/rows/1/v")
+
+
+def test_a_null_item_breaks_a_line_and_leaves_no_bar_and_the_description_counts_them(tmp_path):
+    line = chart(fid="n1", series=[{"label": "r", "document": DOC_REL, "x": "/xs", "y": "/rows/*/fit/v"}])
+    bar = chart(fid="n2", chart_kind="bar", series=[{"label": "r", "document": DOC_REL, "x": "/names", "y": "/rows/*/v"}])
+    tree(tmp_path, [line, bar], NULLS)
+    built = build(tmp_path)
+    assert "Series 'r' has 2 missing values (null in the document); its line is broken there." in built["n1"]
+    assert "Series 'r' has 1 missing value (null in the document); no bar is drawn there." in built["n2"]
+    bars = re.findall(r'<rect class="fs0" x="[^"]+" y="[^"]+" width="[^"]+" height="[^"]+"/>', built["n2"])
+    assert len(bars) == 3 + 1  # three bars and the legend swatch
