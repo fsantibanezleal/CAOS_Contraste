@@ -178,13 +178,31 @@ function splitSubscripts(markup: string): string[] {
   return [...new Set(caps.flatMap((c) => [...c.matchAll(/.{0,25}(?:<\/sub>,[A-Za-z0-9]|\b(?:alpha|beta|gamma|delta|lambda|rho|sigma|theta|phi)<sub>).{0,25}/g)].map((m) => m[0].replace(/<[^>]+>/g, '|'))))];
 }
 
+/** The captions with a subscript element that a line can break: an index with a hyphen, a minus sign or a space ("LH<sub>j-1</sub>" was read on a
+ * capture with "j-" at the end of one line and "1" at the start of the next). Such an index is written as inline mathematics, which never breaks. */
+function breakableSubscripts(markup: string): string[] {
+  const caps = [...elements(markup, /<(figcaption)\b[^>]*>/), ...elements(markup, /<(\w+)\b[^>]*class="[^"]*\bequation-caption\b[^"]*"[^>]*>/)];
+  // the rendered mathematics of the shell is KaTeX markup, which uses no sub element, so every match is a hand-written subscript
+  return [...new Set(caps.flatMap((c) => [...c.matchAll(/.{0,25}<sub>[^<]*[-− ][^<]*<\/sub>.{0,25}/g)].map((m) => m[0].replace(/<[^>]+>/g, '|'))))];
+}
+
 describe('capture pass: a subscript with two parts is typeset whole in every caption (M9)', () => {
   afterEach(() => setLang('en'));
   for (const lang of LANGS) {
     it(`no caption of the whole methodology closes a subscript and continues it after a comma (${lang})`, () => {
       expect(splitSubscripts(page(lang))).toEqual([]);
     });
+    it(`no caption of the whole methodology writes an index that a line can break (${lang})`, () => {
+      expect(breakableSubscripts(page(lang))).toEqual([]);
+    });
   }
+  it('the detector of a breakable index sees a hyphen, a minus sign and a space, and passes a whole index', () => {
+    const cap = (inner: string) => `<figure><figcaption>${inner}</figcaption></figure>`;
+    expect(breakableSubscripts(cap('LH<sub>j-1</sub>'))).toHaveLength(1);
+    expect(breakableSubscripts(cap('LH<sub>j−1</sub>'))).toHaveLength(1);
+    expect(breakableSubscripts(cap('N<sub>R D</sub>'))).toHaveLength(1);
+    expect(breakableSubscripts(cap('LH<sub>j</sub> and t<sub>k</sub>'))).toEqual([]);
+  });
 });
 
 describe('E13-F3b no paragraph and no list item of a methodology page writes mathematics as ASCII (R4 P21, the rule that a symbol is typeset the same way wherever it is met)', () => {
