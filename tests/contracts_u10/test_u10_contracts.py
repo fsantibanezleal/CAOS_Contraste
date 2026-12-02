@@ -1312,8 +1312,10 @@ def test_amend3_the_annex1_goldens_are_checked_at_the_printed_precision_of_hoja_
 
 
 def test_amend_the_engine_contract_is_version_1_1_0_and_its_row_says_so() -> None:
+    # the heading names 1.1.0, the last change of the interface; the row carries the patch step of 1.01.001 (the equations of the
+    # methods on the page, no signature, unit or golden value changed)
     assert "1.1.0" in API.read_text(encoding="utf-8").split("\n", 1)[0]
     rows = [ln for ln in catalog_rows(["engine-irrbb-api"]) if ln.startswith("| engine-irrbb-api")]
-    assert rows and rows[0].split(" | ")[1] == "1.1.0"
+    assert rows and rows[0].split(" | ")[1] == "1.1.1"
     history = (ROOT / "docs" / "contracts" / "catalog.md").read_text(encoding="utf-8").split("## History", 1)[1]
     assert any(ln.startswith("| engine-irrbb-api | 1.1.0 |") for ln in history.splitlines())
