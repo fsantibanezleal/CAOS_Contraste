@@ -224,6 +224,53 @@ def test_a_vitest_gate_reads_the_title_in_the_named_file(tmp_path):
     assert [result_of(world.text(), f"CT-00{i}") for i in (1, 2, 3, 4)] == ["passed", "failed", "skipped", "absent"]
 
 
+def test_a_vitest_title_written_with_a_placeholder_reads_every_title_it_renders(tmp_path):
+    """A test titled in a loop (``it(`... (${lang})`)``) is named by the SDD guard as its source writes it, and the report
+    holds one title per rendering: the gate passes only if every rendering passed (found at 1.01.001: two rows were absent)."""
+    name = "frontend/src/pages/m.test.tsx"
+    files = {f"D:/repo/{name}": [("the captions of the whole methodology (en)", "passed"), ("the captions of the whole methodology (es)", "passed"),
+                                  ("the prose of the whole methodology (en)", "passed"), ("the prose of the whole methodology (es)", "failed"),
+                                  ("the tables of the whole methodology (en)", "passed"), ("the tables of the whole methodology (es)", "pending")]}
+    rows = [("CT-001", f"`{name}::the captions of the whole methodology (${{lang}})`"), ("CT-002", f"`{name}::the prose of the whole methodology (${{lang}})`"),
+            ("CT-003", f"`{name}::the tables of the whole methodology (${{lang}})`"), ("CT-004", f"`{name}::the labels of the whole methodology (${{lang}})`")]
+    world = World(tmp_path, {"f": rows}, {}, vitest_files=files)
+    world.run()
+    assert [result_of(world.text(), f"CT-00{i}") for i in (1, 2, 3, 4)] == ["passed", "failed", "skipped", "absent"]
+
+
+def test_adversarial_a_placeholder_title_matches_whole_titles_only_and_never_every_test_of_the_file(tmp_path):
+    name = "frontend/src/pages/m.test.tsx"
+    files = {f"D:/repo/{name}": [("the overview (en) and its second half", "passed"), ("before the overview (en)", "passed"),
+                                  ("the overview ()", "passed"), ("any other test", "passed")]}
+    rows = [("CT-001", f"`{name}::the overview (${{lang}})`"),  # no title is exactly this with a rendering in the placeholder
+            ("CT-002", f"`{name}::${{anything}}`"),  # a name with no literal text would be every test of the file
+            ("CT-003", f"`{name}::${{a}} (${{b}})`")]
+    world = World(tmp_path, {"f": rows}, {}, vitest_files=files)
+    assert world.run() == 1
+    assert [result_of(world.text(), f"CT-00{i}") for i in (1, 2, 3)] == ["absent", "absent", "absent"]
+
+
+def test_adversarial_a_dollar_sign_in_a_detail_or_in_an_engine_gate_is_escaped_and_the_verdict_passes_the_mathematics_guard(tmp_path):
+    """The detail of an absent or failed row repeats the name its gate wrote, and an engine gate is plain text: a title with a
+    ``${...}`` placeholder left a bare dollar sign in verdict.md, which the wiki's mathematics guard refuses in CI (found at
+    1.01.001 on the first verdict of the release, lines of RP-076 and RP-077)."""
+    name = "frontend/src/pages/m.test.tsx"
+    product = {"f": [("CT-001", f"`{name}::the labels of the whole methodology (${{lang}})`")]}
+    engine = {"g": [("RV-001", "`tests/test_e.py::test_cost[$5]`")]}
+    world = World(tmp_path, product, engine, vitest_files={f"D:/repo/{name}": [("another test", "passed")]})
+    assert world.run() == 1
+    text = world.text()
+    assert result_of(text, "CT-001") == "absent" and "(${lang})" in text
+    spec = importlib.util.spec_from_file_location("u16v_check_docs_math", SCRIPT.parent / "check_docs_math.py")
+    guard = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = guard
+    spec.loader.exec_module(guard)
+    assert guard.analyse(text).findings == []
+    outside = re.sub(r"`[^`]*`", "", text)
+    assert "$" in outside, "the plant must put a dollar sign outside a code span"
+    assert re.search(r"(?<!\\)\$", outside) is None
+
+
 # ---- scripts ------------------------------------------------------------------------------------------------------------------
 
 

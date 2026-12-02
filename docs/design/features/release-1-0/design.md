@@ -14,12 +14,15 @@ files of the release run.
 | requirement rows of the engine | the same path in the engine repository (`--engine-repo`, read only) | the same rows, the same parser |
 | `--product-junit` | `python -m pytest tests --junitxml=FILE` in this repository | one case per test, by test file, name and parameter |
 | `--engine-junit` | `python -m pytest tests --junitxml=FILE` in the engine repository | the same, for the engine rows only |
-| `--vitest` | `npx vitest run --reporter=json --outputFile=FILE` in `frontend/` | one assertion per test, by test file and title |
+| `--vitest` | `npx vitest run --reporter=json --outputFile=FILE` in `frontend/` | one assertion per test, by test file and title; a title written with a `${...}` placeholder reads every title it renders (CV-015) |
 | gate scripts | the scripts a gate names (`scripts/check_skeleton.py`, `scripts/check_readiness.py`, the guards) | the exit code; the script runs in its own repository with a timeout (`--script-timeout`, 600 s) |
 
 A gate cell names its tests in backticks, as `scripts/check_sdd.py` requires: `path::test_name` for a Python or a TypeScript test, a plain
 test file (every case of the file), or a plain script. `scripts/check_skeleton.py` needs the catalog as an argument, which a backticked path
-cannot carry, so the script keeps a small table (`SCRIPT_ARGS`) and a test holds it to scripts that exist.
+cannot carry, so the script keeps a small table (`SCRIPT_ARGS`) and a test holds it to scripts that exist. A TypeScript test titled in a
+loop (``it(`... (${lang})`)``) is named as its source writes it, the form `scripts/check_sdd.py` finds in the file; the report holds one
+title per rendering, so the verdict reads each placeholder as one or more characters, matches the rest against the whole title and
+passes the gate only if every rendering passed (CV-015; at 1.01.001 two such rows first read absent).
 
 ## Results
 
@@ -57,7 +60,9 @@ command that writes it, and writes no verdict (an earlier `verdict.md` is left a
    every requirement row of both repositories. The detail is the number of cases for a pass, the reason for a skip, and the failure or the
    script's exit code and first line of output otherwise.
 
-The document is deterministic: the same result files give the same bytes.
+The document is deterministic: the same result files give the same bytes. It is a page of the documentation, so a dollar sign outside a
+code span is written escaped (CV-016): the detail of an absent or failed row repeats the name its gate wrote, an engine gate is plain
+text, and a bare dollar sign opens mathematics on GitHub, which `scripts/check_docs_math.py` refuses in CI.
 
 ## The release procedure
 
@@ -65,6 +70,9 @@ Run on the device that has the raw data root, with the engine repository checked
 file goes to the temp root, never into a repository.
 
 1. `python -m pytest tests -p no:cacheprovider --junitxml=<temp>/product.xml` (the whole suite, including `tests/adversarial`).
+   pytest collects `test_*.py` and `*_test.py` only, so a test file with another name that a requirement row names is run by its
+   path and its cases are added to the same file: today `tests/browser/story_preview_base.py` (WB-021; it needs Playwright's
+   Chromium and node, and at 1.01.001 its row first read absent).
 2. In the engine repository: `python -m pytest tests -p no:cacheprovider --junitxml=<temp>/engine.xml`.
 3. In `frontend/`: `npx vitest run --reporter=json --outputFile=<temp>/vitest.json`, then `npm run build`, because the gates
    `frontend/scripts/gate.mjs` of the web requirements run the measured browser gate on the built site and take minutes.
