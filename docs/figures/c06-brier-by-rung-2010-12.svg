@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 454" width="720" height="454" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C06: Brier score of the four lifetime PD rungs at 2010-12-31</title>
+  <desc id="de">Pooled Brier score of the four lifetime PD rungs of C06 at the reporting date 2010-12-31, over the horizons of 6 to 36 months: Kaplan-Meier 0.0279, discrete-time hazard 0.0341, Cox 0.0274 and PC-Hazard 0.0272. A lower value is a smaller squared gap between the pooled predicted and observed cumulative default.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
+  <text class="tt" x="16" y="26">C06: Brier score of the four lifetime PD rungs at 2010-12-31</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="275" x2="696" y2="275"/>
+  <text class="tk" x="66" y="278.5" text-anchor="end">0.01</text>
+  <line class="gr" x1="74" y1="200" x2="696" y2="200"/>
+  <text class="tk" x="66" y="203.5" text-anchor="end">0.02</text>
+  <line class="gr" x1="74" y1="125" x2="696" y2="125"/>
+  <text class="tk" x="66" y="128.5" text-anchor="end">0.03</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">0.04</text>
+  <text class="tk" x="151.75" y="366" text-anchor="middle">L0-km</text>
+  <text class="tk" x="307.25" y="366" text-anchor="middle">L1-dth</text>
+  <text class="tk" x="462.75" y="366" text-anchor="middle">L2-cox</text>
+  <text class="tk" x="618.25" y="366" text-anchor="middle">L3-pch</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Rung of the lifetime PD ladder</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Pooled Brier score over the horizons of 6 to 36 months</text>
+  <g clip-path="url(#pl)">
+  <rect class="fs0" x="89.55" y="140.55" width="123.4" height="209.45"/>
+  <rect class="fs0" x="245.05" y="94.3" width="123.4" height="255.7"/>
+  <rect class="fs0" x="400.55" y="144.31" width="123.4" height="205.69"/>
+  <rect class="fs0" x="556.05" y="145.7" width="123.4" height="204.3"/>
+  </g>
+  <rect class="fs0" x="74" y="398" width="22" height="9"/>
+  <text class="lb lg" x="102" y="406">Brier score</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C06/rd-2010-12.json, sha256 c8af56cf4b6a</text>
+</svg>

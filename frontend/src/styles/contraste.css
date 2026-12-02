@@ -23,6 +23,23 @@
 /* a finding's evidence, under its title */
 .ct-evidence { margin: 0.35rem 0 0; padding-left: 1.1rem; color: var(--color-fg-subtle); font-size: 0.86rem; }
 
+/* C12's tests table (R5 ruling 17, D1.1 and D1.2): the battery's order is kept, and the table takes the share of its card that shows at
+   least three whole rows at 1280 by 800: the header (two lines in Spanish) and three rows of a name, its segment line and a note of two
+   lines, about 5 rem each; the drawing above it keeps its own least height (ChartOverTable's chartMin) and no more */
+:root { --ct-three-rows: 18rem; }
+@media (min-width: 901px) {
+  .ct-stack-table:has(> .ct-c12-tests-table) { flex: 1 1 auto; min-height: var(--ct-three-rows); }
+  .ct-stack:has(> .ct-stack-table > .ct-c12-tests-table) > .ct-stack-chart { flex: 0 1 auto; }
+}
+
+/* a link in the evidence (a URL, a DOI) breaks anywhere, so a long address never runs past its card at a phone (R4 c14 m7) */
+.ct-evidence a { overflow-wrap: anywhere; }
+
+/* a number of a tests table stays whole where the shell lets a cell wrap (its 760 px rule sets white-space: normal on every cell):
+   the statistic and the p-value never break at their exponent or their decimal mark; the table scrolls sideways in its own box
+   instead (R4 c11 m, c04 m5, c05 n6, c10 mn3, c11 m12) */
+@media (max-width: 760px) { .caos-table td.ct-num { white-space: nowrap; } }
+
 /* a variant name that loads it: a link in look, a button in behaviour */
 .ct-linkbutton {
   background: none; border: 0; padding: 0; color: var(--color-accent); cursor: pointer; font: inherit;

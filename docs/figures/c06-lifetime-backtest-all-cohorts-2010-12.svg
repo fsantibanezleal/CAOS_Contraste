@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 472" width="720" height="472" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bd { fill-opacity: 0.18; stroke: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C06: lifetime PD backtest at 2010-12-31, all cohorts pooled</title>
+  <desc id="de">Pooled predicted cumulative default of the four lifetime PD rungs of C06 fitted at 2010-12-31, against the observed cumulative default (Kaplan-Meier) of the loans followed after the date, at 6, 12, 18, 24, 30, 36 months, for all cohorts pooled, with the Vasicek band of the PC-Hazard rung. At 36 months the observed value is 0.042 and the predictions are 0.087 (Kaplan-Meier), 0.171 (discrete-time hazard), 0.070 (Cox) and 0.052 (PC-Hazard).</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="471" rx="6"/>
+  <text class="tt" x="16" y="26">C06: lifetime PD backtest at 2010-12-31, all cohorts pooled</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="275" x2="696" y2="275"/>
+  <text class="tk" x="66" y="278.5" text-anchor="end">0.05</text>
+  <line class="gr" x1="74" y1="200" x2="696" y2="200"/>
+  <text class="tk" x="66" y="203.5" text-anchor="end">0.10</text>
+  <line class="gr" x1="74" y1="125" x2="696" y2="125"/>
+  <text class="tk" x="66" y="128.5" text-anchor="end">0.15</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">0.20</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">0</text>
+  <line class="gr" x1="229.5" y1="50" x2="229.5" y2="350"/>
+  <text class="tk" x="229.5" y="366" text-anchor="middle">10</text>
+  <line class="gr" x1="385" y1="50" x2="385" y2="350"/>
+  <text class="tk" x="385" y="366" text-anchor="middle">20</text>
+  <line class="gr" x1="540.5" y1="50" x2="540.5" y2="350"/>
+  <text class="tk" x="540.5" y="366" text-anchor="middle">30</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">40</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Months after the reporting date</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Cumulative default</text>
+  <g clip-path="url(#pl)">
+  <path class="ls0" fill="none" stroke-width="2" stroke-linejoin="round" d="M167.3 329.9 L260.6 308.26 L353.9 285.47 L447.2 262.51 L540.5 240.26 L633.8 219.42"/>
+  <circle class="fs0" cx="167.3" cy="329.9" r="2.6"/>
+  <circle class="fs0" cx="260.6" cy="308.26" r="2.6"/>
+  <circle class="fs0" cx="353.9" cy="285.47" r="2.6"/>
+  <circle class="fs0" cx="447.2" cy="262.51" r="2.6"/>
+  <circle class="fs0" cx="540.5" cy="240.26" r="2.6"/>
+  <circle class="fs0" cx="633.8" cy="219.42" r="2.6"/>
+  <path class="ls1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4" d="M167.3 313 L260.6 265.57 L353.9 217.18 L447.2 171.74 L540.5 130.79 L633.8 92.88"/>
+  <circle class="fs1" cx="167.3" cy="313" r="2.6"/>
+  <circle class="fs1" cx="260.6" cy="265.57" r="2.6"/>
+  <circle class="fs1" cx="353.9" cy="217.18" r="2.6"/>
+  <circle class="fs1" cx="447.2" cy="171.74" r="2.6"/>
+  <circle class="fs1" cx="540.5" cy="130.79" r="2.6"/>
+  <circle class="fs1" cx="633.8" cy="92.88" r="2.6"/>
+  <path class="ls2" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="2 3" d="M167.3 336.37 L260.6 320.62 L353.9 302.94 L447.2 284.03 L540.5 264.73 L633.8 245.74"/>
+  <circle class="fs2" cx="167.3" cy="336.37" r="2.6"/>
+  <circle class="fs2" cx="260.6" cy="320.62" r="2.6"/>
+  <circle class="fs2" cx="353.9" cy="302.94" r="2.6"/>
+  <circle class="fs2" cx="447.2" cy="284.03" r="2.6"/>
+  <circle class="fs2" cx="540.5" cy="264.73" r="2.6"/>
+  <circle class="fs2" cx="633.8" cy="245.74" r="2.6"/>
+  <path class="fs3 bd" d="M167.3 305.4 L260.6 264.81 L353.9 225.51 L447.2 188.72 L540.5 155.1 L633.8 123.93 L633.8 338.84 L540.5 341.47 L447.2 343.91 L353.9 346.14 L260.6 347.98 L167.3 349.3 Z"/>
+  <path class="ls3" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 3 2 3" d="M167.3 338.5 L260.6 325.64 L353.9 311.86 L447.2 297.95 L540.5 284.46 L633.8 271.32"/>
+  <circle class="fs3" cx="167.3" cy="338.5" r="2.6"/>
+  <circle class="fs3" cx="260.6" cy="325.64" r="2.6"/>
+  <circle class="fs3" cx="353.9" cy="311.86" r="2.6"/>
+  <circle class="fs3" cx="447.2" cy="297.95" r="2.6"/>
+  <circle class="fs3" cx="540.5" cy="284.46" r="2.6"/>
+  <circle class="fs3" cx="633.8" cy="271.32" r="2.6"/>
+  <path class="ls4" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="12 4" d="M167.3 336.74 L260.6 320.15 L353.9 307.42 L447.2 300.86 L540.5 294.42 L633.8 287.32"/>
+  <circle class="fs4" cx="167.3" cy="336.74" r="2.6"/>
+  <circle class="fs4" cx="260.6" cy="320.15" r="2.6"/>
+  <circle class="fs4" cx="353.9" cy="307.42" r="2.6"/>
+  <circle class="fs4" cx="447.2" cy="300.86" r="2.6"/>
+  <circle class="fs4" cx="540.5" cy="294.42" r="2.6"/>
+  <circle class="fs4" cx="633.8" cy="287.32" r="2.6"/>
+  </g>
+  <line class="ls0" stroke-width="2" x1="74" y1="402" x2="96" y2="402"/>
+  <text class="lb lg" x="102" y="406">Kaplan-Meier</text>
+  <line class="ls1" stroke-width="2" stroke-dasharray="7 4" x1="203.2" y1="402" x2="225.2" y2="402"/>
+  <text class="lb lg" x="231.2" y="406">Discrete-time hazard</text>
+  <line class="ls2" stroke-width="2" stroke-dasharray="2 3" x1="385.2" y1="402" x2="407.2" y2="402"/>
+  <text class="lb lg" x="413.2" y="406">Cox</text>
+  <line class="ls3" stroke-width="2" stroke-dasharray="8 3 2 3" x1="74" y1="420" x2="96" y2="420"/>
+  <text class="lb lg" x="102" y="424">PC-Hazard, with its Vasicek band</text>
+  <line class="ls4" stroke-width="2" stroke-dasharray="12 4" x1="335.2" y1="420" x2="357.2" y2="420"/>
+  <text class="lb lg" x="363.2" y="424">Observed (Kaplan-Meier)</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C06/rd-2010-12.json, sha256 c8af56cf4b6a</text>
+</svg>

@@ -8,10 +8,13 @@ import { createContext, useContext, type ReactNode } from 'react';
 import { loadAllVariants, useArtifact, type Loaded } from '../../api/artifacts';
 import type { C04Homogeneity, CaseManifest, Finding, ImpactItem, VariantArtifact } from '../../lib/contract.types';
 import { Pending } from '../../workbench/Pending';
+import { QuoteEs } from '../bi';
 import { esDecimals } from '../../workbench/c04/esDecimals';
 import {
   DEFINITION_LABEL,
   ESMA_DEFINITIONS,
+  ESMA_STATEMENT,
+  ESMA_STATEMENT_ES,
   GENERATOR_KEYS,
   GRADES,
   N_GRADES,
@@ -29,6 +32,11 @@ import {
 export type Lang = 'en' | 'es';
 
 const sum = (a: readonly number[]) => a.reduce((s, x) => s + x, 0);
+
+/** Engelmann's portfolio as a symbol in a sentence (R5 c05 n1): Ŵ and W̃ in both languages, never the paper's "W hat" in English
+ * beside the Spanish symbol; the subscript of W_init is a word in parentheses where a string cannot carry one. */
+export const portfolioSymbol = (name: string, lang: Lang): string =>
+  lang === 'es' ? engelmannName(name, 'es') : ({ 'W hat': 'Ŵ', 'W tilde': 'W̃' } as Record<string, string>)[name] ?? name.replace(/^W_init( \d+)?$/, 'W (init)$1');
 
 /** A PD, a rate or a share as a percentage, three significant digits by default. */
 export const pctText = (lang: Lang, v: number | null | undefined, digits = 3): string => formatNumber(v, lang, { percent: true, digits });
@@ -261,8 +269,8 @@ export function paperAgreements(p: PublishedVariant): PaperAgreement[] {
       agree: checks.filter(Boolean).length,
       total: checks.length,
       detail: {
-        en: `TTC PD printed ${pctText('en', e.ttc_pd.printed, 4)}, recomputed ${pctText('en', e.ttc_pd.recomputed, 5)}${rounding.length ? `; ${rounding.map((q) => `${q.name} is judged within the rounding of its printed entries${q.pd0.note ? ` (${q.pd0.note.en})` : ''}`).join('; ')}` : ''}`,
-        es: `PD TTC impresa ${pctText('es', e.ttc_pd.printed, 4)}, recalculada ${pctText('es', e.ttc_pd.recomputed, 5)}${rounding.length ? `; ${rounding.map((q) => `${engelmannName(q.name, 'es')} se juzga dentro del redondeo de sus entradas impresas${q.pd0.note ? ` (${q.pd0.note.es})` : ''}`).join('; ')}` : ''}`,
+        en: `TTC PD printed ${pctText('en', e.ttc_pd.printed, 4)}, recomputed ${pctText('en', e.ttc_pd.recomputed, 5)}${rounding.length ? `; ${rounding.map((q) => `${portfolioSymbol(q.name, 'en')} is judged within the rounding of its printed entries${q.pd0.note ? ` (${q.pd0.note.en})` : ''}`).join('; ')}` : ''}`,
+        es: `PD TTC impresa ${pctText('es', e.ttc_pd.printed, 4)}, recalculada ${pctText('es', e.ttc_pd.recomputed, 5)}${rounding.length ? `; ${rounding.map((q) => `${portfolioSymbol(q.name, 'es')} se juzga dentro del redondeo de sus entradas impresas${q.pd0.note ? ` (${q.pd0.note.es})` : ''}`).join('; ')}` : ''}`,
       },
     },
   ];
@@ -422,7 +430,14 @@ export function C04Results({ manifest }: { manifest: CaseManifest }) {
           `Read from this release's artifacts (pipeline ${manifest.engine.pipeline}, riskvalidation ${manifest.engine.riskvalidation ?? ''}): CEREP's corporate long-term ratings by category, one-year cohorts, each agency's EU entity as ESMA computes its statistics. Every PD names its definition: D2 the default-rate page, D3 the defaults page, D4 the transition page's default column. ${attribution}.`,
           `Leído desde los artefactos de esta versión (cadena de cálculo ${manifest.engine.pipeline}, riskvalidation ${manifest.engine.riskvalidation ?? ''}): las calificaciones corporativas de largo plazo por categoría de CEREP, cohortes de un año, la entidad UE de cada agencia como ESMA calcula sus estadísticas. Cada PD nombra su definición: D2 la página de tasas de incumplimiento, D3 la página de incumplimientos, D4 la columna de incumplimiento de la página de transiciones. ${attribution}.`,
         )}{' '}
-        {pick(ESMA_DEFINITIONS, lang)}
+        {/* the write-up is the one place of the Spanish text that prints ESMA's own words, marked, beside their rendering (R4 B15) */}
+        {lang === 'es' ? (
+          <>
+            <QuoteEs en={ESMA_STATEMENT} es={ESMA_STATEMENT_ES} /> (ESMA).
+          </>
+        ) : (
+          pick(ESMA_DEFINITIONS, lang)
+        )}
       </p>
       <ul data-results="agencies">
         {agencies.map((v) => (

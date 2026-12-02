@@ -30,7 +30,7 @@ export function humanize(id: string): string {
  * comes, and English is never changed. The correlation value is formatted for the language, not copied.
  */
 const ENGINE_NOTES: Array<[RegExp, (m: RegExpMatchArray, lang: 'en' | 'es') => string]> = [
-  [/^assumes independent defaults; WP14: the true type I error can be much larger if defaults are correlated$/, () => 'supone incumplimientos independientes; WP14: el error tipo I verdadero puede ser mucho mayor si los incumplimientos están correlacionados'],
+  [/^assumes independent defaults; WP14: the true type I error can be much larger if defaults are correlated$/, () => 'supone incumplimientos independientes; documento de trabajo 14 del BCBS (2005): el error tipo I verdadero puede ser mucho mayor si los incumplimientos están correlacionados'],
   [/^asset correlation (\d+(?:\.\d+)?) is a modelling assumption$/, (m, lang) => `la correlación de activos ${formatNumber(Number(m[1]), lang)} es un supuesto de modelación`],
   [/^the development AUC's variance is added to the ECB statistic \(an extension of the ECB 2019 formula\): both AUCs are estimates on independent samples$/, () => 'la varianza del AUC de desarrollo se suma al estadístico del BCE (una extensión de la fórmula del BCE de 2019): ambos AUC son estimaciones sobre muestras independientes'],
   [/^conventional band: (significant|moderate|little) change \(0\.10\/0\.25 rule of thumb, no error control\)$/, (m) => `banda convencional: cambio ${({ significant: 'significativo', moderate: 'moderado', little: 'pequeño' } as Record<string, string>)[m[1]]} (regla práctica de 0,10/0,25, sin control del error)`],
@@ -56,12 +56,51 @@ export function referenceIn(t: Pick<TestRow, 'reference' | 'extras'>, lang: 'en'
 
 /** An engine note in the page's language (see ENGINE_NOTES). */
 export function engineNote(note: string, lang: 'en' | 'es'): string {
-  if (lang === 'en') return note;
+  if (lang === 'en') return note.replace(/\bWP14\b/g, 'BCBS Working Paper 14 (2005)');
   for (const [re, make] of ENGINE_NOTES) {
     const m = note.match(re);
     if (m) return make(m, lang);
   }
-  return note;
+  return note.replace(/\bWP14\b/g, 'documento de trabajo 14 del BCBS (2005)');
+}
+
+/**
+ * The reference that every row without a note of a tests table prints, when it is one and the same (two rows at least): a phone states
+ * it once above the table and hides it on each row (R4 c03 m8, c11 m4: the same long reference under every row made the page 18,435 px
+ * tall). Null when the rows differ, or fewer than two lack a note, or a row has no reference in the language.
+ */
+export function sharedReference<T extends Pick<TestRow, 'notes'>>(rows: ReadonlyArray<T>, reference: (t: T) => string | null): string | null {
+  const bare = rows.filter((t) => !t.notes);
+  if (bare.length < 2) return null;
+  const refs = bare.map(reference);
+  const first = refs[0];
+  return first && refs.every((r) => r === first) ? first : null;
+}
+
+/** The reference a row prints in place of a note: on a phone the shared one is stated above the table, so the row's own copy is for wider screens. */
+export function RowReference({ text, shared }: { text: string; shared: boolean }) {
+  const lang = useShellLang();
+  return shared ? <span className="ct-wide-only" data-reference="row">{markRefs(text, lang)}</span> : <>{markRefs(text, lang)}</>;
+}
+
+/** The line above a table that states the reference its rows share; only a phone shows it. */
+export function SharedReferenceLine({ text }: { text: string | null }) {
+  const lang = useShellLang();
+  return text === null ? null : (
+    <p className="ct-note ct-narrow-only" data-shared-reference="">
+      {pick({ en: 'Reference of every row: ', es: 'Referencia de cada fila: ' }, lang)}
+      {markRefs(text, lang)}
+    </p>
+  );
+}
+
+/** The p-value of a row: the value, "< 1E-300" when it underflowed, "not applicable" for a test that ran and has no p by definition, and
+ * the shell's unavailable word for a test that did not run (R4 c11 m3). */
+export function pCellText(t: Pick<TestRow, 'light' | 'p_value'>, lang: 'en' | 'es'): string {
+  const ran = t.light !== 'not_evaluated' && t.light !== 'error';
+  if (!ran) return formatNumber(null, lang);
+  if (t.p_value === null) return pick({ en: 'not applicable', es: 'no aplica' }, lang);
+  return t.p_value === 0 ? '< 1E-300' : formatNumber(t.p_value, lang, { digits: 2 });
 }
 
 /** A proportion with two decimals: 9.20%, 104.00%. */
@@ -144,11 +183,13 @@ export function U6TestsTable({ variant, modelLabel, only }: { variant: VariantAr
   const rows: TestRow[] = only ? variant.tests.filter(only) : variant.tests;
   // every case that draws this table is a credit portfolio: a row of no segment is the whole portfolio (R5 ruling 2)
   const segments = segmentLabels(rows, variant.case_id, WHOLE_PORTFOLIO);
+  const shared = sharedReference(rows, (t) => referenceText(t, lang));
   return (
     <div data-block="tests">
       <p className="ct-note">
         {pick({ en: 'The tests the engine returned: the statistic and p-value when it ran, the light under the committed policy and its reference. A test that did not run says why and shows no number.', es: 'Las pruebas que devolvió el motor: el estadístico y el valor p cuando corrió, la luz bajo la política versionada y su referencia. Una prueba que no corrió dice por qué y no muestra número.' }, lang)}
       </p>
+      <SharedReferenceLine text={rows.length === 0 ? null : shared} />
       {rows.length === 0 ? (
         <p className="ct-note" data-state="unavailable">{pick({ en: 'This variant carries no test row for this view.', es: 'Esta variante no trae filas de pruebas para esta vista.' }, lang)}</p>
       ) : (
@@ -173,13 +214,14 @@ export function U6TestsTable({ variant, modelLabel, only }: { variant: VariantAr
                     {segments[i] ? <span className="ct-row-detail" data-segment={t.segment ?? 'none'}>{pick(segments[i]!, lang)}</span> : null}
                   </td>
                   <td className="ct-text ct-wide-only">{t.model_id === null ? '-' : (modelLabel?.(t.model_id) ?? t.model_id)}</td>
-                  <td data-na={ran && t.statistic !== null ? undefined : 'true'}>{ran && t.statistic !== null ? statText(t.statistic, lang) : formatNumber(null, lang)}</td>
-                  {/* a p-value that underflowed to 0 reads below the smallest double, never "0" (R4 c04, c10: a red row printed p 0) */}
-                  <td data-na={ran && t.p_value !== null ? undefined : 'true'}>{ran && t.p_value !== null ? (t.p_value === 0 ? '< 1E-300' : formatNumber(t.p_value, lang, { digits: 2 })) : formatNumber(null, lang)}</td>
+                  <td className="ct-num" data-na={ran && t.statistic !== null ? undefined : 'true'}>{ran && t.statistic !== null ? statText(t.statistic, lang) : formatNumber(null, lang)}</td>
+                  {/* a p-value that underflowed to 0 reads below the smallest double, never "0" (R4 c04, c10: a red row printed p 0); a test that
+                      ran and has no p by definition says so (R4 c11 m3) */}
+                  <td className="ct-num" data-na={ran ? undefined : 'true'}>{pCellText(t, lang)}</td>
                   <td className={`ct-text ct-light ct-light-${t.light}`}>
                     <span className="ct-light-word">{pick(LIGHT_TEXT[t.light], lang)}</span>
                   </td>
-                  <td className="ct-text">{markRefs(t.notes ? engineNote(t.notes, lang) : referenceText(t, lang), lang)}</td>
+                  <td className="ct-text">{t.notes ? markRefs(engineNote(t.notes, lang), lang) : <RowReference text={referenceText(t, lang)} shared={shared !== null} />}</td>
                 </tr>
               );
             })}

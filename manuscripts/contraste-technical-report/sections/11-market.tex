@@ -379,11 +379,11 @@ exceedance or every day is an exceedance, because nothing is left to test for cl
 correct conditional coverage the durations are memoryless and $b=1$. With $\mathcal C$ the set of the $d_c$ completed spells $D_i$ between consecutive
 exceedances and $\mathcal K$ the set of the censored spells, the first and the last,
 \begin{equation}
-LR=2\left[\ell(\widehat a,\widehat b)-\ell(\widetilde a,1)\right],\qquad
+LR=2\left[\ell(\widehat b)-\ell(1)\right],\qquad
 \ell(b)=d_c\ln\frac{d_c}{\sum_{i\in\mathcal C\cup\mathcal K}D_i^{\,b}}+d_c\ln b+(b-1)\sum_{i\in\mathcal C}\ln D_i-d_c,
 \label{eq:mk-dur}
 \end{equation}
-where $a^b=d_c/\sum_{i\in\mathcal C\cup\mathcal K}D_i^b$ is profiled out. A censored spell enters through its survival term $\exp\!\big(-(aD)^b\big)$ only, so it adds to the
+where $\ell$ is the profile log-likelihood ($a^b=d_c/\sum_{i\in\mathcal C\cup\mathcal K}D_i^b$ is profiled out) and $\widehat b$ maximises it. A censored spell enters through its survival term $\exp\!\big(-(aD)^b\big)$ only, so it adds to the
 denominator and not to the sums of the logarithms or to the count $d_c$ (the code is \mkfn{duration_test}). The $p$-value is by Monte Carlo: $n_{mc}=\mkMcDraws{}$ Bernoulli sequences of the same length give
 $p=\big(1+\#\{LR_{sim}\ge LR\}\big)/(n_{mc}+1)$, and a simulated sequence with fewer than two exceedances has the statistic zero. Fewer than two
 exceedances in the data make the test not evaluated. The dynamic quantile test of \citet{market:engleManganelli2004} regresses the hit

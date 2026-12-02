@@ -4,11 +4,13 @@ Owner: U8-S (unit sizing `plans/contraste/units/U8-sizing.md`, CAOS_MANAGE). Imp
 `riskvalidation.validation.market` (repository CAOS_RiskValidation); called by the C11 and C13 bakes (U8-P1, U8-P2). The tests of
 every function are written by U8-E against this file: a function exists with exactly the signature below, and each golden value or
 invariant is a test. Changing a signature, a unit or a golden value is a breaking change (a new major version of this contract).
-Sources: dossier 05 (`wip/contraste/05-market-ccr-alm-liquidity-oprisk-stress-sota-2026-10-04.md`, sections A.0 to A.2 for the estimators
+Sources: dossier 05 (the market, counterparty, balance-sheet, liquidity, operational risk and stress methods dossier of 2026-10-04, in the coordination repository, sections A.0 to A.2 for the estimators
 and B.1 to B.6 for the back-tests and the comparison, and "Implications for Contraste" for the ladder, the champion rule and the
 leakage-safe windows), dossier 01 (`wip/contraste/01-basel-pillar1-pillar2-framework-2026-10-04.md`, section D.4 for MAR32.9 Table 1,
 the desk limits of MAR32.18 to MAR32.19 and the PLA test of MAR32.36 to MAR32.42) and dossier 08 (`wip/contraste/08-data-and-scenario-sources-2026-10-04.md`,
 C.2, C.5 and C.8 for the public series); the product SDD section 5 gives the cases C11 and C13 and their variants.
+
+**Where the mathematics is derived.** The equations added to the function sections below are transcribed, with the symbols of the source, from the technical report of the product (`manuscripts/contraste-technical-report/sections/11-market.tex`, section "Methods: market risk: value at risk, expected shortfall and their back-tests"). Its subsection "Value-at-risk and expected shortfall estimators" holds the definition of the pair, the historical, parametric, volatility-model and extreme-value estimators and the joint scoring rule; the subsection "CAViaR and the score-driven models" holds the quantile-autoregression and score-driven recursions; the subsection "Back-tests of value at risk and expected shortfall" holds the coverage, independence, duration, dynamic-quantile, traffic-light, expected-shortfall, comparison and desk tests. Each equation carries the title of its subsection, and a line after it maps each symbol to the parameter or return name of the function; the contract of the function (signature, units, invariants, golden values) is the text above it and is unchanged. A function that has no labelled equation in the report gets none here.
 
 The engine computes; it states no compliance claim. Nothing here is a Basel requirement beyond what the dossier lines cite; policy
 parameters (alphas of a light, thresholds, replication counts) are supplied by the caller or stated by the function. Every constant and
@@ -118,6 +120,14 @@ def var_es_from_sample(returns: np.ndarray, alpha: float) -> tuple[float, float]
 - Golden: `returns = [-0.001 * i for i in 1..100]`: `alpha = 0.05` gives `var = -0.096` and `es = -0.098` (`k = 5`, an integer
   `alpha N`); `alpha = 0.025` gives `var = -0.098` and `es = -0.0992` (`k = 3`, `alpha N = 2.5`: `(-0.100 - 0.099 + 0.5 * -0.098) / 2.5`).
 
+The empirical pair of a sample is the order statistic and the empirical tail integral of the technical report (`11-market.tex`, subsection "Value-at-risk and expected shortfall estimators", paragraph "Historical simulation, age-weighted and filtered").
+
+```math
+\widehat v=r_{(k)},\qquad \widehat e=\frac{\sum_{i\lt k}r_{(i)}+(\alpha N-(k-1))\,r_{(k)}}{\alpha N},\qquad k=\lceil\alpha N\rceil.
+```
+
+Here $`r_{(1)}\le\dots\le r_{(N)}`$ are the sorted returns and $`k=\lceil\alpha N\rceil`$; when $`\alpha N`$ is not an integer the $`k`$-th return carries the fractional weight $`\alpha N-(k-1)`$. Mapping to the signature: $`N`$ is `len(returns)`, $`\alpha`$ is `alpha`, $`r_{(i)}`$ is the $`i`$-th element of `returns` sorted ascending, $`\widehat v`$ is `var` and $`\widehat e`$ is `es`. The equation is the invariant `var = r(k)`, `es = (sum_{i<k} r(i) + (alpha N - (k - 1)) r(k)) / (alpha N)` of the function, written as a display; `historical_var_es` applies it to `returns[-window:]`.
+
 ### `riskvalidation.market.conventions.var_es_from_distribution`
 
 ```python
@@ -129,6 +139,14 @@ def var_es_from_distribution(ppf: Callable[[np.ndarray], np.ndarray], alpha: flo
   definition of A.0); `es <= var`; for a location-scale family the result is affine in the location and scale.
 - Golden: (formula of A.2 row 4, `es = mu - sigma phi(z)/alpha` with `z = Phi^-1(alpha)`) the standard normal at `alpha = 0.01` gives
   `var = -2.326348` and `es = -2.665214`; at `alpha = 0.025` it gives `var = -1.959964` and `es = -2.337803` (tolerance `1e-5`).
+
+The pair that the function computes is the definition of value at risk and expected shortfall of the technical report (section "Methods: market risk: value at risk, expected shortfall and their back-tests", file `11-market.tex`, the opening definition): the left-continuous inverse of the distribution function at the tail level and its tail integral.
+
+```math
+v_t=F_t^{-1}(\alpha),\qquad e_t=\frac1\alpha\int_0^\alpha F_t^{-1}(u)\,\mathrm{d}u\;\le\;v_t.
+```
+
+Here $`F_t`$ is the distribution function of the return $`y_t`$ given everything observed before day $`t`$, $`\alpha`$ the tail level, $`v_t`$ the value at risk and $`e_t`$ the expected shortfall, both negative in practice. Mapping to the signature: $`F_t^{-1}`$ is `ppf`, $`\alpha`$ is `alpha`, $`v_t`$ is the first element `var` of the result and $`e_t`$ the second, `es`; the integral over $`u`$ is the Gauss-Legendre quadrature with `n_nodes` nodes. The invariant `es = (1/alpha) integral_0^alpha ppf(u) du` above is the second member of the equation.
 
 ## Module `riskvalidation/market/historical.py`
 
@@ -145,6 +163,14 @@ def age_weights(lam: float, k: int) -> np.ndarray: ...
 - Invariants: `w_i = (1 - lam) / (1 - lam^k) * lam^(i-1)` for `i = 1..k` (A.2 row 2); the weights sum to 1 and decrease in `i`.
 - Golden: `lam = 0.98`, `k = 100` (the worked example of Boudoukh, Richardson and Whitelaw 1998 in A.2 row 2) gives `w_1 = 0.023058`
   and a sum of 1.
+
+The weights of the age-weighted historical simulation are the geometrically decaying, normalised weights of the technical report (`11-market.tex`, subsection "Value-at-risk and expected shortfall estimators", paragraph "Historical simulation, age-weighted and filtered").
+
+```math
+w_i=\frac{1-\lambda}{1-\lambda^{K}}\,\lambda^{\,i-1},\qquad i=1,\dots,K,\qquad\sum_{i=1}^{K}w_i=1.
+```
+
+Here $`w_i`$ is the weight of the return observed $`i`$ days ago, $`\lambda`$ the decay and $`K`$ the number of weights. Mapping to the signature: $`\lambda`$ is `lam`, $`K`$ is `k`, and $`w_i`$ is element `i-1` of the result (index 0 is the return observed one day ago). The form agrees with the invariant `w_i = (1 - lam) / (1 - lam^k) * lam^(i-1)` of the page; the sum of the weights is the invariant "the weights sum to 1".
 
 ### `riskvalidation.market.historical.historical_var_es`
 
@@ -187,6 +213,14 @@ def filtered_hs_var_es(std_residuals: np.ndarray, mu_next: float, sigma_next: fl
   result scales linearly with `sigma_next`; `ValueError` for `sigma_next <= 0`.
 - Golden: `std_residuals = [-2, -1, 0, 1, 2]`, `mu_next = 0`, `sigma_next = 0.01`, `alpha = 0.2` gives `(-0.02, -0.02)` (`k = 1`).
 
+The scenarios of filtered historical simulation rescale each standardised residual to the forecast conditional mean and scale (technical report, `11-market.tex`, subsection "Value-at-risk and expected shortfall estimators", paragraph "Historical simulation, age-weighted and filtered").
+
+```math
+r^{*}_{T+1,s}=\mu_{T+1}+\sigma_{T+1}\,z_s,\qquad z_t=\frac{r_t-\mu_t}{\sigma_t}.
+```
+
+Here $`z_t`$ is the standardised residual of day $`t`$ (the conditional mean $`\mu_t`$ removed, so the mean is not counted twice), $`\mu_{T+1}`$ and $`\sigma_{T+1}`$ are the one-step conditional mean and scale, and $`r^{*}_{T+1,s}`$ is scenario $`s`$; the pair is read from the scenarios by the empirical estimator of `var_es_from_sample`. Mapping to the signature: $`z_s`$ is element `s` of `std_residuals` (the second member defines what the caller supplies), $`\mu_{T+1}`$ is `mu_next`, $`\sigma_{T+1}`$ is `sigma_next`, and the scenarios are the array passed to `var_es_from_sample(scenarios, alpha)`. Every residual is used once, without a random bootstrap (decision D-4).
+
 ### `riskvalidation.market.historical.volatility_updated_hs_var_es`
 
 ```python
@@ -214,6 +248,15 @@ def delta_normal_var_es(mu: float, sigma: float, alpha: float) -> tuple[float, f
   `es <= var`; affine in `mu` and linear in `sigma`.
 - Golden: `(mu, sigma, alpha) = (0, 1, 0.01)` gives `(-2.326348, -2.665214)`; `(0, 1, 0.025)` gives `(-1.959964, -2.337803)`.
 
+The delta-normal pair is the normal quantile and the normal tail integral, obtained from the definition by the substitution $`z=\Phi^{-1}(u)`$ (technical report, `11-market.tex`, subsection "Value-at-risk and expected shortfall estimators", paragraph "Parametric estimators: delta-normal, Cornish-Fisher and the exponentially weighted average").
+
+```math
+\widehat v=\mu+\Phi^{-1}(\alpha)\,\sigma,\qquad
+\widehat e=\mu+\frac{\sigma}{\alpha}\int_{-\infty}^{\Phi^{-1}(\alpha)}z\,\varphi(z)\,\mathrm{d}z=\mu-\sigma\,\frac{\varphi\!\left(\Phi^{-1}(\alpha)\right)}{\alpha}.
+```
+
+Here $`\Phi`$ and $`\varphi`$ are the standard normal distribution function and density; the second equality holds because $`z\varphi(z)=-\varphi'(z)`$. Mapping to the signature: $`\mu`$ is `mu`, $`\sigma`$ is `sigma`, $`\alpha`$ is `alpha`, $`\widehat v`$ is `var` and $`\widehat e`$ is `es`. The last member is the invariant `es = mu - sigma * phi(Phi^-1(alpha)) / alpha` of the page.
+
 ### `riskvalidation.market.parametric.cornish_fisher_var`
 
 ```python
@@ -235,6 +278,18 @@ def cornish_fisher_var(mu: float, sigma: float, skew: float, excess_kurtosis: fl
 - Golden: (formula of A.2 row 5) `alpha = 0.01`, `S = -0.5`, `Ke = 1.0` gives `z_cf = -2.833709` and `valid = True`; `S = -3`, `Ke = 20` gives `z_cf = -5.821010` and
   `valid = False`.
 
+The Cornish-Fisher quantile corrects the normal quantile for the skewness and the excess kurtosis, and the derivative of the map decides the validity flag (technical report, `11-market.tex`, subsection "Value-at-risk and expected shortfall estimators", paragraph "Parametric estimators: delta-normal, Cornish-Fisher and the exponentially weighted average").
+
+```math
+z_{CF}=z+\frac{(z^2-1)S}{6}+\frac{(z^3-3z)K_e}{24}-\frac{(2z^3-5z)S^2}{36},\qquad z=\Phi^{-1}(\alpha),\qquad\widehat v=\mu+z_{CF}\,\sigma,
+```
+
+```math
+\frac{\mathrm{d} z_{CF}}{\mathrm{d} z}=1+\frac{2zS}{6}+\frac{(3z^2-3)K_e}{24}-\frac{(6z^2-5)S^2}{36}.
+```
+
+Here $`S`$ is the skewness and $`K_e`$ the excess kurtosis of the window. Mapping to the signature: $`S`$ is `skew`, $`K_e`$ is `excess_kurtosis`, $`\mu`$ and $`\sigma`$ are `mu` and `sigma`, $`\alpha`$ is `alpha`, $`z_{CF}`$ is the field `z_cf` and $`\widehat v`$ is the field `var` of `CornishFisher`. The derivative must be positive at every point of $`[\Phi^{-1}(\alpha),0]`$, checked on a grid of 201 points; that check is the field `valid` (decision D-6). Both equations are the formulas the invariants above state in code spans.
+
 ### `riskvalidation.market.parametric.ewma_variance`
 
 ```python
@@ -247,6 +302,14 @@ def ewma_variance(returns: np.ndarray, lam: float, initial_variance: float) -> n
   positive when `initial_variance > 0`; `ValueError` for `initial_variance <= 0`.
 - Golden: `returns = [0.02]`, `lam = 0.94`, `initial_variance = 0.0001` gives `[0.0001, 0.000118]`.
 
+The exponentially weighted moving average updates the variance recursively with the decay $`\lambda`$, and the effective memory is the number of days after which an observation keeps a share $`\epsilon`$ of its weight (technical report, `11-market.tex`, subsection "Value-at-risk and expected shortfall estimators", paragraph "Parametric estimators: delta-normal, Cornish-Fisher and the exponentially weighted average").
+
+```math
+\sigma^2_{t+1\mid t}=\lambda\,\sigma^2_{t\mid t-1}+(1-\lambda)\,r_t^2,\qquad K=\frac{\ln\epsilon}{\ln\lambda}.
+```
+
+Here $`\sigma^2_{t+1\mid t}`$ is the variance forecast for day $`t+1`$ after observing $`r_t`$; the mean is assumed to be zero, which is part of the method. Mapping to the signature of `ewma_variance`: $`\lambda`$ is `lam`, $`r_t`$ is an element of `returns`, $`\sigma^2_{t\mid t-1}`$ at the start of the recursion is `initial_variance` (element 0 of the result), and $`\sigma^2_{t+1\mid t}`$ is element `t+1` of the result. Mapping for `ewma_effective_days`: $`\epsilon`$ is `tolerance`, $`\lambda`$ is `lam` and $`K`$ is the returned number of days (the second member, see that function).
+
 ### `riskvalidation.market.parametric.ewma_effective_days`
 
 ```python
@@ -256,6 +319,8 @@ def ewma_effective_days(lam: float, tolerance: float) -> float: ...
 - Units: `lam` in (0, 1), `tolerance` in (0, 1); the result a number of days (a float).
 - Invariants: `K = ln(tolerance) / ln(lam)` (A.2 row 6); increasing in `lam`.
 - Golden: `(0.94, 0.01)` gives `74.4` and `(0.97, 0.01)` gives `151.2` (74.427 and 151.191); the dossier states 74 days and 151 days at 1 percent, the integer parts.
+
+The effective memory $`K=\ln\epsilon/\ln\lambda`$ is the second member of the equation displayed under `ewma_variance` (technical report, `11-market.tex`, same paragraph), with $`\epsilon`$ the share of its initial weight that an observation keeps, `tolerance`, and $`\lambda`$ the decay, `lam`; the result is $`K`$ as a float.
 
 ### `riskvalidation.market.parametric.ewma_var_es`
 
@@ -290,6 +355,18 @@ class GarchFit:
   recursion is `sigma2_t = omega + (alpha + gamma * 1{eps_{t-1} < 0}) eps_{t-1}^2 + beta sigma2_{t-1}` (row 8); for `"egarch"` it is `ln sigma2_t = omega + beta ln sigma2_{t-1} + theta z_{t-1} + gamma (|z_{t-1}| - E|z_{t-1}|)` (row 9); `nu > 2` for Student-t
   innovations (unit variance).
 
+The three conditional-variance recursions that `kind` selects are the GARCH(1,1), the GJR extension and the exponential model of the technical report (`11-market.tex`, subsection "Value-at-risk and expected shortfall estimators", paragraph "Volatility models and extreme value theory").
+
+```math
+\begin{aligned}
+\sigma_t^2&=\omega+\alpha_1\varepsilon_{t-1}^2+\beta_1\sigma_{t-1}^2,
+\\ \sigma_t^2&=\omega+\left(\alpha_1+\gamma\,\mathbf{1}\lbrace\varepsilon_{t-1}\lt 0\rbrace\right)\varepsilon_{t-1}^2+\beta_1\sigma_{t-1}^2,
+\\ \ln\sigma_t^2&=\omega+\beta\ln\sigma_{t-1}^2+\theta z_{t-1}+\gamma\left(|z_{t-1}|-\mathbb{E}|z_{t-1}|\right).
+\end{aligned}
+```
+
+Here $`\varepsilon_t=r_t-\mu`$ is the shock of day $`t`$ and $`z_t=\varepsilon_t/\sigma_t`$ the standardised shock; the first line is `kind = "garch"`, the second `"gjr"` and the third `"egarch"`. Mapping to the fields of `GarchFit`: $`\omega`$ is `params["omega"]`, $`\alpha_1`$ is `params["alpha[1]"]`, $`\beta_1`$ and $`\beta`$ are `params["beta[1]"]`, $`\mu`$ is `params["mu"]` and the Student-$`t`$ degrees of freedom $`\nu`$ is `params["nu"]`; in the GJR line $`\gamma`$ is `params["gamma[1]"]`. For the exponential model the keys follow the `arch` package: the magnitude coefficient $`\gamma`$ of the third line is `params["alpha[1]"]` and the sign coefficient $`\theta`$ is `params["gamma[1]"]` (the module docstring of `riskvalidation/market/garch.py`; the keys of the exponential model are not listed on this page). The second and third lines are the recursions of rows 8 and 9 that the invariant above writes in code spans; the first is the recursion whose domain (`omega > 0`, `alpha >= 0`, `beta >= 0`, `alpha + beta < 1`) the invariant states.
+
 ### `riskvalidation.market.garch.fit_garch`
 
 ```python
@@ -310,6 +387,18 @@ def garch_var_es_forecast(fit: GarchFit, returns: np.ndarray, alpha: float) -> t
 - Invariants: `var = mu + sigma_{t+1} q_alpha` and `es = mu + sigma_{t+1} * (1/alpha) integral_0^alpha q_u du` with `q` the quantile function of the unit-variance innovation (A.0); `es <= var`; for
   `innovation = "normal"` the result equals `delta_normal_var_es(mu, sigma_{t+1}, alpha)`.
 - Golden: `innovation = "normal"`, `mu = 0`, `sigma_{t+1} = 0.01`, `alpha = 0.01` gives `(-0.023263, -0.026652)` (the A.2 row 4 formula).
+
+The forecast of the pair scales the quantile and the tail integral of the unit-variance innovation by the one-step volatility, and for the Student-$`t`$ innovation the tail integral has a closed form (technical report, `11-market.tex`, subsection "Value-at-risk and expected shortfall estimators", paragraph "Volatility models and extreme value theory").
+
+```math
+\widehat v=\mu+\sigma_{t+1}\,q_\alpha,\qquad\widehat e=\mu+\sigma_{t+1}\,\frac1\alpha\int_0^\alpha q_u\,\mathrm{d}u,
+```
+
+```math
+\frac1\alpha\int_0^\alpha q_u\,\mathrm{d}u=-\frac{f_\nu(t_\alpha)}{\alpha}\,\frac{\nu+t_\alpha^{2}}{\nu-1}\sqrt{\frac{\nu-2}{\nu}},\qquad t_\alpha=t_\nu^{-1}(\alpha).
+```
+
+Here $`q`$ is the quantile function of the unit-variance innovation (for the Student-$`t`$ innovation $`q_\alpha=t_\nu^{-1}(\alpha)\sqrt{(\nu-2)/\nu}`$), $`f_\nu`$ is the Student-$`t`$ density with $`\nu`$ degrees of freedom and $`t_\nu^{-1}`$ its quantile function. Mapping to the signature: $`\mu`$ is the filter's one-step mean: `fit.params["mu"]` when the fit has a constant mean, 0 when `mean = "zero"`, $`\sigma_{t+1}`$ is the one-step volatility read off the filter run through `returns`, $`\alpha`$ is `alpha`, $`\nu`$ is `fit.params["nu"]`, $`\widehat v`$ is `var` and $`\widehat e`$ is `es` of the result. The first equation is the invariant `var = mu + sigma_{t+1} q_alpha`, `es = mu + sigma_{t+1} * (1/alpha) integral_0^alpha q_u du`; for `innovation = "normal"` the integral reduces to the normal tail integral of `delta_normal_var_es`, which is the stated invariant.
 
 ## Module `riskvalidation/market/evt.py`
 
@@ -352,6 +441,15 @@ def evt_var_es(fit: GpdFit, q: float) -> tuple[float, float | None]: ...
 - Invariants: `z_q = u + (beta/xi) * ((n/N_u (1-q))^(-xi) - 1)` and `es_q = z_q/(1-xi) + (beta - xi u)/(1-xi)` for `xi < 1` (A.2 row 10); `es_q >= z_q` for `xi in [0, 1)`;
   `xi >= 1` gives `es_q = None` and the caller records the day in `es_undefined_days`, never a number.
 - Golden: (formula of A.2 row 10) `u = 1`, `beta = 1`, `xi = 0.5`, `n = 1000`, `N_u = 100`, `q = 0.99` gives `z_q = 5.324555` and `es_q = 11.649111`.
+
+The conditional extreme-value quantile and expected shortfall of the standardised loss residuals follow from the generalised Pareto tail above a threshold (technical report, `11-market.tex`, subsection "Value-at-risk and expected shortfall estimators", paragraph "Volatility models and extreme value theory").
+
+```math
+\widehat z_q=u+\frac{\widehat\beta}{\widehat\xi}\left[\left(\frac n{N_u}(1-q)\right)^{-\widehat\xi}-1\right],\qquad
+\widehat{\operatorname{ES}}_q=\frac{\widehat z_q}{1-\widehat\xi}+\frac{\widehat\beta-\widehat\xi u}{1-\widehat\xi}\quad(\widehat\xi\lt 1).
+```
+
+Here $`n`$ is the number of residuals, $`N_u`$ the number above the threshold $`u`$, and $`\widehat\beta`$ and $`\widehat\xi`$ the fitted scale and shape. Mapping to the signature: $`u`$ is `fit.threshold`, $`\widehat\beta`$ is `fit.beta`, $`\widehat\xi`$ is `fit.xi`, $`n`$ is `fit.n`, $`N_u`$ is `fit.n_exceed`, $`q`$ is `q`, $`\widehat z_q`$ is `z_q` (the first element of the result) and $`\widehat{\operatorname{ES}}_q`$ is `es_q` (the second). When $`\widehat\xi\ge1`$ the tail mean is infinite and `es_q` is `None`. The equation is the invariant `z_q = u + (beta/xi) * ((n/N_u (1-q))^(-xi) - 1)`, `es_q = z_q/(1-xi) + (beta - xi u)/(1-xi)` of the function.
 
 ### `riskvalidation.market.evt.conditional_evt_forecast`
 
@@ -398,8 +496,19 @@ class CaviarFit:
 ```
 
 - Units: parameters in return units; `tick_loss` the sum over the estimation sample.
-- Invariants: `sav`: `f_t = b1 + b2 f_{t-1} + b3 |y_{t-1}|`; `as`: `f_t = b1 + b2 f_{t-1} + b3 (y_{t-1})^+ + b4 (y_{t-1})^-` (A.2 row 11); UNVERIFIED: the dossier does not define `(y)^-`
-  (Engle and Manganelli's convention, `-min(y, 0)`, is not confirmed in the dossier). `n_starts >= 2` (the objective is non-convex: multiple starts are needed, A.2 rung 8).
+- Invariants: `sav`: `f_t = b1 + b2 f_{t-1} + b3 |y_{t-1}|`; `as`: `f_t = b1 + b2 f_{t-1} + b3 (y_{t-1})^+ + b4 (y_{t-1})^-` (A.2 row 11); `(y)^- = -min(y, 0)`, Engle and Manganelli's convention, which the engine implements (`caviar._regressors`) and the technical report states; the dossier does not define it.
+  `n_starts >= 2` (the objective is non-convex: multiple starts are needed, A.2 rung 8).
+
+The two CAViaR specifications `sav` and `as` model the value at risk $`f_t`$ directly as an autoregression on its own past and on the last return (technical report, `11-market.tex`, subsection "CAViaR and the score-driven models").
+
+```math
+\begin{aligned}
+f_t&=b_1+b_2f_{t-1}+b_3|y_{t-1}|,
+\\ f_t&=b_1+b_2f_{t-1}+b_3\,(y_{t-1})^{+}+b_4\,(y_{t-1})^{-},
+\end{aligned}
+```
+
+with $`(y)^+=\max(y,0)`$ and $`(y)^-=-\min(y,0)`$ (the report states the convention that the invariant above marks UNVERIFIED in the dossier). Mapping to the fields: the first line is `spec = "sav"` and the second `spec = "as"`, the coefficients $`b_1,\dots,b_3`$ (and $`b_4`$ for `as`) are the entries of `params` (a vector of 3 or of 4 entries, numbered as the coefficients), $`f_t`$ is the VaR path in the return convention and $`y_t`$ is the return series passed to the fit.
 
 ### `riskvalidation.market.caviar.fit_caviar`
 
@@ -410,6 +519,14 @@ def fit_caviar(y: np.ndarray, alpha: float, spec: str = "sav", n_starts: int = 2
 - Units: `y` (N,) returns before the forecast day, `N >= 500`; `spec` in `{"sav", "as"}`.
 - Invariants: the parameters minimise the tick loss `sum_t (alpha - 1{y_t < f_t})(y_t - f_t)` (A.2 row 11) over `n_starts` random starts; the reported `tick_loss` is the best found and does not
   exceed the tick loss of the constant empirical-quantile benchmark; same inputs and seed give the same fit.
+
+The coefficients minimise the tick loss, whose expected value is minimised by the true quantile (technical report, `11-market.tex`, subsection "CAViaR and the score-driven models").
+
+```math
+\sum_t\left(\alpha-\mathbf{1}\lbrace y_t\lt f_t\rbrace\right)(y_t-f_t).
+```
+
+Here $`f_t`$ is the specification of `spec` evaluated at the coefficients and $`y_t`$ the return of day $`t`$. Mapping to the signature: $`\alpha`$ is `alpha`, $`y_t`$ is `y`, the sum runs over the estimation sample and its minimum is the field `tick_loss` of the result; the minimisation uses `n_starts` starts, the first of them the constant empirical-quantile benchmark, which is why the reported loss never exceeds that of a constant. The summand is the function `scoring.tick_loss`.
 
 ### `riskvalidation.market.caviar.caviar_var_forecast`
 
@@ -435,6 +552,18 @@ def caviar_es_forecast(fit: CaviarFit, y: np.ndarray) -> float: ...
   The equations are confirmed against the restatement only (the primary text was not retrieved: UNVERIFIED).
 - Golden: none (a fit has no closed form); the test is the invariant above, with the recursion re-run by explicit loops.
 
+The expected-shortfall extension of Taylor writes the expected shortfall as the value at risk minus a nonnegative gap that is updated only after an exceedance, and estimates it by maximising an asymmetric Laplace likelihood (technical report, `11-market.tex`, subsection "CAViaR and the score-driven models").
+
+```math
+x_t=\begin{cases}\gamma_0+\gamma_1\left(\mathrm{VaR}_{t-1}-r_{t-1}\right)+\gamma_2\,x_{t-1}&r_{t-1}\le\mathrm{VaR}_{t-1},\\x_{t-1}&\text{otherwise},\end{cases}
+```
+
+```math
+f(r)=\frac{\alpha-1}{\operatorname{ES}_t}\exp\!\left(\frac{(r-\mathrm{VaR}_t)\left(\alpha-\mathbf{1}\lbrace r\le\mathrm{VaR}_t\rbrace\right)}{\alpha\,\operatorname{ES}_t}\right),\qquad \operatorname{ES}_t=\mathrm{VaR}_t-x_t.
+```
+
+Here $`x_t`$ is the gap between the value at risk and the expected shortfall and $`f`$ the asymmetric Laplace density that is maximised. Mapping to the signature and the invariant above: $`\gamma_0,\gamma_1,\gamma_2`$ are `g0`, `g1`, `g2`, $`\mathrm{VaR}_t`$ is the VaR path of the `CaviarFit` passed in, $`r_t`$ is the series `y`, $`\alpha`$ is `fit.alpha`, and the result is $`\operatorname{ES}_{T+1}=\mathrm{VaR}_{T+1}-x_{T+1}`$ in the return convention. The report states that the estimation is two-step, the value-at-risk path of the tick-loss fit fixed and the likelihood maximised over $`(\gamma_0,\gamma_1,\gamma_2)`$ with $`\gamma_0,\gamma_1\ge0`$ and $`0\le\gamma_2\lt 1`$, which is decision D-10 of the invariant.
+
 ### `riskvalidation.market.caviar.dynamic_quantile_statistic`
 
 ```python
@@ -445,6 +574,14 @@ def dynamic_quantile_statistic(hits: np.ndarray, var: np.ndarray, alpha: float, 
 - Invariants: `p_value` in [0, 1]; the statistic is the Wald-type quadratic form of the regression of `hits - alpha` on a constant, `lags` lagged hits and the contemporaneous VaR, `Hit' X (X'X)^+ X' Hit / (alpha (1 - alpha))`, with chi-square degrees of freedom equal to the
   rank of `X` (`lags + 2` in general; confirmed on secondary sources only, the primary text of Engle and Manganelli is UNVERIFIED). The asymptotic p-value is oversized at the production configurations (about 0.099 at alpha 0.01 and
   T = 250, 0.082 at alpha 0.025 and T = 250, 0.143 at alpha 0.01 and T = 750, on correct i.i.d. hits at the 5 percent level), so the row of the test (`validation.market.dynamic_quantile_test`) does not use it for its light.
+
+The dynamic quantile statistic is the quadratic form of the regression of the hits on a constant, their lags and the value at risk (technical report, `11-market.tex`, subsection "Back-tests of value at risk and expected shortfall", paragraph "Coverage, independence and duration").
+
+```math
+DQ=\frac{\mathrm{Hit}'X\,(X'X)^{+}X'\,\mathrm{Hit}}{\alpha(1-\alpha)}.
+```
+
+Here $`\mathrm{Hit}_t=\mathcal{I}_t-\alpha`$ with $`\mathcal{I}_t`$ the exceedance indicator, $`X_t=(1,\mathrm{Hit}_{t-1},\dots,\mathrm{Hit}_{t-4},\mathrm{VaR}_t)`$ the row of regressors of day $`t`$ and $`(X'X)^{+}`$ the pseudo-inverse; the statistic is asymptotically chi-square with the rank of $`X`$ as degrees of freedom. Mapping to the signature: $`\mathcal{I}_t`$ is `hits[t]`, $`\mathrm{VaR}_t`$ is `var[t]`, $`\alpha`$ is `alpha`, the number of lagged hits (four in the report) is `lags`, and $`DQ`$ is the first element `statistic` of the result. The form agrees with the invariant `Hit' X (X'X)^+ X' Hit / (alpha (1 - alpha))`, where `Hit` is `hits - alpha`.
 
 ## Module `riskvalidation/market/gas_fz.py`
 
@@ -464,8 +601,20 @@ class GasFzFit:
 ```
 
 - Units: parameters in the units of the recursion; `mean_fz0` the average FZ0 loss of A.1.
-- Invariants: the objective is the average FZ0 loss (A.1, arXiv 1707.05108 eq. 6); every fitted path has `e_t <= v_t < 0`. UNVERIFIED: dossier 05 A.1 states only that the models are dynamic, GAS-type and estimated
-  on the FZ0 loss; the score-driven recursions themselves are not transcribed there; U8-E reads Patton, Ziegel and Chen (2019, arXiv 1707.05108) before transcription.
+- Invariants: the objective is the average FZ0 loss (A.1, arXiv 1707.05108 eq. 6); every fitted path has `e_t <= v_t < 0`. The recursions are transcribed from Patton, Ziegel and Chen (2019, arXiv 1707.05108) in the engine module
+  `riskvalidation/market/gas_fz.py`: one-factor eqs 17 to 20 (`params = [beta, gamma, a, b]`), two-factor eqs 9 to 16 (`params = [w_v, w_e, B_vv, B_ee, A_vv, A_ve, A_ev, A_ee]`), hybrid eq 27.
+
+The one-factor recursion ties the pair to one dynamic factor $`\kappa_t`$ driven by the score of the FZ0 loss, and the hybrid recursion adds the logarithm of the absolute return (technical report, `11-market.tex`, subsection "CAViaR and the score-driven models").
+
+```math
+\begin{aligned}
+&v_t=a\,e^{\kappa_t},\quad e_t=b\,e^{\kappa_t},\quad b\lt a\lt 0,\qquad
+\kappa_{t+1}=\beta\kappa_t+\gamma\,\frac{-1}{e_t}\left(\frac1\alpha\mathbf{1}\lbrace y_t\le v_t\rbrace\,y_t-e_t\right),
+\\ &\kappa_{t+1}=\beta\kappa_t+\gamma\,\frac{-1}{e_t}\left(\frac1\alpha\mathbf{1}\lbrace y_t\le v_t\rbrace\,y_t-e_t\right)+\delta\ln|y_t|.
+\end{aligned}
+```
+
+The first line is `spec = "one-factor"` and the second, with the term $`\delta\ln|y_t|`$, is `spec = "hybrid"`; the intercept of both recursions is not identified under this loss and is fixed at zero. Mapping to the fields: $`\alpha`$ is `alpha`, $`y_t`$ is the estimation series, the coefficients are `params = [beta, gamma, a, b]` for the one-factor model and `[beta, gamma, delta, a, b]` for the hybrid, the order of the engine module `riskvalidation/market/gas_fz.py`, and $`v_t`$, $`e_t`$ are the VaR and ES path with $`e_t\le v_t\lt 0`$. The objective is `mean_fz0`, the average FZ0 loss of `scoring.fz0_loss`. The two-factor specification has no labelled equation in the report (it is described in prose), so none is given here.
 
 ### `riskvalidation.market.gas_fz.fit_gas_fz`
 
@@ -493,8 +642,9 @@ def fit_hybrid_garch_fz(y: np.ndarray, alpha: float, n_starts: int = 20, seed: i
 ```
 
 - Units: as `fit_gas_fz`; the fit has `spec = "hybrid"`.
-- Invariants: a GARCH volatility filter drives the (VaR, ES) pair and the parameters minimise the average FZ0 loss (A.1: "a hybrid GARCH-FZ"); `es <= var < 0` on every day of the fitted path; UNVERIFIED as for `GasFzFit`.
+- Invariants: the one-factor recursion of `GasFzFit` plus the term `delta ln|y_t|` drives the (VaR, ES) pair (the hybrid GAS/GARCH model of Patton, Ziegel and Chen 2019, eq. 27; A.1: "a hybrid GARCH-FZ"); no separate GARCH filter is fitted; `params = [beta, gamma, delta, a, b]`; the parameters minimise the average FZ0 loss; `es <= var < 0` on every day of the fitted path.
 
+The recursion of a fit with `spec = "hybrid"` is the second line of the equation displayed under `GasFzFit`: the one-factor recursion plus $`\delta\ln|y_t|`$ (technical report, `11-market.tex`, subsection "CAViaR and the score-driven models"), with the coefficient $`\delta`$ an additional entry of `params`.
 ## Module `riskvalidation/market/scoring.py`
 
 The FZ0 and tick losses and the comparison tests (dossier 05 A.1, B.6).
@@ -511,6 +661,18 @@ def fz0_loss(y: np.ndarray, v: np.ndarray, e: np.ndarray, alpha: float) -> np.nd
 - Golden: `(y, v, e, alpha) = (-0.03, -0.02, -0.025, 0.01)` gives `36.111121`; `(0.01, -0.02, -0.03, 0.025)` gives `-3.839891`; `(0.0, -0.02, -0.02, 0.01)` gives `-3.912023` (`log 0.02`). Reduction: the general FZ loss with `G1 = 0`,
   `G2 = -1/x`, `calG2 = -log(-x)` equals `fz0_loss` at every point (tolerance `1e-12`).
 
+The FZ0 loss is the member of the Fissler-Ziegel class of strictly consistent losses for the pair with $`G_1=0`$, $`G_2(x)=-1/x`$ and $`\mathcal{G}_2(x)=-\ln(-x)`$ (technical report, `11-market.tex`, subsection "Value-at-risk and expected shortfall estimators", paragraph "The joint scoring rule").
+
+```math
+L_{FZ}(Y,v,e;\alpha)=\left(\mathbf{1}\lbrace Y\le v\rbrace-\alpha\right)\left(G_1(v)-G_1(Y)\right)+G_2(e)\Big(e-v+\frac1\alpha\mathbf{1}\lbrace Y\le v\rbrace(v-Y)\Big)-\mathcal{G}_2(e),
+```
+
+```math
+L_{FZ0}(Y,v,e;\alpha)=-\frac1{\alpha e}\,\mathbf{1}\lbrace Y\le v\rbrace\,(v-Y)+\frac ve+\ln(-e)-1.
+```
+
+Here $`G_1`$ is weakly increasing, $`G_2`$ strictly increasing and positive, and $`\mathcal{G}_2'=G_2`$; the choice above is the only one for which the differences of the loss between two forecasts are homogeneous of degree zero in the scale of the data, which gives the second equation. Mapping to the signature: $`Y`$ is `y`, $`v`$ is `v`, $`e`$ is `e`, $`\alpha`$ is `alpha`, and $`L_{FZ0}`$ is the element of the result for the same day. The second equation is the invariant `L = -(1/(alpha e)) 1{y <= v} (v - y) + v/e + log(-e) - 1`, and the first is the general loss that the invariant calls the FZ loss of eq. 4, against which the reduction golden is checked.
+
 ### `riskvalidation.market.scoring.tick_loss`
 
 ```python
@@ -520,6 +682,8 @@ def tick_loss(y: np.ndarray, v: np.ndarray, alpha: float) -> np.ndarray: ...
 - Units: return convention, same shape; the result the per-day tick loss (decimals, nonnegative).
 - Invariants: `(alpha - 1{y < v})(y - v)` (A.2 row 11); nonnegative; zero at `y = v`.
 - Golden: `(y, v, alpha) = (-0.03, -0.02, 0.01)` gives `0.0099`; `(-0.01, -0.02, 0.01)` gives `0.0001`.
+
+The per-day value is the summand of the tick-loss objective displayed under `fit_caviar` (technical report, `11-market.tex`, subsection "CAViaR and the score-driven models"): $`\left(\alpha-\mathbf{1}\lbrace y_t\lt f_t\rbrace\right)(y_t-f_t)`$ with $`y_t`$ the argument `y`, $`f_t`$ the argument `v` and $`\alpha`$ the argument `alpha`.
 
 ### `riskvalidation.market.scoring.mean_scores`
 
@@ -559,6 +723,15 @@ def diebold_mariano(loss_a: np.ndarray, loss_b: np.ndarray, lags: int) -> DmResu
   `ValueError` if `d` has zero spread (the statistic is undefined) or `T <= lags + 1`; the two series must be defined on the same days.
 - Golden: `d = [0.1, -0.05, 0.2, 0.1, 0.0, 0.15]`, `lags = 0` gives `DM = 2.401922` and `p_value = 0.016309` (the document test recomputes every `dm` row of the fixture from its stated series this way).
 
+The comparison statistic divides the mean loss difference by the Bartlett long-run variance with $`h`$ lags (technical report, `11-market.tex`, subsection "Back-tests of value at risk and expected shortfall", paragraph "Comparison, eligibility and the champion").
+
+```math
+DM=\frac{\bar d}{\sqrt{\widehat{LRV}/T}},\qquad
+\widehat{LRV}=g_0+2\sum_{j=1}^{h}\Big(1-\frac j{h+1}\Big)g_j,\qquad g_j=\frac1T\sum_t(d_t-\bar d)(d_{t-j}-\bar d),
+```
+
+with $`d_t=L_t^{A}-L_t^{B}`$ the difference of the losses of the two models and the $`p`$-value $`p=2(1-\Phi(|DM|))`$. Mapping to the signature: $`L^{A}`$ is `loss_a`, $`L^{B}`$ is `loss_b`, $`h`$ is `lags`, $`T`$ is `n`, $`\bar d`$ is `mean_diff`, $`DM`$ is `statistic` and $`p`$ is `p_value`; a negative `mean_diff` means model $`A`$ has the lower loss, and with $`h=0`$ the long-run variance is the sample variance of $`d_t`$. The equation is the invariant `DM = mean(d) / sqrt(LRV / T)` with `LRV = g0 + 2 sum_{j=1}^{lags} (1 - j/(lags+1)) g_j`.
+
 ### `riskvalidation.market.scoring.model_confidence_set`
 
 ```python
@@ -589,6 +762,14 @@ def binomial_cumulative_probability(k: int, n: int, p: float) -> float: ...
 - Units: counts and a probability; the result `P(X <= k)`, `X ~ Bin(n, p)`, in [0, 1].
 - Invariants: `sum_{i=0}^{k} C(n,i) p^i (1-p)^(n-i)` (D.4); nondecreasing in `k`; 1 at `k = n`.
 - Golden: (MAR32.9 Table 1, dossier 01 D.4; `n = 250`, `p = 0.01`, in percent to two decimals) `k = 0..10` gives 8.11, 28.58, 54.32, 75.81, 89.22, 95.88, 98.63, 99.60, 99.89, 99.97, 99.99.
+
+The Basel zones are the cumulative binomial law of the exception count at true coverage (technical report, `11-market.tex`, subsection "Back-tests of value at risk and expected shortfall", paragraph "The traffic light").
+
+```math
+P(X\le x)=\sum_{i=0}^{x}\binom{n}{i}\,0.01^{\,i}\,0.99^{\,n-i},\qquad X\sim\mathrm{Bin}(250,0.01).
+```
+
+The report writes the equation for 250 days at 99 percent coverage; the function is the same sum with the count, the number of days and the probability as arguments. Mapping to the signature: $`x`$ is `k`, $`n`$ is `n`, the exceedance probability $`0.01`$ is `p`, and $`P(X\le x)`$ is the result; the invariant `sum_{i=0}^{k} C(n,i) p^i (1-p)^(n-i)` is the general form. The amber zone starts where this probability first reaches 95 percent and the red zone where it reaches 99.99 percent.
 
 ### `riskvalidation.market.frtb.traffic_light_zone`
 
@@ -643,6 +824,14 @@ def pla_spearman(hpl: np.ndarray, rtpl: np.ndarray) -> float: ...
   (MAR32.20: the most recent 250 trading days) or either has zero spread; invariant to any strictly increasing transform of either series.
 - Golden: `hpl = [0, 1, ..., 249]` and `rtpl` equal to `hpl` gives `1.0`; `rtpl` the reverse gives `-1.0`; `rtpl` equal to `hpl` with its first two values swapped gives `1 - 6 * 2 / (250 * (250^2 - 1)) = 0.999999` (the rank formula without ties).
 
+The Spearman statistic of the profit-and-loss attribution test is the Pearson correlation of the ranks of the two series (technical report, `11-market.tex`, subsection "Back-tests of value at risk and expected shortfall", paragraph "The desk tests of the framework and the desk generator").
+
+```math
+r_S=\frac{\operatorname{cov}(\operatorname{rk}R_{HPL},\operatorname{rk}R_{RTPL})}{\sigma_{\operatorname{rk}R_{HPL}}\,\sigma_{\operatorname{rk}R_{RTPL}}}.
+```
+
+Here $`R_{HPL}`$ is the hypothetical and $`R_{RTPL}`$ the risk-theoretical profit and loss over the same 250 days, and $`\operatorname{rk}`$ the rank with the average rank for ties. Mapping to the signature: $`R_{HPL}`$ is `hpl`, $`R_{RTPL}`$ is `rtpl` and $`r_S`$ is the returned float. The equation is the invariant `cov(R_HPL, R_RTPL) / (sigma_R_HPL sigma_R_RTPL)` of the function.
+
 ### `riskvalidation.market.frtb.pla_ks`
 
 ```python
@@ -654,6 +843,14 @@ def pla_ks(hpl: np.ndarray, rtpl: np.ndarray) -> float: ...
   count of steps, `gap = max_x |#{rtpl <= x} - #{hpl <= x}|`, and `KS = gap / 250`: the literal product `0.004 * a - 0.004 * b` gives `0.12000000000000002` for an exact 30-step gap, which would put a desk that MAR32.42
   classes as amber (KS not above 0.12) in red (review F5); `30 / 250` is exactly the float `0.12`. The supremum is taken over the union of the observations; symmetric in the two series; 0 for identical series; `ValueError` unless both have 250 finite observations.
 - Golden: `hpl = [0, 1, ..., 249]` and `rtpl = hpl + 0.5` give `0.004` (every ECDF step is shifted by one observation); `rtpl = hpl + 29.5` (a 30-step gap) gives exactly `0.12` and, with Spearman 1.0, the `pla_zone` amber; `rtpl = hpl + 30.5` (31 steps) gives `0.124`, red.
+
+The Kolmogorov-Smirnov distance of the attribution test compares the empirical distribution functions of the two series, whose step is $`0.004`$ for 250 observations (technical report, `11-market.tex`, same paragraph).
+
+```math
+KS=\sup_x\big|F_{RTPL}(x)-F_{HPL}(x)\big|,\qquad F(x)=0.004\,\#\lbrace\text{observations}\le x\rbrace.
+```
+
+Mapping to the signature: $`F_{HPL}`$ and $`F_{RTPL}`$ are the empirical distribution functions of `hpl` and `rtpl`, and $`KS`$ is the returned float. The report computes the distance as an exact integer count of steps, $`KS=\text{gap}/250`$, so that a value on a boundary is never moved by a floating-point quotient; this is the invariant `gap = max_x |#{rtpl <= x} - #{hpl <= x}|`, `KS = gap / 250` of the page, which agrees with the supremum above because $`F(x)=\#\lbrace\text{observations}\le x\rbrace/250`$.
 
 ### `riskvalidation.market.frtb.pla_zone`
 
@@ -685,6 +882,18 @@ def kupiec_pof(exceedances: np.ndarray, alpha: float, model_id: str | None = Non
   under `Bin(T, alpha)` (the dossier asks for "the exact binomial p-value" next to the asymptotic one and does not define the two-sided form); with `T = 250`, `p = 0.01` the expected count is 2.5 and the power is low (B.1), which the row's `notes` states.
 - Golden: `T = 250`, `x = 5`, `alpha = 0.01` gives `statistic = 1.956810`, `p_value = 0.161855`, `metric = 0.107812`, light green; `T = 250`, `x = 0` gives `statistic = 5.025168`, `p_value = 0.024982`; the critical value `chi2.ppf(0.95, 1) = 3.841`.
 
+Every coverage test of the module is a test of the statement that the exceedance indicators are independent Bernoulli variables with probability $`\alpha`$ given the past, or of one of its consequences (technical report, `11-market.tex`, subsection "Back-tests of value at risk and expected shortfall", paragraph "What a back-test asks"); the proportion-of-failures statistic compares the observed frequency with $`\alpha`$ by a likelihood ratio (same subsection, paragraph "Coverage, independence and duration").
+
+```math
+\mathcal{I}_t\mid\mathcal{F}_{t-1}\;\sim\;\mathrm{Bernoulli}(\alpha)\quad\text{independently},\qquad x=\sum_{t=1}^T\mathcal{I}_t,
+```
+
+```math
+LR_{POF}=-2\ln\frac{(1-\alpha)^{T-x}\alpha^{x}}{(1-\widehat\pi)^{T-x}\widehat\pi^{x}}\;\overset{d}{\longrightarrow}\;\chi^2_1.
+```
+
+Here $`\mathcal{I}_t=\mathbf{1}\lbrace\ell_t\gt \mathrm{VaR}_t\rbrace`$ is the exceedance indicator of day $`t`$ (the loss $`\ell_t=-y_t`$ and the value at risk as a positive loss number), $`\mathcal{F}_{t-1}`$ the information before day $`t`$, $`x`$ the number of exceedances and $`\widehat\pi=x/T`$ the observed frequency. Mapping to the signature: $`\mathcal{I}_t`$ is `exceedances[t]`, $`T`$ is `n` of the row and `len(exceedances)`, $`x`$ is `n_events`, $`\alpha`$ is `alpha`, $`\widehat\pi`$ is `x/T`, and $`LR_{POF}`$ is `statistic`. The second equation is the invariant `LR_POF = -2 ln[(1-p)^(T-x) p^x / ((1-pi)^(T-x) pi^x)]` with `p` the argument `alpha` and `pi = x/T`.
+
 ### `riskvalidation.validation.market.christoffersen_independence`
 
 ```python
@@ -696,6 +905,14 @@ def christoffersen_independence(exceedances: np.ndarray, alpha: float, model_id:
 - Light: by `p_value`; `not_evaluated` when `x = 0` or `x = T` (D-7: no exceedance, or all, leaves nothing to test for clustering; the convention `0^0 = 1` of B.2 would otherwise return the number 0 for a test that did not run).
 - Invariants: `LR_ind = -2 ln[(1-pi)^(n00+n10) pi^(n01+n11) / ((1-pi01)^n00 pi01^n01 (1-pi11)^n10 pi11^n11)]` with `pi01 = n01/(n00+n01)`, `pi11 = n11/(n10+n11)`, `pi = (n01+n11)/(n00+n01+n10+n11)` and `0^0 = 1` when `n11 = 0` (B.2); clustered exceedances raise the statistic.
 - Golden: `exceedances = [0]*10 + [1, 1] + [0]*8` (transitions `n00=16, n01=1, n10=1, n11=1`) gives `statistic = 2.407835` and `p_value = 0.120729`.
+
+The independence statistic models the exceedance sequence as a first-order Markov chain and compares it with the chain of a single probability (technical report, `11-market.tex`, subsection "Back-tests of value at risk and expected shortfall", paragraph "Coverage, independence and duration").
+
+```math
+LR_{ind}=-2\ln\frac{(1-\pi)^{n_{00}+n_{10}}\pi^{n_{01}+n_{11}}}{(1-\pi_{01})^{n_{00}}\pi_{01}^{n_{01}}(1-\pi_{11})^{n_{10}}\pi_{11}^{n_{11}}}\;\overset{d}{\longrightarrow}\;\chi^2_1.
+```
+
+Here $`n_{ij}`$ is the number of transitions from state $`i`$ to state $`j`$ of the exceedance indicator, $`\pi_{01}=n_{01}/(n_{00}+n_{01})`$, $`\pi_{11}=n_{11}/(n_{10}+n_{11})`$ and $`\pi=(n_{01}+n_{11})/\sum n_{ij}`$. Mapping to the signature: the indicator sequence is `exceedances`, $`(n_{00},n_{01},n_{10},n_{11})`$ is `extras["transitions"]` and $`LR_{ind}`$ is `statistic`. The test is not evaluated when there is no exceedance or every day is an exceedance (decision D-7); the equation is the invariant `LR_ind = ...` of the function.
 
 ### `riskvalidation.validation.market.christoffersen_conditional_coverage`
 
@@ -709,6 +926,14 @@ def christoffersen_conditional_coverage(exceedances: np.ndarray, alpha: float, m
 - Invariants: `LR_cc = LR_POF + LR_ind`, asymptotically chi-square(2), critical value 5.991 at 5 percent (B.2); never below `LR_POF`.
 - Golden: the sequence of the independence golden (`T = 20`, `x = 2`) at `alpha = 0.01` has `LR_POF = 5.779174`, so `statistic = 8.187009` and `p_value = 0.016681`; the critical value `chi2.ppf(0.95, 2) = 5.991`; `statistic` equals the Kupiec statistic plus the independence statistic to `1e-12`.
 
+The conditional coverage statistic tests the frequency and the independence together (technical report, `11-market.tex`, same paragraph).
+
+```math
+LR_{cc}=LR_{POF}+LR_{ind}\;\overset{d}{\longrightarrow}\;\chi^2_2.
+```
+
+Mapping to the signature: $`LR_{POF}`$ is the statistic of `kupiec_pof` and $`LR_{ind}`$ that of `christoffersen_independence` on the same `exceedances` and `alpha`, and $`LR_{cc}`$ is `statistic`; the equation is the invariant `LR_cc = LR_POF + LR_ind`.
+
 ### `riskvalidation.validation.market.duration_test`
 
 ```python
@@ -720,7 +945,16 @@ def duration_test(exceedances: np.ndarray, alpha: float, model_id: str | None = 
 - Light: by `p_value`; `not_evaluated` with fewer than 2 exceedances (D-8: no completed no-hit duration; the dossier says the test treats the censored first and last spells explicitly and does not give a minimum, so the minimum is for U8-E to confirm against the paper).
 - Invariants: under correct conditional coverage the durations are memoryless (exponential, Weibull `b = 1`), asymptotically chi-square(1); same inputs and seed give the same p-value. UNVERIFIED: the Weibull hazard parameterisation `lambda(d) = a^b b d^(b-1)` is the standard one used in later
   literature; the exact form in Christoffersen and Pelletier (2004) was not read in full text (dossier 05 B.3): re-check before transcription.
-- Golden: none until U8-E transcribes the likelihood (UNVERIFIED); the invariant above (a reproducible Monte Carlo p-value, and `not_evaluated` below 2 exceedances) is the test until then.
+- Golden: none (a Monte Carlo p-value); the likelihood is the profiled Weibull likelihood with the first and last spells censored, as the engine's `_weibull_lr` computes it; the invariant above is the test.
+
+The duration statistic compares the Weibull likelihood of the spells between exceedances with its restriction $`b=1`$ (technical report, `11-market.tex`, subsection "Back-tests of value at risk and expected shortfall", paragraph "Coverage, independence and duration"); the hazard is $`\lambda(d)=a^bb\,d^{b-1}`$ and under correct conditional coverage the durations are memoryless, $`b=1`$.
+
+```math
+LR=2\left[\ell(\widehat a,\widehat b)-\ell(\widetilde a,1)\right],\qquad
+\ell(b)=d_c\ln\frac{d_c}{\sum_{i\in\mathcal{C}\cup\mathcal{K}}D_i^{\,b}}+d_c\ln b+(b-1)\sum_{i\in\mathcal{C}}\ln D_i-d_c,
+```
+
+where $`a^b=d_c/\sum_{i\in\mathcal{C}\cup\mathcal{K}}D_i^b`$ is profiled out, $`\mathcal{C}`$ is the set of the $`d_c`$ completed spells $`D_i`$ between consecutive exceedances and $`\mathcal{K}`$ the set of the censored spells, the first and the last; a censored spell enters through its survival term only, so it adds to the denominator and not to the sums of logarithms or to the count $`d_c`$. Mapping to the signature: the spells are the gaps between the true entries of `exceedances`, $`LR`$ is `statistic`, and the $`p`$-value is by Monte Carlo from `n_mc` simulated Bernoulli($`\alpha`$) sequences, $`p=(1+\#\lbrace LR_{sim}\ge LR\rbrace)/(n_{mc}+1)`$, with $`n_{mc}`$ the argument `n_mc` and `seed` fixing the draws. Fewer than two exceedances make the test not evaluated (decision D-8).
 
 ### `riskvalidation.validation.market.basel_traffic_light`
 
@@ -749,6 +983,21 @@ def acerbi_szekely(loss: np.ndarray, var: np.ndarray, es: np.ndarray, alpha: flo
   (dossier 05 "What NOT to claim"). UNVERIFIED: the primary Acerbi and Szekely text (Risk, December 2014, gated) was not retrieved.
 - Golden: (formula of B.5) `loss = [0, 0, 0, 0, 0.05]`, `var = 0.02` everywhere, `es = 0.03` everywhere, `alpha = 0.025`, `T = 5` gives `Z2 = -12.333333`.
 
+The two statistics compare the loss beyond the value at risk with the forecast expected shortfall, and the critical values are simulated from a null law that the caller passes as `simulate_null` (technical report, `11-market.tex`, subsection "Back-tests of value at risk and expected shortfall", paragraph "Expected shortfall tests").
+
+```math
+Z_1=\frac1{N_T}\sum_{t=1}^{T}\frac{X_t\,\mathcal{I}_t}{\operatorname{ES}_t}+1,\qquad
+Z_2=\sum_{t=1}^{T}\frac{X_t\,\mathcal{I}_t}{T\alpha\,\operatorname{ES}_t}+1.
+```
+
+Here $`X_t=-\ell_t`$ is the profit and loss, $`\mathcal{I}_t=\mathbf{1}\lbrace\ell_t\gt \mathrm{VaR}_t\rbrace`$ the exceedance indicator, $`N_T=\sum_t\mathcal{I}_t`$ the number of exceedances and $`\operatorname{ES}_t\gt 0`$ the forecast as a positive loss number; both statistics have expectation zero under the null and are negative when risk is underestimated. Mapping to the signature: $`\ell_t`$ is `loss[t]`, $`\mathrm{VaR}_t`$ is `var[t]`, $`\operatorname{ES}_t`$ is `es[t]`, $`\alpha`$ is `alpha`, $`T`$ is the common length, and $`Z_1`$ or $`Z_2`$ is the realised `statistic` chosen by the argument `statistic`. The null that the case C11 passes as `simulate_null` draws, on each day, a loss that exceeds the value at risk with probability $`\alpha`$ by an exponential excess whose mean is the gap between the expected shortfall and the value at risk:
+
+```math
+\ell^{sim}_t=\mathrm{VaR}_t+\mathcal{E}_t\,(\operatorname{ES}_t-\mathrm{VaR}_t)\ \text{ with probability }\alpha,\qquad\ell^{sim}_t=0\ \text{ otherwise},\qquad\mathcal{E}_t\sim\mathrm{Exp}(1).
+```
+
+Mapping: $`\ell^{sim}_t`$ is element `t` of the array returned by `simulate_null(rng)`, and the $`p`$-value is $`(1+\#\lbrace Z_{sim}\le Z\rbrace)/(n_{sim}+1)`$ with $`n_{sim}`$ the argument `n_sim`. The report states that the exponential shape (the generalised Pareto with shape zero) is an assumption and that a heavier true tail makes the critical values too narrow. The function itself accepts any callable; this null is the one the pipeline of the case supplies.
+
 ### `riskvalidation.validation.market.du_escanciano_unconditional`
 
 ```python
@@ -762,6 +1011,14 @@ def du_escanciano_unconditional(pit: np.ndarray, alpha: float, model_id: str | N
   (Du and Escanciano 2017); D-5: a large positive `U_ES` means underestimated risk, so the p-value is one-sided (the dossier does not state the side); the plain asymptotic version ignores parameter estimation uncertainty, which the row's `notes` states (B.5).
 - Golden: `alpha = 0.025`: `E[H] = 0.0125` and `Var(H) = 0.0081770833`; `pit = 0.5` for `T = 100` days gives `H = 0` and `statistic = -1.382327`.
 
+The unconditional statistic standardises the mean of the cumulative violation $`H_t`$ by its mean and variance under a uniform probability integral transform (technical report, `11-market.tex`, subsection "Back-tests of value at risk and expected shortfall", paragraph "Expected shortfall tests").
+
+```math
+U_{ES}=\frac{\sqrt T\left(\bar H-\alpha/2\right)}{\sqrt{\alpha\left(1/3-\alpha/4\right)}}\;\overset{d}{\longrightarrow}\;N(0,1).
+```
+
+Here $`H_t=\frac1\alpha(\alpha-u_t)\mathbf{1}\lbrace u_t\le\alpha\rbrace`$ with $`u_t=F_t(Y_t)`$ the probability integral transform, and $`\bar H`$ the mean of $`H_t`$ over the $`T`$ days; under the null $`H_t`$ has mean $`\alpha/2`$ and variance $`\alpha(1/3-\alpha/4)`$. Mapping to the signature: $`u_t`$ is `pit[t]`, $`\alpha`$ is `alpha`, $`T`$ is `n` and `len(pit)`, and $`U_{ES}`$ is `statistic`. A large positive $`U_{ES}`$ means underestimated risk, so the $`p`$-value is the one-sided upper tail of $`N(0,1)`$ (decision D-5). The equation is the invariant `U_ES = sqrt(T)(mean(H) - alpha/2) / sqrt(alpha (1/3 - alpha/4))`.
+
 ### `riskvalidation.validation.market.du_escanciano_conditional`
 
 ```python
@@ -773,6 +1030,14 @@ def du_escanciano_conditional(pit: np.ndarray, alpha: float, lags: int = 5, mode
 - Light: by `p_value`; `not_evaluated` as the unconditional test, or `T <= lags`, or when `H - alpha/2` has zero spread.
 - Invariants: `C_ES(m) = T sum_{j=1}^m rho_j^2`, the Box-Pierce statistic of the first `m` autocorrelations of `H_t - alpha/2` (B.5); nonnegative; asymptotically chi-square(`m`).
 - Golden: a constant `H` series has zero spread and is `not_evaluated`; the 5 percent critical value is `chi2.ppf(0.95, m)` (3.841 for `m = 1`, 5.991 for `m = 2`).
+
+The conditional statistic is the Box-Pierce sum of the squared sample autocorrelations of the cumulative violation (technical report, `11-market.tex`, same paragraph).
+
+```math
+C_{ES}(m)=T\sum_{j=1}^{m}\widehat\rho_j^{\,2}\;\overset{d}{\longrightarrow}\;\chi^2_m.
+```
+
+Here $`\widehat\rho_j`$ is the sample autocorrelation of $`H_t`$ at lag $`j`$. The page states it as the autocorrelation of $`H_t-\alpha/2`$, which is the same number because an autocorrelation is invariant to a shift of the series. Mapping to the signature: $`m`$ is `lags`, $`T`$ is `n`, $`H_t`$ is built from `pit` and `alpha` as for the unconditional test, and $`C_{ES}(m)`$ is `statistic` with the $`p`$-value from the chi-square law with `lags` degrees of freedom.
 
 ### `riskvalidation.validation.market.mcneil_frey_residual_test`
 
@@ -799,6 +1064,8 @@ def dynamic_quantile_test(hits: np.ndarray, var: np.ndarray, alpha: float, lags:
 - Invariants: the statistic is that of `caviar.dynamic_quantile_statistic`; the light uses the Monte Carlo `p_value`. Size requirement: on correct forecasts (i.i.d. Bernoulli(`alpha`) hits and a random VaR column) the rejection rate of the
   light's red threshold at 5 percent must be near nominal, between 0.03 and 0.07 with at least 2000 replications, at (0.01, T = 250), (0.025, T = 250) and (0.01, T = 750); the engine's size tests cover those three configurations. Same inputs and seed give the same p-value.
 - Golden: none (a Monte Carlo p-value); the size requirement above is the test.
+
+The statistic is the quadratic form displayed under `riskvalidation.market.caviar.dynamic_quantile_statistic` (technical report, `11-market.tex`, subsection "Back-tests of value at risk and expected shortfall", paragraph "Coverage, independence and duration"), with the same symbols and the same mapping to `hits`, `var`, `alpha` and `lags`; the report reads the light from a Monte Carlo $`p`$-value of the same form as the duration test, because the asymptotic law is poor with sparse hits.
 
 ### `riskvalidation.validation.market.pla_test`
 

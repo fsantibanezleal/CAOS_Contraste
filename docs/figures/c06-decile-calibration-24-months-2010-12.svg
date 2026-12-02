@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 454" width="720" height="454" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C06: calibration by decile at 24 months, 2010-12-31</title>
+  <desc id="de">Observed cumulative default (Aalen-Johansen) against the predicted cumulative PD of each of the ten risk deciles at 24 months, for the Cox and PC-Hazard rungs of C06 fitted at 2010-12-31, with the line where observed equals predicted. In the riskiest decile Cox predicts 0.127 and the observed value is 0.023; PC-Hazard predicts 0.124 and the observed value is 0.084.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
+  <text class="tt" x="16" y="26">C06: calibration by decile at 24 months, 2010-12-31</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="250" x2="696" y2="250"/>
+  <text class="tk" x="66" y="253.5" text-anchor="end">0.05</text>
+  <line class="gr" x1="74" y1="150" x2="696" y2="150"/>
+  <text class="tk" x="66" y="153.5" text-anchor="end">0.10</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">0.15</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">0</text>
+  <line class="gr" x1="281.33" y1="50" x2="281.33" y2="350"/>
+  <text class="tk" x="281.33" y="366" text-anchor="middle">0.05</text>
+  <line class="gr" x1="488.67" y1="50" x2="488.67" y2="350"/>
+  <text class="tk" x="488.67" y="366" text-anchor="middle">0.10</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">0.15</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Predicted cumulative PD</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Observed cumulative default (Aalen-Johansen)</text>
+  <g clip-path="url(#pl)">
+  <path class="rf" d="M74 350 L696 50"/>
+  <circle class="fs0" cx="93.51" cy="336.99" r="4.2"/>
+  <circle class="fs0" cx="116.22" cy="322.99" r="4.2"/>
+  <circle class="fs0" cx="138.15" cy="306.41" r="4.2"/>
+  <circle class="fs0" cx="166.31" cy="302.84" r="4.2"/>
+  <circle class="fs0" cx="199.83" cy="292.32" r="4.2"/>
+  <circle class="fs0" cx="236.35" cy="264.91" r="4.2"/>
+  <circle class="fs0" cx="282.06" cy="239.5" r="4.2"/>
+  <circle class="fs0" cx="323.25" cy="232.55" r="4.2"/>
+  <circle class="fs0" cx="408.32" cy="279.01" r="4.2"/>
+  <circle class="fs0" cx="599.68" cy="304.03" r="4.2"/>
+  <rect class="fs1" x="80.24" y="339.15" width="8.4" height="8.4"/>
+  <rect class="fs1" x="96.98" y="329.91" width="8.4" height="8.4"/>
+  <rect class="fs1" x="111.77" y="319.99" width="8.4" height="8.4"/>
+  <rect class="fs1" x="127.29" y="305.29" width="8.4" height="8.4"/>
+  <rect class="fs1" x="147.06" y="283.75" width="8.4" height="8.4"/>
+  <rect class="fs1" x="173.82" y="275.41" width="8.4" height="8.4"/>
+  <rect class="fs1" x="212.76" y="279.48" width="8.4" height="8.4"/>
+  <rect class="fs1" x="266.58" y="277.19" width="8.4" height="8.4"/>
+  <rect class="fs1" x="338" y="250.98" width="8.4" height="8.4"/>
+  <rect class="fs1" x="582.36" y="178.4" width="8.4" height="8.4"/>
+  </g>
+  <circle class="fs0" cx="85" cy="402" r="4.2"/>
+  <text class="lb lg" x="102" y="406">Cox</text>
+  <rect class="fs1" x="150.6" y="397.8" width="8.4" height="8.4"/>
+  <text class="lb lg" x="171.8" y="406">PC-Hazard</text>
+  <line class="rf" x1="253.2" y1="402" x2="275.2" y2="402"/>
+  <text class="lb lg" x="281.2" y="406">Observed equals predicted</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C06/models-rd-2010-12.json, sha256 8496b38fb19d</text>
+</svg>

@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 454" width="720" height="454" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C01: the isotonic map of the EBM and of LightGBM</title>
+  <desc id="de">The isotonic map that turns the raw probability of a machine-learning rung into the PD, exported as thresholds, for the explainable boosting machine (P3, 58 thresholds, raw scores from 0.011 to 0.982) and for LightGBM (P4, 56 thresholds, raw scores from 0.021 to 0.849), both fitted on the calibration slice of the Taiwan fit. Both are non-decreasing steps that run from the floor of 0.000001 to the ceiling of 0.999999.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
+  <text class="tt" x="16" y="26">C01: the isotonic map of the EBM and of LightGBM</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="290" x2="696" y2="290"/>
+  <text class="tk" x="66" y="293.5" text-anchor="end">0.2</text>
+  <line class="gr" x1="74" y1="230" x2="696" y2="230"/>
+  <text class="tk" x="66" y="233.5" text-anchor="end">0.4</text>
+  <line class="gr" x1="74" y1="170" x2="696" y2="170"/>
+  <text class="tk" x="66" y="173.5" text-anchor="end">0.6</text>
+  <line class="gr" x1="74" y1="110" x2="696" y2="110"/>
+  <text class="tk" x="66" y="113.5" text-anchor="end">0.8</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">1.0</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">0</text>
+  <line class="gr" x1="198.4" y1="50" x2="198.4" y2="350"/>
+  <text class="tk" x="198.4" y="366" text-anchor="middle">0.2</text>
+  <line class="gr" x1="322.8" y1="50" x2="322.8" y2="350"/>
+  <text class="tk" x="322.8" y="366" text-anchor="middle">0.4</text>
+  <line class="gr" x1="447.2" y1="50" x2="447.2" y2="350"/>
+  <text class="tk" x="447.2" y="366" text-anchor="middle">0.6</text>
+  <line class="gr" x1="571.6" y1="50" x2="571.6" y2="350"/>
+  <text class="tk" x="571.6" y="366" text-anchor="middle">0.8</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">1.0</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Raw probability of the rung</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Calibrated PD</text>
+  <g clip-path="url(#pl)">
+  <path class="ls0" fill="none" stroke-width="2" stroke-linejoin="round" d="M80.96 350 H91.27 V350 H91.63 V342.31 H102.96 V342.31 H102.99 V338.89 H105.17 V338.89 H105.23 V332.73 H122.98 V332.73 H123.01 V326.76 H129.14 V326.76 H129.16 V325.74 H133.64 V325.74 H133.64 V321.55 H136.66 V321.55 H136.67 V319.39 H139.03 V319.39 H139.05 V318.47 H151.44 V318.47 H151.46 V314.42 H158.52 V314.42 H158.58 V304.39 H174.08 V304.39 H174.19 V303.04 H186.35 V303.04 H186.36 V288.98 H200.66 V288.98 H200.69 V288.24 H203.39 V288.24 H203.54 V278.95 H206.2 V278.95 H206.44 V270.98 H228.43 V270.98 H228.62 V266.96 H248.8 V266.96 H248.95 V250 H249.24 V250 H249.37 V248.11 H260.86 V248.11 H260.89 V241.77 H294.57 V241.77 H295.11 V230 H304.3 V230 H304.33 V221.43 H305.86 V221.43 H306.15 V200 H307.11 V200 H308.25 V168.99 H393.96 V168.99 H394.16 V165.38 H511.85 V165.38 H513.12 V147.67 H542.4 V147.67 H542.52 V130 H597.31 V130 H597.49 V115 H676.52 V115 H676.95 V50 H684.91 V50"/>
+  <path class="ls1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4" d="M87.24 350 H91.63 V350 H91.74 V347.73 H102.37 V347.73 H102.47 V334.54 H106.8 V334.54 H106.86 V333.18 H122.36 V333.18 H122.44 V330.16 H130.47 V330.16 H130.48 V319.65 H137.07 V319.65 H137.08 V314.43 H148.32 V314.43 H148.38 V310.96 H158.74 V310.96 H158.75 V304.56 H189.27 V304.56 H189.27 V298.39 H195.28 V298.39 H195.32 V296.43 H197.07 V296.43 H197.1 V280.15 H216.6 V280.15 H216.63 V276.32 H222.55 V276.32 H222.65 V266.79 H235.19 V266.79 H235.24 V264.93 H241.87 V264.93 H241.92 V250 H243.93 V250 H243.97 V243.15 H272.2 V243.15 H272.51 V233.33 H291.66 V233.33 H291.93 V230 H306.68 V230 H306.73 V200 H383.56 V200 H384.19 V189.02 H437.79 V189.02 H438.12 V183.33 H451 V183.33 H451.18 V181.25 H456.92 V181.25 H457.04 V178.57 H459.33 V178.57 H459.68 V170 H483.26 V170 H484.05 V133.85 H531.66 V133.85 H531.93 V123.88 H581.51 V123.88 H582.81 V50 H602.06 V50"/>
+  </g>
+  <line class="ls0" stroke-width="2" x1="74" y1="402" x2="96" y2="402"/>
+  <text class="lb lg" x="102" y="406">P3 EBM</text>
+  <line class="ls1" stroke-width="2" stroke-dasharray="7 4" x1="163.6" y1="402" x2="185.6" y2="402"/>
+  <text class="lb lg" x="191.6" y="406">P4 LightGBM</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C01/models-taiwan.json, sha256 55f09d3a6d03</text>
+</svg>

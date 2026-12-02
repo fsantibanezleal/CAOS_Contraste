@@ -860,7 +860,8 @@ def test_the_rows_fragment_has_the_five_rows_in_the_catalog_columns() -> None:
         assert len(r) == len(header), r[0]
         d = dict(zip(header, r))
         # U16-F10d: c14-outputs 2.0.0, c14-models 2.0.0, c15-outputs 3.0.0 (the bilingual reader texts of R3 c15, c16)
-        assert d["version"] == {"engine-irrbb-api": "1.1.0", "c15-outputs": "3.0.0", "c14-outputs": "2.0.0", "c14-models": "2.0.0"}.get(d["id"], "1.0.0")
+        # engine-irrbb-api 1.1.1 (1.01.001): the patch step that put the equations of the methods on the engine pages
+        assert d["version"] == {"engine-irrbb-api": "1.1.1", "c15-outputs": "3.0.0", "c14-outputs": "2.0.0", "c14-models": "2.0.0"}.get(d["id"], "1.0.0")
         # C14 and the engine are built (real at 0.11.000); C15 waits for the BCCh account on its fixture (active)
         assert d["status"] == "real"  # C15 is built since 0.12.000, so every U10 row is real
         assert d["provider"].startswith("fixture:")
@@ -1311,8 +1312,10 @@ def test_amend3_the_annex1_goldens_are_checked_at_the_printed_precision_of_hoja_
 
 
 def test_amend_the_engine_contract_is_version_1_1_0_and_its_row_says_so() -> None:
+    # the heading names 1.1.0, the last change of the interface; the row carries the patch step of 1.01.001 (the equations of the
+    # methods on the page, no signature, unit or golden value changed)
     assert "1.1.0" in API.read_text(encoding="utf-8").split("\n", 1)[0]
     rows = [ln for ln in catalog_rows(["engine-irrbb-api"]) if ln.startswith("| engine-irrbb-api")]
-    assert rows and rows[0].split(" | ")[1] == "1.1.0"
+    assert rows and rows[0].split(" | ")[1] == "1.1.1"
     history = (ROOT / "docs" / "contracts" / "catalog.md").read_text(encoding="utf-8").split("## History", 1)[1]
     assert any(ln.startswith("| engine-irrbb-api | 1.1.0 |") for ln in history.splitlines())

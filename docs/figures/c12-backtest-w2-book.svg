@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 454" width="720" height="454" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C12: Anderson-Darling statistic of the book value, by horizon</title>
+  <desc id="de">Anderson-Darling statistic of the probability integral transforms of the netting-set value at the six horizons of the exposure backtest of C12, beside the 5 percent critical value simulated under the model. The statistic is 121.95, 103.99, 100.78, 103.06, 102.97 and 155.42 at 10 and 20 business days and 1, 3, 6 and 12 months; the critical values are 2.39, 2.73, 2.54, 6.58, 11.81 and 24.05, so every horizon is rejected.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
+  <text class="tt" x="16" y="26">C12: Anderson-Darling statistic of the book value, by horizon</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="275" x2="696" y2="275"/>
+  <text class="tk" x="66" y="278.5" text-anchor="end">50</text>
+  <line class="gr" x1="74" y1="200" x2="696" y2="200"/>
+  <text class="tk" x="66" y="203.5" text-anchor="end">100</text>
+  <line class="gr" x1="74" y1="125" x2="696" y2="125"/>
+  <text class="tk" x="66" y="128.5" text-anchor="end">150</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">200</text>
+  <text class="tk" x="125.83" y="366" text-anchor="middle">10bd</text>
+  <text class="tk" x="229.5" y="366" text-anchor="middle">20bd</text>
+  <text class="tk" x="333.17" y="366" text-anchor="middle">1m</text>
+  <text class="tk" x="436.83" y="366" text-anchor="middle">3m</text>
+  <text class="tk" x="540.5" y="366" text-anchor="middle">6m</text>
+  <text class="tk" x="644.17" y="366" text-anchor="middle">12m</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Horizon</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Anderson-Darling statistic</text>
+  <g clip-path="url(#pl)">
+  <rect class="fs0" x="84.37" y="167.08" width="40.47" height="182.92"/>
+  <rect class="fs0" x="188.03" y="194.01" width="40.47" height="155.99"/>
+  <rect class="fs0" x="291.7" y="198.83" width="40.47" height="151.17"/>
+  <rect class="fs0" x="395.37" y="195.41" width="40.47" height="154.59"/>
+  <rect class="fs0" x="499.03" y="195.55" width="40.47" height="154.45"/>
+  <rect class="fs0" x="602.7" y="116.88" width="40.47" height="233.12"/>
+  <rect class="fs1" x="125.83" y="346.41" width="40.47" height="3.59"/>
+  <rect class="fs1" x="229.5" y="345.91" width="40.47" height="4.09"/>
+  <rect class="fs1" x="333.17" y="346.19" width="40.47" height="3.81"/>
+  <rect class="fs1" x="436.83" y="340.13" width="40.47" height="9.87"/>
+  <rect class="fs1" x="540.5" y="332.28" width="40.47" height="17.72"/>
+  <rect class="fs1" x="644.17" y="313.92" width="40.47" height="36.08"/>
+  </g>
+  <rect class="fs0" x="74" y="398" width="22" height="9"/>
+  <text class="lb lg" x="102" y="406">Anderson-Darling statistic of the book value</text>
+  <rect class="fs1" x="414.4" y="398" width="22" height="9"/>
+  <text class="lb lg" x="442.4" y="406">Critical value at 5%, simulated</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C12/netting-set.json, sha256 1b6c5e4e50eb</text>
+</svg>

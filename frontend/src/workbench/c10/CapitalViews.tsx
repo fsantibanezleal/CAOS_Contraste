@@ -42,14 +42,44 @@ export function lossMarks(rung: C10Rung | undefined, level: number, currency: st
   return marks;
 }
 
+/** The quantile at which the loss density's axis ends (E13 ruling 7, R4 C19, C28): the 99.99th percentile of the widest model drawn. */
+export const LOSS_AXIS_QUANTILE = 0.9999;
+
+/** The first grid loss of a curve at which its distribution function reaches p (a point of the document), null when it never does. */
+function lossAtQuantile(c: { loss: readonly number[]; cdf: readonly number[] }, p: number): number | null {
+  const i = c.cdf.findIndex((v) => v >= p);
+  return i < 0 ? null : c.loss[i];
+}
+
+/**
+ * The x grid of the loss density and where it ends. The grid spans the rung in focus (the LHP overlay only where the rung has support, U16-R2
+ * b05 m1) and is cut at the 99.99th percentile of the widest model drawn (the far tail of a wider model is not drawn). A rung whose tail marks
+ * sit far beyond its body still draws the body as a narrow peak: the cut does not change that. A curve whose distribution function does not reach the quantile on its grid ends where its grid ends. The
+ * document keeps the whole grid: only the drawing is cut, and `truncated` says whether it was.
+ */
+export function lossAxis(
+  own: { loss: readonly number[]; cdf: readonly number[] },
+  overlay: { loss: readonly number[]; cdf: readonly number[] } | null,
+): { grid: number[]; end: number; truncated: boolean } {
+  const own0 = own.loss[0] ?? 0;
+  const own1 = own.loss[own.loss.length - 1] ?? 0;
+  const whole = unionX(own.loss, (overlay?.loss ?? []).filter((x) => x >= own0 && x <= own1));
+  const ends = [lossAtQuantile(own, LOSS_AXIS_QUANTILE) ?? own1];
+  // the overlay is drawn only inside the rung's support, so its end never passes the rung's
+  if (overlay) ends.push(Math.min(lossAtQuantile(overlay, LOSS_AXIS_QUANTILE) ?? Number.POSITIVE_INFINITY, own1));
+  const end = Math.max(...ends);
+  const grid = whole.filter((x) => x <= end);
+  return { grid, end, truncated: grid.length < whole.length };
+}
+
 function NoRung({ sel, reason }: { sel: C10Sel; reason: string }) {
   const lang = useShellLang();
   const card = useCard(sel.data.variant);
   return (
     <ViewsRow>
-      <PlotCard fill title={{ en: 'The loss distribution of this rung', es: 'La distribución de pérdidas de este escalón' }} {...card}>
+      <PlotCard fill title={{ en: 'The loss distribution of this rung', es: 'La distribución de pérdidas de este peldaño' }} {...card}>
         <p className="caos-pending" data-state="unavailable">
-          {pick({ en: 'This rung did not run, so it draws no distribution and shows no number. Why: ', es: 'Este escalón no corrió, así que no dibuja distribución ni muestra número. Motivo: ' }, lang)}
+          {pick({ en: 'This rung did not run, so it draws no distribution and shows no number. Why: ', es: 'Este peldaño no corrió, así que no dibuja distribución ni muestra número. Motivo: ' }, lang)}
           {noteText(reason, lang)}
         </p>
       </PlotCard>
@@ -69,11 +99,10 @@ export function LossView({ sel }: { sel: C10Sel | null }) {
   const lhp = rung.id === 'c1-lhp' ? undefined : rungOf(o, 'c1-lhp');
   const overlay = lhp?.evaluated && lhp.distribution ? lhp.distribution : null;
   const d = rung.distribution;
-  // the axis spans the rung in focus: the LHP overlay is drawn only where this rung has support, so a narrow rung is not squeezed into a tenth of the plot (U16-R2 b05 m1)
-  const own0 = d.loss[0] ?? 0;
-  const own1 = d.loss[d.loss.length - 1] ?? 0;
-  const grid = unionX(d.loss, (overlay?.loss ?? []).filter((x) => x >= own0 && x <= own1));
+  // the axis spans the rung in focus up to the stated quantile (E13 ruling 7)
+  const { grid, truncated } = lossAxis(d, overlay);
   const { div, unit } = moneyAxis(grid[grid.length - 1] ?? 0, ccy);
+  const pct = (lang: 'en' | 'es') => formatNumber(LOSS_AXIS_QUANTILE * 100, lang, { decimals: 2 });
   const own = alignTo(d.loss, d.density, grid).map((v) => (v === null ? null : v * div));
   const lhpLine = overlay ? alignTo(overlay.loss, overlay.density, grid).map((v) => (v === null ? null : v * div)) : null;
   const marks = lossMarks(rung, sel.level, ccy);
@@ -95,8 +124,8 @@ export function LossView({ sel }: { sel: C10Sel | null }) {
         title={{ en: 'The loss distribution of the portfolio', es: 'La distribución de pérdidas de la cartera' }}
         {...card}
         note={{
-          en: `${rung.label.en}: the density of the one-year portfolio loss in ${unit.en}, with the expected loss, the VaR and the expected shortfall at ${lv.en} marked and, for a sampled rung, their Monte Carlo standard error. The dashed curve is the large homogeneous portfolio of the first rung: the infinitely granular approximation, which has no name concentration, never the true loss distribution of this portfolio.`,
-          es: `${rung.label.es}: la densidad de la pérdida de la cartera en un año en ${unit.es}, con la pérdida esperada, el VaR y el déficit esperado al ${lv.es} marcados y, para un escalón muestreado, su error estándar de Monte Carlo. La curva punteada es la cartera homogénea grande del primer escalón: la aproximación infinitamente granular, que no tiene concentración por nombre, nunca la distribución de pérdidas verdadera de esta cartera.`,
+          en: `${rung.label.en}: the density of the one-year portfolio loss in ${unit.en}, with the expected loss, the VaR and the expected shortfall at ${lv.en} marked and, for a sampled rung, their Monte Carlo standard error. The dashed curve is the large homogeneous portfolio of the first rung: the infinitely granular approximation, which has no name concentration, never the true loss distribution of this portfolio.${truncated ? ` The axis ends at the ${pct('en')}th percentile of the widest model drawn; the document keeps the whole grid.` : ''}`,
+          es: `${rung.label.es}: la densidad de la pérdida de la cartera en un año en ${unit.es}, con la pérdida esperada, el VaR y el déficit esperado al ${lv.es} marcados y, para un peldaño muestreado, su error estándar de Monte Carlo. La curva punteada es la cartera homogénea grande del primer peldaño: la aproximación infinitamente granular, que no tiene concentración por nombre, nunca la distribución de pérdidas verdadera de esta cartera.${truncated ? ` El eje termina en el percentil ${pct('es')} del modelo más ancho dibujado; el documento conserva toda la grilla.` : ''}`,
         }}
       >
         <NoticeFlow notice={o.portfolio.notice}>
@@ -146,7 +175,7 @@ export function LossView({ sel }: { sel: C10Sel | null }) {
                   },
                   lang,
                 )
-              : pick({ en: 'An analytic rung: no scenarios, no sampling error.', es: 'Un escalón analítico: sin escenarios y sin error de muestreo.' }, lang)}
+              : pick({ en: 'An analytic rung: no scenarios, no sampling error.', es: 'Un peldaño analítico: sin escenarios y sin error de muestreo.' }, lang)}
           </p>
         </ChartOverTable>
         </NoticeFlow>
@@ -173,22 +202,22 @@ export function RungsView({ sel }: { sel: C10Sel | null }) {
     <ViewsRow>
       <PlotCard
         fill
-        title={{ en: 'The rungs of the ladder', es: 'Los escalones de la escalera' }}
+        title={{ en: 'The rungs of the ladder', es: 'Los peldaños de la escalera' }}
         {...card}
         note={{
           en: `The VaR at ${lv.en} of the same illustrative portfolio under each model of the ladder, in ${unit.en}. The expected loss is the same in all of them; what changes is the tail: the copulas add dependence, CreditRisk+ a Gamma factor, the granularity adjustment the name concentration that the infinitely granular portfolio leaves out. A rung that did not run says why and has no bar.`,
-          es: `El VaR al ${lv.es} de la misma cartera ilustrativa con cada modelo de la escalera, en ${unit.es}. La pérdida esperada es la misma en todos; lo que cambia es la cola: las cópulas agregan dependencia, CreditRisk+ un factor Gamma, el ajuste de granularidad la concentración por nombre que la cartera infinitamente granular omite. Un escalón que no corrió dice por qué y no tiene barra.`,
+          es: `El VaR al ${lv.es} de la misma cartera ilustrativa con cada modelo de la escalera, en ${unit.es}. La pérdida esperada es la misma en todos; lo que cambia es la cola: las cópulas agregan dependencia, CreditRisk+ un factor Gamma, el ajuste de granularidad la concentración por nombre que la cartera infinitamente granular omite. Un peldaño que no corrió dice por qué y no tiene barra.`,
         }}
       >
         <NoticeFlow notice={o.portfolio.notice}>
         <ChartOverTable
           chartMin={barMin(data.length)}
-          chart={<BarChart title={{ en: `VaR at ${lv.en} by rung`, es: `VaR al ${lv.es} por escalón` }} height="fill" orientation="horizontal" data={data} axis={{ label: { en: `VaR (${unit.en})`, es: `VaR (${unit.es})` }, format: { decimals: div > 1 ? 2 : 0 } }} />}
+          chart={<BarChart title={{ en: `VaR at ${lv.en} by rung`, es: `VaR al ${lv.es} por peldaño` }} height="fill" orientation="horizontal" data={data} axis={{ label: { en: `VaR (${unit.en})`, es: `VaR (${unit.es})` }, format: { decimals: div > 1 ? 2 : 0 } }} />}
         >
           <table className="caos-table ct-wrap-head" data-table="c10-rungs">
             <thead>
               <tr>
-                <th className="ct-text">{pick({ en: 'Rung', es: 'Escalón' }, lang)}</th>
+                <th className="ct-text">{pick({ en: 'Rung', es: 'Peldaño' }, lang)}</th>
                 <th>{pick({ en: `EL, ${ccy}`, es: `PE, ${ccy}` }, lang)}</th>
                 <th>{pick({ en: `VaR, ${ccy}`, es: `VaR, ${ccy}` }, lang)}</th>
                 <th>{pick({ en: `ES, ${ccy}`, es: `ES, ${ccy}` }, lang)}</th>
@@ -288,13 +317,13 @@ export function ContributionsView({ sel }: { sel: C10Sel | null }) {
         {...card}
         note={{
           en: `The Euler contribution of each group of the illustrative portfolio to the VaR and to the expected shortfall at ${lv.en}, from the ${method.en} rung: the expected loss of the group given the portfolio is at the VaR, or beyond it. They add up to the total. A group's share of the tail can be far from its share of the exposure.`,
-          es: `La contribución de Euler de cada grupo de la cartera ilustrativa al VaR y al déficit esperado al ${lv.es}, del escalón ${method.es}: la pérdida esperada del grupo dado que la cartera está en el VaR, o más allá. Suman el total. La parte de un grupo en la cola puede estar lejos de su parte en la exposición.`,
+          es: `La contribución de Euler de cada grupo de la cartera ilustrativa al VaR y al déficit esperado al ${lv.es}, del peldaño ${method.es}: la pérdida esperada del grupo dado que la cartera está en el VaR, o más allá. Suman el total. La parte de un grupo en la cola puede estar lejos de su parte en la exposición.`,
         }}
       >
         <NoticeFlow notice={o.portfolio.notice}>
         {own ? null : (
           <p className="ct-note" data-state="fallback">
-            {pick({ en: 'The rung in focus carries no Euler contributions (only the sampled rungs do); this view shows the first rung that does.', es: 'El escalón en foco no trae contribuciones de Euler (solo los escalones muestreados); esta vista muestra el primero que las trae.' }, lang)}
+            {pick({ en: 'The rung in focus carries no Euler contributions (only the sampled rungs do); this view shows the first rung that does.', es: 'El peldaño en foco no trae contribuciones de Euler (solo los peldaños muestreados); esta vista muestra el primero que las trae.' }, lang)}
           </p>
         )}
         <ChartOverTable
@@ -356,7 +385,7 @@ export function ContributionsView({ sel }: { sel: C10Sel | null }) {
               )}
             </p>
           ) : (
-            <p className="ct-note" data-state="unavailable">{`${pick({ en: 'No asymptotic anchor for this rung. Why: ', es: 'Sin ancla asintótica para este escalón. Motivo: ' }, lang)}${noteText(lvl.anchor_reason, lang)}`}</p>
+            <p className="ct-note" data-state="unavailable">{`${pick({ en: 'No asymptotic anchor for this rung. Why: ', es: 'Sin ancla asintótica para este peldaño. Motivo: ' }, lang)}${noteText(lvl.anchor_reason, lang)}`}</p>
           )}
           <C10TestsTable variant={sel.data.variant} only={(t) => t.test_id === 'portfolio.euler_additivity'} />
         </ChartOverTable>

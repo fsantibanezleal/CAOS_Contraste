@@ -3,7 +3,7 @@
 // caption that defines its symbols; every section ends with its references.
 import { Cite, DocPage, DocSection, Figure, TabGroups, pick, useShellLang } from '@fasl-work/caos-app-shell';
 import { ValidationFigure } from '../architecture/figures';
-import { Equation, L, P, Ref, T, useT } from '../content/bi';
+import { Equation, Im, L, P, Ref, T, Tx, useT } from '../content/bi';
 import { BoostingExtra, CalibrationExtra, DiscriminationExtra, GlassBoxExtra, ModelRiskExtra, ScorecardsExtra, SizeAndPowerExtra, StabilityExtra } from './MethodologyExtras';
 import { Migrations, TransitionTests } from './MethodologyTransitions';
 import { SectionBody } from './MethodologyBody';
@@ -59,7 +59,7 @@ function Scorecards() {
         />
         <Equation
           tex="\mathrm{WoE}_i = \ln\frac{r_i^{NE}/r_T^{NE}}{r_i^{E}/r_T^{E}} = \ln\frac{r_T^{E}}{r_T^{NE}} - \mathrm{logit}(D_i), \qquad \mathrm{IV} = \sum_{i=1}^{n}\left(p_i - q_i\right)\ln\frac{p_i}{q_i}"
-          caption={<T en={<>r<sub>i</sub>^NE and r<sub>i</sub>^E: non-events and events in bin i; r<sub>T</sub>: their totals; D<sub>i</sub>: the bin default rate; p<sub>i</sub> and q<sub>i</sub>: the bin shares of non-events and events (Navas-Palencia 2020, section <Ref>2.1</Ref>).</>} es={<>r<sub>i</sub>^NE y r<sub>i</sub>^E: no eventos y eventos del tramo i; r<sub>T</sub>: sus totales; D<sub>i</sub>: la tasa de incumplimiento del tramo; p<sub>i</sub> y q<sub>i</sub>: las fracciones de no eventos y de eventos del tramo (Navas-Palencia 2020, sección <Ref>2.1</Ref>).</>} />}
+          caption={<T en={<><Im tex="r_i^{NE}" /> and <Im tex="r_i^{E}" />: non-events and events in bin <Im tex="i" />; <Im tex="r_T" />: their totals; <Im tex="D_i" />: the bin default rate; <Im tex="p_i" /> and <Im tex="q_i" />: the bin shares of non-events and events (Navas-Palencia 2020, section <Ref>2.1</Ref>).</>} es={<><Im tex="r_i^{NE}" /> y <Im tex="r_i^{E}" />: no eventos y eventos del tramo <Im tex="i" />; <Im tex="r_T" />: sus totales; <Im tex="D_i" />: la tasa de incumplimiento del tramo; <Im tex="p_i" /> y <Im tex="q_i" />: las fracciones de no eventos y de eventos del tramo (Navas-Palencia 2020, sección <Ref>2.1</Ref>).</>} />}
         />
         <P
           en="Optimal binning is a mathematical programme: pre-bins from a tree are merged into bins that maximise the information value under constraints on the number of bins, their minimum size and a monotone trend of the default rate (ascending, descending, peak or valley). Contraste declares the direction of every variable before fitting, from its meaning (more delinquency raises risk; a larger limit and larger payments lower it), and lets the solver choose where no direction is declared. The IV screen keeps variables with an information value of at least 0.02, the rule of thumb attributed to Siddiqi, whose exact source page is not verified."
@@ -75,7 +75,7 @@ function Scorecards() {
         />
         <Equation
           tex="\text{Score} = \text{Offset} + \text{Factor}\,\ln(\text{odds}), \quad \text{Factor} = \frac{\text{PDO}}{\ln 2}, \quad \text{Offset} = \text{Score}_{\text{ref}} - \text{Factor}\,\ln(\text{odds}_{\text{ref}}), \quad \text{Points}_{j,b} = \frac{\text{Offset}}{k} - \Big(\beta_j\,\mathrm{WoE}_{j,b} + \frac{\beta_0}{k}\Big)\text{Factor}"
-          caption={t('Odds of good; PDO: points to double the odds (20 in C01); Score_ref = 600 at odds_ref = 50; β_0 and β_j: the intercept and the coefficient of characteristic j; the points are rounded and the score is their sum (formula verified in ING skorecard, dossier 04 A.3).', 'Razón de probabilidades de buenos; PDO: puntos para duplicar la razón de probabilidades (20 en C01); Puntaje_ref = 600 con razón_ref = 50; β_0 y β_j: el intercepto y el coeficiente de la característica j; los puntos se redondean y el puntaje es su suma (fórmula verificada en skorecard de ING, dossier 04 A.3).')}
+          caption={<Tx en={String.raw`Odds of good; PDO: points to double the odds (20 in C01); $\text{Score}_{\text{ref}} = 600$ at $\text{odds}_{\text{ref}} = 50$; $\beta_0$ and $\beta_j$: the intercept and the coefficient of characteristic $j$; the points are rounded and the score is their sum (formula verified in ING skorecard, dossier 04 A.3).`} es={String.raw`Razón de probabilidades de buenos; PDO: puntos para duplicar la razón de probabilidades (20 en C01); $\text{Score}_{\text{ref}} = 600$ con $\text{odds}_{\text{ref}} = 50$; $\beta_0$ y $\beta_j$: el intercepto y el coeficiente de la característica $j$; los puntos se redondean y el puntaje es su suma (fórmula verificada en skorecard de ING, dossier 04 A.3).`} />}
         />
               <h3 className="ct-sub">
           <T en="Class imbalance and calibration" es="Desbalance de clases y calibración" />
@@ -96,7 +96,6 @@ function Scorecards() {
 }
 
 function GlassBox() {
-  const t = useT();
   return (
     <>
       <DocSection area="method" kind="learned" title={{ en: 'What the evidence says', es: 'Lo que dice la evidencia' }} refs={['lessmann2015', 'gunnarsson2021', 'grinsztajn2022', 'dumitrescu2022', 'lou2013', 'nori2019', 'contrasteC01']}>
@@ -117,7 +116,7 @@ function GlassBox() {
         />
         <Equation
           tex="g\big(\mathbb{E}[y]\big) = \beta_0 + \sum_j f_j(x_j) + \sum_{(i,j)} f_{ij}(x_i, x_j)"
-          caption={t('The EBM: g is the logit link; f_j the shape function of feature j; f_ij a pairwise term. In C01: monotone where a direction is declared, five pairs, at most 64 bins per main term.', 'El EBM: g es el enlace logit; f_j la función de forma de la variable j; f_ij un término de pares. En C01: monótono donde se declara una dirección, cinco pares, a lo más 64 tramos por término principal.')}
+          caption={<Tx en="The EBM: $g$ is the logit link; $f_j$ the shape function of feature $j$; $f_{ij}$ a pairwise term. In C01: monotone where a direction is declared, five pairs, at most 64 bins per main term." es="El EBM: $g$ es el enlace logit; $f_j$ la función de forma de la variable $j$; $f_{ij}$ un término de pares. En C01: monótono donde se declara una dirección, cinco pares, a lo más 64 tramos por término principal." />}
         />
               <GlassBoxExtra />
       </DocSection>
@@ -126,7 +125,6 @@ function GlassBox() {
 }
 
 function Boosting() {
-  const t = useT();
   return (
     <>
       <DocSection area="method" kind="learned" title={{ en: 'Monotone gradient boosting and its reasons', es: 'Potenciación del gradiente monótona y sus razones' }} refs={['lundberg2017', 'lundberg2020', 'regb', 'hollmann2025', 'zadrozny2002']}>
@@ -134,7 +132,7 @@ function Boosting() {
           en={<>LightGBM and XGBoost accept a monotone constraint per feature; Contraste verifies it on individual conditional expectation curves, record by record, rather than trusting the flag. Reasons for an adverse decision come from Shapley values on the log-odds scale <Cite id="lundberg2017" />, computed exactly for trees by TreeSHAP <Cite id="lundberg2020" />: the four features that raise the risk most, the number Regulation B says is likely to be helpful <Cite id="regb" />. Their stability is measured by refitting on bootstrap samples, because correlated features split credit arbitrarily.</>}
           es={<>LightGBM y XGBoost aceptan una restricción monótona por variable; Contraste la verifica en las curvas de expectativa condicional individual, registro por registro, en vez de confiar en la opción. Las razones de una decisión adversa vienen de los valores de Shapley en la escala de logaritmo de la razón de probabilidades <Cite id="lundberg2017" />, calculados de forma exacta para árboles por TreeSHAP <Cite id="lundberg2020" />: las cuatro variables que más suben el riesgo, el número que según la Regulación B probablemente ayude <Cite id="regb" />. Su estabilidad se mide reajustando en muestras obtenidas por remuestreo con reposición, porque las variables correlacionadas reparten el crédito de forma arbitraria.</>}
         />
-        <Equation tex="f(x) = \phi_0 + \sum_{j} \phi_j(x)" caption={t('Additive attribution: φ_0 is the expected log-odds over the background data, φ_j the Shapley value of feature j for record x.', 'Atribución aditiva: φ_0 es el logaritmo esperado de la razón de probabilidades sobre los datos de fondo, φ_j el valor de Shapley de la variable j para el registro x.')} />
+        <Equation tex="f(x) = \phi_0 + \sum_{j} \phi_j(x)" caption={<Tx en={String.raw`Additive attribution: $\phi_0$ is the expected log-odds over the background data, $\phi_j$ the Shapley value of feature $j$ for record $x$.`} es={String.raw`Atribución aditiva: $\phi_0$ es el logaritmo esperado de la razón de probabilidades sobre los datos de fondo, $\phi_j$ el valor de Shapley de la variable $j$ para el registro $x$.`} />} />
               <h3 className="ct-sub">
           <T en="The tabular foundation model" es="El modelo fundacional tabular" />
         </h3>
@@ -150,7 +148,6 @@ function Boosting() {
 }
 
 function Discrimination() {
-  const t = useT();
   return (
     <>
       <DocSection area="method" kind="classical" title={{ en: 'AUC and its variance', es: 'AUC y su varianza' }} refs={['ecb2019', 'hanley1982', 'wp14', 'delong1988', 'demler2012']}>
@@ -172,11 +169,11 @@ function Discrimination() {
         />
         <Equation
           tex="S = \frac{\mathrm{AUC}_{\mathrm{init}} - \mathrm{AUC}_{\mathrm{curr}}}{\sqrt{s^2 + s^2_{\mathrm{init}}}}, \quad p = 1 - \Phi(S); \qquad z = \frac{\widehat{\mathrm{AUC}}_1 - \widehat{\mathrm{AUC}}_2}{\sqrt{\mathbf{S}_{11} + \mathbf{S}_{22} - 2\,\mathbf{S}_{12}}}, \quad \mathbf{S} = \frac{S_{10}}{|A|} + \frac{S_{01}}{|B|}"
-          caption={t('Left: the ECB test against the initial AUC, H0: the development AUC is not above the current one; the ECB takes s²_init = 0, Contraste adds the variance of the initial AUC\'s estimate. Right: DeLong, H0: equal AUCs; S_10 and S_01 are the covariance matrices of the two models\' structural components.', 'Izquierda: la prueba del BCE contra la AUC inicial, H0: la AUC de desarrollo no supera a la actual; el BCE toma s²_inicial = 0, Contraste suma la varianza de la estimación de la AUC inicial. Derecha: DeLong, H0: AUC iguales; S_10 y S_01 son las matrices de covarianza de los componentes estructurales de ambos modelos.')}
+          caption={<Tx en={String.raw`Left: the ECB test against the initial AUC, $H_0$: the development AUC is not above the current one; the ECB takes $s^2_{\mathrm{init}} = 0$, Contraste adds the variance of the initial AUC's estimate. Right: DeLong, $H_0$: equal AUCs; $S_{10}$ and $S_{01}$ are the covariance matrices of the two models' structural components.`} es={String.raw`Izquierda: la prueba del BCE contra la AUC inicial, $H_0$: la AUC de desarrollo no supera a la actual; el BCE toma $s^2_{\mathrm{init}} = 0$, Contraste suma la varianza de la estimación de la AUC inicial. Derecha: DeLong, $H_0$: AUC iguales; $S_{10}$ y $S_{01}$ son las matrices de covarianza de los componentes estructurales de ambos modelos.`} />}
         />
         <Equation
           tex="\mathrm{KS} = \sup_s \left| F_D(s) - F_{ND}(s) \right|"
-          caption={t('Kolmogorov-Smirnov: the largest gap between the score distributions of defaulters (F_D) and non-defaulters (F_ND); reported as a separation measure.', 'Kolmogorov-Smirnov: la mayor brecha entre las distribuciones del puntaje de incumplidores (F_D) y no incumplidores (F_ND); se reporta como medida de separación.')}
+          caption={<Tx en="Kolmogorov-Smirnov: the largest gap between the score distributions of defaulters ($F_D$) and non-defaulters ($F_{ND}$); reported as a separation measure." es="Kolmogorov-Smirnov: la mayor brecha entre las distribuciones del puntaje de incumplidores ($F_D$) y no incumplidores ($F_{ND}$); se reporta como medida de separación." />}
         />
               <DiscriminationExtra />
       </DocSection>
@@ -211,7 +208,7 @@ function Calibration() {
         />
         <Equation
           tex="T_K = \sum_{i=0}^{K}\frac{(n_i p_i - \theta_i)^2}{n_i p_i (1-p_i)}, \qquad Z = \frac{O(\mathrm{Brier}) - \frac1N\sum_j f_j(1-f_j)}{\sqrt{\frac{1}{N^2}\sum_j f_j(1-f_j)(1-2f_j)^2}}"
-          caption={t('Left: n_i obligors, θ_i defaults and PD p_i in grade i; under H0, T_K tends to a chi-square with K + 1 degrees of freedom. Right: Spiegelhalter, forecasts f_j; Z is standard normal under H0: p_j = f_j for all j.', 'Izquierda: n_i deudores, θ_i incumplimientos y PD p_i en el grado i; bajo H0, T_K tiende a una chi-cuadrado con K + 1 grados de libertad. Derecha: Spiegelhalter, pronósticos f_j; Z es normal estándar bajo H0: p_j = f_j para todo j.')}
+          caption={<Tx en={String.raw`Left: $n_i$ obligors, $\theta_i$ defaults and PD $p_i$ in grade $i$; under $H_0$, $T_K$ tends to a chi-square with $K + 1$ degrees of freedom. Right: Spiegelhalter, forecasts $f_j$; $Z$ is standard normal under $H_0$: $p_j = f_j$ for all $j$.`} es={String.raw`Izquierda: $n_i$ deudores, $\theta_i$ incumplimientos y PD $p_i$ en el grado $i$; bajo $H_0$, $T_K$ tiende a una chi-cuadrado con $K + 1$ grados de libertad. Derecha: Spiegelhalter, pronósticos $f_j$; $Z$ es normal estándar bajo $H_0$: $p_j = f_j$ para todo $j$.`} />}
         />
               <h3 className="ct-sub">
           <T en="Brier score, its decomposition, and ECE" es="Puntaje de Brier, su descomposición y ECE" />
@@ -219,7 +216,7 @@ function Calibration() {
 
         <Equation
           tex={String.raw`\mathrm{BS} = \frac1N\sum_j (f_j - d_j)^2 = \underbrace{\frac1N\sum_k n_k(\bar f_k - \bar d_k)^2}_{\text{${t('reliability', 'fiabilidad')}}} - \underbrace{\frac1N\sum_k n_k(\bar d_k - \bar d)^2}_{\text{${t('resolution', 'resolución')}}} + \underbrace{\bar d(1-\bar d)}_{\text{${t('uncertainty', 'incertidumbre')}}}, \qquad \mathrm{ECE} = \sum_{m}\frac{|B_m|}{n}\left|\bar y(B_m) - \bar p(B_m)\right|`}
-          caption={t('Brier (1950) and Murphy\'s partition (1973), exact when the forecast is constant within each grade k; d_j: the outcome; ECE over M bins B_m of the predicted PD (Pakdaman Naeini et al. 2015). Both are descriptive.', 'Brier (1950) y la partición de Murphy (1973), exacta cuando el pronóstico es constante dentro de cada grado k; d_j: el resultado; ECE sobre M tramos B_m de la PD predicha (Pakdaman Naeini et al. 2015). Ambas son descriptivas.')}
+          caption={<Tx en={String.raw`Brier (1950) and Murphy's partition (1973), exact when the forecast is constant within each grade $k$; $d_j$: the outcome; ECE over $M$ bins $B_m$ of the predicted PD (Pakdaman Naeini et al. 2015). Both are descriptive.`} es={String.raw`Brier (1950) y la partición de Murphy (1973), exacta cuando el pronóstico es constante dentro de cada grado $k$; $d_j$: el resultado; ECE sobre $M$ tramos $B_m$ de la PD predicha (Pakdaman Naeini et al. 2015). Ambas son descriptivas.`} />}
         />
               <CalibrationExtra />
       </DocSection>
@@ -250,7 +247,7 @@ function Stability() {
         />
         <Equation
           tex="CV = \sqrt{K\sum_{i=1}^{K}\Big(R_i - \frac1K\Big)^2}, \qquad HI = 1 + \frac{\ln\big((CV^2 + 1)/K\big)}{\ln K}, \qquad p = 1 - \Phi\!\left(\frac{\sqrt{K-1}\,(CV_{\mathrm{curr}} - CV_{\mathrm{init}})}{\sqrt{CV_{\mathrm{curr}}^2\,(0.5 + CV_{\mathrm{curr}}^2)}}\right)"
-          caption={t('R_i: the relative frequency of grade i among K; H0: the current index is not above the index at development (ECB 2019, 2.5.5.3).', 'R_i: la frecuencia relativa del grado i entre K; H0: el índice actual no supera al de desarrollo (BCE 2019, 2.5.5.3).')}
+          caption={<Tx en="$R_i$: the relative frequency of grade $i$ among $K$; $H_0$: the current index is not above the index at development (ECB 2019, 2.5.5.3)." es="$R_i$: la frecuencia relativa del grado $i$ entre $K$; $H_0$: el índice actual no supera al de desarrollo (BCE 2019, 2.5.5.3)." />}
         />
               <StabilityExtra />
       </DocSection>
@@ -326,7 +323,7 @@ export function Methodology() {
             tabs: [
               { id: 'model-risk', label: t('Model risk', 'Riesgo de modelo'), content: <ModelRisk /> },
               { id: 'scorecards', label: t('Scorecards', 'Tarjetas de puntuación'), content: <Scorecards /> },
-              { id: 'glass-box', label: t('Glass-box models', 'Modelos de caja de vidrio'), content: <GlassBox /> },
+              { id: 'glass-box', label: t('Glass-box models', 'Modelos de caja de cristal'), content: <GlassBox /> },
               { id: 'boosting', label: t('Boosting and TabPFN', 'Potenciación y TabPFN'), content: <Boosting /> },
               ...registered('models', lang),
             ],

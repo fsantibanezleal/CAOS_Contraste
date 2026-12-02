@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 472" width="720" height="472" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C08: reliability by bucket on the 2009-10 test cohort</title>
+  <desc id="de">Mean realised LGD proxy against the mean predicted LGD proxy of each of the five buckets of the test cohort 2009-10 of C08, for the fractional logit, gradient boosting, random forest and neural network rungs, with the line where realised equals predicted. The first bucket of the fractional logit is predicted at 0.597 and realised at 0.629, its fifth at 0.920 and 0.951; gradient boosting predicts 0.570 and 0.926 in the first and fifth buckets and realises 0.555 and 0.949.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="471" rx="6"/>
+  <text class="tt" x="16" y="26">C08: reliability by bucket on the 2009-10 test cohort</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0.5</text>
+  <line class="gr" x1="74" y1="290" x2="696" y2="290"/>
+  <text class="tk" x="66" y="293.5" text-anchor="end">0.6</text>
+  <line class="gr" x1="74" y1="230" x2="696" y2="230"/>
+  <text class="tk" x="66" y="233.5" text-anchor="end">0.7</text>
+  <line class="gr" x1="74" y1="170" x2="696" y2="170"/>
+  <text class="tk" x="66" y="173.5" text-anchor="end">0.8</text>
+  <line class="gr" x1="74" y1="110" x2="696" y2="110"/>
+  <text class="tk" x="66" y="113.5" text-anchor="end">0.9</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">1.0</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">0.5</text>
+  <line class="gr" x1="198.4" y1="50" x2="198.4" y2="350"/>
+  <text class="tk" x="198.4" y="366" text-anchor="middle">0.6</text>
+  <line class="gr" x1="322.8" y1="50" x2="322.8" y2="350"/>
+  <text class="tk" x="322.8" y="366" text-anchor="middle">0.7</text>
+  <line class="gr" x1="447.2" y1="50" x2="447.2" y2="350"/>
+  <text class="tk" x="447.2" y="366" text-anchor="middle">0.8</text>
+  <line class="gr" x1="571.6" y1="50" x2="571.6" y2="350"/>
+  <text class="tk" x="571.6" y="366" text-anchor="middle">0.9</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">1.0</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Mean predicted LGD proxy of the bucket</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Mean realised LGD proxy of the bucket</text>
+  <g clip-path="url(#pl)">
+  <path class="rf" d="M74 350 L696 50"/>
+  <circle class="fs0" cx="195.02" cy="272.61" r="4.2"/>
+  <circle class="fs0" cx="373.87" cy="213.66" r="4.2"/>
+  <circle class="fs0" cx="472.12" cy="128.3" r="4.2"/>
+  <circle class="fs0" cx="532.97" cy="89.63" r="4.2"/>
+  <circle class="fs0" cx="596.8" cy="79.53" r="4.2"/>
+  <rect class="fs1" x="156.69" y="313.07" width="8.4" height="8.4"/>
+  <rect class="fs1" x="366.14" y="169.69" width="8.4" height="8.4"/>
+  <rect class="fs1" x="474.33" y="113.77" width="8.4" height="8.4"/>
+  <rect class="fs1" x="544.09" y="89.71" width="8.4" height="8.4"/>
+  <rect class="fs1" x="600.02" y="76.5" width="8.4" height="8.4"/>
+  <path class="fs2" d="M162.78 310.19 L167.98 315.39 L162.78 320.59 L157.58 315.39 Z"/>
+  <path class="fs2" d="M364.1 171.72 L369.3 176.92 L364.1 182.12 L358.9 176.92 Z"/>
+  <path class="fs2" d="M471 113.48 L476.2 118.68 L471 123.88 L465.8 118.68 Z"/>
+  <path class="fs2" d="M545.87 86.93 L551.07 92.13 L545.87 97.33 L540.67 92.13 Z"/>
+  <path class="fs2" d="M601.6 75.41 L606.8 80.61 L601.6 85.81 L596.4 80.61 Z"/>
+  <path class="fs3" d="M150.61 307.27 L155.81 316.67 L145.41 316.67 Z"/>
+  <path class="fs3" d="M360.5 172.84 L365.7 182.24 L355.3 182.24 Z"/>
+  <path class="fs3" d="M484.28 112.33 L489.48 121.73 L479.08 121.73 Z"/>
+  <path class="fs3" d="M556.45 88.88 L561.65 98.28 L551.25 98.28 Z"/>
+  <path class="fs3" d="M615.74 76.41 L620.94 85.81 L610.54 85.81 Z"/>
+  </g>
+  <circle class="fs0" cx="85" cy="402" r="4.2"/>
+  <text class="lb lg" x="102" y="406">Fractional logit</text>
+  <rect class="fs1" x="236.4" y="397.8" width="8.4" height="8.4"/>
+  <text class="lb lg" x="257.6" y="406">Gradient boosting</text>
+  <path class="fs2" d="M402.8 396.8 L408 402 L402.8 407.2 L397.6 402 Z"/>
+  <text class="lb lg" x="419.8" y="406">Random forest</text>
+  <path class="fs3" d="M538.6 396.8 L543.8 406.2 L533.4 406.2 Z"/>
+  <text class="lb lg" x="555.6" y="406">Neural network</text>
+  <line class="rf" x1="74" y1="420" x2="96" y2="420"/>
+  <text class="lb lg" x="102" y="424">Realised equals predicted</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C08/dc-2009-10.json, sha256 32030df2acfa</text>
+</svg>

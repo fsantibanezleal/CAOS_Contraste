@@ -6,7 +6,7 @@ import { formatNumber, pick, useShellLang, type BiText } from '@fasl-work/caos-a
 import type { CSSProperties, ReactNode } from 'react';
 import type { TestRow } from '../../lib/contract.types';
 import { LIGHT_TEXT } from '../../lib/policy';
-import { engineNote, referenceIn, segmentLabels, type Bi } from '../c03/U6Shared';
+import { RowReference, SharedReferenceLine, engineNote, referenceIn, segmentLabels, sharedReference, type Bi } from '../c03/U6Shared';
 import { dropPlanTags } from '../c14/localise';
 import { modelName, testText, type NameContext } from '../names';
 import { es as c20Text } from './localise';
@@ -190,11 +190,13 @@ export function U14TestsTable({ tests, modelLabel, only, caseId = '', models }: 
   const modelText = (id: string) => modelLabel?.(id) ?? pick(modelName(id, { caseId, models }) ?? { en: id, es: id }, lang);
   // the segment of every row (an input, a slice, a window, a group contrast, the portfolio)
   const segments = segmentLabels(rows, caseId);
+  const shared = sharedReference(rows, (t) => referenceIn(t, lang));
   return (
     <div data-block="tests">
       <p className="ct-note">
         {pick({ en: 'The tests the engine returned: the statistic when it ran, the light under the committed policy and its reference. A test that did not run says why and shows no number.', es: 'Las pruebas que devolvió el motor: el estadístico cuando corrió, la luz bajo la política versionada y su referencia. Una prueba que no corrió dice por qué y no muestra número.' }, lang)}
       </p>
+      <SharedReferenceLine text={rows.length === 0 ? null : shared} />
       {rows.length === 0 ? (
         <p className="ct-note" data-state="unavailable">{pick({ en: 'This variant carries no test row for this view.', es: 'Esta variante no trae filas de pruebas para esta vista.' }, lang)}</p>
       ) : (
@@ -218,13 +220,13 @@ export function U14TestsTable({ tests, modelLabel, only, caseId = '', models }: 
                     {segments[i] ? <span className="ct-row-detail" data-segment={t.segment}>{pick(segments[i]!, lang)}</span> : null}
                   </td>
                   <td className="ct-text ct-wide-only">{t.model_id === null ? '-' : modelText(t.model_id)}</td>
-                  <td data-na={ran && t.statistic !== null ? undefined : 'true'}>{ran && t.statistic !== null ? formatNumber(t.statistic, lang, { digits: 4 }) : formatNumber(null, lang)}</td>
+                  <td className="ct-num" data-na={ran && t.statistic !== null ? undefined : 'true'}>{ran && t.statistic !== null ? formatNumber(t.statistic, lang, { digits: 4 }) : formatNumber(null, lang)}</td>
                   <td className={`ct-text ct-light ct-light-${t.light}`}>
                     <span className="ct-light-word">{pick(LIGHT_TEXT[t.light], lang)}</span>
                   </td>
                   {/* the engine's note in the language, else the row's reference where the language has it (R3 c03 B1 and m11: an empty note
                       is no note) */}
-                  <td className="ct-text">{markRefs(t.notes ? engineNote(t.notes, lang) : referenceIn(t, lang) ?? '', lang)}</td>
+                  <td className="ct-text">{t.notes ? markRefs(engineNote(t.notes, lang), lang) : <RowReference text={referenceIn(t, lang) ?? ''} shared={shared !== null} />}</td>
                 </tr>
               );
             })}

@@ -167,7 +167,7 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
                 id="c18-matrix"
                 label={{ en: 'Correlation matrix', es: 'Matriz de correlación' }}
                 options={[
-                  { id: 'base', label: { en: 'Base', es: 'Base' }, hint: { en: 'Rosenberg and Schuermann, with the IRRBB correlations as a convention', es: 'Rosenberg y Schuermann, con las correlaciones de IRRBB como convención' } },
+                  { id: 'base', label: { en: 'Base', es: 'Base' }, hint: { en: 'Rosenberg and Schuermann, with the IRRBB correlations as a convention', es: 'Rosenberg y Schuermann, con las correlaciones del RMLB como convención' } },
                   { id: 'stress', label: { en: 'Stress 0.8', es: 'Estrés 0,8' }, hint: { en: 'The base matrix with market-credit raised to 0.8', es: 'La matriz base con mercado-crédito elevada a 0,8' } },
                 ]}
                 value={sel.matrix}
@@ -229,7 +229,7 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
               max={3}
               step={1}
               unit={{ en: 'year', es: 'año' }}
-              hint={{ en: 'The year of the three-year planning period that the read-out and the marked line show.', es: 'El año del periodo de planificación de tres años que muestran la lectura y la línea marcada.' }}
+              hint={{ en: 'The year of the three-year planning period that the read-out and the marked line show.', es: 'El año del período de planificación de tres años que muestran la lectura y la línea marcada.' }}
               format={{ decimals: 0 }}
               onChange={setYear}
             />

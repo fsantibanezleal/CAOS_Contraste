@@ -74,7 +74,7 @@ export function FanView({ sel }: { sel: C18Sel | null }) {
         {...card}
         note={{
           en: `${pick(o.scenario.title, 'en')}: the CET1 over RWA at the end of each year of the planning period, from the jump-off. The marked levels are the layers of the internal target OI, a target for the effective equity (PE) of which the CET1 is the common-equity part; a CET1 line above a layer does not by itself meet the OI, and the PE ratio and the headroom are in the table. The headline stress path is the loss-only depletion; the PPNR path is a labelled row.`,
-          es: `${pick(o.scenario.title, 'es')}: el CET1 sobre APR al final de cada año del periodo de planificación, desde el punto de partida. Los niveles marcados son las capas del objetivo interno OI, un objetivo para el patrimonio efectivo (PE) del que el CET1 es la parte de capital común; una línea de CET1 sobre una capa no cumple por sí sola el OI, y la razón de PE y la holgura están en la tabla. La trayectoria principal del estrés es el agotamiento solo por pérdidas; la trayectoria con PPNR es una fila rotulada.`,
+          es: `${pick(o.scenario.title, 'es')}: el CET1 sobre APR al final de cada año del período de planificación, desde el punto de partida. Los niveles marcados son las capas del objetivo interno OI, un objetivo para el patrimonio efectivo (PE) del que el CET1 es la parte de capital común; una línea de CET1 sobre una capa no cumple por sí sola el OI, y la razón de PE y la holgura están en la tabla. La trayectoria principal del estrés es el agotamiento solo por pérdidas; la trayectoria con PPNR es una fila rotulada.`,
         }}
       >
         <ChartOverTable
@@ -189,7 +189,7 @@ export function FanView({ sel }: { sel: C18Sel | null }) {
             <thead>
               <tr>
                 <th>{pick({ en: 'Year', es: 'Año' }, lang)}</th>
-                <th>{pick({ en: 'NII', es: 'MFN' }, lang)}</th>
+                <th>{pick({ en: 'NII', es: 'NII' }, lang)}</th>
                 <th className="ct-wide-only">{pick({ en: 'Fee income', es: 'Comisiones' }, lang)}</th>
                 <th className="ct-wide-only">{pick({ en: 'Operating cost', es: 'Costo operativo' }, lang)}</th>
                 <th>{pick({ en: 'PPNR', es: 'PPNR' }, lang)}</th>

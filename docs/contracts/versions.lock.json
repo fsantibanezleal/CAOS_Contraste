@@ -145,9 +145,9 @@
     "sha256": "e14abdedbe43418c715cb2dcdb9527372f4413494e952cc79c89cec7ae48a638"
   },
   "engine-provisions-api": {
-    "version": "1.0.1",
+    "version": "1.0.2",
     "schema": "docs/contracts/engine/provisions-api.md",
-    "sha256": "e1c93696f989676a339bbb69d48bbf347ffd41c3f2a0e58ae41f8ab56e0d8b0d"
+    "sha256": "68e91427c10777b2d2b259ef8ba794565aef49c134795a7c4953b43b0b0bb269"
   },
   "c03-outputs": {
     "version": "4.0.0",
@@ -180,9 +180,9 @@
     "sha256": "c7ae40cf9da48e6519befdab80a2127d745b1b1c9918b9b2980e271c7e6f7115"
   },
   "engine-lgd-ead-api": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "schema": "docs/contracts/engine/lgd-ead-api.md",
-    "sha256": "b218449ea32c4686c382da0bcb422da866281a70bba99a470bd86b627d87921a"
+    "sha256": "80b9c2cb54f5d64698d04dd252b699631217363c244b1f521369007e1abd8115"
   },
   "c14-outputs": {
     "version": "2.0.0",
@@ -205,9 +205,9 @@
     "sha256": "ea27f46a9d24d6f03e2685c6e90cb159620d77e474034de9cf4ea2d77a87eea2"
   },
   "engine-irrbb-api": {
-    "version": "1.1.0",
+    "version": "1.1.1",
     "schema": "docs/contracts/engine/irrbb-api.md",
-    "sha256": "60e36cb79dcc1c24ffd6a8ba355276af7c91581ea0697dd4fd7fc85e2e5e6e26"
+    "sha256": "d5a58b9d5a9cef79ea978bf90365bc512c244dc86d870455d9428c149d63b695"
   },
   "c17-outputs": {
     "version": "5.0.0",
@@ -220,9 +220,9 @@
     "sha256": "a2e6a9b1c4cf1ce5e8eac1f6d425c58708ef6d44fa10b663dcf9e3690121fb46"
   },
   "engine-oprisk-api": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "schema": "docs/contracts/engine/oprisk-api.md",
-    "sha256": "20c15099d5871d95a8ee9552a659494300e8e867ee2c6fe9e7fa0bb42ea0ed37"
+    "sha256": "eab4a1e3437805dc71a7f3e18079015ffef84930ebd78ef614bcf7d16e19d0c5"
   },
   "c10-outputs": {
     "version": "2.0.0",
@@ -240,9 +240,9 @@
     "sha256": "7de826b758ceb6317f4fe8baf144012ba2bb7aeb4fe12750b0a6e6bd0cbcbf04"
   },
   "engine-portfolio-api": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "schema": "docs/contracts/engine/portfolio-api.md",
-    "sha256": "573446ba124f06b12747a12efc64e53861d3dfde024aaf3b56449b526f9f138a"
+    "sha256": "436dc478049f3c039741a00691b1b6cd16d25f46e9fbd3e0b2a1e77d395983f8"
   },
   "c11-outputs": {
     "version": "3.0.0",
@@ -265,9 +265,9 @@
     "sha256": "8eb4188dfc8d7f2fadd5f98e8b249c37bba0931ffa9b787b90888628dfbce5e8"
   },
   "engine-market-api": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "schema": "docs/contracts/engine/market-api.md",
-    "sha256": "f3ccfb534c825d7ef38bade60a0be0a5aa5bdcb48dd2ceeb391c39b78922c6a5"
+    "sha256": "8b645a8408fbf2f6a823bcce447c4d3b11c45fae76121c92c34355a05e2c9060"
   },
   "c16-outputs": {
     "version": "2.1.0",
@@ -285,9 +285,9 @@
     "sha256": "28cb79c4ad81bee24e63714b2e8c0e7dab3e5dd7138bea01caac2d700f8bd22f"
   },
   "engine-liquidity-api": {
-    "version": "2.0.0",
+    "version": "2.0.1",
     "schema": "docs/contracts/engine/liquidity-api.md",
-    "sha256": "a620a1614237c6f581399d6d6c781214314f6842855ea86975ad82edb542b016"
+    "sha256": "b0d689447393e35dbaa1de6c8b7f3d5e37d9b37e20bd55766ee1abb5454875d0"
   },
   "c02-outputs": {
     "version": "4.0.0",
@@ -340,14 +340,14 @@
     "sha256": "1f3414f49df059c31d7f5edd10d6c3184b8e6a9c2e2d925f3e217bcf564dfdbf"
   },
   "engine-ml-api": {
-    "version": "2.0.1",
+    "version": "2.0.2",
     "schema": "docs/contracts/engine/ml-api.md",
-    "sha256": "8ce0844deff02efd9a10fbb2b90000cc780d19bf8731c3681f33a84951fe643a"
+    "sha256": "0d62e96392d841210c9049f51f655482e59f9e8ca453f9f22d8f59b71c574024"
   },
   "engine-fairness-api": {
-    "version": "1.3.0",
+    "version": "1.3.1",
     "schema": "docs/contracts/engine/fairness-api.md",
-    "sha256": "2875050343ccf88a432ae12de45bb79db63c16a3db9d61be6e5bec6497ddf6fc"
+    "sha256": "21fc407fe2d882e52ca13c4a820aa476bfc724af092d9a7782aed61dfa15d357"
   },
   "c18-outputs": {
     "version": "2.0.0",
@@ -370,14 +370,14 @@
     "sha256": "3019d5fbad45596c67e7c966277fd9afb7b7f924d395ed11f23a74f05dfede56"
   },
   "engine-aggregation-api": {
-    "version": "1.1.0",
+    "version": "1.1.1",
     "schema": "docs/contracts/engine/aggregation-api.md",
-    "sha256": "c558e86eeaece18d126c1b0aab46f315d81872057693f824cc579b704e84341e"
+    "sha256": "78eb6f398c6b2bc729c6fff3eb8f92f812fbf58b30a2bfbb10321215c1a57ea7"
   },
   "engine-stress-api": {
-    "version": "2.0.0",
+    "version": "2.0.1",
     "schema": "docs/contracts/engine/stress-api.md",
-    "sha256": "4ccbff4cfd1b8842372b3717326bdd97c1a43f336807c372204d93fd1b0d5216"
+    "sha256": "6ccfc63898d63c75ca3e756f8a7fa639f188d3f456ea678c75d83026e7f0a186"
   },
   "c12-outputs": {
     "version": "2.0.0",
@@ -395,14 +395,14 @@
     "sha256": "97b6f7bf06ae540821aa57d91fadbbd820e385ea32524f0bbb081319c0f5a749"
   },
   "engine-regulatory-api": {
-    "version": "2.2.1",
+    "version": "2.2.2",
     "schema": "docs/contracts/engine/regulatory-api.md",
-    "sha256": "0bc142aab87e4ec43422a023559183063e6bc4b59737a998aadc99003a87eae4"
+    "sha256": "e2462ba69d2741b62c0935b564e508af95236484fef4130a4ec7dfc7a23474cb"
   },
   "engine-ccr-api": {
-    "version": "2.0.0",
+    "version": "2.0.1",
     "schema": "docs/contracts/engine/ccr-api.md",
-    "sha256": "e17a654161a1432a994ec95ca48947222dbb4b725d1954ce032fcd5361228671"
+    "sha256": "de0d8a343d6d6bdb7a22adb1a63870e2b1ced6ad83c390140b34dc1f78d5dec1"
   },
   "governance-inventory": {
     "version": "1.0.0",
@@ -430,8 +430,8 @@
     "sha256": "6136b0b4c10efd34edca8b866fccb8bc99c4d41c64f110878dfb6e411b4e31d2"
   },
   "engine-governance-api": {
-    "version": "1.1.3",
+    "version": "1.1.4",
     "schema": "docs/contracts/engine/governance-api.md",
-    "sha256": "eb88dfa9100627b2e3a7fed7db31188ef9a3e572a9dae9fbe46833a0339e5dd2"
+    "sha256": "9995f462cef97aa1081c1413a0426db13d855dea1bc96829b888d6bf24283da8"
   }
 }

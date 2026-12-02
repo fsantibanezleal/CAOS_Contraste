@@ -9,7 +9,9 @@ constants of the pipeline source (read with ``ast``, never imported, so the scri
 
 Run from the repository root::
 
-    E:/_venvs/contraste-u16-i/Scripts/python.exe manuscripts/contraste-technical-report/tables/make_lgd-ead.py
+    <pipeline python> manuscripts/contraste-technical-report/tables/make_lgd-ead.py
+
+(``<pipeline python>`` is the interpreter of the product's ``.venv-pipeline``.)
 """
 from __future__ import annotations
 

@@ -1,7 +1,9 @@
 """Figures of the credit-scoring section (sections/06-credit-scoring.tex), vector PDF into ``figures/credit-scoring-*.pdf``,
 drawn from the committed artifacts under ``data/derived`` (cases C01, C02 and C03) through ``figkit``.
 
-    E:/_venvs/contraste-u16-i/Scripts/python.exe manuscripts/contraste-technical-report/figures/make_credit-scoring.py
+    <pipeline python> manuscripts/contraste-technical-report/figures/make_credit-scoring.py
+
+(``<pipeline python>`` is the interpreter of the product's ``.venv-pipeline``.)
 
 The derived numbers come from ``tables/make_credit-scoring.py`` (``derive``), so the tables and the figures read the same values.
 """

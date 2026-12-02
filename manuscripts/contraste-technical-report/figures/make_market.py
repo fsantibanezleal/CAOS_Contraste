@@ -6,7 +6,9 @@ document. Output: ``figures/market-*.pdf``.
 
 Run from the repository root::
 
-    E:/_venvs/contraste-u16-i/Scripts/python.exe manuscripts/contraste-technical-report/figures/make_market.py
+    <pipeline python> manuscripts/contraste-technical-report/figures/make_market.py
+
+(``<pipeline python>`` is the interpreter of the product's ``.venv-pipeline``.)
 """
 from __future__ import annotations
 

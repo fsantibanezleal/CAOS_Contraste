@@ -1,7 +1,9 @@
 """Figures of the results across the cases (sections/19-results.tex), vector PDF into ``figures/results-*.pdf``, drawn from the
 committed findings register and validation reports under ``data/derived/governance`` through ``figkit``.
 
-    E:/_venvs/contraste-u16-i/Scripts/python.exe manuscripts/contraste-technical-report/figures/make_results.py
+    <pipeline python> manuscripts/contraste-technical-report/figures/make_results.py
+
+(``<pipeline python>`` is the interpreter of the product's ``.venv-pipeline``.)
 
 The derived values come from ``tables/make_results.py`` (``derive``), so the tables and the figures read the same artifacts.
 """

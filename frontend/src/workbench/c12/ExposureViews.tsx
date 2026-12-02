@@ -12,11 +12,8 @@ import { platformText } from '../c08/notes';
 import { NOT_SWAP, TallTables, UnavailableCard, cell, years, DEFS_STYLE, Nw } from './C12Common';
 import { BASIS_TEXT, CASE_ORDER, CASE_TEXT, VARIANT_TEXT, axisOf, gridOf, outputsOf, sensitivityOf, text, type C12Profile, type C12Sel } from './selection';
 
-/** The ORE platform in Spanish: the shared rule, with the package kind left out ("paquete wheel" kept the English word, R4 c15 B1). */
-const platformSpanish = (platform: string | null | undefined): string =>
-  platformText(platform, 'es').replace('paquete wheel', 'paquete')
-    // the noun before the name, in Spanish order: "el paquete open-source-risk-engine 1.8.17.0", never "<name> paquete" (R5 c16 n6)
-    .replace(/^(\S+ \S+) paquete\b/, 'el paquete $1');
+/** The ORE platform in Spanish: the shared rule (the noun first, no English "wheel"). */
+const platformSpanish = (platform: string | null | undefined): string => platformText(platform, 'es');
 
 const YEARS_AXIS = { label: { en: 'Time (years)', es: 'Tiempo (años)' } as BiText, format: { decimals: 1 } };
 
@@ -142,7 +139,7 @@ export function CollateralView({ sel }: { sel: C12Sel | null }) {
   const lang = useShellLang();
   const card = useCard(sel?.data.variant);
   const o = outputsOf(sel);
-  const title: BiText = { en: 'Collateral, margin period and initial margin', es: 'Colateral, periodo de margen y margen inicial' };
+  const title: BiText = { en: 'Collateral, margin period and initial margin', es: 'Colateral, período de margen y margen inicial' };
   if (!sel) return <Pending />;
   if (!o) return <UnavailableCard sel={sel} title={title} reason={NOT_SWAP} />;
   if (!sel.peers) return <Pending />;
@@ -166,7 +163,7 @@ export function CollateralView({ sel }: { sel: C12Sel | null }) {
         {...card}
         note={{
           en: 'The EE of the netting set without collateral, with daily variation margin at a margin period of risk of 10 and of 20 business days (the CRE53.24 floor and the floor for illiquid or large netting sets), and with initial margin added. The initial margin is a regression proxy of the dynamic margin that ORE documents, never ISDA SIMM. The curves come from the four netting-set variants of the case.',
-          es: 'La EE del conjunto de neteo sin colateral, con margen de variación diario a un periodo de riesgo de margen de 10 y de 20 días hábiles (el piso de CRE53.24 y el piso para conjuntos ilíquidos o grandes), y con margen inicial agregado. El margen inicial es una aproximación por regresión del margen dinámico que documenta ORE, nunca ISDA SIMM. Las curvas vienen de las cuatro variantes con conjunto de neteo del caso.',
+          es: 'La EE del conjunto de neteo sin colateral, con margen de variación diario a un período de riesgo de margen de 10 y de 20 días hábiles (el piso de CRE53.24 y el piso para conjuntos ilíquidos o grandes), y con margen inicial agregado. El margen inicial es una aproximación por regresión del margen dinámico que documenta ORE, nunca ISDA SIMM. Las curvas vienen de las cuatro variantes con conjunto de neteo del caso.',
         }}
       >
         <TallTables>
@@ -210,7 +207,7 @@ export function CollateralView({ sel }: { sel: C12Sel | null }) {
                 ? pick(
                     {
                       en: `threshold ${cell(csa.threshold.amount, 'en')}, minimum transfer ${cell(csa.minimum_transfer_amount.amount, 'en')}, independent amount ${cell(csa.independent_amount.amount, 'en')} USD; margin period ${csa.mpor_business_days} business days; re-margined every ${csa.remargining_days} day; sticky-date close-out; ${csa.floor_reference}`,
-                      es: `umbral ${cell(csa.threshold.amount, 'es')}, transferencia mínima ${cell(csa.minimum_transfer_amount.amount, 'es')}, monto independiente ${cell(csa.independent_amount.amount, 'es')} USD; periodo de margen ${csa.mpor_business_days} días hábiles; reajuste cada ${csa.remargining_days} día; cierre con fecha fija; piso de CRE53.24: 10 días hábiles, 20 para conjuntos ilíquidos o grandes`,
+                      es: `umbral ${cell(csa.threshold.amount, 'es')}, transferencia mínima ${cell(csa.minimum_transfer_amount.amount, 'es')}, monto independiente ${cell(csa.independent_amount.amount, 'es')} USD; período de margen ${csa.mpor_business_days} días hábiles; reajuste cada ${csa.remargining_days} día; cierre con fecha fija; piso de CRE53.24: 10 días hábiles, 20 para conjuntos ilíquidos o grandes`,
                     },
                     lang,
                   )
@@ -222,7 +219,7 @@ export function CollateralView({ sel }: { sel: C12Sel | null }) {
                 ? pick(
                     {
                       en: `the ORE dynamic margin by regression of order ${im.regression_order}, quantile ${formatNumber(im.quantile, 'en', { percent: true, decimals: 0 })} (alpha ${formatNumber(im.alpha, 'en', { digits: 4 })}), horizon ${im.horizon_calendar_days} and margin period ${im.mpor_calendar_days} calendar days. ${pick(im.limit, 'en')}`,
-                      es: `el margen dinámico de ORE por regresión de orden ${im.regression_order}, cuantil ${formatNumber(im.quantile, 'es', { percent: true, decimals: 0 })} (alfa ${formatNumber(im.alpha, 'es', { digits: 4 })}), horizonte de ${im.horizon_calendar_days} y periodo de margen de ${im.mpor_calendar_days} días corridos. ${pick(im.limit, 'es')}`,
+                      es: `el margen dinámico de ORE por regresión de orden ${im.regression_order}, cuantil ${formatNumber(im.quantile, 'es', { percent: true, decimals: 0 })} (alfa ${formatNumber(im.alpha, 'es', { digits: 4 })}), horizonte de ${im.horizon_calendar_days} y período de margen de ${im.mpor_calendar_days} días corridos. ${pick(im.limit, 'es')}`,
                     },
                     lang,
                   )

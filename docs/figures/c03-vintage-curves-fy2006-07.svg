@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 454" width="720" height="454" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C03: predicted and observed cumulative PD of the FY2006-07 vintages</title>
+  <desc id="de">Cumulative 5-year charge-off probability of the SBA 7(a) vintages approved in fiscal years 2006 and 2007, at months 12, 24, 36, 48 and 60, predicted by the scorecard trained on FY1991 to FY2000 and observed. For both vintages the predicted curve ends near 0.09 at month 60, while the observed curve ends at 0.22 for FY2006 and 0.28 for FY2007.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
+  <text class="tt" x="16" y="26">C03: predicted and observed cumulative PD of the FY2006-07 vintages</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="250" x2="696" y2="250"/>
+  <text class="tk" x="66" y="253.5" text-anchor="end">0.1</text>
+  <line class="gr" x1="74" y1="150" x2="696" y2="150"/>
+  <text class="tk" x="66" y="153.5" text-anchor="end">0.2</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">0.3</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">10</text>
+  <line class="gr" x1="198.4" y1="50" x2="198.4" y2="350"/>
+  <text class="tk" x="198.4" y="366" text-anchor="middle">20</text>
+  <line class="gr" x1="322.8" y1="50" x2="322.8" y2="350"/>
+  <text class="tk" x="322.8" y="366" text-anchor="middle">30</text>
+  <line class="gr" x1="447.2" y1="50" x2="447.2" y2="350"/>
+  <text class="tk" x="447.2" y="366" text-anchor="middle">40</text>
+  <line class="gr" x1="571.6" y1="50" x2="571.6" y2="350"/>
+  <text class="tk" x="571.6" y="366" text-anchor="middle">50</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">60</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Months since approval</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Cumulative probability of charge-off</text>
+  <g clip-path="url(#pl)">
+  <path class="ls0" fill="none" stroke-width="2" stroke-linejoin="round" d="M98.88 349.47 L248.16 338.13 L397.44 312.96 L546.72 284.66 L696 262.02"/>
+  <circle class="fs0" cx="98.88" cy="349.47" r="2.6"/>
+  <circle class="fs0" cx="248.16" cy="338.13" r="2.6"/>
+  <circle class="fs0" cx="397.44" cy="312.96" r="2.6"/>
+  <circle class="fs0" cx="546.72" cy="284.66" r="2.6"/>
+  <circle class="fs0" cx="696" cy="262.02" r="2.6"/>
+  <path class="ls1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4" d="M98.88 348.26 L248.16 318.04 L397.44 266.09 L546.72 201.61 L696 126.94"/>
+  <circle class="fs1" cx="98.88" cy="348.26" r="2.6"/>
+  <circle class="fs1" cx="248.16" cy="318.04" r="2.6"/>
+  <circle class="fs1" cx="397.44" cy="266.09" r="2.6"/>
+  <circle class="fs1" cx="546.72" cy="201.61" r="2.6"/>
+  <circle class="fs1" cx="696" cy="126.94" r="2.6"/>
+  <path class="ls2" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="2 3" d="M98.88 349.48 L248.16 338.18 L397.44 313.11 L546.72 284.93 L696 262.39"/>
+  <circle class="fs2" cx="98.88" cy="349.48" r="2.6"/>
+  <circle class="fs2" cx="248.16" cy="338.18" r="2.6"/>
+  <circle class="fs2" cx="397.44" cy="313.11" r="2.6"/>
+  <circle class="fs2" cx="546.72" cy="284.93" r="2.6"/>
+  <circle class="fs2" cx="696" cy="262.39" r="2.6"/>
+  <path class="ls3" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 3 2 3" d="M98.88 346.04 L248.16 295.96 L397.44 217.77 L546.72 119.96 L696 74.17"/>
+  <circle class="fs3" cx="98.88" cy="346.04" r="2.6"/>
+  <circle class="fs3" cx="248.16" cy="295.96" r="2.6"/>
+  <circle class="fs3" cx="397.44" cy="217.77" r="2.6"/>
+  <circle class="fs3" cx="546.72" cy="119.96" r="2.6"/>
+  <circle class="fs3" cx="696" cy="74.17" r="2.6"/>
+  </g>
+  <line class="ls0" stroke-width="2" x1="74" y1="402" x2="96" y2="402"/>
+  <text class="lb lg" x="102" y="406">FY2006 predicted</text>
+  <line class="ls1" stroke-width="2" stroke-dasharray="7 4" x1="229.6" y1="402" x2="251.6" y2="402"/>
+  <text class="lb lg" x="257.6" y="406">FY2006 observed</text>
+  <line class="ls2" stroke-width="2" stroke-dasharray="2 3" x1="378.6" y1="402" x2="400.6" y2="402"/>
+  <text class="lb lg" x="406.6" y="406">FY2007 predicted</text>
+  <line class="ls3" stroke-width="2" stroke-dasharray="8 3 2 3" x1="534.2" y1="402" x2="556.2" y2="402"/>
+  <text class="lb lg" x="562.2" y="406">FY2007 observed</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C03/fy2006-07.json, sha256 ff42238e5776</text>
+</svg>

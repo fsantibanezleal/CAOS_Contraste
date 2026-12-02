@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 472" width="720" height="472" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C17: capital over the true quantile at tail index 0.8</title>
+  <desc id="de">Median over 1000 synthetic histories of the 99.9 percent operational risk capital divided by the true quantile, at tail index 0.8, for the four cells of history length (5 or 10 years) and collection threshold (EUR 10,000 or 20,000): the truncated lognormal loss distribution approach, the splice, the single loss approximation, the scenario combination and the standardised measurement approach. The truncated lognormal stays between 0.16 and 0.26, the splice between 0.64 and 0.91, the single loss approximation between 0.90 and 0.96, the scenario combination between 1.13 and 1.26 and the standardised approach between 0.86 and 0.88.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="471" rx="6"/>
+  <text class="tt" x="16" y="26">C17: capital over the true quantile at tail index 0.8</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="250" x2="696" y2="250"/>
+  <text class="tk" x="66" y="253.5" text-anchor="end">0.5</text>
+  <line class="gr" x1="74" y1="150" x2="696" y2="150"/>
+  <text class="tk" x="66" y="153.5" text-anchor="end">1.0</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">1.5</text>
+  <text class="tk" x="151.75" y="366" text-anchor="middle">y5-h10000</text>
+  <text class="tk" x="307.25" y="366" text-anchor="middle">y5-h20000</text>
+  <text class="tk" x="462.75" y="366" text-anchor="middle">y10-h10000</text>
+  <text class="tk" x="618.25" y="366" text-anchor="middle">y10-h20000</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Cell: years of history and collection threshold (EUR)</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Median capital over the true quantile (1 is the truth)</text>
+  <g clip-path="url(#pl)">
+  <rect class="fs0" x="89.55" y="318.12" width="23.88" height="31.88"/>
+  <rect class="fs0" x="245.05" y="306.39" width="23.88" height="43.61"/>
+  <rect class="fs0" x="400.55" y="318.18" width="23.88" height="31.82"/>
+  <rect class="fs0" x="556.05" y="297.63" width="23.88" height="52.37"/>
+  <rect class="fs1" x="114.43" y="217.32" width="23.88" height="132.68"/>
+  <rect class="fs1" x="269.93" y="222.13" width="23.88" height="127.87"/>
+  <rect class="fs1" x="425.43" y="186.82" width="23.88" height="163.18"/>
+  <rect class="fs1" x="580.93" y="168.29" width="23.88" height="181.71"/>
+  <rect class="fs2" x="139.31" y="166.49" width="23.88" height="183.51"/>
+  <rect class="fs2" x="294.81" y="169.81" width="23.88" height="180.19"/>
+  <rect class="fs2" x="450.31" y="164.98" width="23.88" height="185.02"/>
+  <rect class="fs2" x="605.81" y="157.35" width="23.88" height="192.65"/>
+  <rect class="fs3" x="164.19" y="124.56" width="23.88" height="225.44"/>
+  <rect class="fs3" x="319.69" y="119.63" width="23.88" height="230.37"/>
+  <rect class="fs3" x="475.19" y="106.88" width="23.88" height="243.12"/>
+  <rect class="fs3" x="630.69" y="97.56" width="23.88" height="252.44"/>
+  <rect class="fs4" x="189.07" y="175.4" width="23.88" height="174.6"/>
+  <rect class="fs4" x="344.57" y="178.26" width="23.88" height="171.74"/>
+  <rect class="fs4" x="500.07" y="173.69" width="23.88" height="176.31"/>
+  <rect class="fs4" x="655.57" y="176.28" width="23.88" height="173.72"/>
+  </g>
+  <rect class="fs0" x="74" y="398" width="22" height="9"/>
+  <text class="lb lg" x="102" y="406">Truncated lognormal</text>
+  <rect class="fs1" x="249.4" y="398" width="22" height="9"/>
+  <text class="lb lg" x="277.4" y="406">Splice</text>
+  <rect class="fs2" x="339" y="398" width="22" height="9"/>
+  <text class="lb lg" x="367" y="406">Single loss approximation</text>
+  <rect class="fs3" x="554" y="398" width="22" height="9"/>
+  <text class="lb lg" x="582" y="406">Scenario</text>
+  <rect class="fs4" x="74" y="416" width="22" height="9"/>
+  <text class="lb lg" x="102" y="424">Standardised approach</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C17/xi-0-8.json, sha256 6037b2e22b88</text>
+</svg>

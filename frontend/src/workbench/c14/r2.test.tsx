@@ -21,7 +21,7 @@ const VIEWS: Array<[string, (p: { sel: C14Sel | null }) => ReactElement]> = [
   ['EarEvar', EarEvarView], ['Findings', C14FindingsView], ['Context', C14ContextView],
 ];
 /** Strings a reader must find as they are: a URL, a regulation or a dataset name. */
-const VERBATIM = [/https?:\/\/\S+/g, 'Daily Treasury Par Yield Curve Rates', 'US Treasury', 'bootstrap_zero_curve', 'nmd_segments', 'Contraste', 'Silicon Valley Bank', /[a-z]+(?:-[a-z]+){2,}/g];
+const VERBATIM = [/https?:\/\/\S+/g, 'Daily Treasury Par Yield Curve Rates', 'US Treasury', 'bootstrap_zero_curve', 'nmd_segments', 'Contraste', 'Silicon Valley Bank', /\b[a-z]+(?:-[a-z]+){2,}\b/g];
 
 describe('U16-F4 C14: the Spanish view', () => {
   afterEach(() => setLang('en'));
@@ -70,7 +70,7 @@ describe('U16-F4 C14: the Spanish view', () => {
 
   it('V14-3: the note of a test row is written in Spanish in the Spanish view and kept in English in the English one', () => {
     const markup = () => visibleText(html(<ChangesView sel={selOf('vd-2022-q4')} />));
-    expect(markup()).toContain('2 change(s) coincide with a breach');
+    expect(markup()).toContain('2 changes coincide with a breach');
     setLang('es');
     expect(markup()).toContain('2 cambios coinciden con un exceso');
   });

@@ -44,7 +44,7 @@ const SCENARIO_SOURCE_TEXT: Record<string, BiText> = {
 
 const STATUS_TEXT: Record<string, BiText> = {
   open: { en: 'open', es: 'abierto' },
-  accepted: { en: 'accepted (a stated limit)', es: 'aceptado (un límite declarado)' },
+  accepted: { en: 'accepted', es: 'aceptado' },
   closed: { en: 'closed', es: 'cerrado' },
 };
 

@@ -10,7 +10,9 @@ C11 (``docs/design/features/c11``); nothing is typed in the LaTeX. The script wr
 
 Run from the repository root::
 
-    E:/_venvs/contraste-u16-i/Scripts/python.exe manuscripts/contraste-technical-report/tables/make_market.py
+    <pipeline python> manuscripts/contraste-technical-report/tables/make_market.py
+
+(``<pipeline python>`` is the interpreter of the product's ``.venv-pipeline``.)
 
 ``--registry <file.json>`` also writes every macro with its value and the source it was read from (an audit aid).
 The figure script ``figures/make_market.py`` imports ``load`` and the helpers of this module.

@@ -545,7 +545,8 @@ describe('the C12 instrument', () => {
     for (const h of netting.outputs.backtest.book_horizons) {
       expect(markup).toContain(`data-horizon="${h.horizon}"`);
       expect(markup).toContain(digits(h.w2, 'en'));
-      for (const e of h.exceedances) expect(markup).toContain(`${e.count} / ${formatNumber(e.expected, 'en', { digits: 4 })}`);
+      // the expected count prints one decimal, as the engine's note does (ruling D5 of the E13 review)
+      for (const e of h.exceedances) expect(markup).toContain(`${e.count} / ${formatNumber(e.expected, 'en', { decimals: 1 })}`);
     }
     for (const w of netting.outputs.backtest.sub_windows) expect(markup).toContain(`data-window="${w.window}"`);
     expect(markup).toContain('BCBS 185');

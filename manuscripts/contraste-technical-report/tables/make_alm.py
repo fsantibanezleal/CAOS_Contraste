@@ -6,7 +6,9 @@ quotes are written as macros to ``tables/alm-numbers.tex`` (``\\alm<Name>``), so
 Money is shown in billions of the currency of the case (USD for C14 and C16, CLP for C15), read from the artifact's own scale
 (USD thousands, CLP millions).
 
-    E:/_venvs/contraste-u16-i/Scripts/python.exe manuscripts/contraste-technical-report/tables/make_alm.py
+    <pipeline python> manuscripts/contraste-technical-report/tables/make_alm.py
+
+(``<pipeline python>`` is the interpreter of the product's ``.venv-pipeline``.)
 """
 from __future__ import annotations
 

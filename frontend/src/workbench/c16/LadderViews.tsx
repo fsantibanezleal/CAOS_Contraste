@@ -74,7 +74,7 @@ export function LadderView({ sel }: { sel: C16Sel | null }) {
         {...card}
         note={{
           en: `${pick(o.variant.label, 'en')}: NLP(t) = CBC(t) minus the cumulative stressed outflows plus the inflows, by day on the ${o.variant.axis === 'relevant-days' ? 'relevant-day' : 'calendar-day'} axis. The survival period is the first day on which the NLP turns negative; a bank whose NLP stays positive survives the horizon and has no survival day.`,
-          es: `${pick(o.variant.label, 'es')}: NLP(t) = CBC(t) menos las salidas acumuladas bajo estrés más las entradas, por día en el eje de ${o.variant.axis === 'relevant-days' ? 'días relevantes' : 'días calendario'}. El periodo de supervivencia es el primer día en que la NLP pasa a negativa; un banco cuya NLP sigue positiva sobrevive el horizonte y no tiene día de supervivencia.`,
+          es: `${pick(o.variant.label, 'es')}: NLP(t) = CBC(t) menos las salidas acumuladas bajo estrés más las entradas, por día en el eje de ${o.variant.axis === 'relevant-days' ? 'días relevantes' : 'días calendario'}. El período de supervivencia es el primer día en que la NLP pasa a negativa; un banco cuya NLP sigue positiva sobrevive el horizonte y no tiene día de supervivencia.`,
         }}
       >
         <ChartOverTable
@@ -356,7 +356,7 @@ export function RunSpeedsView({ sel }: { sel: C16Sel | null }) {
             <thead>
               <tr>
                 <th className="ct-text">{pick({ en: 'Reference point', es: 'Punto de referencia' }, lang)}</th>
-                <th>{pick({ en: 'Survival period (calendar days, as the annex gives it)', es: 'Periodo de supervivencia (días calendario, como lo da el anexo)' }, lang)}</th>
+                <th>{pick({ en: 'Survival period (calendar days, as the annex gives it)', es: 'Período de supervivencia (días calendario, como lo da el anexo)' }, lang)}</th>
                 <th>{pick({ en: 'Banks', es: 'Bancos' }, lang)}</th>
               </tr>
             </thead>

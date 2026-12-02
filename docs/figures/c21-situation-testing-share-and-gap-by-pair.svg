@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 560" width="720" height="560" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C21: significant situation tests and approval-rate gap by year pair</title>
+  <desc id="de">Share of the Black or African American complainants with a significant situation test (k 30, alpha 0.05) and the approval-rate gap of Black against White applicants (negative is a lower rate), for the six year pairs of C21, with the amber cut of 0.20 as a dashed line. The share is 0.263, 0.241, 0.187, 0.199, 0.225, 0.244 and the gap -0.158, -0.126, -0.102, -0.107, -0.135, -0.148; the share is above the cut in 2018-19, 2019-20, 2022-23 and 2023-24 and at or below it in 2020-21 and 2021-22. A dashed reference line, Amber cut of the share of significant complainants, lies at y = 0.2.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="559" rx="6"/>
+  <text class="tt" x="16" y="26">C21: significant situation tests and approval-rate gap by year pair</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">-0.2</text>
+  <line class="gr" x1="74" y1="290" x2="696" y2="290"/>
+  <text class="tk" x="66" y="293.5" text-anchor="end">-0.1</text>
+  <line class="gr" x1="74" y1="230" x2="696" y2="230"/>
+  <text class="tk" x="66" y="233.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="170" x2="696" y2="170"/>
+  <text class="tk" x="66" y="173.5" text-anchor="end">0.1</text>
+  <line class="gr" x1="74" y1="110" x2="696" y2="110"/>
+  <text class="tk" x="66" y="113.5" text-anchor="end">0.2</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">0.3</text>
+  <text class="tk" x="125.83" y="366" text-anchor="middle">2018-19</text>
+  <text class="tk" x="229.5" y="366" text-anchor="middle">2019-20</text>
+  <text class="tk" x="333.17" y="366" text-anchor="middle">2020-21</text>
+  <text class="tk" x="436.83" y="366" text-anchor="middle">2021-22</text>
+  <text class="tk" x="540.5" y="366" text-anchor="middle">2022-23</text>
+  <text class="tk" x="644.17" y="366" text-anchor="middle">2023-24</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Year pair (fit year and next year)</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Share (situation tests) or difference of rates (gap), decimal</text>
+  <g clip-path="url(#pl)">
+  <line class="rf" x1="74" y1="110" x2="696" y2="110"/>
+  <rect class="fs0" x="84.37" y="72.27" width="40.47" height="157.73"/>
+  <rect class="fs0" x="188.03" y="85.25" width="40.47" height="144.75"/>
+  <rect class="fs0" x="291.7" y="117.74" width="40.47" height="112.26"/>
+  <rect class="fs0" x="395.37" y="110.49" width="40.47" height="119.51"/>
+  <rect class="fs0" x="499.03" y="95.25" width="40.47" height="134.75"/>
+  <rect class="fs0" x="602.7" y="83.75" width="40.47" height="146.25"/>
+  <rect class="fs1" x="125.83" y="230" width="40.47" height="94.9"/>
+  <rect class="fs1" x="229.5" y="230" width="40.47" height="75.56"/>
+  <rect class="fs1" x="333.17" y="230" width="40.47" height="61.5"/>
+  <rect class="fs1" x="436.83" y="230" width="40.47" height="63.96"/>
+  <rect class="fs1" x="540.5" y="230" width="40.47" height="81.14"/>
+  <rect class="fs1" x="644.17" y="230" width="40.47" height="88.7"/>
+  </g>
+  <rect class="fs0" x="74" y="398" width="22" height="9"/>
+  <text class="lb lg" x="102" y="406">Complainants with a significant situation test</text>
+  <rect class="fs1" x="74" y="416" width="22" height="9"/>
+  <text class="lb lg" x="102" y="424">Approval-rate gap, Black minus White</text>
+  <line class="rf" x1="74" y1="438" x2="96" y2="438"/>
+  <text class="lb lg" x="102" y="442">Amber cut of the share of significant complainants</text>
+  <text class="cp" x="74" y="479">Source: data/derived/C21/pair-2018-19.json, sha256 c1cb6b0b4b48</text>
+  <text class="cp" x="74" y="493">Source: data/derived/C21/pair-2019-20.json, sha256 5fc6f961f01b</text>
+  <text class="cp" x="74" y="507">Source: data/derived/C21/pair-2020-21.json, sha256 7efafffa6c73</text>
+  <text class="cp" x="74" y="521">Source: data/derived/C21/pair-2021-22.json, sha256 b278fc10872c</text>
+  <text class="cp" x="74" y="535">Source: data/derived/C21/pair-2022-23.json, sha256 3e5b8bbcef66</text>
+  <text class="cp" x="74" y="549">Source: data/derived/C21/pair-2023-24.json, sha256 bc12c6fa2db8</text>
+</svg>

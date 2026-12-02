@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 454" width="720" height="454" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C14: shift of the zero rate under five of the six shocks</title>
+  <desc id="de">Shift of the zero curve in basis points at the 19 bucket midpoints (0.0028 to 25 years, logarithmic axis) under five of the six standardised shocks for the US dollar with the 2024 sizes of 200, 300 and 225 basis points, as the C14 document of 2022-Q2 holds them: the parallel increase is flat at 200; the short increase starts at about 300 and decays to 0.6; the steepener runs from about -195 to 202 and the flattener from about 240 to -134, both crossing zero between 2.5 and 4.5 years. The parallel decrease, the mirror of the first, is not drawn.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
+  <text class="tt" x="16" y="26">C14: shift of the zero rate under five of the six shocks</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">-400</text>
+  <line class="gr" x1="74" y1="275" x2="696" y2="275"/>
+  <text class="tk" x="66" y="278.5" text-anchor="end">-200</text>
+  <line class="gr" x1="74" y1="200" x2="696" y2="200"/>
+  <text class="tk" x="66" y="203.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="125" x2="696" y2="125"/>
+  <text class="tk" x="66" y="128.5" text-anchor="end">200</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">400</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">0.001</text>
+  <line class="gr" x1="198.4" y1="50" x2="198.4" y2="350"/>
+  <text class="tk" x="198.4" y="366" text-anchor="middle">0.01</text>
+  <line class="gr" x1="322.8" y1="50" x2="322.8" y2="350"/>
+  <text class="tk" x="322.8" y="366" text-anchor="middle">0.1</text>
+  <line class="gr" x1="447.2" y1="50" x2="447.2" y2="350"/>
+  <text class="tk" x="447.2" y="366" text-anchor="middle">1</text>
+  <line class="gr" x1="571.6" y1="50" x2="571.6" y2="350"/>
+  <text class="tk" x="571.6" y="366" text-anchor="middle">10</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">100</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Bucket midpoint (years)</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Shift of the zero rate (bp)</text>
+  <g clip-path="url(#pl)">
+  <path class="ls0" fill="none" stroke-width="2" stroke-linejoin="round" d="M129.63 125 L275.54 125 L350.41 125 L394.21 125 L421.81 125 L439.99 125 L459.26 125 L477.43 125 L496.7 125 L514.88 125 L528.46 125 L539.3 125 L548.33 125 L556.06 125 L562.82 125 L568.83 125 L583.66 125 L601.83 125 L621.1 125"/>
+  <circle class="fs0" cx="129.63" cy="125" r="2.6"/>
+  <circle class="fs0" cx="275.54" cy="125" r="2.6"/>
+  <circle class="fs0" cx="350.41" cy="125" r="2.6"/>
+  <circle class="fs0" cx="394.21" cy="125" r="2.6"/>
+  <circle class="fs0" cx="421.81" cy="125" r="2.6"/>
+  <circle class="fs0" cx="439.99" cy="125" r="2.6"/>
+  <circle class="fs0" cx="459.26" cy="125" r="2.6"/>
+  <circle class="fs0" cx="477.43" cy="125" r="2.6"/>
+  <circle class="fs0" cx="496.7" cy="125" r="2.6"/>
+  <circle class="fs0" cx="514.88" cy="125" r="2.6"/>
+  <circle class="fs0" cx="528.46" cy="125" r="2.6"/>
+  <circle class="fs0" cx="539.3" cy="125" r="2.6"/>
+  <circle class="fs0" cx="548.33" cy="125" r="2.6"/>
+  <circle class="fs0" cx="556.06" cy="125" r="2.6"/>
+  <circle class="fs0" cx="562.82" cy="125" r="2.6"/>
+  <circle class="fs0" cx="568.83" cy="125" r="2.6"/>
+  <circle class="fs0" cx="583.66" cy="125" r="2.6"/>
+  <circle class="fs0" cx="601.83" cy="125" r="2.6"/>
+  <circle class="fs0" cx="621.1" cy="125" r="2.6"/>
+  <path class="ls1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4" d="M129.63 87.58 L275.54 88.67 L350.41 92.09 L394.21 97.57 L421.81 103.77 L439.99 109.6 L459.26 117.69 L477.43 127.36 L496.7 139.78 L514.88 153.1 L528.46 163.48 L539.3 171.56 L548.33 177.85 L556.06 182.75 L562.82 186.56 L568.83 189.54 L583.66 195.06 L601.83 198.58 L621.1 199.78"/>
+  <circle class="fs1" cx="129.63" cy="87.58" r="2.6"/>
+  <circle class="fs1" cx="275.54" cy="88.67" r="2.6"/>
+  <circle class="fs1" cx="350.41" cy="92.09" r="2.6"/>
+  <circle class="fs1" cx="394.21" cy="97.57" r="2.6"/>
+  <circle class="fs1" cx="421.81" cy="103.77" r="2.6"/>
+  <circle class="fs1" cx="439.99" cy="109.6" r="2.6"/>
+  <circle class="fs1" cx="459.26" cy="117.69" r="2.6"/>
+  <circle class="fs1" cx="477.43" cy="127.36" r="2.6"/>
+  <circle class="fs1" cx="496.7" cy="139.78" r="2.6"/>
+  <circle class="fs1" cx="514.88" cy="153.1" r="2.6"/>
+  <circle class="fs1" cx="528.46" cy="163.48" r="2.6"/>
+  <circle class="fs1" cx="539.3" cy="171.56" r="2.6"/>
+  <circle class="fs1" cx="548.33" cy="177.85" r="2.6"/>
+  <circle class="fs1" cx="556.06" cy="182.75" r="2.6"/>
+  <circle class="fs1" cx="562.82" cy="186.56" r="2.6"/>
+  <circle class="fs1" cx="568.83" cy="189.54" r="2.6"/>
+  <circle class="fs1" cx="583.66" cy="195.06" r="2.6"/>
+  <circle class="fs1" cx="601.83" cy="198.58" r="2.6"/>
+  <circle class="fs1" cx="621.1" cy="199.78" r="2.6"/>
+  <path class="ls2" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="2 3" d="M129.63 273.02 L275.54 271.58 L350.41 267.04 L394.21 259.79 L421.81 251.56 L439.99 243.84 L459.26 233.12 L477.43 220.3 L496.7 203.85 L514.88 186.2 L528.46 172.46 L539.3 161.75 L548.33 153.41 L556.06 146.92 L562.82 141.87 L568.83 137.93 L583.66 130.61 L601.83 125.94 L621.1 124.35"/>
+  <circle class="fs2" cx="129.63" cy="273.02" r="2.6"/>
+  <circle class="fs2" cx="275.54" cy="271.58" r="2.6"/>
+  <circle class="fs2" cx="350.41" cy="267.04" r="2.6"/>
+  <circle class="fs2" cx="394.21" cy="259.79" r="2.6"/>
+  <circle class="fs2" cx="421.81" cy="251.56" r="2.6"/>
+  <circle class="fs2" cx="439.99" cy="243.84" r="2.6"/>
+  <circle class="fs2" cx="459.26" cy="233.12" r="2.6"/>
+  <circle class="fs2" cx="477.43" cy="220.3" r="2.6"/>
+  <circle class="fs2" cx="496.7" cy="203.85" r="2.6"/>
+  <circle class="fs2" cx="514.88" cy="186.2" r="2.6"/>
+  <circle class="fs2" cx="528.46" cy="172.46" r="2.6"/>
+  <circle class="fs2" cx="539.3" cy="161.75" r="2.6"/>
+  <circle class="fs2" cx="548.33" cy="153.41" r="2.6"/>
+  <circle class="fs2" cx="556.06" cy="146.92" r="2.6"/>
+  <circle class="fs2" cx="562.82" cy="141.87" r="2.6"/>
+  <circle class="fs2" cx="568.83" cy="137.93" r="2.6"/>
+  <circle class="fs2" cx="583.66" cy="130.61" r="2.6"/>
+  <circle class="fs2" cx="601.83" cy="125.94" r="2.6"/>
+  <circle class="fs2" cx="621.1" cy="124.35" r="2.6"/>
+  <path class="ls3" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 3 2 3" d="M129.63 110.1 L275.54 111.46 L350.41 115.74 L394.21 122.58 L421.81 130.34 L439.99 137.63 L459.26 147.74 L477.43 159.83 L496.7 175.35 L514.88 192 L528.46 204.97 L539.3 215.07 L548.33 222.93 L556.06 229.06 L562.82 233.83 L568.83 237.54 L583.66 244.45 L601.83 248.85 L621.1 250.35"/>
+  <circle class="fs3" cx="129.63" cy="110.1" r="2.6"/>
+  <circle class="fs3" cx="275.54" cy="111.46" r="2.6"/>
+  <circle class="fs3" cx="350.41" cy="115.74" r="2.6"/>
+  <circle class="fs3" cx="394.21" cy="122.58" r="2.6"/>
+  <circle class="fs3" cx="421.81" cy="130.34" r="2.6"/>
+  <circle class="fs3" cx="439.99" cy="137.63" r="2.6"/>
+  <circle class="fs3" cx="459.26" cy="147.74" r="2.6"/>
+  <circle class="fs3" cx="477.43" cy="159.83" r="2.6"/>
+  <circle class="fs3" cx="496.7" cy="175.35" r="2.6"/>
+  <circle class="fs3" cx="514.88" cy="192" r="2.6"/>
+  <circle class="fs3" cx="528.46" cy="204.97" r="2.6"/>
+  <circle class="fs3" cx="539.3" cy="215.07" r="2.6"/>
+  <circle class="fs3" cx="548.33" cy="222.93" r="2.6"/>
+  <circle class="fs3" cx="556.06" cy="229.06" r="2.6"/>
+  <circle class="fs3" cx="562.82" cy="233.83" r="2.6"/>
+  <circle class="fs3" cx="568.83" cy="237.54" r="2.6"/>
+  <circle class="fs3" cx="583.66" cy="244.45" r="2.6"/>
+  <circle class="fs3" cx="601.83" cy="248.85" r="2.6"/>
+  <circle class="fs3" cx="621.1" cy="250.35" r="2.6"/>
+  <path class="ls4" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="12 4" d="M129.63 312.42 L275.54 311.33 L350.41 307.91 L394.21 302.43 L421.81 296.23 L439.99 290.4 L459.26 282.31 L477.43 272.64 L496.7 260.22 L514.88 246.9 L528.46 236.52 L539.3 228.44 L548.33 222.15 L556.06 217.25 L562.82 213.44 L568.83 210.46 L583.66 204.94 L601.83 201.42 L621.1 200.22"/>
+  <circle class="fs4" cx="129.63" cy="312.42" r="2.6"/>
+  <circle class="fs4" cx="275.54" cy="311.33" r="2.6"/>
+  <circle class="fs4" cx="350.41" cy="307.91" r="2.6"/>
+  <circle class="fs4" cx="394.21" cy="302.43" r="2.6"/>
+  <circle class="fs4" cx="421.81" cy="296.23" r="2.6"/>
+  <circle class="fs4" cx="439.99" cy="290.4" r="2.6"/>
+  <circle class="fs4" cx="459.26" cy="282.31" r="2.6"/>
+  <circle class="fs4" cx="477.43" cy="272.64" r="2.6"/>
+  <circle class="fs4" cx="496.7" cy="260.22" r="2.6"/>
+  <circle class="fs4" cx="514.88" cy="246.9" r="2.6"/>
+  <circle class="fs4" cx="528.46" cy="236.52" r="2.6"/>
+  <circle class="fs4" cx="539.3" cy="228.44" r="2.6"/>
+  <circle class="fs4" cx="548.33" cy="222.15" r="2.6"/>
+  <circle class="fs4" cx="556.06" cy="217.25" r="2.6"/>
+  <circle class="fs4" cx="562.82" cy="213.44" r="2.6"/>
+  <circle class="fs4" cx="568.83" cy="210.46" r="2.6"/>
+  <circle class="fs4" cx="583.66" cy="204.94" r="2.6"/>
+  <circle class="fs4" cx="601.83" cy="201.42" r="2.6"/>
+  <circle class="fs4" cx="621.1" cy="200.22" r="2.6"/>
+  </g>
+  <line class="ls0" stroke-width="2" x1="74" y1="402" x2="96" y2="402"/>
+  <text class="lb lg" x="102" y="406">Parallel up</text>
+  <line class="ls1" stroke-width="2" stroke-dasharray="7 4" x1="196.6" y1="402" x2="218.6" y2="402"/>
+  <text class="lb lg" x="224.6" y="406">Short up</text>
+  <line class="ls2" stroke-width="2" stroke-dasharray="2 3" x1="299.4" y1="402" x2="321.4" y2="402"/>
+  <text class="lb lg" x="327.4" y="406">Steepener</text>
+  <line class="ls3" stroke-width="2" stroke-dasharray="8 3 2 3" x1="408.8" y1="402" x2="430.8" y2="402"/>
+  <text class="lb lg" x="436.8" y="406">Flattener</text>
+  <line class="ls4" stroke-width="2" stroke-dasharray="12 4" x1="518.2" y1="402" x2="540.2" y2="402"/>
+  <text class="lb lg" x="546.2" y="406">Short down</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C14/vd-2022-q2.json, sha256 5c2b4f70d9b2</text>
+</svg>

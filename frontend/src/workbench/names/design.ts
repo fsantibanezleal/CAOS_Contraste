@@ -43,7 +43,7 @@ export const DESIGN_LIMITS: Record<string, BiText> = {
   'retail-share-is-a-synthetic-mapping': { en: 'the retail and wholesale split and the core shares are synthetic', es: 'la división entre minorista y mayorista y las partes estables son sintéticas' },
   // C15 (data-pipeline/pipeline/cases/c15/variant.py)
   // the three tests of riskvalidation.irrbb.eve_nii.prioritised_bank, as the Thresholds view lists them (R4 c18 m11)
-  'annex1-prioritised-bank-tests': { en: 'the CMF Annex 1 prioritisation tests: delta EVE against 15 percent of Tier 1 capital, delta NII against 5 percent of Tier 1 capital and against 18 percent of the 12-month net interest and indexation margin', es: 'las pruebas de priorización del Anexo 1 de la CMF: delta EVE contra el 15 por ciento del capital de nivel 1, delta NII contra el 5 por ciento del capital de nivel 1 y contra el 18 por ciento del margen de intereses y reajustabilidad de 12 meses' },
+  'annex1-prioritised-bank-tests': { en: 'the CMF Annex 1 prioritisation tests: delta EVE against 15 percent of Tier 1 capital, delta NII against 5 percent of Tier 1 capital and against 18 percent of the 12-month net interest and indexation margin', es: 'las pruebas de priorización del Anexo 1 de la CMF: delta EVE contra el 15 por ciento del capital de nivel 1, delta NII contra el 5 por ciento del capital de nivel 1 y contra el 18 por ciento del margen neto de intereses y reajustes acumulado de doce meses' },
   'clp-curve-fourth-point': { en: "the pesos curve's fourth point is the monetary policy rate", es: 'el cuarto punto de la curva en pesos es la tasa de política monetaria' },
   'indexation-charge-is-a-standard-add-on': { en: 'the standard indexation charge depends on the net UF position, not on the rate shock', es: 'el cargo estándar por reajustabilidad depende de la posición neta en UF, no del choque de tasas' },
   // C17 (data-pipeline/pipeline/cases/c17/documents.py)
@@ -52,7 +52,7 @@ export const DESIGN_LIMITS: Record<string, BiText> = {
   // C18 (data-pipeline/pipeline/cases/c18/)
   // the committed losses carry no IRRBB loss (losses.scenario_losses[*].irrbb = 0) while its marginal has an expected loss: IRRBB is out
   // of the capital path, not held at its expected loss (R4 c22 M1, c23 M2)
-  'non-credit-losses-at-expected-loss': { en: 'market and operational losses are held at their expected loss; IRRBB stays out of the capital path', es: 'las pérdidas de mercado y operacional se fijan en su pérdida esperada; el IRRBB queda fuera de la trayectoria de capital' },
+  'non-credit-losses-at-expected-loss': { en: 'market and operational losses are held at their expected loss; IRRBB stays out of the capital path', es: 'las pérdidas de mercado y operacional se fijan en su pérdida esperada; el RMLB queda fuera de la trayectoria de capital' },
   // C20 (data-pipeline/pipeline/cases/c20/)
   'fed-no-outcome': { en: 'the Fed portfolios carry no default outcome and no decision', es: 'las carteras de la Fed no traen incumplimientos ni decisiones' },
   'fixed-rounds': { en: 'the boosting rounds are fixed on the first fit', es: 'las rondas de potenciación se fijan en el primer ajuste' },

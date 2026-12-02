@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 524" width="720" height="524" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .wk { stroke-width: 1.5; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    .wk { stroke: #1f2328; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+      .wk { stroke: #c9d1d9; }
+    }
+  </style>
+  <title id="ti">C21: controlled log odds ratio, Black against White, by year pair</title>
+  <desc id="de">Coefficient of the Black or African American indicator in the logistic model of approval with the permitted controls, for the six year pairs 2018-19 to 2023-24 of C21 (Delaware, HMDA), with its 95 percent interval, as a log odds ratio; zero is no gap. The estimates are -0.705, -0.690, -0.574, -0.640, -0.588, -0.620, each interval below zero: the largest gap is in 2018-19 (-0.793 to -0.617) and the smallest in 2020-21 (-0.662 to -0.486). A dashed reference line, No gap (odds ratio 1), lies at y = 0.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="523" rx="6"/>
+  <text class="tt" x="16" y="26">C21: controlled log odds ratio, Black against White, by year pair</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">-0.8</text>
+  <line class="gr" x1="74" y1="275" x2="696" y2="275"/>
+  <text class="tk" x="66" y="278.5" text-anchor="end">-0.6</text>
+  <line class="gr" x1="74" y1="200" x2="696" y2="200"/>
+  <text class="tk" x="66" y="203.5" text-anchor="end">-0.4</text>
+  <line class="gr" x1="74" y1="125" x2="696" y2="125"/>
+  <text class="tk" x="66" y="128.5" text-anchor="end">-0.2</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">0</text>
+  <text class="tk" x="125.83" y="366" text-anchor="middle">2018-19</text>
+  <text class="tk" x="229.5" y="366" text-anchor="middle">2019-20</text>
+  <text class="tk" x="333.17" y="366" text-anchor="middle">2020-21</text>
+  <text class="tk" x="436.83" y="366" text-anchor="middle">2021-22</text>
+  <text class="tk" x="540.5" y="366" text-anchor="middle">2022-23</text>
+  <text class="tk" x="644.17" y="366" text-anchor="middle">2023-24</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Year pair (fit year and next year)</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Log odds ratio of approval, with the permitted controls</text>
+  <g clip-path="url(#pl)">
+  <line class="rf" x1="74" y1="50" x2="696" y2="50"/>
+  <rect class="fs0" x="84.37" y="50" width="81.93" height="264.35"/>
+  <path class="wk" d="M125.33 347.5 V281.21 M122.33 281.21 H128.33 M122.33 347.5 H128.33"/>
+  <rect class="fs0" x="188.03" y="50" width="81.93" height="258.92"/>
+  <path class="wk" d="M229 343.43 V274.4 M226 274.4 H232 M226 343.43 H232"/>
+  <rect class="fs0" x="291.7" y="50" width="81.93" height="215.27"/>
+  <path class="wk" d="M332.67 298.36 V232.17 M329.67 232.17 H335.67 M329.67 298.36 H335.67"/>
+  <rect class="fs0" x="395.37" y="50" width="81.93" height="239.87"/>
+  <path class="wk" d="M436.33 317.58 V262.17 M433.33 262.17 H439.33 M433.33 317.58 H439.33"/>
+  <rect class="fs0" x="499.03" y="50" width="81.93" height="220.65"/>
+  <path class="wk" d="M540 300.54 V240.76 M537 240.76 H543 M537 300.54 H543"/>
+  <rect class="fs0" x="602.7" y="50" width="81.93" height="232.34"/>
+  <path class="wk" d="M643.67 316.76 V247.93 M640.67 247.93 H646.67 M640.67 316.76 H646.67"/>
+  </g>
+  <rect class="fs0" x="74" y="398" width="22" height="9"/>
+  <text class="lb lg" x="102" y="406">Black or African American against White, 95 percent interval</text>
+  <line class="rf" x1="520" y1="402" x2="542" y2="402"/>
+  <text class="lb lg" x="548" y="406">No gap (odds ratio 1)</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C21/pair-2018-19.json, sha256 c1cb6b0b4b48</text>
+  <text class="cp" x="74" y="457">Source: data/derived/C21/pair-2019-20.json, sha256 5fc6f961f01b</text>
+  <text class="cp" x="74" y="471">Source: data/derived/C21/pair-2020-21.json, sha256 7efafffa6c73</text>
+  <text class="cp" x="74" y="485">Source: data/derived/C21/pair-2021-22.json, sha256 b278fc10872c</text>
+  <text class="cp" x="74" y="499">Source: data/derived/C21/pair-2022-23.json, sha256 3e5b8bbcef66</text>
+  <text class="cp" x="74" y="513">Source: data/derived/C21/pair-2023-24.json, sha256 bc12c6fa2db8</text>
+</svg>

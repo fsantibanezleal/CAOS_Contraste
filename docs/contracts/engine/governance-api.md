@@ -9,6 +9,14 @@ the model risk appetite l.601-612, B.7 findings severity and remediation l.614-6
 l.1219-1237, I.6 what not to claim l.1261-1277), the U15 research addendum (`wip/contraste/u15-research-addendum-2026-10-20.md`, D1 to D6) and the
 unit sizing decisions W15-1 to W15-9.
 
+Where the mathematics is derived. The technical report of this repository (`manuscripts/contraste-technical-report/sections/`) carries no labelled equation for the governance rules: the tier
+rule and the opinion level are conventions of Contraste (item 30 of the dossier UNVERIFIED list), stated in the web application. The two display equations of this page are therefore
+transcribed from the web's own statements of the rules, `frontend/src/workbench/governance/model.ts` (the function `tierOf` and the constant `TIER_RULE_TEX`, the tier rule) and
+`frontend/src/pages/methodology/governance.tsx` (the equation of the opinion level, shown under the heading "The overall opinion, the recommendation and the model risk appetite"), and the
+rule each states is the one the web applies. Each equation stands in the section of the function that implements it, introduced by what it computes and followed by the mapping
+from its symbols to the parameters and returns of that function; an equation changes no signature, unit, invariant or golden value. The deadlines, the ageing, the frequencies and the
+appetite metrics are arithmetic and tables stated in the sections below and carry no equation. The word "tier" on this page is the model-risk tier of a model, a term of model risk governance.
+
 Scope. The engine computes; it approves nothing and certifies nothing (SDD non-goal 1; 06 I.6). Every tier count, band, deadline, frequency and
 threshold of this contract is a stated convention (item 30 of the dossier UNVERIFIED list, l.1321-1322): a named parameter that carries the label
 `convention` and its basis, passed to the function as an argument with the default below, and never presented as a value taken from a regulation.
@@ -345,6 +353,17 @@ def matrix_tier(m: int, c: int) -> int: ...
 - `M=2: C1=3 C2=3 C3=2 C4=2`
 - `M=1: C1=4 C2=4 C3=3 C4=3`
 - Invariants: the tier never worsens when M or C rises; `ValueError` for a value outside 1 to 4.
+
+The tier rule is the 4 by 4 matrix of materiality and complexity, a convention of Contraste (06 B.3), as the web states it with the function `tierOf` and the constant `TIER_RULE_TEX` of
+`frontend/src/workbench/governance/model.ts`; the rule here is the one the web applies:
+
+```math
+\mathrm{Tier}=\begin{cases}1&M=4\ \text{or}\ (M=3\ \text{and}\ C\ge 3)\\2&M=3\ \text{or}\ (M=2\ \text{and}\ C\ge 3)\\3&M=2\ \text{or}\ (M=1\ \text{and}\ C\ge 3)\\4&\text{otherwise}\end{cases}
+```
+
+where $`M`$ is the materiality score and $`C`$ the complexity score, each from 1 to 4, and Tier 1 is the most material; the cases are read in order, so a pair that meets the condition of an
+earlier line takes that line's tier. Symbols and their parameters in `matrix_tier`: $`M`$ is `m`; $`C`$ is `c`; $`\mathrm{Tier}`$ is the returned tier. The inputs are the results of `materiality` and
+`complexity`, and the sentence of the Units line above is this equation in words.
 
 ### `riskvalidation.governance.tiering.apply_override`
 
@@ -703,6 +722,20 @@ def opinion_level(open_findings: Sequence[tuple[str, float | None]]) -> int: ...
   `opinion_level([(S3, 0.0499), (S4, None)]) = 2`; `opinion_level([(S3, 0.05)]) = 3`; `opinion_level([(S4, 0.10)]) = 4`; `opinion_level([(S1, 0.01)]) = 4`.
 - Invariants: the maximum of the findings' levels, and 1 with none; the caller passes only the open findings: a `risk_accepted` or `validated_closed` finding is not one (W15-7),
   an `overdue` finding is; the rule is a convention (item 30).
+
+The overall opinion level of an entry is the larger of the level its most severe open finding gives and the level its RWEA anchors give, on the ECB four-level scale, a convention of
+Contraste whose 5 and 10 percent cut points are the ECB's, as the web states it in the equation of `frontend/src/pages/methodology/governance.tsx`; the rule here is the one the web applies:
+
+```math
+L=\max\left(L_{\mathrm{sev}},\,L_{\mathrm{RWEA}}\right),\quad L_{\mathrm{sev}}=\begin{cases}4&\exists\,S1\\3&\exists\,S2\\2&\exists\,S3\ \text{or}\ S4\\1&\text{none}\end{cases},\quad L_{\mathrm{RWEA}}=\begin{cases}4&s\ge 0.10\\3&0.05\le s\lt 0.10\\\text{none}&s\lt 0.05\end{cases}
+```
+
+where the existence quantifiers range over the open findings, $`s`$ is the share of RWEA of a finding's anchor where it has one, and "none" in $`L_{\mathrm{RWEA}}`$ contributes nothing to the
+maximum. Symbols and their parameters in `opinion_level`: the open findings are the pairs of `open_findings`; $`S1`$ to $`S4`$ are the severities of the pairs; $`s`$ is the second entry of a pair
+(`None` where the anchor is not a share of RWEA); $`L`$ is the returned level, 1 with no open finding (`opinion_level([]) = 1`). The web writes the rule on the set of the open findings, and the
+engine computes it as the maximum, over the open findings, of `finding_level(severity, rwea_share)`, itself the maximum of the severity level ($`L_{\mathrm{sev}}`$ of one finding: S1 gives 4, S2 gives 3,
+S3 and S4 give 2) and `rwea_level(rwea_share)` ($`L_{\mathrm{RWEA}}`$: 4 from 10 percent, 3 from 5 percent, 0 below 5 percent or without a share); a maximum over a set of maxima is the maximum of the
+two maxima, so the two forms give the same level. The caller passes only the open findings, as the invariants state, and the rule is a convention.
 
 ### `riskvalidation.governance.opinion.recommendation`
 

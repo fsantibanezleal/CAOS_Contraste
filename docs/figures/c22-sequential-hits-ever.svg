@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 490" width="720" height="490" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C22: share of 2,000 series rejected at some day, exceedance monitors</title>
+  <desc id="de">Share of 2,000 simulated series of 1,000 daily exceedances of a 99 percent value at risk that each rule rejects at some day when read every day, in seven scenarios (right model, hits 2, 3 and 4 times too frequent, hits clustering with probability 0.1, 0.2 and 0.4), against the level 0.05 of the monitors. With the model right the hit-rate e-process rejects 1.9 percent, the clustering e-process 0.5, Kupiec on the last 250 days 66.5, on all days 33.8 and the traffic light 58.7. A dashed reference line, Level of the monitors, lies at y = 0.05.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="489" rx="6"/>
+  <text class="tt" x="16" y="26">C22: share of 2,000 series rejected at some day, exceedance monitors</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="290" x2="696" y2="290"/>
+  <text class="tk" x="66" y="293.5" text-anchor="end">0.2</text>
+  <line class="gr" x1="74" y1="230" x2="696" y2="230"/>
+  <text class="tk" x="66" y="233.5" text-anchor="end">0.4</text>
+  <line class="gr" x1="74" y1="170" x2="696" y2="170"/>
+  <text class="tk" x="66" y="173.5" text-anchor="end">0.6</text>
+  <line class="gr" x1="74" y1="110" x2="696" y2="110"/>
+  <text class="tk" x="66" y="113.5" text-anchor="end">0.8</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">1.0</text>
+  <text class="tk" x="118.43" y="366" text-anchor="middle">null</text>
+  <text class="tk" x="207.29" y="366" text-anchor="middle">rate-x2</text>
+  <text class="tk" x="296.14" y="366" text-anchor="middle">rate-x3</text>
+  <text class="tk" x="385" y="366" text-anchor="middle">rate-x4</text>
+  <text class="tk" x="473.86" y="366" text-anchor="middle">cluster-0.1</text>
+  <text class="tk" x="562.71" y="366" text-anchor="middle">cluster-0.2</text>
+  <text class="tk" x="651.57" y="366" text-anchor="middle">cluster-0.4</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Scenario of the exceedances (1,000 days, 99 percent VaR)</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Share of series rejected at some day, read every day</text>
+  <g clip-path="url(#pl)">
+  <line class="rf" x1="74" y1="335" x2="696" y2="335"/>
+  <rect class="fs0" x="82.89" y="344.45" width="13.22" height="5.55"/>
+  <rect class="fs0" x="171.74" y="188.45" width="13.22" height="161.55"/>
+  <rect class="fs0" x="260.6" y="55.85" width="13.22" height="294.15"/>
+  <rect class="fs0" x="349.46" y="50.15" width="13.22" height="299.85"/>
+  <rect class="fs0" x="438.31" y="336.05" width="13.22" height="13.95"/>
+  <rect class="fs0" x="527.17" y="328.55" width="13.22" height="21.45"/>
+  <rect class="fs0" x="616.03" y="295.4" width="13.22" height="54.6"/>
+  <rect class="fs1" x="97.1" y="348.65" width="13.22" height="1.35"/>
+  <rect class="fs1" x="185.96" y="341.6" width="13.22" height="8.4"/>
+  <rect class="fs1" x="274.82" y="327.8" width="13.22" height="22.2"/>
+  <rect class="fs1" x="363.67" y="293" width="13.22" height="57"/>
+  <rect class="fs1" x="452.53" y="274.25" width="13.22" height="75.75"/>
+  <rect class="fs1" x="541.39" y="188.6" width="13.22" height="161.4"/>
+  <rect class="fs1" x="630.25" y="115.7" width="13.22" height="234.3"/>
+  <rect class="fs2" x="111.32" y="150.5" width="13.22" height="199.5"/>
+  <rect class="fs2" x="200.18" y="89.3" width="13.22" height="260.7"/>
+  <rect class="fs2" x="289.03" y="50.6" width="13.22" height="299.4"/>
+  <rect class="fs2" x="377.89" y="50" width="13.22" height="300"/>
+  <rect class="fs2" x="466.75" y="123.5" width="13.22" height="226.5"/>
+  <rect class="fs2" x="555.61" y="100.7" width="13.22" height="249.3"/>
+  <rect class="fs2" x="644.46" y="64.85" width="13.22" height="285.15"/>
+  <rect class="fs3" x="125.54" y="248.75" width="13.22" height="101.25"/>
+  <rect class="fs3" x="214.39" y="86.3" width="13.22" height="263.7"/>
+  <rect class="fs3" x="303.25" y="50.45" width="13.22" height="299.55"/>
+  <rect class="fs3" x="392.11" y="50" width="13.22" height="300"/>
+  <rect class="fs3" x="480.97" y="231.5" width="13.22" height="118.5"/>
+  <rect class="fs3" x="569.82" y="201.5" width="13.22" height="148.5"/>
+  <rect class="fs3" x="658.68" y="139.4" width="13.22" height="210.6"/>
+  <rect class="fs4" x="139.75" y="173.9" width="13.22" height="176.1"/>
+  <rect class="fs4" x="228.61" y="52.55" width="13.22" height="297.45"/>
+  <rect class="fs4" x="317.47" y="50" width="13.22" height="300"/>
+  <rect class="fs4" x="406.33" y="50" width="13.22" height="300"/>
+  <rect class="fs4" x="495.18" y="166.4" width="13.22" height="183.6"/>
+  <rect class="fs4" x="584.04" y="165.5" width="13.22" height="184.5"/>
+  <rect class="fs4" x="672.9" y="149.6" width="13.22" height="200.4"/>
+  </g>
+  <rect class="fs0" x="74" y="398" width="22" height="9"/>
+  <text class="lb lg" x="102" y="406">E-process, hit rate</text>
+  <rect class="fs1" x="249.4" y="398" width="22" height="9"/>
+  <text class="lb lg" x="277.4" y="406">E-process, hit clustering</text>
+  <rect class="fs2" x="74" y="416" width="22" height="9"/>
+  <text class="lb lg" x="102" y="424">Kupiec, last 250 days, read every day</text>
+  <rect class="fs3" x="368.2" y="416" width="22" height="9"/>
+  <text class="lb lg" x="396.2" y="424">Kupiec, all days so far, read every day</text>
+  <rect class="fs4" x="74" y="434" width="22" height="9"/>
+  <text class="lb lg" x="102" y="442">Traffic light, read every day</text>
+  <line class="rf" x1="315.4" y1="438" x2="337.4" y2="438"/>
+  <text class="lb lg" x="343.4" y="442">Level of the monitors</text>
+  <text class="cp" x="74" y="479">Source: data/derived/C22/other-families.json, sha256 c9e282c0b9bc</text>
+</svg>

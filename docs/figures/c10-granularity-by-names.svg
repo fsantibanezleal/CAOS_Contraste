@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 486" width="720" height="486" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C10: granularity adjustment against the recursion, two loan types</title>
+  <desc id="de">Gap of the portfolio value at risk (99.9 percent) above the large-portfolio value, as a share of exposure, against the number of identical names from 10 to 2,000, for the granularity adjustment formula and the CreditRisk+ recursion that serves as its reference, on the credit-card and other-consumer books of C10. Credit cards: formula 0.1816 at 10 names and 0.00091 at 2,000, recursion 0.1218 and 0.00075; other consumer: formula 0.1298 and 0.00065, recursion 0.0494 and 0.00056. The formula is above the recursion at every size.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="485" rx="6"/>
+  <text class="tt" x="16" y="26">C10: granularity adjustment against the recursion, two loan types</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0.0001</text>
+  <line class="gr" x1="74" y1="275" x2="696" y2="275"/>
+  <text class="tk" x="66" y="278.5" text-anchor="end">0.001</text>
+  <line class="gr" x1="74" y1="200" x2="696" y2="200"/>
+  <text class="tk" x="66" y="203.5" text-anchor="end">0.01</text>
+  <line class="gr" x1="74" y1="125" x2="696" y2="125"/>
+  <text class="tk" x="66" y="128.5" text-anchor="end">0.1</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">1</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">10</text>
+  <line class="gr" x1="281.33" y1="50" x2="281.33" y2="350"/>
+  <text class="tk" x="281.33" y="366" text-anchor="middle">100</text>
+  <line class="gr" x1="488.67" y1="50" x2="488.67" y2="350"/>
+  <text class="tk" x="488.67" y="366" text-anchor="middle">1000</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">10000</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Number of identical names</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Gap above the large-portfolio VaR (share of exposure)</text>
+  <g clip-path="url(#pl)">
+  <path class="ls0" fill="none" stroke-width="2" stroke-linejoin="round" d="M74 105.57 L136.41 128.15 L218.92 157.99 L281.33 180.57 L343.75 203.15 L426.25 232.99 L488.67 255.57 L551.08 278.15"/>
+  <circle class="fs0" cx="74" cy="105.57" r="2.6"/>
+  <circle class="fs0" cx="136.41" cy="128.15" r="2.6"/>
+  <circle class="fs0" cx="218.92" cy="157.99" r="2.6"/>
+  <circle class="fs0" cx="281.33" cy="180.57" r="2.6"/>
+  <circle class="fs0" cx="343.75" cy="203.15" r="2.6"/>
+  <circle class="fs0" cx="426.25" cy="232.99" r="2.6"/>
+  <circle class="fs0" cx="488.67" cy="255.57" r="2.6"/>
+  <circle class="fs0" cx="551.08" cy="278.15" r="2.6"/>
+  <path class="ls1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4" d="M74 118.58 L136.41 144.89 L218.92 173.15 L281.33 189.5 L343.75 211.37 L426.25 239.17 L488.67 268.96 L551.08 284.21"/>
+  <circle class="fs1" cx="74" cy="118.58" r="2.6"/>
+  <circle class="fs1" cx="136.41" cy="144.89" r="2.6"/>
+  <circle class="fs1" cx="218.92" cy="173.15" r="2.6"/>
+  <circle class="fs1" cx="281.33" cy="189.5" r="2.6"/>
+  <circle class="fs1" cx="343.75" cy="211.37" r="2.6"/>
+  <circle class="fs1" cx="426.25" cy="239.17" r="2.6"/>
+  <circle class="fs1" cx="488.67" cy="268.96" r="2.6"/>
+  <circle class="fs1" cx="551.08" cy="284.21" r="2.6"/>
+  <path class="ls2" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="2 3" d="M74 116.5 L136.41 139.08 L218.92 168.92 L281.33 191.5 L343.75 214.08 L426.25 243.92 L488.67 266.5 L551.08 289.08"/>
+  <circle class="fs2" cx="74" cy="116.5" r="2.6"/>
+  <circle class="fs2" cx="136.41" cy="139.08" r="2.6"/>
+  <circle class="fs2" cx="218.92" cy="168.92" r="2.6"/>
+  <circle class="fs2" cx="281.33" cy="191.5" r="2.6"/>
+  <circle class="fs2" cx="343.75" cy="214.08" r="2.6"/>
+  <circle class="fs2" cx="426.25" cy="243.92" r="2.6"/>
+  <circle class="fs2" cx="488.67" cy="266.5" r="2.6"/>
+  <circle class="fs2" cx="551.08" cy="289.08" r="2.6"/>
+  <path class="ls3" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 3 2 3" d="M74 147.98 L136.41 147.98 L218.92 190.49 L281.33 203.83 L343.75 226.82 L426.25 257.91 L488.67 282.68 L551.08 293.6"/>
+  <circle class="fs3" cx="74" cy="147.98" r="2.6"/>
+  <circle class="fs3" cx="136.41" cy="147.98" r="2.6"/>
+  <circle class="fs3" cx="218.92" cy="190.49" r="2.6"/>
+  <circle class="fs3" cx="281.33" cy="203.83" r="2.6"/>
+  <circle class="fs3" cx="343.75" cy="226.82" r="2.6"/>
+  <circle class="fs3" cx="426.25" cy="257.91" r="2.6"/>
+  <circle class="fs3" cx="488.67" cy="282.68" r="2.6"/>
+  <circle class="fs3" cx="551.08" cy="293.6" r="2.6"/>
+  </g>
+  <line class="ls0" stroke-width="2" x1="74" y1="402" x2="96" y2="402"/>
+  <text class="lb lg" x="102" y="406">Credit cards, formula</text>
+  <line class="ls1" stroke-width="2" stroke-dasharray="7 4" x1="262.6" y1="402" x2="284.6" y2="402"/>
+  <text class="lb lg" x="290.6" y="406">Credit cards, recursion</text>
+  <line class="ls2" stroke-width="2" stroke-dasharray="2 3" x1="464.4" y1="402" x2="486.4" y2="402"/>
+  <text class="lb lg" x="492.4" y="406">Other consumer, formula</text>
+  <line class="ls3" stroke-width="2" stroke-dasharray="8 3 2 3" x1="74" y1="420" x2="96" y2="420"/>
+  <text class="lb lg" x="102" y="424">Other consumer, recursion</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C10/credit-cards.json, sha256 77a17e7c0baf</text>
+  <text class="cp" x="74" y="475">Source: data/derived/C10/other-consumer.json, sha256 fa95cf4f8fa4</text>
+</svg>

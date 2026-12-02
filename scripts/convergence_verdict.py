@@ -9,7 +9,8 @@ the row names and the result the release run gave it.
 The inputs are the result files of the release run, written by the commands in ``docs/design/features/release-1-0/design.md``:
 
 * ``--product-junit`` and ``--engine-junit``, pytest ``--junitxml`` files of each repository (node ids ``tests/x.py::test_y``);
-* ``--vitest``, the ``--reporter=json`` report of ``frontend/`` (file and test title);
+* ``--vitest``, the ``--reporter=json`` report of ``frontend/`` (file and test title; a title written with a ``${...}``
+  placeholder, as a test titled in a loop is, reads every title it renders and passes only if each of them passed);
 * the scripts a gate names (``scripts/check_skeleton.py``), which the verdict runs itself with a timeout: the exit code is the result.
 
 A row's result is ``passed`` (every test the gate names ran and passed; a parametrized test passes only if every parameter passed),
@@ -205,11 +206,35 @@ def python_gate(results: Results, rel: str, test: str | None) -> Part:
     return verdict_of(cases, f"{rel}::{test}" if test else rel)
 
 
+PLACEHOLDER = re.compile(r"\$\{[^{}]*\}")
+
+
+def title_pattern(test: str) -> re.Pattern[str] | None:
+    """The titles a vitest name written with ``${...}`` placeholders renders. A test titled in a loop (``it(`... (${lang})`)``)
+    is named in its gate cell as the source writes it, which is the form ``scripts/check_sdd.py`` finds in the file, while the
+    report holds one title per rendering. Each placeholder stands for one or more characters and the rest is literal, matched
+    against a whole title. None for a name with no placeholder (read exactly) and for one with no letter or digit outside its
+    placeholders, which would be every test of the file."""
+    literals = PLACEHOLDER.split(test)
+    if len(literals) == 1 or not re.search(r"[^\W_]", "".join(literals)):
+        return None
+    return re.compile(".+".join(re.escape(part) for part in literals), re.DOTALL)
+
+
 def vitest_gate(results: Results, rel: str, test: str | None) -> Part:
+    pattern = title_pattern(test) if test is not None else None
+
+    def named(c: Case) -> bool:
+        if test is None:
+            return True
+        if pattern is not None:
+            return bool(pattern.fullmatch(c.base) or pattern.fullmatch(c.full))
+        return test in (c.base, c.full)
+
     cases: list[Case] = []
     for name, found in results.vitest.items():
         if name == rel or name.endswith("/" + rel):
-            cases += [c for c in found if test is None or test in (c.base, c.full)]
+            cases += [c for c in found if named(c)]
     return verdict_of(cases, f"{rel}::{test}" if test else rel)
 
 
@@ -318,9 +343,15 @@ def judge(name: str, repo: Path, results: Results, timeout: int, device: str | N
 
 # ---------------------------------------------------------------- the document
 
+def plain(text: str) -> str:
+    """Text outside a code span: a dollar sign is escaped, because the verdict is a page of the documentation and a bare one
+    opens mathematics on GitHub (scripts/check_docs_math.py refuses it). A test title with a ``${...}`` placeholder carries one."""
+    return re.sub(r"(?<!\\)\$", r"\\$", text)
+
+
 def cell(text: str, limit: int = 140) -> str:
     one = re.sub(r"\s+", " ", text.replace("|", "/")).strip()
-    return one if len(one) <= limit else one[: limit - 3].rstrip() + "..."
+    return plain(one if len(one) <= limit else one[: limit - 3].rstrip() + "...")
 
 
 def gate_cell(gate: str, repo: str) -> str:
@@ -329,7 +360,7 @@ def gate_cell(gate: str, repo: str) -> str:
     named = [t for t in check_sdd.TICKED.findall(gate) if check_sdd.FILE_LIKE.match(t)]
     if not named:
         return cell(gate)
-    return "<br>".join(f"`{t}`" if repo == PRODUCT_NAME else t for t in named)
+    return "<br>".join(f"`{t}`" if repo == PRODUCT_NAME else plain(t) for t in named)
 
 
 def render(rows: list[Row], empty: list[str], dates: list[str], device: str | None, sample: bool) -> str:

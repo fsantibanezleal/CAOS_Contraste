@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 482" width="720" height="482" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C09: estimated CCF against the known CCF at three levels</title>
+  <desc id="de">Estimated CCF against the known CCF for the 24 combinations of design, treatment and aggregator of C09 (each the mean of 20 test replications), at levels 0, 2 and 5, whose known CCF is 0.600, 0.664 and 0.786, with the line where the estimate equals the truth. The eight fixed-horizon estimates lie just below the line (0.563 to 0.598 at level 0). The cohort and variable-horizon estimates lie far below it, except their untreated means, which lie above it at levels 0 and 5 (0.682 and 0.910 at level 0); at level 2 the cohort untreated mean, 0.615, lies below it. The markers of a level overlap, so designs cannot be told apart.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="481" rx="6"/>
+  <text class="tt" x="16" y="26">C09: estimated CCF against the known CCF at three levels</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0.2</text>
+  <line class="gr" x1="74" y1="290" x2="696" y2="290"/>
+  <text class="tk" x="66" y="293.5" text-anchor="end">0.4</text>
+  <line class="gr" x1="74" y1="230" x2="696" y2="230"/>
+  <text class="tk" x="66" y="233.5" text-anchor="end">0.6</text>
+  <line class="gr" x1="74" y1="170" x2="696" y2="170"/>
+  <text class="tk" x="66" y="173.5" text-anchor="end">0.8</text>
+  <line class="gr" x1="74" y1="110" x2="696" y2="110"/>
+  <text class="tk" x="66" y="113.5" text-anchor="end">1.0</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">1.2</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">0.2</text>
+  <line class="gr" x1="198.4" y1="50" x2="198.4" y2="350"/>
+  <text class="tk" x="198.4" y="366" text-anchor="middle">0.4</text>
+  <line class="gr" x1="322.8" y1="50" x2="322.8" y2="350"/>
+  <text class="tk" x="322.8" y="366" text-anchor="middle">0.6</text>
+  <line class="gr" x1="447.2" y1="50" x2="447.2" y2="350"/>
+  <text class="tk" x="447.2" y="366" text-anchor="middle">0.8</text>
+  <line class="gr" x1="571.6" y1="50" x2="571.6" y2="350"/>
+  <text class="tk" x="571.6" y="366" text-anchor="middle">1.0</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">1.2</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Known CCF of the level</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Estimated CCF (mean of the test replications)</text>
+  <g clip-path="url(#pl)">
+  <path class="rf" d="M74 350 L696 50"/>
+  <circle class="fs0" cx="322.8" cy="230.5" r="4.2"/>
+  <circle class="fs0" cx="322.8" cy="236.16" r="4.2"/>
+  <circle class="fs0" cx="322.8" cy="237.06" r="4.2"/>
+  <circle class="fs0" cx="322.8" cy="241.19" r="4.2"/>
+  <circle class="fs0" cx="322.8" cy="231.8" r="4.2"/>
+  <circle class="fs0" cx="322.8" cy="237.19" r="4.2"/>
+  <circle class="fs0" cx="322.8" cy="231.36" r="4.2"/>
+  <circle class="fs0" cx="322.8" cy="235.52" r="4.2"/>
+  <circle class="fs0" cx="322.8" cy="205.3" r="4.2"/>
+  <circle class="fs0" cx="322.8" cy="307.38" r="4.2"/>
+  <circle class="fs0" cx="322.8" cy="300.5" r="4.2"/>
+  <circle class="fs0" cx="322.8" cy="309.57" r="4.2"/>
+  <circle class="fs0" cx="322.8" cy="293.54" r="4.2"/>
+  <circle class="fs0" cx="322.8" cy="308.49" r="4.2"/>
+  <circle class="fs0" cx="322.8" cy="293.46" r="4.2"/>
+  <circle class="fs0" cx="322.8" cy="306.43" r="4.2"/>
+  <circle class="fs0" cx="322.8" cy="137.03" r="4.2"/>
+  <circle class="fs0" cx="322.8" cy="284.45" r="4.2"/>
+  <circle class="fs0" cx="322.8" cy="283.05" r="4.2"/>
+  <circle class="fs0" cx="322.8" cy="287.88" r="4.2"/>
+  <circle class="fs0" cx="322.8" cy="275.82" r="4.2"/>
+  <circle class="fs0" cx="322.8" cy="285.62" r="4.2"/>
+  <circle class="fs0" cx="322.8" cy="275.54" r="4.2"/>
+  <circle class="fs0" cx="322.8" cy="283.87" r="4.2"/>
+  <rect class="fs1" x="358.58" y="206.98" width="8.4" height="8.4"/>
+  <rect class="fs1" x="358.58" y="212.55" width="8.4" height="8.4"/>
+  <rect class="fs1" x="358.58" y="218.79" width="8.4" height="8.4"/>
+  <rect class="fs1" x="358.58" y="222.71" width="8.4" height="8.4"/>
+  <rect class="fs1" x="358.58" y="209.52" width="8.4" height="8.4"/>
+  <rect class="fs1" x="358.58" y="214.69" width="8.4" height="8.4"/>
+  <rect class="fs1" x="358.58" y="209.13" width="8.4" height="8.4"/>
+  <rect class="fs1" x="358.58" y="213.14" width="8.4" height="8.4"/>
+  <rect class="fs1" x="358.58" y="221.23" width="8.4" height="8.4"/>
+  <rect class="fs1" x="358.58" y="278.42" width="8.4" height="8.4"/>
+  <rect class="fs1" x="358.58" y="278.1" width="8.4" height="8.4"/>
+  <rect class="fs1" x="358.58" y="285.34" width="8.4" height="8.4"/>
+  <rect class="fs1" x="358.58" y="266.1" width="8.4" height="8.4"/>
+  <rect class="fs1" x="358.58" y="280.91" width="8.4" height="8.4"/>
+  <rect class="fs1" x="358.58" y="266.08" width="8.4" height="8.4"/>
+  <rect class="fs1" x="358.58" y="278.68" width="8.4" height="8.4"/>
+  <rect class="fs1" x="358.58" y="61.08" width="8.4" height="8.4"/>
+  <rect class="fs1" x="358.58" y="255.98" width="8.4" height="8.4"/>
+  <rect class="fs1" x="358.58" y="260.11" width="8.4" height="8.4"/>
+  <rect class="fs1" x="358.58" y="264.66" width="8.4" height="8.4"/>
+  <rect class="fs1" x="358.58" y="248.04" width="8.4" height="8.4"/>
+  <rect class="fs1" x="358.58" y="258.46" width="8.4" height="8.4"/>
+  <rect class="fs1" x="358.58" y="247.81" width="8.4" height="8.4"/>
+  <rect class="fs1" x="358.58" y="256.67" width="8.4" height="8.4"/>
+  <path class="fs2" d="M438.21 169.48 L443.41 174.68 L438.21 179.88 L433.01 174.68 Z"/>
+  <path class="fs2" d="M438.21 174.33 L443.41 179.53 L438.21 184.73 L433.01 179.53 Z"/>
+  <path class="fs2" d="M438.21 192.48 L443.41 197.68 L438.21 202.88 L433.01 197.68 Z"/>
+  <path class="fs2" d="M438.21 196.03 L443.41 201.23 L438.21 206.43 L433.01 201.23 Z"/>
+  <path class="fs2" d="M438.21 175.57 L443.41 180.77 L438.21 185.97 L433.01 180.77 Z"/>
+  <path class="fs2" d="M438.21 179.84 L443.41 185.04 L438.21 190.24 L433.01 185.04 Z"/>
+  <path class="fs2" d="M438.21 175.27 L443.41 180.47 L438.21 185.67 L433.01 180.47 Z"/>
+  <path class="fs2" d="M438.21 178.51 L443.41 183.71 L438.21 188.91 L433.01 183.71 Z"/>
+  <path class="fs2" d="M438.21 65.69 L443.41 70.89 L438.21 76.09 L433.01 70.89 Z"/>
+  <path class="fs2" d="M438.21 227.49 L443.41 232.69 L438.21 237.89 L433.01 232.69 Z"/>
+  <path class="fs2" d="M438.21 246.61 L443.41 251.81 L438.21 257.01 L433.01 251.81 Z"/>
+  <path class="fs2" d="M438.21 247.8 L443.41 253 L438.21 258.2 L433.01 253 Z"/>
+  <path class="fs2" d="M438.21 224.81 L443.41 230.01 L438.21 235.21 L433.01 230.01 Z"/>
+  <path class="fs2" d="M438.21 234.08 L443.41 239.28 L438.21 244.48 L433.01 239.28 Z"/>
+  <path class="fs2" d="M438.21 225.06 L443.41 230.26 L438.21 235.46 L433.01 230.26 Z"/>
+  <path class="fs2" d="M438.21 231.3 L443.41 236.5 L438.21 241.7 L433.01 236.5 Z"/>
+  <path class="fs2" d="M438.21 88.8 L443.41 94 L438.21 99.2 L433.01 94 Z"/>
+  <path class="fs2" d="M438.21 207.18 L443.41 212.38 L438.21 217.58 L433.01 212.38 Z"/>
+  <path class="fs2" d="M438.21 227.88 L443.41 233.08 L438.21 238.28 L433.01 233.08 Z"/>
+  <path class="fs2" d="M438.21 229.42 L443.41 234.62 L438.21 239.82 L433.01 234.62 Z"/>
+  <path class="fs2" d="M438.21 206.42 L443.41 211.62 L438.21 216.82 L433.01 211.62 Z"/>
+  <path class="fs2" d="M438.21 213.77 L443.41 218.97 L438.21 224.17 L433.01 218.97 Z"/>
+  <path class="fs2" d="M438.21 206.38 L443.41 211.58 L438.21 216.78 L433.01 211.58 Z"/>
+  <path class="fs2" d="M438.21 211.91 L443.41 217.11 L438.21 222.31 L433.01 217.11 Z"/>
+  </g>
+  <circle class="fs0" cx="85" cy="402" r="4.2"/>
+  <text class="lb lg" x="102" y="406">Level 0</text>
+  <rect class="fs1" x="177" y="397.8" width="8.4" height="8.4"/>
+  <text class="lb lg" x="198.2" y="406">Level 2</text>
+  <path class="fs2" d="M277.4 396.8 L282.6 402 L277.4 407.2 L272.2 402 Z"/>
+  <text class="lb lg" x="294.4" y="406">Level 5</text>
+  <line class="rf" x1="362.6" y1="402" x2="384.6" y2="402"/>
+  <text class="lb lg" x="390.6" y="406">Estimate equals the truth</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C09/level-0.json, sha256 3bf13e4a0a6c</text>
+  <text class="cp" x="74" y="457">Source: data/derived/C09/level-2.json, sha256 5cb33bd03354</text>
+  <text class="cp" x="74" y="471">Source: data/derived/C09/level-5.json, sha256 16012fbdf8e2</text>
+</svg>

@@ -54,7 +54,8 @@ appropriate use in decisions (the impact view and the findings record).
 3. Production scoring, origination, or any decision about a real person. The HMDA work measures disparity in
    public decisions; it scores nobody.
 4. Investment advice, market forecasting, trading signals.
-5. Hosting third parties' private data. Bring-your-own-data runs in the visitor's browser and is not uploaded.
+5. Hosting third parties' private data. Bring-your-own-data runs on the user's own machine through the pipeline
+   (`data-pipeline/validate.py`, the guide `docs/guides/02_validate-your-own-model.md`); the web has no upload.
 6. Reproducing proprietary datasets or tables (S&P, Moody's, Fitch, ORX, Fannie Mae, Kaggle competitions, FRED
    third-party series, Yahoo); they are linked, never mirrored.
 7. Claiming that ML beats logistic regression, that deep learning beats boosting on tabular credit, or that any
@@ -379,7 +380,7 @@ The design rests on two artifacts of contract-first parallel delivery (ADR-0080)
 
 The boundaries of the sizing, in one line each: B1 the source registry to the fetcher; B2 the fetcher to the licence
 manifest; B3 the source readers to contract 1; B4 the contract-1 export to the Implementation page and the
-bring-your-own-data door; B5 the engine's test functions to the case bakes; B6 and B7 the pipeline export to the
+bring-your-own-data route (`data-pipeline/validate.py`, offline); B5 the engine's test functions to the case bakes; B6 and B7 the pipeline export to the
 frontend and the API (case index, case manifest); B8 the case bakes to the views (variant envelope plus the case
 outputs); B9 the case model fits to the Model and Benchmark views; B10 the C01 rungs to the evaluate stage (model slots
 with the benchmark rung as baseline); B11 the readiness document; B12 the committed artifacts and the TypeScript ports
@@ -389,7 +390,7 @@ with the benchmark rung as baseline); B11 the readiness document; B12 the commit
 
 
 Declared once in `data-pipeline/pipeline/io/contract.py`, exported to `data/derived/contract/<family>.json`, read
-by the pipeline, the live lane and the bring-your-own-data upload. Every record either validates or is rejected
+by the pipeline, the live lane and the bring-your-own-data route (offline; the web has no upload). Every record either validates or is rejected
 with the failing field, its expected range and the policy that applied; nothing is coerced.
 
 | Family | Required fields (types, units, ranges) | Outlier and missing policy |
@@ -510,7 +511,7 @@ the ones the dossiers and `docs/frameworks/` record.
 | tests | pytest | 9.1.1 | the pipeline, contract, guard and adversarial tests | none recorded |
 | lint | ruff | 0.15.18 | lint of data-pipeline, tests, scripts and app | none recorded (0.17.0 is current and was not adopted) |
 | contracts | jsonschema | 4.26.0 | validates every document against its schema file | none recorded |
-| shell | @fasl-work/caos-app-shell | 0.26.2 | the shared app shell, pinned exactly (ADR-0078); 0.26.0 reads a time axis in UTC by default, reports the callout band only when settled and keeps one number formatter per locale (known defects 43, 65, 68); since 0.19.0 it draws every chart with Tier A and the C07 and C18 waterfalls, bridge and grouped bars; 0.19.1 lets a filling card flow on a phone (data-caos-flow) and names Spanish dates; 0.19.2 corrects the gate's sticky-header reading (G5); 0.19.3 writes its own labels in Spanish (D16-21); 0.19.4 wraps the rail's lane badge and judges a drawing by its visible part (G6); 0.19.5 gives a case whole notes at 1280 px (`noteFit`, C04); 0.19.6 marks the footer licence translate=no; 0.19.7 to 0.19.12 fix the shell and its gate (plot captions wrap in their card, the instrument marked outside Focus, document framing, whole scrollable documents measured, an interrupted JSON read re-fetched), no product change; 0.20.0 to 0.23.0 add the ADR-0082 showcase primitives (the story frame, linked selection, shared cursor), the 60% App drawing floor and 80% Focus floor of the gate, immersive routes, `railWidth`, compact tab density and `StoryFrame.mobileStageMinHeight`; 0.23.1 and 0.23.2 measure a long document through what the reader can scroll to and keep the story's step row whole; 0.24.0 writes a callout's state, measures the callouts at every size, theme and language (G21) and measures the header band the cards take (`onLayout`, `--caos-callout-band`), which the story reads; 0.25.0 adds `VariantBar` `layout: 'select'` and a chart readout that ignores the pointer events a scroll re-dispatches; 0.26.1 lets a chart readout wrap and 0.26.2 fixes the keyboard crosshair after a readout grows, no product change | a hand-rolled shell, forbidden by ADR-0078 |
+| shell | @fasl-work/caos-app-shell | 0.26.3 | the shared app shell, pinned exactly (ADR-0078); 0.26.0 reads a time axis in UTC by default, reports the callout band only when settled and keeps one number formatter per locale (known defects 43, 65, 68); since 0.19.0 it draws every chart with Tier A and the C07 and C18 waterfalls, bridge and grouped bars; 0.19.1 lets a filling card flow on a phone (data-caos-flow) and names Spanish dates; 0.19.2 corrects the gate's sticky-header reading (G5); 0.19.3 writes its own labels in Spanish (D16-21); 0.19.4 wraps the rail's lane badge and judges a drawing by its visible part (G6); 0.19.5 gives a case whole notes at 1280 px (`noteFit`, C04); 0.19.6 marks the footer licence translate=no; 0.19.7 to 0.19.12 fix the shell and its gate (plot captions wrap in their card, the instrument marked outside Focus, document framing, whole scrollable documents measured, an interrupted JSON read re-fetched), no product change; 0.20.0 to 0.23.0 add the ADR-0082 showcase primitives (the story frame, linked selection, shared cursor), the 60% App drawing floor and 80% Focus floor of the gate, immersive routes, `railWidth`, compact tab density and `StoryFrame.mobileStageMinHeight`; 0.23.1 and 0.23.2 measure a long document through what the reader can scroll to and keep the story's step row whole; 0.24.0 writes a callout's state, measures the callouts at every size, theme and language (G21) and measures the header band the cards take (`onLayout`, `--caos-callout-band`), which the story reads; 0.25.0 adds `VariantBar` `layout: 'select'` and a chart readout that ignores the pointer events a scroll re-dispatches; 0.26.1 lets a chart readout wrap and 0.26.2 fixes the keyboard crosshair after a readout grows, no product change; 0.26.3 restores Focus and the sub-view from the URL on same-document Back and Forward, measures the stage from the layout border box, keeps scene callouts hidden until the stage has dimensions and sizes filling bar charts before paint, and adds the optional `CaseFocusConfig.stage` and `railLayout: 'disclosure'` that this product does not use (Focus shows the selected context) | a hand-rolled shell, forbidden by ADR-0078 |
 | web | react | 19.3.0 | the UI | none: the shell requires it |
 | web | react-dom | 19.3.0 | the UI renderer | none: the shell requires it |
 | web | react-router | 8.4.0 | the six routes | none: the shell requires it |
@@ -565,15 +566,20 @@ touched; raw data are read from the device data root (`CONTRASTE_DATA`) and are 
   It runs on a workstation, never in CI (ADR-0074).
 - **Replay.** The SPA reads the committed artifacts for first paint and for every value marked precomputed. GBM
   scores are always replayed: ONNX Runtime Web has no tree-ensemble kernel.
-- **Live.** The SPA bundles the pinned `riskvalidation` pure wheel and loads it in a Pyodide worker (numpy, scipy
-  and statsmodels ship with Pyodide). Live offers: re-running any validation test with user-set thresholds,
-  segments and windows on replayed inputs; the regulatory calculators; ECL recompute with user scenario weights
-  and SICR settings on a replayed account sample; IRRBB shocks on the case balance sheet; small LDA and Vasicek
-  simulations; scorecard and EBM scoring (additive, parity-checked). A live feature is admitted only when
-  `data-pipeline/pipeline/core/gate.py` measures cold start, run time and payload under the gate and the parity
-  test reproduces the committed value (tolerance 1e-9 for deterministic functions, the Monte Carlo error bound for
-  simulations). TypeScript ports are used only where the measured gate rejects Pyodide; they then carry their own
-  parity tests.
+- **Live.** The live lane is TypeScript ports in the bundle (`frontend/src/engine/` and the ports that sit beside a
+  case), each held to the engine by a parity test on points the pipeline exports (decision D16-9; the page of record is
+  `docs/architecture/04_live-lane.md`). No Pyodide runtime is loaded and no wheel is bundled. Live offers: scorecard and
+  EBM scoring of an applicant (additive, points and scores exact, probabilities and logits at 1e-9); every validation
+  light re-lit under the reader's policy from the committed p-values; the decision and the capital at the reader's
+  approval rate and LGD; C05's PD curves, most prudent bounds and IRB capital; C22's exact size and power of the count
+  tests; C04's rating-matrix projection, PD intervals and IRB capital by grade; the regulatory calculators of the
+  regulation map; and C12's SA-CCR and BA-CVA. A validation test is never re-run in the browser, and the fitted models,
+  the ECL engine, the IRRBB shocks and the loss-distribution and Vasicek simulations are replayed from the committed
+  artifacts. A live feature is admitted only with a parity test that reproduces the committed value (1e-9 relative for a
+  deterministic function) and a requirement row with its gate. `data-pipeline/pipeline/core/gate.py` classifies each
+  artifact offline (pure Python, wheels in its allowed set, one run within 1500 ms, a trace within 256 KiB). Pyodide is
+  admitted only by measurement of its cold start, run time and payload in the browser, feature by feature; no such
+  measurement exists, so none is used.
 - **API.** Dormant (`app/`). No ADR-0002 trigger: no server state, no private data, no request-time compute.
 
 ## Method ladder
@@ -1202,18 +1208,18 @@ One place only, decided in the plan: **`github-pages` with a `CNAME` on `contras
 (`deploy/TARGET` = `pages`, checked by `scripts/check_deploy_place.py`; the template's VPS files were removed at
 instantiation). Driver: the repository is public and every web capability is static replay or client-side compute;
 no ADR-0002 backend trigger exists (no server state, no private data, no request-time compute). Measured guard at
-every release: the published site under GitHub Pages' 1 GB limit and every committed file under 100 MB
-(`scripts/check_artifacts.py`); Pyodide is loaded from its CDN, not from the bundle. The Pyodide cold start with
-`riskvalidation` loaded (median of 5, cold cache) is measured to admit live features (`Lanes`), not to choose the
-host. The deploy runs only after CI passes on `main` and ends with `scripts/check_live.py` against the published
-site.
+every release: every artifact a manifest names exists, is not empty, has the byte size its manifest records and carries
+the lane its gate verdict gives (`scripts/check_artifacts.py`); the payload of the published site against GitHub Pages'
+1 GB limit is read from the release run (see the budgets table) and no script enforces it. No Pyodide runtime is
+loaded: the live lane is TypeScript in the bundle (`Lanes`), so the host serves static files only. The deploy runs only
+after CI passes on `main` and ends with `scripts/check_live.py` against the published site.
 
 ## Risks and kill criteria
 
 | Risk | Kill or re-scope criterion |
 |---|---|
 | Freddie Mac terms do not allow derived aggregates in a public web | C06 and C08 publish the SBA twin; Freddie Mac results stay offline |
-| Pyodide cold start too slow | live features move to TypeScript ports with parity tests, or to replay only, per measurement |
+| A live feature needs the engine in the browser | decision D16-9: the feature is a TypeScript port with a parity test, or it stays replay; Pyodide is admitted only by measurement and none has been made |
 | ORE 1.8.17.0 will not install or run on the workstation | C12 uses QuantLib plus the analytic HW1F check only, and its ORE reconciliation rows are `not_evaluated` with the error, stated |
 | A golden value cannot be reproduced | the method or test is not shipped until it is |
 | Scope (22 cases, 17 units) | units ship vertically; nothing is presented as done until the convergence verdict |

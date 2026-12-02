@@ -298,7 +298,7 @@ describe('b12 m11, m12, m13, m9, m14: the Experiments page', () => {
     const row = t.rows.find((r) => String(r[0]).includes('1 year') || String(r[1]) === '1 year')!;
     const last = String(row[row.length - 1]);
     expect(last).not.toContain('fitted on 1 years');
-    expect(last).not.toMatch(/fitted on (\d+) years?, scored on /);
+    expect(last).not.toMatch(/fitted on (\d+) years?, scored on \1\b/);
     expect(last).toMatch(/fitted on 1 year,/);
   });
   it('the C09 bias is written in percentage points', () => {

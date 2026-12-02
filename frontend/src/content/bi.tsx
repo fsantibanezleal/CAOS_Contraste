@@ -1,5 +1,5 @@
 // Bilingual prose for the documentation pages: every paragraph is written in both languages where it is written.
-import { Equation as ShellEquation, useShellLang } from '@fasl-work/caos-app-shell';
+import { Equation as ShellEquation, InlineMath, useShellLang } from '@fasl-work/caos-app-shell';
 import { Fragment, type ReactNode } from 'react';
 
 /** A translator for the current language: `t('English', 'Español')`. */
@@ -63,6 +63,20 @@ export function WithQuotes({ text, lang = 'en', pageLang }: { text: string; lang
   );
 }
 
+/** A quotation of an English source inside the Spanish text of a page (E13-F3, R4 B15; the ruling of 2026-10-27): the original as the source
+ * writes it, marked translate="no" lang="en", then its Spanish rendering in guillemets. A rendering never stands alone in quotation marks as
+ * if it were the source's own words. */
+export function QuoteEs({ en, es }: { en: string; es: string }) {
+  return (
+    <>
+      <span translate="no" lang="en">
+        {`"${en}"`}
+      </span>
+      {` (en español: «${es}»)`}
+    </>
+  );
+}
+
 /** The Spanish renderings of the English quotations the documents print, keyed by the quotation as the document writes it. */
 export const QUOTE_ES: Record<string, string> = {
   'the significance level for the F-test is close to the nominal 0.05 level, whereas it is 0.001 for the DeLong test':
@@ -96,12 +110,35 @@ export const TEX_ES: Record<string, string> = {
   'full ': 'completo',
 };
 
-/** `tex` in the page's language: on the Spanish page each \text{} or \mathrm{} word of TEX_ES in Spanish, and a decimal point a comma. */
+/** A percent sign right after a digit takes the space the shell writes between a number and its sign ("4.5 %"): a thin, unbreakable space in
+ * math (E13-F3, R4 P23; the product's text rule holds in both languages). A sign that already has its space is not touched. */
+const PERCENT_AFTER_DIGIT = /(\d)\\%/g;
+
+/** `tex` in the page's language: the percent form in both languages; on the Spanish page each \text{} or \mathrm{} word of TEX_ES in Spanish,
+ * and a decimal point a comma. */
 export function texIn(tex: string, lang: 'en' | 'es'): string {
-  if (lang !== 'es') return tex;
-  return tex
+  const spaced = tex.replace(PERCENT_AFTER_DIGIT, '$1\\,\\%');
+  if (lang !== 'es') return spaced;
+  return spaced
     .replace(/\\(text|mathrm|textrm)\{([^{}]*)\}/g, (all, cmd: string, arg: string) => (TEX_ES[arg] !== undefined ? `\\${cmd}{${TEX_ES[arg]}}` : all))
     .replace(/(\d)\.(\d)/g, '$1{,}$2');
+}
+
+/** The shell's inline mathematics, its words and decimals in the page's language (texIn), as the display equations write them (E13-F3b, R4 P21). */
+export function Im({ tex }: { tex: string }) {
+  const lang = useShellLang();
+  return <InlineMath tex={texIn(tex, lang)} />;
+}
+
+/** A caption written as one string per language, its mathematics between two dollar signs: `The rate $p_i$ in grade $i$.` The text outside
+ * the signs stays text; each pair is typeset by the shell's InlineMath (`Im`). A caption that also holds a node (a `Ref`) uses `Im` in JSX. */
+export function Tx({ en, es }: { en: string; es: string }) {
+  const lang = useShellLang();
+  return (
+    <>
+      {(lang === 'es' ? es : en).split('$').map((part, i) => (i % 2 === 1 ? <Im key={i} tex={part} /> : <Fragment key={i}>{part}</Fragment>))}
+    </>
+  );
 }
 
 /** The shell's display equation, its words in the page's language (texIn). */

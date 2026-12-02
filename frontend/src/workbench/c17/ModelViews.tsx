@@ -13,6 +13,8 @@ import { es } from './localise';
 import { markRefs } from '../../lib/refs';
 
 const pct = (v: number, lang: 'en' | 'es', decimals = 2) => formatNumber(v, lang, { percent: true, decimals });
+/** A bucket limit of the standardised approach: the number, its magnitude word and then the currency code ("1.234 bn EUR", "1,234 mil M EUR"). */
+export const eurBn = (v: number, l: 'en' | 'es') => `${formatNumber(v / 1e9, l, { digits: 4 })} ${l === 'en' ? 'bn' : 'mil M'} EUR`;
 
 function Unavailable({ sel, title }: { sel: C17Sel; title: { en: string; es: string } }) {
   const lang = useShellLang();
@@ -124,7 +126,7 @@ export function SmaSpecView({ sel }: { sel: C17Sel | null }) {
   const title = { en: 'The standardised approach as specified', es: 'El enfoque estandarizado como se especifica' };
   if (!fit) return <Unavailable sel={sel} title={title} />;
   const s = fit.sma;
-  const bn = (v: number, l: 'en' | 'es') => `EUR ${formatNumber(v / 1e9, l, { digits: 4 })} ${l === 'en' ? 'bn' : 'mil M'}`;
+  const bn = eurBn;
   const data = s.buckets.map((b, i) => {
     const below = i > 0 ? s.buckets[i - 1].upper_eur : null;
     return {

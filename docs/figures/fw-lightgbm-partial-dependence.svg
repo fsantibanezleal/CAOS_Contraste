@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 454" width="720" height="454" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C01: partial dependence of LightGBM on three repayment statuses</title>
+  <desc id="de">Mean partial dependence of the monotone LightGBM rung (P4) on the raw log-odds scale, over 30 quantile levels of each input of the Taiwan fit, for the repayment status of September 2005, the latest month (PAY_0), and of August and July (PAY_2, PAY_3). All three inputs have the declared direction +1 and none of the curves moves against it (largest violation 0). PAY_0 rises from -1.73 to 0.38; PAY_2 and PAY_3 rise from about -1.5 to about -1.1.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
+  <text class="tt" x="16" y="26">C01: partial dependence of LightGBM on three repayment statuses</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">-2.0</text>
+  <line class="gr" x1="74" y1="290" x2="696" y2="290"/>
+  <text class="tk" x="66" y="293.5" text-anchor="end">-1.5</text>
+  <line class="gr" x1="74" y1="230" x2="696" y2="230"/>
+  <text class="tk" x="66" y="233.5" text-anchor="end">-1.0</text>
+  <line class="gr" x1="74" y1="170" x2="696" y2="170"/>
+  <text class="tk" x="66" y="173.5" text-anchor="end">-0.5</text>
+  <line class="gr" x1="74" y1="110" x2="696" y2="110"/>
+  <text class="tk" x="66" y="113.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">0.5</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">-2</text>
+  <line class="gr" x1="198.4" y1="50" x2="198.4" y2="350"/>
+  <text class="tk" x="198.4" y="366" text-anchor="middle">0</text>
+  <line class="gr" x1="322.8" y1="50" x2="322.8" y2="350"/>
+  <text class="tk" x="322.8" y="366" text-anchor="middle">2</text>
+  <line class="gr" x1="447.2" y1="50" x2="447.2" y2="350"/>
+  <text class="tk" x="447.2" y="366" text-anchor="middle">4</text>
+  <line class="gr" x1="571.6" y1="50" x2="571.6" y2="350"/>
+  <text class="tk" x="571.6" y="366" text-anchor="middle">6</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">8</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Repayment status (grid of the input)</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Mean partial dependence (raw log-odds)</text>
+  <g clip-path="url(#pl)">
+  <path class="ls0" fill="none" stroke-width="2" stroke-linejoin="round" d="M74 317.8 L74 317.8 L74 317.8 L136.2 315.35 L136.2 315.35 L136.2 315.35 L136.2 315.35 L136.2 315.35 L136.2 315.35 L198.4 315.35 L198.4 315.35 L198.4 315.35 L198.4 315.35 L198.4 315.35 L198.4 315.35 L198.4 315.35 L198.4 315.35 L198.4 315.35 L198.4 315.35 L198.4 315.35 L198.4 315.35 L198.4 315.35 L198.4 315.35 L260.6 261.84 L260.6 261.84 L260.6 261.84 L322.8 64.71 L322.8 64.71 L322.8 64.71 L696 64.71"/>
+  <circle class="fs0" cx="74" cy="317.8" r="2.6"/>
+  <circle class="fs0" cx="74" cy="317.8" r="2.6"/>
+  <circle class="fs0" cx="74" cy="317.8" r="2.6"/>
+  <circle class="fs0" cx="136.2" cy="315.35" r="2.6"/>
+  <circle class="fs0" cx="136.2" cy="315.35" r="2.6"/>
+  <circle class="fs0" cx="136.2" cy="315.35" r="2.6"/>
+  <circle class="fs0" cx="136.2" cy="315.35" r="2.6"/>
+  <circle class="fs0" cx="136.2" cy="315.35" r="2.6"/>
+  <circle class="fs0" cx="136.2" cy="315.35" r="2.6"/>
+  <circle class="fs0" cx="198.4" cy="315.35" r="2.6"/>
+  <circle class="fs0" cx="198.4" cy="315.35" r="2.6"/>
+  <circle class="fs0" cx="198.4" cy="315.35" r="2.6"/>
+  <circle class="fs0" cx="198.4" cy="315.35" r="2.6"/>
+  <circle class="fs0" cx="198.4" cy="315.35" r="2.6"/>
+  <circle class="fs0" cx="198.4" cy="315.35" r="2.6"/>
+  <circle class="fs0" cx="198.4" cy="315.35" r="2.6"/>
+  <circle class="fs0" cx="198.4" cy="315.35" r="2.6"/>
+  <circle class="fs0" cx="198.4" cy="315.35" r="2.6"/>
+  <circle class="fs0" cx="198.4" cy="315.35" r="2.6"/>
+  <circle class="fs0" cx="198.4" cy="315.35" r="2.6"/>
+  <circle class="fs0" cx="198.4" cy="315.35" r="2.6"/>
+  <circle class="fs0" cx="198.4" cy="315.35" r="2.6"/>
+  <circle class="fs0" cx="198.4" cy="315.35" r="2.6"/>
+  <circle class="fs0" cx="260.6" cy="261.84" r="2.6"/>
+  <circle class="fs0" cx="260.6" cy="261.84" r="2.6"/>
+  <circle class="fs0" cx="260.6" cy="261.84" r="2.6"/>
+  <circle class="fs0" cx="322.8" cy="64.71" r="2.6"/>
+  <circle class="fs0" cx="322.8" cy="64.71" r="2.6"/>
+  <circle class="fs0" cx="322.8" cy="64.71" r="2.6"/>
+  <circle class="fs0" cx="696" cy="64.71" r="2.6"/>
+  <path class="ls1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4" d="M74 293.02 L74 293.02 L74 293.02 L74 293.02 L136.2 291.91 L136.2 291.91 L136.2 291.91 L136.2 291.91 L136.2 291.91 L136.2 291.91 L198.4 286.36 L198.4 286.36 L198.4 286.36 L198.4 286.36 L198.4 286.36 L198.4 286.36 L198.4 286.36 L198.4 286.36 L198.4 286.36 L198.4 286.36 L198.4 286.36 L198.4 286.36 L198.4 286.36 L198.4 286.36 L198.4 286.36 L322.8 244.97 L322.8 244.97 L322.8 244.97 L322.8 244.97 L633.8 244.97"/>
+  <circle class="fs1" cx="74" cy="293.02" r="2.6"/>
+  <circle class="fs1" cx="74" cy="293.02" r="2.6"/>
+  <circle class="fs1" cx="74" cy="293.02" r="2.6"/>
+  <circle class="fs1" cx="74" cy="293.02" r="2.6"/>
+  <circle class="fs1" cx="136.2" cy="291.91" r="2.6"/>
+  <circle class="fs1" cx="136.2" cy="291.91" r="2.6"/>
+  <circle class="fs1" cx="136.2" cy="291.91" r="2.6"/>
+  <circle class="fs1" cx="136.2" cy="291.91" r="2.6"/>
+  <circle class="fs1" cx="136.2" cy="291.91" r="2.6"/>
+  <circle class="fs1" cx="136.2" cy="291.91" r="2.6"/>
+  <circle class="fs1" cx="198.4" cy="286.36" r="2.6"/>
+  <circle class="fs1" cx="198.4" cy="286.36" r="2.6"/>
+  <circle class="fs1" cx="198.4" cy="286.36" r="2.6"/>
+  <circle class="fs1" cx="198.4" cy="286.36" r="2.6"/>
+  <circle class="fs1" cx="198.4" cy="286.36" r="2.6"/>
+  <circle class="fs1" cx="198.4" cy="286.36" r="2.6"/>
+  <circle class="fs1" cx="198.4" cy="286.36" r="2.6"/>
+  <circle class="fs1" cx="198.4" cy="286.36" r="2.6"/>
+  <circle class="fs1" cx="198.4" cy="286.36" r="2.6"/>
+  <circle class="fs1" cx="198.4" cy="286.36" r="2.6"/>
+  <circle class="fs1" cx="198.4" cy="286.36" r="2.6"/>
+  <circle class="fs1" cx="198.4" cy="286.36" r="2.6"/>
+  <circle class="fs1" cx="198.4" cy="286.36" r="2.6"/>
+  <circle class="fs1" cx="198.4" cy="286.36" r="2.6"/>
+  <circle class="fs1" cx="198.4" cy="286.36" r="2.6"/>
+  <circle class="fs1" cx="322.8" cy="244.97" r="2.6"/>
+  <circle class="fs1" cx="322.8" cy="244.97" r="2.6"/>
+  <circle class="fs1" cx="322.8" cy="244.97" r="2.6"/>
+  <circle class="fs1" cx="322.8" cy="244.97" r="2.6"/>
+  <circle class="fs1" cx="633.8" cy="244.97" r="2.6"/>
+  <path class="ls2" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="2 3" d="M74 292.49 L74 292.49 L74 292.49 L74 292.49 L136.2 289.92 L136.2 289.92 L136.2 289.92 L136.2 289.92 L136.2 289.92 L136.2 289.92 L198.4 285.08 L198.4 285.08 L198.4 285.08 L198.4 285.08 L198.4 285.08 L198.4 285.08 L198.4 285.08 L198.4 285.08 L198.4 285.08 L198.4 285.08 L198.4 285.08 L198.4 285.08 L198.4 285.08 L198.4 285.08 L198.4 285.08 L322.8 242.17 L322.8 242.17 L322.8 242.17 L322.8 242.17 L696 242.17"/>
+  <circle class="fs2" cx="74" cy="292.49" r="2.6"/>
+  <circle class="fs2" cx="74" cy="292.49" r="2.6"/>
+  <circle class="fs2" cx="74" cy="292.49" r="2.6"/>
+  <circle class="fs2" cx="74" cy="292.49" r="2.6"/>
+  <circle class="fs2" cx="136.2" cy="289.92" r="2.6"/>
+  <circle class="fs2" cx="136.2" cy="289.92" r="2.6"/>
+  <circle class="fs2" cx="136.2" cy="289.92" r="2.6"/>
+  <circle class="fs2" cx="136.2" cy="289.92" r="2.6"/>
+  <circle class="fs2" cx="136.2" cy="289.92" r="2.6"/>
+  <circle class="fs2" cx="136.2" cy="289.92" r="2.6"/>
+  <circle class="fs2" cx="198.4" cy="285.08" r="2.6"/>
+  <circle class="fs2" cx="198.4" cy="285.08" r="2.6"/>
+  <circle class="fs2" cx="198.4" cy="285.08" r="2.6"/>
+  <circle class="fs2" cx="198.4" cy="285.08" r="2.6"/>
+  <circle class="fs2" cx="198.4" cy="285.08" r="2.6"/>
+  <circle class="fs2" cx="198.4" cy="285.08" r="2.6"/>
+  <circle class="fs2" cx="198.4" cy="285.08" r="2.6"/>
+  <circle class="fs2" cx="198.4" cy="285.08" r="2.6"/>
+  <circle class="fs2" cx="198.4" cy="285.08" r="2.6"/>
+  <circle class="fs2" cx="198.4" cy="285.08" r="2.6"/>
+  <circle class="fs2" cx="198.4" cy="285.08" r="2.6"/>
+  <circle class="fs2" cx="198.4" cy="285.08" r="2.6"/>
+  <circle class="fs2" cx="198.4" cy="285.08" r="2.6"/>
+  <circle class="fs2" cx="198.4" cy="285.08" r="2.6"/>
+  <circle class="fs2" cx="198.4" cy="285.08" r="2.6"/>
+  <circle class="fs2" cx="322.8" cy="242.17" r="2.6"/>
+  <circle class="fs2" cx="322.8" cy="242.17" r="2.6"/>
+  <circle class="fs2" cx="322.8" cy="242.17" r="2.6"/>
+  <circle class="fs2" cx="322.8" cy="242.17" r="2.6"/>
+  <circle class="fs2" cx="696" cy="242.17" r="2.6"/>
+  </g>
+  <line class="ls0" stroke-width="2" x1="74" y1="402" x2="96" y2="402"/>
+  <text class="lb lg" x="102" y="406">PAY_0</text>
+  <line class="ls1" stroke-width="2" stroke-dasharray="7 4" x1="157" y1="402" x2="179" y2="402"/>
+  <text class="lb lg" x="185" y="406">PAY_2</text>
+  <line class="ls2" stroke-width="2" stroke-dasharray="2 3" x1="240" y1="402" x2="262" y2="402"/>
+  <text class="lb lg" x="268" y="406">PAY_3</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C01/models-taiwan.json, sha256 55f09d3a6d03</text>
+</svg>

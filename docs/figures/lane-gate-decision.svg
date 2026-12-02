@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 816" width="720" height="816" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .nt { font-size: 12px; }
+    .el { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .nd { stroke-width: 1.4; }
+    .nd-store { stroke-dasharray: 5 3; }
+    .ed { fill: none; stroke-width: 1.6; stroke-linejoin: round; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .tt { fill: #1f2328; }
+    .nt { fill: #1f2328; }
+    .el { fill: #57606a; }
+    .cp { fill: #57606a; }
+    .nd-step { fill: #f0f3f6; stroke: #d0d7de; }
+    .nd-decision { fill: #ddf4ff; stroke: #0969da; }
+    .nd-result { fill: #ffffff; stroke: #197c36; }
+    .nd-store { fill: #ffffff; stroke: #0a7886; }
+    .ed { stroke: #57606a; }
+    .eh { fill: #57606a; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .tt { fill: #c9d1d9; }
+      .nt { fill: #c9d1d9; }
+      .el { fill: #9aa6b2; }
+      .cp { fill: #9aa6b2; }
+      .nd-step { fill: #1c2230; stroke: #30363d; }
+      .nd-decision { fill: #132036; stroke: #58a6ff; }
+      .nd-result { fill: #161b22; stroke: #3fb950; }
+      .nd-store { fill: #161b22; stroke: #3fb1c8; }
+      .ed { stroke: #9aa6b2; }
+      .eh { fill: #9aa6b2; }
+    }
+  </style>
+  <title id="ti">How the lane gate decides: four tests, one verdict, two records</title>
+  <desc id="de">The lane gate, classify_lane in data-pipeline/pipeline/core/gate.py. It receives four measures of an artifact and always runs four tests in this order: the engine is pure Python, its wheels are in the live set, a run takes at most 1500 ms, the trace is at most 256 KiB. A failed test records a reason. With any reason the lane is precompute, otherwise live. The verdict dictionary becomes the lane block of the artifact and the lane and gate of its manifest entry, and check_artifacts.py fails when the gate's lane differs from the entry's lane.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="815" rx="6"/>
+  <text class="tt" x="16" y="26">How the lane gate decides: four tests, one verdict, two records</text>
+  <path class="ed" d="M160 124 L160 146"/>
+  <polygon class="eh" points="160,146 156.5,138 163.5,138"/>
+  <path class="ed" d="M160 206 L160 228"/>
+  <polygon class="eh" points="160,228 156.5,220 163.5,220"/>
+  <path class="ed" d="M160 288 L160 310"/>
+  <polygon class="eh" points="160,310 156.5,302 163.5,302"/>
+  <path class="ed" d="M160 370 L160 392"/>
+  <polygon class="eh" points="160,392 156.5,384 163.5,384"/>
+  <path class="ed" d="M160 452 L160 474"/>
+  <polygon class="eh" points="160,474 156.5,466 163.5,466"/>
+  <path class="ed" d="M290 176 L340 176"/>
+  <polygon class="eh" points="340,176 332,179.5 332,172.5"/>
+  <path class="ed" d="M290 258 L340 258"/>
+  <polygon class="eh" points="340,258 332,261.5 332,254.5"/>
+  <path class="ed" d="M290 340 L340 340"/>
+  <polygon class="eh" points="340,340 332,343.5 332,336.5"/>
+  <path class="ed" d="M290 422 L340 422"/>
+  <polygon class="eh" points="340,422 332,425.5 332,418.5"/>
+  <path class="ed" d="M290 504 L340 504"/>
+  <polygon class="eh" points="340,504 332,507.5 332,500.5"/>
+  <path class="ed" d="M160 534 L160 556"/>
+  <polygon class="eh" points="160,556 156.5,548 163.5,548"/>
+  <path class="ed" d="M522 526 L522 548"/>
+  <polygon class="eh" points="522,548 518.5,540 525.5,540"/>
+  <path class="ed" d="M290 580 L340 580"/>
+  <polygon class="eh" points="340,580 332,583.5 332,576.5"/>
+  <path class="ed" d="M522 612 L522 654 L500 654"/>
+  <polygon class="eh" points="500,654 508,650.5 508,657.5"/>
+  <path class="ed" d="M522 612 L522 654 L544 654"/>
+  <polygon class="eh" points="544,654 536,657.5 536,650.5"/>
+  <path class="ed" d="M624 676 L624 698"/>
+  <polygon class="eh" points="624,698 620.5,690 627.5,690"/>
+  <rect class="nd nd-step" x="30" y="48" width="260" height="76" rx="4"/>
+  <text class="nt" x="160" y="67.5" text-anchor="middle">classify_lane() receives</text>
+  <text class="nt" x="160" y="82.5" text-anchor="middle">pure_python, wheels, run_ms and</text>
+  <text class="nt" x="160" y="97.5" text-anchor="middle">trace_bytes; all four tests run,</text>
+  <text class="nt" x="160" y="112.5" text-anchor="middle">in this order</text>
+  <polygon class="nd nd-decision" points="160,146 290,176 160,206 30,176"/>
+  <text class="nt" x="160" y="180" text-anchor="middle">Engine is pure Python?</text>
+  <polygon class="nd nd-decision" points="160,228 290,258 160,288 30,258"/>
+  <text class="nt" x="160" y="262" text-anchor="middle">Wheels in the live set?</text>
+  <polygon class="nd nd-decision" points="160,310 290,340 160,370 30,340"/>
+  <text class="nt" x="160" y="344" text-anchor="middle">Run at most 1500 ms?</text>
+  <polygon class="nd nd-decision" points="160,392 290,422 160,452 30,422"/>
+  <text class="nt" x="160" y="426" text-anchor="middle">Trace at most 256 KiB?</text>
+  <polygon class="nd nd-decision" points="160,474 290,504 160,534 30,504"/>
+  <text class="nt" x="160" y="508" text-anchor="middle">Any reason recorded?</text>
+  <rect class="nd nd-result" x="30" y="556" width="260" height="48" rx="14"/>
+  <text class="nt" x="160" y="576.5" text-anchor="middle">lane: live</text>
+  <text class="nt" x="160" y="591.5" text-anchor="middle">re-run in the browser</text>
+  <rect class="nd nd-step" x="340" y="154" width="364" height="44" rx="4"/>
+  <text class="nt" x="522" y="172.5" text-anchor="middle">Not live. Reason recorded:</text>
+  <text class="nt" x="522" y="187.5" text-anchor="middle">not pure-python</text>
+  <rect class="nd nd-step" x="340" y="222" width="364" height="72" rx="4"/>
+  <text class="nt" x="522" y="239.5" text-anchor="middle">Not live. Reason recorded:</text>
+  <text class="nt" x="522" y="254.5" text-anchor="middle">wheels outside the live set: [list]</text>
+  <text class="nt" x="522" y="269.5" text-anchor="middle">live set: numpy, scipy,</text>
+  <text class="nt" x="522" y="284.5" text-anchor="middle">statsmodels, riskvalidation</text>
+  <rect class="nd nd-step" x="340" y="318" width="364" height="44" rx="4"/>
+  <text class="nt" x="522" y="336.5" text-anchor="middle">Not live. Reason recorded:</text>
+  <text class="nt" x="522" y="351.5" text-anchor="middle">runtime exceeds the 1500ms budget</text>
+  <rect class="nd nd-step" x="340" y="400" width="364" height="44" rx="4"/>
+  <text class="nt" x="522" y="418.5" text-anchor="middle">Not live. Reason recorded:</text>
+  <text class="nt" x="522" y="433.5" text-anchor="middle">trace_bytes &lt;size&gt; &gt; 262144</text>
+  <rect class="nd nd-result" x="340" y="482" width="364" height="44" rx="14"/>
+  <text class="nt" x="522" y="500.5" text-anchor="middle">lane: precompute</text>
+  <text class="nt" x="522" y="515.5" text-anchor="middle">the pipeline bakes it, the web replays it</text>
+  <rect class="nd nd-store" x="340" y="548" width="364" height="64" rx="2"/>
+  <text class="nt" x="522" y="569" text-anchor="middle">The verdict dictionary:</text>
+  <text class="nt" x="522" y="584" text-anchor="middle">lane, pure_python, wheels, trace_bytes,</text>
+  <text class="nt" x="522" y="599" text-anchor="middle">run_ms_budget, trace_bytes_budget, reasons</text>
+  <rect class="nd nd-store" x="340" y="632" width="160" height="44" rx="2"/>
+  <text class="nt" x="420" y="650.5" text-anchor="middle">Artifact lane</text>
+  <text class="nt" x="420" y="665.5" text-anchor="middle">block: lane, reasons</text>
+  <rect class="nd nd-store" x="544" y="632" width="160" height="44" rx="2"/>
+  <text class="nt" x="624" y="650.5" text-anchor="middle">Manifest entry:</text>
+  <text class="nt" x="624" y="665.5" text-anchor="middle">lane and gate</text>
+  <rect class="nd nd-step" x="544" y="698" width="160" height="62" rx="4"/>
+  <text class="nt" x="624" y="718" text-anchor="middle">check_artifacts.py</text>
+  <text class="nt" x="624" y="733" text-anchor="middle">fails if gate.lane</text>
+  <text class="nt" x="624" y="748" text-anchor="middle">differs from lane</text>
+  <text class="el" x="167" y="221" text-anchor="start">next test</text>
+  <text class="el" x="167" y="303" text-anchor="start">next test</text>
+  <text class="el" x="167" y="385" text-anchor="start">next test</text>
+  <text class="el" x="167" y="467" text-anchor="start">all four done</text>
+  <text class="el" x="315" y="171" text-anchor="middle">no</text>
+  <text class="el" x="315" y="253" text-anchor="middle">no</text>
+  <text class="el" x="315" y="335" text-anchor="middle">no</text>
+  <text class="el" x="315" y="417" text-anchor="middle">no</text>
+  <text class="el" x="315" y="499" text-anchor="middle">yes</text>
+  <text class="el" x="167" y="549" text-anchor="start">no</text>
+  <text class="cp" x="16" y="777">Source: data-pipeline/pipeline/core/gate.py</text>
+  <text class="cp" x="16" y="791">Source: data-pipeline/pipeline/stages/export.py</text>
+  <text class="cp" x="16" y="805">Source: scripts/check_artifacts.py</text>
+</svg>

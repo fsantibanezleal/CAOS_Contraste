@@ -1,0 +1,272 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 528" width="720" height="528" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C12: expected exposure of the engine against ORE, difference</title>
+  <desc id="de">Difference between the expected exposure of the open-source reference engine ORE and the engine of C12 on the 33-date grid, in USD, for five variants. The single swap and the netting set differ by up to 2,126 USD at 5.5 years; the credit support annex variants are mostly negative, to -1,455 USD (10 days) and -1,309 (20 days, at 8 years); the initial-margin variant stays within 172 USD. The standardised difference is not drawn.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="527" rx="6"/>
+  <text class="tt" x="16" y="26">C12: expected exposure of the engine against ORE, difference</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">-2000</text>
+  <line class="gr" x1="74" y1="290" x2="696" y2="290"/>
+  <text class="tk" x="66" y="293.5" text-anchor="end">-1000</text>
+  <line class="gr" x1="74" y1="230" x2="696" y2="230"/>
+  <text class="tk" x="66" y="233.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="170" x2="696" y2="170"/>
+  <text class="tk" x="66" y="173.5" text-anchor="end">1000</text>
+  <line class="gr" x1="74" y1="110" x2="696" y2="110"/>
+  <text class="tk" x="66" y="113.5" text-anchor="end">2000</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">3000</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">0</text>
+  <line class="gr" x1="198.4" y1="50" x2="198.4" y2="350"/>
+  <text class="tk" x="198.4" y="366" text-anchor="middle">2</text>
+  <line class="gr" x1="322.8" y1="50" x2="322.8" y2="350"/>
+  <text class="tk" x="322.8" y="366" text-anchor="middle">4</text>
+  <line class="gr" x1="447.2" y1="50" x2="447.2" y2="350"/>
+  <text class="tk" x="447.2" y="366" text-anchor="middle">6</text>
+  <line class="gr" x1="571.6" y1="50" x2="571.6" y2="350"/>
+  <text class="tk" x="571.6" y="366" text-anchor="middle">8</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">10</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Years from the valuation date</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">ORE minus engine, expected exposure (USD)</text>
+  <g clip-path="url(#pl)">
+  <path class="ls0" fill="none" stroke-width="2" stroke-linejoin="round" d="M79.18 255.26 L84.37 240.42 L89.55 226.74 L94.73 208.32 L99.92 203.32 L105.1 236.35 L110.28 183.5 L115.47 184.11 L120.65 192.77 L125.83 229.05 L131.02 216.95 L136.2 196.27 L151.75 140.5 L167.3 225.69 L182.85 286.65 L198.4 220.97 L213.95 248.55 L229.5 282.12 L245.05 176 L260.6 217.12 L291.7 178.87 L322.8 217.37 L353.9 173.06 L385 152.28 L416.1 102.42 L447.2 124.8 L478.3 171.21 L509.4 171.98 L540.5 150.96 L571.6 183.91 L602.7 216.88 L633.8 218.56 L664.9 231.78"/>
+  <circle class="fs0" cx="79.18" cy="255.26" r="2.6"/>
+  <circle class="fs0" cx="84.37" cy="240.42" r="2.6"/>
+  <circle class="fs0" cx="89.55" cy="226.74" r="2.6"/>
+  <circle class="fs0" cx="94.73" cy="208.32" r="2.6"/>
+  <circle class="fs0" cx="99.92" cy="203.32" r="2.6"/>
+  <circle class="fs0" cx="105.1" cy="236.35" r="2.6"/>
+  <circle class="fs0" cx="110.28" cy="183.5" r="2.6"/>
+  <circle class="fs0" cx="115.47" cy="184.11" r="2.6"/>
+  <circle class="fs0" cx="120.65" cy="192.77" r="2.6"/>
+  <circle class="fs0" cx="125.83" cy="229.05" r="2.6"/>
+  <circle class="fs0" cx="131.02" cy="216.95" r="2.6"/>
+  <circle class="fs0" cx="136.2" cy="196.27" r="2.6"/>
+  <circle class="fs0" cx="151.75" cy="140.5" r="2.6"/>
+  <circle class="fs0" cx="167.3" cy="225.69" r="2.6"/>
+  <circle class="fs0" cx="182.85" cy="286.65" r="2.6"/>
+  <circle class="fs0" cx="198.4" cy="220.97" r="2.6"/>
+  <circle class="fs0" cx="213.95" cy="248.55" r="2.6"/>
+  <circle class="fs0" cx="229.5" cy="282.12" r="2.6"/>
+  <circle class="fs0" cx="245.05" cy="176" r="2.6"/>
+  <circle class="fs0" cx="260.6" cy="217.12" r="2.6"/>
+  <circle class="fs0" cx="291.7" cy="178.87" r="2.6"/>
+  <circle class="fs0" cx="322.8" cy="217.37" r="2.6"/>
+  <circle class="fs0" cx="353.9" cy="173.06" r="2.6"/>
+  <circle class="fs0" cx="385" cy="152.28" r="2.6"/>
+  <circle class="fs0" cx="416.1" cy="102.42" r="2.6"/>
+  <circle class="fs0" cx="447.2" cy="124.8" r="2.6"/>
+  <circle class="fs0" cx="478.3" cy="171.21" r="2.6"/>
+  <circle class="fs0" cx="509.4" cy="171.98" r="2.6"/>
+  <circle class="fs0" cx="540.5" cy="150.96" r="2.6"/>
+  <circle class="fs0" cx="571.6" cy="183.91" r="2.6"/>
+  <circle class="fs0" cx="602.7" cy="216.88" r="2.6"/>
+  <circle class="fs0" cx="633.8" cy="218.56" r="2.6"/>
+  <circle class="fs0" cx="664.9" cy="231.78" r="2.6"/>
+  <path class="ls1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4" d="M79.18 244.65 L84.37 234.82 L89.55 226.21 L94.73 214.41 L99.92 214.53 L105.1 233.7 L110.28 195.86 L115.47 195.52 L120.65 201.71 L125.83 227.54 L131.02 220.53 L136.2 204.26 L151.75 161.18 L167.3 227.02 L182.85 272.65 L198.4 223.28 L213.95 243.35 L229.5 266.53 L245.05 193.45 L260.6 220.24 L291.7 193.15 L322.8 216.03 L353.9 180.84 L385 152.28 L416.1 102.42 L447.2 124.8 L478.3 171.21 L509.4 171.98 L540.5 150.96 L571.6 183.91 L602.7 216.88 L633.8 218.56 L664.9 231.78"/>
+  <circle class="fs1" cx="79.18" cy="244.65" r="2.6"/>
+  <circle class="fs1" cx="84.37" cy="234.82" r="2.6"/>
+  <circle class="fs1" cx="89.55" cy="226.21" r="2.6"/>
+  <circle class="fs1" cx="94.73" cy="214.41" r="2.6"/>
+  <circle class="fs1" cx="99.92" cy="214.53" r="2.6"/>
+  <circle class="fs1" cx="105.1" cy="233.7" r="2.6"/>
+  <circle class="fs1" cx="110.28" cy="195.86" r="2.6"/>
+  <circle class="fs1" cx="115.47" cy="195.52" r="2.6"/>
+  <circle class="fs1" cx="120.65" cy="201.71" r="2.6"/>
+  <circle class="fs1" cx="125.83" cy="227.54" r="2.6"/>
+  <circle class="fs1" cx="131.02" cy="220.53" r="2.6"/>
+  <circle class="fs1" cx="136.2" cy="204.26" r="2.6"/>
+  <circle class="fs1" cx="151.75" cy="161.18" r="2.6"/>
+  <circle class="fs1" cx="167.3" cy="227.02" r="2.6"/>
+  <circle class="fs1" cx="182.85" cy="272.65" r="2.6"/>
+  <circle class="fs1" cx="198.4" cy="223.28" r="2.6"/>
+  <circle class="fs1" cx="213.95" cy="243.35" r="2.6"/>
+  <circle class="fs1" cx="229.5" cy="266.53" r="2.6"/>
+  <circle class="fs1" cx="245.05" cy="193.45" r="2.6"/>
+  <circle class="fs1" cx="260.6" cy="220.24" r="2.6"/>
+  <circle class="fs1" cx="291.7" cy="193.15" r="2.6"/>
+  <circle class="fs1" cx="322.8" cy="216.03" r="2.6"/>
+  <circle class="fs1" cx="353.9" cy="180.84" r="2.6"/>
+  <circle class="fs1" cx="385" cy="152.28" r="2.6"/>
+  <circle class="fs1" cx="416.1" cy="102.42" r="2.6"/>
+  <circle class="fs1" cx="447.2" cy="124.8" r="2.6"/>
+  <circle class="fs1" cx="478.3" cy="171.21" r="2.6"/>
+  <circle class="fs1" cx="509.4" cy="171.98" r="2.6"/>
+  <circle class="fs1" cx="540.5" cy="150.96" r="2.6"/>
+  <circle class="fs1" cx="571.6" cy="183.91" r="2.6"/>
+  <circle class="fs1" cx="602.7" cy="216.88" r="2.6"/>
+  <circle class="fs1" cx="633.8" cy="218.56" r="2.6"/>
+  <circle class="fs1" cx="664.9" cy="231.78" r="2.6"/>
+  <path class="ls2" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="2 3" d="M79.18 222.89 L84.37 245.33 L89.55 232.33 L94.73 236.83 L99.92 250.33 L105.1 228.28 L110.28 257.2 L115.47 236.8 L120.65 238.17 L125.83 237.63 L131.02 232.14 L136.2 246.48 L151.75 250.14 L167.3 267.97 L182.85 261.96 L198.4 271.26 L213.95 251.46 L229.5 270.5 L245.05 286.42 L260.6 266.66 L291.7 298.14 L322.8 299.48 L353.9 314.26 L385 305.43 L416.1 317.29 L447.2 296.87 L478.3 297.15 L509.4 302.74 L540.5 303.33 L571.6 313.39 L602.7 293.32 L633.8 263.66 L664.9 220.64"/>
+  <circle class="fs2" cx="79.18" cy="222.89" r="2.6"/>
+  <circle class="fs2" cx="84.37" cy="245.33" r="2.6"/>
+  <circle class="fs2" cx="89.55" cy="232.33" r="2.6"/>
+  <circle class="fs2" cx="94.73" cy="236.83" r="2.6"/>
+  <circle class="fs2" cx="99.92" cy="250.33" r="2.6"/>
+  <circle class="fs2" cx="105.1" cy="228.28" r="2.6"/>
+  <circle class="fs2" cx="110.28" cy="257.2" r="2.6"/>
+  <circle class="fs2" cx="115.47" cy="236.8" r="2.6"/>
+  <circle class="fs2" cx="120.65" cy="238.17" r="2.6"/>
+  <circle class="fs2" cx="125.83" cy="237.63" r="2.6"/>
+  <circle class="fs2" cx="131.02" cy="232.14" r="2.6"/>
+  <circle class="fs2" cx="136.2" cy="246.48" r="2.6"/>
+  <circle class="fs2" cx="151.75" cy="250.14" r="2.6"/>
+  <circle class="fs2" cx="167.3" cy="267.97" r="2.6"/>
+  <circle class="fs2" cx="182.85" cy="261.96" r="2.6"/>
+  <circle class="fs2" cx="198.4" cy="271.26" r="2.6"/>
+  <circle class="fs2" cx="213.95" cy="251.46" r="2.6"/>
+  <circle class="fs2" cx="229.5" cy="270.5" r="2.6"/>
+  <circle class="fs2" cx="245.05" cy="286.42" r="2.6"/>
+  <circle class="fs2" cx="260.6" cy="266.66" r="2.6"/>
+  <circle class="fs2" cx="291.7" cy="298.14" r="2.6"/>
+  <circle class="fs2" cx="322.8" cy="299.48" r="2.6"/>
+  <circle class="fs2" cx="353.9" cy="314.26" r="2.6"/>
+  <circle class="fs2" cx="385" cy="305.43" r="2.6"/>
+  <circle class="fs2" cx="416.1" cy="317.29" r="2.6"/>
+  <circle class="fs2" cx="447.2" cy="296.87" r="2.6"/>
+  <circle class="fs2" cx="478.3" cy="297.15" r="2.6"/>
+  <circle class="fs2" cx="509.4" cy="302.74" r="2.6"/>
+  <circle class="fs2" cx="540.5" cy="303.33" r="2.6"/>
+  <circle class="fs2" cx="571.6" cy="313.39" r="2.6"/>
+  <circle class="fs2" cx="602.7" cy="293.32" r="2.6"/>
+  <circle class="fs2" cx="633.8" cy="263.66" r="2.6"/>
+  <circle class="fs2" cx="664.9" cy="220.64" r="2.6"/>
+  <path class="ls3" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 3 2 3" d="M79.18 242.17 L84.37 254.12 L89.55 231.33 L94.73 236.23 L99.92 272.03 L105.1 218.63 L110.28 273.04 L115.47 228.99 L120.65 244.06 L125.83 250.74 L131.02 247.51 L136.2 232.16 L151.75 262.14 L167.3 276.15 L182.85 278.12 L198.4 276.59 L213.95 233.81 L229.5 262.91 L245.05 292.14 L260.6 253.48 L291.7 296.04 L322.8 276.27 L353.9 305.87 L385 290.68 L416.1 294.2 L447.2 269.14 L478.3 276.19 L509.4 284.91 L540.5 285.52 L571.6 308.55 L602.7 290.98 L633.8 262.93 L664.9 222.71"/>
+  <circle class="fs3" cx="79.18" cy="242.17" r="2.6"/>
+  <circle class="fs3" cx="84.37" cy="254.12" r="2.6"/>
+  <circle class="fs3" cx="89.55" cy="231.33" r="2.6"/>
+  <circle class="fs3" cx="94.73" cy="236.23" r="2.6"/>
+  <circle class="fs3" cx="99.92" cy="272.03" r="2.6"/>
+  <circle class="fs3" cx="105.1" cy="218.63" r="2.6"/>
+  <circle class="fs3" cx="110.28" cy="273.04" r="2.6"/>
+  <circle class="fs3" cx="115.47" cy="228.99" r="2.6"/>
+  <circle class="fs3" cx="120.65" cy="244.06" r="2.6"/>
+  <circle class="fs3" cx="125.83" cy="250.74" r="2.6"/>
+  <circle class="fs3" cx="131.02" cy="247.51" r="2.6"/>
+  <circle class="fs3" cx="136.2" cy="232.16" r="2.6"/>
+  <circle class="fs3" cx="151.75" cy="262.14" r="2.6"/>
+  <circle class="fs3" cx="167.3" cy="276.15" r="2.6"/>
+  <circle class="fs3" cx="182.85" cy="278.12" r="2.6"/>
+  <circle class="fs3" cx="198.4" cy="276.59" r="2.6"/>
+  <circle class="fs3" cx="213.95" cy="233.81" r="2.6"/>
+  <circle class="fs3" cx="229.5" cy="262.91" r="2.6"/>
+  <circle class="fs3" cx="245.05" cy="292.14" r="2.6"/>
+  <circle class="fs3" cx="260.6" cy="253.48" r="2.6"/>
+  <circle class="fs3" cx="291.7" cy="296.04" r="2.6"/>
+  <circle class="fs3" cx="322.8" cy="276.27" r="2.6"/>
+  <circle class="fs3" cx="353.9" cy="305.87" r="2.6"/>
+  <circle class="fs3" cx="385" cy="290.68" r="2.6"/>
+  <circle class="fs3" cx="416.1" cy="294.2" r="2.6"/>
+  <circle class="fs3" cx="447.2" cy="269.14" r="2.6"/>
+  <circle class="fs3" cx="478.3" cy="276.19" r="2.6"/>
+  <circle class="fs3" cx="509.4" cy="284.91" r="2.6"/>
+  <circle class="fs3" cx="540.5" cy="285.52" r="2.6"/>
+  <circle class="fs3" cx="571.6" cy="308.55" r="2.6"/>
+  <circle class="fs3" cx="602.7" cy="290.98" r="2.6"/>
+  <circle class="fs3" cx="633.8" cy="262.93" r="2.6"/>
+  <circle class="fs3" cx="664.9" cy="222.71" r="2.6"/>
+  <path class="ls4" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="12 4" d="M79.18 231.97 L84.37 232.9 L89.55 230.35 L94.73 230.02 L99.92 232.19 L105.1 229.4 L110.28 229.36 L115.47 231.23 L120.65 230.28 L125.83 229.99 L131.02 227.16 L136.2 231.13 L151.75 228.64 L167.3 231.26 L182.85 231.42 L198.4 229.53 L213.95 231.1 L229.5 231.92 L245.05 231.36 L260.6 232.09 L291.7 230.13 L322.8 230.83 L353.9 232.92 L385 233.53 L416.1 231.86 L447.2 231.57 L478.3 230.3 L509.4 231.48 L540.5 231 L571.6 229.97 L602.7 230.81 L633.8 229.91 L664.9 219.66"/>
+  <circle class="fs4" cx="79.18" cy="231.97" r="2.6"/>
+  <circle class="fs4" cx="84.37" cy="232.9" r="2.6"/>
+  <circle class="fs4" cx="89.55" cy="230.35" r="2.6"/>
+  <circle class="fs4" cx="94.73" cy="230.02" r="2.6"/>
+  <circle class="fs4" cx="99.92" cy="232.19" r="2.6"/>
+  <circle class="fs4" cx="105.1" cy="229.4" r="2.6"/>
+  <circle class="fs4" cx="110.28" cy="229.36" r="2.6"/>
+  <circle class="fs4" cx="115.47" cy="231.23" r="2.6"/>
+  <circle class="fs4" cx="120.65" cy="230.28" r="2.6"/>
+  <circle class="fs4" cx="125.83" cy="229.99" r="2.6"/>
+  <circle class="fs4" cx="131.02" cy="227.16" r="2.6"/>
+  <circle class="fs4" cx="136.2" cy="231.13" r="2.6"/>
+  <circle class="fs4" cx="151.75" cy="228.64" r="2.6"/>
+  <circle class="fs4" cx="167.3" cy="231.26" r="2.6"/>
+  <circle class="fs4" cx="182.85" cy="231.42" r="2.6"/>
+  <circle class="fs4" cx="198.4" cy="229.53" r="2.6"/>
+  <circle class="fs4" cx="213.95" cy="231.1" r="2.6"/>
+  <circle class="fs4" cx="229.5" cy="231.92" r="2.6"/>
+  <circle class="fs4" cx="245.05" cy="231.36" r="2.6"/>
+  <circle class="fs4" cx="260.6" cy="232.09" r="2.6"/>
+  <circle class="fs4" cx="291.7" cy="230.13" r="2.6"/>
+  <circle class="fs4" cx="322.8" cy="230.83" r="2.6"/>
+  <circle class="fs4" cx="353.9" cy="232.92" r="2.6"/>
+  <circle class="fs4" cx="385" cy="233.53" r="2.6"/>
+  <circle class="fs4" cx="416.1" cy="231.86" r="2.6"/>
+  <circle class="fs4" cx="447.2" cy="231.57" r="2.6"/>
+  <circle class="fs4" cx="478.3" cy="230.3" r="2.6"/>
+  <circle class="fs4" cx="509.4" cy="231.48" r="2.6"/>
+  <circle class="fs4" cx="540.5" cy="231" r="2.6"/>
+  <circle class="fs4" cx="571.6" cy="229.97" r="2.6"/>
+  <circle class="fs4" cx="602.7" cy="230.81" r="2.6"/>
+  <circle class="fs4" cx="633.8" cy="229.91" r="2.6"/>
+  <circle class="fs4" cx="664.9" cy="219.66" r="2.6"/>
+  </g>
+  <line class="ls0" stroke-width="2" x1="74" y1="402" x2="96" y2="402"/>
+  <text class="lb lg" x="102" y="406">Single swap</text>
+  <line class="ls1" stroke-width="2" stroke-dasharray="7 4" x1="196.6" y1="402" x2="218.6" y2="402"/>
+  <text class="lb lg" x="224.6" y="406">Netting set</text>
+  <line class="ls2" stroke-width="2" stroke-dasharray="2 3" x1="319.2" y1="402" x2="341.2" y2="402"/>
+  <text class="lb lg" x="347.2" y="406">CSA, MPoR 10 days</text>
+  <line class="ls3" stroke-width="2" stroke-dasharray="8 3 2 3" x1="481.4" y1="402" x2="503.4" y2="402"/>
+  <text class="lb lg" x="509.4" y="406">CSA, MPoR 20 days</text>
+  <line class="ls4" stroke-width="2" stroke-dasharray="12 4" x1="74" y1="420" x2="96" y2="420"/>
+  <text class="lb lg" x="102" y="424">CSA, MPoR 10 days, with initial margin</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C12/single-swap.json, sha256 f5ef78440d67</text>
+  <text class="cp" x="74" y="475">Source: data/derived/C12/netting-set.json, sha256 1b6c5e4e50eb</text>
+  <text class="cp" x="74" y="489">Source: data/derived/C12/csa-mpor-10d.json, sha256 19609e6af412</text>
+  <text class="cp" x="74" y="503">Source: data/derived/C12/csa-mpor-20d.json, sha256 3ae8131d5c64</text>
+  <text class="cp" x="74" y="517">Source: data/derived/C12/with-im.json, sha256 28a16606f35d</text>
+</svg>

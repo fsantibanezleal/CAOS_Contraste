@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 454" width="720" height="454" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C11: cumulative probability of the Basel exception counts</title>
+  <desc id="de">Cumulative probability, in percent, of 0 to 10 exceptions of the 99 percent VaR in 250 days under correct coverage, as the models document of C11 records the Basel table: 8.11, 28.58, 54.32, 75.81 and 89.22 for 0 to 4 exceptions (green zone), 95.88, 98.63, 99.6, 99.89 and 99.97 for 5 to 9 (amber zone) and 99.99 for 10 (red zone).</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
+  <text class="tt" x="16" y="26">C11: cumulative probability of the Basel exception counts</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="290" x2="696" y2="290"/>
+  <text class="tk" x="66" y="293.5" text-anchor="end">20</text>
+  <line class="gr" x1="74" y1="230" x2="696" y2="230"/>
+  <text class="tk" x="66" y="233.5" text-anchor="end">40</text>
+  <line class="gr" x1="74" y1="170" x2="696" y2="170"/>
+  <text class="tk" x="66" y="173.5" text-anchor="end">60</text>
+  <line class="gr" x1="74" y1="110" x2="696" y2="110"/>
+  <text class="tk" x="66" y="113.5" text-anchor="end">80</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">100</text>
+  <text class="tk" x="102.27" y="366" text-anchor="middle">0</text>
+  <text class="tk" x="158.82" y="366" text-anchor="middle">1</text>
+  <text class="tk" x="215.36" y="366" text-anchor="middle">2</text>
+  <text class="tk" x="271.91" y="366" text-anchor="middle">3</text>
+  <text class="tk" x="328.45" y="366" text-anchor="middle">4</text>
+  <text class="tk" x="385" y="366" text-anchor="middle">5</text>
+  <text class="tk" x="441.55" y="366" text-anchor="middle">6</text>
+  <text class="tk" x="498.09" y="366" text-anchor="middle">7</text>
+  <text class="tk" x="554.64" y="366" text-anchor="middle">8</text>
+  <text class="tk" x="611.18" y="366" text-anchor="middle">9</text>
+  <text class="tk" x="667.73" y="366" text-anchor="middle">10</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Exceptions in 250 days</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Cumulative probability (percent)</text>
+  <g clip-path="url(#pl)">
+  <rect class="fs0" x="79.65" y="325.67" width="44.24" height="24.33"/>
+  <rect class="fs0" x="136.2" y="264.26" width="44.24" height="85.74"/>
+  <rect class="fs0" x="192.75" y="187.04" width="44.24" height="162.96"/>
+  <rect class="fs0" x="249.29" y="122.57" width="44.24" height="227.43"/>
+  <rect class="fs0" x="305.84" y="82.34" width="44.24" height="267.66"/>
+  <rect class="fs0" x="362.38" y="62.36" width="44.24" height="287.64"/>
+  <rect class="fs0" x="418.93" y="54.11" width="44.24" height="295.89"/>
+  <rect class="fs0" x="475.47" y="51.2" width="44.24" height="298.8"/>
+  <rect class="fs0" x="532.02" y="50.33" width="44.24" height="299.67"/>
+  <rect class="fs0" x="588.56" y="50.09" width="44.24" height="299.91"/>
+  <rect class="fs0" x="645.11" y="50.03" width="44.24" height="299.97"/>
+  </g>
+  <rect class="fs0" x="74" y="398" width="22" height="9"/>
+  <text class="lb lg" x="102" y="406">Cumulative probability</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C11/models-ladder.json, sha256 da223f0efd21</text>
+</svg>

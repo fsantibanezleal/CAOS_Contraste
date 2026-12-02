@@ -393,7 +393,7 @@ def build_inventory(ex: dict) -> dict:
         "entries": entries,
         "edges": edges,
         "related": [{"a": "C22/generators", "b": "C01/german", "kind": "measures",
-                     "source": "docs/cases/C22.md:70, 157-158, 180, 182 (C22 measures the size of C01's tests); docs/cases/C01.md:69"}],
+                     "source": "docs/cases/C22.md#expected-results-checked-at-bake-time and docs/cases/C22.md#what-the-bake-found (C22 measures the size of C01's tests); docs/cases/C01.md#what-the-bake-found (C01 re-baked after C22)"}],
         "excluded": [{"case_id": c, "variant_id": None, "reason": T("planned: no committed document or models record exists (A D1)",
                                                  "planificado: no existe documento ni registro de modelos confirmado (A D1)")}
                      for c in ("C02", "C19", "C20")],

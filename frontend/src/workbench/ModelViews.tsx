@@ -134,7 +134,7 @@ export function binText(bin: string, lang: 'en' | 'es'): string {
   const m = /^([[(])\s*(-?inf|-?\d+(?:\.\d+)?)\s*,\s*(-?inf|-?\d+(?:\.\d+)?)\s*([\])])$/.exec(bin);
   if (!m) return bin;
   const bound = (s: string) =>
-    s === '-inf' ? '-\u221e' : s === 'inf' ? '\u221e' : formatNumber(Number(s), lang, { decimals: (s.split('.')[1] ?? '').length, grouping: false });
+    s === '-inf' ? '-\u221e' : s === 'inf' ? '\u221e' : formatNumber(Number(s), lang, { decimals: (s.split('.')[1] ?? '').length });
   return `${m[1]}${bound(m[2])}${lang === 'es' ? '; ' : ', '}${bound(m[3])}${m[4]}`;
 }
 
@@ -636,6 +636,14 @@ export function EbmCategoriesView({ sel }: { sel: Selection | null }) {
   );
 }
 
+/** The tokens of the partial-dependence series, strongest first (E13 ruling 5, R4 A12). They come from the shell's categorical tokens and
+ * not from the ladder's order, where the strongest two fell on --color-accent and --color-accent-2 (blue and teal: CIE76 delta E of 41.0 in
+ * the dark theme and 64.1 in the light one, the smallest of any two neighbours). The order keeps neighbours apart: the first two are the
+ * blue accent and the amber warn (delta E 116.2 dark, 118.1 light; the tokens share a luminance, contrast ratio 1.00 in both, so the hue
+ * carries the difference and the legend names each line as well); the teal accent-2 comes last, next to the red. Every neighbouring pair is
+ * above 82 in both themes. Measured by e13f3.test.tsx on the tokens of the shell's styles.css (node script of the same formulas). */
+export const PDP_COLORS = ['--color-accent', '--color-warn', '--color-magenta', '--color-good', '--color-bad', '--color-accent-2'] as const;
+
 /** The GBM's partial dependence along every constrained feature (centred), its monotonicity verdict and the stability
  * of its reason codes. */
 export function GbmView({ sel }: { sel: Selection | null }) {
@@ -656,7 +664,7 @@ export function GbmView({ sel }: { sel: Selection | null }) {
       series: top.map((t, k) => ({
         label: { en: `${termName(t.name, 'en')} (${t.f.direction > 0 ? 'raises' : 'lowers'} risk)`, es: `${termName(t.name, 'es')} (${t.f.direction > 0 ? 'sube' : 'baja'} el riesgo)` },
         values: t.f.pdp.map((v) => v - t.f.pdp[0]),
-        color: PALETTE[(k + 1) % PALETTE.length],
+        color: PDP_COLORS[k % PDP_COLORS.length],
       })),
     };
   }, [g]);
