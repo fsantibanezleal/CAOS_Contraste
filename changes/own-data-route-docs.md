@@ -1,2 +1,0 @@
-- The SDD and the technical report no longer describe a bring-your-own-data door in the visitor's browser: the web has no upload, and the route is the offline one (`data-pipeline/validate.py`, the guide on validating your own model). Three sentences of the SDD, one of the report's problem section and the comment of the lane gate module say so (BL-136).
-- The technical report names the estimators where its problem section compared a neural value-at-risk model with a class of methods: historical simulation and a GARCH model (BL-128).
