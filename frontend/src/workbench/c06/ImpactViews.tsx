@@ -9,7 +9,8 @@ import { viridis } from '../c04/MatrixMap';
 import { Pending } from '../Pending';
 import { columnScale } from './amounts';
 import { ChartOverTable, STAGE_COLOR, STAGE_TEXT, MaybeNumber, axisScale, money, pct } from './format';
-import { nearestPoint, outputsOf, rescaled, type C06Sel } from './selection';
+import { OVERLAY_METHOD_TEXT, OVERLAY_TARGET_TEXT, nearestPoint, outputsOf, rescaled, type C06Sel } from './selection';
+import { segmentName } from '../names';
 import { TableBox } from '../TableBox';
 
 const LIVE = 'live' as const;
@@ -189,6 +190,20 @@ export function StageFlowView({ sel }: { sel: C06Sel | null }) {
 
 const KIND_TONE = (kind: string, amount: number): string => (kind === 'opening' || kind === 'closing' ? '--color-accent' : kind === 'overlay' ? '--color-magenta' : amount >= 0 ? '--color-warn' : '--color-good');
 
+/** An overlay by the label the waterfall gives its line (`overlay-<id>`), the document's own words; the id only when no line names it
+ * (R4 c07 m8: the table printed the id and the method and target as written). */
+function overlayName(lines: ReadonlyArray<{ id: string; label: BiText }>, id: string, lang: 'en' | 'es'): string {
+  const line = lines.find((l) => l.id === `overlay-${id}`);
+  return line ? pick(line.label, lang) : id;
+}
+
+/** An overlay's method, target and segment in words: "expert judgement, probability of default, <segment>". */
+function overlayWhat(ov: { method: string; target: string; segment_id: string | null }, lang: 'en' | 'es'): string {
+  const word = (map: Record<string, BiText>, key: string) => pick(map[key] ?? { en: key, es: key }, lang);
+  const seg = ov.segment_id ? segmentName(ov.segment_id, { caseId: 'C06' }) : null;
+  return [word(OVERLAY_METHOD_TEXT, ov.method), word(OVERLAY_TARGET_TEXT, ov.target), ov.segment_id ? (seg ? pick(seg, lang) : ov.segment_id) : null].filter(Boolean).join(', ');
+}
+
 /** The ECL waterfall from the opening to the closing allowance; every overlay is a bar of its own, apart from the model lines. */
 export function WaterfallView({ sel }: { sel: C06Sel | null }) {
   const lang = useShellLang();
@@ -341,9 +356,9 @@ export function WaterfallView({ sel }: { sel: C06Sel | null }) {
               <tbody>
                 {o.overlays.map((ov) => (
                   <tr key={ov.id} data-overlay={ov.id}>
-                    <td className="ct-text">{ov.id}</td>
+                    <td className="ct-text">{overlayName(w.lines, ov.id, lang)}</td>
                     <td className="ct-text">{pick(ov.rationale, lang)}</td>
-                    <td className="ct-text ct-wide-only">{`${ov.method}, ${ov.target}${ov.segment_id ? `, ${ov.segment_id}` : ''}`}</td>
+                    <td className="ct-text ct-wide-only">{overlayWhat(ov, lang)}</td>
                     <td className="ct-text ct-wide-only">{ov.staging_effect === 'none' ? pick({ en: 'none', es: 'ninguno' }, lang) : pick({ en: 'moves accounts to Stage 2', es: 'mueve cuentas a la Etapa 2' }, lang)}</td>
                     <td className="ct-wide-only">{ov.review_date}</td>
                     <td>{money(ov.amount, lang, ov.currency)}</td>

@@ -69,7 +69,14 @@ function DesignsFigure() {
           <text className="dg-note" x={110} y={r.y + 32} textAnchor="start">{r.note}</text>
         </g>
       ))}
-      <text className="dg-edge-label" x={xs(12)} y={H - 36} textAnchor="middle">{t('reference date t_r: drawn E and limit L are read', 'fecha de referencia t_r: se leen el usado E y el límite L')}</text>
+      <text className="dg-edge-label" x={xs(12)} y={H - 36} textAnchor="middle">{t('reference date ', 'fecha de referencia ')}
+        <tspan fontStyle="italic">t</tspan>
+        <tspan baselineShift="sub" fontSize="0.75em" fontStyle="italic">r</tspan>
+        {t(': drawn ', ': se leen el usado ')}
+        <tspan fontStyle="italic">E</tspan>
+        {t(' and limit ', ' y el límite ')}
+        <tspan fontStyle="italic">L</tspan>
+        {t(' are read', '')}</text>
       <text className="dg-note" x={W - 8} y={H - 8} textAnchor="end">{t('Illustrative schematic, not a result', 'Esquema ilustrativo, no un resultado')}</text>
     </svg>
   );

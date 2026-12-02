@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 501" width="720" height="501" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C11: exceedances of the 99% VaR in the equity window 2007-09</title>
+  <desc id="de">Exceedances of the 99 percent VaR of each of the 18 models of C11 in the equity window 2007-07-02 to 2009-06-30 (504 forecast days), beside the 5.04 expected under correct coverage. Every model is above the expected count: 13 for the filtered historical simulation, the extreme-value model, CAViaR-SAV and the ES-CAViaR (the fewest), 16 for the quantile network nn-fz, 27 for hs-500 and gas-hybrid, and 57 for the rolling delta-normal model (the most).</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="500" rx="6"/>
+  <text class="tt" x="16" y="26">C11: exceedances of the 99% VaR in the equity window 2007-09</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="250" x2="696" y2="250"/>
+  <text class="tk" x="66" y="253.5" text-anchor="end">20</text>
+  <line class="gr" x1="74" y1="150" x2="696" y2="150"/>
+  <text class="tk" x="66" y="153.5" text-anchor="end">40</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">60</text>
+  <text class="tk" x="94.28" y="362" text-anchor="end" transform="rotate(-45 94.28 362)">hs-250</text>
+  <text class="tk" x="128.83" y="362" text-anchor="end" transform="rotate(-45 128.83 362)">hs-500</text>
+  <text class="tk" x="163.39" y="362" text-anchor="end" transform="rotate(-45 163.39 362)">awhs</text>
+  <text class="tk" x="197.94" y="362" text-anchor="end" transform="rotate(-45 197.94 362)">dn-rolling</text>
+  <text class="tk" x="232.5" y="362" text-anchor="end" transform="rotate(-45 232.5 362)">cf-rolling</text>
+  <text class="tk" x="267.06" y="362" text-anchor="end" transform="rotate(-45 267.06 362)">ewma</text>
+  <text class="tk" x="301.61" y="362" text-anchor="end" transform="rotate(-45 301.61 362)">garch-t</text>
+  <text class="tk" x="336.17" y="362" text-anchor="end" transform="rotate(-45 336.17 362)">gjr-t</text>
+  <text class="tk" x="370.72" y="362" text-anchor="end" transform="rotate(-45 370.72 362)">egarch-t</text>
+  <text class="tk" x="405.28" y="362" text-anchor="end" transform="rotate(-45 405.28 362)">fhs</text>
+  <text class="tk" x="439.83" y="362" text-anchor="end" transform="rotate(-45 439.83 362)">evt-mf</text>
+  <text class="tk" x="474.39" y="362" text-anchor="end" transform="rotate(-45 474.39 362)">caviar-sav</text>
+  <text class="tk" x="508.94" y="362" text-anchor="end" transform="rotate(-45 508.94 362)">caviar-as</text>
+  <text class="tk" x="543.5" y="362" text-anchor="end" transform="rotate(-45 543.5 362)">caviar-es</text>
+  <text class="tk" x="578.06" y="362" text-anchor="end" transform="rotate(-45 578.06 362)">gas-fz-1</text>
+  <text class="tk" x="612.61" y="362" text-anchor="end" transform="rotate(-45 612.61 362)">gas-fz-2</text>
+  <text class="tk" x="647.17" y="362" text-anchor="end" transform="rotate(-45 647.17 362)">gas-hybrid</text>
+  <text class="tk" x="681.72" y="362" text-anchor="end" transform="rotate(-45 681.72 362)">nn-fz</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="435" text-anchor="middle">Model of the ladder</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Exceedances of the 99% VaR in 504 days</text>
+  <g clip-path="url(#pl)">
+  <rect class="fs0" x="77.46" y="255" width="12.82" height="95"/>
+  <rect class="fs0" x="112.01" y="215" width="12.82" height="135"/>
+  <rect class="fs0" x="146.57" y="270" width="12.82" height="80"/>
+  <rect class="fs0" x="181.12" y="65" width="12.82" height="285"/>
+  <rect class="fs0" x="215.68" y="220" width="12.82" height="130"/>
+  <rect class="fs0" x="250.23" y="270" width="12.82" height="80"/>
+  <rect class="fs0" x="284.79" y="270" width="12.82" height="80"/>
+  <rect class="fs0" x="319.34" y="280" width="12.82" height="70"/>
+  <rect class="fs0" x="353.9" y="250" width="12.82" height="100"/>
+  <rect class="fs0" x="388.46" y="285" width="12.82" height="65"/>
+  <rect class="fs0" x="423.01" y="285" width="12.82" height="65"/>
+  <rect class="fs0" x="457.57" y="285" width="12.82" height="65"/>
+  <rect class="fs0" x="492.12" y="275" width="12.82" height="75"/>
+  <rect class="fs0" x="526.68" y="285" width="12.82" height="65"/>
+  <rect class="fs0" x="561.23" y="250" width="12.82" height="100"/>
+  <rect class="fs0" x="595.79" y="220" width="12.82" height="130"/>
+  <rect class="fs0" x="630.34" y="215" width="12.82" height="135"/>
+  <rect class="fs0" x="664.9" y="270" width="12.82" height="80"/>
+  <rect class="fs1" x="91.28" y="324.8" width="12.82" height="25.2"/>
+  <rect class="fs1" x="125.83" y="324.8" width="12.82" height="25.2"/>
+  <rect class="fs1" x="160.39" y="324.8" width="12.82" height="25.2"/>
+  <rect class="fs1" x="194.94" y="324.8" width="12.82" height="25.2"/>
+  <rect class="fs1" x="229.5" y="324.8" width="12.82" height="25.2"/>
+  <rect class="fs1" x="264.06" y="324.8" width="12.82" height="25.2"/>
+  <rect class="fs1" x="298.61" y="324.8" width="12.82" height="25.2"/>
+  <rect class="fs1" x="333.17" y="324.8" width="12.82" height="25.2"/>
+  <rect class="fs1" x="367.72" y="324.8" width="12.82" height="25.2"/>
+  <rect class="fs1" x="402.28" y="324.8" width="12.82" height="25.2"/>
+  <rect class="fs1" x="436.83" y="324.8" width="12.82" height="25.2"/>
+  <rect class="fs1" x="471.39" y="324.8" width="12.82" height="25.2"/>
+  <rect class="fs1" x="505.94" y="324.8" width="12.82" height="25.2"/>
+  <rect class="fs1" x="540.5" y="324.8" width="12.82" height="25.2"/>
+  <rect class="fs1" x="575.06" y="324.8" width="12.82" height="25.2"/>
+  <rect class="fs1" x="609.61" y="324.8" width="12.82" height="25.2"/>
+  <rect class="fs1" x="644.17" y="324.8" width="12.82" height="25.2"/>
+  <rect class="fs1" x="678.72" y="324.8" width="12.82" height="25.2"/>
+  </g>
+  <rect class="fs0" x="74" y="445" width="22" height="9"/>
+  <text class="lb lg" x="102" y="453">Observed</text>
+  <rect class="fs1" x="176.8" y="445" width="22" height="9"/>
+  <text class="lb lg" x="204.8" y="453">Expected under correct coverage</text>
+  <text class="cp" x="74" y="490">Source: data/derived/C11/equity-2007-09.json, sha256 a25be04cb885</text>
+</svg>

@@ -4,14 +4,26 @@
 import type { CaseData } from '../../api/artifacts';
 import type { components } from '../../lib/contract.gen';
 import { formatNumber } from '@fasl-work/caos-app-shell';
-import { testText } from '../names';
+import { WHOLE_PORTFOLIO, testText } from '../names';
 
 export type C06Outputs = components['schemas']['c06Outputs'];
 export type C06Fit = components['schemas']['c06Fit'];
 export type C06Models = { fit?: C06Fit };
 
 /** The words for the ids the documents carry (U16-R2 b03 B3): never an id inside a Spanish sentence or cell. */
-export const COHORT_TEXT: Record<string, { en: string; es: string }> = { all: { en: 'all', es: 'todas' }, older: { en: 'older', es: 'anteriores' } };
+export const COHORT_TEXT: Record<string, { en: string; es: string }> = { all: WHOLE_PORTFOLIO, older: { en: 'older', es: 'anteriores' } };
+/** An overlay's method and target in words (c06Overlay: the contract's enums), never the ids (R4 c07 m8). */
+export const OVERLAY_METHOD_TEXT: Record<string, { en: string; es: string }> = {
+  simulation: { en: 'simulation', es: 'simulación' },
+  scenario: { en: 'scenario analysis', es: 'análisis de escenarios' },
+  expert: { en: 'expert judgement', es: 'juicio experto' },
+};
+export const OVERLAY_TARGET_TEXT: Record<string, { en: string; es: string }> = {
+  pd: { en: 'probability of default', es: 'probabilidad de incumplimiento' },
+  lgd: { en: 'loss given default', es: 'pérdida dado el incumplimiento' },
+  ead: { en: 'exposure at default', es: 'exposición al incumplimiento' },
+  'staging-share': { en: 'share of accounts by stage', es: 'parte de las cuentas por etapa' },
+};
 /** The tests of the IFRS 9 battery in words (the id stays in the cell's title, never printed as the name). */
 export const IFRS9_TEST_TEXT: Record<string, { en: string; es: string }> = {
   'ifrs9.lifetime_pd_backtest': { en: 'Lifetime PD backtest', es: 'Prueba retrospectiva de la PD de vida' },

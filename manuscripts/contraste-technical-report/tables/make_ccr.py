@@ -6,7 +6,9 @@ engine ``riskvalidation`` 1.1.0, next to the reference value its documentation p
 of the engine repository, quoted in the table). The numbers the prose quotes are written as macros to ``tables/ccr-numbers.tex``
 (``\\ccr<Name>``), so that no number of the chapter is typed by hand.
 
-    E:/_venvs/contraste-u16-i/Scripts/python.exe manuscripts/contraste-technical-report/tables/make_ccr.py
+    <pipeline python> manuscripts/contraste-technical-report/tables/make_ccr.py
+
+(``<pipeline python>`` is the interpreter of the product's ``.venv-pipeline``.)
 """
 from __future__ import annotations
 

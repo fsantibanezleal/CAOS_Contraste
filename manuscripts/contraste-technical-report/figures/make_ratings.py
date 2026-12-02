@@ -2,7 +2,9 @@
 drawn from the committed artifacts of cases C04 and C05 through ``figkit``; the quantities come from ``compute`` of
 ``tables/make_ratings.py`` so that a figure and the table or sentence beside it read one computation.
 
-    E:/_venvs/contraste-u16-i/Scripts/python.exe manuscripts/contraste-technical-report/figures/make_ratings.py
+    <pipeline python> manuscripts/contraste-technical-report/figures/make_ratings.py
+
+(``<pipeline python>`` is the interpreter of the product's ``.venv-pipeline``.)
 """
 from __future__ import annotations
 

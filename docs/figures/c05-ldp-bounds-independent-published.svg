@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 454" width="720" height="454" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C05: PD upper bounds of the published example, independent defaults</title>
+  <desc id="de">Most prudent upper bound of the PD of grades A, B and C of the published example of C05 (100, 400 and 300 obligors, 0, 2 and 1 defaults) under independent defaults, at the confidence levels 50, 75, 90, 95, 99 and 99.9 percent, on a log axis. At the level 75 percent the bounds are 0.638, 0.729 and 0.895 percent; at 99.9 percent they are 1.623, 1.853 and 3.036 percent.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
+  <text class="tt" x="16" y="26">C05: PD upper bounds of the published example, independent defaults</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0.001</text>
+  <line class="gr" x1="74" y1="200" x2="696" y2="200"/>
+  <text class="tk" x="66" y="203.5" text-anchor="end">0.01</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">0.1</text>
+  <text class="tk" x="125.83" y="366" text-anchor="middle">50%</text>
+  <text class="tk" x="229.5" y="366" text-anchor="middle">75%</text>
+  <text class="tk" x="333.17" y="366" text-anchor="middle">90%</text>
+  <text class="tk" x="436.83" y="366" text-anchor="middle">95%</text>
+  <text class="tk" x="540.5" y="366" text-anchor="middle">99%</text>
+  <text class="tk" x="644.17" y="366" text-anchor="middle">99.9%</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Confidence level</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Most prudent upper bound of the PD (probability, log scale)</text>
+  <g clip-path="url(#pl)">
+  <rect class="fs0" x="84.37" y="250.75" width="26.64" height="99.25"/>
+  <rect class="fs0" x="188.03" y="229.29" width="26.64" height="120.71"/>
+  <rect class="fs0" x="291.7" y="211.89" width="26.64" height="138.11"/>
+  <rect class="fs0" x="395.37" y="202.23" width="26.64" height="147.77"/>
+  <rect class="fs0" x="499.03" y="185.46" width="26.64" height="164.54"/>
+  <rect class="fs0" x="602.7" y="168.47" width="26.64" height="181.53"/>
+  <rect class="fs1" x="112.01" y="242.06" width="26.64" height="107.94"/>
+  <rect class="fs1" x="215.68" y="220.61" width="26.64" height="129.39"/>
+  <rect class="fs1" x="319.34" y="203.21" width="26.64" height="146.79"/>
+  <rect class="fs1" x="423.01" y="193.56" width="26.64" height="156.44"/>
+  <rect class="fs1" x="526.68" y="176.8" width="26.64" height="173.2"/>
+  <rect class="fs1" x="630.34" y="159.83" width="26.64" height="190.17"/>
+  <rect class="fs2" x="139.66" y="237.91" width="26.64" height="112.09"/>
+  <rect class="fs2" x="243.32" y="207.23" width="26.64" height="142.77"/>
+  <rect class="fs2" x="346.99" y="183.39" width="26.64" height="166.61"/>
+  <rect class="fs2" x="450.66" y="170.55" width="26.64" height="179.45"/>
+  <rect class="fs2" x="554.32" y="148.87" width="26.64" height="201.13"/>
+  <rect class="fs2" x="657.99" y="127.66" width="26.64" height="222.34"/>
+  </g>
+  <rect class="fs0" x="74" y="398" width="22" height="9"/>
+  <text class="lb lg" x="102" y="406">Grade A</text>
+  <rect class="fs1" x="170.2" y="398" width="22" height="9"/>
+  <text class="lb lg" x="198.2" y="406">Grade B</text>
+  <rect class="fs2" x="266.4" y="398" width="22" height="9"/>
+  <text class="lb lg" x="294.4" y="406">Grade C</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C05/ldp-published.json, sha256 4cb26d1fe23c</text>
+</svg>

@@ -2,7 +2,9 @@
 ``manuscripts/contraste-technical-report/figures/provisions-*.pdf``, drawn from the committed artifacts of cases C03, C06 and
 C07 under ``data/derived`` with the shared style of ``manuscripts/_shared/figkit.py`` (readable in grayscale).
 
-    E:/_venvs/contraste-u16-i/Scripts/python.exe manuscripts/contraste-technical-report/figures/make_provisions.py
+    <pipeline python> manuscripts/contraste-technical-report/figures/make_provisions.py
+
+(``<pipeline python>`` is the interpreter of the product's ``.venv-pipeline``.)
 """
 from __future__ import annotations
 

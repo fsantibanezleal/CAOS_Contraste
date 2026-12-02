@@ -1,0 +1,849 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 482" width="720" height="482" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C13: hypothetical against risk-theoretical P&amp;L, three variants</title>
+  <desc id="de">Daily hypothetical P&amp;L against the risk-theoretical P&amp;L over the 250 days of the replication with the median Spearman statistic of three variants of C13, as decimals of the desk notional, with the line where the two are equal. With nothing planted the points hug the line (Spearman 0.992, KS 0.032, green); with the missing basis they scatter around it (0.711, 0.104, amber); with the one-day dating lag they form a cloud with no relation (-0.007, 0.028, red).</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="481" rx="6"/>
+  <text class="tt" x="16" y="26">C13: hypothetical against risk-theoretical P&amp;L, three variants</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">-0.03</text>
+  <line class="gr" x1="74" y1="290" x2="696" y2="290"/>
+  <text class="tk" x="66" y="293.5" text-anchor="end">-0.02</text>
+  <line class="gr" x1="74" y1="230" x2="696" y2="230"/>
+  <text class="tk" x="66" y="233.5" text-anchor="end">-0.01</text>
+  <line class="gr" x1="74" y1="170" x2="696" y2="170"/>
+  <text class="tk" x="66" y="173.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="110" x2="696" y2="110"/>
+  <text class="tk" x="66" y="113.5" text-anchor="end">0.01</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">0.02</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">-0.03</text>
+  <line class="gr" x1="198.4" y1="50" x2="198.4" y2="350"/>
+  <text class="tk" x="198.4" y="366" text-anchor="middle">-0.02</text>
+  <line class="gr" x1="322.8" y1="50" x2="322.8" y2="350"/>
+  <text class="tk" x="322.8" y="366" text-anchor="middle">-0.01</text>
+  <line class="gr" x1="447.2" y1="50" x2="447.2" y2="350"/>
+  <text class="tk" x="447.2" y="366" text-anchor="middle">0</text>
+  <line class="gr" x1="571.6" y1="50" x2="571.6" y2="350"/>
+  <text class="tk" x="571.6" y="366" text-anchor="middle">0.01</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">0.02</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Risk-theoretical P&amp;L (decimal of the notional)</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Hypothetical P&amp;L (decimal of the notional)</text>
+  <g clip-path="url(#pl)">
+  <path class="rf" d="M74 350 L696 50"/>
+  <circle class="fs0" cx="384.58" cy="203.12" r="4.2"/>
+  <circle class="fs0" cx="427.18" cy="181.01" r="4.2"/>
+  <circle class="fs0" cx="492.12" cy="148.94" r="4.2"/>
+  <circle class="fs0" cx="442.28" cy="176.75" r="4.2"/>
+  <circle class="fs0" cx="397.92" cy="195.48" r="4.2"/>
+  <circle class="fs0" cx="416.19" cy="185.45" r="4.2"/>
+  <circle class="fs0" cx="442.27" cy="172.23" r="4.2"/>
+  <circle class="fs0" cx="436.61" cy="173.49" r="4.2"/>
+  <circle class="fs0" cx="444.64" cy="168.14" r="4.2"/>
+  <circle class="fs0" cx="408.75" cy="192.21" r="4.2"/>
+  <circle class="fs0" cx="448.28" cy="166.52" r="4.2"/>
+  <circle class="fs0" cx="381.91" cy="208.23" r="4.2"/>
+  <circle class="fs0" cx="464.34" cy="161.68" r="4.2"/>
+  <circle class="fs0" cx="358.91" cy="210.08" r="4.2"/>
+  <circle class="fs0" cx="357.35" cy="213.59" r="4.2"/>
+  <circle class="fs0" cx="422.52" cy="180.18" r="4.2"/>
+  <circle class="fs0" cx="476.17" cy="158.59" r="4.2"/>
+  <circle class="fs0" cx="507.63" cy="136.89" r="4.2"/>
+  <circle class="fs0" cx="416.35" cy="185.47" r="4.2"/>
+  <circle class="fs0" cx="475.76" cy="152.76" r="4.2"/>
+  <circle class="fs0" cx="473.72" cy="156.24" r="4.2"/>
+  <circle class="fs0" cx="405.07" cy="194.12" r="4.2"/>
+  <circle class="fs0" cx="500.42" cy="140.61" r="4.2"/>
+  <circle class="fs0" cx="438.55" cy="174.79" r="4.2"/>
+  <circle class="fs0" cx="486.7" cy="153.56" r="4.2"/>
+  <circle class="fs0" cx="375.69" cy="206.89" r="4.2"/>
+  <circle class="fs0" cx="428.3" cy="178.52" r="4.2"/>
+  <circle class="fs0" cx="459.97" cy="161.97" r="4.2"/>
+  <circle class="fs0" cx="507.12" cy="138.48" r="4.2"/>
+  <circle class="fs0" cx="486.73" cy="148.41" r="4.2"/>
+  <circle class="fs0" cx="427.35" cy="175.79" r="4.2"/>
+  <circle class="fs0" cx="433.72" cy="177.26" r="4.2"/>
+  <circle class="fs0" cx="422.74" cy="189.32" r="4.2"/>
+  <circle class="fs0" cx="471.18" cy="160.33" r="4.2"/>
+  <circle class="fs0" cx="522.55" cy="137.66" r="4.2"/>
+  <circle class="fs0" cx="478.12" cy="155.43" r="4.2"/>
+  <circle class="fs0" cx="378.33" cy="205.81" r="4.2"/>
+  <circle class="fs0" cx="491.63" cy="143.13" r="4.2"/>
+  <circle class="fs0" cx="408.31" cy="187.26" r="4.2"/>
+  <circle class="fs0" cx="468.55" cy="164.48" r="4.2"/>
+  <circle class="fs0" cx="483.32" cy="151.91" r="4.2"/>
+  <circle class="fs0" cx="420.04" cy="186.64" r="4.2"/>
+  <circle class="fs0" cx="487.26" cy="153.8" r="4.2"/>
+  <circle class="fs0" cx="438.7" cy="176.32" r="4.2"/>
+  <circle class="fs0" cx="462.85" cy="160.25" r="4.2"/>
+  <circle class="fs0" cx="443.55" cy="171.57" r="4.2"/>
+  <circle class="fs0" cx="428.35" cy="183.54" r="4.2"/>
+  <circle class="fs0" cx="349.57" cy="218.7" r="4.2"/>
+  <circle class="fs0" cx="422.54" cy="179.16" r="4.2"/>
+  <circle class="fs0" cx="433.98" cy="170.4" r="4.2"/>
+  <circle class="fs0" cx="378.28" cy="208.44" r="4.2"/>
+  <circle class="fs0" cx="390.83" cy="202.21" r="4.2"/>
+  <circle class="fs0" cx="558.61" cy="114.69" r="4.2"/>
+  <circle class="fs0" cx="338.89" cy="224.25" r="4.2"/>
+  <circle class="fs0" cx="627.88" cy="84.74" r="4.2"/>
+  <circle class="fs0" cx="480.1" cy="153.02" r="4.2"/>
+  <circle class="fs0" cx="506.29" cy="138.79" r="4.2"/>
+  <circle class="fs0" cx="509.08" cy="144.69" r="4.2"/>
+  <circle class="fs0" cx="531.27" cy="128.13" r="4.2"/>
+  <circle class="fs0" cx="407.99" cy="186.68" r="4.2"/>
+  <circle class="fs0" cx="525.22" cy="133.51" r="4.2"/>
+  <circle class="fs0" cx="394.57" cy="188.88" r="4.2"/>
+  <circle class="fs0" cx="563.59" cy="111.63" r="4.2"/>
+  <circle class="fs0" cx="321.17" cy="230.65" r="4.2"/>
+  <circle class="fs0" cx="431.5" cy="173.82" r="4.2"/>
+  <circle class="fs0" cx="368.8" cy="202.94" r="4.2"/>
+  <circle class="fs0" cx="383.33" cy="201.97" r="4.2"/>
+  <circle class="fs0" cx="454.75" cy="162.2" r="4.2"/>
+  <circle class="fs0" cx="468" cy="167.19" r="4.2"/>
+  <circle class="fs0" cx="423.44" cy="183.05" r="4.2"/>
+  <circle class="fs0" cx="523.57" cy="128.54" r="4.2"/>
+  <circle class="fs0" cx="487.51" cy="156.03" r="4.2"/>
+  <circle class="fs0" cx="479.56" cy="154.27" r="4.2"/>
+  <circle class="fs0" cx="315.17" cy="238.52" r="4.2"/>
+  <circle class="fs0" cx="422.71" cy="177.73" r="4.2"/>
+  <circle class="fs0" cx="320.51" cy="227.19" r="4.2"/>
+  <circle class="fs0" cx="296.69" cy="236.13" r="4.2"/>
+  <circle class="fs0" cx="314.41" cy="236.38" r="4.2"/>
+  <circle class="fs0" cx="529.88" cy="129.66" r="4.2"/>
+  <circle class="fs0" cx="223.24" cy="277.83" r="4.2"/>
+  <circle class="fs0" cx="534.37" cy="129.96" r="4.2"/>
+  <circle class="fs0" cx="479.64" cy="152.84" r="4.2"/>
+  <circle class="fs0" cx="422.62" cy="180.39" r="4.2"/>
+  <circle class="fs0" cx="441.36" cy="171.71" r="4.2"/>
+  <circle class="fs0" cx="405" cy="197.36" r="4.2"/>
+  <circle class="fs0" cx="407.8" cy="188.75" r="4.2"/>
+  <circle class="fs0" cx="405.64" cy="191.94" r="4.2"/>
+  <circle class="fs0" cx="498.33" cy="142.04" r="4.2"/>
+  <circle class="fs0" cx="467.01" cy="163.02" r="4.2"/>
+  <circle class="fs0" cx="300.06" cy="244.96" r="4.2"/>
+  <circle class="fs0" cx="513.02" cy="140.05" r="4.2"/>
+  <circle class="fs0" cx="502.37" cy="141.96" r="4.2"/>
+  <circle class="fs0" cx="391.14" cy="197.13" r="4.2"/>
+  <circle class="fs0" cx="404.2" cy="193.35" r="4.2"/>
+  <circle class="fs0" cx="398.71" cy="191.42" r="4.2"/>
+  <circle class="fs0" cx="432.66" cy="174.21" r="4.2"/>
+  <circle class="fs0" cx="431.06" cy="177.64" r="4.2"/>
+  <circle class="fs0" cx="413.8" cy="191.76" r="4.2"/>
+  <circle class="fs0" cx="391.33" cy="198.24" r="4.2"/>
+  <circle class="fs0" cx="380.39" cy="200.49" r="4.2"/>
+  <circle class="fs0" cx="503.29" cy="140.26" r="4.2"/>
+  <circle class="fs0" cx="513.14" cy="136.39" r="4.2"/>
+  <circle class="fs0" cx="450.6" cy="165.51" r="4.2"/>
+  <circle class="fs0" cx="447.58" cy="167.72" r="4.2"/>
+  <circle class="fs0" cx="432.05" cy="175.36" r="4.2"/>
+  <circle class="fs0" cx="493.31" cy="151.46" r="4.2"/>
+  <circle class="fs0" cx="423.45" cy="178.89" r="4.2"/>
+  <circle class="fs0" cx="445.3" cy="169.28" r="4.2"/>
+  <circle class="fs0" cx="447.83" cy="173.84" r="4.2"/>
+  <circle class="fs0" cx="440.71" cy="171.12" r="4.2"/>
+  <circle class="fs0" cx="460.26" cy="167.08" r="4.2"/>
+  <circle class="fs0" cx="437.88" cy="176.97" r="4.2"/>
+  <circle class="fs0" cx="452.76" cy="168.6" r="4.2"/>
+  <circle class="fs0" cx="413.23" cy="183.32" r="4.2"/>
+  <circle class="fs0" cx="430.03" cy="181.06" r="4.2"/>
+  <circle class="fs0" cx="424.33" cy="184.04" r="4.2"/>
+  <circle class="fs0" cx="450.35" cy="167.71" r="4.2"/>
+  <circle class="fs0" cx="451.96" cy="168.62" r="4.2"/>
+  <circle class="fs0" cx="442.72" cy="173.59" r="4.2"/>
+  <circle class="fs0" cx="493.41" cy="150.14" r="4.2"/>
+  <circle class="fs0" cx="491.15" cy="146.17" r="4.2"/>
+  <circle class="fs0" cx="492.42" cy="145.86" r="4.2"/>
+  <circle class="fs0" cx="403.36" cy="191.15" r="4.2"/>
+  <circle class="fs0" cx="455.07" cy="166.53" r="4.2"/>
+  <circle class="fs0" cx="466.04" cy="161.75" r="4.2"/>
+  <circle class="fs0" cx="405.72" cy="189.56" r="4.2"/>
+  <circle class="fs0" cx="427.88" cy="175.8" r="4.2"/>
+  <circle class="fs0" cx="427.06" cy="179.58" r="4.2"/>
+  <circle class="fs0" cx="493.8" cy="147.56" r="4.2"/>
+  <circle class="fs0" cx="456.62" cy="167.97" r="4.2"/>
+  <circle class="fs0" cx="340.97" cy="219.56" r="4.2"/>
+  <circle class="fs0" cx="421.63" cy="183.07" r="4.2"/>
+  <circle class="fs0" cx="430.39" cy="178.56" r="4.2"/>
+  <circle class="fs0" cx="476.3" cy="157.75" r="4.2"/>
+  <circle class="fs0" cx="481.91" cy="152.46" r="4.2"/>
+  <circle class="fs0" cx="546.25" cy="124.11" r="4.2"/>
+  <circle class="fs0" cx="476.18" cy="155.25" r="4.2"/>
+  <circle class="fs0" cx="481.52" cy="155" r="4.2"/>
+  <circle class="fs0" cx="448.61" cy="167.09" r="4.2"/>
+  <circle class="fs0" cx="407.66" cy="186.86" r="4.2"/>
+  <circle class="fs0" cx="503.65" cy="143.46" r="4.2"/>
+  <circle class="fs0" cx="412.21" cy="189.81" r="4.2"/>
+  <circle class="fs0" cx="512.06" cy="135.53" r="4.2"/>
+  <circle class="fs0" cx="492.99" cy="149.14" r="4.2"/>
+  <circle class="fs0" cx="447.77" cy="170.81" r="4.2"/>
+  <circle class="fs0" cx="435.22" cy="171.82" r="4.2"/>
+  <circle class="fs0" cx="389.14" cy="192.08" r="4.2"/>
+  <circle class="fs0" cx="503.26" cy="143.84" r="4.2"/>
+  <circle class="fs0" cx="400.8" cy="191.99" r="4.2"/>
+  <circle class="fs0" cx="425.44" cy="179.87" r="4.2"/>
+  <circle class="fs0" cx="462.65" cy="164.03" r="4.2"/>
+  <circle class="fs0" cx="500.84" cy="144.64" r="4.2"/>
+  <circle class="fs0" cx="424.17" cy="183.37" r="4.2"/>
+  <circle class="fs0" cx="431.26" cy="176.07" r="4.2"/>
+  <circle class="fs0" cx="476.48" cy="152.37" r="4.2"/>
+  <circle class="fs0" cx="471.15" cy="157.57" r="4.2"/>
+  <circle class="fs0" cx="459" cy="167.11" r="4.2"/>
+  <circle class="fs0" cx="420.73" cy="178.62" r="4.2"/>
+  <circle class="fs0" cx="437.35" cy="175.12" r="4.2"/>
+  <circle class="fs0" cx="464.65" cy="170.1" r="4.2"/>
+  <circle class="fs0" cx="398.62" cy="193.03" r="4.2"/>
+  <circle class="fs0" cx="391.55" cy="198.16" r="4.2"/>
+  <circle class="fs0" cx="442.28" cy="170.19" r="4.2"/>
+  <circle class="fs0" cx="424.63" cy="179.24" r="4.2"/>
+  <circle class="fs0" cx="369.9" cy="208.72" r="4.2"/>
+  <circle class="fs0" cx="442.34" cy="168.53" r="4.2"/>
+  <circle class="fs0" cx="459.17" cy="167.55" r="4.2"/>
+  <circle class="fs0" cx="482.48" cy="156.85" r="4.2"/>
+  <circle class="fs0" cx="422.4" cy="185.29" r="4.2"/>
+  <circle class="fs0" cx="429.91" cy="181.14" r="4.2"/>
+  <circle class="fs0" cx="514.83" cy="135.29" r="4.2"/>
+  <circle class="fs0" cx="388.5" cy="199.12" r="4.2"/>
+  <circle class="fs0" cx="504.04" cy="142.61" r="4.2"/>
+  <circle class="fs0" cx="419.48" cy="186.1" r="4.2"/>
+  <circle class="fs0" cx="455.31" cy="165.07" r="4.2"/>
+  <circle class="fs0" cx="431.17" cy="178.66" r="4.2"/>
+  <circle class="fs0" cx="426.95" cy="176.15" r="4.2"/>
+  <circle class="fs0" cx="519.12" cy="132.73" r="4.2"/>
+  <circle class="fs0" cx="450.23" cy="166.81" r="4.2"/>
+  <circle class="fs0" cx="416.22" cy="181.21" r="4.2"/>
+  <circle class="fs0" cx="500.96" cy="137.17" r="4.2"/>
+  <circle class="fs0" cx="464.29" cy="162.75" r="4.2"/>
+  <circle class="fs0" cx="452.41" cy="162.59" r="4.2"/>
+  <circle class="fs0" cx="439.7" cy="177.85" r="4.2"/>
+  <circle class="fs0" cx="451.4" cy="168.19" r="4.2"/>
+  <circle class="fs0" cx="445.81" cy="172.27" r="4.2"/>
+  <circle class="fs0" cx="331.74" cy="226.21" r="4.2"/>
+  <circle class="fs0" cx="414.76" cy="185.33" r="4.2"/>
+  <circle class="fs0" cx="418.67" cy="182.84" r="4.2"/>
+  <circle class="fs0" cx="379.76" cy="201.34" r="4.2"/>
+  <circle class="fs0" cx="393.15" cy="196.99" r="4.2"/>
+  <circle class="fs0" cx="393.02" cy="198.18" r="4.2"/>
+  <circle class="fs0" cx="481.36" cy="153.61" r="4.2"/>
+  <circle class="fs0" cx="613.02" cy="87.51" r="4.2"/>
+  <circle class="fs0" cx="515.2" cy="134.85" r="4.2"/>
+  <circle class="fs0" cx="651.86" cy="68.14" r="4.2"/>
+  <circle class="fs0" cx="441.81" cy="168.78" r="4.2"/>
+  <circle class="fs0" cx="435.27" cy="174.22" r="4.2"/>
+  <circle class="fs0" cx="398.15" cy="191.69" r="4.2"/>
+  <circle class="fs0" cx="452.55" cy="170.86" r="4.2"/>
+  <circle class="fs0" cx="402.76" cy="189.39" r="4.2"/>
+  <circle class="fs0" cx="439.74" cy="173.66" r="4.2"/>
+  <circle class="fs0" cx="485.46" cy="153.15" r="4.2"/>
+  <circle class="fs0" cx="492.17" cy="144.05" r="4.2"/>
+  <circle class="fs0" cx="440.94" cy="179.45" r="4.2"/>
+  <circle class="fs0" cx="378.38" cy="198.74" r="4.2"/>
+  <circle class="fs0" cx="420.89" cy="188.2" r="4.2"/>
+  <circle class="fs0" cx="364.49" cy="213.05" r="4.2"/>
+  <circle class="fs0" cx="240.8" cy="273.41" r="4.2"/>
+  <circle class="fs0" cx="150.02" cy="315.15" r="4.2"/>
+  <circle class="fs0" cx="371.26" cy="206.84" r="4.2"/>
+  <circle class="fs0" cx="653.76" cy="67.99" r="4.2"/>
+  <circle class="fs0" cx="529.84" cy="127.21" r="4.2"/>
+  <circle class="fs0" cx="360.03" cy="213.18" r="4.2"/>
+  <circle class="fs0" cx="408.42" cy="191.88" r="4.2"/>
+  <circle class="fs0" cx="355.08" cy="212.64" r="4.2"/>
+  <circle class="fs0" cx="429.1" cy="177.36" r="4.2"/>
+  <circle class="fs0" cx="580.16" cy="107.25" r="4.2"/>
+  <circle class="fs0" cx="591.83" cy="101.65" r="4.2"/>
+  <circle class="fs0" cx="261.87" cy="257.25" r="4.2"/>
+  <circle class="fs0" cx="398.14" cy="196.43" r="4.2"/>
+  <circle class="fs0" cx="402.51" cy="190.92" r="4.2"/>
+  <circle class="fs0" cx="519.75" cy="131.59" r="4.2"/>
+  <circle class="fs0" cx="433.46" cy="175.99" r="4.2"/>
+  <circle class="fs0" cx="394.08" cy="196.99" r="4.2"/>
+  <circle class="fs0" cx="434.61" cy="170.98" r="4.2"/>
+  <circle class="fs0" cx="363.32" cy="212.41" r="4.2"/>
+  <circle class="fs0" cx="393.39" cy="198.3" r="4.2"/>
+  <circle class="fs0" cx="513.97" cy="139.94" r="4.2"/>
+  <circle class="fs0" cx="388.75" cy="197.85" r="4.2"/>
+  <circle class="fs0" cx="319.21" cy="231.29" r="4.2"/>
+  <circle class="fs0" cx="437.22" cy="176.02" r="4.2"/>
+  <circle class="fs0" cx="381.97" cy="199.9" r="4.2"/>
+  <circle class="fs0" cx="440.67" cy="170.13" r="4.2"/>
+  <circle class="fs0" cx="381.64" cy="208.29" r="4.2"/>
+  <circle class="fs0" cx="328.69" cy="228.4" r="4.2"/>
+  <circle class="fs0" cx="370.55" cy="207.19" r="4.2"/>
+  <circle class="fs0" cx="484.46" cy="156.87" r="4.2"/>
+  <circle class="fs0" cx="464.12" cy="160.12" r="4.2"/>
+  <circle class="fs0" cx="457.82" cy="165.84" r="4.2"/>
+  <circle class="fs0" cx="437.24" cy="172.58" r="4.2"/>
+  <circle class="fs0" cx="455.79" cy="168.63" r="4.2"/>
+  <circle class="fs0" cx="399.95" cy="188.28" r="4.2"/>
+  <circle class="fs0" cx="595.97" cy="100.04" r="4.2"/>
+  <circle class="fs0" cx="462.84" cy="165.23" r="4.2"/>
+  <circle class="fs0" cx="528.51" cy="127.18" r="4.2"/>
+  <circle class="fs0" cx="455.87" cy="166.58" r="4.2"/>
+  <circle class="fs0" cx="414.45" cy="179.45" r="4.2"/>
+  <circle class="fs0" cx="507.8" cy="143.33" r="4.2"/>
+  <circle class="fs0" cx="565.28" cy="111.19" r="4.2"/>
+  <rect class="fs1" x="414.37" y="218.21" width="8.4" height="8.4"/>
+  <rect class="fs1" x="439.99" y="130.28" width="8.4" height="8.4"/>
+  <rect class="fs1" x="298" y="187.16" width="8.4" height="8.4"/>
+  <rect class="fs1" x="429.33" y="186.38" width="8.4" height="8.4"/>
+  <rect class="fs1" x="398" y="211.99" width="8.4" height="8.4"/>
+  <rect class="fs1" x="387.06" y="192.02" width="8.4" height="8.4"/>
+  <rect class="fs1" x="406.43" y="177.07" width="8.4" height="8.4"/>
+  <rect class="fs1" x="454.26" y="182.74" width="8.4" height="8.4"/>
+  <rect class="fs1" x="330.74" y="211.83" width="8.4" height="8.4"/>
+  <rect class="fs1" x="474.02" y="144.85" width="8.4" height="8.4"/>
+  <rect class="fs1" x="478.25" y="149.18" width="8.4" height="8.4"/>
+  <rect class="fs1" x="478.46" y="175.12" width="8.4" height="8.4"/>
+  <rect class="fs1" x="456.58" y="146.42" width="8.4" height="8.4"/>
+  <rect class="fs1" x="271.11" y="233.31" width="8.4" height="8.4"/>
+  <rect class="fs1" x="493.1" y="120.98" width="8.4" height="8.4"/>
+  <rect class="fs1" x="434.14" y="171.21" width="8.4" height="8.4"/>
+  <rect class="fs1" x="403.3" y="222.52" width="8.4" height="8.4"/>
+  <rect class="fs1" x="429.73" y="159.73" width="8.4" height="8.4"/>
+  <rect class="fs1" x="282.82" y="269.26" width="8.4" height="8.4"/>
+  <rect class="fs1" x="451.43" y="177.43" width="8.4" height="8.4"/>
+  <rect class="fs1" x="412.87" y="199.62" width="8.4" height="8.4"/>
+  <rect class="fs1" x="482.93" y="171.31" width="8.4" height="8.4"/>
+  <rect class="fs1" x="435.92" y="206.37" width="8.4" height="8.4"/>
+  <rect class="fs1" x="406.79" y="166.5" width="8.4" height="8.4"/>
+  <rect class="fs1" x="361.31" y="203.16" width="8.4" height="8.4"/>
+  <rect class="fs1" x="637.13" y="96.69" width="8.4" height="8.4"/>
+  <rect class="fs1" x="391.4" y="160.67" width="8.4" height="8.4"/>
+  <rect class="fs1" x="439.64" y="159.64" width="8.4" height="8.4"/>
+  <rect class="fs1" x="481.06" y="78.2" width="8.4" height="8.4"/>
+  <rect class="fs1" x="438.39" y="147.44" width="8.4" height="8.4"/>
+  <rect class="fs1" x="434.59" y="149.09" width="8.4" height="8.4"/>
+  <rect class="fs1" x="415.18" y="187.67" width="8.4" height="8.4"/>
+  <rect class="fs1" x="453.15" y="176.23" width="8.4" height="8.4"/>
+  <rect class="fs1" x="515.66" y="121.51" width="8.4" height="8.4"/>
+  <rect class="fs1" x="388.35" y="201.8" width="8.4" height="8.4"/>
+  <rect class="fs1" x="471.34" y="201.84" width="8.4" height="8.4"/>
+  <rect class="fs1" x="388.14" y="174.8" width="8.4" height="8.4"/>
+  <rect class="fs1" x="481.93" y="140.46" width="8.4" height="8.4"/>
+  <rect class="fs1" x="404.56" y="139.28" width="8.4" height="8.4"/>
+  <rect class="fs1" x="464.04" y="178.19" width="8.4" height="8.4"/>
+  <rect class="fs1" x="451.9" y="143.95" width="8.4" height="8.4"/>
+  <rect class="fs1" x="426.06" y="205.98" width="8.4" height="8.4"/>
+  <rect class="fs1" x="412.97" y="165.16" width="8.4" height="8.4"/>
+  <rect class="fs1" x="480.39" y="169.18" width="8.4" height="8.4"/>
+  <rect class="fs1" x="491.53" y="178.04" width="8.4" height="8.4"/>
+  <rect class="fs1" x="433.86" y="157.85" width="8.4" height="8.4"/>
+  <rect class="fs1" x="485.92" y="127.05" width="8.4" height="8.4"/>
+  <rect class="fs1" x="359.66" y="167.06" width="8.4" height="8.4"/>
+  <rect class="fs1" x="496.3" y="143.52" width="8.4" height="8.4"/>
+  <rect class="fs1" x="437.1" y="195.03" width="8.4" height="8.4"/>
+  <rect class="fs1" x="480.57" y="100.45" width="8.4" height="8.4"/>
+  <rect class="fs1" x="475.13" y="128.56" width="8.4" height="8.4"/>
+  <rect class="fs1" x="239.72" y="238.43" width="8.4" height="8.4"/>
+  <rect class="fs1" x="499.17" y="140.75" width="8.4" height="8.4"/>
+  <rect class="fs1" x="428.71" y="171.23" width="8.4" height="8.4"/>
+  <rect class="fs1" x="463.23" y="170.1" width="8.4" height="8.4"/>
+  <rect class="fs1" x="554.49" y="97" width="8.4" height="8.4"/>
+  <rect class="fs1" x="475.37" y="139.29" width="8.4" height="8.4"/>
+  <rect class="fs1" x="391.85" y="174.86" width="8.4" height="8.4"/>
+  <rect class="fs1" x="404.78" y="162.27" width="8.4" height="8.4"/>
+  <rect class="fs1" x="382.43" y="203.43" width="8.4" height="8.4"/>
+  <rect class="fs1" x="449.2" y="157.35" width="8.4" height="8.4"/>
+  <rect class="fs1" x="583.71" y="79.83" width="8.4" height="8.4"/>
+  <rect class="fs1" x="450.85" y="136.71" width="8.4" height="8.4"/>
+  <rect class="fs1" x="438.24" y="158.05" width="8.4" height="8.4"/>
+  <rect class="fs1" x="459.1" y="103.19" width="8.4" height="8.4"/>
+  <rect class="fs1" x="534.71" y="154.32" width="8.4" height="8.4"/>
+  <rect class="fs1" x="552.54" y="88.76" width="8.4" height="8.4"/>
+  <rect class="fs1" x="432.26" y="217.73" width="8.4" height="8.4"/>
+  <rect class="fs1" x="466.36" y="169.66" width="8.4" height="8.4"/>
+  <rect class="fs1" x="408.87" y="191.72" width="8.4" height="8.4"/>
+  <rect class="fs1" x="447.15" y="161.33" width="8.4" height="8.4"/>
+  <rect class="fs1" x="507.86" y="129.39" width="8.4" height="8.4"/>
+  <rect class="fs1" x="525.01" y="132.85" width="8.4" height="8.4"/>
+  <rect class="fs1" x="473.86" y="124.74" width="8.4" height="8.4"/>
+  <rect class="fs1" x="388.42" y="179.74" width="8.4" height="8.4"/>
+  <rect class="fs1" x="384.38" y="184.57" width="8.4" height="8.4"/>
+  <rect class="fs1" x="523.11" y="124.77" width="8.4" height="8.4"/>
+  <rect class="fs1" x="489.36" y="136.35" width="8.4" height="8.4"/>
+  <rect class="fs1" x="447.9" y="147.83" width="8.4" height="8.4"/>
+  <rect class="fs1" x="415.85" y="182.69" width="8.4" height="8.4"/>
+  <rect class="fs1" x="520.09" y="95.3" width="8.4" height="8.4"/>
+  <rect class="fs1" x="379.39" y="238.46" width="8.4" height="8.4"/>
+  <rect class="fs1" x="469.67" y="148.7" width="8.4" height="8.4"/>
+  <rect class="fs1" x="445.99" y="195.29" width="8.4" height="8.4"/>
+  <rect class="fs1" x="460.69" y="234.23" width="8.4" height="8.4"/>
+  <rect class="fs1" x="365.9" y="201.8" width="8.4" height="8.4"/>
+  <rect class="fs1" x="434.26" y="131.39" width="8.4" height="8.4"/>
+  <rect class="fs1" x="395.73" y="192.61" width="8.4" height="8.4"/>
+  <rect class="fs1" x="452.49" y="193.08" width="8.4" height="8.4"/>
+  <rect class="fs1" x="481.27" y="121.95" width="8.4" height="8.4"/>
+  <rect class="fs1" x="382.99" y="193.74" width="8.4" height="8.4"/>
+  <rect class="fs1" x="488.63" y="161.46" width="8.4" height="8.4"/>
+  <rect class="fs1" x="495.52" y="189.05" width="8.4" height="8.4"/>
+  <rect class="fs1" x="443.82" y="144.7" width="8.4" height="8.4"/>
+  <rect class="fs1" x="421.67" y="180.93" width="8.4" height="8.4"/>
+  <rect class="fs1" x="521.29" y="135.18" width="8.4" height="8.4"/>
+  <rect class="fs1" x="472.83" y="143.33" width="8.4" height="8.4"/>
+  <rect class="fs1" x="500.92" y="165.02" width="8.4" height="8.4"/>
+  <rect class="fs1" x="516.99" y="128.25" width="8.4" height="8.4"/>
+  <rect class="fs1" x="504.17" y="146.56" width="8.4" height="8.4"/>
+  <rect class="fs1" x="216.54" y="258.17" width="8.4" height="8.4"/>
+  <rect class="fs1" x="486.95" y="114.82" width="8.4" height="8.4"/>
+  <rect class="fs1" x="435.46" y="221.08" width="8.4" height="8.4"/>
+  <rect class="fs1" x="372.15" y="199.89" width="8.4" height="8.4"/>
+  <rect class="fs1" x="338.97" y="212.27" width="8.4" height="8.4"/>
+  <rect class="fs1" x="385.33" y="201.17" width="8.4" height="8.4"/>
+  <rect class="fs1" x="540.97" y="135.2" width="8.4" height="8.4"/>
+  <rect class="fs1" x="357.91" y="215.55" width="8.4" height="8.4"/>
+  <rect class="fs1" x="406.36" y="168.11" width="8.4" height="8.4"/>
+  <rect class="fs1" x="427.32" y="184.22" width="8.4" height="8.4"/>
+  <rect class="fs1" x="456.67" y="133.8" width="8.4" height="8.4"/>
+  <rect class="fs1" x="368.4" y="178.94" width="8.4" height="8.4"/>
+  <rect class="fs1" x="349.89" y="222.49" width="8.4" height="8.4"/>
+  <rect class="fs1" x="524.8" y="140.56" width="8.4" height="8.4"/>
+  <rect class="fs1" x="544.47" y="135" width="8.4" height="8.4"/>
+  <rect class="fs1" x="487.8" y="127.75" width="8.4" height="8.4"/>
+  <rect class="fs1" x="404.83" y="178.48" width="8.4" height="8.4"/>
+  <rect class="fs1" x="495.4" y="99.89" width="8.4" height="8.4"/>
+  <rect class="fs1" x="511.15" y="143.51" width="8.4" height="8.4"/>
+  <rect class="fs1" x="378.26" y="163.19" width="8.4" height="8.4"/>
+  <rect class="fs1" x="433.64" y="184.92" width="8.4" height="8.4"/>
+  <rect class="fs1" x="444.52" y="183.45" width="8.4" height="8.4"/>
+  <rect class="fs1" x="438.79" y="189.59" width="8.4" height="8.4"/>
+  <rect class="fs1" x="474.01" y="129.07" width="8.4" height="8.4"/>
+  <rect class="fs1" x="476.12" y="161" width="8.4" height="8.4"/>
+  <rect class="fs1" x="320.31" y="202.87" width="8.4" height="8.4"/>
+  <rect class="fs1" x="436.25" y="118.44" width="8.4" height="8.4"/>
+  <rect class="fs1" x="393.46" y="195.51" width="8.4" height="8.4"/>
+  <rect class="fs1" x="451.21" y="186.46" width="8.4" height="8.4"/>
+  <rect class="fs1" x="511.42" y="92.96" width="8.4" height="8.4"/>
+  <rect class="fs1" x="468.18" y="149.98" width="8.4" height="8.4"/>
+  <rect class="fs1" x="425.44" y="163.47" width="8.4" height="8.4"/>
+  <rect class="fs1" x="446.13" y="179.47" width="8.4" height="8.4"/>
+  <rect class="fs1" x="443.05" y="166.17" width="8.4" height="8.4"/>
+  <rect class="fs1" x="455.55" y="149.9" width="8.4" height="8.4"/>
+  <rect class="fs1" x="420.65" y="220.87" width="8.4" height="8.4"/>
+  <rect class="fs1" x="430.86" y="146.7" width="8.4" height="8.4"/>
+  <rect class="fs1" x="481.8" y="162.43" width="8.4" height="8.4"/>
+  <rect class="fs1" x="440.49" y="172.5" width="8.4" height="8.4"/>
+  <rect class="fs1" x="500.11" y="177.18" width="8.4" height="8.4"/>
+  <rect class="fs1" x="400.18" y="224.87" width="8.4" height="8.4"/>
+  <rect class="fs1" x="413.53" y="193.43" width="8.4" height="8.4"/>
+  <rect class="fs1" x="409.97" y="185.45" width="8.4" height="8.4"/>
+  <rect class="fs1" x="497.21" y="147.01" width="8.4" height="8.4"/>
+  <rect class="fs1" x="475.82" y="126.65" width="8.4" height="8.4"/>
+  <rect class="fs1" x="422.84" y="183.28" width="8.4" height="8.4"/>
+  <rect class="fs1" x="510.27" y="130.84" width="8.4" height="8.4"/>
+  <rect class="fs1" x="413.02" y="142.82" width="8.4" height="8.4"/>
+  <rect class="fs1" x="446.82" y="108.44" width="8.4" height="8.4"/>
+  <rect class="fs1" x="387.17" y="122.76" width="8.4" height="8.4"/>
+  <rect class="fs1" x="400.83" y="167.69" width="8.4" height="8.4"/>
+  <rect class="fs1" x="537.26" y="113.85" width="8.4" height="8.4"/>
+  <rect class="fs1" x="434" y="169.37" width="8.4" height="8.4"/>
+  <rect class="fs1" x="427.52" y="184.33" width="8.4" height="8.4"/>
+  <rect class="fs1" x="481.87" y="148.51" width="8.4" height="8.4"/>
+  <rect class="fs1" x="419.74" y="213.24" width="8.4" height="8.4"/>
+  <rect class="fs1" x="400.57" y="229.74" width="8.4" height="8.4"/>
+  <rect class="fs1" x="456.51" y="143.16" width="8.4" height="8.4"/>
+  <rect class="fs1" x="336.25" y="210.2" width="8.4" height="8.4"/>
+  <rect class="fs1" x="479.15" y="145.59" width="8.4" height="8.4"/>
+  <rect class="fs1" x="433.26" y="201.19" width="8.4" height="8.4"/>
+  <rect class="fs1" x="465.16" y="167.62" width="8.4" height="8.4"/>
+  <rect class="fs1" x="415.5" y="109.37" width="8.4" height="8.4"/>
+  <rect class="fs1" x="391.8" y="197.95" width="8.4" height="8.4"/>
+  <rect class="fs1" x="484.42" y="123.86" width="8.4" height="8.4"/>
+  <rect class="fs1" x="392.39" y="169.59" width="8.4" height="8.4"/>
+  <rect class="fs1" x="424.07" y="203.34" width="8.4" height="8.4"/>
+  <rect class="fs1" x="431.46" y="132.97" width="8.4" height="8.4"/>
+  <rect class="fs1" x="508.08" y="154.85" width="8.4" height="8.4"/>
+  <rect class="fs1" x="504.15" y="126.33" width="8.4" height="8.4"/>
+  <rect class="fs1" x="470.8" y="147.85" width="8.4" height="8.4"/>
+  <rect class="fs1" x="414.27" y="178.75" width="8.4" height="8.4"/>
+  <rect class="fs1" x="491.94" y="122.72" width="8.4" height="8.4"/>
+  <rect class="fs1" x="422.07" y="167.16" width="8.4" height="8.4"/>
+  <rect class="fs1" x="366.2" y="218.74" width="8.4" height="8.4"/>
+  <rect class="fs1" x="404.2" y="168.09" width="8.4" height="8.4"/>
+  <rect class="fs1" x="416.61" y="153.55" width="8.4" height="8.4"/>
+  <rect class="fs1" x="497.16" y="140.64" width="8.4" height="8.4"/>
+  <rect class="fs1" x="423.81" y="194.47" width="8.4" height="8.4"/>
+  <rect class="fs1" x="442.12" y="183.94" width="8.4" height="8.4"/>
+  <rect class="fs1" x="434.36" y="137.44" width="8.4" height="8.4"/>
+  <rect class="fs1" x="479.44" y="113.44" width="8.4" height="8.4"/>
+  <rect class="fs1" x="389.57" y="160.47" width="8.4" height="8.4"/>
+  <rect class="fs1" x="437.89" y="190.08" width="8.4" height="8.4"/>
+  <rect class="fs1" x="445.77" y="145.82" width="8.4" height="8.4"/>
+  <rect class="fs1" x="409.04" y="168.9" width="8.4" height="8.4"/>
+  <rect class="fs1" x="460.58" y="187.85" width="8.4" height="8.4"/>
+  <rect class="fs1" x="483.28" y="109.22" width="8.4" height="8.4"/>
+  <rect class="fs1" x="493.31" y="159.88" width="8.4" height="8.4"/>
+  <rect class="fs1" x="453.6" y="132.75" width="8.4" height="8.4"/>
+  <rect class="fs1" x="447.68" y="169.42" width="8.4" height="8.4"/>
+  <rect class="fs1" x="502.19" y="154.8" width="8.4" height="8.4"/>
+  <rect class="fs1" x="418.82" y="202.34" width="8.4" height="8.4"/>
+  <rect class="fs1" x="384" y="220.17" width="8.4" height="8.4"/>
+  <rect class="fs1" x="407.78" y="215.92" width="8.4" height="8.4"/>
+  <rect class="fs1" x="553.14" y="97.32" width="8.4" height="8.4"/>
+  <rect class="fs1" x="427" y="165.42" width="8.4" height="8.4"/>
+  <rect class="fs1" x="470.99" y="177.52" width="8.4" height="8.4"/>
+  <rect class="fs1" x="466.02" y="175.27" width="8.4" height="8.4"/>
+  <rect class="fs1" x="401.02" y="181.99" width="8.4" height="8.4"/>
+  <rect class="fs1" x="362.95" y="197.55" width="8.4" height="8.4"/>
+  <rect class="fs1" x="426.53" y="194.26" width="8.4" height="8.4"/>
+  <rect class="fs1" x="449.33" y="174.13" width="8.4" height="8.4"/>
+  <rect class="fs1" x="430.86" y="191.19" width="8.4" height="8.4"/>
+  <rect class="fs1" x="472.55" y="170.37" width="8.4" height="8.4"/>
+  <rect class="fs1" x="382.98" y="194.46" width="8.4" height="8.4"/>
+  <rect class="fs1" x="460.45" y="166.14" width="8.4" height="8.4"/>
+  <rect class="fs1" x="446.48" y="174.68" width="8.4" height="8.4"/>
+  <rect class="fs1" x="494.86" y="163" width="8.4" height="8.4"/>
+  <rect class="fs1" x="515.02" y="96.92" width="8.4" height="8.4"/>
+  <rect class="fs1" x="483.09" y="173.03" width="8.4" height="8.4"/>
+  <rect class="fs1" x="392.43" y="193.9" width="8.4" height="8.4"/>
+  <rect class="fs1" x="443.43" y="154.6" width="8.4" height="8.4"/>
+  <rect class="fs1" x="487.47" y="128.62" width="8.4" height="8.4"/>
+  <rect class="fs1" x="454.46" y="180.77" width="8.4" height="8.4"/>
+  <rect class="fs1" x="454.24" y="147.25" width="8.4" height="8.4"/>
+  <rect class="fs1" x="369.56" y="197.5" width="8.4" height="8.4"/>
+  <rect class="fs1" x="458.34" y="168.61" width="8.4" height="8.4"/>
+  <rect class="fs1" x="406.89" y="181.37" width="8.4" height="8.4"/>
+  <rect class="fs1" x="454.74" y="162.43" width="8.4" height="8.4"/>
+  <rect class="fs1" x="557.84" y="69.72" width="8.4" height="8.4"/>
+  <rect class="fs1" x="456.17" y="152.37" width="8.4" height="8.4"/>
+  <rect class="fs1" x="484.63" y="128.86" width="8.4" height="8.4"/>
+  <rect class="fs1" x="443.58" y="172.5" width="8.4" height="8.4"/>
+  <rect class="fs1" x="530.56" y="118.66" width="8.4" height="8.4"/>
+  <rect class="fs1" x="455.99" y="173.72" width="8.4" height="8.4"/>
+  <rect class="fs1" x="436.36" y="158.02" width="8.4" height="8.4"/>
+  <rect class="fs1" x="482.36" y="116.24" width="8.4" height="8.4"/>
+  <rect class="fs1" x="359.2" y="216.68" width="8.4" height="8.4"/>
+  <rect class="fs1" x="473.59" y="190.12" width="8.4" height="8.4"/>
+  <rect class="fs1" x="413.51" y="206.93" width="8.4" height="8.4"/>
+  <rect class="fs1" x="419.43" y="171.63" width="8.4" height="8.4"/>
+  <rect class="fs1" x="400.1" y="139.11" width="8.4" height="8.4"/>
+  <rect class="fs1" x="358.06" y="185.76" width="8.4" height="8.4"/>
+  <rect class="fs1" x="493.07" y="126.86" width="8.4" height="8.4"/>
+  <rect class="fs1" x="354.1" y="191.45" width="8.4" height="8.4"/>
+  <rect class="fs1" x="403.01" y="150.93" width="8.4" height="8.4"/>
+  <rect class="fs1" x="431.5" y="153.74" width="8.4" height="8.4"/>
+  <rect class="fs1" x="276.61" y="252.01" width="8.4" height="8.4"/>
+  <rect class="fs1" x="365.65" y="211.15" width="8.4" height="8.4"/>
+  <rect class="fs1" x="452.67" y="139.18" width="8.4" height="8.4"/>
+  <rect class="fs1" x="390.44" y="223.74" width="8.4" height="8.4"/>
+  <rect class="fs1" x="525.53" y="101.66" width="8.4" height="8.4"/>
+  <rect class="fs1" x="414.54" y="147.91" width="8.4" height="8.4"/>
+  <rect class="fs1" x="526.51" y="117.92" width="8.4" height="8.4"/>
+  <rect class="fs1" x="396.64" y="216.31" width="8.4" height="8.4"/>
+  <rect class="fs1" x="402.79" y="186.05" width="8.4" height="8.4"/>
+  <rect class="fs1" x="514.68" y="149.53" width="8.4" height="8.4"/>
+  <rect class="fs1" x="561.53" y="143.54" width="8.4" height="8.4"/>
+  <path class="fs2" d="M475.91 145 L481.11 150.2 L475.91 155.4 L470.71 150.2 Z"/>
+  <path class="fs2" d="M487.62 148.55 L492.82 153.75 L487.62 158.95 L482.42 153.75 Z"/>
+  <path class="fs2" d="M480.83 159.44 L486.03 164.64 L480.83 169.84 L475.63 164.64 Z"/>
+  <path class="fs2" d="M456.46 146.35 L461.66 151.55 L456.46 156.75 L451.26 151.55 Z"/>
+  <path class="fs2" d="M481.47 163.71 L486.67 168.91 L481.47 174.11 L476.27 168.91 Z"/>
+  <path class="fs2" d="M453.98 175.35 L459.18 180.55 L453.98 185.75 L448.78 180.55 Z"/>
+  <path class="fs2" d="M424.03 148.56 L429.23 153.76 L424.03 158.96 L418.83 153.76 Z"/>
+  <path class="fs2" d="M472.39 177.13 L477.59 182.33 L472.39 187.53 L467.19 182.33 Z"/>
+  <path class="fs2" d="M412.06 172.03 L417.26 177.23 L412.06 182.43 L406.86 177.23 Z"/>
+  <path class="fs2" d="M438.49 190.68 L443.69 195.88 L438.49 201.08 L433.29 195.88 Z"/>
+  <path class="fs2" d="M394.93 176.09 L400.13 181.29 L394.93 186.49 L389.73 181.29 Z"/>
+  <path class="fs2" d="M424.16 173.78 L429.36 178.98 L424.16 184.18 L418.96 178.98 Z"/>
+  <path class="fs2" d="M422.42 181.14 L427.62 186.34 L422.42 191.54 L417.22 186.34 Z"/>
+  <path class="fs2" d="M407.51 174.77 L412.71 179.97 L407.51 185.17 L402.31 179.97 Z"/>
+  <path class="fs2" d="M421 215.69 L426.2 220.89 L421 226.09 L415.8 220.89 Z"/>
+  <path class="fs2" d="M342.09 183.3 L347.29 188.5 L342.09 193.7 L336.89 188.5 Z"/>
+  <path class="fs2" d="M411.26 162.75 L416.46 167.95 L411.26 173.15 L406.06 167.95 Z"/>
+  <path class="fs2" d="M441.96 143.33 L447.16 148.53 L441.96 153.73 L436.76 148.53 Z"/>
+  <path class="fs2" d="M500.73 175.01 L505.93 180.21 L500.73 185.41 L495.53 180.21 Z"/>
+  <path class="fs2" d="M435.22 177.97 L440.42 183.17 L435.22 188.37 L430.02 183.17 Z"/>
+  <path class="fs2" d="M429.34 146.2 L434.54 151.4 L429.34 156.6 L424.14 151.4 Z"/>
+  <path class="fs2" d="M488.36 174.26 L493.56 179.46 L488.36 184.66 L483.16 179.46 Z"/>
+  <path class="fs2" d="M435.39 182.69 L440.59 187.89 L435.39 193.09 L430.19 187.89 Z"/>
+  <path class="fs2" d="M408.95 148 L414.15 153.2 L408.95 158.4 L403.75 153.2 Z"/>
+  <path class="fs2" d="M470.4 154.79 L475.6 159.99 L470.4 165.19 L465.2 159.99 Z"/>
+  <path class="fs2" d="M466.56 177.04 L471.76 182.24 L466.56 187.44 L461.36 182.24 Z"/>
+  <path class="fs2" d="M422.44 169.93 L427.64 175.13 L422.44 180.33 L417.24 175.13 Z"/>
+  <path class="fs2" d="M438.8 148.84 L444 154.04 L438.8 159.24 L433.6 154.04 Z"/>
+  <path class="fs2" d="M478.5 184.2 L483.7 189.4 L478.5 194.6 L473.3 189.4 Z"/>
+  <path class="fs2" d="M410.73 195.87 L415.93 201.07 L410.73 206.27 L405.53 201.07 Z"/>
+  <path class="fs2" d="M385.9 137.49 L391.1 142.69 L385.9 147.89 L380.7 142.69 Z"/>
+  <path class="fs2" d="M501.17 159.4 L506.37 164.6 L501.17 169.8 L495.97 164.6 Z"/>
+  <path class="fs2" d="M464.92 171.92 L470.12 177.12 L464.92 182.32 L459.72 177.12 Z"/>
+  <path class="fs2" d="M427.56 164.7 L432.76 169.9 L427.56 175.1 L422.36 169.9 Z"/>
+  <path class="fs2" d="M437.95 168.59 L443.15 173.79 L437.95 178.99 L432.75 173.79 Z"/>
+  <path class="fs2" d="M438.2 160.37 L443.4 165.57 L438.2 170.77 L433 165.57 Z"/>
+  <path class="fs2" d="M454.52 170.91 L459.72 176.11 L454.52 181.31 L449.32 176.11 Z"/>
+  <path class="fs2" d="M420.64 189.63 L425.84 194.83 L420.64 200.03 L415.44 194.83 Z"/>
+  <path class="fs2" d="M402.39 150.41 L407.59 155.61 L402.39 160.81 L397.19 155.61 Z"/>
+  <path class="fs2" d="M457.4 171.16 L462.6 176.36 L457.4 181.56 L452.2 176.36 Z"/>
+  <path class="fs2" d="M428.67 164.9 L433.87 170.1 L428.67 175.3 L423.47 170.1 Z"/>
+  <path class="fs2" d="M450.8 165.44 L456 170.64 L450.8 175.84 L445.6 170.64 Z"/>
+  <path class="fs2" d="M440.77 176.77 L445.97 181.97 L440.77 187.17 L435.57 181.97 Z"/>
+  <path class="fs2" d="M424.74 173.13 L429.94 178.33 L424.74 183.53 L419.54 178.33 Z"/>
+  <path class="fs2" d="M432.97 172.23 L438.17 177.43 L432.97 182.63 L427.77 177.43 Z"/>
+  <path class="fs2" d="M429.03 141.44 L434.23 146.64 L429.03 151.84 L423.83 146.64 Z"/>
+  <path class="fs2" d="M492.91 128.91 L498.11 134.11 L492.91 139.31 L487.71 134.11 Z"/>
+  <path class="fs2" d="M511.32 163.33 L516.52 168.53 L511.32 173.73 L506.12 168.53 Z"/>
+  <path class="fs2" d="M444.04 167.38 L449.24 172.58 L444.04 177.78 L438.84 172.58 Z"/>
+  <path class="fs2" d="M433.06 146.57 L438.26 151.77 L433.06 156.97 L427.86 151.77 Z"/>
+  <path class="fs2" d="M492.27 168.74 L497.47 173.94 L492.27 179.14 L487.07 173.94 Z"/>
+  <path class="fs2" d="M439.68 187.09 L444.88 192.29 L439.68 197.49 L434.48 192.29 Z"/>
+  <path class="fs2" d="M414.59 135.16 L419.79 140.36 L414.59 145.56 L409.39 140.36 Z"/>
+  <path class="fs2" d="M509.28 188.22 L514.48 193.42 L509.28 198.62 L504.08 193.42 Z"/>
+  <path class="fs2" d="M398.6 179.28 L403.8 184.48 L398.6 189.68 L393.4 184.48 Z"/>
+  <path class="fs2" d="M426.07 159.01 L431.27 164.21 L426.07 169.41 L420.87 164.21 Z"/>
+  <path class="fs2" d="M449.97 167.45 L455.17 172.65 L449.97 177.85 L444.77 172.65 Z"/>
+  <path class="fs2" d="M439.29 142.06 L444.49 147.26 L439.29 152.46 L434.09 147.26 Z"/>
+  <path class="fs2" d="M485.55 148.1 L490.75 153.3 L485.55 158.5 L480.35 153.3 Z"/>
+  <path class="fs2" d="M485.61 181.46 L490.81 186.66 L485.61 191.86 L480.41 186.66 Z"/>
+  <path class="fs2" d="M419.45 136.37 L424.65 141.57 L419.45 146.77 L414.25 141.57 Z"/>
+  <path class="fs2" d="M504.34 146 L509.54 151.2 L504.34 156.4 L499.14 151.2 Z"/>
+  <path class="fs2" d="M492.48 170.49 L497.68 175.69 L492.48 180.89 L487.28 175.69 Z"/>
+  <path class="fs2" d="M434.65 181.81 L439.85 187.01 L434.65 192.21 L429.45 187.01 Z"/>
+  <path class="fs2" d="M425.19 169.41 L430.39 174.61 L425.19 179.81 L419.99 174.61 Z"/>
+  <path class="fs2" d="M425.37 190.42 L430.57 195.62 L425.37 200.82 L420.17 195.62 Z"/>
+  <path class="fs2" d="M374.97 165.53 L380.17 170.73 L374.97 175.93 L369.77 170.73 Z"/>
+  <path class="fs2" d="M443.57 176.13 L448.77 181.33 L443.57 186.53 L438.37 181.33 Z"/>
+  <path class="fs2" d="M425.04 168.2 L430.24 173.4 L425.04 178.6 L419.84 173.4 Z"/>
+  <path class="fs2" d="M434.26 217.33 L439.46 222.53 L434.26 227.73 L429.06 222.53 Z"/>
+  <path class="fs2" d="M328.9 157.06 L334.1 162.26 L328.9 167.46 L323.7 162.26 Z"/>
+  <path class="fs2" d="M469.74 146.14 L474.94 151.34 L469.74 156.54 L464.54 151.34 Z"/>
+  <path class="fs2" d="M483.23 156.53 L488.43 161.73 L483.23 166.93 L478.03 161.73 Z"/>
+  <path class="fs2" d="M473.53 167.5 L478.73 172.7 L473.53 177.9 L468.33 172.7 Z"/>
+  <path class="fs2" d="M441.54 208.67 L446.74 213.87 L441.54 219.07 L436.34 213.87 Z"/>
+  <path class="fs2" d="M354.39 149.33 L359.59 154.53 L354.39 159.73 L349.19 154.53 Z"/>
+  <path class="fs2" d="M483.07 127.82 L488.27 133.02 L483.07 138.22 L477.87 133.02 Z"/>
+  <path class="fs2" d="M526.93 167.94 L532.13 173.14 L526.93 178.34 L521.73 173.14 Z"/>
+  <path class="fs2" d="M449.83 164.13 L455.03 169.33 L449.83 174.53 L444.63 169.33 Z"/>
+  <path class="fs2" d="M441.87 162.68 L447.07 167.88 L441.87 173.08 L436.67 167.88 Z"/>
+  <path class="fs2" d="M454.83 160.72 L460.03 165.92 L454.83 171.12 L449.63 165.92 Z"/>
+  <path class="fs2" d="M459.06 175.11 L464.26 180.31 L459.06 185.51 L453.86 180.31 Z"/>
+  <path class="fs2" d="M423.35 142.18 L428.55 147.38 L423.35 152.58 L418.15 147.38 Z"/>
+  <path class="fs2" d="M486.74 174.05 L491.94 179.25 L486.74 184.45 L481.54 179.25 Z"/>
+  <path class="fs2" d="M444.04 192.49 L449.24 197.69 L444.04 202.89 L438.84 197.69 Z"/>
+  <path class="fs2" d="M382.83 170.83 L388.03 176.03 L382.83 181.23 L377.63 176.03 Z"/>
+  <path class="fs2" d="M441.12 141.96 L446.32 147.16 L441.12 152.36 L435.92 147.16 Z"/>
+  <path class="fs2" d="M477.94 169.97 L483.14 175.17 L477.94 180.37 L472.74 175.17 Z"/>
+  <path class="fs2" d="M442.92 148.69 L448.12 153.89 L442.92 159.09 L437.72 153.89 Z"/>
+  <path class="fs2" d="M473.69 158.75 L478.89 163.95 L473.69 169.15 L468.49 163.95 Z"/>
+  <path class="fs2" d="M460.31 181.08 L465.51 186.28 L460.31 191.48 L455.11 186.28 Z"/>
+  <path class="fs2" d="M412.74 162.26 L417.94 167.46 L412.74 172.66 L407.54 167.46 Z"/>
+  <path class="fs2" d="M435.91 177.3 L441.11 182.5 L435.91 187.7 L430.71 182.5 Z"/>
+  <path class="fs2" d="M427.87 156.42 L433.07 161.62 L427.87 166.82 L422.67 161.62 Z"/>
+  <path class="fs2" d="M470.61 138.75 L475.81 143.95 L470.61 149.15 L465.41 143.95 Z"/>
+  <path class="fs2" d="M501.74 188.93 L506.94 194.13 L501.74 199.33 L496.54 194.13 Z"/>
+  <path class="fs2" d="M388.38 132.54 L393.58 137.74 L388.38 142.94 L383.18 137.74 Z"/>
+  <path class="fs2" d="M509.95 205.92 L515.15 211.12 L509.95 216.32 L504.75 211.12 Z"/>
+  <path class="fs2" d="M368.02 135.86 L373.22 141.06 L368.02 146.26 L362.82 141.06 Z"/>
+  <path class="fs2" d="M509.49 175.61 L514.69 180.81 L509.49 186.01 L504.29 180.81 Z"/>
+  <path class="fs2" d="M422.59 185.2 L427.79 190.4 L422.59 195.6 L417.39 190.4 Z"/>
+  <path class="fs2" d="M407.24 190.24 L412.44 195.44 L407.24 200.64 L402.04 195.44 Z"/>
+  <path class="fs2" d="M386.39 171.46 L391.59 176.66 L386.39 181.86 L381.19 176.66 Z"/>
+  <path class="fs2" d="M430.26 134.66 L435.46 139.86 L430.26 145.06 L425.06 139.86 Z"/>
+  <path class="fs2" d="M512.3 142.82 L517.5 148.02 L512.3 153.22 L507.1 148.02 Z"/>
+  <path class="fs2" d="M491.16 165.32 L496.36 170.52 L491.16 175.72 L485.96 170.52 Z"/>
+  <path class="fs2" d="M453.83 136.18 L459.03 141.38 L453.83 146.58 L448.63 141.38 Z"/>
+  <path class="fs2" d="M508.3 106.13 L513.5 111.33 L508.3 116.53 L503.1 111.33 Z"/>
+  <path class="fs2" d="M571.18 174.27 L576.38 179.47 L571.18 184.67 L565.98 179.47 Z"/>
+  <path class="fs2" d="M428.88 174.15 L434.08 179.35 L428.88 184.55 L423.68 179.35 Z"/>
+  <path class="fs2" d="M424.69 157.46 L429.89 162.66 L424.69 167.86 L419.49 162.66 Z"/>
+  <path class="fs2" d="M465.53 158.38 L470.73 163.58 L465.53 168.78 L460.33 163.58 Z"/>
+  <path class="fs2" d="M464.55 156.69 L469.75 161.89 L464.55 167.09 L459.35 161.89 Z"/>
+  <path class="fs2" d="M459.07 182.74 L464.27 187.94 L459.07 193.14 L453.87 187.94 Z"/>
+  <path class="fs2" d="M416.17 172.71 L421.37 177.91 L416.17 183.11 L410.97 177.91 Z"/>
+  <path class="fs2" d="M421.1 170.03 L426.3 175.23 L421.1 180.43 L415.9 175.23 Z"/>
+  <path class="fs2" d="M436.58 175.49 L441.78 180.69 L436.58 185.89 L431.38 180.69 Z"/>
+  <path class="fs2" d="M421 167.26 L426.2 172.46 L421 177.66 L415.8 172.46 Z"/>
+  <path class="fs2" d="M451.58 157.16 L456.78 162.36 L451.58 167.56 L446.38 162.36 Z"/>
+  <path class="fs2" d="M454.86 142.01 L460.06 147.21 L454.86 152.41 L449.66 147.21 Z"/>
+  <path class="fs2" d="M494.88 169.21 L500.08 174.41 L494.88 179.61 L489.68 174.41 Z"/>
+  <path class="fs2" d="M441.9 186.21 L447.1 191.41 L441.9 196.61 L436.7 191.41 Z"/>
+  <path class="fs2" d="M404.87 117.46 L410.07 122.66 L404.87 127.86 L399.67 122.66 Z"/>
+  <path class="fs2" d="M545.88 194.18 L551.08 199.38 L545.88 204.58 L540.68 199.38 Z"/>
+  <path class="fs2" d="M378.8 171.17 L384 176.37 L378.8 181.57 L373.6 176.37 Z"/>
+  <path class="fs2" d="M430.79 135.03 L435.99 140.23 L430.79 145.43 L425.59 140.23 Z"/>
+  <path class="fs2" d="M521.56 161.83 L526.76 167.03 L521.56 172.23 L516.36 167.03 Z"/>
+  <path class="fs2" d="M457.08 174.43 L462.28 179.63 L457.08 184.83 L451.88 179.63 Z"/>
+  <path class="fs2" d="M412.39 157.26 L417.59 162.46 L412.39 167.66 L407.19 162.46 Z"/>
+  <path class="fs2" d="M464.17 152.51 L469.37 157.71 L464.17 162.91 L458.97 157.71 Z"/>
+  <path class="fs2" d="M457.87 207.67 L463.07 212.87 L457.87 218.07 L452.67 212.87 Z"/>
+  <path class="fs2" d="M347.44 208.6 L352.64 213.8 L347.44 219 L342.24 213.8 Z"/>
+  <path class="fs2" d="M357.76 149.35 L362.96 154.55 L357.76 159.75 L352.56 154.55 Z"/>
+  <path class="fs2" d="M482.14 188.48 L487.34 193.68 L482.14 198.88 L476.94 193.68 Z"/>
+  <path class="fs2" d="M394.87 147.11 L400.07 152.31 L394.87 157.51 L389.67 152.31 Z"/>
+  <path class="fs2" d="M479.98 178.44 L485.18 183.64 L479.98 188.84 L474.78 183.64 Z"/>
+  <path class="fs2" d="M421.24 122.25 L426.44 127.45 L421.24 132.65 L416.04 127.45 Z"/>
+  <path class="fs2" d="M531.47 221.21 L536.67 226.41 L531.47 231.61 L526.27 226.41 Z"/>
+  <path class="fs2" d="M336.79 183.34 L341.99 188.54 L336.79 193.74 L331.59 188.54 Z"/>
+  <path class="fs2" d="M403.7 156.98 L408.9 162.18 L403.7 167.38 L398.5 162.18 Z"/>
+  <path class="fs2" d="M471.7 180.95 L476.9 186.15 L471.7 191.35 L466.5 186.15 Z"/>
+  <path class="fs2" d="M418.25 173.44 L423.45 178.64 L418.25 183.84 L413.05 178.64 Z"/>
+  <path class="fs2" d="M432.99 207.54 L438.19 212.74 L432.99 217.94 L427.79 212.74 Z"/>
+  <path class="fs2" d="M346.78 201.34 L351.98 206.54 L346.78 211.74 L341.58 206.54 Z"/>
+  <path class="fs2" d="M364.52 217.58 L369.72 222.78 L364.52 227.98 L359.32 222.78 Z"/>
+  <path class="fs2" d="M341.7 202.42 L346.9 207.62 L341.7 212.82 L336.5 207.62 Z"/>
+  <path class="fs2" d="M369.97 155.92 L375.17 161.12 L369.97 166.32 L364.77 161.12 Z"/>
+  <path class="fs2" d="M475.19 192.26 L480.39 197.46 L475.19 202.66 L469.99 197.46 Z"/>
+  <path class="fs2" d="M390.79 123.43 L395.99 128.63 L390.79 133.83 L385.59 128.63 Z"/>
+  <path class="fs2" d="M529.86 210.23 L535.06 215.43 L529.86 220.63 L524.66 215.43 Z"/>
+  <path class="fs2" d="M352.89 169.94 L358.09 175.14 L352.89 180.34 L347.69 175.14 Z"/>
+  <path class="fs2" d="M444.48 208.6 L449.68 213.8 L444.48 219 L439.28 213.8 Z"/>
+  <path class="fs2" d="M352.45 177.61 L357.65 182.81 L352.45 188.01 L347.25 182.81 Z"/>
+  <path class="fs2" d="M426.91 144.15 L432.11 149.35 L426.91 154.55 L421.71 149.35 Z"/>
+  <path class="fs2" d="M485.53 164.51 L490.73 169.71 L485.53 174.91 L480.33 169.71 Z"/>
+  <path class="fs2" d="M443.11 137.77 L448.31 142.97 L443.11 148.17 L437.91 142.97 Z"/>
+  <path class="fs2" d="M501.14 187.68 L506.34 192.88 L501.14 198.08 L495.94 192.88 Z"/>
+  <path class="fs2" d="M403.2 162.63 L408.4 167.83 L403.2 173.03 L398 167.83 Z"/>
+  <path class="fs2" d="M455.98 97.64 L461.18 102.84 L455.98 108.04 L450.78 102.84 Z"/>
+  <path class="fs2" d="M585.58 129.61 L590.78 134.81 L585.58 140.01 L580.38 134.81 Z"/>
+  <path class="fs2" d="M524.85 73.97 L530.05 79.17 L524.85 84.37 L519.65 79.17 Z"/>
+  <path class="fs2" d="M633.65 204.29 L638.85 209.49 L633.65 214.69 L628.45 209.49 Z"/>
+  <path class="fs2" d="M367.98 96.47 L373.18 101.67 L367.98 106.87 L362.78 101.67 Z"/>
+  <path class="fs2" d="M590.99 128.7 L596.19 133.9 L590.99 139.1 L585.79 133.9 Z"/>
+  <path class="fs2" d="M520.64 170.36 L525.84 175.56 L520.64 180.76 L515.44 175.56 Z"/>
+  <path class="fs2" d="M430.11 138.08 L435.31 143.28 L430.11 148.48 L424.91 143.28 Z"/>
+  <path class="fs2" d="M504.66 145.67 L509.86 150.87 L504.66 156.07 L499.46 150.87 Z"/>
+  <path class="fs2" d="M488.58 148.96 L493.78 154.16 L488.58 159.36 L483.38 154.16 Z"/>
+  <path class="fs2" d="M480.67 198.56 L485.87 203.76 L480.67 208.96 L475.47 203.76 Z"/>
+  <path class="fs2" d="M372.58 209.81 L377.78 215.01 L372.58 220.21 L367.38 215.01 Z"/>
+  <path class="fs2" d="M355.01 142.43 L360.21 147.63 L355.01 152.83 L349.81 147.63 Z"/>
+  <path class="fs2" d="M476.32 184.63 L481.52 189.83 L476.32 195.03 L471.12 189.83 Z"/>
+  <path class="fs2" d="M406.49 60.02 L411.69 65.22 L406.49 70.42 L401.29 65.22 Z"/>
+  <path class="fs2" d="M647.56 79.23 L652.76 84.43 L647.56 89.63 L642.36 84.43 Z"/>
+  <path class="fs2" d="M626.13 142.13 L631.33 147.33 L626.13 152.53 L620.93 147.33 Z"/>
+  <path class="fs2" d="M497.12 127.19 L502.32 132.39 L497.12 137.59 L491.92 132.39 Z"/>
+  <path class="fs2" d="M523.21 217.77 L528.41 222.97 L523.21 228.17 L518.01 222.97 Z"/>
+  <path class="fs2" d="M336.08 204.63 L341.28 209.83 L336.08 215.03 L330.88 209.83 Z"/>
+  <path class="fs2" d="M365.31 246.74 L370.51 251.94 L365.31 257.14 L360.11 251.94 Z"/>
+  <path class="fs2" d="M267.78 116.1 L272.98 121.3 L267.78 126.5 L262.58 121.3 Z"/>
+  <path class="fs2" d="M548.35 239.43 L553.55 244.63 L548.35 249.83 L543.15 244.63 Z"/>
+  <path class="fs2" d="M293.74 188.4 L298.94 193.6 L293.74 198.8 L288.54 193.6 Z"/>
+  <path class="fs2" d="M391.22 135.66 L396.42 140.86 L391.22 146.06 L386.02 140.86 Z"/>
+  <path class="fs2" d="M504.85 226.83 L510.05 232.03 L504.85 237.23 L499.65 232.03 Z"/>
+  <path class="fs2" d="M309.54 134.38 L314.74 139.58 L309.54 144.78 L304.34 139.58 Z"/>
+  <path class="fs2" d="M502.7 92.91 L507.9 98.11 L502.7 103.31 L497.5 98.11 Z"/>
+  <path class="fs2" d="M586.57 160.7 L591.77 165.9 L586.57 171.1 L581.37 165.9 Z"/>
+  <path class="fs2" d="M448.17 206.4 L453.37 211.6 L448.17 216.8 L442.97 211.6 Z"/>
+  <path class="fs2" d="M356.67 173.61 L361.87 178.81 L356.67 184.01 L351.47 178.81 Z"/>
+  <path class="fs2" d="M439.77 99.59 L444.97 104.79 L439.77 109.99 L434.57 104.79 Z"/>
+  <path class="fs2" d="M580.77 159.75 L585.97 164.95 L580.77 170.15 L575.57 164.95 Z"/>
+  <path class="fs2" d="M460.95 205.91 L466.15 211.11 L460.95 216.31 L455.75 211.11 Z"/>
+  <path class="fs2" d="M358.55 160.17 L363.75 165.37 L358.55 170.57 L353.35 165.37 Z"/>
+  <path class="fs2" d="M456.06 164.41 L461.26 169.61 L456.06 174.81 L450.86 169.61 Z"/>
+  <path class="fs2" d="M457.46 207.36 L462.66 212.56 L457.46 217.76 L452.26 212.56 Z"/>
+  <path class="fs2" d="M358.24 221.02 L363.44 226.22 L358.24 231.42 L353.04 226.22 Z"/>
+  <path class="fs2" d="M318.88 142.89 L324.08 148.09 L318.88 153.29 L313.68 148.09 Z"/>
+  <path class="fs2" d="M486.62 186.65 L491.82 191.85 L486.62 197.05 L481.42 191.85 Z"/>
+  <path class="fs2" d="M404.57 138.52 L409.77 143.72 L404.57 148.92 L399.37 143.72 Z"/>
+  <path class="fs2" d="M508.97 177.49 L514.17 182.69 L508.97 187.89 L503.77 182.69 Z"/>
+  <path class="fs2" d="M420.74 172.04 L425.94 177.24 L420.74 182.44 L415.54 177.24 Z"/>
+  <path class="fs2" d="M426.97 148.35 L432.17 153.55 L426.97 158.75 L421.77 153.55 Z"/>
+  <path class="fs2" d="M482.59 134.35 L487.79 139.55 L482.59 144.75 L477.39 139.55 Z"/>
+  <path class="fs2" d="M508.88 165.71 L514.08 170.91 L508.88 176.11 L503.68 170.91 Z"/>
+  <path class="fs2" d="M444.72 208.23 L449.92 213.43 L444.72 218.63 L439.52 213.43 Z"/>
+  <path class="fs2" d="M359.78 181.87 L364.98 187.07 L359.78 192.27 L354.58 187.07 Z"/>
+  <path class="fs2" d="M418.29 153.68 L423.49 158.88 L418.29 164.08 L413.09 158.88 Z"/>
+  <path class="fs2" d="M476.62 127.39 L481.82 132.59 L476.62 137.79 L471.42 132.59 Z"/>
+  <path class="fs2" d="M529.55 154.71 L534.75 159.91 L529.55 165.11 L524.35 159.91 Z"/>
+  <path class="fs2" d="M467.74 211.75 L472.94 216.95 L467.74 222.15 L462.54 216.95 Z"/>
+  <path class="fs2" d="M348.81 164.68 L354.01 169.88 L348.81 175.08 L343.61 169.88 Z"/>
+  <path class="fs2" d="M450.91 153.92 L456.11 159.12 L450.91 164.32 L445.71 159.12 Z"/>
+  <path class="fs2" d="M478.9 171.98 L484.1 177.18 L478.9 182.38 L473.7 177.18 Z"/>
+  <path class="fs2" d="M438.77 218.81 L443.97 224.01 L438.77 229.21 L433.57 224.01 Z"/>
+  <path class="fs2" d="M334.55 159.31 L339.75 164.51 L334.55 169.71 L329.35 164.51 Z"/>
+  <path class="fs2" d="M462.84 171.78 L468.04 176.98 L462.84 182.18 L457.64 176.98 Z"/>
+  <path class="fs2" d="M432.37 116.6 L437.57 121.8 L432.37 127 L427.17 121.8 Z"/>
+  <path class="fs2" d="M537.63 149.36 L542.83 154.56 L537.63 159.76 L532.43 154.56 Z"/>
+  <path class="fs2" d="M477.72 181.6 L482.92 186.8 L477.72 192 L472.52 186.8 Z"/>
+  <path class="fs2" d="M407.22 171.29 L412.42 176.49 L407.22 181.69 L402.02 176.49 Z"/>
+  <path class="fs2" d="M436.16 169.59 L441.36 174.79 L436.16 179.99 L430.96 174.79 Z"/>
+  <path class="fs2" d="M440.06 158.12 L445.26 163.32 L440.06 168.52 L434.86 163.32 Z"/>
+  <path class="fs2" d="M463.94 151.59 L469.14 156.79 L463.94 161.99 L458.74 156.79 Z"/>
+  <path class="fs2" d="M479.35 146.73 L484.55 151.93 L479.35 157.13 L474.15 151.93 Z"/>
+  <path class="fs2" d="M483.47 140.82 L488.67 146.02 L483.47 151.22 L478.27 146.02 Z"/>
+  <path class="fs2" d="M504.84 250.53 L510.04 255.73 L504.84 260.93 L499.64 255.73 Z"/>
+  <path class="fs2" d="M270.76 145.58 L275.96 150.78 L270.76 155.98 L265.56 150.78 Z"/>
+  <path class="fs2" d="M482.29 145.74 L487.49 150.94 L482.29 156.14 L477.09 150.94 Z"/>
+  <path class="fs2" d="M474.21 133.28 L479.41 138.48 L474.21 143.68 L469.01 138.48 Z"/>
+  <path class="fs2" d="M525.27 140.51 L530.47 145.71 L525.27 150.91 L520.07 145.71 Z"/>
+  <path class="fs2" d="M492.02 83.91 L497.22 89.11 L492.02 94.31 L486.82 89.11 Z"/>
+  <path class="fs2" d="M615.76 181.47 L620.96 186.67 L615.76 191.87 L610.56 186.67 Z"/>
+  <path class="fs2" d="M410.22 200.5 L415.42 205.7 L410.22 210.9 L405.02 205.7 Z"/>
+  <path class="fs2" d="M384.69 110.04 L389.89 115.24 L384.69 120.44 L379.49 115.24 Z"/>
+  <path class="fs2" d="M562.43 172.01 L567.63 177.21 L562.43 182.41 L557.23 177.21 Z"/>
+  <path class="fs2" d="M431.68 110.44 L436.88 115.64 L431.68 120.84 L426.48 115.64 Z"/>
+  <path class="fs2" d="M549.82 150.09 L555.02 155.29 L549.82 160.49 L544.62 155.29 Z"/>
+  <path class="fs2" d="M477.74 188.03 L482.94 193.23 L477.74 198.43 L472.54 193.23 Z"/>
+  <path class="fs2" d="M394.42 125.61 L399.62 130.81 L394.42 136.01 L389.22 130.81 Z"/>
+  <path class="fs2" d="M532.55 129.79 L537.75 134.99 L532.55 140.19 L527.35 134.99 Z"/>
+  <path class="fs2" d="M512.4 133.76 L517.6 138.96 L512.4 144.16 L507.2 138.96 Z"/>
+  <path class="fs2" d="M510.27 167.02 L515.47 172.22 L510.27 177.42 L505.07 172.22 Z"/>
+  <path class="fs2" d="M440.85 163.15 L446.05 168.35 L440.85 173.55 L435.65 168.35 Z"/>
+  <path class="fs2" d="M457.32 129.17 L462.52 134.37 L457.32 139.57 L452.12 134.37 Z"/>
+  <path class="fs2" d="M522.36 185.99 L527.56 191.19 L522.36 196.39 L517.16 191.19 Z"/>
+  <path class="fs2" d="M401.98 162.37 L407.18 167.57 L401.98 172.77 L396.78 167.57 Z"/>
+  <path class="fs2" d="M454.6 154.25 L459.8 159.45 L454.6 164.65 L449.4 159.45 Z"/>
+  <path class="fs2" d="M464.82 122.65 L470.02 127.85 L464.82 133.05 L459.62 127.85 Z"/>
+  <path class="fs2" d="M538.51 164.27 L543.71 169.47 L538.51 174.67 L533.31 169.47 Z"/>
+  <path class="fs2" d="M441.88 231.69 L447.08 236.89 L441.88 242.09 L436.68 236.89 Z"/>
+  </g>
+  <circle class="fs0" cx="85" cy="402" r="4.2"/>
+  <text class="lb lg" x="102" y="406">No deficiency</text>
+  <rect class="fs1" x="216.6" y="397.8" width="8.4" height="8.4"/>
+  <text class="lb lg" x="237.8" y="406">Missing basis</text>
+  <path class="fs2" d="M356.6 396.8 L361.8 402 L356.6 407.2 L351.4 402 Z"/>
+  <text class="lb lg" x="373.6" y="406">Time misalignment</text>
+  <line class="rf" x1="507.8" y1="402" x2="529.8" y2="402"/>
+  <text class="lb lg" x="535.8" y="406">HPL equals RTPL</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C13/none.json, sha256 5e8783aed8a9</text>
+  <text class="cp" x="74" y="457">Source: data/derived/C13/missing-basis.json, sha256 0adcb926a2e3</text>
+  <text class="cp" x="74" y="471">Source: data/derived/C13/time-misalignment.json, sha256 447687234d23</text>
+</svg>

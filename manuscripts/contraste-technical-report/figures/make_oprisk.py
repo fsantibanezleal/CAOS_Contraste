@@ -2,7 +2,9 @@
 ``manuscripts/contraste-technical-report/figures/oprisk-*.pdf``, drawn from the committed artifacts of case C17 under
 ``data/derived`` with the shared style of ``manuscripts/_shared/figkit.py`` (readable in grayscale).
 
-    E:/_venvs/contraste-u16-i/Scripts/python.exe manuscripts/contraste-technical-report/figures/make_oprisk.py
+    <pipeline python> manuscripts/contraste-technical-report/figures/make_oprisk.py
+
+(``<pipeline python>`` is the interpreter of the product's ``.venv-pipeline``.)
 
 The constants and the readers of the artifacts are those of ``tables/make_oprisk.py``, which this script loads by path.
 """

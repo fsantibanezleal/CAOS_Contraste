@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 472" width="720" height="472" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C10: distribution function of the loss by model, credit cards</title>
+  <desc id="de">Distribution function of the loss of the illustrative credit-card portfolio of C10, from 0.99 to 1.0, on the 64-point loss grid of five rungs: the large homogeneous portfolio, the one-factor and the sector-factor Gaussian copulas, the Student-t copula and CreditRisk+, with the dashed line at the 99.9 percent level. The four curves that are not the Student-t copula rise through the 99.9 percent line at about 4 million USD (their 99.9 percent values at risk are 3.74, 3.87, 3.61 and 3.83 million); the Student-t copula crosses it at about 15 million USD (its value at risk is 15.60 million). A dashed reference line, 99.9% level, lies at y = 1.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="471" rx="6"/>
+  <text class="tt" x="16" y="26">C10: distribution function of the loss by model, credit cards</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0.990</text>
+  <line class="gr" x1="74" y1="290" x2="696" y2="290"/>
+  <text class="tk" x="66" y="293.5" text-anchor="end">0.992</text>
+  <line class="gr" x1="74" y1="230" x2="696" y2="230"/>
+  <text class="tk" x="66" y="233.5" text-anchor="end">0.994</text>
+  <line class="gr" x1="74" y1="170" x2="696" y2="170"/>
+  <text class="tk" x="66" y="173.5" text-anchor="end">0.996</text>
+  <line class="gr" x1="74" y1="110" x2="696" y2="110"/>
+  <text class="tk" x="66" y="113.5" text-anchor="end">0.998</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">1.000</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">0</text>
+  <line class="gr" x1="229.5" y1="50" x2="229.5" y2="350"/>
+  <text class="tk" x="229.5" y="366" text-anchor="middle">5</text>
+  <line class="gr" x1="385" y1="50" x2="385" y2="350"/>
+  <text class="tk" x="385" y="366" text-anchor="middle">10</text>
+  <line class="gr" x1="540.5" y1="50" x2="540.5" y2="350"/>
+  <text class="tk" x="540.5" y="366" text-anchor="middle">15</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">20</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Loss of the portfolio (USD million)</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Distribution function of the loss</text>
+  <g clip-path="url(#pl)">
+  <line class="rf" x1="74" y1="80" x2="696" y2="80"/>
+  <path class="ls0" fill="none" stroke-width="2" stroke-linejoin="round" d="M99.82 30020 L108.08 29475.36 L110.79 28930.73 L112.65 28386.09 L114.14 27841.45 L115.4 27296.82 L116.51 26752.18 L117.52 26207.55 L118.45 25662.91 L119.32 25118.27 L120.15 24573.64 L120.93 24029 L121.68 23484.36 L122.41 22939.73 L123.11 22395.09 L123.8 21850.45 L124.47 21305.82 L125.14 20761.18 L125.79 20216.55 L126.43 19671.91 L127.06 19127.27 L127.7 18582.64 L128.33 18038 L128.95 17493.36 L129.58 16948.73 L130.21 16404.09 L130.84 15859.45 L131.48 15314.82 L132.12 14770.18 L132.76 14225.55 L133.42 13680.91 L134.08 13136.27 L134.75 12591.64 L135.44 12047 L136.14 11502.36 L136.86 10957.73 L137.6 10413.09 L138.36 9868.45 L139.14 9323.82 L139.96 8779.18 L140.8 8234.55 L141.68 7689.91 L142.61 7145.27 L143.59 6600.64 L144.62 6056 L145.73 5511.36 L146.93 4966.73 L148.23 4422.09 L149.67 3877.45 L151.28 3332.82 L153.13 2788.18 L155.32 2243.55 L158.05 1698.91 L161.72 1154.27 L167.61 609.64 L195.17 65 L255.82 50 L316.46 50 L377.11 50 L437.75 50 L498.4 50 L559.04 50 L619.69 50 L680.33 50"/>
+  <path class="ls1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4" d="M99.82 29950.34 L108.08 29110.16 L110.79 28402.43 L112.65 27739.43 L114.14 27166.91 L115.4 26654.66 L116.51 26085.08 L117.52 25477.85 L118.45 24992.42 L119.32 24475.91 L120.15 23937.23 L120.93 23379.47 L121.68 22800.38 L122.41 22398.14 L123.11 21790.46 L123.8 21380.57 L124.47 20748.83 L125.14 20318.12 L125.79 19676.48 L126.43 19236.65 L127.06 18795.47 L127.7 18347.21 L128.33 17679.5 L128.95 17228 L129.58 16785.5 L130.21 16338.23 L130.84 15670.4 L131.48 15227.45 L132.12 14789.15 L132.76 14357.54 L133.42 13714.73 L134.08 13288.76 L134.75 12666.74 L135.44 12257.57 L136.14 11652.17 L136.86 11253.98 L137.6 10677.2 L138.36 10298 L139.14 9752.3 L139.96 9215.78 L140.8 8706.11 L141.68 8207.57 L142.61 7571.51 L143.59 7118.15 L144.62 6545.36 L145.73 6000.02 L146.93 5484.14 L148.23 4891.73 L149.67 4353.56 L151.28 3780.26 L153.13 3262.25 L155.32 2663.63 L158.05 2054.09 L161.72 1447.37 L167.61 800.93 L195.17 77.03 L255.82 50 L316.46 50 L377.11 50 L437.75 50 L498.4 50 L559.04 50 L619.69 50 L680.33 50"/>
+  <path class="ls2" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="2 3" d="M99.82 30009.2 L108.08 29488.7 L110.79 28965.74 L112.65 28426.31 L114.14 27941.3 L115.4 27490.01 L116.51 26977.91 L117.52 26399.99 L118.45 25931.66 L119.32 25432.46 L120.15 24897.2 L120.93 24337.1 L121.68 23752.34 L122.41 23344.76 L123.11 22717.88 L123.8 22282.25 L124.47 21615.02 L125.14 21151.16 L125.79 20444.9 L126.43 19964.18 L127.06 19488.62 L127.7 18998.63 L128.33 18262.46 L128.95 17775.77 L129.58 17273.57 L130.21 16780.07 L130.84 16041.44 L131.48 15543.95 L132.12 15051.38 L132.76 14564.93 L133.42 13847.51 L134.08 13371.71 L134.75 12666.71 L135.44 12203.84 L136.14 11521.58 L136.86 11080.37 L137.6 10435.52 L138.36 10013.3 L139.14 9401.72 L139.96 8817.56 L140.8 8245.34 L141.68 7706.27 L142.61 7019.15 L143.59 6529.19 L144.62 5914.46 L145.73 5349.02 L146.93 4820.57 L148.23 4216.31 L149.67 3681.56 L151.28 3102.86 L153.13 2602.04 L155.32 2052.5 L158.05 1502.36 L161.72 990.89 L167.61 493.97 L195.17 57.62 L255.82 50 L316.46 50 L377.11 50 L437.75 50 L498.4 50 L559.04 50 L619.69 50 L680.33 50"/>
+  <path class="ls3" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 3 2 3" d="M99.82 16565.93 L108.08 14505.5 L110.79 13882.67 L112.65 13471.61 L114.14 13182.08 L115.4 12960.47 L116.51 12740.81 L117.52 12532.37 L118.45 12376.49 L119.32 12220.13 L120.15 12068.24 L120.93 11918.3 L121.68 11774.39 L122.41 11681.9 L123.11 11541.71 L123.8 11449.64 L124.47 11309.75 L125.14 11221.28 L125.79 11087 L126.43 10999.7 L127.06 10911.77 L127.7 10824.77 L128.33 10694.33 L128.95 10610.24 L129.58 10528.55 L130.21 10448.84 L130.84 10327.13 L131.48 10248.26 L132.12 10168.4 L132.76 10089.98 L133.42 9975.32 L134.08 9899.96 L134.75 9786.92 L135.44 9711.08 L136.14 9598.88 L136.86 9527.18 L137.6 9422.63 L138.36 9352.79 L139.14 9248.81 L139.96 9145.16 L140.8 9043.88 L141.68 8942.72 L142.61 8811.71 L143.59 8712.26 L144.62 8581.07 L145.73 8457.02 L146.93 8337.47 L148.23 8187.32 L149.67 8037.65 L151.28 7865.72 L153.13 7696.01 L155.32 7473.14 L158.05 7214.24 L161.72 6888.38 L167.61 6395.39 L195.17 4578.95 L255.82 2250.71 L316.46 1113.08 L377.11 545.72 L437.75 266.09 L498.4 135.89 L559.04 80.06 L619.69 58.73 L680.33 52.07"/>
+  <path class="ls4" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="12 4" d="M99.82 29899.78 L108.08 28946.66 L110.79 28217.34 L112.65 27544.9 L114.14 26977.97 L115.4 26471.79 L116.51 25919.26 L117.52 25321.47 L118.45 24844.48 L119.32 24344 L120.15 23821.2 L120.93 23277.43 L121.68 22714.18 L122.41 22328.67 L123.11 21736.68 L123.8 21333.67 L124.47 20718.02 L125.14 20301.03 L125.79 19667.18 L126.43 19239.94 L127.06 18809.65 L127.7 18376.95 L128.33 17724.69 L128.95 17288.59 L129.58 16852.19 L130.21 16416.06 L130.84 15763.64 L131.48 15330.69 L132.12 14899.96 L132.76 14471.97 L133.42 13836.22 L134.08 13417.23 L134.75 12797.12 L135.44 12389.91 L136.14 11789.34 L136.86 11396.33 L137.6 10818.66 L138.36 10441.87 L139.14 9889.85 L139.96 9354.29 L140.8 8835.84 L141.68 8335.06 L142.61 7695.51 L143.59 7237.36 L144.62 6655.46 L145.73 6106.78 L146.93 5591.16 L148.23 4992.46 L149.67 4443.48 L151.28 3847.84 L153.13 3317.61 L155.32 2705.08 L158.05 2075.84 L161.72 1450.54 L167.61 791.84 L195.17 72.43 L255.82 50 L316.46 50 L377.11 50 L437.75 50 L498.4 50 L559.04 50 L619.69 50 L680.33 50"/>
+  </g>
+  <line class="ls0" stroke-width="2" x1="74" y1="402" x2="96" y2="402"/>
+  <text class="lb lg" x="102" y="406">LHP</text>
+  <line class="ls1" stroke-width="2" stroke-dasharray="7 4" x1="143.8" y1="402" x2="165.8" y2="402"/>
+  <text class="lb lg" x="171.8" y="406">Gaussian copula, 1 factor</text>
+  <line class="ls2" stroke-width="2" stroke-dasharray="2 3" x1="358.8" y1="402" x2="380.8" y2="402"/>
+  <text class="lb lg" x="386.8" y="406">Gaussian copula, 2 factors</text>
+  <line class="ls3" stroke-width="2" stroke-dasharray="8 3 2 3" x1="74" y1="420" x2="96" y2="420"/>
+  <text class="lb lg" x="102" y="424">Student-t copula</text>
+  <line class="ls4" stroke-width="2" stroke-dasharray="12 4" x1="229.6" y1="420" x2="251.6" y2="420"/>
+  <text class="lb lg" x="257.6" y="424">CreditRisk+</text>
+  <line class="rf" x1="352.2" y1="420" x2="374.2" y2="420"/>
+  <text class="lb lg" x="380.2" y="424">99.9% level</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C10/credit-cards.json, sha256 77a17e7c0baf</text>
+</svg>

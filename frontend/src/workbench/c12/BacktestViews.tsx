@@ -129,7 +129,7 @@ export function ExceedanceView({ sel }: { sel: C12Sel | null }) {
         {...card}
         note={{
           en: `Back-tested: ${pick(text(SUBJECT_LONG, sel.subject), 'en')}, from ${bt.window_start} to ${bt.window_end}, with ${bt.paths_per_date} simulated paths per date. A bar in red is a horizon the Anderson-Darling test rejects at 5 percent against the simulated critical value. The horizons include the margin periods of 10 and 20 business days and the year, and several percentiles are counted, never one (BCBS 185 paragraphs 18, 19 and 31); the exceedance counts assume independence and are a secondary row.`,
-          es: `Evaluado: ${pick(text(SUBJECT_LONG, sel.subject), 'es')}, de ${bt.window_start} a ${bt.window_end}, con ${bt.paths_per_date} trayectorias simuladas por fecha. Una barra roja es un horizonte que la prueba de Anderson-Darling rechaza al 5 por ciento contra el valor crítico simulado. Los horizontes incluyen los periodos de margen de 10 y 20 días hábiles y el año, y se cuentan varios percentiles, nunca uno (BCBS 185, párrafos 18, 19 y 31); los conteos de excedencias suponen independencia y son una fila secundaria.`,
+          es: `Evaluado: ${pick(text(SUBJECT_LONG, sel.subject), 'es')}, de ${bt.window_start} a ${bt.window_end}, con ${bt.paths_per_date} trayectorias simuladas por fecha. Una barra roja es un horizonte que la prueba de Anderson-Darling rechaza al 5 por ciento contra el valor crítico simulado. Los horizontes incluyen los períodos de margen de 10 y 20 días hábiles y el año, y se cuentan varios percentiles, nunca uno (BCBS 185, párrafos 18, 19 y 31); los conteos de excedencias suponen independencia y son una fila secundaria.`,
         }}
       >
         <TallTables>
@@ -168,7 +168,7 @@ export function ExceedanceView({ sel }: { sel: C12Sel | null }) {
                   <td>{digits(h.critical_simulated.p05, lang)}</td>
                   <td className="ct-wide-only">{digits(h.critical_simulated.p01, lang)}</td>
                   {h.exceedances.map((e) => (
-                    <td key={e.quantile} className="ct-wide-only">{`${e.count} / ${formatNumber(e.expected, lang, { digits: 4 })}`}</td>
+                    <td key={e.quantile} className="ct-wide-only">{`${e.count} / ${formatNumber(e.expected, lang, { decimals: 1 })}`}</td>
                   ))}
                   <td className="ct-text" style={{ whiteSpace: 'nowrap' }}>{h.reject_at_5pct ? pick({ en: 'rejected', es: 'rechazado' }, lang) : pick({ en: 'not rejected', es: 'no rechazado' }, lang)}</td>
                 </tr>

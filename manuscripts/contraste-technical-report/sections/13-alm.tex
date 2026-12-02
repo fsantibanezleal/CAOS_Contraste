@@ -63,10 +63,13 @@ The earnings-gap approximation slots rate-sensitive assets and liabilities by ne
 \end{equation}
 over the first six buckets and the two parallel shocks. Because the gap ignores basis risk, optionality and new business, a dynamic projection prices every item month by month,
 \begin{equation}
-NII_m=\frac{1}{12}\sum_{i}s_i\,B_i\,(1+g)^{m/12}\,r_{i,m},\qquad r_{i,m}=\text{spread}_i+\beta_i\,r_{\lfloor m/q_i\rfloor q_i},
+\begin{aligned}
+NII_m&=\frac{1}{12}\sum_{i}s_i\,B_i\,(1+g)^{m/12}\,r_{i,m},\\
+r_{i,m}&=\begin{cases}r^{0}_{i} & m<q_i,\\ \text{spread}_i+\beta_i\,r_{\lfloor m/\bar q_i\rfloor\bar q_i} & m\ge q_i,\end{cases}\qquad \bar q_i=\max(q_i,1),
+\end{aligned}
 \label{eq:alm-dynamic}
 \end{equation}
-where $B_i$ is the balance, $g$ the annual growth of the balance sheet ($g=0$ for the constant balance sheet), $\beta_i$ the pass-through of the market rate $r$ to the rate of the item and $q_i$ the number of months between its resets. The outlier test of SRP31.82 to SRP31.83 compares the measure with Tier 1 capital,
+where $B_i$ is the balance, $g$ the annual growth of the balance sheet ($g=0$ for the constant balance sheet), $\beta_i$ the pass-through of the market rate $r$ to the rate of the item, $q_i$ the number of months between its resets ($q_i=0$ is an item that resets every month), $r^{0}_{i}$ the current rate of the item, kept until its first reset, and $m=0,1,\dots$ the month of the projection. The outlier test of SRP31.82 to SRP31.83 compares the measure with Tier 1 capital,
 \begin{equation}
 \text{breach}\iff \frac{M}{\text{Tier 1}}>0.15,
 \label{eq:alm-outlier}
@@ -113,7 +116,7 @@ where $a$ is the mean reversion, $\sigma$ the volatility and $f(0,t)$ the instan
 EaR=NII_0-Q_{1-\ell}(NII),\qquad EVaR=EVE_0-Q_{1-\ell}(EVE),\qquad SE=\frac{\operatorname{sd}(Q_1,\dots,Q_B)}{\sqrt B},
 \label{eq:alm-ear}
 \end{equation}
-with $NII_0$ and $EVE_0$ the base values, $Q$ the linearly interpolated empirical quantile of the simulated outcomes, and $SE$ the batch-means standard error of the quantile: the paths are cut into $B$ contiguous batches (whole antithetic pairs are kept together), $Q_b$ is the quantile in batch $b$, and $\operatorname{sd}$ is the sample standard deviation.
+with $NII=\sum_m NII_m$ the income over the horizon of the projection, $NII_0$ and $EVE_0$ its value and the economic value in the base scenario (the subscript $0$ is the scenario $i=0$ of \cref{eq:alm-eve}, not the month $m=0$), $Q$ the linearly interpolated empirical quantile of the simulated outcomes, and $SE$ the batch-means standard error of the quantile: the antithetic pairs of the $P$ simulated paths, a path $i$ and its mirror $i+P/2$, are cut into $B$ contiguous groups of pairs and a batch holds both paths of each of its pairs, $Q_b$ is the quantile in batch $b$, and $\operatorname{sd}$ is the sample standard deviation.
 
 \paragraph{Assumptions.}
 The slotting spreads each band of the call report uniformly over the buckets that it overlaps, mortgage items amortise linearly and bullet items sit at their maturity; the call report carries no customer type, so the deposits of accounts of 250,000 US dollars or less stand for retail customers and the rest for wholesale ones; the behavioural parameters that the report cannot supply are stated as synthetic assumptions. The constant balance sheet replaces maturing and repricing flows with identical new ones. The Hull-White parameters are inputs and are not calibrated to swaption volatilities, and the factor innovations of the dynamic Nelson-Siegel model are independent across factors. The duration gap is first order. The Chilean variants hold the UF position, the floating share of UF loans, the share of peso fixed assets at the long end and the maturity of peso funding as named parameters and fix the rest at stated values.

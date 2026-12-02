@@ -3,7 +3,9 @@ subsection ``sec:results-methods-compared``), written from the committed documen
 (contract ``benchmark-methods`` 1.0.0). Nothing is typed by hand and nothing is recomputed: every value, every standing, every
 reading, every reason for a null cell and every protocol is the document's own text or number, rounded for print by one rule.
 
-    E:/_venvs/contraste/.venv-pipeline/Scripts/python.exe manuscripts/contraste-technical-report/tables/make_methods-compared.py
+    <pipeline python> manuscripts/contraste-technical-report/tables/make_methods-compared.py
+
+(``<pipeline python>`` is the interpreter of the product's ``.venv-pipeline``.)
 
 Writes, into ``tables/``:
 

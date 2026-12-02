@@ -17,7 +17,7 @@ import {
 } from './selection';
 
 const MATRIX_TEXT: Record<string, Bi> = {
-  correlation_matrix_base: { en: 'Base matrix: Rosenberg and Schuermann, with the IRRBB values as a convention', es: 'Matriz base: Rosenberg y Schuermann, con los valores de IRRBB como convención' },
+  correlation_matrix_base: { en: 'Base matrix: Rosenberg and Schuermann, with the IRRBB values as a convention', es: 'Matriz base: Rosenberg y Schuermann, con los valores del RMLB como convención' },
   correlation_matrix_stress: { en: 'Stress matrix: market-credit raised to 0.8', es: 'Matriz bajo estrés: mercado-crédito elevada a 0,8' },
 };
 

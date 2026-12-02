@@ -9,6 +9,18 @@ version of this contract). Sources: dossier 02 (`wip/contraste/02-ifrs9-ecl-and-
 I.1, I.2) and dossier 03 (sections D.3 to D.6 for CMF CNCB B-1, K.2 and K.3 for BdE Circular 4/2017 Annex 9); the product SDD
 section 4 gives the acceptance rows this contract serves ("IFRS 9 ECL engine", "CMF B-1", "BdE Annex 9", "Lifetime PD rungs").
 
+Where the mathematics is derived. The display equations of this page are transcribed, with the report's symbols, from the technical report of this repository
+(`manuscripts/contraste-technical-report/sections/08-provisions.tex`: the section "Methods: lifetime PD and expected credit loss" and its subsections "Lifetime default
+probability: Kaplan-Meier, discrete-time hazard and Cox rungs", "IFRS 9 expected credit loss engine", "Chilean CMF Chapter B-1 provisions" and "Banco de Espana Annex 9
+coverage tables", and, for the roll-forward residual and the convexity of the weighted probability of default,
+`sections/17-proposed.tex`, the subsection "Reconciliation identities, overlays apart and three provisioning regimes on one portfolio"); the report's label of each
+equation of `08-provisions.tex` is given in backticks, and the report's macros are written out (`\mathrm{ECL}`, `\mathrm{EAD}` and `\mathrm{LGD}` for its `\ECL`, `\EAD`
+and `\LGD`). Each equation stands in the section of the function that implements it, introduced by what it computes and followed by the
+mapping from its symbols to the parameters and returns of that function; the formulas in code spans elsewhere on this page are the same quantities in the contract's own
+notation, and an equation changes no signature, unit, invariant or golden value. A function whose formula the report does not label as an equation carries none here. The
+estimators the report fits only in the pipeline (the discrete-time hazard and Cox rungs and the neural survival model) are not functions of this contract and are not
+transcribed.
+
 The engine computes; it states no compliance claim. Nothing here is an IFRS 9, CMF or BdE requirement beyond what the dossier
 sections cite; multipliers, floors, probation lengths and horizons are policy parameters the caller supplies.
 
@@ -91,6 +103,19 @@ def from_hazard(hazard: np.ndarray, months: np.ndarray) -> TermStructure: ...
 - Invariants: `S = cumprod(1 - hazard)`; round trip `from_marginal(from_hazard(h).marginal)` equals `from_hazard(h)` to 1e-12.
 - Golden: constant `h = 0.01`, `months = [3, 6]`: `S = [0.99, 0.9801]`, `q = [0.01, 0.0099]`, `F = [0.01, 0.0199]`.
 
+The identities that connect the hazard, the survival, the marginal and the cumulative probability of default (report equation `prov-identities`, subsection "Lifetime default
+probability: Kaplan-Meier, discrete-time hazard and Cox rungs"; Botha and Verster 2025, equations 7 to 10), with $`\tau`$ the default time:
+
+```math
+S(t)=\prod_{u=1}^{t}\bigl(1-h(u)\bigr),\qquad q(t)=S(t-1)\,h(t),\qquad F(t)=\sum_{u=1}^{t}q(u)=1-S(t)
+```
+
+where $`S(t)=\mathbb{P}(\tau\gt t)`$ with $`S(0)=1`$ is the survival function and $`h(t)`$ the conditional probability of default in period $`t`$ given survival to its start (the
+discrete hazard). Symbols and their parameters in `from_hazard`: $`t`$ and $`u`$ index the periods $`1, \dots, T`$, whose end months are `months`; $`h`$ is `hazard`; $`S`$ is
+`survival` (the `cumprod(1 - hazard)` of the invariants); $`q`$ is `marginal`; $`F`$ is `cumulative`. The report calls $`h`$ the discrete hazard and keeps "marginal" for the
+unconditional $`q(t)`$, as the `TermStructure` fields above do. The report states that `from_hazard` satisfies these identities to $`10^{-12}`$,
+the tolerance of the invariants above.
+
 ### `riskvalidation.provisions.term_structure.from_marginal`
 
 ```python
@@ -172,6 +197,21 @@ def ttc_to_pit(pd_ttc: np.ndarray, rho: float, z: np.ndarray) -> np.ndarray: ...
 - Golden (dossier 02 B.4, `pd_ttc = 0.02`, `rho = 0.12`): `z = +1` gives 0.526% (0.005255059), `z = 0` gives 1.429% (0.014287387),
   `z = -2` gives 7.342% (0.073424082), each to 1e-8.
 
+The default probability conditional on the systematic factor in the one-factor model, and the convexity property that makes the probability-weighted value at least the value
+at the weighted mean factor (report equation of the subsection "Reconciliation identities, overlays apart and three provisioning regimes on one portfolio" of
+`sections/17-proposed.tex`; the report's `08-provisions.tex` writes the first part inline in its subsection "IFRS 9 expected credit loss engine"):
+
+```math
+\mathrm{PD}(z)=\Phi\!\left(\frac{\Phi^{-1}(\mathrm{PD}_{\mathrm{ttc}})-\sqrt{\rho}\,z}{\sqrt{1-\rho}}\right),
+\qquad
+\sum_{j} w_j\,\mathrm{PD}(z_j)\;\ge\;\mathrm{PD}\Big(\sum_j w_j z_j\Big)\ \text{where }\mathrm{PD}(\cdot)\text{ is convex}
+```
+
+with $`\Phi`$ the standard normal distribution function and $`w_j`$ the scenario weights. Symbols and their parameters: $`\mathrm{PD}_{\mathrm{ttc}}`$ is `pd_ttc`; $`\rho`$ is
+`rho`; $`z`$ is `z`; $`\mathrm{PD}(z)`$ is the result of `ttc_to_pit`; $`w_j`$ and $`z_j`$ are `weights` and `z` of `weighted_pit_pd`, whose result is
+$`\sum_j w_j\,\mathrm{PD}(z_j)`$; and $`\mathrm{PD}(\sum_j w_j z_j)`$ is `ttc_to_pit(pd_ttc, rho, sum(w z))`, the right side of the Jensen property test of the invariants of
+`weighted_pit_pd`. The report notes that the property holds where $`\mathrm{PD}(\cdot)`$ is convex and can fail outside, which is why it is tested and not assumed.
+
 ### `riskvalidation.provisions.term_structure.implied_z`
 
 ```python
@@ -247,6 +287,21 @@ def sicr_quantitative(pd_origination_annualised: np.ndarray, pd_current_annualis
   `False`; elementwise (row `i` depends on row `i` only); it never applies the low credit risk exemption (that is `allocate_stages`).
 - Golden: schedule `((0.01, 4.0), (0.05, 2.5), (0.5, 1.5))`, floor 0.005, threefold 3.0: `orig = 0.02`: `rep = 0.05` gives `True`
   (ratio 2.5, difference 0.03), `rep = 0.049` gives `False`; `orig = 0.001`, `rep = 0.003` gives `True` by the threefold backstop.
+
+The quantitative test of a significant increase in credit risk (report equation `prov-sicr`, subsection "IFRS 9 expected credit loss engine"): a loan is in Stage 2 when
+
+```math
+\mathbb{1}\Bigl[\tfrac{\overline{PD}^{\mathrm{rep}}}{\overline{PD}^{\mathrm{orig}}}\ge m\bigl(\overline{PD}^{\mathrm{orig}}\bigr)\wedge \overline{PD}^{\mathrm{rep}}-\overline{PD}^{\mathrm{orig}}\ge\delta\Bigr]\vee
+\mathbb{1}\Bigl[\tfrac{\overline{PD}^{\mathrm{rep}}}{\overline{PD}^{\mathrm{orig}}}\ge3\Bigr]
+```
+
+where $`\overline{PD}=1-(1-PD)^{1/H_{\mathrm{yrs}}}`$ is the annualised lifetime probability over a remaining life of $`H_{\mathrm{yrs}}`$ years (the form of `annualise_pd`), the
+superscripts name the current estimate and the estimate at origination for the same remaining window, $`m(\cdot)`$ is a multiplier schedule that does not rise with the
+origination probability, and $`\delta`$ is an absolute floor. Symbols and their parameters in `sicr_quantitative`: $`\overline{PD}^{\mathrm{rep}}`$ is
+`pd_current_annualised`; $`\overline{PD}^{\mathrm{orig}}`$ is `pd_origination_annualised`; $`m(\cdot)`$ is read from `policy.multiplier_schedule`; $`\delta`$ is
+`policy.absolute_floor`; the constant $`3`$ is `policy.threefold_ratio` (default 3.0); the indicator is the entry of the returned boolean array `(A,)` for that account. The report records that the ratio form follows the
+Basel guidance on the relative and absolute change in default probability and that the threefold backstop is a supervisory expectation of the European Banking Authority and
+not part of IFRS 9, as the introduction of this module says; the schedule, the floor and the ratio are policy parameters the caller supplies.
 
 ### `riskvalidation.provisions.staging.allocate_stages`
 
@@ -341,6 +396,25 @@ def ecl_scenario(marginal_pd: np.ndarray, lgd: np.ndarray, ead: np.ndarray, eir:
 - Golden: `q = [0.01, 0.01]`, `months = [6, 12]`, `lgd = 0.4`, `ead = 100000`, `eir = 0`: `horizon_months = 12` gives 800.0,
   `horizon_months = 6` gives 400.0.
 
+The expected credit loss of an exposure in one scenario over a horizon is the sum of the discounted marginal losses (report equation `prov-ecl`, subsection "IFRS 9 expected credit
+loss engine"):
+
+```math
+\begin{aligned}
+\mathrm{ECL}_{i,s}(T)&=\sum_{t=1}^{T} q^{D}_{i,s}(t)\,\mathrm{LGD}_{i,s}(t)\,\mathrm{EAD}_{i,s}(t)\,DF_i(t),
+\\ DF_i(t)&=(1+r_i)^{-\delta(t)/12},\quad \delta(t)=m_t-\tfrac12\Delta_t
+\end{aligned}
+```
+
+where $`q^{D}(t)`$ is the default incidence of period $`t`$ (the marginal probability of the identities under `from_hazard`), $`\mathrm{LGD}(t)\in[0,1]`$ the loss given default as a
+fraction of $`\mathrm{EAD}(t)`$, the exposure at default in money, $`r_i`$ the original effective interest rate per year, $`m_t`$ the end month of period $`t`$ and $`\Delta_t`$ its length
+in months, so that $`\delta(t)`$ is the mid-period convention. Discounting is to the reporting date at the original rate. Symbols and their parameters in `ecl_scenario`: $`i`$ is
+a row of the arrays and $`s`$ the one scenario of the call; $`T`$ is `horizon_months`, so the sum runs over the periods with `months <= horizon_months`; $`q^{D}(t)`$ is
+the entry of period $`t`$ in row $`i`$ of `marginal_pd`; $`\mathrm{LGD}(t)`$ is `lgd` (a scalar, `lgd[i]` or `lgd[i, t]`); $`\mathrm{EAD}(t)`$ is `ead`, with the same shapes; $`r_i`$ is
+`eir[i]`; $`m_t`$ is the entry of period $`t`$ in `months` (the first period's $`\Delta`$ is `months[0]`, as stated under `discount_factors`); the result is `ecl[i]`. The second line
+is `discount_factors` with `convention = "mid-period"` (`delta = month - Delta/2`). The report states that the mid-period convention is a model setting and not a
+requirement of the standard.
+
 ### `riskvalidation.provisions.ecl.probability_weighted_ecl`
 
 ```python
@@ -352,6 +426,19 @@ def probability_weighted_ecl(ecl_by_scenario: np.ndarray, weights: np.ndarray) -
   mean path (property test, SDD acceptance row "IFRS 9 ECL engine"); permuting scenarios with their weights leaves it unchanged.
 - Golden (dossier 02 B.4): per unit of EAD with `LGD = 0.4`, `ecl_s = 0.4 * (0.005255059, 0.014287387, 0.073424082)` and
   `w = (0.25, 0.5, 0.25)` gives 0.010725392 (1.07%); at the mean path 0.007198979 (0.72%), each to 1e-8.
+
+The probability-weighted expected credit loss and the non-linearity index of the portfolio (report equation `prov-weighted`, subsection "IFRS 9 expected credit loss engine"):
+
+```math
+\mathrm{ECL}_i=\sum_{s=1}^{N_s}w_s\,\mathrm{ECL}_{i,s},\quad w_s\ge0,\ \sum_s w_s=1,\ N_s\ge2,\qquad
+NL=\frac{\mathrm{ECL}_{\mathrm{weighted}}}{\mathrm{ECL}(\bar m)}-1
+```
+
+where $`\bar m=\sum_s w_s m_s`$ is the weighted mean macroeconomic path and $`NL`$ the non-linearity index, the excess of the weighted loss over the loss at the mean path; with a
+convex loss in the path, Jensen's inequality gives $`\mathbb{E}[\mathrm{ECL}(M)]\ge\mathrm{ECL}(\mathbb{E}[M])`$ and so $`NL\ge0`$. Symbols and their parameters in
+`probability_weighted_ecl`: $`s`$ indexes the scenarios and $`N_s`$ is $`S`$, at least 2; $`w_s`$ is `weights[s]` (validated per the Conventions); $`\mathrm{ECL}_{i,s}`$ is
+`ecl_by_scenario[s, i]`; $`\mathrm{ECL}_i`$ is `result[i]`. In `non_linearity_index`, $`\mathrm{ECL}_{\mathrm{weighted}}`$ is `ecl_weighted`, $`\mathrm{ECL}(\bar m)`$ is
+`ecl_at_mean_path` and $`NL`$ is the result, which is the C06 `non_linearity.index`.
 
 ### `riskvalidation.provisions.ecl.stage3_ecl`
 
@@ -407,6 +494,8 @@ def non_linearity_index(ecl_weighted: float, ecl_at_mean_path: float) -> float: 
   denominator is not positive. This is the C06 `non_linearity.index`.
 - Invariants: `NL >= 0` in the convex regime; `NL = 0` when the weighted and mean-path values coincide.
 - Golden (PD level, dossier 02 B.4): `non_linearity_index(0.026813479, 0.017997448) = 0.4898489` (0.48985 rounded), ratio 1.49, to 1e-6.
+
+Its equation, the second part of the report equation `prov-weighted`, is under `probability_weighted_ecl` above.
 
 ### `riskvalidation.provisions.ecl.weight_sensitivity`
 
@@ -532,6 +621,18 @@ def allowance_rollforward(stage: str, opening: float, movements: Mapping[str, fl
   of the Conventions (`1e-6 * max(1, G)`), judged by `check_identities`, never by the row; movement order is preserved; the allowance of
   stage1 to stage3 is not negative (only POCI may be, 5.5.14).
 - Golden: `opening = 1000`, movements `{originations: 200, write-off: -50}`, `closing = 1150` gives `residual = 0`.
+
+The roll-forward residual of a stage (the equation of the report subsection "Reconciliation identities, overlays apart and three provisioning regimes on one portfolio" in
+`sections/17-proposed.tex`, which also states the identity for the gross carrying amount): the closing amount less the opening amount and the movement lines,
+
+```math
+r_{s}=A^{\mathrm{close}}_{s}-\Big(A^{\mathrm{open}}_{s}+\sum_{\ell} m_{s,\ell}\Big)
+```
+
+which must vanish within a tolerance relative to the gross carrying amount of the book. Symbols and their parameters in `allowance_rollforward`: $`s`$ is `stage`;
+$`A^{\mathrm{open}}_{s}`$ is `opening`; $`A^{\mathrm{close}}_{s}`$ is `closing`; $`m_{s,\ell}`$ is the signed amount of the movement line $`\ell`$, an entry of `movements` keyed by its
+`line_id`; $`r_{s}`$ is `residual`, which is the difference itself and never a tolerance-adjusted value. The tolerance of the report is relative to the book; the tolerance
+basis of this contract is `1e-6 * max(1, G)`, stated in the Conventions, and is what `check_identities` applies.
 
 ### `riskvalidation.provisions.reconciliation.gca_rollforward`
 
@@ -740,6 +841,20 @@ def b1_individual_provision(eap: float, ea: float, category: str, guarantor_cate
 - Invariants: `0 <= ea <= eap`; `ea = 0` gives `eap * pe`; guarantees are never deducted from the exposure.
 - Golden: `eap = 1000`, `ea = 0`, `A4` gives 17.5; `eap = 1000`, `ea = 400`, debtor `A4`, guarantor `A1` gives 10.644.
 
+The provision factor of the standard methods is the product of a probability of default and a loss given default read from the regulator's tables, and the debtor's provision splits
+off the guaranteed part (report equation `prov-b1`, subsection "Chilean CMF Chapter B-1 provisions"):
+
+```math
+PE=PI\cdot PDI,\qquad \mathrm{Provision}_{\mathrm{debtor}}=(EAP-EA)\,PI\,PDI+EA\,PI_{\mathrm{aval}}\,PDI_{\mathrm{aval}}
+```
+
+where $`PI`$ is the probability of default and $`PDI`$ the loss given default of the debtor's category, $`PE`$ the provision factor, $`EAP`$ the exposure subject to provisions (loans and
+contingent credits less collateral at realisable value) and $`EA`$ the guaranteed part, which is split off and provisioned at the guarantor's $`PI`$ and $`PDI`$. Symbols and their
+parameters in `b1_individual_provision`: $`EAP`$ is `eap`; $`EA`$ is `ea`; $`PI`$ and $`PDI`$ are the first two entries of `b1_individual_category(category)`; $`PI_{\mathrm{aval}}`$ and
+$`PDI_{\mathrm{aval}}`$ are the same entries for `guarantor_category`; $`\mathrm{Provision}_{\mathrm{debtor}}`$ is the result. $`PE=PI\cdot PDI`$ is the third entry `pe` of
+`b1_individual_category` and the `pe = pi * pdi` invariant of every `b1_*_pe` function, to the table's own rounding stated in the introduction of this module. All parameters are
+decimals in the engine, while the regulator's tables print per cent.
+
 ### `riskvalidation.provisions.local_cl.b1_default_provision`
 
 ```python
@@ -752,6 +867,17 @@ def b1_default_provision(exposure: float, recoverable: float) -> tuple[float, st
   bounds inclusive.
 - Invariants: `provision` nondecreasing in `exposure - recoverable`; `0 <= R <= E` else `ValueError`.
 - Golden: `E = 1000`, `R = 700` gives `(0.30, "C3", 250.0)`; `TPE = 0.03` gives C1; `TPE = 0.80` gives C5; `TPE = 0.81` gives C6.
+
+For debtors in default the expected loss rate and the provision are (report equation `prov-b1-default`, same subsection):
+
+```math
+TPE=\frac{E-R}{E},\qquad \mathrm{Provision}=E\cdot PP(TPE)
+```
+
+with $`E`$ the exposure, $`R`$ the amount recoverable from collateral and collection, and $`PP`$ a step function of $`TPE`$ with six categories, upper bounds inclusive. Symbols and
+their parameters in `b1_default_provision`: $`E`$ is `exposure`; $`R`$ is `recoverable`; $`TPE`$ is the first entry `tpe` of the result (rounded to 1e-9 before any bucket
+comparison); $`PP(TPE)`$ is the percentage of the bucket the second entry `category` names (C1 to C6, with the percentages and bounds listed in the Units line above); the
+provision is the third entry.
 
 ### `riskvalidation.provisions.local_cl.b1_mortgage_pe`
 
@@ -908,6 +1034,16 @@ def annex9_doubtful_coverage(segment: str, days_past_due: int) -> float: ...
 - Invariants: nondecreasing in age; 1.0 above 639 days for every segment.
 - Golden: `("B.1.1", 150) = 0.45`; `("B.1.1", 91) = 0.45`; `("B.1.1", 670) = 1.0`; `("B.2", 243) = 0.65`; `("A.2.3", 122) = 0.35`; `("B.1.1", 90)` raises.
 
+The regulation counts months and the engine converts them once into days (report equation `prov-annex9-days`, subsection "Banco de Espana Annex 9 coverage tables"):
+
+```math
+d_m=\operatorname{round}(30.4375\,m),\qquad m\in\lbrace 6,9,12,15,18,21\rbrace
+```
+
+where $`30.4375`$ is the mean length of a month in days and the convention is Contraste's, which a bank's own day count overrides in the caller. Symbols and their parameters in
+`annex9_doubtful_coverage`: $`m`$ is the age bound in months of point 140; $`d_m`$ is the inclusive upper bound in days of a bucket, the entries `bde.doubtful_bucket_upper_days`
+carry; `days_past_due` is compared with these bounds, and the report adds that an account at 90 days or fewer is not doubtful by arrears, so the function raises.
+
 ### `riskvalidation.provisions.local_es.annex9_category_to_stage`
 
 ```python
@@ -932,6 +1068,19 @@ def annex9_coverage(segment: str, category: str, ead: float, adjusted_guarantee_
   call with `days_past_due` missing or at most 90 raises `ValueError`, and the caller reports the account as not evaluated.
 - Invariants: `0 <= coverage <= EAD`; nondecreasing in `ead`; with full guarantee cover the result is 0.
 - Golden: `("B.1.1", "normal", 100000, [40000]) = 0.007 * 60000 = 420.0`.
+
+The coverage of an operation is the coverage percentage applied to the amount not covered by effective guarantees (report equation `prov-annex9`, subsection "Banco de Espana
+Annex 9 coverage tables"; `Cobertura` and `ValorAjustado` are the names the report gives the coverage and the adjusted guarantee value):
+
+```math
+\mathrm{Cobertura}_j=c_{s,k}\cdot\max\Bigl(0,\ \mathrm{EAD}_j-\sum_{g}\mathrm{ValorAjustado}_g\Bigr)
+```
+
+where $`c_{s,k}`$ is the coverage percentage for segment $`s`$ and category or arrears bucket $`k`$, $`\mathrm{EAD}_j`$ the exposure and $`\mathrm{ValorAjustado}_g`$ the adjusted value of the
+effective guarantee $`g`$. Point 144 gives $`c`$ for normal and special-watch risk and point 140 gives $`c`$ for doubtful risk. Symbols and their parameters in `annex9_coverage`:
+$`c_{s,k}`$ is `annex9_normal_coverage(segment, category)` or, for `doubtful`, `annex9_doubtful_coverage(segment, days_past_due)`; $`\mathrm{EAD}_j`$ is `ead`;
+$`\mathrm{ValorAjustado}_g`$ are the entries of `adjusted_guarantee_values`; the $`\max`$ term is `annex9_uncovered_amount(ead, adjusted_guarantee_values)`; $`\mathrm{Cobertura}_j`$ is
+the result, and `written-off` returns 0 as stated above. The engine holds every coefficient as a decimal of the uncovered amount, while the regulation prints per cent.
 
 ## Golden values summary
 

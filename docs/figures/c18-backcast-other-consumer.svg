@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 454" width="720" height="454" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C18: other consumer charge-offs, back-cast 2020 to 2025</title>
+  <desc id="de">Net charge-off rate of other consumer by quarter, 2020 to 2025, as a decimal share of the balance: the rate predicted out of time by the satellite fitted to 2019 and the realised rate. The prediction peaks at 0.0257 in 2020-06-30 and the realised rate at 0.0123 in 2025-09-30; the root mean squared error is 0.0051.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
+  <text class="tt" x="16" y="26">C18: other consumer charge-offs, back-cast 2020 to 2025</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="300" x2="696" y2="300"/>
+  <text class="tk" x="66" y="303.5" text-anchor="end">0.005</text>
+  <line class="gr" x1="74" y1="250" x2="696" y2="250"/>
+  <text class="tk" x="66" y="253.5" text-anchor="end">0.010</text>
+  <line class="gr" x1="74" y1="200" x2="696" y2="200"/>
+  <text class="tk" x="66" y="203.5" text-anchor="end">0.015</text>
+  <line class="gr" x1="74" y1="150" x2="696" y2="150"/>
+  <text class="tk" x="66" y="153.5" text-anchor="end">0.020</text>
+  <line class="gr" x1="74" y1="100" x2="696" y2="100"/>
+  <text class="tk" x="66" y="103.5" text-anchor="end">0.025</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">0.030</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">2020</text>
+  <line class="gr" x1="177.86" y1="50" x2="177.86" y2="350"/>
+  <text class="tk" x="177.86" y="366" text-anchor="middle">2021</text>
+  <line class="gr" x1="281.43" y1="50" x2="281.43" y2="350"/>
+  <text class="tk" x="281.43" y="366" text-anchor="middle">2022</text>
+  <line class="gr" x1="385" y1="50" x2="385" y2="350"/>
+  <text class="tk" x="385" y="366" text-anchor="middle">2023</text>
+  <line class="gr" x1="488.57" y1="50" x2="488.57" y2="350"/>
+  <text class="tk" x="488.57" y="366" text-anchor="middle">2024</text>
+  <line class="gr" x1="592.43" y1="50" x2="592.43" y2="350"/>
+  <text class="tk" x="592.43" y="366" text-anchor="middle">2025</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">2026</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Quarter end</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Net charge-off rate (decimal)</text>
+  <g clip-path="url(#pl)">
+  <path class="ls0" fill="none" stroke-width="2" stroke-linejoin="round" d="M99.54 249.94 L125.36 92.66 L151.47 158.18 L177.57 247.59 L203.11 256.58 L228.93 262.62 L255.04 270.69 L281.14 274.81 L306.68 274.27 L332.5 266.24 L358.61 259.08 L384.72 253.07 L410.25 249.14 L436.08 244.43 L462.18 239.66 L488.29 236.79 L514.11 233.44 L539.93 226.2 L566.04 223.73 L592.14 223.74 L617.68 219.22 L643.5 212.55 L669.61 213.72 L695.72 212.89"/>
+  <circle class="fs0" cx="99.54" cy="249.94" r="2.6"/>
+  <circle class="fs0" cx="125.36" cy="92.66" r="2.6"/>
+  <circle class="fs0" cx="151.47" cy="158.18" r="2.6"/>
+  <circle class="fs0" cx="177.57" cy="247.59" r="2.6"/>
+  <circle class="fs0" cx="203.11" cy="256.58" r="2.6"/>
+  <circle class="fs0" cx="228.93" cy="262.62" r="2.6"/>
+  <circle class="fs0" cx="255.04" cy="270.69" r="2.6"/>
+  <circle class="fs0" cx="281.14" cy="274.81" r="2.6"/>
+  <circle class="fs0" cx="306.68" cy="274.27" r="2.6"/>
+  <circle class="fs0" cx="332.5" cy="266.24" r="2.6"/>
+  <circle class="fs0" cx="358.61" cy="259.08" r="2.6"/>
+  <circle class="fs0" cx="384.72" cy="253.07" r="2.6"/>
+  <circle class="fs0" cx="410.25" cy="249.14" r="2.6"/>
+  <circle class="fs0" cx="436.08" cy="244.43" r="2.6"/>
+  <circle class="fs0" cx="462.18" cy="239.66" r="2.6"/>
+  <circle class="fs0" cx="488.29" cy="236.79" r="2.6"/>
+  <circle class="fs0" cx="514.11" cy="233.44" r="2.6"/>
+  <circle class="fs0" cx="539.93" cy="226.2" r="2.6"/>
+  <circle class="fs0" cx="566.04" cy="223.73" r="2.6"/>
+  <circle class="fs0" cx="592.14" cy="223.74" r="2.6"/>
+  <circle class="fs0" cx="617.68" cy="219.22" r="2.6"/>
+  <circle class="fs0" cx="643.5" cy="212.55" r="2.6"/>
+  <circle class="fs0" cx="669.61" cy="213.72" r="2.6"/>
+  <circle class="fs0" cx="695.72" cy="212.89" r="2.6"/>
+  <path class="ls1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4" d="M99.54 257 L125.36 258 L151.47 294 L177.57 295 L203.11 296 L228.93 321 L255.04 320 L281.14 314 L306.68 307 L332.5 303 L358.61 286 L384.72 263 L410.25 269 L436.08 246 L462.18 245 L488.29 236 L514.11 234 L539.93 231 L566.04 231 L592.14 232 L617.68 228 L643.5 230 L669.61 227 L695.72 229"/>
+  <circle class="fs1" cx="99.54" cy="257" r="2.6"/>
+  <circle class="fs1" cx="125.36" cy="258" r="2.6"/>
+  <circle class="fs1" cx="151.47" cy="294" r="2.6"/>
+  <circle class="fs1" cx="177.57" cy="295" r="2.6"/>
+  <circle class="fs1" cx="203.11" cy="296" r="2.6"/>
+  <circle class="fs1" cx="228.93" cy="321" r="2.6"/>
+  <circle class="fs1" cx="255.04" cy="320" r="2.6"/>
+  <circle class="fs1" cx="281.14" cy="314" r="2.6"/>
+  <circle class="fs1" cx="306.68" cy="307" r="2.6"/>
+  <circle class="fs1" cx="332.5" cy="303" r="2.6"/>
+  <circle class="fs1" cx="358.61" cy="286" r="2.6"/>
+  <circle class="fs1" cx="384.72" cy="263" r="2.6"/>
+  <circle class="fs1" cx="410.25" cy="269" r="2.6"/>
+  <circle class="fs1" cx="436.08" cy="246" r="2.6"/>
+  <circle class="fs1" cx="462.18" cy="245" r="2.6"/>
+  <circle class="fs1" cx="488.29" cy="236" r="2.6"/>
+  <circle class="fs1" cx="514.11" cy="234" r="2.6"/>
+  <circle class="fs1" cx="539.93" cy="231" r="2.6"/>
+  <circle class="fs1" cx="566.04" cy="231" r="2.6"/>
+  <circle class="fs1" cx="592.14" cy="232" r="2.6"/>
+  <circle class="fs1" cx="617.68" cy="228" r="2.6"/>
+  <circle class="fs1" cx="643.5" cy="230" r="2.6"/>
+  <circle class="fs1" cx="669.61" cy="227" r="2.6"/>
+  <circle class="fs1" cx="695.72" cy="229" r="2.6"/>
+  </g>
+  <line class="ls0" stroke-width="2" x1="74" y1="402" x2="96" y2="402"/>
+  <text class="lb lg" x="102" y="406">Predicted by the satellite</text>
+  <line class="ls1" stroke-width="2" stroke-dasharray="7 4" x1="295.6" y1="402" x2="317.6" y2="402"/>
+  <text class="lb lg" x="323.6" y="406">Realised</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C18/baseline.json, sha256 a4625043cdf3</text>
+</svg>

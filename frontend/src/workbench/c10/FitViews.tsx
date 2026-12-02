@@ -129,7 +129,7 @@ export function CorrelationView({ sel }: { sel: C10Sel | null }) {
     { id: 'maximum-likelihood', pd: ml.pd, rho: ml.rho, method: ml.interval_method, extra: pick({ en: `log-likelihood ${formatNumber(ml.log_likelihood, 'en', { digits: 4 })}, ${ml.converged ? 'converged' : 'did not converge'}`, es: `log-verosimilitud ${formatNumber(ml.log_likelihood, 'es', { digits: 4 })}, ${ml.converged ? 'convergió' : 'no convergió'}` }, lang) },
     { id: 'moments', pd: mo.pd, rho: mo.rho, method: mo.interval_method, extra: pick({ en: `${count(mo.n_bootstrap, 'en')} bootstrap samples`, es: `${count(mo.n_bootstrap, 'es')} muestras de remuestreo` }, lang) },
   ];
-  const marks = rows.map((r) => ({ x: r.rho.estimate, label: { en: `${text(MARK_SHORT, r.id).en} ${formatNumber(r.rho.estimate, 'en', { percent: true, decimals: 1 })}`, es: `${text(MARK_SHORT, r.id).es} ${formatNumber(r.rho.estimate, 'es', { percent: true, decimals: 1 })}` } }));
+  const marks = rows.map((r) => ({ x: r.rho.estimate, label: { en: `${text(MARK_SHORT, r.id).en} ${formatNumber(r.rho.estimate, 'en', { percent: true, decimals: 2 })}`, es: `${text(MARK_SHORT, r.id).es} ${formatNumber(r.rho.estimate, 'es', { percent: true, decimals: 2 })}` } }));
   return (
     <ViewsRow>
       <PlotCard
@@ -145,7 +145,7 @@ export function CorrelationView({ sel }: { sel: C10Sel | null }) {
           chart={
             <UPlotChart
               height="fill"
-              x={{ values: p.rho, label: { en: 'Asset correlation', es: 'Correlación de activos' }, format: { percent: true, decimals: 1 } }}
+              x={{ values: p.rho, label: { en: 'Asset correlation', es: 'Correlación de activos' }, format: { percent: true, decimals: 2 } }}
               y={{ label: LIKELIHOOD_TITLE, format: { decimals: 2 } }}
               series={[{ label: { en: 'Profile log-likelihood', es: 'Log-verosimilitud perfilada' }, values: p.log_likelihood, color: '--color-accent', width: 2.4 }]}
               yMarks={[{ y: p.cutoff, label: { en: cutoffLabel(formatNumber(p.cutoff, 'en', { digits: 4 }), 'en'), es: cutoffLabel(formatNumber(p.cutoff, 'es', { digits: 4 }), 'es') }, tone: 'warn' }]}

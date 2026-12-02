@@ -23,6 +23,21 @@ import { TableBox } from '../TableBox';
 type Lang = 'en' | 'es';
 const NA: BiText = { en: formatNumber(null, 'en'), es: formatNumber(null, 'es') };
 export const cell = (v: number | null | undefined, lang: Lang) => formatNumber(v, lang, { decimals: 0 });
+/**
+ * The decimals one drawing or one column of amounts prints (E13 ruling 10, R4 D01: "700" beside the mark "699.5"): the decimals that give the
+ * smallest nonzero amount of the set four significant digits (the precision of the shell's money marks), never negative and at most three, the
+ * same for every amount of the set, so neighbours differ where they differ. A set of thousands stays whole dollars.
+ */
+export function amountDecimals(values: ReadonlyArray<number | null | undefined>): number {
+  const nonzero = values.filter((v): v is number => typeof v === 'number' && Number.isFinite(v) && v !== 0).map(Math.abs);
+  if (nonzero.length === 0) return 0;
+  return Math.min(3, Math.max(0, 3 - Math.floor(Math.log10(Math.min(...nonzero)))));
+}
+/** The formatter of one drawing's or column's amounts: every amount of `values` printed with the decimals `amountDecimals` states. */
+export function cellsOf(values: ReadonlyArray<number | null | undefined>): (v: number | null | undefined, lang: Lang) => string {
+  const decimals = amountDecimals(values);
+  return (v, lang) => formatNumber(v, lang, { decimals });
+}
 export const digits = (v: number | null | undefined, lang: Lang) => formatNumber(v, lang, { digits: 4 });
 export const SHARE = (v: number | null | undefined, lang: Lang) => formatNumber(v, lang, { percent: true, decimals: 2 });
 /** Years on a time axis or in a cell: 0.25, 1, 10. */
@@ -148,6 +163,7 @@ export function C12TestsView({ sel }: { sel: C12Sel | null }) {
               />
             }
           >
+            <div className="ct-c12-tests-table">
             <table className="caos-table ct-wrap-head" data-table="tests">
               <thead>
                 <tr>
@@ -176,6 +192,7 @@ export function C12TestsView({ sel }: { sel: C12Sel | null }) {
                 })}
               </tbody>
             </table>
+            </div>
           </ChartOverTable>
         )}
       </PlotCard>
@@ -282,8 +299,8 @@ const NAMED_TEXT: Record<string, Bi> = {
   csa_threshold: { en: 'CSA threshold', es: 'Umbral del CSA' },
   csa_minimum_transfer_amount: { en: 'CSA minimum transfer amount', es: 'Monto mínimo de transferencia del CSA' },
   csa_independent_amount: { en: 'CSA independent amount', es: 'Monto independiente del CSA' },
-  mpor_business_days_short: { en: 'Margin period of risk, short', es: 'Periodo de riesgo de margen, corto' },
-  mpor_business_days_long: { en: 'Margin period of risk, long', es: 'Periodo de riesgo de margen, largo' },
+  mpor_business_days_short: { en: 'Margin period of risk, short', es: 'Período de riesgo de margen, corto' },
+  mpor_business_days_long: { en: 'Margin period of risk, long', es: 'Período de riesgo de margen, largo' },
   counterparty_spread: { en: 'Counterparty spread, synthetic', es: 'Diferencial de la contraparte, sintético' },
   counterparty_lgd: { en: 'Counterparty loss given default', es: 'Pérdida dado el incumplimiento de la contraparte' },
   bank_spread: { en: 'Own spread of the bank', es: 'Diferencial propio del banco' },
@@ -295,7 +312,7 @@ const NAMED_TEXT: Record<string, Bi> = {
   wwr_b_grid: { en: 'Grid of the wrong-way parameter b', es: 'Grilla del parámetro b de correlación adversa' },
   im_quantile: { en: 'Quantile of the initial margin', es: 'Cuantil del margen inicial' },
   im_horizon_calendar_days: { en: 'Horizon of the initial margin', es: 'Horizonte del margen inicial' },
-  im_mpor_calendar_days: { en: 'Margin period of the initial margin', es: 'Periodo de margen del margen inicial' },
+  im_mpor_calendar_days: { en: 'Margin period of the initial margin', es: 'Período de margen del margen inicial' },
   im_regression_order: { en: 'Order of the initial margin regression', es: 'Orden de la regresión del margen inicial' },
   ba_cva_sector: { en: 'Sector of the counterparty (BA-CVA)', es: 'Sector de la contraparte (BA-CVA)' },
   ba_cva_rating: { en: 'Rating class of the counterparty (BA-CVA)', es: 'Clase de calificación de la contraparte (BA-CVA)' },
@@ -407,7 +424,7 @@ export function C12ContextView({ sel }: { sel: C12Sel | null }) {
           <dt>{pick({ en: 'Wrong-way variant', es: 'Variante de correlación adversa' }, lang)}</dt>
           <dd>{pick({ en: 'It has no ORE reconciliation: ORE\'s wrong-way example is a different model.', es: 'No tiene conciliación con ORE: el ejemplo de correlación adversa de ORE es otro modelo.' }, lang)}</dd>
           <dt>{pick({ en: 'Units', es: 'Unidades' }, lang)}</dt>
-          <dd>{pick({ en: 'Money in USD, rates as decimals with continuous compounding, time in years from the curve date, the margin period in business days.', es: 'Dinero en USD, tasas como decimales con capitalización continua, tiempo en años desde la fecha de la curva, el periodo de margen en días hábiles.' }, lang)}</dd>
+          <dd>{pick({ en: 'Money in USD, rates as decimals with continuous compounding, time in years from the curve date, the margin period in business days.', es: 'Dinero en USD, tasas como decimales con capitalización continua, tiempo en años desde la fecha de la curva, el período de margen en días hábiles.' }, lang)}</dd>
         </dl>
       </PlotCard>
       <PlotCard title={{ en: 'The swap book', es: 'La cartera de permutas' }} {...card} note={{ en: 'The netting set holds the swaps above; the single-swap variant holds the first. Notional, fixed rate, maturity and side are conventions of the case.', es: 'El conjunto de neteo tiene las permutas de arriba; la variante de una sola permuta tiene la primera. Nocional, tasa fija, vencimiento y lado son convenciones del caso.' }}>

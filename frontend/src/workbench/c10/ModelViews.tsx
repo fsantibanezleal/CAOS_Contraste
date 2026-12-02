@@ -38,7 +38,7 @@ export function LadderView({ sel }: { sel: C10Sel | null }) {
   const ran = (id: string, planned: number | null, evaluated?: boolean): { n: number | null; why: BiText | undefined } => {
     const rung = o ? rungOf(o, id) : undefined;
     // a document without rungs of its own (a simulator grid) draws a rung no variant runs as not run, never its plan (R2b c11 B4)
-    if (!rung && evaluated === false) return { n: null, why: { en: 'Not run: no variant evaluates this rung.', es: 'No corre: ninguna variante evalúa este escalón.' } };
+    if (!rung && evaluated === false) return { n: null, why: { en: 'Not run: no variant evaluates this rung.', es: 'No corre: ninguna variante evalúa este peldaño.' } };
     if (!rung) return { n: planned, why: planned === null ? ({ en: 'Analytic: no scenarios.', es: 'Analítico: sin escenarios.' } as BiText) : undefined };
     if (!rung.evaluated) return { n: null, why: { en: noteText(rung.reason, 'en'), es: noteText(rung.reason, 'es') } };
     return { n: rung.simulation?.n_scenarios ?? null, why: rung.simulation ? undefined : ({ en: 'Analytic: no scenarios.', es: 'Analítico: sin escenarios.' } as BiText) };
@@ -52,17 +52,17 @@ export function LadderView({ sel }: { sel: C10Sel | null }) {
         {...card}
         note={{
           en: 'From the infinitely granular approximation to the sampled and recursive models: each rung is a function of the engine with its reference and its inputs. The bars are the Monte Carlo scenarios of the sampled rungs; an analytic rung has none, so its bar reads not available.',
-          es: 'De la aproximación infinitamente granular a los modelos muestreados y recursivos: cada escalón es una función del motor con su referencia y sus entradas. Las barras son los escenarios de Monte Carlo de los escalones muestreados; un escalón analítico no tiene, así que su barra dice no disponible.',
+          es: 'De la aproximación infinitamente granular a los modelos muestreados y recursivos: cada peldaño es una función del motor con su referencia y sus entradas. Las barras son los escenarios de Monte Carlo de los peldaños muestreados; un peldaño analítico no tiene, así que su barra dice no disponible.',
         }}
       >
         <ChartOverTable
           chartMin={barMin(data.length)}
-          chart={<BarChart title={{ en: 'Monte Carlo scenarios by rung', es: 'Escenarios de Monte Carlo por escalón' }} height="fill" orientation="horizontal" data={data} axis={{ label: { en: 'Scenarios', es: 'Escenarios' }, format: { decimals: 0 } }} />}
+          chart={<BarChart title={{ en: 'Monte Carlo scenarios by rung', es: 'Escenarios de Monte Carlo por peldaño' }} height="fill" orientation="horizontal" data={data} axis={{ label: { en: 'Scenarios', es: 'Escenarios' }, format: { decimals: 0 } }} />}
         >
           <table className="caos-table ct-wrap-head" data-table="c10-ladder">
             <thead>
               <tr>
-                <th className="ct-text">{pick({ en: 'Rung', es: 'Escalón' }, lang)}</th>
+                <th className="ct-text">{pick({ en: 'Rung', es: 'Peldaño' }, lang)}</th>
                 <th className="ct-text">{pick({ en: 'Method', es: 'Método' }, lang)}</th>
                 <th className="ct-text ct-wide-only">{pick({ en: 'Estimator', es: 'Estimador' }, lang)}</th>
                 <th className="ct-wide-only">{pick({ en: 'Scenarios', es: 'Escenarios' }, lang)}</th>
@@ -79,7 +79,7 @@ export function LadderView({ sel }: { sel: C10Sel | null }) {
                   <td className="ct-text ct-wide-only">{pick(text(ESTIMATOR_KIND_TEXT, r.estimator), lang)}</td>
                   <td className="ct-text ct-wide-only" data-na={ran(r.id, r.n_scenarios, r.evaluated).n === null ? 'true' : undefined}>{ran(r.id, r.n_scenarios, r.evaluated).n === null ? (ran(r.id, r.n_scenarios, r.evaluated).why ? pick(ran(r.id, r.n_scenarios, r.evaluated).why as BiText, lang) : formatNumber(null, lang)) : count(ran(r.id, r.n_scenarios).n as number, lang)}</td>
                   {/* a rung that does not run calls no engine function: the planned one is not named (R4 c12 m-N3) */}
-                  <td className="ct-text ct-wide-only" translate="no">{r.evaluated === false ? <span translate="yes">{pick({ en: 'none: the rung does not run', es: 'ninguna: el escalón no corre' }, lang)}</span> : <code>{r.engine_function}</code>}</td>
+                  <td className="ct-text ct-wide-only" translate="no">{r.evaluated === false ? <span translate="yes">{pick({ en: 'none: the rung does not run', es: 'ninguna: el peldaño no corre' }, lang)}</span> : <code>{r.engine_function}</code>}</td>
                   <td className="ct-text">{markRefs(referenceNote(r.reference, lang), lang)}</td>
                   {/* the variant's own calibration of the rung (each loan type fits its own PD and correlation); the fit's ladder only when the variant has none (R3 c11 B1) */}
                   {/* a simulator grid has no rungs of its own: it runs the LHP estimators only, so the LHP rung takes the generator's known PD and

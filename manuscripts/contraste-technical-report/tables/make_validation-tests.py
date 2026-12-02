@@ -10,7 +10,9 @@ engine's own documentation (``--engine-docs``). Nothing is typed in the LaTeX. T
 
 Run from the repository root::
 
-    E:/_venvs/contraste-u16-i/Scripts/python.exe manuscripts/contraste-technical-report/tables/make_validation-tests.py \
+    <pipeline python> manuscripts/contraste-technical-report/tables/make_validation-tests.py \
+
+(``<pipeline python>`` is the interpreter of the product's ``.venv-pipeline``.)
         --engine-docs <riskvalidation repository>/docs
 
 Without ``--engine-docs`` (or the environment variable ``RISKVALIDATION_DOCS``) the two tables read from the engine's

@@ -318,7 +318,7 @@
        "P1-scorecard"
       ],
       "tag": "doc",
-      "basis": "the existing rungs of the C01 ladder, champion P1-scorecard (docs/cases/C03.md:32)"
+      "basis": "the existing rungs of the C01 ladder, champion P1-scorecard (docs/cases/C03.md#formalization)"
      }
     ]
    }
@@ -980,7 +980,7 @@
      "literal": 4,
      "graded": 3,
      "tag": "doc",
-     "basis": "impact.champion_fz0_* and eligible_models; the Basel traffic light is named at docs/cases/C11.md:131",
+     "basis": "impact.champion_fz0_* and eligible_models; the Basel traffic light is named at docs/cases/C11.md#the-traffic-light",
      "pointer": "data/derived/C11/rates-2022.json#/impact"
     },
     "decision_criticality": {
@@ -1150,7 +1150,7 @@
      "literal": 4,
      "graded": 3,
      "tag": "doc",
-     "basis": "impact.share_caught and share_desk_over_limit_99; FRTB desk eligibility (docs/cases/C13.md:8)",
+     "basis": "impact.share_caught and share_desk_over_limit_99; FRTB desk eligibility (docs/cases/C13.md#executive-brief, docs/cases/C13.md#why-this-case-exists)",
      "pointer": "data/derived/C13/missing-basis.json#/impact"
     },
     "decision_criticality": {
@@ -1325,7 +1325,7 @@
      "literal": 4,
      "graded": 4,
      "tag": "doc",
-     "basis": "impact.delta_eve and delta_nii against the CMF thresholds (docs/cases/C15.md:15-22)",
+     "basis": "impact.delta_eve and delta_nii against the CMF thresholds (docs/cases/C15.md#executive-brief)",
      "pointer": "data/derived/C15/long-uf.json#/impact"
     },
     "decision_criticality": {

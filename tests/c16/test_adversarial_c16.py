@@ -284,7 +284,12 @@ def test_adversarial_an_edited_results_block_is_found():
     docs = list(committed_documents().values())
     text = (ROOT / "docs" / "cases" / "C16.md").read_text(encoding="utf-8")
     assert page.findings(text, *docs) == []
-    assert page.findings(text.replace("survives", "survived", 1), *docs) != []
+    # the edit is planted inside the generated block: the page's own prose above it may hold the same word (it did from 1.01.001,
+    # where a figure's paragraph says a curve "survives its horizon", and the plant then changed nothing the generator writes)
+    begin = text.index("<!-- c16-results:begin -->")
+    planted = text[:begin] + text[begin:].replace("survives", "survived", 1)
+    assert planted != text
+    assert page.findings(planted, *docs) != []
 
 
 def test_adversarial_a_rebake_that_differs_by_one_byte_is_found(tmp_path):

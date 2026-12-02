@@ -28,6 +28,9 @@ export function windowTone(window: string, tests: ReadonlyArray<{ test_id: strin
   return t.light === 'green' ? 'good' : t.light === 'amber' ? 'warn' : t.light === 'red' ? 'bad' : null;
 }
 
+/** A pair of the Fed's portfolios, "Typical risk to Higher risk": the one label of the chart and the table (R5 c26 m7). */
+export const portfolioPair = (a: string, b: string): BiText => ({ en: `${text(PORTFOLIO_TEXT, a).en} to ${text(PORTFOLIO_TEXT, b).en}`, es: `${text(PORTFOLIO_TEXT, a).es} a ${text(PORTFOLIO_TEXT, b).es}` });
+
 export function RealDriftView({ sel }: { sel: C20Sel | null }) {
   const lang = useShellLang();
   const card = useCard(sel?.data.variant);
@@ -35,8 +38,7 @@ export function RealDriftView({ sel }: { sel: C20Sel | null }) {
   const o = asKind(sel, 'shift');
   if (!o) return <NotInVariant sel={sel} title={TITLE_REAL} needs="shift" />;
   const d = o.real_drift;
-  const name = (id: string) => pick(text(PORTFOLIO_TEXT, id), lang);
-  const bars = d.pairs.flatMap((p) => p.variables.map((v) => ({ id: `${p.a}-${p.b}-${v.name}`, label: { en: `${pick(inputName(v.name) ?? v.name, 'en')} (${text(PORTFOLIO_TEXT, p.a).en} to ${text(PORTFOLIO_TEXT, p.b).en})`, es: `${pick(inputName(v.name) ?? v.name, 'es')} (${text(PORTFOLIO_TEXT, p.a).es} a ${text(PORTFOLIO_TEXT, p.b).es})` }, value: v.psi })));
+  const bars = d.pairs.flatMap((p) => p.variables.map((v) => ({ id: `${p.a}-${p.b}-${v.name}`, label: { en: `${pick(inputName(v.name) ?? v.name, 'en')} (${pick(portfolioPair(p.a, p.b), 'en')})`, es: `${pick(inputName(v.name) ?? v.name, 'es')} (${pick(portfolioPair(p.a, p.b), 'es')})` }, value: v.psi })));
   const rules = RULE_OF_THUMB.map((v) => ({
     id: `rule-${v}`,
     label: { en: `Rule of thumb ${formatNumber(v, 'en', { decimals: 2 })} (convention)`, es: `Regla empírica ${formatNumber(v, 'es', { decimals: 2 })} (convención)` },
@@ -94,7 +96,7 @@ export function RealDriftView({ sel }: { sel: C20Sel | null }) {
               {d.pairs.flatMap((p) =>
                 p.variables.map((v) => (
                   <tr key={`${p.a}-${p.b}-${v.name}`} data-pair={`${p.a}-${p.b}`} data-input={v.name}>
-                    <td className="ct-text">{`${name(p.a)} / ${name(p.b)}`}</td>
+                    <td className="ct-text">{pick(portfolioPair(p.a, p.b), lang)}</td>
                     <td className="ct-text">{pick(inputName(v.name) ?? { en: v.name, es: v.name }, lang)}</td>
                     <td>{f3(v.psi, lang)}</td>
                     <td>{f3(v.csi, lang)}</td>

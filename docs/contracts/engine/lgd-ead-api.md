@@ -4,10 +4,20 @@ Owner: U6-S (unit sizing `plans/contraste/units/U6-sizing.md`, CAOS_MANAGE). Imp
 `riskvalidation.validation.lgd_ead` (repository CAOS_RiskValidation); called by the C08 and C09 bakes (U6-P2, U6-P3). The tests of
 every function are written by U6-E against this file: a function exists with exactly the signature below, and each golden value or
 invariant is a test. Changing a signature, a unit or a golden value is a breaking change (a new major version of this contract).
-Sources: dossier 04 (`wip/contraste/04-credit-risk-models-sota-2026-10-04.md`, sections F.1 to F.4 for LGD and G.1 to G.3 for EAD and
+Sources: dossier 04 (the credit-risk models dossier of 2026-10-04, in the coordination repository, sections F.1 to F.4 for LGD and G.1 to G.3 for EAD and
 CCF) and dossier 01 (`wip/contraste/01-basel-pillar1-pillar2-framework-2026-10-04.md`, section A.5 for the IRB LGD, EAD and CCF
 floors, section C for the standardised CCFs, CRE20.94 to CRE20.101); the product SDD section 4 gives the acceptance rows this contract serves ("LGD
 rungs", "CCF/EAD rungs") and section 5 the cases C03, C08 and C09.
+
+Where the mathematics is derived. The display equations of this page are transcribed, with the report's symbols, from the technical report of this repository
+(`manuscripts/contraste-technical-report/sections/09-lgd-ead.tex`: the section "Methods: loss given default and exposure at default" and its subsections "The
+loss-given-default ladder" and "Credit conversion factor and exposure at default estimators"); the report's label of each equation is given in backticks, and the
+report's macros are written out (`\mathrm{EAD}` and `\mathrm{LGD}` for its `\EAD` and `\LGD`, `\mathbb{E}` for its `\E`). Each equation stands in the section of the
+function that implements it, introduced by what it computes and followed by the mapping from its symbols to the parameters and returns of that function; the formulas
+written in code spans elsewhere on this page are the same quantities in the contract's own notation, and an equation changes no signature, unit, invariant or golden
+value. A function whose formula the report does not label as an equation carries none here. The report's estimators that run only in the pipeline (the gradient
+boosting, random forest and neural network rungs, the generator's known conversion factor and the adoption rule) are not functions of this contract and are not
+transcribed.
 
 The engine computes; it states no compliance claim. Nothing here is a Basel, CRR or EBA requirement beyond what the dossier sections
 cite; discount rates, downturn periods, thresholds and light parameters are policy parameters the caller supplies or the function
@@ -63,6 +73,15 @@ exposure field the file carries; decision D2 of `plans/contraste/units/U6-sizing
 amortising loan, so the proxy is **biased low**: the document states `lgd_proxy.exposure_field = "GrossApproval"` and `bias_direction = "downward"`. `workout_lgd` serves the workout case (and its
 golden values) the moment recovery data exists, for instance the Freddie Mac loss fields once the owner's account does.
 
+The proxy is the ratio of the report (equation `lgd-ead-proxy`, subsection "The loss-given-default ladder"); no function of this contract computes it, the C08 bake does:
+
+```math
+y_i \;=\; \frac{\mathrm{GCO}_i}{\mathrm{GA}_i}
+```
+
+with $`y_i`$ the proxy of defaulted exposure $`i`$, $`\mathrm{GCO}_i`$ the gross charge-off amount (`GrossChargeOffAmount`) and $`\mathrm{GA}_i`$ the gross approved amount
+(`GrossApproval`). A value outside $`[0, 1]`$ is kept and flagged by `range_flag`, never clipped.
+
 ## Module `riskvalidation/lgd_ead/workout.py`
 
 Realised (workout) LGD of dossier 04 F.1: for a defaulted exposure `i` with `EAD_i`, recoveries `R`, direct and indirect costs `C` and
@@ -98,6 +117,18 @@ def workout_lgd(ead: np.ndarray, times: np.ndarray, recoveries: np.ndarray, cost
 - Golden: one exposure `ead = 100`, `times = [[1, 2]]`, `recoveries = [[40, 30]]`, `costs = [[10, 0]]`, `drawings = [[0, 0]]`, `rate = 0.10`:
   `PV = 30 / 1.1 + 30 / 1.21 = 52.066116`, `LGD = 0.479339`. With `recoveries = [[5, 0]]`, `costs = [[20, 0]]`: `LGD = 1.136364` (above-one). With
   `recoveries = [[120, 0]]`, `costs = [[0, 0]]`: `LGD = -0.090909` (below-zero).
+
+The realised workout LGD of an exposure is one minus the discounted net recoveries over the exposure at default (report equation `lgd-ead-workout`, subsection "The
+loss-given-default ladder"):
+
+```math
+\mathrm{LGD}_i \;=\; 1-\frac{\sum_{t}\bigl(R_{i,t}-C_{i,t}-A_{i,t}\bigr)(1+r_i)^{-t}}{\mathrm{EAD}_i}
+```
+
+Symbols and their parameters in `workout_lgd`: $`\mathrm{EAD}_i`$ is `ead[i]`; $`t \gt 0`$ is a cash-flow time in years since default, `times[i, k]`; $`R_{i,t}`$,
+$`C_{i,t}`$ and $`A_{i,t}`$ are the recovery, the cost and the further drawing at that time, `recoveries[i, k]`, `costs[i, k]` and `drawings[i, k]` (the `Add` of the
+formula above); $`r_i`$ is the discount rate per year, `rate` (a scalar or `rate[i]`); $`\mathrm{LGD}_i`$ is the returned `result[i]`, not clipped. The report's form and the
+code-span form agree term by term, with the sum over $`t`$ written as the sum over the column index `k`.
 
 ### `riskvalidation.lgd_ead.workout.range_flag`
 
@@ -201,6 +232,15 @@ def endpoint_transform(y: np.ndarray, epsilon: float) -> np.ndarray: ...
   C08 block `endpoint_sensitivity` reports the fit at several epsilons, and `ladder[].epsilon` records the one used.
 - Golden: `endpoint_transform([0.0, 0.5, 1.0], 0.001) = [0.001, 0.5, 0.999]`.
 
+The adjustment moves the endpoints of the response inside the open unit interval (report equation `lgd-ead-endpoint`, subsection "The loss-given-default ladder"):
+
+```math
+y^{\epsilon}_i=\min\bigl(\max(y_i,\epsilon),\,1-\epsilon\bigr),\qquad \epsilon\in(0,\tfrac12)
+```
+
+Symbols and their parameters in `endpoint_transform`: $`y_i`$ is `y[i]`; $`\epsilon`$ is `epsilon`, in $`(0, 0.5)`$ as the invariant requires; $`y^{\epsilon}_i`$ is
+`result[i]`. The report notes that the beta density exists only on $`(0, 1)`$, which is why `fit_beta` applies this transform before its fit.
+
 ### `riskvalidation.lgd_ead.lgd_models.LgdFit`
 
 ```python
@@ -238,6 +278,18 @@ def fit_fractional_logit(X: np.ndarray, y: np.ndarray, names: tuple[str, ...] | 
 - Invariants: the score equation `X' (y - mu) = 0` holds to 1e-8, so with an intercept `sum(mu) = sum(y)`; predictions lie in (0, 1).
 - Golden (a saturated one-dummy model, whose estimate is the logit of each group mean): `X = [[1, 0], [1, 0], [1, 1], [1, 1]]`,
   `y = [0, 0.5, 0.5, 1.0]` gives `coefficients = [-1.098612, 2.197225]` (that is `[ln(1/3), 2 ln 3]`), and the fitted means are `[0.25, 0.75]`.
+
+The fractional logit maximises the Bernoulli quasi-likelihood (report equation `lgd-ead-fracl`, subsection "The loss-given-default ladder"), with
+$`G(z)=1/(1+e^{-z})`$ the logistic function:
+
+```math
+\ell(\beta)\;=\;\sum_{i}\Bigl[y_i\log G(x_i^{\top}\beta)+(1-y_i)\log\bigl(1-G(x_i^{\top}\beta)\bigr)\Bigr],\qquad \mathbb{E}[y\mid x]=G(x^{\top}\beta)
+```
+
+Symbols and their parameters in `fit_fractional_logit`: $`y_i`$ is `y[i]`, in the closed $`[0, 1]`$; $`x_i`$ is row `i` of `X`, which includes its intercept column; $`\beta`$ is
+`coefficients`, on the logit scale; $`G(x_i^{\top}\beta)`$ is the fitted mean $`\mu_i`$ that `predict_lgd` returns for `kind = "fractional-logit"`. The score equation
+$`X^{\top}(y-\mu)=0`$ of the invariants is the first-order condition of $`\ell`$. The same $`\ell`$ with the target $`\mathrm{EADF}=\mathrm{EAD}/L`$, clipped to $`[0, 1]`$ and counted, in place of $`y`$ is what
+`fit_direct_ead` maximises, and the same $`\ell`$ restricted to the exposures with $`y \gt 0`$ is the severity stage of `fit_hurdle`.
 
 ### `riskvalidation.lgd_ead.lgd_models.fit_beta`
 
@@ -394,6 +446,20 @@ def ccf_observations(drawn: np.ndarray, limit: np.ndarray, ead: float,
   `reference_index = [9, 12, 15, 18]` gives `undrawn = [580, 500, 440, 360]` and `ccf = [0.827586, 0.8, 0.772727, 0.722222]`: the fixed-horizon design
   (`t_d = 21`, `t_r = 9`) reads `0.827586`, the cohort design (`t_r = 12`) `0.8`.
 
+The credit conversion factor is the share of the undrawn amount drawn by the default date, and the exposure at default is its inverse (report equation `lgd-ead-ccf`,
+subsection "Credit conversion factor and exposure at default estimators"):
+
+```math
+\mathrm{CCF}\;=\;\frac{\mathrm{EAD}-E(t_r)}{L(t_r)-E(t_r)},\qquad \mathrm{EAD}\;=\;E(t_r)+\mathrm{CCF}\,\bigl(L(t_r)-E(t_r)\bigr)
+```
+
+Symbols and their parameters in `ccf_observations` (the first form) and `ead_from_ccf` (the second form): $`t_r`$ is a reference date before the default date, an entry of
+`reference_index`; $`E(t_r)`$ is the drawn amount, `drawn[ref]` (the `drawn` argument of `ead_from_ccf`); $`L(t_r)`$ is the limit, `limit[ref]` (the `limit` argument of
+`ead_from_ccf`); $`L(t_r)-E(t_r)`$ is the returned `undrawn`; $`\mathrm{EAD}`$ is `ead` in `ccf_observations` and the result of `ead_from_ccf`; $`\mathrm{CCF}`$ is the
+returned `ccf` in `ccf_observations` and the `ccf` argument of `ead_from_ccf`. The first form is defined only where the undrawn amount is positive, and the function
+returns NaN elsewhere, as the invariants state. This is the European convention (`convention.name = "eu-undrawn"`); `to_us_terms` returns the three ratios of both
+conventions.
+
 ### `riskvalidation.lgd_ead.ccf.aggregate_ccf`
 
 ```python
@@ -405,6 +471,17 @@ def aggregate_ccf(ccf: np.ndarray, undrawn: np.ndarray, aggregator: str) -> floa
 - Invariants: `mean` is the unweighted mean of the finite CCFs; `pooled` is the ratio of sums `sum(ccf * undrawn) / sum(undrawn)`, which equals
   `sum(EAD - E) / sum(L - E)`; all-NaN input raises `ValueError`. The document `ccf_by_design.rows[].estimator` names the aggregator.
 - Golden: the four observations above give `mean = 0.780634` and `pooled = 1480 / 1880 = 0.787234`.
+
+The pooled aggregator is the undrawn-weighted mean of the observed factors, the estimate that is right in currency (report equation `lgd-ead-pooled`, same subsection):
+
+```math
+\hat\theta_{\mathrm{pooled}}\;=\;\frac{\sum_k u_k\,\mathrm{CCF}_k}{\sum_k u_k}\;=\;\frac{\sum_k\bigl(\mathrm{EAD}_k-E_k\bigr)}{\sum_k\bigl(L_k-E_k\bigr)},\qquad u_k=L_k-E_k
+```
+
+Symbols and their parameters in `aggregate_ccf` with `aggregator = "pooled"`: $`k`$ runs over the finite entries of the observations; $`\mathrm{CCF}_k`$ is `ccf[k]`;
+$`u_k`$ is `undrawn[k]`; $`\hat\theta_{\mathrm{pooled}}`$ is the returned float. The middle form is the code-span form `sum(ccf * undrawn) / sum(undrawn)` and the right
+form is `sum(EAD - E) / sum(L - E)`; the two agree because $`u_k\,\mathrm{CCF}_k=\mathrm{EAD}_k-E_k`$ by the first form of the equation under `ccf_observations`. The `mean`
+aggregator is the unweighted mean of the finite factors and has no labelled equation in the report.
 
 ### `riskvalidation.lgd_ead.ccf.TreatedCcf`
 
@@ -652,6 +729,17 @@ def lgd_calibration_by_segment(realised: np.ndarray, predicted: np.ndarray, segm
 - Golden: `realised = [0.4, 0.5, 0.6]`, `predicted = [0.3, 0.3, 0.3]` gives `statistic = 3.464102`, `p_value = 0.074180` (two-sided, two degrees of freedom: `1 - t / sqrt(t^2 + 2)`), `metric = 0.2`,
   `light = "green"`.
 
+The statistic is the paired $`t`$ of the calibration gap (report equation `lgd-ead-gap`, subsection "The loss-given-default ladder"), with the interval of the mean gap:
+
+```math
+\bar d=\frac1N\sum_{i=1}^{N}(y_i-\hat y_i),\qquad t=\frac{\bar d}{s_d/\sqrt N},\qquad \bar d\pm t_{0.975,\,N-1}\,\frac{s_d}{\sqrt N}
+```
+
+with $`s_d`$ the sample standard deviation of $`d_i=y_i-\hat y_i`$. Symbols and their parameters in `lgd_calibration_by_segment`: $`y_i`$ is `realised[i]`; $`\hat y_i`$ is
+`predicted[i]`; $`N`$ is the number of observations; $`\bar d`$ is `metric` (the mean gap, `mean(d)` of the invariants); $`s_d`$ is `sd(d)` with `ddof = 1`; $`t`$ is `statistic`
+on $`N-1`$ degrees of freedom, whose two-sided tail is `p_value`; the interval is `extras["ci_low"]` and `extras["ci_high"]`. A positive gap means the model
+under-predicts. The light cut points (`alpha_amber` and `alpha_red`) are Contraste's internal acceptance criterion in the report as here, not a regulatory threshold.
+
 ### `riskvalidation.validation.lgd_ead.lgd_calibration_over_time`
 
 ```python
@@ -730,6 +818,18 @@ def ccf_estimator_bias(estimates: np.ndarray, truth: float, tolerance: float, mo
 - Light: green when `abs(metric) <= tolerance`, amber when `abs(metric) <= 2 * tolerance`, red above; the p-value is informative (a statistically significant bias inside the tolerance stays green, and
   the view shows both).
 - Golden: `estimates = [0.61, 0.63, 0.65]`, `truth = 0.60`, `tolerance = 0.05` gives `metric = 0.03`, `statistic = 2.598076`, `p_value = 0.121690` (two-sided, two degrees of freedom), `light = "green"`.
+
+The bias, its interval and the error of the estimator over independent replications are (report equation `lgd-ead-bias`, subsection "Credit conversion factor and exposure at
+default estimators"):
+
+```math
+\hat b=\frac1R\sum_{r=1}^{R}\bigl(\hat\theta_r-\mathrm{CCF}^{\star}\bigr),\qquad \hat b\pm t_{0.975,R-1}\frac{s_e}{\sqrt R},\qquad \mathrm{RMSE}=\Bigl(\frac1R\sum_{r}\bigl(\hat\theta_r-\mathrm{CCF}^{\star}\bigr)^{2}\Bigr)^{1/2}
+```
+
+with $`s_e`$ the standard deviation of the errors over the replications. Symbols and their parameters in `ccf_estimator_bias`: $`R`$ is the number of entries of `estimates`;
+$`\hat\theta_r`$ is `estimates[r]`; $`\mathrm{CCF}^{\star}`$ is `truth`; the error $`\hat\theta_r-\mathrm{CCF}^{\star}`$ is `e[r]` of the invariants; $`\hat b`$ is `metric`, which equals
+`ccf_bias(mean(estimates), truth)`; $`s_e`$ is `sd(e)`; the interval is `extras["ci_low"]` and `extras["ci_high"]`; $`\mathrm{RMSE}`$ is `extras["rmse"]`. The report's light, green
+when $`|\hat b|`$ is within the tolerance and amber within twice it, is the `Light` rule above with `tolerance` the document `ccf_by_design.tolerance`, an assumption of the case.
 
 ## Golden values summary
 

@@ -81,7 +81,9 @@ export const entryText = (key: string): BiText => entryName(key) ?? bi(key, key)
 export function rowWhere(caseId: string, modelId: string | null | undefined, segment: string | null | undefined, models?: NameContext['models']): BiText | null {
   const ctx = { caseId, models };
   const parts = [modelId ? modelName(modelId, ctx) : null, segment ? segmentName(segment, ctx) : null].filter((p): p is BiText => !!p);
-  return parts.length ? bi(parts.map((p) => p.en).join(', '), parts.map((p) => p.es).join(', ')) : null;
+  // the label opens a line: a name that is a noun phrase with its article ("the baseline window") opens it with a capital (R4 c24 n14)
+  const up = (s: string) => (/^(the|el|la|los|las) /.test(s) ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+  return parts.length ? bi(up(parts.map((p) => p.en).join(', ')), up(parts.map((p) => p.es).join(', '))) : null;
 }
 
 /** A test's name. A repeated test of a rate key (`market.dynamic_quantile_test#2`) adds its number; an id no map holds is null. */
@@ -121,6 +123,17 @@ export function modelName(id: string, ctx: NameContext): BiText | null {
   return base;
 }
 
+/** A short title that is a rung code and a word ("P1 Scorecard", "P2a L1"): fit for a column, not for a sentence. */
+const CODE_TITLE = /^[A-Z]\d[a-z]? \S/;
+
+/** A model in an evidence line: where its short title is a code and a word the line names it by the document's full title
+ * ("WoE logistic scorecard", R4 c04 m7); any other model keeps `modelName`. */
+function evidenceModelName(id: string, ctx: NameContext): BiText | null {
+  const own = ctx.models?.find((m) => m.id === id);
+  if (own?.title && own.short_title && own.title.en !== id && CODE_TITLE.test(own.short_title.en) && !/-planted-leak$/.test(id)) return own.title;
+  return modelName(id, ctx);
+}
+
 function baseModelName(id: string, ctx: NameContext): BiText | null {
   const own = ctx.models?.find((m) => m.id === id);
   const fromDoc = own?.short_title && own.short_title.en !== id ? own.short_title : own?.title;
@@ -132,6 +145,16 @@ function baseModelName(id: string, ctx: NameContext): BiText | null {
   const sat = ctx.caseId === 'C18' ? /^c18-satellite-(.+)$/.exec(id) : null;
   if (sat && LOAN_TEXT[sat[1]]) return bi(`Satellite of ${LOAN_TEXT[sat[1]].en.toLowerCase()}`, `Satélite de ${LOAN_TEXT[sat[1]].es.toLowerCase()}`);
   return null;
+}
+
+/** The shift of C20's noise grid in words, the one source of the evidence lines and the decision-flip view (R4 c24 n7): `value` is the
+ * number of standard deviations as the document writes it ("0.05", "1"). */
+export function noiseShiftName(value: string): BiText {
+  const one = Number(value) === 1;
+  return bi(
+    `noise at ${num(value, 'en')} standard deviation${one ? '' : 's'}`,
+    `ruido de ${num(value, 'es')} ${one ? 'desviación' : 'desviaciones'} estándar`,
+  );
 }
 
 /** The scope of a tests row of a credit or market portfolio whose document gives no segment (R5 ruling 2: never a blank or "-"). */
@@ -178,7 +201,8 @@ const FED_FIELD: Record<string, BiText> = {
   facility_type_cat: bi('facility type', 'tipo de facilidad'),
   lien_position_cat: bi('lien position', 'posición del gravamen'),
   domestic_flag: bi('domestic borrower', 'deudor doméstico'),
-  naics_two_digit_cat: bi('industry (two-digit NAICS)', 'industria (NAICS a dos dígitos)'),
+  // no nested parenthesis: the evidence line wraps its own (R5 c26 m6)
+  naics_two_digit_cat: bi('industry, two-digit NAICS', 'industria, NAICS a dos dígitos'),
   interest_rate_variability: bi('interest rate variability', 'variabilidad de la tasa de interés'),
   guarantor_flag: bi('guarantor', 'garante'),
 };
@@ -410,13 +434,14 @@ export function segmentName(seg: string, ctx: Pick<NameContext, 'caseId'>): BiTe
       // the cell of the capital-stability grid: the years of history and the collection threshold (c17/documents.py cell_id)
       if ((m = /^y(\d+)-h(\d+)$/.exec(seg))) {
         const t = Number(m[2]);
-        return bi(`${m[1]} years of losses, threshold ${t.toLocaleString('en-US')}`, `${m[1]} años de pérdidas, umbral ${t.toLocaleString('es-CL')}`);
+        // the generator's losses are in euros (the document's `currency`, C17 documents carry EUR only; R4 c21 m1)
+        return bi(`${m[1]} years of losses, threshold ${t.toLocaleString('en-US')} EUR`, `${m[1]} años de pérdidas, umbral ${t.toLocaleString('es-CL')} EUR`);
       }
       break;
     case 'C20':
       if ((m = /^(\d+)-bootstrap-refits$/.exec(seg))) return bi(`${m[1]} bootstrap refits`, `${m[1]} reajustes por remuestreo`);
       // the shifts of the decisions-that-flip view (the documents' impact_detail shift_id; R3 c20 B1)
-      if ((m = /^noise-([\d.]+)$/.exec(seg))) return bi(`input noise at ${num(m[1], 'en')} standard deviations`, `ruido en las entradas de ${num(m[1], 'es')} desviaciones estándar`);
+      if ((m = /^noise-([\d.]+)$/.exec(seg))) return noiseShiftName(m[1]);
       if ((m = /^seed-(\d+)$/.exec(seg))) return bi(`retraining seed ${m[1]}`, `semilla de reentrenamiento ${m[1]}`);
       if (seg === 'decision-time-leak-unavailable') return bi('at decision time, without the leak', 'en el momento de la decisión, sin la fuga');
       if ((m = /^(\d+)-seeds$/.exec(seg))) return bi(`${m[1]} retraining seeds`, `${m[1]} semillas de reentrenamiento`);
@@ -532,7 +557,7 @@ export function evidenceLabel(key: string, ctx: NameContext): EvidenceLabel | nu
   const parts: BiText[] = [];
   // `-` is a row of no model, cited by its segment (`test@-@segment`, U16-R3 c20 M2)
   if (modelId !== undefined && modelId !== '-') {
-    const mn = modelName(modelId, ctx);
+    const mn = evidenceModelName(modelId, ctx);
     if (!mn) return null;
     parts.push(mn);
   }

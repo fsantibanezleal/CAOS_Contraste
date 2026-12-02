@@ -15,11 +15,11 @@ cost.
 ## The exposure classes
 
 - **Taiwan** (UCI Default of Credit Card Clients): credit-card balances of individuals, qualifying revolving retail
-  (QRRE), with $R = 0.04$ (CRE31.15) in the retail function
-  $K = LGD\cdot N\big(G(PD)/\sqrt{1-R} + \sqrt{R/(1-R)}\,G(0.999)\big) - PD\cdot LGD$ (CRE31.13), which has no maturity
+  (QRRE), with $`R = 0.04`$ (CRE31.15) in the retail function
+  $`K = LGD\cdot N\big(G(PD)/\sqrt{1-R} + \sqrt{R/(1-R)}\,G(0.999)\big) - PD\cdot LGD`$ (CRE31.13), which has no maturity
   adjustment.
 - **German twin** (UCI Statlog German Credit): instalment loans to individuals, other retail, with
-  $R = 0.03\,\frac{1-e^{-35PD}}{1-e^{-35}} + 0.16\,\big[1-\frac{1-e^{-35PD}}{1-e^{-35}}\big]$ (CRE31.16).
+  $`R = 0.03\,\frac{1-e^{-35PD}}{1-e^{-35}} + 0.16\,\big[1-\frac{1-e^{-35PD}}{1-e^{-35}}\big]`$ (CRE31.16).
 - **Revolvers and transactors.** Basel III defines transactors as "obligors in relation to facilities such as credit
   cards and charge cards where the balance has been repaid in full at each scheduled repayment date for the previous
   12 months" (BCBS d424, standardised approach, paragraph 56), and in the IRB approach "All exposures that are not QRRE
@@ -52,12 +52,14 @@ while the comparison of two models at the same approval rate keeps its direction
 
 ## The computation
 
-Along the 51 cut-offs of the existing cut-off curve, for every rung and variant and each regime $r$:
+Along the 51 cut-offs of the existing cut-off curve, for every rung and variant and each regime $`r`$:
 
-$$C_r(c) = \sum_{i:\,PD_i \le c} K_r(PD_i;\ LGD = 1)\; s_r\; EAD_i,$$
+```math
+C_r(c) = \sum_{i:\,PD_i \le c} K_r(PD_i;\ LGD = 1)\; s_r\; EAD_i,
+```
 
-the capital (8% of the RWA) at unit LGD, with $s_r$ the scaling factor. Retail capital is linear in the LGD, so the
-capital at the rail's LGD $L$ is $L\,C_r(c)$, exactly. $K_r$ is riskvalidation's `capital_requirement`, cached by
+the capital (8% of the RWA) at unit LGD, with $`s_r`$ the scaling factor. Retail capital is linear in the LGD, so the
+capital at the rail's LGD $`L`$ is $`L\,C_r(c)`$, exactly. $`K_r`$ is riskvalidation's `capital_requirement`, cached by
 distinct PD (a calibration map is a step function). The variant artifact carries, per rung, `capital_per_lgd` by
 regime beside `pd_ead` and `ead`, and for Taiwan `capital_per_lgd_transactors`; `outputs.irb` states the class, the
 floors, the scaling, the EAD convention, the references and the number of six-month full payers.

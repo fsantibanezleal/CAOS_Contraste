@@ -4,11 +4,11 @@
 // documentation routes are DocPages. Identity, licence and visibility come from product.json (one source,
 // written by scripts/instantiate.py); the version is VERSION, injected at build.
 import { lazy, Suspense } from 'react';
-import { AppShell, CitationsProvider, Landing, LinkedViewProvider, STANDARD_ROUTES, type ShellConfig } from '@fasl-work/caos-app-shell';
+import { AppShell, CitationsProvider, Landing, LinkedViewProvider, STANDARD_ROUTES, useShellLang, type ShellConfig } from '@fasl-work/caos-app-shell';
 import { Route, Routes } from 'react-router';
 import product from '../../product.json';
 import { architecture } from './architecture';
-import { CITATIONS } from './content/citations';
+import { citationsIn } from './content/citations';
 
 // Keep the shared shell as the small route-independent entry; the five documentation pages and the workbench have different
 // dependencies and are fetched only when opened (template 0.11.001).
@@ -35,8 +35,10 @@ const config: ShellConfig = {
 };
 
 export function App() {
+  // the reference list of the language in use: Spanish writes "y" between authors (E13 ruling 3)
+  const lang = useShellLang();
   return (
-    <CitationsProvider items={CITATIONS}>
+    <CitationsProvider items={citationsIn(lang)}>
       <AppShell config={config}>
         <LinkedViewProvider>
         <Suspense fallback={<p className="caos-pending" data-state="loading" role="status" aria-label="Loading / Cargando">…</p>}>

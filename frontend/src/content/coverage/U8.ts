@@ -14,10 +14,11 @@ export const CASES: PlannedCase[] = [
   {
     id: 'C11',
     category: 'market-ccr',
-    title: t('Market VaR/ES backtesting across 2008, 2020, 2022, 2023', 'Pruebas retrospectivas de VaR/ES de mercado en 2008, 2020, 2022 y 2023'),
+    // the title names the question the case answers; the windows are named in the data line under it (E13 ruling 9)
+    title: t('Do market VaR and expected shortfall models pass their backtests?', '¿Pasan los modelos de VaR y de pérdida esperada en cola de mercado sus pruebas retrospectivas?'),
     data: t(
-      'Kenneth French daily returns (derived results only), the US Treasury par curve and the Federal Reserve H.10 exchange rates, in six windows, forecast one day ahead with hyperparameters fixed on 1995 to 2003',
-      'Retornos diarios de Kenneth French (solo resultados derivados), la curva par del Tesoro de EE.UU. y los tipos de cambio H.10 de la Reserva Federal, en seis ventanas, pronosticadas un día adelante con hiperparámetros fijados en 1995 a 2003',
+      'Kenneth French daily returns (derived results only), the US Treasury par curve and the Federal Reserve H.10 exchange rates, in six windows (the 2008, 2020, 2022 and 2023 episodes among them), forecast one day ahead with hyperparameters fixed on 1995 to 2003',
+      'Retornos diarios de Kenneth French (solo resultados derivados), la curva par del Tesoro de EE.UU. y los tipos de cambio H.10 de la Reserva Federal, en seis ventanas (entre ellas los episodios de 2008, 2020, 2022 y 2023), pronosticadas un día adelante con hiperparámetros fijados en 1995 a 2003',
     ),
     truth: t('real outcomes', 'resultados reales'),
     unit: 'U8',

@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 524" width="720" height="524" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C06: model ECL of Stage 1 and Stage 2 at the six reporting dates</title>
+  <desc id="de">Model expected credit loss of Stage 1 (12 months) and of Stage 2 (lifetime) at each of the six reporting dates of C06, in USD billion. Stage 1 is 0.46, 0.80, 0.52, 0.58, 0.12 and 0.78 and Stage 2 is 0.00, 0.07, 3.03, 0.00, 19.46 and 0.00, in date order.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="523" rx="6"/>
+  <text class="tt" x="16" y="26">C06: model ECL of Stage 1 and Stage 2 at the six reporting dates</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="275" x2="696" y2="275"/>
+  <text class="tk" x="66" y="278.5" text-anchor="end">5</text>
+  <line class="gr" x1="74" y1="200" x2="696" y2="200"/>
+  <text class="tk" x="66" y="203.5" text-anchor="end">10</text>
+  <line class="gr" x1="74" y1="125" x2="696" y2="125"/>
+  <text class="tk" x="66" y="128.5" text-anchor="end">15</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">20</text>
+  <text class="tk" x="125.83" y="366" text-anchor="middle">2006-12-31</text>
+  <text class="tk" x="229.5" y="366" text-anchor="middle">2008-12-31</text>
+  <text class="tk" x="333.17" y="366" text-anchor="middle">2010-12-31</text>
+  <text class="tk" x="436.83" y="366" text-anchor="middle">2019-12-31</text>
+  <text class="tk" x="540.5" y="366" text-anchor="middle">2020-06-30</text>
+  <text class="tk" x="644.17" y="366" text-anchor="middle">2023-06-30</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Reporting date</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Expected credit loss (USD billion)</text>
+  <g clip-path="url(#pl)">
+  <rect class="fs0" x="84.37" y="343.17" width="40.47" height="6.83"/>
+  <rect class="fs0" x="188.03" y="338.03" width="40.47" height="11.97"/>
+  <rect class="fs0" x="291.7" y="342.17" width="40.47" height="7.83"/>
+  <rect class="fs0" x="395.37" y="341.31" width="40.47" height="8.69"/>
+  <rect class="fs0" x="499.03" y="348.18" width="40.47" height="1.82"/>
+  <rect class="fs0" x="602.7" y="338.34" width="40.47" height="11.66"/>
+  <rect class="fs1" x="125.83" y="349.97" width="40.47" height="0.5"/>
+  <rect class="fs1" x="229.5" y="348.97" width="40.47" height="1.03"/>
+  <rect class="fs1" x="333.17" y="304.56" width="40.47" height="45.44"/>
+  <rect class="fs1" x="436.83" y="350" width="40.47" height="0.5"/>
+  <rect class="fs1" x="540.5" y="58.06" width="40.47" height="291.94"/>
+  <rect class="fs1" x="644.17" y="350" width="40.47" height="0.5"/>
+  </g>
+  <rect class="fs0" x="74" y="398" width="22" height="9"/>
+  <text class="lb lg" x="102" y="406">Stage 1</text>
+  <rect class="fs1" x="170.2" y="398" width="22" height="9"/>
+  <text class="lb lg" x="198.2" y="406">Stage 2</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C06/rd-2006-12.json, sha256 5209e9032a96</text>
+  <text class="cp" x="74" y="457">Source: data/derived/C06/rd-2008-12.json, sha256 6a1c3dfdfc10</text>
+  <text class="cp" x="74" y="471">Source: data/derived/C06/rd-2010-12.json, sha256 c8af56cf4b6a</text>
+  <text class="cp" x="74" y="485">Source: data/derived/C06/rd-2019-12.json, sha256 0c5aedfb84a6</text>
+  <text class="cp" x="74" y="499">Source: data/derived/C06/rd-2020-06.json, sha256 8e58882fd2e1</text>
+  <text class="cp" x="74" y="513">Source: data/derived/C06/rd-2023-06.json, sha256 c8b1877e516a</text>
+</svg>

@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 454" width="720" height="454" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C18: residential real estate charge-offs, back-cast 2020 to 2025</title>
+  <desc id="de">Net charge-off rate of residential real estate by quarter, 2020 to 2025, as a decimal share of the balance: the rate predicted out of time by the satellite fitted to 2019 and the realised rate. The prediction peaks at 0.0252 in 2020-06-30 and the realised rate at 0.0001 in 2023-06-30; the root mean squared error is 0.0068.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
+  <text class="tt" x="16" y="26">C18: residential real estate charge-offs, back-cast 2020 to 2025</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">-0.01</text>
+  <line class="gr" x1="74" y1="275" x2="696" y2="275"/>
+  <text class="tk" x="66" y="278.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="200" x2="696" y2="200"/>
+  <text class="tk" x="66" y="203.5" text-anchor="end">0.01</text>
+  <line class="gr" x1="74" y1="125" x2="696" y2="125"/>
+  <text class="tk" x="66" y="128.5" text-anchor="end">0.02</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">0.03</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">2020</text>
+  <line class="gr" x1="177.86" y1="50" x2="177.86" y2="350"/>
+  <text class="tk" x="177.86" y="366" text-anchor="middle">2021</text>
+  <line class="gr" x1="281.43" y1="50" x2="281.43" y2="350"/>
+  <text class="tk" x="281.43" y="366" text-anchor="middle">2022</text>
+  <line class="gr" x1="385" y1="50" x2="385" y2="350"/>
+  <text class="tk" x="385" y="366" text-anchor="middle">2023</text>
+  <line class="gr" x1="488.57" y1="50" x2="488.57" y2="350"/>
+  <text class="tk" x="488.57" y="366" text-anchor="middle">2024</text>
+  <line class="gr" x1="592.43" y1="50" x2="592.43" y2="350"/>
+  <text class="tk" x="592.43" y="366" text-anchor="middle">2025</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">2026</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">Quarter end</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Net charge-off rate (decimal)</text>
+  <g clip-path="url(#pl)">
+  <path class="ls0" fill="none" stroke-width="2" stroke-linejoin="round" d="M99.54 270.93 L125.36 85.9 L151.47 185.14 L177.57 214.45 L203.11 226.06 L228.93 229.67 L255.04 244.7 L281.14 261.55 L306.68 266 L332.5 273.41 L358.61 274.55 L384.72 270.28 L410.25 270.5 L436.08 268.66 L462.18 264.08 L488.29 257 L514.11 256.13 L539.93 251.14 L566.04 245.16 L592.14 246.59 L617.68 247.41 L643.5 245.53 L669.61 241.48 L695.72 236.46"/>
+  <circle class="fs0" cx="99.54" cy="270.93" r="2.6"/>
+  <circle class="fs0" cx="125.36" cy="85.9" r="2.6"/>
+  <circle class="fs0" cx="151.47" cy="185.14" r="2.6"/>
+  <circle class="fs0" cx="177.57" cy="214.45" r="2.6"/>
+  <circle class="fs0" cx="203.11" cy="226.06" r="2.6"/>
+  <circle class="fs0" cx="228.93" cy="229.67" r="2.6"/>
+  <circle class="fs0" cx="255.04" cy="244.7" r="2.6"/>
+  <circle class="fs0" cx="281.14" cy="261.55" r="2.6"/>
+  <circle class="fs0" cx="306.68" cy="266" r="2.6"/>
+  <circle class="fs0" cx="332.5" cy="273.41" r="2.6"/>
+  <circle class="fs0" cx="358.61" cy="274.55" r="2.6"/>
+  <circle class="fs0" cx="384.72" cy="270.28" r="2.6"/>
+  <circle class="fs0" cx="410.25" cy="270.5" r="2.6"/>
+  <circle class="fs0" cx="436.08" cy="268.66" r="2.6"/>
+  <circle class="fs0" cx="462.18" cy="264.08" r="2.6"/>
+  <circle class="fs0" cx="488.29" cy="257" r="2.6"/>
+  <circle class="fs0" cx="514.11" cy="256.13" r="2.6"/>
+  <circle class="fs0" cx="539.93" cy="251.14" r="2.6"/>
+  <circle class="fs0" cx="566.04" cy="245.16" r="2.6"/>
+  <circle class="fs0" cx="592.14" cy="246.59" r="2.6"/>
+  <circle class="fs0" cx="617.68" cy="247.41" r="2.6"/>
+  <circle class="fs0" cx="643.5" cy="245.53" r="2.6"/>
+  <circle class="fs0" cx="669.61" cy="241.48" r="2.6"/>
+  <circle class="fs0" cx="695.72" cy="236.46" r="2.6"/>
+  <path class="ls1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4" d="M99.54 277.25 L125.36 275 L151.47 275 L177.57 277.25 L203.11 278 L228.93 278 L255.04 278 L281.14 276.5 L306.68 277.25 L332.5 276.5 L358.61 276.5 L384.72 276.5 L410.25 275.75 L436.08 274.25 L462.18 275 L488.29 275 L514.11 275 L539.93 275.75 L566.04 275.75 L592.14 275 L617.68 275 L643.5 275 L669.61 275 L695.72 275"/>
+  <circle class="fs1" cx="99.54" cy="277.25" r="2.6"/>
+  <circle class="fs1" cx="125.36" cy="275" r="2.6"/>
+  <circle class="fs1" cx="151.47" cy="275" r="2.6"/>
+  <circle class="fs1" cx="177.57" cy="277.25" r="2.6"/>
+  <circle class="fs1" cx="203.11" cy="278" r="2.6"/>
+  <circle class="fs1" cx="228.93" cy="278" r="2.6"/>
+  <circle class="fs1" cx="255.04" cy="278" r="2.6"/>
+  <circle class="fs1" cx="281.14" cy="276.5" r="2.6"/>
+  <circle class="fs1" cx="306.68" cy="277.25" r="2.6"/>
+  <circle class="fs1" cx="332.5" cy="276.5" r="2.6"/>
+  <circle class="fs1" cx="358.61" cy="276.5" r="2.6"/>
+  <circle class="fs1" cx="384.72" cy="276.5" r="2.6"/>
+  <circle class="fs1" cx="410.25" cy="275.75" r="2.6"/>
+  <circle class="fs1" cx="436.08" cy="274.25" r="2.6"/>
+  <circle class="fs1" cx="462.18" cy="275" r="2.6"/>
+  <circle class="fs1" cx="488.29" cy="275" r="2.6"/>
+  <circle class="fs1" cx="514.11" cy="275" r="2.6"/>
+  <circle class="fs1" cx="539.93" cy="275.75" r="2.6"/>
+  <circle class="fs1" cx="566.04" cy="275.75" r="2.6"/>
+  <circle class="fs1" cx="592.14" cy="275" r="2.6"/>
+  <circle class="fs1" cx="617.68" cy="275" r="2.6"/>
+  <circle class="fs1" cx="643.5" cy="275" r="2.6"/>
+  <circle class="fs1" cx="669.61" cy="275" r="2.6"/>
+  <circle class="fs1" cx="695.72" cy="275" r="2.6"/>
+  </g>
+  <line class="ls0" stroke-width="2" x1="74" y1="402" x2="96" y2="402"/>
+  <text class="lb lg" x="102" y="406">Predicted by the satellite</text>
+  <line class="ls1" stroke-width="2" stroke-dasharray="7 4" x1="295.6" y1="402" x2="317.6" y2="402"/>
+  <text class="lb lg" x="323.6" y="406">Realised</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C18/baseline.json, sha256 a4625043cdf3</text>
+</svg>

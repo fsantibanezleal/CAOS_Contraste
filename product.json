@@ -951,7 +951,7 @@
       "kind": "technical-report",
       "concept_doi": "10.5281/zenodo.24053151",
       "title": "Contraste: validating bank risk models on twenty-one public and synthetic cases, with the size of the validation tests measured under the null and their power on planted defects",
-      "version": "1.01.000",
+      "version": "1.01.001",
       "covers": []
     },
     {
@@ -1066,7 +1066,7 @@
       "kind": "manuscript",
       "concept_doi": "10.5281/zenodo.24053204",
       "title": "Reverse liquidity stress as a run-off multiplier with a refusal rule, scored against a labelled run",
-      "version": "1.00.001",
+      "version": "1.01.001",
       "covers": [
         "BS-11"
       ]

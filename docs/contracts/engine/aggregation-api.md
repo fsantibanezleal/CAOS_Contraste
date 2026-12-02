@@ -4,11 +4,13 @@ Owner: U13-S (unit sizing `plans/contraste/units/U13-sizing.md`, CAOS_MANAGE). I
 `riskvalidation.validation.aggregation` (repository CAOS_RiskValidation, released with the one engine tag of batch 3, R1 of the sizing);
 called by the C18 bake (U13-P1). The tests of every function are written by U13-E1 against this file: a function exists with exactly the
 signature below, and each golden value or invariant is a test. Changing a signature, a unit or a golden value is a breaking change (a new
-major version of this contract). Sources: dossier 05 (`wip/contraste/05-market-ccr-alm-liquidity-oprisk-stress-sota-2026-10-04.md`, G.1
+major version of this contract). Sources: dossier 05 (the market, counterparty, balance-sheet, liquidity, operational risk and stress methods dossier of 2026-10-04, in the coordination repository, G.1
 the ladder, G.2 Rosenberg and Schuermann, G.3 the dependence pitfalls and the band, G.4 the Euler allocation, G.5 the validation tests),
 dossier 06 B.12 (model risk aggregation), the U13 research addendum (`wip/contraste/u13-research-addendum-2026-10-18.md`, F5 the
 rearrangement algorithm) and the unit sizing decisions Q5, Q12, Q13, E3. Scope: decision E1 (2026-10-19) keeps C19 planned; this contract
 has nothing of it.
+
+Where the mathematics is derived: the equations of this page are transcribed from the technical report of the product (`manuscripts/contraste-technical-report/sections/`). The subsection "Capital aggregation: the dependence band, the Euler allocation and model risk" of `15-aggregation-stress.tex` holds the capital basis, the simple sum and the square-root rule, the copula rows and their tail dependence, the rearrangement bounds, the Euler allocation, the model risk measures, the correlation matrices and the three statistics of the validation tests; the subsection "The dependence band shown with every aggregate capital figure" of `17-proposed.tex` restates the capital of a row, its diversification factor, the square-root rule and the Euler allocation. The case page already carries the same equations with their results; each function section below adds the mapping from the symbols of the equation to the parameters and the return of the function. A function with no labelled equation in the report (the correlation check, the hybrid quantile, the standard-deviation contributions, the two constructors of a marginal quantile function, the Clayton copula and its tail coefficient, the comonotonic value at risk, the dataclasses of the band and of the entropy result, and the validation tests other than the three whose statistic the report writes) carries none here.
 
 The engine computes; it states no compliance claim. The headline capital of C18 is the simple sum (IAPE, 03 l.185-190; ECB, 01 l.846);
 every other figure of this module is information, not capital (05 l.519). Every constant and golden value below is transcribed from the
@@ -84,6 +86,15 @@ def simple_sum(ec: np.ndarray) -> float: ...
 - Golden: `ec = (3, 4)` gives `7.0`.
 - Invariants: equals `variance_covariance(ec, R)` with `R` all ones; `ValueError` for an empty array, a NaN or a negative element.
 
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Theory" of the subsection on capital aggregation). The capital of a risk is the value at risk at level $`q`$ less the expected loss, and the simple sum adds the capitals of the $`K`$ risks; the expected loss is additive, so the simple sum equals the comonotonic capital of the total:
+
+```math
+\mathrm{EC}_k=\operatorname{VaR}_q(L_k)-\mathrm{EL}_k,\qquad
+\mathrm{EC}^{\mathrm{sum}}=\sum_{k=1}^{K}\mathrm{EC}_k
+```
+
+Mapping to the signature: $`\mathrm{EC}_k`$ is `ec[k]` and $`\mathrm{EC}^{\mathrm{sum}}`$ is the result; the first expression is the capital basis of the Conventions section of this page, `EC = VaR_level(L) - EL`.
+
 ### `riskvalidation.aggregation.simple.check_correlation`
 
 ```python
@@ -103,6 +114,14 @@ def variance_covariance(ec: np.ndarray, corr: np.ndarray) -> float: ...
 - Units: `ec` (K,) money, `corr` (K, K) correlation; returns money. `EC_tot = sqrt(EC' R EC)` (05 G.1 item 2); exact for elliptical losses with a common quantile scaling, an approximation otherwise.
 - Golden: `ec = (3, 4)`, `R = I`: `5.0`; `R` all ones: `7.0`; `R = [[1, 0.5], [0.5, 1]]`: `sqrt(37) = 6.0828` (computed, to `5e-5`).
 - Invariants: calls `check_correlation` first; between `sqrt(sum ec_k^2)` (R the identity) and the simple sum (R all ones) for any `R` with nonnegative entries; symmetric under a joint permutation of `ec` and `R`; homogeneous of degree 1 in `ec`.
+
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Theory" of the subsection on capital aggregation; the same rule is in `17-proposed.tex`, subsection "The dependence band shown with every aggregate capital figure"). The square-root rule combines the capitals with an inter-risk correlation matrix $`R`$:
+
+```math
+\mathrm{EC}^{\mathrm{vc}}=\sqrt{\mathrm{EC}^{\top}R\,\mathrm{EC}}
+```
+
+where $`\mathrm{EC}`$ is the vector of the $`K`$ capitals and $`R`$ is symmetric positive semidefinite with a unit diagonal. The rule is exact for elliptical losses with a common quantile scaling and an approximation otherwise, and neither it nor the simple sum is a bound, because the value at risk is not subadditive. Mapping to the signature: $`\mathrm{EC}`$ is `ec`, $`R`$ is `corr` (checked by `check_correlation`, the conditions above), and $`\mathrm{EC}^{\mathrm{vc}}`$ is the result. The code-span formula `sqrt(EC' R EC)` is the same equation; the golden `ec = (3, 4)` with `R = I` gives $`\sqrt{9+16}=5`$.
 
 ### `riskvalidation.aggregation.simple.hybrid_quantile`
 
@@ -124,6 +143,14 @@ def diversification_factor(rho_total: float, rho_marginals: Sequence[float]) -> 
 - Golden: `(6.0828, [3, 4])` gives `0.8690` (`6.0828 / 7`, computed, to `5e-5`).
 - Invariants: `ValueError` for a zero or negative denominator; `DF <= 1` is not forced (VaR is not subadditive, 05 G.3): the sign of every benefit is reported by the validation test, never repaired here.
 
+Mathematics (technical report, `17-proposed.tex`, subsection "The dependence band shown with every aggregate capital figure"; the same factor is in `15-aggregation-stress.tex`, paragraph "Theory"). The diversification factor of a row of the band is its capital against the simple sum:
+
+```math
+\mathrm{DF}_{\mathrm{row}}=\frac{\text{capital}_{\mathrm{row}}}{\sum_{k}\mathrm{EC}_{k}}
+```
+
+Mapping to the signature: $`\text{capital}_{\mathrm{row}}`$ is `rho_total`, $`\sum_k\mathrm{EC}_k`$ is the sum of `rho_marginals` and $`\mathrm{DF}_{\mathrm{row}}`$ is the result. The function takes any risk measure $`\rho`$ (the code-span formula `rho(L) / sum rho(L_i)`); the report states the factor for the capitals of the band rows. The report notes that a row above the headline is a true result, because the value at risk is not subadditive, which is why the function does not force $`\mathrm{DF}\le 1`$.
+
 ### `riskvalidation.aggregation.simple.euler_diversification_benefit`
 
 ```python
@@ -133,6 +160,16 @@ def euler_diversification_benefit(rho_contribution: float, rho_standalone: float
 - Units: money; returns a decimal. `1 - rho(L_i | L) / rho(L_i)` (05 G.4).
 - Golden: `(6.0, 8.0)` gives `0.25`.
 - Invariants: `ValueError` for `rho_standalone <= 0`; zero when the contribution equals the standalone measure.
+
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Theory" of the subsection on capital aggregation). The product allocates the expected shortfall, whose Euler contributions are conditional expectations over the tail of the total, and reports the Euler diversification benefit of each risk:
+
+```math
+\operatorname{ES}_q(L_k\mid L)=\mathbb{E}\bigl[L_k\mid L\ge\operatorname{VaR}_q(L)\bigr],\qquad
+\sum_{k=1}^{K}\operatorname{ES}_q(L_k\mid L)=\operatorname{ES}_q(L),\qquad
+B_k=1-\frac{\operatorname{ES}_q(L_k\mid L)}{\operatorname{ES}_q(L_k)}
+```
+
+where $`\operatorname{ES}_q`$ is the expected shortfall at level $`q`$ and $`B_k`$ is the Euler benefit of risk $`k`$. Mapping to the signature: $`\operatorname{ES}_q(L_k\mid L)`$ is `rho_contribution`, $`\operatorname{ES}_q(L_k)`$ is `rho_standalone` and $`B_k`$ is the result. The first two expressions are computed by the reused `portfolio.euler.es_contributions`, whose contributions add up to the aggregate expected shortfall; the function itself implements the third, for any risk measure $`\rho`$ as the code-span formula `1 - rho(L_i | L) / rho(L_i)` states. The golden `(6.0, 8.0)` gives $`1-6/8=0.25`$.
 
 ### `riskvalidation.aggregation.simple.std_contributions`
 
@@ -177,6 +214,14 @@ def simulate_copula_uniforms(corr: np.ndarray, family: str, nu: float | None, n:
 - Units: `corr` (K, K) correlation, `family` in `"gaussian"`, `"t"`, `nu` degrees of freedom (required above 2 for `"t"`, `None` for `"gaussian"`); returns (n, K) probabilities in `(0, 1)`. Gaussian: `Z = L e` with `L` the Cholesky factor of `corr`, `U = Phi(Z)`. Student t: `W = nu / chi2_nu`, `X = sqrt(W) Z`, `U = t_nu(X)` (Demarta and McNeil 2005).
 - Invariants: the same `(seed, n)` gives the same array; each column is uniform (Kolmogorov distance below `3 / sqrt(n)` at `n = 1e5`); the Kendall rank correlation of a pair is `(2 / pi) arcsin(rho)` for both families (elliptical copulas), which for `rho = 0.5` is `0.3333` (computed); `ValueError` for a `corr` that fails `check_correlation`, `n < 1`, a `"t"` without `nu > 2`.
 
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Theory" of the subsection on capital aggregation). The Gaussian and the Student $`t`$ copulas share the Kendall rank correlation of a pair, and they differ in the tail:
+
+```math
+\tau=\frac{2}{\pi}\arcsin\rho
+```
+
+where $`\rho`$ is an off-diagonal entry of $`R`$. Mapping to the signature: $`\rho`$ is an off-diagonal entry of `corr`, and the equation is the invariant that the Kendall rank correlation of a pair is `(2 / pi) arcsin(rho)` for both `family` values, which at $`\rho=0.5`$ is $`\frac{2}{\pi}\cdot\frac{\pi}{6}=0.3333`$. The tail coefficient of the second family is in `t_tail_dependence`.
+
 ### `riskvalidation.aggregation.copulas.simulate_component_losses`
 
 ```python
@@ -187,6 +232,14 @@ def simulate_component_losses(ppfs: Sequence[Callable[[np.ndarray], np.ndarray]]
 - Units: `ppfs` K marginal quantile functions (money), `n_draws` the number of scenarios; returns (S, K) money with `S = n_draws`, `L_k = ppf_k(U_k)` (05 G.1 item 3, Sklar). Drawn in chunks of `chunk_size`, so the working memory of the draw is `chunk_size * K * 8` bytes; the returned array is `n_draws * K * 8` bytes (320 MB at `1e7` draws of 4 risks, the known maximum of the sizing).
 - Invariants: reproducible for the same `(seed, n_draws, chunk_size)`; with `corr` all ones every row is comonotonic (the columns are nondecreasing functions of one `U`); with `corr = I` the columns are independent (the sample correlation of two columns is within `4 / sqrt(S)` of 0); every column has the marginal of its `ppf`.
 
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Theory" of the subsection on capital aggregation). By Sklar's theorem the aggregate is simulated by drawing $`U\sim C`$ from the copula, mapping each component through its marginal quantile function and summing:
+
+```math
+L_k=F_k^{-1}(U_k),\qquad L=\sum_{k=1}^{K}L_k
+```
+
+where $`F_k^{-1}`$ is the marginal quantile function in money. Mapping to the signature: $`F_k^{-1}`$ is `ppfs[k]`, $`U`$ is a draw of the copula of `corr`, `family` and `nu` under `seed`, by the same sampler as `simulate_copula_uniforms`, drawn in chunks of `chunk_size`, $`L_k`$ is column `k` of the (S, K) result with $`S`$ equal to `n_draws`, and the row sum of the result is a draw of $`L`$. The code-span statement `L_k = ppf_k(U_k)` is the same equation.
+
 ### `riskvalidation.aggregation.copulas.t_tail_dependence`
 
 ```python
@@ -196,6 +249,14 @@ def t_tail_dependence(rho: float, nu: float) -> float: ...
 - Units: `rho` in `(-1, 1)`, `nu > 0`; returns the symmetric tail dependence coefficient of the bivariate t copula, `lambda = 2 t_(nu+1)(-sqrt((nu + 1)(1 - rho) / (1 + rho)))` (05 G.1 item 3, McNeil, Frey and Embrechts; the chapter number is UNVERIFIED there).
 - Golden (computed by Simpson quadrature of the `t_(nu+1)` density, checked against `scipy.stats.t.cdf` to `5e-5`): `(rho = 0.5, nu = 4)`: `0.2532`; `(rho = 0, nu = 4)`: `0.0756`; `(rho = 0.5, nu = 8)`: `0.1173`; `(rho = 0.5, nu = 30)`: `0.0030`.
 - Invariants: decreasing in `nu` for fixed `rho`; increasing in `rho`; tends to 0 as `nu` grows; `ValueError` for `|rho| >= 1`.
+
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Theory" of the subsection on capital aggregation). The coefficient of tail dependence of the Student $`t`$ copula with $`\nu`$ degrees of freedom is:
+
+```math
+\lambda_{t}=2\,t_{\nu+1}\Big(-\sqrt{\frac{(\nu+1)(1-\rho)}{1+\rho}}\Big)
+```
+
+where $`t_{\nu+1}`$ is the $`t`$ distribution function with $`\nu+1`$ degrees of freedom; the Gaussian copula has $`\lambda=0`$ for $`\lvert\rho\rvert\lt 1`$. Mapping to the signature: $`\rho`$ is `rho`, $`\nu`$ is `nu` and $`\lambda_t`$ is the result. The code-span formula above is the same equation.
 
 ### `riskvalidation.aggregation.copulas.clayton_copula`
 
@@ -249,6 +310,15 @@ def copula_aggregate(ppfs: Sequence[Callable[[np.ndarray], np.ndarray]], corr: n
 - Units: as `simulate_component_losses`; `el` money (the sum of the marginal expected losses); returns a `CopulaAggregate`. VaR, ES and the errors are computed by the reused `portfolio.measures_from_sample` on the row sums.
 - Invariants: with `corr` all ones the VaR agrees with `sum ppf_k(level)` (the comonotonic total) within Monte Carlo error; with `corr = I` and two Uniform marginals the total has the triangular law (`VaR_0.5 = 1` for `U(0, 1) + U(0, 1)`) within `5 se`; with normal marginals and a Gaussian copula the VaR agrees with the variance-covariance quantile `mu + z_level sqrt(sum_ij R_ij sigma_i sigma_j)` within `5 se` (exact in the elliptical case for a common quantile scaling: 05 l.350); `ValueError` for the failures of `simulate_copula_uniforms` and a `level` outside `(0, 1)`.
 
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Theory" of the subsection on capital aggregation). The capital of a simulated row of the band is the value at risk of the simulated total less the sum of the expected losses, and its diversification factor is taken against the simple sum:
+
+```math
+\mathrm{capital}_{\mathrm{row}}=\operatorname{VaR}_q(L)-\sum_{k=1}^{K}\mathrm{EL}_k,\qquad
+\mathrm{DF}_{\mathrm{row}}=\frac{\mathrm{capital}_{\mathrm{row}}}{\sum_{k}\mathrm{EC}_k}
+```
+
+Mapping to the signature: $`q`$ is `level`, $`\sum_k\mathrm{EL}_k`$ is `el`, $`L`$ is the row sum of the draws of `simulate_component_losses`, $`\operatorname{VaR}_q(L)`$ is `var` of the `CopulaAggregate`, $`\mathrm{capital}_{\mathrm{row}}`$ is `ec` (the invariant `ec = var - el`), and the expected shortfall of the total is `es`. The factor $`\mathrm{DF}_{\mathrm{row}}`$ is not returned by this function: `dependence_band` forms it against the simple sum.
+
 ## Module `riskvalidation/aggregation/bounds.py`
 
 Rung 6 of the ladder: worst-case (and best-case) VaR bounds for given marginals and unknown dependence, by the rearrangement algorithm of Embrechts, Puccetti and Ruschendorf, "Model uncertainty and VaR aggregation", Journal of Banking and Finance 37(8), 2750-2764, 2013 (accepted manuscript https://people.math.ethz.ch/~embrecht/ftp/MUVaR.pdf, section 2.2, pp.8-11; transcribed in F5 of the research addendum). VaR is not subadditive, so the comonotonic sum is not the worst case (05 l.366). Decision E3: the module implements the algorithm as F5 transcribes it, with Tables 1 and 4 of the authors' paper as golden values.
@@ -272,6 +342,14 @@ def rearrangement_algorithm(matrix: np.ndarray, objective: str, epsilon: float, 
 - Units: `matrix` (N, D) money; `objective` in `"max-min-row-sum"` (maximise the smallest row sum, the upper VaR bound, F5 steps 2 to 5 on `X-underline`) and `"min-max-row-sum"` (minimise the largest row sum, the lower VaR bound); `epsilon > 0` the accuracy; returns `(rearranged matrix, value, sweeps, converged)` with `value` the smallest (largest) row sum of the result. Steps (F5, p.10): permute each column randomly (seeded); then, in a sweep, rearrange column `j` to be oppositely ordered to the sum of the other columns, for `j = 1..D`; repeat sweeps until the value changes by less than `epsilon` between two successive full sweeps, or `max_sweeps` is reached (`converged = False`; the paper's remark 6, p.11, says there is no analytic proof of convergence for all starting configurations: UNVERIFIED as a theorem, the random permutation of step 3 is the paper's mitigation).
 - Golden (Table 1, PDF p.12): `d = 3`, Pareto(2), `alpha = 0.99`, `N = 50`, `X-underline` with `x_(i,j) = F^-1(0.99 + 0.01 (i - 1) / 50)`: the first row is `(9.00000, 9.00000, 9.00000)` with row sum `27.0000`, the last row `(69.71068, 69.71068, 69.71068)` with row sum `209.1320`, every column sums to `851.72901`. After the algorithm every column still sums to `851.72901` (a column-wise permutation of the input), the smallest row sum is `44.7671` and the largest `87.8122` of the printed matrix `X*`; rows 1 to 3 of the printed result are `(13.43376, 15.66667, 15.66667)`, `(12.86750, 14.81139, 17.25742)`, `(15.66667, 13.14214, 16.14986)`. The random start moves the last digits: the test asserts the column sums to `5e-5` and the smallest and largest row sums within `0.5` of the printed values (a tolerance proposed by this contract).
 - Invariants: the output is a permutation of each input column; `ValueError` for `epsilon <= 0`, `N < 2`, `D < 2` (the algorithm rearranges a column against the others, so one column has nothing to rearrange against; 1.1.0).
+
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Theory" of the subsection on capital aggregation). The algorithm rearranges every column of a matrix of cell values to be oppositely ordered to the sum of the others until the smallest row sum stops increasing; the objective is:
+
+```math
+s(X)=\min_i\sum_{j}x_{ij}
+```
+
+Mapping to the signature: $`X`$ is `matrix` with $`x_{ij}`$ its entries (N rows, D columns), $`s(X)`$ is the `value` of the result for the objective `max-min-row-sum` (the objective `min-max-row-sum` takes the largest row sum and minimises it, as the report states for the best value at risk), the accuracy at which two successive values are taken as equal is `epsilon`, and the permutation of each column at the start is seeded by `seed`.
 
 ### `riskvalidation.aggregation.bounds.VarBounds`
 
@@ -300,6 +378,16 @@ def worst_var_bounds(ppfs: Sequence[Callable[[np.ndarray], np.ndarray]], alpha: 
 - Units: money; returns both bounds. The upper bound uses the matrices of F5 (18) over `[alpha, 1]` (cell edges `F_j^-1(alpha + (1 - alpha)(i - 1) / N)` and `F_j^-1(alpha + (1 - alpha) i / N)`), the lower bound those of F5 (20) over `[0, alpha]`. No distribution function is inverted: the quantile functions are evaluated on the grid.
 - Golden (Table 4, Pareto(2), `N = 1e5`, `epsilon = 1e-3`, `d = 8`; PDF p.14, columns lower RA range, upper exact, upper RA range): `alpha = 0.99`: lower `9.00 - 9.00`, upper exact `141.67`, upper RA `141.66 - 141.67`; `alpha = 0.995`: lower `13.13 - 13.14`, upper exact `203.66`, upper RA `203.65 - 203.66`; `alpha = 0.999`: lower `30.47 - 30.62`, upper exact `465.29`, upper RA `465.28 - 465.30`. The test asserts the ranges within `0.05` of the printed ranges for `alpha = 0.99` and `0.995` and within `0.5` for `0.999` (tolerances proposed by this contract). The exact upper value comes from the paper's Proposition 4 for homogeneous Pareto marginals, which F5 does not transcribe (UNVERIFIED as a transcription: the table values are the golden numbers).
 - Invariants: `lower_range[1] < comonotonic_var < upper_range[0]` for `d >= 3` Pareto(2); `ValueError` for `alpha` outside `(0, 1)` or `n < 2`, and for a non-finite bound ("n is too small for the unbounded upper tail: s-bar is infinite; use n > the number of marginals"; 1.1.0, U13 decision Z3).
+
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Theory" of the subsection on capital aggregation). For marginal quantile functions $`F_j^{-1}`$, a level $`\alpha`$ and $`N`$ cells, two $`N\times K`$ matrices of lower and upper cell values are built on the tail beyond $`\alpha`$:
+
+```math
+\underline{x}_{ij}=F_j^{-1}\Big(\alpha+(1-\alpha)\frac{i-1}{N}\Big),\qquad
+\overline{x}_{ij}=F_j^{-1}\Big(\alpha+(1-\alpha)\frac{i}{N}\Big),\qquad
+s(X)=\min_i\sum_{j}x_{ij}
+```
+
+and the values $`s(\underline{X}^{*})\le s(\overline{X}^{*})`$ of the rearranged matrices bracket the worst value at risk and converge to it as $`N`$ grows. Mapping to the signature: $`F_j^{-1}`$ is `ppfs[j]`, $`\alpha`$ is `alpha`, $`N`$ is `n`, the two matrices are the cell edges of the Units line above, and the two values are `upper_range` of `VarBounds`. The best value at risk is obtained in the same way on $`[0,\alpha]`$ by minimising the largest row sum, which gives `lower_range`. No distribution function is inverted, because the quantile functions are evaluated on the grid.
 
 ## Module `riskvalidation/aggregation/band.py`
 
@@ -349,6 +437,16 @@ def dependence_band(ppfs: Sequence[Callable[[np.ndarray], np.ndarray]], ec: np.n
 - Golden: `ec = (3, 4)`, `el = (0, 0)`, `R = [[1, 0.5], [0.5, 1]]`: the simple-sum row is `7.0`, the variance-covariance row `6.0828`, and `lower <= 6.0828 <= worst`.
 - Invariants: the signature carries one horizon and one level, so every row shares them: `level` in `(0, 1)` and `horizon_years` a positive integer (`ValueError` otherwise; the marginals' own levels are checked by `horizon_confidence_consistency`); every `ec_k` matches its marginal, `abs(ec_k - (ppf_k(level) - el_k)) <= tol * max(1, abs(ec_k))` with `tol` = `ec_consistency_tolerance` (default 0.01, a named convention: `marginal_ppf_sample` interpolates while `var_from_sample` takes the order statistic), `ValueError` naming the marginal and both values otherwise (1.1.0, U13 decision Z5); `ValueError` for a `nu_set` that is empty, unsorted or has a value `<= 2`; the same `seed` gives the same band.
 
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Theory" of the subsection on capital aggregation, and `17-proposed.tex`, subsection "The dependence band shown with every aggregate capital figure"). The capital of a risk, and the capital of a row of the band with its diversification factor, are:
+
+```math
+\mathrm{EC}_k=\operatorname{VaR}_q(L_k)-\mathrm{EL}_k,\qquad
+\text{capital}_{\mathrm{row}}=\operatorname{VaR}_{\mathrm{row}}-\sum_{k}\mathrm{EL}_{k},\qquad
+\mathrm{DF}_{\mathrm{row}}=\frac{\text{capital}_{\mathrm{row}}}{\sum_{k}\mathrm{EC}_{k}}
+```
+
+where $`\operatorname{VaR}_{\mathrm{row}}`$ is the value at risk of the total under the dependence of the row, $`\mathrm{EL}_k`$ the expected loss of marginal $`k`$ and $`\mathrm{EC}_k`$ its economic capital. Mapping to the signature: $`q`$ is `level`, $`\mathrm{EC}_k`$ is `ec[k]`, $`\mathrm{EL}_k`$ is `el[k]`, $`\operatorname{VaR}_q(L_k)`$ is `ppfs[k]` evaluated at `level` (the consistency check of the Invariants line, `abs(ec_k - (ppf_k(level) - el_k))` within `ec_consistency_tolerance`), $`\text{capital}_{\mathrm{row}}`$ is `capital` of a `BandRow`, $`\mathrm{DF}_{\mathrm{row}}`$ is its `diversification_factor`, and $`\sum_k\mathrm{EC}_k`$ is the simple-sum row, the `headline`. The simple-sum and variance-covariance rows are `simple_sum` and `variance_covariance`; the Gaussian and $`t`$ rows take $`\operatorname{VaR}_{\mathrm{row}}`$ from `copula_aggregate`; the lower and worst-case rows take it from `worst_var_bounds`.
+
 ## Module `riskvalidation/aggregation/model_risk.py`
 
 The model risk measures of dossier 06 B.12 over the set of aggregation models of the band: sensitivity information, never a regulatory capital figure (06 l.699-704). Built and shown beside the band (decisions Q12, Q13).
@@ -378,6 +476,15 @@ def barrieu_scandolo(rhos: Sequence[float], reference_index: int) -> ModelRisk: 
 - Golden: `rhos = (100, 130, 90)`, `reference_index = 0`: `am = 0.3`, `rm = 0.75` (computed).
 - Invariants: `rho_x0 > 0` else `ValueError`; `reference_index` in range; `am >= 0` and `0 <= rm <= 1` when the reference model is one of the models of the set (the maximum is taken over a set that contains it).
 
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Theory" of the subsection on capital aggregation). With a reference model $`X_0`$ and a set of models whose largest and smallest value of the risk measure are $`\overline{\rho}`$ and $`\underline{\rho}`$, the add-on and the relative measure are:
+
+```math
+\mathrm{AM}=\frac{\overline{\rho}}{\rho(X_0)}-1,\qquad
+\mathrm{RM}=\frac{\overline{\rho}-\rho(X_0)}{\overline{\rho}-\underline{\rho}}\in[0,1]
+```
+
+where $`\mathrm{AM}+1`$ is the multiplier that brings the reference to the worst case and the capitals of the band rows are the risk measures. Mapping to the signature: the set of `rhos` is the capital of each band row, $`\overline{\rho}`$ is `rho_max`, $`\underline{\rho}`$ is `rho_min`, $`\rho(X_0)`$ is `rho_x0` (the element `reference_index`), and $`\mathrm{AM}`$ and $`\mathrm{RM}`$ are `am` and `rm`. The golden `rhos = (100, 130, 90)` gives $`\mathrm{AM}=130/100-1=0.3`$ and $`\mathrm{RM}=(130-100)/(130-90)=0.75`$. Both quantities are sensitivity information and never a capital requirement.
+
 ### `riskvalidation.aggregation.model_risk.GlassermanXu`
 
 ```python
@@ -402,6 +509,14 @@ def glasserman_xu_worst_case(v: np.ndarray, budget: float, tol: float = 1e-10) -
 - Golden: `v = [0, 1]` (equally likely), `theta = 1`: `m = (0.5379, 1.4621)`, relative entropy `0.1109`, `worst_case = 0.7311` against `baseline = 0.5`; calling with `budget = 0.1109` recovers `theta = 1` to `1e-3` (computed).
 - Invariants: `ValueError` when `budget` is at or above `log(S / k)`, `k` the number of sample points at the maximum of `v` (at most `log S`): the tilt's entropy rises strictly to that limit and never reaches it (1.1.0), or when `v` is constant; `worst_case` is increasing in `budget`.
 
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Theory" of the subsection on capital aggregation). The worst expected loss over likelihood ratios $`m`$ within a relative-entropy budget $`\eta`$ for a loss function $`V`$ is solved by an exponential tilt:
+
+```math
+\sup_{m\ge 0,\ \mathbb{E}[m]=1,\ \mathbb{E}[m\log m]\le\eta}\mathbb{E}[mV],\qquad m_\theta=\frac{e^{\theta V}}{\mathbb{E}[e^{\theta V}]}
+```
+
+with $`\theta\gt 0`$ chosen so that the entropy equals $`\eta`$. Mapping to the signature: $`V`$ is `v` (the loss function on the baseline sample), $`\eta`$ is `budget`, $`\theta`$ is `theta` of the result (found by bisection to `tol`), $`\mathbb{E}[m\log m]`$ is `relative_entropy`, $`\mathbb{E}[V]`$ is `baseline` and the supremum is `worst_case`.
+
 ## Module `riskvalidation/validation/aggregation.py`
 
 The tests of G.5 (05 l.378), each a `TestResult` with `reference`, `h0` and a policy version. The Euler additivity test is the reused `riskvalidation.validation.portfolio.euler_additivity`. All take `model_id: str | None = None, segment: str | None = None` last.
@@ -418,6 +533,14 @@ def simple_sum_and_variance_covariance(ec: np.ndarray, corr: np.ndarray, aggrega
 - Light: red when `aggregate > simple_sum (1 + tolerance)` (a diversified figure above the sum); amber when `|statistic - 1| > amber`; green otherwise.
 - Golden: `ec = (3, 4)`, `R = I`, `aggregate = 5.0`: `statistic = 1.0`, `metric = 0.7143`, green; `aggregate = 8.0`: red; `aggregate = 5.6`: `statistic = 1.12`, amber.
 
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Comparison and acceptance" of the subsection on capital aggregation). The first statistic that the engine's tests attach a light to is the capital of the aggregate against the square-root rule:
+
+```math
+\frac{\mathrm{capital}}{\mathrm{EC}^{\mathrm{vc}}}
+```
+
+with the light red when the aggregate exceeds the simple sum. Mapping to the signature: $`\mathrm{capital}`$ is `aggregate`, $`\mathrm{EC}^{\mathrm{vc}}`$ is `variance_covariance(ec, corr)` and the ratio is `statistic`. The thresholds are Contraste internal thresholds, not regulatory ones.
+
 ### `riskvalidation.validation.aggregation.copula_choice_sensitivity`
 
 ```python
@@ -429,6 +552,14 @@ def copula_choice_sensitivity(gaussian: float, t_capitals: Sequence[tuple[float,
 - Invariants: `statistic = max over nu of |t / gaussian - 1|`; `metric` the signed value at the smallest `nu`; `extras` carries the per-`nu` differences and `thresholds = {"amber": amber, "red": red}`.
 - Light: green when `statistic <= amber`; amber when `<= red`; red above.
 - Golden: `gaussian = 100`, `t_capitals = ((4, 107), (8, 103.5), (30, 101))`: `statistic = 0.07`, amber.
+
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Comparison and acceptance" of the subsection on capital aggregation). The second statistic is the largest relative difference between a $`t`$ row and the Gaussian row:
+
+```math
+\max_{\nu}\Bigl\lvert\frac{\mathrm{capital}_{t,\nu}}{\mathrm{capital}_{\mathrm{Ga}}}-1\Bigr\rvert
+```
+
+with the light green up to 0.05 and amber up to 0.15, where $`\mathrm{capital}_{t,\nu}`$ and $`\mathrm{capital}_{\mathrm{Ga}}`$ are the capitals of the $`t`$ and Gaussian rows. Mapping to the signature: $`\mathrm{capital}_{\mathrm{Ga}}`$ is `gaussian`, the pairs $`(\nu,\mathrm{capital}_{t,\nu})`$ are `t_capitals`, the maximum is `statistic`, and the thresholds are `amber` and `red`.
 
 ### `riskvalidation.validation.aggregation.worst_case_bracket`
 
@@ -453,6 +584,15 @@ def correlation_stress(base: float, stressed: float, amber: float = 0.10, tolera
 - Invariants: `statistic = stressed / base - 1`; `metric` equals `statistic`; `extras` carries `thresholds = {"amber": amber, "tolerance": tolerance}`.
 - Light: red when `statistic < -tolerance` (capital falls when a correlation rises); amber when `statistic > amber`; green otherwise.
 - Golden: `base = 100`, `stressed = 105`: `statistic = 0.05`, green; `stressed = 112`: amber; `stressed = 95`: red.
+
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Parameters" of the subsection on capital aggregation). The correlation matrix of the case, ordered as credit, market, IRRBB and operational risk, and its stressed version with the market-credit entry raised to 0.8 (the entries are the C18 input that the bake passes, not a parameter of the function: the committed document `data/derived/C18/models-banco-andino.json`, keys `correlation_matrix_base.matrix` and `correlation_matrix_stress.matrix`):
+
+```math
+R=\begin{pmatrix} 1.0 & 0.5 & 0.5 & 0.2 \\ 0.5 & 1.0 & 0.5 & 0.2 \\ 0.5 & 0.5 & 1.0 & 0.2 \\ 0.2 & 0.2 & 0.2 & 1.0 \end{pmatrix},\qquad
+R^{\mathrm{stress}}=\begin{pmatrix} 1.0 & 0.8 & 0.5 & 0.2 \\ 0.8 & 1.0 & 0.5 & 0.2 \\ 0.5 & 0.5 & 1.0 & 0.2 \\ 0.2 & 0.2 & 0.2 & 1.0 \end{pmatrix}
+```
+
+The entries are the benchmark of Rosenberg and Schuermann (market-credit 0.5, market and credit with operational 0.2), IRRBB is treated as a market-type risk as a convention of the case, and 0.8 is an upper value for a high market-credit correlation, not a published one. Mapping to the signature: `base` is the capital under $`R`$ and `stressed` is the capital under $`R^{\mathrm{stress}}`$; the function itself takes the two capitals, and the statistic `stressed / base - 1` is formed by the function.
 
 ### `riskvalidation.validation.aggregation.diversification_sign`
 
@@ -490,6 +630,14 @@ def elliptical_mc_agreement(mc_capital: float, mc_se: float, vc_capital: float, 
 - Invariants: `statistic = (mc_capital - vc_capital) / mc_se`, `metric = mc_capital / vc_capital - 1`; `mc_se > 0` else `not_evaluated`; `extras` carries `thresholds = {"z": z}`.
 - Light: green when `|statistic| <= z`; red above.
 - Golden: `mc = 100.4`, `se = 0.2`, `vc = 100.0`: `statistic = 2.0`, green; `mc = 101.0`: `statistic = 5.0`, red.
+
+Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Comparison and acceptance" of the subsection on capital aggregation). The third statistic is the distance, in Monte Carlo standard errors, between the simulated capital and the square-root rule, which is exact for normal marginals and a Gaussian copula:
+
+```math
+\frac{\mathrm{capital}_{\mathrm{MC}}-\mathrm{EC}^{\mathrm{vc}}}{\mathrm{se}_{\mathrm{MC}}}
+```
+
+with the light green when the absolute statistic is at most 3, where $`\mathrm{se}_{\mathrm{MC}}`$ is the Monte Carlo standard error. Mapping to the signature: $`\mathrm{capital}_{\mathrm{MC}}`$ is `mc_capital`, $`\mathrm{EC}^{\mathrm{vc}}`$ is `vc_capital`, $`\mathrm{se}_{\mathrm{MC}}`$ is `mc_se`, the bound 3 is `z`, and the ratio is `statistic`.
 
 ### `riskvalidation.validation.aggregation.rosenberg_schuermann_reference`
 

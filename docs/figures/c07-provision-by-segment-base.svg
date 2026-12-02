@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 553" width="720" height="553" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C07: provision by segment under the three regimes, base variant</title>
+  <desc id="de">Provision of each of the six segments of Banco Andino in the base variant of C07, in Chilean pesos, under CMF B-1, IFRS 9 and Banco de Espana Annex 9 (billion pesos: mortgages up to 80% loan-to-value 1.6, 9.1 and 0.0; mortgages above 80% 11.2, 7.0 and 2.5; consumer instalment 29.2, 9.5 and 16.1; consumer cards 26.9, 10.5 and 10.6; commercial group 24.2, 11.5 and 12.0; commercial individual 58.8, 49.7 and 38.4). IFRS 9 exceeds B-1 only for the low loan-to-value mortgages.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="552" rx="6"/>
+  <text class="tt" x="16" y="26">C07: provision by segment under the three regimes, base variant</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="250" x2="696" y2="250"/>
+  <text class="tk" x="66" y="253.5" text-anchor="end">20</text>
+  <line class="gr" x1="74" y1="150" x2="696" y2="150"/>
+  <text class="tk" x="66" y="153.5" text-anchor="end">40</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">60</text>
+  <text class="tk" x="128.83" y="362" text-anchor="end" transform="rotate(-45 128.83 362)">mortgage-ltv-le80</text>
+  <text class="tk" x="232.5" y="362" text-anchor="end" transform="rotate(-45 232.5 362)">mortgage-ltv-gt80</text>
+  <text class="tk" x="336.17" y="362" text-anchor="end" transform="rotate(-45 336.17 362)">consumer-instalment</text>
+  <text class="tk" x="439.83" y="362" text-anchor="end" transform="rotate(-45 439.83 362)">consumer-cards</text>
+  <text class="tk" x="543.5" y="362" text-anchor="end" transform="rotate(-45 543.5 362)">commercial-group</text>
+  <text class="tk" x="647.17" y="362" text-anchor="end" transform="rotate(-45 647.17 362)">commercial-individual</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="487" text-anchor="middle">Segment</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Provision (CLP billion)</text>
+  <g clip-path="url(#pl)">
+  <rect class="fs0" x="84.37" y="341.87" width="26.64" height="8.13"/>
+  <rect class="fs0" x="188.03" y="293.85" width="26.64" height="56.15"/>
+  <rect class="fs0" x="291.7" y="203.86" width="26.64" height="146.14"/>
+  <rect class="fs0" x="395.37" y="215.5" width="26.64" height="134.5"/>
+  <rect class="fs0" x="499.03" y="229.04" width="26.64" height="120.96"/>
+  <rect class="fs0" x="602.7" y="55.88" width="26.64" height="294.12"/>
+  <rect class="fs1" x="112.01" y="304.39" width="26.64" height="45.61"/>
+  <rect class="fs1" x="215.68" y="314.89" width="26.64" height="35.11"/>
+  <rect class="fs1" x="319.34" y="302.67" width="26.64" height="47.33"/>
+  <rect class="fs1" x="423.01" y="297.35" width="26.64" height="52.65"/>
+  <rect class="fs1" x="526.68" y="292.64" width="26.64" height="57.36"/>
+  <rect class="fs1" x="630.34" y="101.73" width="26.64" height="248.27"/>
+  <rect class="fs2" x="139.66" y="350" width="26.64" height="0.5"/>
+  <rect class="fs2" x="243.32" y="337.44" width="26.64" height="12.56"/>
+  <rect class="fs2" x="346.99" y="269.47" width="26.64" height="80.53"/>
+  <rect class="fs2" x="450.66" y="297.16" width="26.64" height="52.84"/>
+  <rect class="fs2" x="554.32" y="289.81" width="26.64" height="60.19"/>
+  <rect class="fs2" x="657.99" y="158.04" width="26.64" height="191.96"/>
+  </g>
+  <rect class="fs0" x="74" y="497" width="22" height="9"/>
+  <text class="lb lg" x="102" y="505">CMF B-1</text>
+  <rect class="fs1" x="170.2" y="497" width="22" height="9"/>
+  <text class="lb lg" x="198.2" y="505">IFRS 9</text>
+  <rect class="fs2" x="259.8" y="497" width="22" height="9"/>
+  <text class="lb lg" x="287.8" y="505">BdE Annex 9</text>
+  <text class="cp" x="74" y="542">Source: data/derived/C07/base.json, sha256 ccd9b1469409</text>
+</svg>

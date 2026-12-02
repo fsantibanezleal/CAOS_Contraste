@@ -235,7 +235,7 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
             { id: 'runoff', label: { en: 'Run-off and the run', es: 'Salidas y corrida' }, content: <RunoffView sel={sel} /> },
             { id: 'speeds', label: { en: 'Run speeds', es: 'Velocidades' }, content: <RunSpeedsView sel={sel} /> },
           ],
-          { en: 'Views of the survival period', es: 'Vistas del periodo de supervivencia' },
+          { en: 'Views of the survival period', es: 'Vistas del período de supervivencia' },
           'c16-survival',
         ),
       ),

@@ -144,10 +144,10 @@ export const yearsOf = (o: C17Outputs): number[] => [...new Set(o.cells.map((c) 
 /** A whole amount of the document: 20,000 or 20.000, never a compact form (tables keep the whole amount). */
 export const whole = (v: number | null | undefined, lang: 'en' | 'es') => formatNumber(v, lang, { decimals: 0 });
 
-/** A money amount as a threshold or a label: "EUR 20,000". */
-export const eurText = (v: number): Bi => ({ en: `EUR ${whole(v, 'en')}`, es: `EUR ${whole(v, 'es')}` });
+/** A money amount as a threshold or a label: the number and then the currency code, "20,000 EUR". */
+export const eurText = (v: number): Bi => ({ en: `${whole(v, 'en')} EUR`, es: `${whole(v, 'es')} EUR` });
 
-/** A cell in words: "10 years, threshold EUR 20,000". */
+/** A cell in words: "10 years, threshold 20,000 EUR". */
 export function cellLabel(years: number, threshold: number): Bi {
   const t = eurText(threshold);
   return { en: `${years} years, threshold ${t.en}`, es: `${years} años, umbral ${t.es}` };
@@ -171,7 +171,7 @@ export const TEST_VIEW: Record<string, 'exceedance' | 'tail' | 'method' | 'respo
   'oprisk.scenario_influence': 'scenario',
 };
 
-/** The selection a variant opens on: 10 years at the collection threshold of OPE25.18 (EUR 20,000), the spliced LDA. */
+/** The selection a variant opens on: 10 years at the collection threshold of OPE25.18 (20,000 EUR), the spliced LDA. */
 export function defaultSel(data: CaseData | null): C17Sel | null {
   if (!data || data.manifest.case_id !== 'C17') return null;
   const o = outputsOf({ data });

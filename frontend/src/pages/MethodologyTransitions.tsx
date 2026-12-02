@@ -2,7 +2,7 @@
 // and 16, read at the primary sources on 2026-10-06 and 2026-10-07) and riskvalidation 0.4's docs/transitions
 // pages. Every display equation carries a caption that defines its symbols; every section ends with its references.
 import { Cite, DocSection } from '@fasl-work/caos-app-shell';
-import { Equation, L, P, Ref, T, useT } from '../content/bi';
+import { Equation, Im, L, P, QuoteEs, Ref, T, Tx, useT } from '../content/bi';
 import { MigrationsExtra, TransitionsExtra } from './MethodologyExtras';
 
 /** The models part: the chain, its estimators, the embedding problem, mobility and the TTC portfolio. */
@@ -13,7 +13,7 @@ export function Migrations() {
       <DocSection area="method" kind="classical" title={{ en: 'The rating process as a Markov chain', es: 'El proceso de calificación como cadena de Markov' }} refs={['andersongoodman1957', 'cerephelp', 'schuermannhanson2004', 'ebagl201716', 'landoskodeberg2002', 'smithdosreis2018', 'israel2001', 'jafryschuermann2004', 'engelmann2024']}>
         <P
           en={<>A rating moves among m states, the grades and default, which is absorbing. Observed in cohorts, the ratings in grade i at the start of a period and their states at its end, the chain is estimated by counting: n<sub>ij</sub>(t) ratings moved from i to j in period t. If the matrix is the same every period, its maximum likelihood estimate pools the periods; if not, each period has its own <Cite id="andersongoodman1957" />. Each row behaves as an independent multinomial sample of the size of its cohort, which is what makes the classical tests apply. ESMA's CEREP publishes exactly these cohorts and nothing finer: "a stock concept model, so that intra-period rating activity is derived from a comparison of ratings at the beginning and the end of a period" <Cite id="cerephelp" />.</>}
-          es={<>Una calificación se mueve entre m estados, los grados y el incumplimiento, que es absorbente. Observada en cohortes, las calificaciones en el grado i al inicio de un período y sus estados al final, la cadena se estima contando: n<sub>ij</sub>(t) calificaciones pasaron de i a j en el período t. Si la matriz es la misma en cada período, su estimador de máxima verosimilitud agrupa los períodos; si no, cada período tiene la suya <Cite id="andersongoodman1957" />. Cada fila se comporta como una muestra multinomial independiente del tamaño de su cohorte, y eso permite aplicar las pruebas clásicas. CEREP de ESMA publica exactamente estas cohortes y nada más fino: "un modelo de concepto de saldo, de modo que la actividad de calificación dentro del período se deriva de comparar las calificaciones al inicio y al final de un período" <Cite id="cerephelp" />.</>}
+          es={<>Una calificación se mueve entre m estados, los grados y el incumplimiento, que es absorbente. Observada en cohortes, las calificaciones en el grado i al inicio de un período y sus estados al final, la cadena se estima contando: n<sub>ij</sub>(t) calificaciones pasaron de i a j en el período t. Si la matriz es la misma en cada período, su estimador de máxima verosimilitud agrupa los períodos; si no, cada período tiene la suya <Cite id="andersongoodman1957" />. Cada fila se comporta como una muestra multinomial independiente del tamaño de su cohorte, y eso permite aplicar las pruebas clásicas. CEREP de ESMA publica exactamente estas cohortes y nada más fino: <QuoteEs en={`a stock concept model, so that intra-period rating activity is derived from a comparison of ratings at the beginning and the end of a period`} es="un modelo de concepto de saldo, de modo que la actividad de calificación dentro del período se deriva de comparar las calificaciones al inicio y al final de un período" /> <Cite id="cerephelp" />.</>}
         />
         <Equation
           tex={String.raw`\hat p_{ij} = \frac{\sum_{t=1}^{T} n_{ij}(t)}{\sum_{t=1}^{T} \sum_{k} n_{ik}(t)} \quad (2.8), \qquad \hat p_{ij}(t) = \frac{n_{ij}(t)}{n_i(t - 1)} \quad (2.9)`}
@@ -25,7 +25,7 @@ export function Migrations() {
 
         <P
           en={<>A rating withdrawn during the period has no end state. The method that "has emerged as an industry standard treats transitions to NR as non-informative": the withdrawn ratings leave the cohort and their probability is spread over the other states in proportion <Cite id="schuermannhanson2004" />. The EBA's default rate keeps an obligor in the denominator "where the corresponding credit obligations were sold, written off, repaid or otherwise closed during the observation period", and asks institutions to analyse whether such closures bias the rate <Cite id="ebagl201716" />. CEREP holds both views: its default-rate page counts the distinct defaulted ratings over the whole cohort, its transition page puts a rating withdrawn by the end in its withdrawals column whatever happened before <Cite id="cerephelp" />. On S&P's EU entity the transition page's default column holds 10 of the 101 CCC to C defaults of 2024 (Contraste's measurement, dossier 13 section 16).</>}
-          es={<>Una calificación retirada durante el período no tiene estado final. El método que "se ha convertido en estándar de la industria trata las transiciones a NR como no informativas": las calificaciones retiradas salen de la cohorte y su probabilidad se reparte entre los demás estados en proporción <Cite id="schuermannhanson2004" />. La tasa de incumplimiento de la EBA mantiene al deudor en el denominador "cuando las obligaciones crediticias correspondientes se vendieron, castigaron, pagaron o cerraron de otro modo durante el período de observación", y pide a las instituciones analizar si esos cierres sesgan la tasa <Cite id="ebagl201716" />. CEREP contiene ambas visiones: su página de tasas de incumplimiento cuenta las calificaciones incumplidas distintas sobre toda la cohorte, su página de transiciones pone una calificación retirada al final en su columna de retiros pase lo que haya pasado antes <Cite id="cerephelp" />. En la entidad UE de S&P la columna de incumplimiento de la página de transiciones contiene 10 de los 101 incumplimientos de CCC a C de 2024 (medición de Contraste, dossier 13 sección 16).</>}
+          es={<>Una calificación retirada durante el período no tiene estado final. El método que <QuoteEs en={`has emerged as an industry standard treats transitions to NR as non-informative`} es="se ha convertido en estándar de la industria trata las transiciones a NR como no informativas" />: las calificaciones retiradas salen de la cohorte y su probabilidad se reparte entre los demás estados en proporción <Cite id="schuermannhanson2004" />. La tasa de incumplimiento de la EBA mantiene al deudor en el denominador <QuoteEs en={`where the corresponding credit obligations were sold, written off, repaid or otherwise closed during the observation period`} es="cuando las obligaciones crediticias correspondientes se vendieron, castigaron, pagaron o cerraron de otro modo durante el período de observación" />, y pide a las instituciones analizar si esos cierres sesgan la tasa <Cite id="ebagl201716" />. CEREP contiene ambas visiones: su página de tasas de incumplimiento cuenta las calificaciones incumplidas distintas sobre toda la cohorte, su página de transiciones pone una calificación retirada al final en su columna de retiros pase lo que haya pasado antes <Cite id="cerephelp" />. En la entidad UE de S&P la columna de incumplimiento de la página de transiciones contiene 10 de los 101 incumplimientos de CCC a C de 2024 (medición de Contraste, dossier 13 sección 16).</>}
         />
               <h3 className="ct-sub">
           <T en="Duration and the generator" es="Duración y el generador" />
@@ -37,10 +37,12 @@ export function Migrations() {
         />
         <Equation
           tex={String.raw`L_t(Q) = \exp\Big(\sum_i \Big[\sum_{j \ne i} K_{ij}(t) \log q_{ij} - S_i(t) \sum_{j \ne i} q_{ij}\Big]\Big), \qquad \hat q_{ij} = \frac{K_{ij}(t)}{S_i(t)}, \qquad P(t) = e^{tQ}`}
-          caption={t(
-            'The likelihood of a fully observed path (Smith and dos Reis 2018, after Küchler and Sørensen): K_ij(t) the jumps from i to j up to t, S_i(t) the time spent in i; its maximiser is the duration estimator.',
-            'La verosimilitud de una trayectoria observada completa (Smith y dos Reis 2018, según Küchler y Sørensen): K_ij(t) los saltos de i a j hasta t, S_i(t) el tiempo pasado en i; su maximizador es el estimador de duración.',
-          )}
+          caption={
+            <Tx
+              en="The likelihood of a fully observed path (Smith and dos Reis 2018, after Küchler and Sørensen): $K_{ij}(t)$ the jumps from $i$ to $j$ up to $t$, $S_i(t)$ the time spent in $i$; its maximiser is the duration estimator."
+              es="La verosimilitud de una trayectoria observada completa (Smith y dos Reis 2018, según Küchler y Sørensen): $K_{ij}(t)$ los saltos de $i$ a $j$ hasta $t$, $S_i(t)$ el tiempo pasado en $i$; su maximizador es el estimador de duración."
+            />
+          }
         />
               <h3 className="ct-sub">
           <T en="A generator from snapshots: EM" es="Un generador desde instantáneas: EM" />
@@ -52,7 +54,7 @@ export function Migrations() {
         />
         <Equation
           tex={String.raw`q'_{ij} = \frac{\mathbb{E}_Q[K_{ij} \mid y]}{\mathbb{E}_Q[S_i \mid y]}, \qquad \mathbb{E}_Q[K_{ij} \mid y] = \sum_s \frac{\big(e^{C^{(ij)}_{\gamma} \Delta_s}\big)_{y_s,\, h + y_{s+1}}}{\big(e^{Q \Delta_s}\big)_{y_s,\, y_{s+1}}}, \qquad C^{(ij)}_{\gamma} = \begin{pmatrix} Q & q_{ij}\, e_i e_j^{\top} \\ 0 & Q \end{pmatrix}`}
-          caption={<T en={<>The EM update (<Ref>2.3</Ref>) and its E-step (Proposition <Ref>2.4</Ref>, after Van Loan 1978): y<sub>s</sub> the state at snapshot s, Δ<sub>s</sub> the time to the next one, h the number of states; E[S<sub>i</sub> | y] is the same with the block e<sub>i</sub> e<sub>i</sub>^T. For aggregated counts n<sub>ab</sub> the sums are weighted by n<sub>ab</sub>.</>} es={<>La actualización EM (<Ref>2.3</Ref>) y su paso E (proposición <Ref>2.4</Ref>, según Van Loan 1978): y<sub>s</sub> el estado en la instantánea s, Δ<sub>s</sub> el tiempo hasta la siguiente, h el número de estados; E[S<sub>i</sub> | y] es igual con el bloque e<sub>i</sub> e<sub>i</sub>^T. Para conteos agregados n<sub>ab</sub> las sumas se ponderan por n<sub>ab</sub>.</>} />}
+          caption={<T en={<>The EM update (<Ref>2.3</Ref>) and its E-step (Proposition <Ref>2.4</Ref>, after Van Loan 1978): <Im tex="y_s" /> the state at snapshot <Im tex="s" />, <Im tex="\Delta_s" /> the time to the next one, <Im tex="h" /> the number of states; <Im tex={String.raw`\mathbb{E}[S_i \mid y]`} /> is the same with the block <Im tex={String.raw`e_i e_i^{\top}`} />. For aggregated counts <Im tex="n_{ab}" /> the sums are weighted by <Im tex="n_{ab}" />.</>} es={<>La actualización EM (<Ref>2.3</Ref>) y su paso E (proposición <Ref>2.4</Ref>, según Van Loan 1978): <Im tex="y_s" /> el estado en la instantánea <Im tex="s" />, <Im tex="\Delta_s" /> el tiempo hasta la siguiente, <Im tex="h" /> el número de estados; <Im tex={String.raw`\mathbb{E}[S_i \mid y]`} /> es igual con el bloque <Im tex={String.raw`e_i e_i^{\top}`} />. Para conteos agregados <Im tex="n_{ab}" /> las sumas se ponderan por <Im tex="n_{ab}" />.</>} />}
         />
               <h3 className="ct-sub">
           <T en="The embedding problem" es="El problema de inclusión" />
@@ -83,10 +85,7 @@ export function Migrations() {
         />
         <Equation
           tex={String.raw`M_{SVD}(P) = \frac{1}{n} \sum_{i=1}^{n} \sigma_i(P - I), \qquad M_{tr}(P) = \frac{n - \operatorname{tr} P}{n - 1}`}
-          caption={t(
-            'σ_i the singular values; n the number of states. Both are 0 for the identity (nobody moves); C04 computes them for every annual cohort of an agency, against its speculative-grade default rate.',
-            'σ_i los valores singulares; n el número de estados. Ambos son 0 para la identidad (nadie se mueve); C04 los calcula para cada cohorte anual de una agencia, frente a su tasa de incumplimiento especulativa.',
-          )}
+          caption={<T en={<><Im tex={String.raw`\sigma_i`} /> the singular values; n the number of states. Both are 0 for the identity (nobody moves); C04 computes them for every annual cohort of an agency, against its speculative-grade default rate.</>} es={<><Im tex={String.raw`\sigma_i`} /> los valores singulares; n el número de estados. Ambos son 0 para la identidad (nadie se mueve); C04 los calcula para cada cohorte anual de una agencia, frente a su tasa de incumplimiento especulativa.</>} />}
         />
               <h3 className="ct-sub">
           <T en="The through-the-cycle portfolio a matrix implies" es="La cartera a lo largo del ciclo que implica una matriz" />
@@ -98,10 +97,12 @@ export function Migrations() {
         />
         <Equation
           tex={String.raw`W'_t = W'_{t-1}\, T\, I_w + \big(W'_{t-1}\, T\, V_w\big)\, O' \quad (9), \qquad \mathrm{PD}_t = \sum_i w_{t-1, i}\, T_{in}`}
-          caption={t(
-            'Engelmann (2024): I_w the identity whose last diagonal entry is 0 (the write-off), V_w = (0, …, 0, 1)′ the defaulted balance, O the origination mix (summing to 1); the portfolio PD is the default column weighted by the portfolio. Theorem 1 gives W_ttc as the fixed point of (9).',
-            'Engelmann (2024): I_w la identidad cuyo último elemento diagonal es 0 (el castigo), V_w = (0, …, 0, 1)′ el saldo incumplido, O la mezcla de originación (suma 1); la PD de la cartera es la columna de incumplimiento ponderada por la cartera. El Teorema 1 da W_ttc como punto fijo de (9).',
-          )}
+          caption={
+            <Tx
+              en={String.raw`Engelmann (2024): $I_w$ the identity whose last diagonal entry is 0 (the write-off), $V_w = (0, \dots, 0, 1)^{\prime}$ the defaulted balance, $O$ the origination mix (summing to 1); the portfolio PD is the default column weighted by the portfolio. Theorem 1 gives $W_{\mathrm{ttc}}$ as the fixed point of (9).`}
+              es={String.raw`Engelmann (2024): $I_w$ la identidad cuyo último elemento diagonal es 0 (el castigo), $V_w = (0, \dots, 0, 1)^{\prime}$ el saldo incumplido, $O$ la mezcla de originación (suma 1); la PD de la cartera es la columna de incumplimiento ponderada por la cartera. El Teorema 1 da $W_{\mathrm{ttc}}$ como punto fijo de (9).`}
+            />
+          }
         />
               <MigrationsExtra />
       </DocSection>
@@ -111,7 +112,6 @@ export function Migrations() {
 
 /** The tests part: is the chain Markov and the same every year, the ECB statistics, and intervals for a PD by grade. */
 export function TransitionTests() {
-  const t = useT();
   return (
     <>
       <DocSection area="method" kind="classical" title={{ en: 'Time homogeneity', es: 'Homogeneidad temporal' }} refs={['andersongoodman1957', 'dosreis2020', 'landoskodeberg2002', 'ecb2019', 'schuermannhanson2004', 'brown2001']}>
@@ -121,7 +121,7 @@ export function TransitionTests() {
         />
         <Equation
           tex={String.raw`-2 \log \lambda = 2 \sum_t \sum_{i,j} n_{ij}(t) \log \frac{\hat p_{ij}(t)}{\hat p_{ij}} \quad (3.5), \qquad \chi^2 = \sum_i \sum_{t,j} n_i(t - 1) \frac{\big[\hat p_{ij}(t) - \hat p_{ij}\big]^2}{\hat p_{ij}} \quad (3.8)`}
-          caption={<T en={<>Anderson and Goodman (1957): p̂_ij pooled (<Ref>2.8</Ref>), p̂_ij(t) of period t (<Ref>2.9</Ref>), n<sub>i</sub>(t − 1) the ratings in i at the start of t; under the hypothesis both are chi-square with (T − 1) m (m − 1) degrees of freedom. The absorbing default row carries no information.</>} es={<>Anderson y Goodman (1957): p̂_ij agrupado (<Ref>2.8</Ref>), p̂_ij(t) del período t (<Ref>2.9</Ref>), n<sub>i</sub>(t − 1) las calificaciones en i al inicio de t; bajo la hipótesis ambas son chi-cuadrado con (T − 1) m (m − 1) grados de libertad. La fila absorbente de incumplimiento no aporta información.</>} />}
+          caption={<T en={<>Anderson and Goodman (1957): <Im tex={String.raw`\hat p_{ij}`} /> pooled (<Ref>2.8</Ref>), <Im tex={String.raw`\hat p_{ij}(t)`} /> of period t (<Ref>2.9</Ref>), n<sub>i</sub>(t − 1) the ratings in i at the start of t; under the hypothesis both are chi-square with (T − 1) m (m − 1) degrees of freedom. The absorbing default row carries no information.</>} es={<>Anderson y Goodman (1957): <Im tex={String.raw`\hat p_{ij}`} /> agrupado (<Ref>2.8</Ref>), <Im tex={String.raw`\hat p_{ij}(t)`} /> del período t (<Ref>2.9</Ref>), n<sub>i</sub>(t − 1) las calificaciones en i al inicio de t; bajo la hipótesis ambas son chi-cuadrado con (T − 1) m (m − 1) grados de libertad. La fila absorbente de incumplimiento no aporta información.</>} />}
         />
               <h3 className="ct-sub">
           <T en="Order, a reference matrix, and momentum" es="Orden, una matriz de referencia y impulso" />
@@ -149,10 +149,12 @@ export function TransitionTests() {
         />
         <Equation
           tex={String.raw`\mathrm{MWB}_{\mathrm{upper}} = \frac{1}{M_u} \sum_{i=1}^{K-1} \sum_{j=i+1}^{K} |i - j|\, N_i\, p_{ij}, \qquad M_u = \sum_{i=1}^{K-1} \max(|i - K|, |i - 1|)\, N_i \sum_{j=i+1}^{K} p_{ij}`}
-          caption={t(
-            'K grades, N_i the ratings in grade i, p_ij the migration rates; MWB_lower sums below the diagonal with its own M_l. Each lies in [0, 1]: 0 when nobody moves, 1 when every mover jumps as far as its grade allows.',
-            'K grados, N_i las calificaciones en el grado i, p_ij las tasas de migración; MWB_inferior suma bajo la diagonal con su propio M_l. Cada uno está en [0, 1]: 0 cuando nadie se mueve, 1 cuando todo el que se mueve salta lo más lejos que su grado permite.',
-          )}
+          caption={
+            <Tx
+              en={String.raw`$K$ grades, $N_i$ the ratings in grade $i$, $p_{ij}$ the migration rates; $\mathrm{MWB}_{\mathrm{lower}}$ sums below the diagonal with its own $M_l$. Each lies in $[0, 1]$: 0 when nobody moves, 1 when every mover jumps as far as its grade allows.`}
+              es={String.raw`$K$ grados, $N_i$ las calificaciones en el grado $i$, $p_{ij}$ las tasas de migración; $\mathrm{MWB}_{\mathrm{lower}}$ suma bajo la diagonal con su propio $M_l$. Cada uno está en $[0, 1]$: 0 cuando nadie se mueve, 1 cuando todo el que se mueve salta lo más lejos que su grado permite.`}
+            />
+          }
         />
               <h3 className="ct-sub">
           <T en="Intervals for a PD by grade" es="Intervalos para una PD por grado" />
@@ -164,7 +166,7 @@ export function TransitionTests() {
         />
         <Equation
           tex={String.raw`\tilde{PD}_R = \frac{N_{R,D} + \kappa^2/2}{N_R + \kappa^2}, \quad \tilde{PD}_R \pm \kappa \sqrt{\frac{\tilde{PD}_R (1 - \tilde{PD}_R)}{N_R + \kappa^2}} \quad (3.2, 3.3), \qquad N^\dagger = \frac{N}{1 + (N - 1)\rho}`}
-          caption={<T en={<>Agresti-Coull (Schuermann and Hanson <Ref>3.2</Ref> and <Ref>3.3</Ref>): N<sub>R</sub>,D the defaults among N<sub>R</sub> obligors in grade R, κ the normal quantile; and the effective number under one default correlation ρ and one trial per obligor (the special case of their <Ref>3.4</Ref>): 531 obligors at ρ = 1% count as 84, and Table 5's Wald interval for BB more than doubles.</>} es={<>Agresti-Coull (Schuermann y Hanson <Ref>3.2</Ref> y <Ref>3.3</Ref>): N<sub>R</sub>,D los incumplimientos entre N<sub>R</sub> deudores del grado R, κ el cuantil normal; y el número efectivo con una sola correlación de incumplimientos ρ y un ensayo por deudor (el caso particular de su <Ref>3.4</Ref>): 531 deudores con ρ = 1 % cuentan como 84, y el intervalo de Wald de BB de la Tabla 5 más que se duplica.</>} />}
+          caption={<T en={<>Agresti-Coull (Schuermann and Hanson <Ref>3.2</Ref> and <Ref>3.3</Ref>): N<sub>R,D</sub> the defaults among N<sub>R</sub> obligors in grade R, κ the normal quantile; and the effective number under one default correlation ρ and one trial per obligor (the special case of their <Ref>3.4</Ref>): 531 obligors at ρ = 1% count as 84, and Table 5's Wald interval for BB more than doubles.</>} es={<>Agresti-Coull (Schuermann y Hanson <Ref>3.2</Ref> y <Ref>3.3</Ref>): N<sub>R,D</sub> los incumplimientos entre N<sub>R</sub> deudores del grado R, κ el cuantil normal; y el número efectivo con una sola correlación de incumplimientos ρ y un ensayo por deudor (el caso particular de su <Ref>3.4</Ref>): 531 deudores con ρ = 1 % cuentan como 84, y el intervalo de Wald de BB de la Tabla 5 más que se duplica.</>} />}
         />
         <L
           items={[

@@ -107,7 +107,7 @@ export const PLAN_TEXT: Record<string, Bi> = {
   'stress-with-mitigation': { en: 'Stress, with mitigation', es: 'Estrés con mitigación' },
 };
 export const PLAN_LONG: Record<string, Bi> = {
-  base: { en: 'The ordinary plan: the base scenario over the three years of the planning period', es: 'El plan ordinario: el escenario base en los tres años del periodo de planificación' },
+  base: { en: 'The ordinary plan: the base scenario over the three years of the planning period', es: 'El plan ordinario: el escenario base en los tres años del período de planificación' },
   'stress-without-mitigation': { en: 'The scenario with the losses taken and no action of the bank', es: 'El escenario con las pérdidas asumidas y sin acción del banco' },
   'stress-with-mitigation': { en: 'The scenario with the mitigation actions of the plan', es: 'El escenario con las acciones de mitigación del plan' },
 };
@@ -126,7 +126,8 @@ export const CLASS_TEXT: Record<string, Bi> = {
 export const RISK_TEXT: Record<string, Bi> = {
   credit: { en: 'Credit', es: 'Crédito' },
   market: { en: 'Market', es: 'Mercado' },
-  irrbb: { en: 'IRRBB', es: 'IRRBB' },
+  // a case under the Chilean regime names the risk as the CMF norm does (ruling 11: RMLB, with IRRBB at first mention)
+  irrbb: { en: 'IRRBB', es: 'RMLB' },
   operational: { en: 'Operational', es: 'Operacional' },
   total: { en: 'Total', es: 'Total' },
 };

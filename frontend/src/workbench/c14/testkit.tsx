@@ -29,7 +29,7 @@ function withoutEnglishQuotes(markup: string): string {
   for (let m = tag.exec(markup); m !== null; m = tag.exec(markup)) {
     if (skip === null) {
       out += markup.slice(i, m.index);
-      if (m[1] === '' && /lang="en"/.test(m[3]) && !m[3].trimEnd().endsWith('/')) skip = { name: m[2], depth: 1 };
+      if (m[1] === '' && /\blang="en"/.test(m[3]) && !m[3].trimEnd().endsWith('/')) skip = { name: m[2], depth: 1 };
       else out += m[0];
     } else if (m[2] === skip.name) {
       skip.depth += m[1] === '' ? 1 : -1;

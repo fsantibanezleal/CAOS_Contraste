@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 454" width="720" height="454" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+    }
+  </style>
+  <title id="ti">C01: ROC curve of the scorecard and the EBM on the holdout</title>
+  <desc id="de">Receiver operating characteristic of the C01 holdout, the true positive rate against the false positive rate over 101 cut-offs, for the scorecard (P1) and the explainable boosting machine (P3). Both curves rise well above the diagonal of no discrimination; at a false positive rate of about 0.16 the true positive rate is about 0.56 for the scorecard and 0.57 for the EBM.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="453" rx="6"/>
+  <text class="tt" x="16" y="26">C01: ROC curve of the scorecard and the EBM on the holdout</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0</text>
+  <line class="gr" x1="74" y1="290" x2="696" y2="290"/>
+  <text class="tk" x="66" y="293.5" text-anchor="end">0.2</text>
+  <line class="gr" x1="74" y1="230" x2="696" y2="230"/>
+  <text class="tk" x="66" y="233.5" text-anchor="end">0.4</text>
+  <line class="gr" x1="74" y1="170" x2="696" y2="170"/>
+  <text class="tk" x="66" y="173.5" text-anchor="end">0.6</text>
+  <line class="gr" x1="74" y1="110" x2="696" y2="110"/>
+  <text class="tk" x="66" y="113.5" text-anchor="end">0.8</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">1.0</text>
+  <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
+  <text class="tk" x="74" y="366" text-anchor="middle">0</text>
+  <line class="gr" x1="198.4" y1="50" x2="198.4" y2="350"/>
+  <text class="tk" x="198.4" y="366" text-anchor="middle">0.2</text>
+  <line class="gr" x1="322.8" y1="50" x2="322.8" y2="350"/>
+  <text class="tk" x="322.8" y="366" text-anchor="middle">0.4</text>
+  <line class="gr" x1="447.2" y1="50" x2="447.2" y2="350"/>
+  <text class="tk" x="447.2" y="366" text-anchor="middle">0.6</text>
+  <line class="gr" x1="571.6" y1="50" x2="571.6" y2="350"/>
+  <text class="tk" x="571.6" y="366" text-anchor="middle">0.8</text>
+  <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
+  <text class="tk" x="696" y="366" text-anchor="middle">1.0</text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="388" text-anchor="middle">False positive rate</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">True positive rate</text>
+  <g clip-path="url(#pl)">
+  <path class="rf" d="M74 350 L696 50"/>
+  <path class="ls0" fill="none" stroke-width="2" stroke-linejoin="round" d="M74 350 H75.69 V339.3 H77.64 V329.06 H79.41 V318.51 H82.08 V309.47 H84.21 V299.52 H86.87 V290.48 H90.42 V282.95 H93.52 V274.66 H96.72 V266.52 H99.82 V258.24 H103.11 V250.25 H107.81 V244.68 H111.18 V236.84 H116.24 V231.87 H121.39 V227.05 H126.89 V222.83 H132.13 V218.16 H136.3 V211.68 H141.8 V207.46 H147.12 V202.94 H152.27 V198.12 H157.68 V193.75 H163.1 V189.38 H169.4 V186.51 H175.43 V183.2 H181.65 V180.19 H187.5 V176.57 H194.16 V174.31 H200.55 V171.6 H207.03 V169.04 H213.42 V166.32 H219.1 V162.41 H225.4 V159.54 H232.32 V157.73 H238.88 V155.32 H245.54 V153.06 H251.13 V149 H257.17 V145.68 H263.91 V143.57 H270.3 V140.86 H276.96 V138.6 H283.43 V136.04 H289.91 V133.48 H296.48 V131.06 H303.67 V129.71 H310.41 V127.6 H317.42 V125.94 H324.26 V123.98 H331.18 V122.17 H337.74 V119.76 H344.58 V117.81 H351.41 V115.85 H357.8 V113.13 H364.99 V111.78 H372.27 V110.57 H379.01 V108.46 H385.84 V106.5 H391.79 V103.04 H398.44 V100.78 H405.19 V98.67 H412.11 V96.86 H419.12 V95.2 H426.22 V93.7 H433.14 V91.89 H440.33 V90.53 H447.43 V89.03 H454.35 V87.22 H461.63 V86.01 H468.46 V84.05 H475.74 V82.85 H483.02 V81.64 H490.29 V80.44 H497.48 V79.08 H504.67 V77.72 H511.86 V76.37 H519.05 V75.01 H526.32 V73.81 H533.78 V72.9 H540.97 V71.55 H548.78 V71.25 H556.32 V70.49 H563.86 V69.74 H571.05 V68.38 H578.15 V66.88 H585.69 V66.12 H592.88 V64.77 H600.16 V63.56 H607.35 V62.2 H614.8 V61.3 H622.17 V60.25 H629.53 V59.19 H637.07 V58.44 H644.53 V57.53 H651.72 V56.18 H658.64 V54.37 H665.83 V53.01 H673.28 V52.11 H680.83 V51.36 H688.46 V50.75 H696 V50"/>
+  <path class="ls1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4" d="M74 350 H75.86 V339.6 H78.61 V330.71 H81.45 V321.97 H83.05 V311.13 H85.18 V301.18 H88.11 V292.59 H91.3 V284.46 H95.12 V277.37 H97.34 V267.58 H100.18 V258.84 H103.73 V251.31 H108.08 V245.13 H111.72 V237.74 H114.91 V229.61 H119.97 V224.64 H124.94 V219.51 H129.02 V212.88 H133.46 V206.86 H138.34 V201.58 H143.66 V197.06 H149.52 V193.45 H154.67 V188.62 H160.7 V185.31 H166.29 V181.24 H172.77 V178.68 H178.89 V175.51 H184.49 V171.45 H190.96 V168.88 H196.64 V164.97 H202.15 V160.75 H208.36 V157.73 H215.1 V155.63 H221.31 V152.61 H227.35 V149.3 H234 V147.04 H240.57 V144.63 H246.96 V141.91 H253.88 V140.11 H260.98 V138.6 H267.55 V136.19 H274.29 V134.08 H280.86 V131.67 H287.25 V128.96 H293.46 V125.94 H300.12 V123.68 H307.22 V122.17 H314.14 V120.37 H320.71 V117.96 H327.81 V116.45 H334.64 V114.49 H342 V113.44 H348.84 V111.48 H355.14 V108.61 H362.33 V107.26 H368.98 V105 H376.44 V104.09 H383.18 V101.98 H389.57 V99.27 H396.31 V97.16 H403.33 V95.5 H410.42 V94 H417.35 V92.19 H424.18 V90.23 H430.84 V87.97 H437.94 V86.46 H445.03 V84.96 H452.05 V83.3 H458.97 V81.49 H465.98 V79.83 H473.25 V78.63 H480.27 V76.97 H487.72 V76.07 H495 V74.86 H501.74 V72.75 H508.66 V70.94 H515.94 V69.74 H523.13 V68.38 H530.76 V67.78 H537.86 V66.27 H544.96 V64.77 H552.68 V64.31 H560.13 V63.41 H567.59 V62.51 H575.13 V61.75 H582.76 V61.15 H590.22 V60.25 H597.41 V58.89 H605.04 V58.29 H612.67 V57.68 H620.12 V56.78 H627.22 V55.27 H634.41 V53.92 H641.96 V53.16 H649.59 V52.56 H657.22 V51.96 H665.12 V51.81 H672.84 V51.36 H680.56 V50.9 H688.19 V50.3 H696 V50"/>
+  </g>
+  <line class="ls0" stroke-width="2" x1="74" y1="402" x2="96" y2="402"/>
+  <text class="lb lg" x="102" y="406">P1 Scorecard</text>
+  <line class="ls1" stroke-width="2" stroke-dasharray="7 4" x1="203.2" y1="402" x2="225.2" y2="402"/>
+  <text class="lb lg" x="231.2" y="406">P3 EBM</text>
+  <line class="rf" x1="292.8" y1="402" x2="314.8" y2="402"/>
+  <text class="lb lg" x="320.8" y="406">No discrimination</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C01/holdout.json, sha256 605d721917b8</text>
+</svg>

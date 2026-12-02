@@ -42,11 +42,11 @@ const EN_RULES: Rule[] = [
 
 const RULES: Rule[] = [
   // C10: the Federal Reserve series, the rungs of the ladder and the granularity recursion
-  [/^the asymptotic one-factor contribution is a Gaussian one-factor result; no closed form is specified for this rung$/, () => 'la contribución asintótica de un factor es un resultado gaussiano de un factor; no se especifica una forma cerrada para este escalón'],
+  [/^the asymptotic one-factor contribution is a Gaussian one-factor result; no closed form is specified for this rung$/, () => 'la contribución asintótica de un factor es un resultado gaussiano de un factor; no se especifica una forma cerrada para este peldaño'],
   [/^the granularity adjustment is a quantile add-on and defines no expected shortfall$/, () => 'el ajuste por granularidad es un complemento del cuantil y no define un déficit esperado'],
   [/^(\d{4}Q\d(?:, \d{4}Q\d)*): the Board's table marks them n\.a\. for this loan type; never interpolated$/, (m) => `${m[1]}: la tabla de la Junta los marca n.d. para este tipo de crédito; nunca se interpola`],
   [/^the Board's table marks (\d{4}Q\d(?:, \d{4}Q\d)*) as n\.a\. for (.+); the annual rate is null, never interpolated$/, (m) => `la tabla de la Junta marca ${m[1]} como n.d. para ${LOAN_TYPE[m[2]] ?? m[2]}; la tasa anual es nula, nunca se interpola`],
-  [/^the exponential twist of dossier (\d+) H\.(\d+) is derived for the normal copula; no Student-t twist is specified, so the rung did not run and no number stands in for it$/, (m) => `la inclinación exponencial del dossier ${m[1]} H.${m[2]} se deriva para la cópula normal; no se especifica una inclinación para la t de Student, de modo que el escalón no corrió y ningún número lo reemplaza`],
+  [/^the exponential twist of dossier (\d+) H\.(\d+) is derived for the normal copula; no Student-t twist is specified, so the rung did not run and no number stands in for it$/, (m) => `la inclinación exponencial del dossier ${m[1]} H.${m[2]} se deriva para la cópula normal; no se especifica una inclinación para la t de Student, de modo que el peldaño no corrió y ningún número lo reemplaza`],
   [/^the weight on the systematic factor implied by K \(([\d.]+)\) is outside \(0, 1\]; the recursion was not run$/, (m, lang) => `el peso del factor sistemático implícito en K (${fixed(m[1], lang)}) queda fuera de (0, 1]; no se corrió la recursión`],
   [/^yearly default fractions of a large homogeneous portfolio with one systematic factor \(dossier (\d+) C\.(\d+)\)$/, (m) => `fracciones anuales de incumplimiento de una cartera homogénea grande con un factor sistemático (dossier ${m[1]} C.${m[2]})`],
   // C11: the market back-tests
@@ -126,7 +126,9 @@ export function platformText(platform: string | null | undefined, lang: Lang): s
   if (!platform) return '';
   if (lang === 'en') return platform;
   return platform
-    // the distribution format in Spanish words, no English "wheel" (R4 c15 C12 B1, U16-F12d)
+    // the distribution format in Spanish words, no English "wheel" (R4 c15 C12 B1, U16-F12d), the noun before the name as Spanish
+    // orders it: "el paquete open-source-risk-engine 1.8.17.0", never "<name> paquete" (R5 c16 n6)
+    .replace(/^(\S+ \S+) wheel\b/, 'el paquete $1')
     .replace(/\bwheel\b/, 'paquete')
     .replace('native (no WSL)', 'nativo (sin WSL)')
     .replace(/(\d+) samples, antithetic/, (_m, n: string) => `${whole(n, lang)} muestras, antitéticas`);

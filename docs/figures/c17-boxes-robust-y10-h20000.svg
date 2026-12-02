@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 540" width="720" height="540" role="img" aria-labelledby="ti de">
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .bg { stroke-width: 1; }
+    .gr { stroke-width: 0.6; }
+    .ax { stroke-width: 1; }
+    .tt { font-size: 15px; font-weight: 700; }
+    .tk { font-size: 11px; }
+    .lb { font-size: 12px; }
+    .lg { font-size: 11px; }
+    .cp { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rf { stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .bd { fill-opacity: 0.18; stroke: none; }
+    .wk { stroke-width: 1.5; fill: none; }
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .gr { stroke: #d0d7de; }
+    .ax { stroke: #57606a; }
+    .tt { fill: #1f2328; }
+    .tk { fill: #57606a; }
+    .lb { fill: #1f2328; }
+    .cp { fill: #57606a; }
+    .rf { stroke: #57606a; }
+    .ls0 { stroke: #0969da; }
+    .fs0 { fill: #0969da; }
+    .ls1 { stroke: #b93785; }
+    .fs1 { fill: #b93785; }
+    .ls2 { stroke: #0a7886; }
+    .fs2 { fill: #0a7886; }
+    .ls3 { stroke: #946300; }
+    .fs3 { fill: #946300; }
+    .ls4 { stroke: #6639ba; }
+    .fs4 { fill: #6639ba; }
+    .wk { stroke: #1f2328; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161b22; stroke: #30363d; }
+      .gr { stroke: #30363d; }
+      .ax { stroke: #9aa6b2; }
+      .tt { fill: #c9d1d9; }
+      .tk { fill: #9aa6b2; }
+      .lb { fill: #c9d1d9; }
+      .cp { fill: #9aa6b2; }
+      .rf { stroke: #9aa6b2; }
+      .ls0 { stroke: #58a6ff; }
+      .fs0 { fill: #58a6ff; }
+      .ls1 { stroke: #f778ba; }
+      .fs1 { fill: #f778ba; }
+      .ls2 { stroke: #3fb1c8; }
+      .fs2 { fill: #3fb1c8; }
+      .ls3 { stroke: #d29922; }
+      .fs3 { fill: #d29922; }
+      .ls4 { stroke: #d2a8ff; }
+      .fs4 { fill: #d2a8ff; }
+      .wk { stroke: #c9d1d9; }
+    }
+  </style>
+  <title id="ti">C17: capital over the true quantile, robust severity fits</title>
+  <desc id="de">Boxes of the 99.9 percent capital over the true quantile (ten years, threshold EUR 20,000, 1000 histories) at tail indices 0.6, 0.8, 0.96 and 1.1 for the splice, the mean-adjusted single loss approximation on the likelihood, Cramer-von Mises and bias-robust fits of the generalised Pareto severity, and a Cramer-von Mises lognormal control; the box is the quartiles, the bar the median, the whiskers the 5th and 95th percentiles. The likelihood fit has medians 0.91, 0.98, 0.71, 0.27; the control 0.29, 0.15, 0.13, 0.089. A dashed reference line, True quantile (ratio 1), lies at y = 1.</desc>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="539" rx="6"/>
+  <text class="tt" x="16" y="26">C17: capital over the true quantile, robust severity fits</text>
+  <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
+  <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="tk" x="66" y="353.5" text-anchor="end">0.01</text>
+  <line class="gr" x1="74" y1="275" x2="696" y2="275"/>
+  <text class="tk" x="66" y="278.5" text-anchor="end">0.1</text>
+  <line class="gr" x1="74" y1="200" x2="696" y2="200"/>
+  <text class="tk" x="66" y="203.5" text-anchor="end">1</text>
+  <line class="gr" x1="74" y1="125" x2="696" y2="125"/>
+  <text class="tk" x="66" y="128.5" text-anchor="end">10</text>
+  <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
+  <text class="tk" x="66" y="53.5" text-anchor="end">100</text>
+  <text class="tk" text-anchor="middle"><tspan x="136.2" y="366">Splice</tspan></text>
+  <text class="tk" text-anchor="middle"><tspan x="260.6" y="366">Mean-adjusted, </tspan><tspan x="260.6" y="379">likelihood</tspan></text>
+  <text class="tk" text-anchor="middle"><tspan x="385" y="366">Mean-adjusted, </tspan><tspan x="385" y="379">Cramer-von Mises</tspan></text>
+  <text class="tk" text-anchor="middle"><tspan x="509.4" y="366">Mean-adjusted, </tspan><tspan x="509.4" y="379">bias-robust</tspan></text>
+  <text class="tk" text-anchor="middle"><tspan x="633.8" y="366">Cramer-von Mises </tspan><tspan x="633.8" y="379">lognormal </tspan><tspan x="633.8" y="392">(control)</tspan></text>
+  <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
+  <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
+  <text class="lb" x="385" y="414" text-anchor="middle">Method of the ladder</text>
+  <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">99.9 percent capital over the true quantile (1 is the truth)</text>
+  <g clip-path="url(#pl)">
+  <line class="rf" x1="74" y1="200" x2="696" y2="200"/>
+  <rect class="fs0 bd" x="90.02" y="180.35" width="16.72" height="43.93"/>
+  <rect class="ls0" fill="none" stroke-width="1.5" x="90.02" y="180.35" width="16.72" height="43.93"/>
+  <path class="wk" d="M90.02 205.67 L106.74 205.67"/>
+  <path class="ls0" fill="none" stroke-width="1.5" d="M98.38 224.29 L98.38 244.94 M94.2 244.94 L102.56 244.94 M98.38 180.35 L98.38 141.85 M94.2 141.85 L102.56 141.85"/>
+  <rect class="fs0 bd" x="214.42" y="189.6" width="16.72" height="25.44"/>
+  <rect class="ls0" fill="none" stroke-width="1.5" x="214.42" y="189.6" width="16.72" height="25.44"/>
+  <path class="wk" d="M214.42 202.94 L231.14 202.94"/>
+  <path class="ls0" fill="none" stroke-width="1.5" d="M222.78 215.04 L222.78 229.28 M218.6 229.28 L226.96 229.28 M222.78 189.6 L222.78 168.23 M218.6 168.23 L226.96 168.23"/>
+  <rect class="fs0 bd" x="338.82" y="181.62" width="16.72" height="38.85"/>
+  <rect class="ls0" fill="none" stroke-width="1.5" x="338.82" y="181.62" width="16.72" height="38.85"/>
+  <path class="wk" d="M338.82 201.35 L355.54 201.35"/>
+  <path class="ls0" fill="none" stroke-width="1.5" d="M347.18 220.47 L347.18 240.43 M343 240.43 L351.36 240.43 M347.18 181.62 L347.18 154.44 M343 154.44 L351.36 154.44"/>
+  <rect class="fs0 bd" x="463.22" y="188.73" width="16.72" height="25.71"/>
+  <rect class="ls0" fill="none" stroke-width="1.5" x="463.22" y="188.73" width="16.72" height="25.71"/>
+  <path class="wk" d="M463.22 202.78 L479.94 202.78"/>
+  <path class="ls0" fill="none" stroke-width="1.5" d="M471.58 214.44 L471.58 230.37 M467.4 230.37 L475.76 230.37 M471.58 188.73 L471.58 164.96 M467.4 164.96 L475.76 164.96"/>
+  <rect class="fs0 bd" x="587.62" y="232.1" width="16.72" height="16.56"/>
+  <rect class="ls0" fill="none" stroke-width="1.5" x="587.62" y="232.1" width="16.72" height="16.56"/>
+  <path class="wk" d="M587.62 240.86 L604.34 240.86"/>
+  <path class="ls0" fill="none" stroke-width="1.5" d="M595.98 248.66 L595.98 257.07 M591.8 257.07 L600.16 257.07 M595.98 232.1 L595.98 215.72 M591.8 215.72 L600.16 215.72"/>
+  <rect class="fs1 bd" x="114.9" y="172.4" width="16.72" height="61.76"/>
+  <rect class="ls1" fill="none" stroke-width="1.5" x="114.9" y="172.4" width="16.72" height="61.76"/>
+  <path class="wk" d="M114.9 203.12 L131.62 203.12"/>
+  <path class="ls1" fill="none" stroke-width="1.5" d="M123.26 234.16 L123.26 271.43 M119.08 271.43 L127.44 271.43 M123.26 172.4 L123.26 129.33 M119.08 129.33 L127.44 129.33"/>
+  <rect class="fs1 bd" x="239.3" y="185.03" width="16.72" height="32.32"/>
+  <rect class="ls1" fill="none" stroke-width="1.5" x="239.3" y="185.03" width="16.72" height="32.32"/>
+  <path class="wk" d="M239.3 200.59 L256.02 200.59"/>
+  <path class="ls1" fill="none" stroke-width="1.5" d="M247.66 217.35 L247.66 242.48 M243.48 242.48 L251.84 242.48 M247.66 185.03 L247.66 162.63 M243.48 162.63 L251.84 162.63"/>
+  <rect class="fs1 bd" x="363.7" y="179.2" width="16.72" height="45.49"/>
+  <rect class="ls1" fill="none" stroke-width="1.5" x="363.7" y="179.2" width="16.72" height="45.49"/>
+  <path class="wk" d="M363.7 201.43 L380.42 201.43"/>
+  <path class="ls1" fill="none" stroke-width="1.5" d="M372.06 224.69 L372.06 254.52 M367.88 254.52 L376.24 254.52 M372.06 179.2 L372.06 153.81 M367.88 153.81 L376.24 153.81"/>
+  <rect class="fs1 bd" x="488.1" y="183.44" width="16.72" height="34.32"/>
+  <rect class="ls1" fill="none" stroke-width="1.5" x="488.1" y="183.44" width="16.72" height="34.32"/>
+  <path class="wk" d="M488.1 200.63 L504.82 200.63"/>
+  <path class="ls1" fill="none" stroke-width="1.5" d="M496.46 217.76 L496.46 243.92 M492.28 243.92 L500.64 243.92 M496.46 183.44 L496.46 159.18 M492.28 159.18 L500.64 159.18"/>
+  <rect class="fs1 bd" x="612.5" y="242.24" width="16.72" height="36.16"/>
+  <rect class="ls1" fill="none" stroke-width="1.5" x="612.5" y="242.24" width="16.72" height="36.16"/>
+  <path class="wk" d="M612.5 262.12 L629.22 262.12"/>
+  <path class="ls1" fill="none" stroke-width="1.5" d="M620.86 278.4 L620.86 293.57 M616.68 293.57 L625.04 293.57 M620.86 242.24 L620.86 200.41 M616.68 200.41 L625.04 200.41"/>
+  <rect class="fs2 bd" x="139.78" y="169.67" width="16.72" height="68.46"/>
+  <rect class="ls2" fill="none" stroke-width="1.5" x="139.78" y="169.67" width="16.72" height="68.46"/>
+  <path class="wk" d="M139.78 202.41 L156.5 202.41"/>
+  <path class="ls2" fill="none" stroke-width="1.5" d="M148.14 238.13 L148.14 283.07 M143.96 283.07 L152.32 283.07 M148.14 169.67 L148.14 121.44 M143.96 121.44 L152.32 121.44"/>
+  <rect class="fs2 bd" x="264.18" y="198.83" width="16.72" height="27.88"/>
+  <rect class="ls2" fill="none" stroke-width="1.5" x="264.18" y="198.83" width="16.72" height="27.88"/>
+  <path class="wk" d="M264.18 210.97 L280.9 210.97"/>
+  <path class="ls2" fill="none" stroke-width="1.5" d="M272.54 226.72 L272.54 251.44 M268.36 251.44 L276.72 251.44 M272.54 198.83 L272.54 185.89 M268.36 185.89 L276.72 185.89"/>
+  <rect class="fs2 bd" x="388.58" y="203.23" width="16.72" height="35.99"/>
+  <rect class="ls2" fill="none" stroke-width="1.5" x="388.58" y="203.23" width="16.72" height="35.99"/>
+  <path class="wk" d="M388.58 219.13 L405.3 219.13"/>
+  <path class="ls2" fill="none" stroke-width="1.5" d="M396.94 239.22 L396.94 272.18 M392.76 272.18 L401.12 272.18 M396.94 203.23 L396.94 188.29 M392.76 188.29 L401.12 188.29"/>
+  <rect class="fs2 bd" x="512.98" y="199.55" width="16.72" height="28.74"/>
+  <rect class="ls2" fill="none" stroke-width="1.5" x="512.98" y="199.55" width="16.72" height="28.74"/>
+  <path class="wk" d="M512.98 212.42 L529.7 212.42"/>
+  <path class="ls2" fill="none" stroke-width="1.5" d="M521.34 228.29 L521.34 254.18 M517.16 254.18 L525.52 254.18 M521.34 199.55 L521.34 185.93 M517.16 185.93 L525.52 185.93"/>
+  <rect class="fs2 bd" x="637.38" y="237.27" width="16.72" height="56.22"/>
+  <rect class="ls2" fill="none" stroke-width="1.5" x="637.38" y="237.27" width="16.72" height="56.22"/>
+  <path class="wk" d="M637.38 266.69 L654.1 266.69"/>
+  <path class="ls2" fill="none" stroke-width="1.5" d="M645.74 293.49 L645.74 322.43 M641.56 322.43 L649.92 322.43 M645.74 237.27 L645.74 190.73 M641.56 190.73 L649.92 190.73"/>
+  <rect class="fs3 bd" x="164.66" y="168.75" width="16.72" height="71.43"/>
+  <rect class="ls3" fill="none" stroke-width="1.5" x="164.66" y="168.75" width="16.72" height="71.43"/>
+  <path class="wk" d="M164.66 210.47 L181.38 210.47"/>
+  <path class="ls3" fill="none" stroke-width="1.5" d="M173.02 240.18 L173.02 289.72 M168.84 289.72 L177.2 289.72 M173.02 168.75 L173.02 113.73 M168.84 113.73 L177.2 113.73"/>
+  <rect class="fs3 bd" x="289.06" y="234.07" width="16.72" height="19.71"/>
+  <rect class="ls3" fill="none" stroke-width="1.5" x="289.06" y="234.07" width="16.72" height="19.71"/>
+  <path class="wk" d="M289.06 242.43 L305.78 242.43"/>
+  <path class="ls3" fill="none" stroke-width="1.5" d="M297.42 253.78 L297.42 271.75 M293.24 271.75 L301.6 271.75 M297.42 234.07 L297.42 222.59 M293.24 222.59 L301.6 222.59"/>
+  <rect class="fs3 bd" x="413.46" y="239.43" width="16.72" height="25.79"/>
+  <rect class="ls3" fill="none" stroke-width="1.5" x="413.46" y="239.43" width="16.72" height="25.79"/>
+  <path class="wk" d="M413.46 250.16 L430.18 250.16"/>
+  <path class="ls3" fill="none" stroke-width="1.5" d="M421.82 265.22 L421.82 292.21 M417.64 292.21 L426 292.21 M421.82 239.43 L421.82 225.81 M417.64 225.81 L426 225.81"/>
+  <rect class="fs3 bd" x="537.86" y="234.9" width="16.72" height="17.61"/>
+  <rect class="ls3" fill="none" stroke-width="1.5" x="537.86" y="234.9" width="16.72" height="17.61"/>
+  <path class="wk" d="M537.86 242.26 L554.58 242.26"/>
+  <path class="ls3" fill="none" stroke-width="1.5" d="M546.22 252.5 L546.22 270.6 M542.04 270.6 L550.4 270.6 M546.22 234.9 L546.22 221.69 M542.04 221.69 L550.4 221.69"/>
+  <rect class="fs3 bd" x="662.26" y="251.06" width="16.72" height="60.18"/>
+  <rect class="ls3" fill="none" stroke-width="1.5" x="662.26" y="251.06" width="16.72" height="60.18"/>
+  <path class="wk" d="M662.26 278.69 L678.98 278.69"/>
+  <path class="ls3" fill="none" stroke-width="1.5" d="M670.62 311.24 L670.62 338.31 M666.44 338.31 L674.8 338.31 M670.62 251.06 L670.62 223.08 M666.44 223.08 L674.8 223.08"/>
+  </g>
+  <rect class="fs0" x="74" y="424" width="22" height="9"/>
+  <text class="lb lg" x="102" y="432">Tail index 0.6</text>
+  <rect class="fs1" x="216.4" y="424" width="22" height="9"/>
+  <text class="lb lg" x="244.4" y="432">Tail index 0.8</text>
+  <rect class="fs2" x="358.8" y="424" width="22" height="9"/>
+  <text class="lb lg" x="386.8" y="432">Tail index 0.96</text>
+  <rect class="fs3" x="507.8" y="424" width="22" height="9"/>
+  <text class="lb lg" x="535.8" y="432">Tail index 1.1</text>
+  <line class="rf" x1="74" y1="446" x2="96" y2="446"/>
+  <text class="lb lg" x="102" y="450">True quantile (ratio 1)</text>
+  <text class="cp" x="74" y="487">Source: data/derived/C17/xi-0-6.json, sha256 7e20727eb001</text>
+  <text class="cp" x="74" y="501">Source: data/derived/C17/xi-0-8.json, sha256 6037b2e22b88</text>
+  <text class="cp" x="74" y="515">Source: data/derived/C17/xi-0-96.json, sha256 defb5faa01d4</text>
+  <text class="cp" x="74" y="529">Source: data/derived/C17/xi-1-1.json, sha256 9bb2e1ca3dda</text>
+</svg>

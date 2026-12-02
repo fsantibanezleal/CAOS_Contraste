@@ -36,11 +36,71 @@ Every tier count, exposure band, deadline, frequency and appetite limit is a con
 the dossier UNVERIFIED list). None is a requirement of any supervisor. The ECB opinion levels and its 5 and 10 percent cut points on an RWEA anchor are the
 ECB's (Instructions of February 2019, section 2.4.2); the rule that turns findings into a level is a convention (W15-7).
 
+## The two rules in equations
+
+Two rules of the module are stated as mathematics, and both are conventions of Contraste. The technical report carries no labelled equation for
+either of them (it describes the governance documents in its contract sections), so the source of the two equations below is the web: the tier rule is
+`TIER_RULE_TEX` in `frontend/src/workbench/governance/model.ts` (shown on the Methodology page, section on model tiering) and the opinion level is
+the equation of the Methodology page's section on the overall opinion (`frontend/src/pages/methodology/governance.tsx`). They are transcribed with
+their symbols and nothing is derived. The word tier here is the model risk tier of the inventory, not a standing of any method.
+
+The tier of an inventory entry is read from the 4 by 4 matrix of its materiality and its complexity. $`M`$ is the materiality, the maximum of three
+scores from 1 to 4 (the exposure band, the regulatory use and the decision criticality), and $`C`$ is the complexity score, the mean of the factor
+scores rounded half up, also from 1 to 4; Tier 1 is the most material:
+
+```math
+\mathrm{Tier}=\begin{cases}
+1 & M=4\ \text{or}\ (M=3\ \text{and}\ C\ge 3)
+\\ 2 & M=3\ \text{or}\ (M=2\ \text{and}\ C\ge 3)
+\\ 3 & M=2\ \text{or}\ (M=1\ \text{and}\ C\ge 3)
+\\ 4 & \text{otherwise}
+\end{cases}
+```
+
+The opinion level $`L`$ of an entry, from 1 (adequate with no deficiencies) to 4 (severe deficiencies), is the larger of two levels. $`L_{\mathrm{sev}}`$
+comes from the most severe open finding of the entry (those open or overdue and not risk accepted; S1 is critical and S4 minor), and
+$`L_{\mathrm{RWEA}}`$ from the share $`s`$ of risk-weighted exposure amounts of a finding's quantitative anchor where it has one, at the ECB's cut points of 5
+and 10 percent; where the anchor gives no level the term is absent, so the share can only raise the level and a critical finding is never lowered by
+a small share:
+
+```math
+\begin{aligned}
+L&=\max\left(L_{\mathrm{sev}},\,L_{\mathrm{RWEA}}\right),
+\\ L_{\mathrm{sev}}&=\begin{cases}4&\exists\,S1\\3&\exists\,S2\\2&\exists\,S3\ \text{or}\ S4\\1&\text{none}\end{cases},\qquad
+L_{\mathrm{RWEA}}=\begin{cases}4&s\ge 0.10\\3&0.05\le s\lt 0.10\\\text{none}&s\lt 0.05\end{cases}
+\end{aligned}
+```
+
+The tiering rests on two choices, the regulatory use literal or graded and the complexity as the mean or as the maximum of its factors, so the
+inventory records the tier under four readings, A to D, and adopts one of them (the reading B, graded and mean, W15-3). The figure shows how many
+entries fall in each tier under each reading, read from `data/derived/governance/inventory.json` (`tier_counts`):
+
+![Number of inventory entries in each model risk tier under the four readings of the tiering rubric](figures/governance-tiers-by-reading.svg)
+
+*Entries by tier under the four readings.* Each group of bars is one reading and each bar one tier. The adopted reading (B) puts 18 entries
+in Tier 1 and 15 in Tier 2; the other three readings put almost every entry in Tier 1, and one entry stays in Tier 4 under all four, which shows
+how much a tier rests on the rubric. The inventory table below gives the tier of each entry under the adopted reading.
+
+The same dependence shows on the matrix of the rule. The entry `C01/german` holds a cell of the matrix under each reading, and the figure places the four of them:
+
+![The 4 by 4 matrix of materiality M by complexity C with the four cells of the entry C01/german under the four readings and their tiers: M 4, C 2, Tier 1; M 3, C 2, Tier 2; M 4, C 4, Tier 1; M 3, C 4, Tier 1.](figures/governance-tier-cells-c01-german.svg)
+
+*The cells of the tier matrix held by `C01/german` (`data/derived/governance/inventory.json`, `entries[0].tier_block.tier_sensitivity`, fields `m`, `c` and `tier`).* Rows are the materiality score M and columns the
+complexity score C, both from 1 to 4. Reading A (regulatory use literal, complexity the mean) puts the entry at M 4 and C 2, Tier 1; the adopted reading B (graded, mean) at M 3 and C 2, Tier 2; reading C (literal, maximum) at M 4 and C 4,
+Tier 1; reading D (graded, maximum) at M 3 and C 4, Tier 1. Each filled cell carries its tier, 1 or 2 (the legend names the tiers present; the cells do not name their reading, the sentences above do), and agrees with the rule above (M 4 is Tier 1; M 3 with C below 3 is Tier 2, and with C 3 or more Tier 1). The twelve cells that read n/a (not available, never "the rule does not apply") are those in which the
+document holds no reading of this entry: the document commits the tier of the cells an entry reaches, not the sixteen tiers of the rule as a list, so this figure cannot draw the rule itself.
+
+### Where the full treatment is
+
+The governance module is described in the Methodology page of the app (the sections on model tiering, the findings, the overall opinion and the model
+risk appetite, `frontend/src/pages/methodology/governance.tsx`) and its computations are the engine's (`riskvalidation.governance`, contract
+`engine-governance-api`); the technical report describes the governance documents in its contract sections and carries no labelled equation for either rule, which this page reports rather than fills.
+
 ## Results
 
 <!-- governance-results:begin -->
 
-The documents were baked over the committed case documents with `riskvalidation` 1.1.0 as of 2026-11-20 (the newest release heading of the changelog; a convention, never the clock). 187 paths were read, each listed with its sha256 in the documents.
+The documents were baked over the committed case documents with `riskvalidation` 1.1.0 as of 2026-12-02 (the newest release heading of the changelog; a convention, never the clock). 187 paths were read, each listed with its sha256 in the documents.
 
 ### The inventory
 
@@ -76,7 +136,7 @@ The documents were baked over the committed case documents with `riskvalidation`
 | `C13/generator` | 2 | 3 | 1 | 3 | 6 | 25 | 0 | 4 | 8 | 0 | 2027-11-08 |
 | `C14/svb-2021-2022` | 1 | 4 | 1 | 4 | 3 | 12 | 3 | 4 | 5 | 0 | 2027-11-08 |
 | `C15/banco-andino-2026-09` | 1 | 4 | 2 | 3 | 6 | 24 | 0 | 1 | 17 | 6 | 2027-11-08 |
-| `C16/svb-liquidity` | 1 | 4 | 1 | 3 | 6 | 19 | 0 | 13 | 5 | 1 | 2027-11-20 |
+| `C16/svb-liquidity` | 1 | 4 | 1 | 3 | 6 | 19 | 0 | 13 | 5 | 1 | 2027-12-02 |
 | `C17/generator` | 1 | 4 | 1 | 3 | 4 | 25 | 0 | 13 | 12 | 0 | 2027-11-14 |
 | `C18/banco-andino` | 1 | 4 | 2 | 4 | 6 | 33 | 2 | 6 | 17 | 8 | 2027-11-08 |
 | `C20/c20-ladder` | 2 | 3 | 2 | 3 | 6 | 39 | 0 | 18 | 9 | 0 | 2027-11-08 |

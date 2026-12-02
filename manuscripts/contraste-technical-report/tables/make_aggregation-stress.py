@@ -10,7 +10,9 @@ The table of the published loss rates of the Federal Reserve (``aggregation-stre
 not read from ``data/derived``: case C19 has no committed document, and the printed values are transcribed from the tables of the
 2025 supervisory stress test methodology, as recorded in the research addendum (see ``FED_KEY`` below for the source lines).
 
-    E:/_venvs/contraste-u16-i/Scripts/python.exe manuscripts/contraste-technical-report/tables/make_aggregation-stress.py
+    <pipeline python> manuscripts/contraste-technical-report/tables/make_aggregation-stress.py
+
+(``<pipeline python>`` is the interpreter of the product's ``.venv-pipeline``.)
 """
 from __future__ import annotations
 

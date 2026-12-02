@@ -4,6 +4,7 @@
 // its percent as the shell does (n7, c13 n6), a missing year of the Federal Reserve table is one row named by its year (c13 n8) and the
 // simulator grid card carries the simulator's badge on every variant (c13 n4). Reads the committed documents, in both languages.
 import type { UPlotChartProps } from '@fasl-work/caos-app-shell/chart';
+import { pick } from '@fasl-work/caos-app-shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { html, setLang } from '../c03/u6-testkit';
 import { committedData, view } from '../c08/spanish-testkit';
@@ -38,10 +39,12 @@ describe('U16-F12c, C10 (R4 c12 and c13)', () => {
     expect(es).not.toContain('traen una tasa');
   });
 
-  it('c13 n3: the profile-likelihood axis reads the correlation with one decimal and the density axis the loss rate with two', () => {
+  it('c13 n3 and R5 ruling 16: the profile-likelihood axis reads the correlation with two decimals (neighbouring readouts differ) and the density axis the loss rate with two', () => {
     lines.length = 0;
     html(<CorrelationView sel={selOf('other-consumer')} />);
-    expect(lines.at(-1)!.x.format).toEqual({ percent: true, decimals: 1 });
+    expect(lines.at(-1)!.x.format).toEqual({ percent: true, decimals: 2 });
+    // the readouts of the two estimators' marks carry the same two decimals
+    for (const m of lines.at(-1)!.marks ?? []) expect(pick(m.label, 'en')).toMatch(/\d\.\d{2}\s%$/);
     lines.length = 0;
     html(<FittedView sel={selOf('other-consumer')} />);
     expect(lines.at(-1)!.x.format).toEqual({ percent: true, decimals: 2 });
@@ -59,7 +62,7 @@ describe('U16-F12c, C10 (R4 c12 and c13)', () => {
           const row = new RegExp(`<tr[^>]*data-rung="${r.id}"[^>]*>(.*?)</tr>`, 's').exec(markup)?.[1] ?? '';
           expect(row, `${v} ${r.id}`).not.toBe('');
           expect(row).not.toContain(r.engine_function);
-          expect(row).toContain(lang === 'en' ? 'none: the rung does not run' : 'ninguna: el escalón no corre');
+          expect(row).toContain(lang === 'en' ? 'none: the rung does not run' : 'ninguna: el peldaño no corre');
         }
       }
     }

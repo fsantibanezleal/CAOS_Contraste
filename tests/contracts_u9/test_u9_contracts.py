@@ -1032,10 +1032,14 @@ def test_the_engine_contracts_exist_with_their_version_and_cover_every_module_of
     reg, ccr = REG_API.read_text(encoding="utf-8"), CCR_API.read_text(encoding="utf-8")
     catalog = (ROOT / "docs" / "contracts" / "catalog.md").read_text(encoding="utf-8")
     for name, text in (("engine-regulatory-api", reg), ("engine-ccr-api", ccr)):
-        # the heading names the version the catalog holds (the integration amends the engine contracts after their reviews)
-        head = re.search(rf"`{name}` (\d+\.\d+\.\d+)", text.splitlines()[0])
-        row = re.search(rf"^\| {name} \| (\d+\.\d+\.\d+) \| U", catalog, re.M)
-        assert head and row and head.group(1) == row.group(1), name
+        # the heading names the version of the catalog's row at its last change of the interface (the integration amends the engine
+        # contracts after their reviews): the same major and minor, and never a later patch. A patch step that changes no signature,
+        # unit or golden value (1.01.001: the equations of the methods beside their functions) leaves the heading, because the page
+        # is locked with its version and a heading written after the lock would cost a version step of its own
+        head = re.search(rf"`{name}` (\d+)\.(\d+)\.(\d+)", text.splitlines()[0])
+        row = re.search(rf"^\| {name} \| (\d+)\.(\d+)\.(\d+) \| U", catalog, re.M)
+        assert head and row, name
+        assert head.group(1, 2) == row.group(1, 2) and int(head.group(3)) <= int(row.group(3)), (name, head.group(0), row.group(0))
     assert "common/test-result" in ccr
     for m in ("standardised", "output_floor", "sa_ccr", "ba_cva", "frtb"):
         assert f"`riskvalidation/regulatory/{m}.py`" in reg, m

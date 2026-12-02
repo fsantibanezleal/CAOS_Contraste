@@ -374,7 +374,7 @@ export function TimeBlockView({ sel }: { sel: C16Sel | null }) {
         {...card}
         note={{
           en: 'Two earlier call-report dates, 2021-12-31 and 2022-06-30, beside the valuation date of the document: the CBC on the amortised-cost and the fair-value basis, the unrealised loss on the held-to-maturity book, the survival period and the LCR. The last date shows the basis the document itself uses; the other basis is not available for it.',
-          es: 'Dos fechas anteriores de los reportes de llamada, 2021-12-31 y 2022-06-30, junto a la fecha de valoración del documento: el CBC en la base de costo amortizado y en la de valor razonable, la pérdida no realizada de la cartera mantenida al vencimiento, el periodo de supervivencia y el LCR. La última fecha muestra la base que usa el propio documento; la otra base no está disponible para ella.',
+          es: 'Dos fechas anteriores de los Call Reports de la FDIC (informes consolidados de situación y resultados), 2021-12-31 y 2022-06-30, junto a la fecha de valoración del documento: el CBC en la base de costo amortizado y en la de valor razonable, la pérdida no realizada de la cartera mantenida al vencimiento, el período de supervivencia y el LCR. La última fecha muestra la base que usa el propio documento; la otra base no está disponible para ella.',
         }}
       >
         <ChartAbove
@@ -403,7 +403,7 @@ export function TimeBlockView({ sel }: { sel: C16Sel | null }) {
                 <th>{pick({ en: 'HTM loss', es: 'Pérdida HTM' }, lang)}</th>
                 <th>{pick({ en: 'CBC, amortised cost', es: 'CBC, costo amortizado' }, lang)}</th>
                 <th>{pick({ en: 'CBC, fair value', es: 'CBC, valor razonable' }, lang)}</th>
-                <th className="ct-text">{pick({ en: 'Survival period', es: 'Periodo de supervivencia' }, lang)}</th>
+                <th className="ct-text">{pick({ en: 'Survival period', es: 'Período de supervivencia' }, lang)}</th>
                 <th>{pick({ en: 'LCR, Basel formula', es: 'LCR, fórmula de Basilea' }, lang)}</th>
               </tr>
             </thead>
@@ -434,7 +434,7 @@ export function TimeBlockView({ sel }: { sel: C16Sel | null }) {
               </tr>
             </tbody>
           </table>
-          <p className="ct-note">{pick({ en: `Money in ${pick(MONEY_UNIT, 'en')}. The survival period is a day or survives the horizon of its variant; the LCR has no daily path and the other variants have no LCR.`, es: `Dinero en ${pick(MONEY_UNIT, 'es')}. El periodo de supervivencia es un día o sobrevive el horizonte de su variante; el LCR no tiene trayectoria diaria y las otras variantes no tienen LCR.` }, lang)}</p>
+          <p className="ct-note">{pick({ en: `Money in ${pick(MONEY_UNIT, 'en')}. The survival period is a day or survives the horizon of its variant; the LCR has no daily path and the other variants have no LCR.`, es: `Dinero en ${pick(MONEY_UNIT, 'es')}. El período de supervivencia es un día o sobrevive el horizonte de su variante; el LCR no tiene trayectoria diaria y las otras variantes no tienen LCR.` }, lang)}</p>
         </ChartAbove>
       </PlotCard>
     </ViewsRow>

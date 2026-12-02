@@ -5,7 +5,9 @@ statutory parameters and the worked example of the non-linearity of the expected
 ``riskvalidation`` called as the pipeline calls it. The numbers the prose quotes are written as macros to
 ``tables/provisions-numbers.tex`` (``\\pv<Name>``), so that no number of the chapter is typed by hand.
 
-    E:/_venvs/contraste-u16-i/Scripts/python.exe manuscripts/contraste-technical-report/tables/make_provisions.py
+    <pipeline python> manuscripts/contraste-technical-report/tables/make_provisions.py
+
+(``<pipeline python>`` is the interpreter of the product's ``.venv-pipeline``.)
 """
 from __future__ import annotations
 

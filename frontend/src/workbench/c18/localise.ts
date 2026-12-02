@@ -23,11 +23,18 @@ const UNIT: Record<string, string> = {
   lags: 'rezagos',
   quarters: 'trimestres',
   'Abs. difference': 'diferencia absoluta',
-  '% difference,  2017 PPP ; US$ Bn': '% de diferencia, PPA 2017; miles de millones de US$',
+  '% difference,  2017 PPP ; US$ Bn': '% de diferencia, paridad de poder adquisitivo de 2017, miles de millones de US$',
 };
 
-/** The Spanish of a unit written in English by the bake. */
-export const unitEs = (unit: string, lang: 'en' | 'es'): string => (lang === 'es' ? UNIT[unit] ?? unit : unit);
+/** The NGFS codebook's abbreviations in words, for the English reader (R4 c22 m7, c23 m1: "Abs. difference" printed as the codebook
+ * abbreviates it, a GDP level beside a growth rate). */
+const UNIT_EN: Record<string, string> = {
+  'Abs. difference': 'absolute difference',
+  '% difference,  2017 PPP ; US$ Bn': 'percent difference, 2017 purchasing power parity, US$ billion',
+};
+
+/** A unit written by the bake, in the language of the view. */
+export const unitEs = (unit: string, lang: 'en' | 'es'): string => (lang === 'es' ? UNIT[unit] ?? unit : UNIT_EN[unit] ?? unit);
 
 const PHRASES: Array<[string, string]> = [
   // the EBA workbook keeps its published English title; the locator Contraste adds after it is Spanish (R3 c19 B3)

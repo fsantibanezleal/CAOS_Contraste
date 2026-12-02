@@ -1,0 +1,65 @@
+{
+  "comment": "The class table of scripts/check_docs_depth.py: the depth each documentation page owes (ADR-0056 section 3). A page belongs to exactly one class, by `pages` (exact paths) or `glob` (one path pattern, * never crosses a folder); `exempt` names the pages that owe nothing, each with its reason. min_equations counts display equations (a $$ block or a math fence), min_figures counts distinct links to an SVG of docs/figures/. Thresholds are the minimum the inventory of 2026-11-29 found each class owes; they only rise.",
+  "scope": {
+    "folder": "docs",
+    "out_of_scope": ["docs/design/"]
+  },
+  "classes": [
+    {"id": "case", "glob": "docs/cases/C*.md", "min_equations": 3, "min_figures": 1},
+    {"id": "framework-card", "glob": "docs/frameworks/[0-9][0-9]_*/*.md", "min_equations": 1, "min_figures": 1},
+    {"id": "engine-api", "glob": "docs/contracts/engine/*.md", "min_equations": 2, "min_figures": 0},
+    {
+      "id": "architecture-figure",
+      "pages": [
+        "docs/architecture/01_overview.md",
+        "docs/architecture/02_determinism-and-artifacts.md",
+        "docs/architecture/03_the-gate.md",
+        "docs/architecture/05_precompute-pipeline.md",
+        "docs/architecture/07_deploy.md",
+        "docs/architecture/08_data-contracts.md"
+      ],
+      "min_equations": 0,
+      "min_figures": 1
+    },
+    {
+      "id": "architecture-method",
+      "pages": ["docs/architecture/04_live-lane.md", "docs/architecture/06_model-evaluation.md"],
+      "min_equations": 3,
+      "min_figures": 1
+    },
+    {
+      "id": "guide-equations",
+      "pages": ["docs/guides/02_validate-your-own-model.md", "docs/guides/03_read-a-validation-report.md"],
+      "min_equations": 3,
+      "min_figures": 0
+    },
+    {
+      "id": "guide-equations-figure",
+      "pages": [
+        "docs/guides/06_calibrate-a-pd-curve-and-low-default-pds.md",
+        "docs/guides/07_pds-by-grade-from-rating-transitions.md"
+      ],
+      "min_equations": 3,
+      "min_figures": 1
+    },
+    {
+      "id": "figure-only",
+      "pages": ["docs/guides/05_architecture-modal.md", "docs/contracts/catalog.md"],
+      "min_equations": 0,
+      "min_figures": 1
+    },
+    {"id": "governance", "pages": ["docs/governance.md"], "min_equations": 2, "min_figures": 1}
+  ],
+  "exempt": [
+    {"page": "docs/README.md", "reason": "index page: a map and a policy statement"},
+    {"page": "docs/architecture.md", "reason": "index page: a map of the architecture pages"},
+    {"page": "docs/cases.md", "reason": "index page: a map of the case pages"},
+    {"page": "docs/frameworks.md", "reason": "index page: a map of the framework cards"},
+    {"page": "docs/guides.md", "reason": "index page: a map of the guides"},
+    {"page": "docs/cases/README.md", "reason": "the taxonomy and the coverage matrix of the cases"},
+    {"page": "docs/cases/00_TEMPLATE.md", "reason": "template of a case page"},
+    {"page": "docs/frameworks/00_TEMPLATE.md", "reason": "template of a framework card"},
+    {"page": "docs/guides/01_fetch-and-bake.md", "reason": "a procedure with no method and no result"},
+    {"page": "docs/guides/04_run-the-api.md", "reason": "a procedure with no method and no result"}
+  ]
+}

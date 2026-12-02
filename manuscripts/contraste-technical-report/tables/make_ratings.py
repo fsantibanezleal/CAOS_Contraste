@@ -6,7 +6,9 @@ written as booktabs files ``tables/ratings-*.tex`` through ``figkit.table``. The
 written to ``tables/ratings-numbers.tex`` as ``\\newcommand`` macros (names made of letters only), so a new engine
 release or a new bake changes the text at the next run instead of leaving a retyped value behind.
 
-    E:/_venvs/contraste-u16-i/Scripts/python.exe manuscripts/contraste-technical-report/tables/make_ratings.py
+    <pipeline python> manuscripts/contraste-technical-report/tables/make_ratings.py
+
+(``<pipeline python>`` is the interpreter of the product's ``.venv-pipeline``.)
 
 The figure script ``figures/make_ratings.py`` imports ``compute`` from this file.
 """

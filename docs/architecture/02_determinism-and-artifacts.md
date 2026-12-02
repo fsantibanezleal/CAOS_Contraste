@@ -16,6 +16,13 @@ committed artifacts are the evidence the web merely shows.
   by group with each group's ROC, 50 scored applicants for the parity test), the `TestResult` rows of the battery, the impact, the findings,
   the provenance and the lane.
 
+![Data in, artifacts out. The source registry and the fetch script feed a licence manifest with a hash for every file. Contract 1 states what may enter, in eight families, and rejects, flags or excludes each record. Contract 2 states what the pipeline commits: manifests, model records and variant artifacts with their lineage. Guards in CI and the web's two-way contract test hold both.](../figures/architecture-data-contracts.svg)
+
+*Figure: where the artifacts come from and what pins them. Read the inputs (the source registry, the fetch script and
+the SHA-256 of every file in the licence manifest), contract 1 at the entrance of the pipeline, and contract 2, the
+models and variant artifacts this page describes, with their provenance and lane. It is the app's fifth architecture drawing
+(`frontend/src/architecture/05-data-contracts.svg`), entry `architecture-data-contracts` of `docs/figures/figures.json`.*
+
 **Precision.** Numbers are written with nine significant digits to keep each artifact near the trace budget, except
 the values a live computation must reproduce: the rungs' internals (`details`, `calibration`) and the scored sample,
 which are written exactly, since the parity test holds the live scores to 1e-9 (CT-105). A C01 variant artifact is
