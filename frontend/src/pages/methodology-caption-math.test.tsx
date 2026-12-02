@@ -265,6 +265,25 @@ describe('E13-F3b the mathematics of the methodology pages is well formed TeX', 
     expect(found).toEqual([]);
   });
 
+  // A fraction set inline is taller than its line: at 1280 by 800 in Spanish the numerator of one covered a reference link of the line
+  // above it, and the measured gate failed its check of reachable controls (release 1.01.001). A quotient in running text is written
+  // with a solidus; a fraction belongs to a display equation.
+  const INLINE_FRACTION = new RegExp(`${BACKSLASH}${BACKSLASH}[dt]?frac(?![A-Za-z])`);
+
+  it('no inline formula of a methodology page holds a fraction', () => {
+    const found: string[] = [];
+    let checked = 0;
+    for (const f of sources) {
+      for (const tex of texOf(readFileSync(f, 'utf8'))) {
+        checked++;
+        if (INLINE_FRACTION.test(tex)) found.push(`${f.pathname.split('/').pop()}: ${JSON.stringify(tex)}`);
+      }
+    }
+    expect(checked).toBeGreaterThan(150);
+    expect(found).toEqual([]);
+    expect(INLINE_FRACTION.test(`z = ${BACKSLASH}frac{a}{b}`) && INLINE_FRACTION.test(`${BACKSLASH}tfrac12`) && !INLINE_FRACTION.test('(a - b)/c')).toBe(true);
+  });
+
   it('the detectors see a damaged string (a backspace for \\b, a missing backslash) and a broken one', () => {
     const damaged = [`max${String.fromCharCode(8)}igl[x`, 'mathrm{WS}', 'beta = 0.25', `${BACKSLASH}frac{1`];
     expect(damaged.slice(0, 3).every((s) => [...s].some((ch) => ch.charCodeAt(0) < 32) || BARE.test(s) || BARE_CALL.test(s))).toBe(true);
