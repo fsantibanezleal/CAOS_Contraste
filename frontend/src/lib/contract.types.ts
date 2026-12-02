@@ -37,8 +37,8 @@ export type Kind =
   | 'text'
   | 'json'
   | { array: Kind }
-  | { object: Record<string, Kind> }
-  | { map: Kind }
+  | { object: Record<string, Kind>; optional?: readonly string[] }
+  | { map: Kind; named?: Record<string, Kind> }
   | { nullable: Kind }
   | { anyOf: Kind[] };
 
@@ -61,10 +61,12 @@ export function conform(value: unknown, kind: Kind, path = '$'): string[] {
   }
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return [`${path}: expected an object`];
   const obj = value as Record<string, unknown>;
-  if ('map' in kind) return Object.entries(obj).flatMap(([k, v]) => conform(v, kind.map, `${path}.${k}`));
+  // a map with named keys: each named key may be absent and follows its own kind; every other key follows the map's kind
+  if ('map' in kind) return Object.entries(obj).flatMap(([k, v]) => conform(v, kind.named?.[k] ?? kind.map, `${path}.${k}`));
   const want = Object.keys(kind.object);
+  const optional = kind.optional ?? [];
   const out = [
-    ...want.filter((k) => !(k in obj)).map((k) => `${path}.${k}: declared by the web, not written by the pipeline`),
+    ...want.filter((k) => !(k in obj) && !optional.includes(k)).map((k) => `${path}.${k}: declared by the web, not written by the pipeline`),
     ...Object.keys(obj).filter((k) => !want.includes(k)).map((k) => `${path}.${k}: written by the pipeline, not declared by the web`),
   ];
   for (const k of want) if (k in obj) out.push(...conform(obj[k], kind.object[k], `${path}.${k}`));
@@ -234,6 +236,60 @@ export const CONTRACT_SUMMARY = {
   },
 } satisfies Record<keyof ContractSummary, Kind>;
 
+export type UnitAdvisory = components['schemas']['unitAdvisory'];
+export type UnitVerdict = components['schemas']['unitVerdict'];
+/** The unit gate's verdict as the manifest records it under `contract.units` (case-manifest 2.1.0), from the generated
+ * components. Written out because the generated `contract` type intersects the named key with an index signature of
+ * summaries, which makes `contract.units` read as a summary too; contract.test.ts holds its keys against the schema. */
+export type UnitsBlock = {
+  files_checked: number;
+  pairs_checked: number;
+  blocking: 0;
+  advisories: UnitAdvisory[];
+  withheld?: UnitVerdict;
+  bake_only?: UnitVerdict;
+};
+
+/** The reserved key of a manifest's `contract` block: the unit gate's verdict, not the report of a source. */
+export const UNITS_KEY = 'units';
+
+export const UNIT_ADVISORY = {
+  class: 'string',
+  pair: 'string',
+  method: nStr,
+  file: 'string',
+} satisfies Record<keyof UnitAdvisory, Kind>;
+
+export const UNIT_VERDICT = {
+  pairs_checked: 'integer',
+  blocking: 'integer', // the constant 0 is the pipeline's matter: the descriptor checks the type only
+  advisories: { array: { object: UNIT_ADVISORY } },
+} satisfies Record<keyof UnitVerdict, Kind>;
+
+/** The keys of the block `contract.units` and which of them may be absent (the schema's non-required properties). */
+export const CONTRACT_UNITS_FIELDS = {
+  files_checked: 'integer',
+  pairs_checked: 'integer',
+  blocking: 'integer',
+  advisories: { array: { object: UNIT_ADVISORY } },
+  withheld: { object: UNIT_VERDICT },
+  bake_only: { object: UNIT_VERDICT },
+} satisfies Record<keyof UnitsBlock, Kind>;
+export const CONTRACT_UNITS_OPTIONAL = ['withheld', 'bake_only'] as const;
+export const CONTRACT_UNITS: Kind = { object: CONTRACT_UNITS_FIELDS, optional: CONTRACT_UNITS_OPTIONAL };
+
+/** The contract-1 reports of a manifest by source id: every key of `contract` but the reserved `units`. */
+export function contractSources(m: Pick<CaseManifest, 'contract'>): Record<string, ContractSummary> {
+  const out: Record<string, ContractSummary> = {};
+  for (const [k, v] of Object.entries(m.contract as Record<string, unknown>)) if (k !== UNITS_KEY) out[k] = v as ContractSummary;
+  return out;
+}
+
+/** The unit gate's verdict of a manifest, or null for a manifest baked before the gate (no block). */
+export function unitsVerdict(m: Pick<CaseManifest, 'contract'>): UnitsBlock | null {
+  return (m.contract as unknown as { units?: UnitsBlock }).units ?? null;
+}
+
 export const MANIFEST = {
   schema: 'string',
   case_id: 'string',
@@ -254,7 +310,8 @@ export const MANIFEST = {
   default_variant: 'string',
   // entries are checked one by one by their role (models or variant) in the test
   artifacts: { array: 'json' },
-  contract: { map: { object: CONTRACT_SUMMARY } },
+  // the report of each source, and the one named key `units`: the unit gate's verdict (case-manifest 2.1.0, optional until the re-bake)
+  contract: { map: { object: CONTRACT_SUMMARY }, named: { [UNITS_KEY]: CONTRACT_UNITS } },
   expect: { map: nums },
   // what the producer reads of other cases (case-manifest 2.0.0, U16-P1b)
   depends_on: { array: { object: { kind: 'string', ref: 'string', reason: 'text' } } },

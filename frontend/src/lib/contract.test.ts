@@ -8,6 +8,11 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   conform,
+  CONTRACT_UNITS,
+  CONTRACT_UNITS_FIELDS,
+  CONTRACT_UNITS_OPTIONAL,
+  contractSources,
+  unitsVerdict,
   CONTRACT_INDEX,
   CONTRACT_SCHEMA,
   CONTRACT_SUMMARY,
@@ -96,6 +101,77 @@ describe('CONTRACT 2: the committed artifacts are exactly what the web declares'
     expect(conform('A11', { anyOf: ['number', 'string'] })).toEqual([]);
     expect(conform(true, { anyOf: ['number', 'string'] }).join('')).toMatch(/matches none/);
     expect(conform({ any: [1, 'x', null] }, 'json')).toEqual([]);
+  });
+});
+
+// E0-F (BL-153): `contract.units` is the unit gate's verdict beside the source reports (case-manifest 2.1.0, optional until the
+// re-bake). The block is declared with its own kind, never skipped: a malformed one is named with its path.
+describe('CONTRACT 2: the unit verdict in the contract block of a manifest', () => {
+  const base = read('manifests/C01.json') as CaseManifest;
+  const advisory = { class: 'missing_prediction', pair: 'P1-scorecard|y', method: null, file: 'C01/holdout.json' };
+  const advisoryNamed = { ...advisory, class: 'degenerate_constant_prediction', method: 'P3-ebm' };
+  const verdict = (over: Record<string, unknown> = {}) => ({ pairs_checked: 3, blocking: 0, advisories: [advisory], ...over });
+  const block = (over: Record<string, unknown> = {}) => ({ files_checked: 6, pairs_checked: 12, blocking: 0, advisories: [advisoryNamed, advisory], ...over });
+  const planted = (units: unknown): unknown => ({ ...structuredClone(base), contract: { ...structuredClone(base.contract), units } });
+  const problemsOf = (units: unknown) => conform(planted(units), { object: MANIFEST }).join('\n');
+  const source = Object.keys(base.contract).find((k) => k !== 'units')!;
+
+  it('the committed manifest has source reports and no block yet, and conforms (the block is optional)', () => {
+    expect(source).toBeDefined();
+    expect(unitsVerdict(base)).toBeNull();
+    expect(Object.keys(contractSources(base))).toEqual(Object.keys(base.contract));
+    expect(conform(base, { object: MANIFEST })).toEqual([]);
+  });
+  it('a well-formed block conforms in each of the four optional-key combinations', () => {
+    for (const over of [{}, { withheld: verdict() }, { bake_only: verdict({ advisories: [] }) }, { withheld: verdict(), bake_only: verdict({ advisories: [advisoryNamed] }) }]) {
+      expect(problemsOf(block(over)), JSON.stringify(Object.keys(over))).toBe('');
+    }
+  });
+  it('an advisory with a null method, a named method and an empty advisories array conform', () => {
+    expect(problemsOf(block({ advisories: [advisory] }))).toBe('');
+    expect(problemsOf(block({ advisories: [advisoryNamed] }))).toBe('');
+    expect(problemsOf(block({ advisories: [] }))).toBe('');
+  });
+  it('the helpers give every source but units, and the verdict or null', () => {
+    const m = planted(block()) as CaseManifest;
+    expect(Object.keys(contractSources(m))).toEqual(Object.keys(contractSources(base)));
+    expect('units' in contractSources(m)).toBe(false);
+    expect(unitsVerdict(m)).toEqual(block());
+  });
+  it('each malformed block is named with its path', () => {
+    const { files_checked: _drop, ...noFiles } = block();
+    void _drop;
+    expect(problemsOf(noFiles)).toMatch(/\$\.contract\.units\.files_checked: declared by the web, not written by the pipeline/);
+    expect(problemsOf(block({ planted: 1 }))).toMatch(/\$\.contract\.units\.planted: written by the pipeline, not declared by the web/);
+    expect(problemsOf(block({ advisories: 'none' }))).toMatch(/\$\.contract\.units\.advisories: expected an array/);
+    const { file: _file, ...noFile } = advisory;
+    void _file;
+    expect(problemsOf(block({ advisories: [noFile] }))).toMatch(/\$\.contract\.units\.advisories\[0\]\.file: declared by the web, not written by the pipeline/);
+    expect(problemsOf(block({ withheld: 'x' }))).toMatch(/\$\.contract\.units\.withheld: expected an object/);
+    expect(problemsOf(block({ bake_only: { pairs_checked: 1, blocking: 0 } }))).toMatch(/\$\.contract\.units\.bake_only\.advisories: declared by the web/);
+    expect(problemsOf(block({ pairs_checked: '12' }))).toMatch(/\$\.contract\.units\.pairs_checked: expected an integer/);
+    expect(problemsOf(block({ advisories: [{ ...advisory, method: 3 }] }))).toMatch(/\$\.contract\.units\.advisories\[0\]\.method: expected a string/);
+  });
+  it('a malformed source summary beside a well-formed block is still named, and the block is not read as a summary', () => {
+    const m = structuredClone(planted(block())) as unknown as { contract: Record<string, { counts?: unknown }> };
+    delete m.contract[source].counts;
+    const found = conform(m, { object: MANIFEST }).join('\n');
+    expect(found).toMatch(new RegExp(`\\$\\.contract\\.${source}\\.counts: declared by the web, not written`));
+    expect(found).not.toMatch(/\.units/);
+  });
+  it('a map with named keys: a named key is optional and has its own kind, the others follow the map kind', () => {
+    const kind: Kind = { map: 'integer', named: { label: 'string' } };
+    expect(conform({}, kind)).toEqual([]);
+    expect(conform({ a: 1, label: 'x' }, kind)).toEqual([]);
+    expect(conform({ a: 1, label: 2 }, kind).join('')).toMatch(/\$\.label: expected a string/);
+    expect(conform({ a: 'x', label: 'x' }, kind).join('')).toMatch(/\$\.a: expected an integer/);
+  });
+  it('an object with optional keys: an absent optional key is fine, a present one is checked, an unknown one is named', () => {
+    const kind: Kind = { object: { a: 'integer', b: 'string' }, optional: ['b'] };
+    expect(conform({ a: 1 }, kind)).toEqual([]);
+    expect(conform({ a: 1, b: 2 }, kind).join('')).toMatch(/\$\.b: expected a string/);
+    expect(conform({ b: 'x' }, kind).join('')).toMatch(/\$\.a: declared by the web/);
+    expect(conform({ a: 1, c: 1 }, kind).join('')).toMatch(/\$\.c: written by the pipeline, not declared/);
   });
 });
 
@@ -370,8 +446,8 @@ describe('discovery: one default variant per case, case_id in every case folder,
 // --- the descriptors of contract.types.ts against the schema files, at every nesting level -------------------------
 
 type Shape =
-  | { k: 'object'; keys: Record<string, Shape> }
-  | { k: 'map'; value: Shape }
+  | { k: 'object'; keys: Record<string, Shape>; required: string[] }
+  | { k: 'map'; value: Shape; named?: Record<string, Shape>; namedRequired?: string[] }
   | { k: 'array'; item: Shape }
   | { k: 'prim'; name: 'string' | 'number' | 'integer' | 'boolean' }
   | { k: 'nullable'; inner: Shape }
@@ -379,7 +455,7 @@ type Shape =
   | { k: 'any' };
 type Ctx = { doc: Json; id: string };
 type Ref = { node: Json; ctx: Ctx };
-type Facets = { props: Record<string, Ref[]>; addl?: Ref; patterns: Ref[]; items?: Ref; prefix: Ref[]; types: Set<string>; options: Ref[] };
+type Facets = { props: Record<string, Ref[]>; required: Set<string>; addl?: Ref; patterns: Ref[]; items?: Ref; prefix: Ref[]; types: Set<string>; options: Ref[] };
 
 const schemaByUrl = new Map([...schemaDocs.values()].map((d) => [d.$id as string, d]));
 function follow(ref: string, ctx: Ctx): Ref {
@@ -404,6 +480,7 @@ function collect(node: unknown, ctx: Ctx, acc: Facets): void {
   for (const member of (n.allOf ?? []) as unknown[]) collect(member, ctx, acc);
   // every allOf member that names a property is kept; propShape narrows by a constraint-only member, else the later replaces
   for (const [k, v] of Object.entries((n.properties ?? {}) as Json)) (acc.props[k] ??= []).push({ node: v as Json, ctx });
+  for (const k of (n.required ?? []) as string[]) acc.required.add(k);
   if (n.additionalProperties && typeof n.additionalProperties === 'object') acc.addl = { node: n.additionalProperties as Json, ctx };
   for (const v of Object.values((n.patternProperties ?? {}) as Json)) acc.patterns.push({ node: v as Json, ctx });
   for (const v of (n.prefixItems ?? []) as Json[]) acc.prefix.push({ node: v, ctx });
@@ -428,7 +505,7 @@ function narrow(a: Shape, b: Shape): Shape {
   if (a.k === 'object' && b.k === 'object') {
     const keys: Record<string, Shape> = { ...a.keys };
     for (const [k, s] of Object.entries(b.keys)) keys[k] = k in keys ? narrow(keys[k], s) : s;
-    return { k: 'object', keys };
+    return { k: 'object', keys, required: [...new Set([...a.required, ...b.required])] };
   }
   return b;
 }
@@ -446,8 +523,11 @@ function itemShape(acc: Facets): Shape {
   return distinct.length === 0 ? { k: 'any' } : distinct.length === 1 ? distinct[0] : { k: 'union', options: distinct };
 }
 
+const namedShapes = (acc: Facets, keys: string[]): Record<string, Shape> => Object.fromEntries(keys.map((k) => [k, propShape(acc.props[k])]));
+const objectShape = (acc: Facets, keys: string[]): Shape => ({ k: 'object', keys: namedShapes(acc, keys), required: [...acc.required] });
+
 function shapeOf(node: unknown, ctx: Ctx): Shape {
-  const acc: Facets = { props: {}, patterns: [], prefix: [], types: new Set(), options: [] };
+  const acc: Facets = { props: {}, required: new Set(), patterns: [], prefix: [], types: new Set(), options: [] };
   collect(node, ctx, acc);
   const nullable = acc.types.has('null') || acc.options.some((o) => (o.node as Json).type === 'null');
   let core: Shape | undefined;
@@ -460,14 +540,17 @@ function shapeOf(node: unknown, ctx: Ctx): Shape {
     for (const t of types) {
       if (t === 'object') {
         const keys = Object.keys(acc.props);
-        if (keys.length) parts.push({ k: 'object', keys: Object.fromEntries(keys.map((k) => [k, propShape(acc.props[k])])) });
+        // properties beside an object `additionalProperties` are a map with named keys (the manifest's contract block: the
+        // unit verdict beside the source reports); a walk against an `object` descriptor reads the named keys alone, as before
+        if (keys.length && acc.addl) parts.push({ k: 'map', value: shapeOf(acc.addl.node, acc.addl.ctx), named: namedShapes(acc, keys), namedRequired: [...acc.required] });
+        else if (keys.length) parts.push(objectShape(acc, keys));
         else if (acc.addl) parts.push({ k: 'map', value: shapeOf(acc.addl.node, acc.addl.ctx) });
         else if (acc.patterns.length) parts.push({ k: 'map', value: shapeOf(acc.patterns[0].node, acc.patterns[0].ctx) });
         else parts.push({ k: 'any' });
       } else if (t === 'array') parts.push({ k: 'array', item: itemShape(acc) });
       else if (t === 'string' || t === 'number' || t === 'integer' || t === 'boolean') parts.push({ k: 'prim', name: t });
     }
-    if (!types.length && Object.keys(acc.props).length) parts.push({ k: 'object', keys: Object.fromEntries(Object.entries(acc.props).map(([k, r]) => [k, propShape(r)])) });
+    if (!types.length && Object.keys(acc.props).length) parts.push(objectShape(acc, Object.keys(acc.props)));
     core = parts.length === 1 ? parts[0] : parts.length > 1 ? { k: 'union', options: parts } : { k: 'any' };
   }
   return nullable ? { k: 'nullable', inner: core } : core;
@@ -496,14 +579,41 @@ function walk2(shape: Shape, kind: Kind, path: string, ignore: string[] = []): s
     return bad.length ? [`${path}: ${bad.length} schema option(s) match no descriptor kind of the anyOf`] : [];
   }
   if ('array' in kind) return shape.k === 'array' ? walk2(shape.item, kind.array, `${path}[]`) : [`${path}: descriptor array, schema is ${shape.k}`];
-  if ('map' in kind) return shape.k === 'map' ? walk2(shape.value, kind.map, `${path}{}`) : [`${path}: descriptor map, schema is ${shape.k}`];
-  if (shape.k !== 'object') return [`${path}: descriptor object, schema is ${shape.k}`];
-  const have = Object.keys(shape.keys).filter((k) => !ignore.includes(k));
+  if ('map' in kind) {
+    if (shape.k !== 'map') return [`${path}: descriptor map, schema is ${shape.k}`];
+    // the named keys of a map, in both directions: each is optional by nature, so the schema may not require one
+    const named = shape.named ?? {};
+    const declared = kind.named ?? {};
+    const haveN = Object.keys(named);
+    const wantN = Object.keys(declared);
+    return [
+      ...walk2(shape.value, kind.map, `${path}{}`),
+      ...haveN.filter((k) => !wantN.includes(k)).map((k) => `${path}.${k}: in the schema, not in the descriptor`),
+      ...wantN.filter((k) => !haveN.includes(k)).map((k) => `${path}.${k}: in the descriptor, not in the schema`),
+      ...haveN.filter((k) => (shape.namedRequired ?? []).includes(k)).map((k) => `${path}.${k}: required by the schema, a named key of a map is optional`),
+      ...wantN.filter((k) => haveN.includes(k)).flatMap((k) => walk2(named[k], declared[k], `${path}.${k}`)),
+    ];
+  }
+  // a map with named keys read by an object descriptor: the named keys alone, as the schema was read before maps had names
+  const objShape: Shape = shape.k === 'map' && shape.named ? { k: 'object', keys: shape.named, required: shape.namedRequired ?? [] } : shape;
+  if (objShape.k !== 'object') return [`${path}: descriptor object, schema is ${objShape.k}`];
+  const keys = objShape.keys;
+  const have = Object.keys(keys).filter((k) => !ignore.includes(k));
   const want = Object.keys(kind.object);
+  // the non-required properties of an object are known only where the descriptor asks (`optional` present): no other pairing changes
+  const optionalProblems =
+    kind.optional === undefined
+      ? []
+      : [
+          ...want.filter((k) => have.includes(k) && !objShape.required.includes(k) && !kind.optional!.includes(k)).map((k) => `${path}.${k}: required by the descriptor, optional in the schema`),
+          ...want.filter((k) => have.includes(k) && objShape.required.includes(k) && kind.optional!.includes(k)).map((k) => `${path}.${k}: optional in the descriptor, required by the schema`),
+          ...kind.optional.filter((k) => !want.includes(k)).map((k) => `${path}.${k}: marked optional, not declared`),
+        ];
   return [
     ...have.filter((k) => !want.includes(k)).map((k) => `${path}.${k}: in the schema, not in the descriptor`),
     ...want.filter((k) => !have.includes(k)).map((k) => `${path}.${k}: in the descriptor, not in the schema`),
-    ...want.filter((k) => have.includes(k)).flatMap((k) => walk2(shape.keys[k], kind.object[k], `${path}.${k}`)),
+    ...optionalProblems,
+    ...want.filter((k) => have.includes(k)).flatMap((k) => walk2(keys[k], kind.object[k], `${path}.${k}`)),
   ];
 }
 const schemaShape = (name: string): Shape => shapeOf(schemaDocs.get(name), { doc: schemaDocs.get(name)!, id: schemaDocs.get(name)!.$id as string });
@@ -559,6 +669,39 @@ describe('descriptors against the schema files, at every nesting level', () => {
     expect(walk2(shape, { object: nullability }, '$').join('\n')).toMatch(/descriptor is nullable/);
     const missingNested = { ...MANIFEST, engine: { object: { pipeline: 'string' } } } as Record<string, Kind>;
     expect(walk2(shape, { object: missingNested }, '$').join('\n')).toMatch(/\$\.engine\.riskvalidation: in the schema, not in the descriptor/);
+  });
+  it('plants on the contract block: the named key dropped, a named key the schema lacks, and the optional keys of the block wrong are each reported', () => {
+    const shape = schemaShape('common/case-manifest');
+    const summaries = { object: CONTRACT_SUMMARY } as Kind;
+    const withContract = (contract: Kind) => ({ object: { ...MANIFEST, contract } as Record<string, Kind> }) as Kind;
+    const units = (over: Partial<{ object: Record<string, Kind>; optional: readonly string[] }>): Kind => ({ object: CONTRACT_UNITS_FIELDS, optional: CONTRACT_UNITS_OPTIONAL, ...over }) as Kind;
+    // the declared descriptor passes (the schema's block is a named key beside the source summaries)
+    expect(walk2(shape, withContract({ map: summaries, named: { units: CONTRACT_UNITS } }), '$')).toEqual([]);
+    expect(walk2(shape, withContract({ map: summaries }), '$').join('\n')).toMatch(/\$\.contract\.units: in the schema, not in the descriptor/);
+    expect(walk2(shape, withContract({ map: summaries, named: { units: CONTRACT_UNITS, planted: 'string' } }), '$').join('\n')).toMatch(/\$\.contract\.planted: in the descriptor, not in the schema/);
+    expect(walk2(shape, withContract({ map: summaries, named: { units: 'string' } }), '$').join('\n')).toMatch(/\$\.contract\.units: descriptor 'string', schema is object/);
+    // a required key of the block marked optional, and a non-required key left mandatory
+    expect(walk2(shape, withContract({ map: summaries, named: { units: units({ optional: ['withheld', 'bake_only', 'advisories'] }) } }), '$').join('\n')).toMatch(
+      /\$\.contract\.units\.advisories: optional in the descriptor, required by the schema/,
+    );
+    expect(walk2(shape, withContract({ map: summaries, named: { units: units({ optional: ['withheld'] }) } }), '$').join('\n')).toMatch(
+      /\$\.contract\.units\.bake_only: required by the descriptor, optional in the schema/,
+    );
+    // a key of the block dropped from, or added to, the descriptor
+    const { withheld: _w, ...fewer } = CONTRACT_UNITS_FIELDS;
+    void _w;
+    expect(walk2(shape, withContract({ map: summaries, named: { units: units({ object: fewer, optional: ['bake_only'] }) } }), '$').join('\n')).toMatch(
+      /\$\.contract\.units\.withheld: in the schema, not in the descriptor/,
+    );
+    expect(walk2(shape, withContract({ map: summaries, named: { units: units({ object: { ...CONTRACT_UNITS_FIELDS, planted: 'string' } }) } }), '$').join('\n')).toMatch(
+      /\$\.contract\.units\.planted: in the descriptor, not in the schema/,
+    );
+    // the summaries of the sources are still held against their schema
+    expect(walk2(shape, withContract({ map: { object: { ...CONTRACT_SUMMARY, planted: 'string' } }, named: { units: CONTRACT_UNITS } }), '$').join('\n')).toMatch(/\$\.contract\{\}\.planted: in the descriptor, not in the schema/);
+  });
+  it('an object descriptor without `optional` is compared as before: the non-required properties of its schema are not judged', () => {
+    // artifact-entry has a non-required models_ref and the pairing passes without an optional list
+    expect(walk2(schemaShape('common/artifact-entry'), { object: VARIANT_ENTRY }, '$')).toEqual([]);
   });
 });
 
