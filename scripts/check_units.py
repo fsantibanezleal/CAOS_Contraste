@@ -52,11 +52,11 @@ def read_json(path: Path):
 
 
 def recorded_violations(node, where: str):
-    """The blocking violations a recorded verdict names: every ``violations`` that is a non-empty list or a count above 0."""
+    """The blocking violations a recorded verdict names: every ``violations`` or ``blocking`` (the manifest's own key) that is a non-empty list or a count above 0."""
     if isinstance(node, dict):
         for key in sorted(node, key=str):
             value = node[key]
-            if key == "violations":
+            if key in ("violations", "blocking"):
                 if (isinstance(value, list) and value) or (isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0):
                     yield where, value
             else:
@@ -134,7 +134,7 @@ def main() -> int:
                 units = (read_json(manifest_path).get("contract") or {}).get("units")
                 verdict = units.get("withheld") if isinstance(units, dict) else None
             if verdict is None:
-                extra = f"; withheld {len(entry['withheld'])} pair(s): no verdict recorded in the manifest yet (task T3)"
+                extra = f"; withheld {len(entry['withheld'])} pair(s): no verdict recorded in the manifest (a manifest baked before the gate has none; the 1.02.000 re-bake writes it)"
             else:
                 extra = f"; withheld {len(entry['withheld'])} pair(s): verdict recorded in the manifest"
                 for where, value in recorded_violations(verdict, f"{case} manifest contract.units.withheld"):

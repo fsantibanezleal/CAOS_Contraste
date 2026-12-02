@@ -62973,7 +62973,7 @@
       },
       "common-case-manifest": {
         "title": "Case manifest",
-        "description": "Catalog row case-manifest 2.0.0: one case (data/derived/manifests/<case>.json): its question, sources, artifacts, the contract-1 reports and what the case reads of other cases (depends_on).",
+        "description": "Catalog row case-manifest 2.1.0: one case (data/derived/manifests/<case>.json): its question, sources, artifacts, the contract-1 reports, the unit gate's verdict (contract.units, optional) and what the case reads of other cases (depends_on).",
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -63054,10 +63054,50 @@
           },
           "contract": {
             "type": "object",
+            "properties": {
+              "units": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "files_checked",
+                  "pairs_checked",
+                  "blocking",
+                  "advisories"
+                ],
+                "properties": {
+                  "files_checked": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "The artifacts the bake judged with the unit gate."
+                  },
+                  "pairs_checked": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "blocking": {
+                    "const": 0,
+                    "description": "A blocking violation stops the bake before a byte is written, so a written artifact records none."
+                  },
+                  "advisories": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/unitAdvisory"
+                    }
+                  },
+                  "withheld": {
+                    "$ref": "#/components/schemas/unitVerdict"
+                  },
+                  "bake_only": {
+                    "$ref": "#/components/schemas/unitVerdict"
+                  }
+                },
+                "description": "The unit gate's verdict (CONTRACT 3, units-gate): the pairs of the written artifacts, and apart the verdicts of the windows whose target is withheld from publication and of the bake-only hooks, never a range, a minimum or a maximum of a series. Optional: a manifest baked before the gate has none."
+              }
+            },
             "additionalProperties": {
               "$ref": "#/components/schemas/common-contract-summary"
             },
-            "description": "The contract-1 report of each source the case read, keyed by source id."
+            "description": "The contract-1 report of each source the case read, keyed by source id; the key units is the unit gate's verdict."
           },
           "expect": {
             "type": "object",
@@ -70451,6 +70491,60 @@
           "es": {
             "type": "string",
             "minLength": 1
+          }
+        }
+      },
+      "unitAdvisory": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "class",
+          "pair",
+          "method",
+          "file"
+        ],
+        "properties": {
+          "class": {
+            "enum": [
+              "degenerate_constant_prediction",
+              "missing_prediction"
+            ]
+          },
+          "pair": {
+            "type": "string"
+          },
+          "method": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "file": {
+            "type": "string"
+          }
+        }
+      },
+      "unitVerdict": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pairs_checked",
+          "blocking",
+          "advisories"
+        ],
+        "properties": {
+          "pairs_checked": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "blocking": {
+            "const": 0
+          },
+          "advisories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/unitAdvisory"
+            }
           }
         }
       },

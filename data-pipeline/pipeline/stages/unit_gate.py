@@ -35,7 +35,13 @@ Target kinds (``RANGE_SLACK = 1.0``: one full range on each side)
     bound    a prediction that is not an estimate of its target: never compared with a target, only finite and inside the
              pair's ``domain`` ([lo, hi], ``null`` an open end). A ``reason`` (one sentence) is required.
 
-Specification (``data-pipeline/config/unit_pairs.json`` loaded as a dict, and passed in; this module reads no file)
+Where it is called (M15 T3, release 1.02.000)
+    ``stages/export.py::write_artifact`` judges every document AS THE CASE BUILT IT, before ``compact`` (which writes NaN and
+    infinity as null) and before a byte is written; the bake-only hooks (``cases/c13/measure.py``, ``cases/c20/fits.py``) and
+    the withheld windows of C11 (``cases/c11/documents.py``) judge their in-memory arrays with the same function; the case
+    manifest records the verdict in ``contract.units``. ``scripts/check_units.py`` judges the committed documents again.
+
+Specification (``data-pipeline/config/unit_pairs.json`` loaded as a dict, and passed in; ``load_spec`` reads it, once per path)
     {case: {"pairs": [pair, ...]}                         the pairs checked against the documents of the case
             | {"bake_only": {"hook", "reason"}}           predictions never reach an artifact with their target
             | {"withheld": [pair, ...]}                   checked in memory by the bake (the target may not be published)
@@ -67,6 +73,7 @@ Interface
     check_document(case, rel, doc, spec) -> Result        every pair of the case whose ``file`` glob matches ``rel``
     check_pair(case, rel, doc, pair)     -> list[dict]    one pair (violations and advisories together, sorted)
     validate_pair(pair), validate_spec(spec)              raise UnitGateError on a malformed specification
+    load_spec(path) -> dict                               the specification file, validated, read once per process and path
     blocking(violations) -> list[dict]                    the subset that must stop a bake
     Result(violations, advisories, pairs_checked, entry)  ``violations`` blocking, ``advisories`` not
     UnitGateError(ValueError)                             a malformed specification or a document that is not numeric
@@ -80,6 +87,7 @@ method, element and class, whatever the dict order of the input document.
 from __future__ import annotations
 
 import fnmatch
+import json
 import math
 import re
 from dataclasses import dataclass, field
@@ -209,6 +217,24 @@ def validate_spec(spec: Any) -> None:
                 raise UnitGateError("'not_applicable' is one sentence on why nothing is predicted and scored")
         except UnitGateError as exc:
             raise UnitGateError(f"case {case}: {exc}") from None
+
+
+_LOADED: dict[str, dict] = {}
+
+
+def load_spec(path: Any) -> dict:
+    """The specification file at ``path`` as a dict, validated by ``validate_spec`` and read once per process and path: the bake
+    asks for it at every written artifact. The caller never changes the returned dict."""
+    key = str(path)
+    if key not in _LOADED:
+        try:
+            with open(path, encoding="utf-8") as fh:
+                spec = json.load(fh)
+        except (OSError, ValueError) as exc:
+            raise UnitGateError(f"the unit pairs specification {key} cannot be read: {exc}") from exc
+        validate_spec(spec)
+        _LOADED[key] = spec
+    return _LOADED[key]
 
 
 # ---- path expressions ---------------------------------------------------------------------------------------------

@@ -816,3 +816,248 @@ def test_a_withheld_verdict_recording_a_blocking_violation_fails(tmp_path):
     path.write_text(json.dumps(manifest), encoding="utf-8")
     bad = run_check(root, tmp_path)
     assert bad.returncode == 1 and "BLOCKING" in bad.stdout and "c11-withheld-var" in bad.stdout and "calm-2004-06.json" in bad.stdout, bad.stdout
+
+
+# ---- M15 T3 (CT-2401, CT-2406): the gate inside the bake ------------------------------------------------------------------------
+# `write_artifact` judges the document as the case built it (before `compact`, which writes NaN as null) and before any byte is
+# written; the bake-only hooks and the withheld windows judge their in-memory arrays with the same function; the case manifest
+# records the verdict beside `expect`.
+
+import numpy as np  # noqa: E402
+
+from pipeline.cases.c11 import documents as c11_documents  # noqa: E402
+from pipeline.core.schemas import SchemaViolation, validate_document  # noqa: E402
+from pipeline.stages import export as ex  # noqa: E402
+
+C01_PAIR = "c01-reliability-bins"
+C01_EXACT = frozenset({"sample", "parity"})
+NO_PAIRS = {"pairs_checked": 0, "blocking": 0, "advisories": []}
+
+
+def _c01_pair():
+    return next(q for c, _, q in pairs_of(load_spec(), ("pairs",)) if q["id"] == C01_PAIR)
+
+
+def _write(root, rel, doc):
+    return ex.write_artifact(root, rel, doc, exact=C01_EXACT, engines={"riskvalidation"}, run_ms=1.0)
+
+
+def _nothing_written(root):
+    return not any(root.rglob("*"))
+
+
+def test_write_artifact_refuses_a_prediction_outside_its_observable(tmp_path):
+    # CT-2401, the plant of validation.md: a C01 artifact whose reliability PDs are written in percent (22.1 for 0.221)
+    doc = read("C01", "holdout.json")
+    planted = plant(doc, _c01_pair(), 100.0)
+    seen = ug.check_document("C01", "holdout.json", planted, load_spec()).violations
+    assert seen and all(v["class"] in (ug.CLASS_OUTSIDE, ug.CLASS_DOMAIN) for v in seen)
+    with pytest.raises(ug.UnitGateError) as raised:
+        _write(tmp_path, "C01/holdout.json", planted)
+    message = str(raised.value)
+    v = seen[0]
+    for part in ("C01", "holdout.json", C01_PAIR, f"method {v['method']}", v["class"],
+                 f"{v['prediction_range'][0]:.6g}", f"{v['prediction_range'][1]:.6g}",
+                 f"{v['target_range'][0]:.6g}", f"{v['target_range'][1]:.6g}"):
+        assert part in message, (part, message)
+    assert _nothing_written(tmp_path), "a refused document leaves no byte on disk"
+    # the honest document is written, and its verdict is in the entry the bake keeps
+    entry = _write(tmp_path, "C01/holdout.json", doc)
+    assert (tmp_path / "C01" / "holdout.json").is_file()
+    assert entry["units"]["blocking"] == 0 and entry["units"]["pairs_checked"] >= 3
+
+
+def test_the_gate_runs_before_the_schema_so_a_unit_defect_the_schema_cannot_see_is_refused_too(tmp_path):
+    # a C11 VaR a thousand times too large: the document schema declares no bound on it, so only the gate can refuse it
+    doc = read("C11", "fx-2008.json")
+    pair_ = next(q for c, _, q in pairs_of(load_spec(), ("pairs",)) if q["id"] == "c11-var")
+    planted = plant(doc, pair_, 1000.0)
+    validate_document("data/derived/C11/fx-2008.json", planted)
+    with pytest.raises(ug.UnitGateError, match="c11-var"):
+        ex.write_artifact(tmp_path, "C11/fx-2008.json", planted, engines={"riskvalidation"}, run_ms=1.0)
+    assert _nothing_written(tmp_path)
+
+
+def test_write_artifact_refuses_a_non_finite_prediction(tmp_path):
+    # CT-2401 and the order: `compact` turns NaN into null, so a gate placed after it would read a deliberate missing value
+    doc = read("C01", "holdout.json")
+    rung = sorted(doc["outputs"]["rungs"])[0]
+    doc["outputs"]["rungs"][rung]["reliability"][0]["pd"] = float("nan")
+    assert ex.compact(doc)["outputs"]["rungs"][rung]["reliability"][0]["pd"] is None  # what a gate after compact would see
+    with pytest.raises(ug.UnitGateError) as raised:
+        _write(tmp_path, "C01/holdout.json", doc)
+    message = str(raised.value)
+    assert ug.CLASS_NON_FINITE in message and "C01" in message and "holdout.json" in message and C01_PAIR in message
+    assert f"method {rung}" in message
+    assert _nothing_written(tmp_path)
+    # a NaN that reaches the document as a numpy scalar is seen as well
+    doc["outputs"]["rungs"][rung]["reliability"][0]["pd"] = np.float32("nan")
+    with pytest.raises(ug.UnitGateError, match=ug.CLASS_NON_FINITE):
+        _write(tmp_path, "C01/holdout.json", doc)
+    assert _nothing_written(tmp_path)
+
+
+def test_write_artifact_records_a_null_as_an_advisory_and_a_file_without_a_pair_as_zero_pairs(tmp_path):
+    doc = read("C11", "fx-2008.json")
+    level = doc["outputs"]["models"][0]["by_level"][0]
+    level["es"][0] = None  # a document that states a missing value (an ES undefined on a day, es_undefined_days)
+    units = ex.write_artifact(tmp_path, "C11/fx-2008.json", doc, engines={"riskvalidation"}, run_ms=1.0)["units"]
+    assert units["blocking"] == 0 and units["pairs_checked"] == 2
+    assert {"class": ug.CLASS_MISSING, "pair": "c11-es", "method": None, "file": "fx-2008.json"} in units["advisories"]
+    # no pair of C01 matches a models document
+    assert _write(tmp_path, "C01/models-german.json", read("C01", "models-german.json"))["units"] == NO_PAIRS
+
+
+def test_a_case_without_pairs_and_a_path_outside_a_case_are_written_as_before():
+    spec = ex.unit_spec()
+    assert ex.judge_file("C21", "pair-2018-19.json", {"anything": 1}, spec) == NO_PAIRS
+    assert ex.judge_file("regulatory", "x.json", {"anything": 1}, spec) == NO_PAIRS
+    assert ex.judge_file("C99", "x.json", {"anything": 1}, spec) == NO_PAIRS
+
+
+def test_the_specification_is_loaded_once_per_process_and_is_the_one_the_gate_checks():
+    assert ex.unit_spec() is ex.unit_spec()
+    assert ex.unit_spec() == load_spec()
+
+
+# the bake-only hooks: the same function, a planted percent-for-fraction array
+
+def test_the_c13_hook_raises_on_a_planted_percent_for_fraction_var():
+    from pipeline.cases.c13 import generator, measure
+
+    rng = np.random.default_rng(7)
+    hpl = rng.normal(0.0, 0.01, 250)
+    honest = {0.01: np.full(250, 0.025), 0.025: np.full(250, 0.02)}
+    rep = generator.Replication("planted", 0, 1, hpl, hpl + rng.normal(0.0, 0.001, 250), honest)
+    verdict = measure.check_units(rep)
+    assert verdict["blocking"] == 0 and verdict["pairs_checked"] == 1  # one pair, a prediction per tail level (the map walk)
+    percent = {a: v * 100.0 for a, v in honest.items()}
+    with pytest.raises(ug.UnitGateError) as raised:
+        measure.check_units(generator.Replication("planted", 1, 1, rep.hpl, rep.rtpl, percent))
+    assert "C13" in str(raised.value) and "planted" in str(raised.value) and ug.CLASS_OUTSIDE in str(raised.value)
+    nan = {0.01: np.full(250, np.nan), 0.025: honest[0.025]}
+    with pytest.raises(ug.UnitGateError, match=ug.CLASS_NON_FINITE):
+        measure.check_units(generator.Replication("planted", 2, 1, rep.hpl, rep.rtpl, nan))
+
+
+def test_the_c20_hook_raises_on_a_planted_percent_for_fraction_pd():
+    from pipeline.cases.c20 import fits
+
+    rng = np.random.default_rng(11)
+    y = (rng.random(400) < 0.2).astype(int)
+    honest = {"P1-scorecard": np.clip(rng.normal(0.2, 0.05, 400), 0.01, 0.99), "P4-lightgbm": np.clip(rng.normal(0.2, 0.1, 400), 0.01, 0.99)}
+    verdict = fits.check_units("taiwan", honest, y)
+    assert verdict["blocking"] == 0 and verdict["pairs_checked"] == 1
+    with pytest.raises(ug.UnitGateError) as raised:
+        fits.check_units("taiwan", {**honest, "P4-lightgbm": honest["P4-lightgbm"] * 100.0}, y)
+    assert "C20" in str(raised.value) and "P4-lightgbm" in str(raised.value) and ug.CLASS_DOMAIN in str(raised.value)
+    with pytest.raises(ug.UnitGateError, match=ug.CLASS_NON_FINITE):
+        fits.check_units("taiwan", {"P1-scorecard": np.where(np.arange(400) == 3, np.nan, honest["P1-scorecard"])}, y)
+
+
+def test_the_hooks_name_the_hook_the_specification_declares():
+    spec = load_spec()
+    assert spec["C13"]["bake_only"]["hook"] == "cases/c13/measure.py"
+    assert spec["C20"]["bake_only"]["hook"] == "cases/c20/fits.py"
+
+
+# CT-2406: a withheld window's verdict and nothing of its series
+
+def _withheld_doc(rel="calm-2004-06.json"):
+    doc = read("C11", rel)
+    loss = list(doc["outputs"]["models"][0]["by_level"][0]["var"])  # the bake holds the realised series in memory; a stand-in in the same unit
+    assert doc["outputs"]["grid"]["realised_loss"]["loss"] is None
+    return doc, loss
+
+
+def test_withheld_target_records_the_verdict_only():
+    doc, loss = _withheld_doc()
+    before = json.dumps(doc, sort_keys=True)
+    verdict = c11_documents.check_withheld(doc, loss)
+    assert json.dumps(doc, sort_keys=True) == before, "the document keeps its withheld series as null"
+    assert set(verdict) == {"pairs_checked", "blocking", "advisories"}
+    assert verdict["pairs_checked"] == 2 and verdict["blocking"] == 0
+    assert all(set(a) == {"class", "pair", "method", "file"} for a in verdict["advisories"])
+    text = json.dumps(verdict)
+    for word in ("range", "min", "max", "loss", "target"):
+        assert word not in text, word
+    for value in loss[:5]:
+        assert repr(value) not in text
+    # the manifest block carries it under contract.units.withheld, again without any value of the series
+    block = ex.units_block("C11", [])
+    assert block["withheld"]["pairs_checked"] >= 2 and block["withheld"]["blocking"] == 0
+    assert all(word not in json.dumps(block["withheld"]) for word in ("range", "min", "max"))
+    # the planted defect: a percent-for-fraction realised loss is refused, naming the window and the pair
+    with pytest.raises(ug.UnitGateError) as raised:
+        c11_documents.check_withheld(doc, [x * 100.0 for x in loss])
+    assert "calm-2004-06.json" in str(raised.value) and "c11-withheld" in str(raised.value)
+
+
+def test_a_window_that_publishes_its_loss_is_judged_by_its_file_pairs_and_a_withheld_one_by_the_withheld_pairs():
+    doc = read("C11", "fx-2008.json")
+    assert doc["outputs"]["grid"]["realised_loss"]["loss"]  # published
+    spec = ex.unit_spec()
+    assert ex.judge_file("C11", "fx-2008.json", doc, spec)["pairs_checked"] == 2  # c11-var, c11-es
+    assert ex.judge_file("C11", "calm-2004-06.json", doc, spec) == NO_PAIRS  # the withheld pairs are not file pairs
+
+
+# the manifest's optional contract.units: two-sided
+
+def _manifest():
+    return json.loads((DERIVED / "manifests" / "C04.json").read_text(encoding="utf-8"))
+
+
+def _block():
+    return {"files_checked": 3, "pairs_checked": 4, "blocking": 0, "advisories": [], "withheld": {"pairs_checked": 8, "blocking": 0, "advisories": []}}
+
+
+def test_a_manifest_without_the_units_block_passes_its_schema():
+    m = _manifest()
+    assert "units" not in m["contract"]
+    validate_document("data/derived/manifests/C04.json", m)
+
+
+def test_a_manifest_with_a_well_formed_units_block_passes_its_schema():
+    m = _manifest()
+    m["contract"]["units"] = _block()
+    m["contract"]["units"]["advisories"] = [{"class": ug.CLASS_MISSING, "pair": "p", "method": None, "file": "a.json"}]
+    validate_document("data/derived/manifests/C04.json", m)
+
+
+@pytest.mark.parametrize("mutate", [
+    lambda u: u.update(blocking=1),                       # a written artifact has no blocking violation
+    lambda u: u.update(blocking="0"),
+    lambda u: u.pop("pairs_checked"),
+    lambda u: u.update(pairs_checked=-1),
+    lambda u: u.update(extra=1),                          # a closed object
+    lambda u: u["advisories"].append({"class": "made_up_class", "pair": "p", "method": None, "file": "a.json"}),
+    lambda u: u["advisories"].append({"class": ug.CLASS_MISSING, "pair": "p", "method": None}),
+    lambda u: u["advisories"].append({"class": ug.CLASS_MISSING, "pair": "p", "method": None, "file": "a.json", "range": [0, 1]}),
+    lambda u: u["withheld"].update(range=[0.0, 1.0]),    # a withheld verdict never carries a range
+    lambda u: u["withheld"].update(minimum=0.0),
+    lambda u: u.update(withheld=[]),
+])
+def test_a_manifest_with_a_malformed_units_block_fails_its_schema(mutate):
+    m = _manifest()
+    m["contract"]["units"] = _block()
+    validate_document("data/derived/manifests/C04.json", m)  # the block before the mutation is well formed: the failure below is the mutation's
+    mutate(m["contract"]["units"])
+    with pytest.raises(SchemaViolation):
+        validate_document("data/derived/manifests/C04.json", m)
+
+
+def test_build_case_manifest_states_the_verdict_of_the_files_it_lists(tmp_path):
+    from pipeline.core.manifest import build_case_manifest
+
+    entry = _write(tmp_path, "C01/holdout.json", read("C01", "holdout.json"))
+    base = _manifest()
+    art = {**base["artifacts"][0], "path": "C01/holdout.json", "bytes": entry["bytes"], "lane": entry["lane"], "gate": entry["gate"],
+           "role": "variant", "variant_id": "holdout", "models_ref": "C01/models-german.json"}
+    models = {**base["artifacts"][0], "path": "C01/models-german.json", "role": "models", "variant_id": "models-german"}
+    models.pop("models_ref", None)
+    manifest = build_case_manifest(case_id="C01", title=base["title"], category=base["category"], question=base["question"], sources=[],
+                                   seed=1, variants=[models, art], default_variant="holdout", contract={}, expect={"x": (0, 1)},
+                                   riskvalidation_version="1.1.0", depends_on=[])
+    units = manifest["contract"]["units"]
+    assert units["files_checked"] >= 1 and units["pairs_checked"] >= 3 and units["blocking"] == 0
+    assert "units" not in manifest["artifacts"][1], "the verdict is the manifest's block, not a field of an artifact entry"

@@ -90,7 +90,7 @@ the rule forbids. A `bound` pair carries a one-sentence `reason` in the specific
 - `bake_only`: `{hook, reason}` for a case whose predictions never reach an artifact with their target (C13's desk VaR per
   replication in `cases/c13/measure.py`, C20's PD arrays in `cases/c20/fits.py`).
 - `withheld`: the pairs a case checks in memory because its target may not be published (C11's four `withheld-derived-only`
-  windows, decision 3): the artifact records the verdict (`contract.units`: pairs checked, violations, advisories), never a range,
+  windows, decision 3): the case manifest records the verdict (`contract.units.withheld`: pairs checked, blocking count, advisories), never a range,
   a minimum or a maximum of the withheld series.
 - `not_applicable`: one sentence on why nothing is predicted and scored against a target (C21: estimators of a disparity
   coefficient; the amount blocks of C07 and C15 compare methods with each other on a synthetic bank).
@@ -158,9 +158,12 @@ advisories (unchanged).
 ### Where it runs
 
 1. In the bake, at the single choke point. `stages/export.py::write_artifact` (37 call sites in 21 case modules) calls
-   `unit_gate.check_document(case, rel, doc, spec)` after the schema validation and before writing. A blocking violation raises
-   `UnitGateError` naming the case, the file, the pair, the method and the ranges, and nothing is written. The bake's manifest
-   records `contract.units` (pairs checked, advisories) beside `expect` (`core/manifest.py`).
+   `unit_gate.check_document(case, rel, doc, spec)` on the document AS THE CASE BUILT IT: before `compact` (which turns NaN and
+   infinity into null, so a gate after it would read a failed computation as a stated missing value), before the schema validation
+   and before anything is written (the first sentence of this item said "after the schema validation"; T3 corrected it, and a
+   C11 VaR a thousand times too large, which the schema has no bound for, is the test that shows the order). A blocking violation
+   raises `UnitGateError` naming the case, the file, the pair, the method and both ranges, and nothing is written. The bake's
+   manifest records `contract.units` beside `expect` (`core/manifest.py`): see "T3, what the bake does" below.
 2. In the bake-only hooks (C13, C20) and the withheld windows (C11), on the in-memory arrays, with the same function.
 3. Over the shipped artifacts: `scripts/check_units.py`, standard library only, next to `scripts/check_artifacts.py` in `ci.yml`,
    `deploy-pages.yml` and `scripts/smoke.sh`/`smoke.ps1`. It reads the specification and the committed `data/derived/`, so an
@@ -317,6 +320,47 @@ code line alone, against the rule of under 5 percent in each stratum. What the f
   C15 margins by item kind, C22 correlations by true or assumed); a guard allows "or" only in a quoted phrase.
 - The baseline keeps 2,083 entries for 2,083 literals.
 
+## T3, what the bake does (release 1.02.000, unit E0)
+
+Decided by the main session on 2026-11-29 and built in this unit; the re-bake of every case is the release's, once, on engine 1.5.0.
+
+- **The choke point.** `write_artifact(root, "<case>/<file>", artifact, ...)` takes the case from the first segment of `rel`, loads the
+  specification once per process (`unit_gate.load_spec`, validated, cached by path; `stages/export.unit_spec`), and, when a pair of the
+  case matches the file, judges a plain copy of the document (numpy scalars and arrays as Python numbers, NaN kept: a float32 or an
+  integer element is not a number to the gate). A file no pair matches, and a case with no entry, are written as before and count
+  0 pairs. The entry `write_artifact` returns gains `units`: `{pairs_checked, blocking, advisories}` of that file (`blocking` is
+  always 0: a blocking violation raises before there is a verdict).
+- **The manifest.** `core/manifest.py::build_case_manifest` states `contract.units` beside `expect`, from the verdicts the export
+  stage kept for the artifacts the manifest lists (a per-process ledger keyed by case, section and file, because six case modules
+  copy the fields of a models entry and would drop a field the entry carries): `files_checked`, `pairs_checked`, `blocking`,
+  `advisories` (`class`, `pair`, `method`, `file`, each once) and, apart, `withheld` and `bake_only` (the same three fields). The
+  `units` field of an entry never reaches an artifact entry of the manifest. **The block is optional** in the schema
+  (`case-manifest` 2.1.0, a minor step by ADR-0080; `api` 42.1.0): the committed manifests were baked without it and stay valid until
+  the release re-bake, and a later unit makes it required (a major step). `scripts/check_units.py` reads `contract.units.withheld`
+  and fails on a `blocking` or `violations` value above 0.
+- **The bake-only hooks.** The specification's `bake_only` entries name the hook and the reason, not the arrays, so each hook module
+  holds its own pair and calls the same function (`export.judge_pairs`): `cases/c13/measure.py::check_units` judges each replication's
+  desk VaR by tail level (`var.<m>`) against that replication's own daily loss (`-HPL`), series kind, and `measure` records the
+  variant's verdict; `cases/c20/fits.py::check_units` judges the holdout PD of every fitted rung (`pd.<m>`) against the 0/1 labels,
+  binary kind with the `[0, 1]` domain, called by `fit_rungs` for each frame. A blocking violation raises.
+- **The withheld windows.** `cases/c11/documents.py::check_withheld` runs when `build_window` builds a window whose realised loss is
+  withheld: the `withheld` pairs of the specification are judged on a view of the document that carries the realised series read
+  from the data root, the document itself keeps `loss: null`, and the verdict (pairs checked, blocking count, advisory classes with
+  pair, method and window file) is recorded for `contract.units.withheld`. Never a range, a minimum or a maximum of the series, and
+  not the range of the predictions either. A withheld window no `withheld` glob matches is an error, not a skip.
+- **A NaN is not a missing value** unless the document states it. C11's `undefined-on-days` ES levels are written as `None` at their
+  source (`level_result`), so the gate records `missing_prediction`; a NaN the document does not state is a computation that failed
+  and blocks. The bakes of this unit's five cases report every non-finite value met at a prediction path in the unit's report.
+- **The writers of `data/derived/` that do not go through `write_artifact`** (decision 6): the manifests (`write_json` of each case
+  module and `pipeline._guard_manifest`), the source records and checksums of a case (`raw-sources`, `SHA256SUMS.txt`, C10
+  `SOURCES.txt`), `manifests/index.json` (`pipeline.write_index`), `readiness.json` (`core/readiness.py`), the contract-1 family
+  declarations (`io/contract.py::export_contracts`, written to `data/derived/contract/`), the governance documents
+  (`governance/bake.py`) and `benchmark/methods-compared.json` (`benchmark/methods.py`). Each carries no prediction: a manifest,
+  a checksum list, an index, a readiness verdict, a family declaration and a governance register hold counts, names and hashes; the
+  benchmark copies the metrics of documents that already passed the gate and holds no series. A scan of the benchmark, readiness, governance, index and contract-family documents (the first elements of each list) finds no list of
+  numbers longer than four elements. C11's forecast cache (`cases/c11/forecast.py`, `conformal.py`) and C12's ORE inputs
+  (`cases/c12/ore.py`) write outside `data/derived/`.
+
 ## What it does not do
 
 It does not judge accuracy, never fails an honest method for being wrong, and never reads or writes a withheld series' range. It
@@ -326,4 +370,4 @@ does not walk integer literals (scenario counts, milliseconds); the rule names f
 
 The sizing's estimates: CONTRACT 3 about 4 to 5 days of implementer time, CONTRACT 3b about 4 to 5 days, the review of 1,161
 method literals and 456 parameter literals the dominant cost (a pattern first pass, then a reviewer). Order in `tasks.md`. The
-manifest field means one re-bake of the 21 manifests, folded into 1.01.000's re-bakes.
+manifest field means one re-bake of the 21 manifests: it is the single re-bake of release 1.02.000 (T3 shipped the code and the optional block; the release run writes the documents).

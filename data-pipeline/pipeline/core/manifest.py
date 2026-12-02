@@ -409,6 +409,13 @@ def build_case_manifest(
     missing = [s for s in sources if s not in (source_details or {})]
     if missing:
         raise ContractViolation(f"{case_id}: no registry details for the sources {missing}")
+    # the unit gate's verdict (M15 T3): write_artifact returns it in each entry and the export stage keeps it; the manifest states it
+    # once, in ``contract.units``, never as a field of an artifact entry (the block is optional in the schema)
+    from ..stages.export import units_block
+
+    units = units_block(case_id, [v["path"] for v in variants])
+    if units is not None and "units" in contract:
+        raise ContractViolation(f"{case_id}: contract.units is the unit gate's verdict; a source of this name cannot be reported")
     return {
         "schema": MANIFEST_SCHEMA,
         "case_id": case_id,
@@ -420,8 +427,8 @@ def build_case_manifest(
         "seed": seed,
         "engine": {"pipeline": __version__, "riskvalidation": riskvalidation_version},
         "default_variant": default_variant,
-        "artifacts": [dict(v) for v in variants],
-        "contract": dict(contract),
+        "artifacts": [{k: val for k, val in v.items() if k != "units"} for v in variants],
+        "contract": {**contract, **({"units": units} if units is not None else {})},
         "expect": {k: [float(lo), float(hi)] for k, (lo, hi) in sorted(expect.items())},
         "depends_on": [dict(d, reason=dict(d["reason"])) for d in depends_on],
     }

@@ -27,6 +27,7 @@ from riskvalidation.validation import market as rv_val
 from riskvalidation.validation.market import _z_statistic
 
 from ...core.text import percent
+from ...stages import export as unit_export
 from . import portfolio as pf
 from .constants import (BASEL_DAYS, LEVELS, MC_DRAWS, MCS_BLOCK, MCS_BOOTSTRAP, MCS_CONFIDENCE, MCS_STATISTIC, SIGNIFICANCE, SPAN,
                         WINDOWS, Z2_DRAWS)
@@ -294,6 +295,19 @@ def provenance_block(p: pf.Portfolio, seed: int, code_version: str, engine_versi
             "generators": ["contraste:c11-bake"], "seed": seed, "code_version": code_version, "riskvalidation_version": engine_version}
 
 
+def check_withheld(doc: dict, loss: Any) -> dict:
+    """The unit gate on a window whose realised loss is withheld from publication (licence class ``withheld-derived-only``), in memory.
+
+    ``doc`` is the window document as built (its ``realised_loss.loss`` is null); ``loss`` is the realised series the bake holds. The
+    ``withheld`` pairs of C11 in ``config/unit_pairs.json`` are judged on a view of the document that carries the series; ``doc`` is not
+    changed, so the artifact still publishes nothing of it. Raise ``UnitGateError`` on a blocking violation; return, and record for the
+    manifest's ``contract.units.withheld``, the verdict only: pairs checked, the blocking count and the advisories (never a range, a
+    minimum or a maximum of the series, and not the range of the predictions either)."""
+    grid = doc["outputs"]["grid"]
+    view = {**doc, "outputs": {**doc["outputs"], "grid": {**grid, "realised_loss": {**grid["realised_loss"], "loss": [float(x) for x in loss]}}}}
+    return unit_export.judge_withheld("C11", f"{doc['variant_id']}.json", view)
+
+
 def build_window(p: pf.Portfolio, runs: dict[str, ModelRun], hp: Hyper, *, code_version: str, engine_version: str,
                  model_ids: tuple[str, ...] | None = None, mc_draws: int = MC_DRAWS, z2_draws: int = Z2_DRAWS,
                  limit: int | None = None, net: qn.NetHyper = qn.NET, conformal: dict | None = None) -> dict:
@@ -365,10 +379,13 @@ def build_window(p: pf.Portfolio, runs: dict[str, ModelRun], hp: Hyper, *, code_
 
         rows = [r for m in cf.WRAPPED for r in cf.build_rows(SPEC_BY_ID[m], loss, conformal[m], models, hp, z2_draws)]
         outputs["conformal"] = cf.block(rows, None)
-    return {"schema": "contraste.case/v1", "case_id": "C11", "variant_id": w.window_id,
-            "model": [model_summary(s, hp, engine_version, net) for s in specs], "outputs": outputs, "tests": tests, "impact": impact,
-            "findings": findings(models, tests), "provenance": provenance_block(p, hp.seed, code_version, engine_version),
-            "lane": {"lane": "precompute", "reasons": []}}
+    doc = {"schema": "contraste.case/v1", "case_id": "C11", "variant_id": w.window_id,
+           "model": [model_summary(s, hp, engine_version, net) for s in specs], "outputs": outputs, "tests": tests, "impact": impact,
+           "findings": findings(models, tests), "provenance": provenance_block(p, hp.seed, code_version, engine_version),
+           "lane": {"lane": "precompute", "reasons": []}}
+    if derived:  # the realised loss is not in the document, so write_artifact cannot judge it: the bake does, here, in memory (CT-2406)
+        check_withheld(doc, loss)
+    return doc
 
 
 #: what the eligible count is: the models no gate rejects; a gate that did not run (no exceedance) rejects nothing, so the count is not

@@ -14581,7 +14581,7 @@ export interface components {
         };
         /**
          * Case manifest
-         * @description Catalog row case-manifest 2.0.0: one case (data/derived/manifests/<case>.json): its question, sources, artifacts, the contract-1 reports and what the case reads of other cases (depends_on).
+         * @description Catalog row case-manifest 2.1.0: one case (data/derived/manifests/<case>.json): its question, sources, artifacts, the contract-1 reports, the unit gate's verdict (contract.units, optional) and what the case reads of other cases (depends_on).
          */
         "common-case-manifest": {
             /** @constant */
@@ -14602,8 +14602,23 @@ export interface components {
             };
             default_variant: string;
             artifacts: components["schemas"]["common-artifact-entry"][];
-            /** @description The contract-1 report of each source the case read, keyed by source id. */
+            /** @description The contract-1 report of each source the case read, keyed by source id; the key units is the unit gate's verdict. */
             contract: {
+                /** @description The unit gate's verdict (CONTRACT 3, units-gate): the pairs of the written artifacts, and apart the verdicts of the windows whose target is withheld from publication and of the bake-only hooks, never a range, a minimum or a maximum of a series. Optional: a manifest baked before the gate has none. */
+                units?: {
+                    /** @description The artifacts the bake judged with the unit gate. */
+                    files_checked: number;
+                    pairs_checked: number;
+                    /**
+                     * @description A blocking violation stops the bake before a byte is written, so a written artifact records none.
+                     * @constant
+                     */
+                    blocking: 0;
+                    advisories: components["schemas"]["unitAdvisory"][];
+                    withheld?: components["schemas"]["unitVerdict"];
+                    bake_only?: components["schemas"]["unitVerdict"];
+                };
+            } & {
                 [key: string]: components["schemas"]["common-contract-summary"];
             };
             /** @description The checked expectation of the case: [low, high] per named result. */
@@ -16178,6 +16193,19 @@ export interface components {
         text: {
             en: string;
             es: string;
+        };
+        unitAdvisory: {
+            /** @enum {unknown} */
+            class: "degenerate_constant_prediction" | "missing_prediction";
+            pair: string;
+            method: string | null;
+            file: string;
+        };
+        unitVerdict: {
+            pairs_checked: number;
+            /** @constant */
+            blocking: 0;
+            advisories: components["schemas"]["unitAdvisory"][];
         };
         /** @description The product version format X.XX.XXX. */
         version: string;
