@@ -353,7 +353,7 @@ Decided by the main session on 2026-11-29 and built in this unit; the re-bake of
   and blocks. The bakes of this unit's five cases report every non-finite value met at a prediction path in the unit's report.
 - **The writers of `data/derived/` that do not go through `write_artifact`** (decision 6): the manifests (`write_json` of each case
   module and `pipeline._guard_manifest`), the source records and checksums of a case (`raw-sources`, `SHA256SUMS.txt`, C10
-  `SOURCES.txt`), `manifests/index.json` (`pipeline.write_index`), `readiness.json` (`core/readiness.py`), the contract-1 family
+  `SOURCES.txt`), `data/derived/manifests/index.json` (`pipeline.write_index`), `readiness.json` (`core/readiness.py`), the contract-1 family
   declarations (`io/contract.py::export_contracts`, written to `data/derived/contract/`), the governance documents
   (`governance/bake.py`) and `benchmark/methods-compared.json` (`benchmark/methods.py`). Each carries no prediction: a manifest,
   a checksum list, an index, a readiness verdict, a family declaration and a governance register hold counts, names and hashes; the
@@ -371,3 +371,7 @@ does not walk integer literals (scenario counts, milliseconds); the rule names f
 The sizing's estimates: CONTRACT 3 about 4 to 5 days of implementer time, CONTRACT 3b about 4 to 5 days, the review of 1,161
 method literals and 456 parameter literals the dominant cost (a pattern first pass, then a reviewer). Order in `tasks.md`. The
 manifest field means one re-bake of the 21 manifests: it is the single re-bake of release 1.02.000 (T3 shipped the code and the optional block; the release run writes the documents).
+
+## The web side of the manifest block
+
+The web declares the block `contract.units` in `frontend/src/lib/contract.types.ts` (`MANIFEST.contract` is a map of source summaries with the one named key `units`, whose kind `CONTRACT_UNITS` lists its keys and marks `withheld` and `bake_only` optional) and holds it against the schema file in both directions in `frontend/src/lib/contract.test.ts`, so a block the pipeline writes and the web does not declare, or the reverse, fails there. Where the web lists the sources of a case (the evidence line of the Findings view, the sources note of the Context view) it reads `contractSources(manifest)`, every key of `contract` but `units`; `unitsVerdict(manifest)` gives the verdict or null for a manifest baked before the gate. The web does not show the verdict to a reader in this release step: where it is shown is a later unit's decision, and a manifest with or without the block renders the same text (`frontend/src/workbench/manifest-units.test.tsx`).

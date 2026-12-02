@@ -4,6 +4,7 @@
 import { PlotCard, formatNumber, pick, useShellLang, useWorkbenchState, type BiText } from '@fasl-work/caos-app-shell';
 import type { ReactNode } from 'react';
 import { C01WriteUp } from '../content/cases/C01';
+import { contractSources } from '../lib/contract.types';
 import { REPLAY, provenanceOf, type Selection } from './model';
 import { Pending } from './Pending';
 import { engineText, licenceParts, licenceText } from './c01Text';
@@ -174,7 +175,7 @@ export function ContextView({ sel }: { sel: Selection | null }) {
           </p>
         ) : null}
         <p className="ct-note">
-          {Object.entries(m.contract)
+          {Object.entries(contractSources(m))
             .map(([src, c]) =>
               pick(
                 {
