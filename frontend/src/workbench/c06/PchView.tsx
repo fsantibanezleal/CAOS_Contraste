@@ -210,27 +210,44 @@ function SensitivityPanel({ sweep }: { sweep: PchSensitivity }) {
   );
 }
 
+/** What the three sub-views of the PC-Hazard rung read: the two records of the models artifact, the evaluation and the decile cells. */
+function pchContext(sel: C06Sel) {
+  const { pch, cox } = pchRecords(sel);
+  return {
+    prov: provenanceOf(sel.data.variant.provenance.truth_status),
+    pch,
+    cox,
+    ev: pch?.details?.evaluation,
+    pchRows: pch?.details?.decile_calibration ?? [],
+    coxRows: cox?.details?.decile_calibration ?? [],
+  };
+}
+
+/** The card a sub-view shows in place of its own when the rung was not fitted at the date: the same reason in each of the three. */
+function PchNotFitted({ title, prov, stateKey }: { title: BiText; prov: ReturnType<typeof provenanceOf>; stateKey: string | undefined }) {
+  const lang = useShellLang();
+  return (
+    <PlotCard fill title={title} lane={REPLAY} provenance={prov} dataKey={stateKey}>
+      <p className="ct-note" data-reason="pch">
+        {pick(
+          { en: 'The PC-Hazard rung was not fitted at this reporting date (too few loans or defaults); the rung table says how many it stood on.', es: 'El peldaño PC-Hazard no se ajustó en esta fecha de reporte (muy pocos préstamos o incumplimientos); la tabla de peldaños dice en cuántos se apoyaba.' },
+          lang,
+        )}
+      </p>
+    </PlotCard>
+  );
+}
+
+/** The calibration gap by decile beside the comparison with Cox, each card with the whole height of the panel. The sensitivity of the
+ * rung and its deciles in numbers are the next two sub-views: three boxes in the rows of one panel left the drawing 73 px (1280 x 800). */
 export function PchView({ sel }: { sel: C06Sel | null }) {
   const lang = useShellLang();
   const stateKey = useWorkbenchState()?.stateKey;
   const o = outputsOf(sel);
   if (!sel || !o) return <Pending />;
-  const prov = provenanceOf(sel.data.variant.provenance.truth_status);
-  const { pch, cox } = pchRecords(sel);
-  const ev = pch?.details?.evaluation;
-  const pchRows = pch?.details?.decile_calibration ?? [];
-  const coxRows = cox?.details?.decile_calibration ?? [];
+  const { prov, pch, ev, pchRows, coxRows } = pchContext(sel);
   if (!pch || !ev || pchRows.length === 0) {
-    return (
-      <PlotCard fill title={{ en: 'PC-Hazard against Cox', es: 'PC-Hazard frente a Cox' }} lane={REPLAY} provenance={prov} dataKey={stateKey}>
-        <p className="ct-note" data-reason="pch">
-          {pick(
-            { en: 'The PC-Hazard rung was not fitted at this reporting date (too few loans or defaults); the rung table says how many it stood on.', es: 'El peldaño PC-Hazard no se ajustó en esta fecha de reporte (muy pocos préstamos o incumplimientos); la tabla de peldaños dice en cuántos se apoyaba.' },
-            lang,
-          )}
-        </p>
-      </PlotCard>
-    );
+    return <PchNotFitted title={{ en: 'PC-Hazard against Cox', es: 'PC-Hazard frente a Cox' }} prov={prov} stateKey={stateKey} />;
   }
   const horizons = [...new Set(pchRows.map((r) => r.months))].sort((a, b) => a - b);
   const observed = horizons.filter((h) => pchRows.some((r) => r.months === h && r.gap_aalen_johansen !== null));
@@ -242,10 +259,8 @@ export function PchView({ sel }: { sel: C06Sel | null }) {
   ]);
   const names = { pch: pick(rungName(sel, 'L3-pch'), lang), cox: pick(rungName(sel, 'L2-cox'), lang) };
   const boot = bootstrapOf(sel);
-  const sweep = sensitivityOf(sel);
   const verdictKey = String(ev.holds_at_date) as 'true' | 'false' | 'null';
   return (
-    <>
       <ViewsRow shares={[1, 1]}>
         <PlotCard
           fill
@@ -327,20 +342,47 @@ export function PchView({ sel }: { sel: C06Sel | null }) {
           </div>
         </PlotCard>
       </ViewsRow>
-      {sweep ? (
-        <ViewsRow>
-          <PlotCard
-            fill
-            title={{ en: 'Sensitivity of the PC-Hazard rung to its hyper-parameters', es: 'Sensibilidad del peldaño PC-Hazard a sus hiperparámetros' }}
-            lane={REPLAY}
-            provenance={prov}
-            dataKey={stateKey}
-          >
-            <SensitivityPanel sweep={sweep} />
-          </PlotCard>
-        </ViewsRow>
-      ) : null}
-      <ViewsRow>
+  );
+}
+
+/** The sensitivity of the rung to its hyper-parameters: the nine settings and the count that agree, alone in its panel. A date whose
+ * document carries no sweep says so, in both languages; one whose sweep did not run gives the reason the document gives. */
+export function PchSensitivityView({ sel }: { sel: C06Sel | null }) {
+  const lang = useShellLang();
+  const stateKey = useWorkbenchState()?.stateKey;
+  const o = outputsOf(sel);
+  if (!sel || !o) return <Pending />;
+  const { prov, pch, ev, pchRows } = pchContext(sel);
+  const title = { en: 'Sensitivity of the PC-Hazard rung to its hyper-parameters', es: 'Sensibilidad del peldaño PC-Hazard a sus hiperparámetros' };
+  if (!pch || !ev || pchRows.length === 0) return <PchNotFitted title={title} prov={prov} stateKey={stateKey} />;
+  const sweep = sensitivityOf(sel);
+  return (
+    <ViewsRow>
+      <PlotCard fill title={title} lane={REPLAY} provenance={prov} dataKey={stateKey}>
+        {sweep ? (
+          <SensitivityPanel sweep={sweep} />
+        ) : (
+          <p className="ct-note" data-reason="pch-sensitivity-absent" style={{ whiteSpace: 'normal' }}>
+            {pick({ en: 'The models document of this reporting date records no sensitivity sweep of the PC-Hazard rung.', es: 'El documento de modelos de esta fecha de reporte no registra un barrido de sensibilidad del peldaño PC-Hazard.' }, lang)}
+          </p>
+        )}
+      </PlotCard>
+    </ViewsRow>
+  );
+}
+
+/** The deciles of the rung in numbers, with the note of the hypothesis, alone in its panel. */
+export function PchDecilesView({ sel }: { sel: C06Sel | null }) {
+  const lang = useShellLang();
+  const stateKey = useWorkbenchState()?.stateKey;
+  const o = outputsOf(sel);
+  if (!sel || !o) return <Pending />;
+  const { prov, pch, ev, pchRows } = pchContext(sel);
+  if (!pch || !ev || pchRows.length === 0) {
+    return <PchNotFitted title={{ en: 'The deciles of the PC-Hazard rung in numbers', es: 'Los deciles del peldaño PC-Hazard en números' }} prov={prov} stateKey={stateKey} />;
+  }
+  return (
+    <ViewsRow>
       <PlotCard
         fill
         title={{ en: 'The deciles of the PC-Hazard rung in numbers', es: 'Los deciles del peldaño PC-Hazard en números' }}
@@ -376,7 +418,6 @@ export function PchView({ sel }: { sel: C06Sel | null }) {
           </table>
         </div>
       </PlotCard>
-      </ViewsRow>
-    </>
+    </ViewsRow>
   );
 }

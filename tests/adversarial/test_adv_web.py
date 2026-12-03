@@ -1,5 +1,5 @@
 """Plants for the requirements whose gate is a web test (vitest): CT-004, CT-104, CT-105, CT-112 to CT-114, CT-209,
-CT-210, CT-215, CT-216, CT-308, CT-309, CT-410 to CT-412, CT-2026, CT-2027, WB-022, WB-023, CT-1826. Each plants one defect in a copy (a committed artifact or a
+CT-210, CT-215, CT-216, CT-308, CT-309, CT-410 to CT-412, CT-2026, CT-2027, WB-022, WB-023, CT-524, CT-1826. Each plants one defect in a copy (a committed artifact or a
 source file of the frontend), runs the web test on the copy with the installed packages linked in, and asserts the clean
 copy passes and the planted one fails naming the check.
 
@@ -166,6 +166,13 @@ def test_wb023_a_bar_card_without_the_bar_floor_is_found(repo: Path) -> None:
                lambda r: edit(r, "frontend/src/workbench/c06/format.tsx", "data-plot-floor={tight ? BAR_PLOT_FLOOR : undefined}",
                               "data-plot-floor={undefined}"),
                "declares the bar floor and the compact least height")
+
+
+def test_ct524_a_pc_hazard_view_that_is_not_three_sub_views_is_found(repo: Path) -> None:
+    refute_web(repo, "src/workbench/c06/pch.test.tsx",
+               lambda r: edit(r, "frontend/src/workbench/c06/instrument.tsx",
+                              "      { id: 'pch-deciles', label: { en: 'PC-Hazard: deciles', es: 'PC-Hazard: deciles' }, content: <PchDecilesView sel={sel} /> },\n", ""),
+               "the Validation group lists the three after the rungs")
 
 
 def test_ct1826_a_variants_card_note_outside_its_stack_is_found(repo: Path) -> None:
