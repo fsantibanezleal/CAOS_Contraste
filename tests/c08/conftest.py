@@ -38,19 +38,24 @@ def annual(tables):
     return AnnualRate(years=real.years, at_risk=real.at_risk, chargeoffs=real.chargeoffs, rate=rate)
 
 
+def declared_only(case_id, expect, values):
+    """What a sample bake does with the expected ranges (BL-122, ruled 2026-11-19, as C02, C10 and C20 do): it records the ranges its case
+    declares for the results it produced and compares none, so no range of the test's own enters a sample bake."""
+    return {k: [float(lo), float(hi)] for k, (lo, hi) in sorted(expect.items()) if k in values}
+
+
 @pytest.fixture(scope="session")
 def sample_bake(tmp_path_factory, annual):
     """Two sample bakes of the case into two output roots (the seed the same)."""
     import pytest as _pt
 
     from pipeline.cases.c08 import _case, panel
-    from pipeline.cases.c08 import build as bd
+    from pipeline.core import expect as expectations
     from pipeline.pipeline import PipelinePaths
 
     out = {}
     mp = _pt.MonkeyPatch()
-    mp.setattr(bd, "EXPECT", {"n-defaults-total": (0.0, 1e18), **{f"mean-proxy@{c}": (-1e18, 1e18) for c in
-                                                                 ("2003-06", "2007-08", "2009-10", "2011-13", "2014-19", "2020-23")}})
+    mp.setattr(expectations, "check", declared_only)  # BL-122: the bake records the case's own declared ranges and compares none
     mp.setattr(panel, "annual_rate", lambda df: annual)
     try:
         for name in ("a", "b"):
