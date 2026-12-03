@@ -136,6 +136,13 @@ def record_units(case: str, section: str, key: str, verdict: Mapping[str, Any]) 
     _LEDGER[(case, section, key)] = dict(verdict)
 
 
+def clear_case(case: str) -> None:
+    """Forget every verdict of ``case`` (its files, withheld windows and bake-only hooks): its bake starts from an empty ledger, so a second
+    bake of the case in one process (``run.py all`` bakes every case in one) states the block of one bake, never the sum of two."""
+    for key in [k for k in _LEDGER if k[0] == case]:
+        del _LEDGER[key]
+
+
 def merge_verdicts(verdicts: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
     """Pairs checked added up, the blocking counts added up, the advisories each once."""
     items = list(verdicts)

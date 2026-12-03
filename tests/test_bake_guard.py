@@ -196,3 +196,50 @@ def test_a_temp_root_inside_the_repository_is_refused(paths, monkeypatch):
     with pytest.raises(RuntimeError, match="repository"):
         pl._guard_manifest("CX", paths, lambda p: None)
     assert not (ROOT / "data" / "derived" / "not-a-temp-root").exists()
+
+
+# ---- F7: the ledger a bake starts from -------------------------------------------------------------------------------
+
+def verdict(pairs, advisories=()):
+    return {"pairs_checked": pairs, "blocking": 0, "advisories": list(advisories)}
+
+
+@pytest.fixture
+def ledger():
+    ex._LEDGER.clear()
+    yield ex._LEDGER
+    ex._LEDGER.clear()
+
+
+def test_a_second_bake_of_a_case_in_one_process_states_the_block_of_one(paths, temp_root, ledger):
+    def bake(keys):
+        def run(p):
+            for key, pairs in keys.items():
+                ex.record_units("CX", "bake_only", key, verdict(pairs))
+                ex.record_units("CX", "withheld", key, verdict(pairs))
+            return {}
+        return run
+
+    def block(keys):
+        try:
+            pl._guard_manifest("CX", paths, bake(keys))
+        except SchemaViolation:
+            pass  # the fake manifest is not one: the ledger is what is under test
+        return ex.units_block("CX", [])
+
+    first = block({"d1": 3, "d2": 2})
+    again = block({"d1": 3, "d2": 2})
+    assert again == first and first["bake_only"]["pairs_checked"] == 5, "the same bake twice gives the block of one"
+    # a bake that judged other keys does not inherit the keys of the earlier one (the review's plant: 6 pairs after a second bake of 3)
+    narrower = block({"d3": 3})
+    assert narrower["bake_only"]["pairs_checked"] == 3 and narrower["withheld"]["pairs_checked"] == 3
+
+
+def test_the_ledger_of_another_case_survives_the_start_of_a_bake(paths, temp_root, ledger):
+    ex.record_units("CY", "bake_only", "d", verdict(7))
+    ex.record_units("CX", "files", "CX/old.json", verdict(1))
+    plant_case(paths)
+    with pytest.raises(Boom):
+        pl._guard_manifest("CX", paths, failing_bake())
+    assert ("CY", "bake_only", "d") in ledger
+    assert ("CX", "files", "CX/old.json") not in ledger, "the case's keys are cleared when its bake starts"

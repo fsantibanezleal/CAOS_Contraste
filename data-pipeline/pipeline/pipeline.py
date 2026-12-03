@@ -28,6 +28,7 @@ from .core.schemas import validate_document
 from .io.contract import FAMILIES, export_contracts
 from .io.fetch import data_root as resolve_data_root
 from .io.formats import read_json, write_json
+from .stages import export as unit_export
 
 # data-pipeline/pipeline/pipeline.py -> parents[2] = repo root
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -121,6 +122,7 @@ def _guard_manifest(case_id: str, paths: PipelinePaths, bake) -> dict[str, Any]:
     and only then move it into place: a manifest that fails its schema is never written where the site reads it.
     The case's folder is snapshotted first and restored when anything in this function raises (``_guard_case_folder``)."""
     def run() -> dict[str, Any]:
+        unit_export.clear_case(case_id)  # the verdicts the manifest states are this bake's, never an earlier bake's of the process
         staging = paths.root / ".staging" / case_id
         shutil.rmtree(staging, ignore_errors=True)
         try:
