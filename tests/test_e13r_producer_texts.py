@@ -166,8 +166,9 @@ def _string_parts(path: Path):
 HAND_PERCENT = re.compile(r"[0-9]%(?![sdrxfeg(.\[{%])|[0-9] %|\}[  ]?%|\{[^}]*%\}|^\.[0-9]*%$|[0-9]%$")
 HAND_EXPONENT = re.compile(r"[0-9]e-[0-9]|\{:\.[0-9]*[eE]\}|^\.[0-9]*[eE]$")
 #: strings that are not a reader's text: a regex, a url, an id (a setting's id keeps its form) and the dataset's own value codes
-#: of the HMDA debt-to-income bins ("<20%"), which the reader matches against the raw file
-ALLOWED = re.compile(r"^(?:\(\?|\^|\\|%|https?://)|weight-decay|learning-rate|^[<>]?[0-9]+%(?:-<?[0-9]+%)?$")
+#: of the HMDA debt-to-income bins ("<20%"), which the reader matches against the raw file, and the C18 capital formula that the contract
+#: states as a constant
+ALLOWED = re.compile(r"^(?:\(\?|\^|\\|%|https?://)|weight-decay|learning-rate|^OI >= 8% \+ c_DSIB|^[<>]?[0-9]+%(?:-<?[0-9]+%)?$")
 
 
 def test_no_producer_writes_a_percent_by_hand():
@@ -355,3 +356,24 @@ def test_a_spanish_text_under_the_chilean_regime_writes_the_margin_with_the_cmf_
         for _, value in _string_parts(PIPELINE / rel):
             assert not re.search(r"margen (financiero|neto de intereses)(?! y reajustes)|margen de doce meses", value), (rel, value[:90])
 
+
+
+def test_every_c18_producer_module_that_uses_the_text_helpers_imports_them():
+    """The first unit wrote ``tx.percent`` in ``c18/documents.py`` without importing ``tx``: the C18 documents could not be built."""
+    for path in sorted((PIPELINE / "cases" / "c18").glob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        uses = any(isinstance(n, ast.Name) and n.id == "tx" for n in ast.walk(tree))
+        binds = any(isinstance(n, ast.ImportFrom) and any((a.asname or a.name) == "tx" for a in n.names) for n in ast.walk(tree))
+        assert not uses or binds, path.name
+
+
+def test_the_c18_internal_capital_formula_is_the_contracts_constant_not_a_reader_text():
+    """The codemod of the first unit moved the ``8%`` of the formula to the no-break form, but the contract states the formula as a
+    constant (``variant-scenario.schema.json``, ``internal_capital_target.formula``): a producer that writes another string fails the
+    bake's schema check, so the formula keeps the contract's characters."""
+    import json
+
+    schema = json.loads((ROOT / "docs" / "contracts" / "schemas" / "c18" / "variant-scenario.schema.json").read_text(encoding="utf-8"))
+    consts = set(re.findall(r'"const": "(OI >= 8[^"]*)"', json.dumps(schema)))
+    assert len(consts) == 1
+    assert next(iter(consts)) in _source("cases/c18/capital.py")

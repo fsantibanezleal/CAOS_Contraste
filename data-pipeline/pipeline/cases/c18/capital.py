@@ -33,7 +33,7 @@ def internal_target(named: dict[str, dict[str, Any]], anchors: Anchors) -> Targe
     st = anchors.stack
     t = rv_cap.internal_capital_target(st["c_dsib"], named["c_p2"]["value"], st["c_ccob"], st["c_ccyb"], named["c_d"]["value"], st["p2r"])
     legal = t.min_pe + t.c_dsib + st["p2r"]
-    block = {"formula": "OI >= 8\u00a0% + c_DSIB + c_P2 + c_CCoB + c_CCyB + c_d, as percent of RWA (RAN 21-13 section I; 03 l.152-169)", "horizon_years": 3,
+    block = {"formula": "OI >= 8% + c_DSIB + c_P2 + c_CCoB + c_CCyB + c_d, as percent of RWA (RAN 21-13 section I; 03 l.152-169)", "horizon_years": 3,
              "min_pe": t.min_pe, "c_dsib": t.c_dsib, "c_p2": named["c_p2"], "c_ccob": t.c_ccob, "c_ccyb": t.c_ccyb, "c_d": named["c_d"], "oi": t.oi}
     return Target(t, legal, block)
 

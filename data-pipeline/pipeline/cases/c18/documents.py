@@ -14,6 +14,7 @@ import numpy as np
 from riskvalidation.stress import capital as rv_cap
 from riskvalidation.validation import stress as rv_vs
 
+from ...core import text as tx
 from . import aggregation as agg
 from . import capital as cap
 from . import models, nii
