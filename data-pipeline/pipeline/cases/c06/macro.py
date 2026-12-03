@@ -4,8 +4,8 @@ satellite that turns a macro path into the systematic factor Z of the one-factor
 Scenarios. The Federal Reserve publishes its 2026 baseline and severely adverse paths for 13 quarters from a 2025 Q4
 jump-off (dossier 08 D.1). A reporting date before 2026 cannot use a path published in 2026 as if it were known then, so
 the product transposes the SHAPE of each Fed path: the change of each variable from the Fed's jump-off quarter is added
-to the last value known at the reporting date. Past the 13 quarters a scenario reverts linearly to the baseline over
-``REVERSION_QUARTERS``. The third scenario, ``adverse``, is the midpoint of the two Fed shapes and is Contraste's own,
+to the last value known at the reporting date (the engine's ``transpose_path``). Past the 13 quarters a scenario reverts
+linearly to the baseline over ``REVERSION_QUARTERS`` (the engine's ``revert_to_baseline``, given the product's value). The third scenario, ``adverse``, is the midpoint of the two Fed shapes and is Contraste's own,
 labelled so. The weights are policy parameters, not the Fed's.
 """
 from __future__ import annotations
@@ -14,6 +14,8 @@ from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
+
+from riskvalidation.stress.paths import revert_to_baseline, transpose_path
 
 from ...io.sba import FedTables
 
@@ -82,31 +84,35 @@ def history_known(fed: FedTables, reporting_date: np.datetime64) -> History:
     return History(first=int(q[0]), values=vals)
 
 
-def _fed_shape(fed: FedTables, name: str) -> np.ndarray:
+def _fed_jump_off(fed: FedTables) -> np.ndarray:
     jump = fed.history[fed.history["date"] == pd.Timestamp(FED_JUMPOFF)]
     if len(jump) != 1:
         raise ValueError(f"the Federal Reserve history has no {FED_JUMPOFF} jump-off row")
-    j = jump[list(MACRO_VARS)].to_numpy(dtype=float)[0]
-    return fed.scenarios[name][list(MACRO_VARS)].to_numpy(dtype=float) - j
+    return jump[list(MACRO_VARS)].to_numpy(dtype=float)[0]
 
 
 def scenario_paths(fed: FedTables, history: History, n_quarters: int) -> dict[str, np.ndarray]:
-    """The three scenario macro paths for quarters 1 to ``n_quarters`` after the reporting date: ``(n_quarters, 3)``."""
-    base_shape, sev_shape = _fed_shape(fed, "baseline"), _fed_shape(fed, "severely-adverse")
-    shapes = {"baseline": base_shape, "adverse": 0.5 * (base_shape + sev_shape), "severely-adverse": sev_shape}
+    """The three scenario macro paths for quarters 1 to ``n_quarters`` after the reporting date: ``(n_quarters, 3)``.
+
+    The transposition and the reversion are the engine's (``riskvalidation.stress.paths``, BL-079); the product keeps the
+    midpoint scenario, the reversion length and the floors, which are its own."""
+    cols = list(MACRO_VARS)
+    jump = _fed_jump_off(fed)
+    base = fed.scenarios["baseline"][cols].to_numpy(dtype=float)
+    sev = fed.scenarios["severely-adverse"][cols].to_numpy(dtype=float)
+    levels = {"baseline": base, "adverse": 0.5 * (base + sev), "severely-adverse": sev}
     last = history.at(history.last)
+    horizon = base.shape[0]
+    base_tail = [transpose_path(base[:, j], jump[j], last[j], horizon)[-1] for j in range(len(MACRO_VARS))]
     out: dict[str, np.ndarray] = {}
-    base_tail = last + shapes["baseline"][-1]
     for name in SCENARIOS:
-        shape = shapes[name]
-        path = np.empty((n_quarters, len(MACRO_VARS)))
-        k13 = last + shape[-1]
-        for k in range(1, n_quarters + 1):
-            if k <= shape.shape[0]:
-                path[k - 1] = last + shape[k - 1]
-            else:
-                w = min(1.0, (k - shape.shape[0]) / REVERSION_QUARTERS)
-                path[k - 1] = k13 + w * (base_tail - k13)
+        columns = []
+        for j in range(len(MACRO_VARS)):
+            col = transpose_path(levels[name][:, j], jump[j], last[j], min(n_quarters, horizon))
+            if n_quarters > horizon:
+                col = revert_to_baseline(col, base_tail[j], n_quarters, REVERSION_QUARTERS)
+            columns.append(col)
+        path = np.column_stack(columns)
         path[:, 0] = np.maximum(path[:, 0], UNEMPLOYMENT_FLOOR)
         path[:, 2] = np.maximum(path[:, 2], PRIME_FLOOR)
         out[name] = path
