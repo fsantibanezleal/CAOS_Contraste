@@ -113,7 +113,16 @@ _SEGMENT = re.compile(r"^(?P<name>[^\[\]]+)(?P<arrays>(?:\[\])*)$")
 
 
 class UnitGateError(ValueError):
-    """A malformed specification, a path that finds nothing, or a document value that is not a number."""
+    """A malformed specification, a path that finds nothing, or a document value that is not a number.
+
+    ``check_document`` raises it after judging every pair it can read: ``violations`` holds what those pairs found (blocking and advisory,
+    sorted) and ``errors`` the message of each pair it could not read, so a document both wrong for one pair and malformed for another
+    reports both (E0-x F11). Both are empty on an error raised elsewhere."""
+
+    def __init__(self, message: str = "", *, violations: list | None = None, errors: list | None = None):
+        super().__init__(message)
+        self.violations: list[dict] = list(violations or [])
+        self.errors: list[str] = list(errors or [])
 
 
 @dataclass
@@ -521,12 +530,20 @@ def check_document(case: str, rel: str, doc: Any, spec: dict) -> Result:
         return Result(entry=kind)
     result = Result(entry="pairs")
     found: list[dict] = []
+    unreadable: list[str] = []
     for pair in entry["pairs"]:
         validate_pair(pair)
         if fnmatch.fnmatchcase(rel, pair["file"]):
             result.pairs_checked += 1
-            found.extend(check_pair(case, rel, doc, pair))
+            try:
+                found.extend(check_pair(case, rel, doc, pair))
+            except UnitGateError as exc:  # keep judging: a refusal of a readable pair is not lost behind a pair this document cannot answer
+                unreadable.append(str(exc))
     found.sort(key=_sort_key)
+    if unreadable:
+        said = [f"{v['detail']} [class {v['class']}]" for v in blocking(found)]
+        head = f"{len(said)} blocking violation(s) of the pairs it can read ({'; '.join(said[:10])}); and " if said else ""
+        raise UnitGateError(head + "; ".join(unreadable), violations=found, errors=unreadable)
     result.violations = [v for v in found if v["blocking"]]
     result.advisories = [v for v in found if not v["blocking"]]
     return result

@@ -199,7 +199,15 @@ def write_artifact(root: Path, rel: str, artifact: dict[str, Any], *, exact: fro
         units = judge_file(case, inner, artifact, unit_spec(), exact=exact)
     except UnitGateRefusal:
         raise
-    except UnitGateError:
+    except UnitGateError as unreadable:
+        found = unit_gate.blocking(unreadable.violations)
+        if found:
+            # wrong for the pairs it could read and malformed for another: the error names both, nothing is written
+            try:
+                refuse(case, inner, found)
+            except UnitGateRefusal as refusal:
+                raise UnitGateRefusal(f"{refusal}; and the document is malformed for a pair the gate cannot read: "
+                                      + "; ".join(unreadable.errors)) from None
         # a document the gate cannot read (a pair's path finds nothing, a value is not a number) is malformed: the schema names the defect first
         validate_document(f"data/derived/{rel}", compact(artifact, exact=exact))
         raise

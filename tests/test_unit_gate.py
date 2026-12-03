@@ -1195,3 +1195,45 @@ def test_a_withheld_refusal_message_leaks_no_number_of_the_withheld_series():
     bad = plant(read("C01", "holdout.json"), _c01_pair(), 100.0)
     with pytest.raises(ex.UnitGateRefusal, match="target range"):
         ex.judge_file("C01", "holdout.json", bad, ex.unit_spec())
+
+
+# ---- E0-x F11: a document both wrong for one pair and malformed for another reports both ---------------------------------------------
+
+def _wrong_and_malformed():
+    doc = plant(read("C01", "holdout.json"), _c01_pair(), 100.0)  # reliability PDs in percent: wrong for c01-reliability-bins
+    for rung in doc["outputs"]["rungs"].values():
+        del rung["grades"]  # the path of c01-grade-bins resolves to nothing: malformed for that pair
+    return doc
+
+
+def test_the_gate_collects_the_refusals_of_the_pairs_it_can_read_before_it_raises_on_one_it_cannot():
+    spec = load_spec()
+    with pytest.raises(ug.UnitGateError) as raised:
+        ug.check_document("C01", "holdout.json", _wrong_and_malformed(), spec)
+    error = raised.value
+    assert [v["class"] for v in error.violations if v["blocking"]] and all(v["pair"] == C01_PAIR for v in error.violations)
+    assert [m for m in error.errors if "c01-grade-bins" in m] and "resolves to nothing" in str(error)
+    assert C01_PAIR in str(error) and "c01-grade-bins" in str(error)
+    # a document the gate cannot read and that no readable pair refuses is the same plain error as before, with nothing to collect
+    clean = copy.deepcopy(read("C01", "holdout.json"))
+    for rung in clean["outputs"]["rungs"].values():
+        del rung["grades"]
+    with pytest.raises(ug.UnitGateError) as plain:
+        ug.check_document("C01", "holdout.json", clean, spec)
+    assert not [v for v in plain.value.violations if v["blocking"]] and "c01-grade-bins" in str(plain.value)
+
+
+def test_write_artifact_names_both_the_refusal_and_the_malformed_pair_and_writes_nothing(tmp_path):
+    with pytest.raises(ex.UnitGateRefusal) as raised:
+        _write(tmp_path, "C01/holdout.json", _wrong_and_malformed())
+    message = str(raised.value)
+    assert C01_PAIR in message and ug.CLASS_OUTSIDE in message or ug.CLASS_DOMAIN in message
+    assert "c01-grade-bins" in message and "resolves to nothing" in message
+    assert _nothing_written(tmp_path)
+    # the document malformed alone is still named by its schema, as before
+    clean = read("C01", "holdout.json")
+    for rung in clean["outputs"]["rungs"].values():
+        del rung["grades"]
+    with pytest.raises(SchemaViolation, match="grades"):
+        _write(tmp_path, "C01/holdout.json", clean)
+    assert _nothing_written(tmp_path)
