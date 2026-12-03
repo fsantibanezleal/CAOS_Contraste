@@ -101,6 +101,17 @@
           1
         ],
         "domain_reason": "A probability lies in [0, 1] by definition."
+      },
+      {
+        "id": "c03-sequential-defaults",
+        "file": "fy*.json",
+        "prediction": "outputs.sequential.vintages[].predicted_defaults",
+        "target": "outputs.sequential.vintages[].defaults",
+        "kind": "scalar",
+        "unit": "defaults (count over the five-year follow-up of a vintage)",
+        "group_by": "outputs.sequential.vintages[]",
+        "slack": 9,
+        "slack_reason": "The size of the miss is the case's own finding: across the committed vintages the model predicts between about a third and 2.3 times the observed defaults, which a range of one observed count on each side would call a unit error; with a slack of 9 the range reaches ten times the observed count, and a count written in another unit (percent, thousands) is two orders away."
       }
     ]
   },
@@ -612,6 +623,24 @@
         "kind": "series",
         "unit": "decimal of portfolio value (loss, positive)",
         "reason": "Only fx-2008.json and rates-2022.json publish the realised loss; the four withheld-derived-only windows are the entries under 'withheld'."
+      },
+      {
+        "id": "c11-conformal-var",
+        "file": "[fr]*.json",
+        "target": "outputs.grid.realised_loss.loss",
+        "kind": "series",
+        "unit": "decimal of portfolio value (loss, positive)",
+        "prediction": "outputs.conformal.rows[].series.var[]",
+        "reason": "The conformal-wrapped forecasts of every wrapped model; only fx-2008.json and rates-2022.json publish the realised loss, the four withheld-derived-only windows are the entries under 'withheld'; a window without the block (a partial bake) has it null and records a missing value."
+      },
+      {
+        "id": "c11-conformal-es",
+        "file": "[fr]*.json",
+        "target": "outputs.grid.realised_loss.loss",
+        "kind": "series",
+        "unit": "decimal of portfolio value (loss, positive)",
+        "prediction": "outputs.conformal.rows[].series.es[]",
+        "reason": "The conformal-wrapped forecasts of every wrapped model; only fx-2008.json and rates-2022.json publish the realised loss, the four withheld-derived-only windows are the entries under 'withheld'; a window without the block (a partial bake) has it null and records a missing value."
       }
     ],
     "withheld": [
@@ -632,6 +661,24 @@
         "kind": "series",
         "unit": "decimal of portfolio value (loss, positive)",
         "reason": "calm-2004-06, equity-2007-09, equity-2020 and mixed-2023: the realised loss is withheld-derived-only, so the bake checks this pair in memory and the artifact records only the verdict."
+      },
+      {
+        "id": "c11-withheld-conformal-var",
+        "file": "[cem][aqi]*.json",
+        "target": "outputs.grid.realised_loss.loss",
+        "kind": "series",
+        "unit": "decimal of portfolio value (loss, positive)",
+        "prediction": "outputs.conformal.rows[].series.var[]",
+        "reason": "calm-2004-06, equity-2007-09, equity-2020 and mixed-2023: the realised loss is withheld-derived-only, so the bake checks the conformal-wrapped forecasts in memory and the artifact records only the verdict."
+      },
+      {
+        "id": "c11-withheld-conformal-es",
+        "file": "[cem][aqi]*.json",
+        "target": "outputs.grid.realised_loss.loss",
+        "kind": "series",
+        "unit": "decimal of portfolio value (loss, positive)",
+        "prediction": "outputs.conformal.rows[].series.es[]",
+        "reason": "calm-2004-06, equity-2007-09, equity-2020 and mixed-2023: the realised loss is withheld-derived-only, so the bake checks the conformal-wrapped forecasts in memory and the artifact records only the verdict."
       }
     ]
   },

@@ -35,7 +35,9 @@ Violation classes (a violation is a dict, see below)
                                      in a target is left out of its range; a target of nulls only is an
                                      error (main session ruling, 2026-11-15)
 
-Target kinds (``RANGE_SLACK = 1.0``: one full range on each side)
+Target kinds (``RANGE_SLACK = 1.0``: one full range on each side; a series or scalar pair may declare ``slack`` k >= 1 with a
+``slack_reason`` when k > 1, and every widening below is multiplied by k: [lo - k span, hi + k span], [t - k|t|, t + k|t|], zero_scale k times.
+A binary or bound pair refuses the key. The gate stays loose and about units: ``slack`` is for a method whose miss is the case's own finding)
     series   an observed series: [lo - span, hi + span]. A span of 0 needs the pair's ``zero_scale`` (then [lo - zs, hi + zs]).
     binary   a 0/1 outcome reported as bin or cohort rates: the label domain [0, 1] widened by its span, so [-1, 2]. The
              target is optional (the default indicator is rarely published); a PD written in percent (22) still fails.
@@ -72,6 +74,11 @@ Path expressions (dotted)
     A leaf may be a number or a list of numbers (nested lists flatten). A key missing in an element is skipped (a method key that
     no pair of its file reads is reported as ``method_without_prediction``); a path that
     resolves to NO value at all is a specification error naming the pair and the path (``UnitGateError``), never a pass.
+    A container that is an explicit JSON null on the way to a value (``outputs.conformal: null`` in a partial bake, a rung that did not
+    run) is a stated absence, not a shape that moved: the walk yields a missing value there, the pair records ``missing_prediction``
+    for it and judges nothing, and a method key so null is not a method without a prediction. A KEY that is missing still resolves to
+    nothing and raises. On the target side a null container is a null target value: left out of its range, and a target of nulls only is
+    an error, for every kind.
     A boolean, a string or a JSON null where a number is expected is a ``UnitGateError`` too: the rule and the design do not
     class a null inside a prediction (an artifact writes NaN as null), so the gate refuses it loudly until they do.
 
@@ -116,7 +123,9 @@ CLASS_CONSTANT = "degenerate_constant_prediction"
 CLASS_MISSING = "missing_prediction"
 CLASS_NO_PREDICTION = "method_without_prediction"
 ENTRY_KINDS = ("pairs", "bake_only", "withheld", "not_applicable")
-_PAIR_KEYS = {"id", "file", "prediction", "target", "kind", "unit", "group_by", "zero_scale", "domain", "domain_reason", "reason"}
+_PAIR_KEYS = {"id", "file", "prediction", "target", "kind", "unit", "group_by", "zero_scale", "domain", "domain_reason", "reason", "slack",
+              "slack_reason"}
+_NULL = object()  # what a walk yields where a container on the way to a value is an explicit JSON null: a stated absence
 _SEGMENT = re.compile(r"^(?P<name>[^\[\]]+)(?P<arrays>(?:\[\])*)$")
 
 
@@ -180,6 +189,16 @@ def validate_pair(pair: Any) -> None:
         raise bad("'target' is a path or null")
     if "zero_scale" in pair and not (_number(pair["zero_scale"]) and pair["zero_scale"] > 0):
         raise bad("'zero_scale' is a finite number above 0")
+    if "slack" in pair or "slack_reason" in pair:
+        if kind not in ("series", "scalar"):
+            raise bad(f"'slack' and 'slack_reason' belong to a series or scalar pair, not to kind {kind!r}")
+        if "slack" in pair and not (_number(pair["slack"]) and pair["slack"] >= 1):
+            raise bad("'slack' is a finite number of at least 1")
+        wide = _number(pair.get("slack")) and pair["slack"] > 1
+        if wide and not _text(pair.get("slack_reason")):
+            raise bad("a 'slack' above 1 needs its 'slack_reason' (one sentence: why the size of the miss is not a unit error)")
+        if "slack_reason" in pair and not wide:
+            raise bad("'slack_reason' belongs to a 'slack' above 1 and is not used without one")
     if kind == "bound":
         if not _text(pair.get("reason")):
             raise bad("a bound pair needs its 'reason' (one sentence: why this prediction is not an estimate of a target)")
@@ -309,6 +328,9 @@ def _walk(node: Any, segments: list[_Segment], i: int, bind: _Bind) -> Iterator[
     else:
         children = [(node[k], (bind[0], k, bind[2])) for k in sorted(node, key=str) if fnmatch.fnmatchcase(str(k), seg.name)]
     for child, child_bind in children:
+        if child is None and (seg.depth > 0 or i + 1 < len(segments)):
+            yield child_bind, _NULL  # a container that is null on the way to the value: a stated absence, never a shape that moved
+            continue
         for element, element_bind in _arrays(child, seg.depth, child_bind):
             yield from _walk(element, segments, i + 1, element_bind)
 
@@ -337,6 +359,9 @@ def _collect(node: Any, expr: str, pair_id: str, role: str, where: str, base: _B
     """Method id (or None) -> the numbers the path resolves to, in walk order; empty when it resolves to nothing."""
     out: dict[Any, list[float]] = {}
     for bind, leaf in _walk(node, _parse(expr, pair_id, role), 0, base):
+        if leaf is _NULL:
+            out.setdefault(_method(bind), []).append(None)  # the value is absent by the document's own statement: a missing value
+            continue
         values = _numbers(leaf, f"pair {pair_id!r}: the {role} path {expr!r}{where}")
         if values:
             out.setdefault(_method(bind), []).extend(values)
@@ -356,7 +381,7 @@ def _fmt(r: list[float | None] | None) -> str:
 
 def _target_range(pair: dict, tvals: list[float] | None, where: str) -> tuple[list[float | None], bool]:
     """The widened range of the target and whether the target varies."""
-    kind, zs = pair["kind"], pair.get("zero_scale")
+    kind, zs, k = pair["kind"], pair.get("zero_scale"), float(pair.get("slack", RANGE_SLACK))
     if kind == "bound":
         return [pair["domain"][0], pair["domain"][1]], False
     if kind == "binary":
@@ -374,15 +399,15 @@ def _target_range(pair: dict, tvals: list[float] | None, where: str) -> tuple[li
         if t == 0.0:
             if zs is None:
                 raise UnitGateError(f"pair {pair['id']!r}: the scalar target is 0 and the pair declares no zero_scale{where}")
-            return [-zs, zs], False
-        return [t - RANGE_SLACK * abs(t), t + RANGE_SLACK * abs(t)], False
+            return [-zs * k, zs * k], False
+        return [t - k * abs(t), t + k * abs(t)], False
     lo, hi = min(tvals), max(tvals)  # series
     span = hi - lo
     if span == 0.0:
         if zs is None:
             raise UnitGateError(f"pair {pair['id']!r}: the target series has span 0 and the pair declares no zero_scale{where}")
-        return [lo - zs, hi + zs], False
-    return [lo - RANGE_SLACK * span, hi + RANGE_SLACK * span], span > FLAT_REL * max(abs(lo), abs(hi), 1e-12)
+        return [lo - zs * k, hi + zs * k], False
+    return [lo - k * span, hi + k * span], span > FLAT_REL * max(abs(lo), abs(hi), 1e-12)
 
 
 def _judge(case: str, rel: str, pair: dict, method: Any, element: int | None, given: list[float | None],
@@ -494,6 +519,12 @@ def _check_scope(case: str, rel: str, scope: Any, pair: dict, element: int | Non
     return out
 
 
+def _null_container(case: str, rel: str, pair: dict, where: str) -> dict:
+    return {"case": case, "file": rel, "pair": pair["id"], "method": None, "element": None, "kind": pair["kind"], "unit": pair["unit"],
+            "prediction_range": [None, None], "target_range": None, "n_predictions": 0, "class": CLASS_MISSING, "blocking": False,
+            "detail": f"{pair['id']}: the container {where!r} of {rel} is null (missing, not checked)"}
+
+
 def check_pair(case: str, rel: str, doc: Any, pair: dict) -> list[dict]:
     """Check one pair against one document; its violations and advisories, sorted. ``UnitGateError`` on a bad pair or path."""
     validate_pair(pair)
@@ -502,10 +533,13 @@ def check_pair(case: str, rel: str, doc: Any, pair: dict) -> list[dict]:
     if group is None:
         out = _check_scope(case, rel, doc, pair, None, (None, None, ()), pred_path, target_path, "")
     else:
-        elements = list(_walk(doc, _parse(group, pair["id"], "group_by"), 0, (None, None, ())))
-        if not elements:
+        walked = list(_walk(doc, _parse(group, pair["id"], "group_by"), 0, (None, None, ())))
+        if not walked:
             raise _empty(pair, "group_by", group, rel, "")
+        elements = [(b, e) for b, e in walked if e is not _NULL]
         out = []
+        if len(elements) < len(walked):  # the group's container is null: nothing to judge there, recorded as a missing value
+            out.append(_null_container(case, rel, pair, group))
         for bind, element in elements:
             index = bind[2][-1]
             cut = len(group)

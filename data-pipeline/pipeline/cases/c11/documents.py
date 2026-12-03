@@ -300,7 +300,9 @@ def check_withheld(doc: dict, loss: Any) -> dict:
 
     ``doc`` is the window document as built (its ``realised_loss.loss`` is null); ``loss`` is the realised series the bake holds. The
     ``withheld`` pairs of C11 in ``config/unit_pairs.json`` are judged on a view of the document that carries the series; ``doc`` is not
-    changed, so the artifact still publishes nothing of it. Raise ``UnitGateError`` on a blocking violation; return, and record for the
+    changed, so the artifact still publishes nothing of it. The conformal pairs judge the window's conformal-wrapped series when the document
+    has them; a window built without them (``outputs.conformal`` null, a partial bake) is a stated absence for the gate, which records the
+    advisory ``missing_prediction`` for those pairs and judges nothing there (E0-y). Raise ``UnitGateError`` on a blocking violation; return, and record for the
     manifest's ``contract.units.withheld``, the verdict only: pairs checked, the blocking count and the advisories (never a range, a
     minimum or a maximum of the series, and not the range of the predictions either)."""
     grid = doc["outputs"]["grid"]

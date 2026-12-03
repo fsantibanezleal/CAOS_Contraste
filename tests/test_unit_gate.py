@@ -904,7 +904,7 @@ def test_write_artifact_records_a_null_as_an_advisory_and_a_file_without_a_pair_
     level = doc["outputs"]["models"][0]["by_level"][0]
     level["es"][0] = None  # a document that states a missing value (an ES undefined on a day, es_undefined_days)
     units = ex.write_artifact(tmp_path, "C11/fx-2008.json", doc, engines={"riskvalidation"}, run_ms=1.0)["units"]
-    assert units["blocking"] == 0 and units["pairs_checked"] == 2
+    assert units["blocking"] == 0 and units["pairs_checked"] == 4  # c11-var, c11-es and the two conformal pairs
     assert {"class": ug.CLASS_MISSING, "pair": "c11-es", "method": None, "file": "fx-2008.json"} in units["advisories"]
     # no pair of C01 matches a models document
     assert _write(tmp_path, "C01/models-german.json", read("C01", "models-german.json"))["units"] == NO_PAIRS
@@ -988,7 +988,7 @@ def test_withheld_target_records_the_verdict_only():
     verdict = c11_documents.check_withheld(doc, loss)
     assert json.dumps(doc, sort_keys=True) == before, "the document keeps its withheld series as null"
     assert set(verdict) == {"pairs_checked", "blocking", "advisories"}
-    assert verdict["pairs_checked"] == 2 and verdict["blocking"] == 0
+    assert verdict["pairs_checked"] == 4 and verdict["blocking"] == 0  # the two by_level pairs and the two conformal pairs
     assert all(set(a) == {"class", "pair", "method", "file"} for a in verdict["advisories"])
     text = json.dumps(verdict)
     for word in ("range", "min", "max", "loss", "target"):
@@ -997,7 +997,7 @@ def test_withheld_target_records_the_verdict_only():
         assert repr(value) not in text
     # the manifest block carries it under contract.units.withheld, again without any value of the series
     block = ex.units_block("C11", [])
-    assert block["withheld"]["pairs_checked"] >= 2 and block["withheld"]["blocking"] == 0
+    assert block["withheld"]["pairs_checked"] >= 4 and block["withheld"]["blocking"] == 0
     assert all(word not in json.dumps(block["withheld"]) for word in ("range", "min", "max"))
     # the planted defect: a percent-for-fraction realised loss is refused, naming the window and the pair
     with pytest.raises(ug.UnitGateError) as raised:
@@ -1009,7 +1009,7 @@ def test_a_window_that_publishes_its_loss_is_judged_by_its_file_pairs_and_a_with
     doc = read("C11", "fx-2008.json")
     assert doc["outputs"]["grid"]["realised_loss"]["loss"]  # published
     spec = ex.unit_spec()
-    assert ex.judge_file("C11", "fx-2008.json", doc, spec)["pairs_checked"] == 2  # c11-var, c11-es
+    assert ex.judge_file("C11", "fx-2008.json", doc, spec)["pairs_checked"] == 4  # c11-var, c11-es and the two conformal pairs
     assert ex.judge_file("C11", "calm-2004-06.json", doc, spec) == NO_PAIRS  # the withheld pairs are not file pairs
 
 
@@ -1264,10 +1264,11 @@ def test_the_committed_c17_documents_bind_all_ten_capital_methods():
         doc = read("C17", rel)
         bound = _bound_methods("C17", rel, doc, spec)
         # xi-1-1 has an infinite-mean severity: the mean-corrected approximation states in every cell that it does not exist
-        stated = {m for cell in doc["outputs"]["cells"] for m, v in cell["capital"].items() if ug._states_its_absence(v.get("summary", v))
-                  and not ug._collect(v, "summary.capital_eur.*", "t", "prediction", "", (None, None, ()))}
-        assert bound | stated == C17_METHODS, rel
-        assert bound == C17_METHODS - ({"sla_mean_corrected"} if rel == "xi-1-1.json" else set()), rel
+        stated = {m for cell in doc["outputs"]["cells"] for m, v in cell["capital"].items() if "summary" in v and v["summary"] is None
+                  and ug._states_its_absence(v)}
+        assert bound == C17_METHODS, rel  # E0-y decision 3: a null summary is a stated absence, bound as a missing prediction
+        values = ug._collect(doc, "outputs.cells[].capital.<m>.summary.capital_eur.*", "t", "prediction", "", (None, None, ()))
+        assert (set(values["sla_mean_corrected"]) == {None}) == (rel == "xi-1-1.json"), rel
         assert stated == ({"sla_mean_corrected"} if rel == "xi-1-1.json" else set()), rel
 
 
@@ -1306,8 +1307,8 @@ def test_a_method_stated_absent_is_not_a_method_without_a_prediction():
     for stated in (None, {"summary": None, "reason": "the tail index is 1 or more: the mean does not exist"}):
         doc["cells"][0]["capital"]["b"] = stated
         assert [a for a in ug.check_document("CX", "xi.json", doc, spec).advisories if a["class"] == ug.CLASS_NO_PREDICTION] == [], stated
-    # the same map without a stated reason, or with an empty one, has moved shape in silence: reported
-    for unstated in ({"summary": None}, {"summary": None, "reason": "  "}, {"summary": {"capital_eur": {"p50": 95.0}}}):
+    # a map whose capital moved one level deeper, with no reason, has moved shape in silence: reported (a null container is a stated absence)
+    for unstated in ({"summary": {"capital_eur": {"p50": 95.0}}}, {"other": {"capital_eur": {"p50": 95.0}}}):
         doc["cells"][0]["capital"]["b"] = unstated
         gaps = [a for a in ug.check_document("CX", "xi.json", doc, spec).advisories if a["class"] == ug.CLASS_NO_PREDICTION]
         assert [g["method"] for g in gaps] == ["b"], unstated
@@ -1346,12 +1347,12 @@ def test_the_committed_tree_test_fails_when_the_second_c17_path_is_removed():
 
 #: the pairs E0-y adds and the number of committed documents each one judges (a pair that binds no document would be a pair in name only)
 E0Y_FILE_PAIRS = {
-    "c05-golden-published": 1, "c06-term-structure-cumulative": 6, "c06-term-structure-marginal": 6, "c06-term-structure-hazard": 6,
+    "c03-sequential-defaults": 5, "c11-conformal-var": 2, "c11-conformal-es": 2, "c05-golden-published": 1, "c06-term-structure-cumulative": 6, "c06-term-structure-marginal": 6, "c06-term-structure-hazard": 6,
     "c06-account-origination": 6, "c06-account-current": 6, "c08-downturn-lgd": 6,
     "c12-discounted-expected-exposure": 5, "c12-eepe": 5, "c12-cva": 5, "c12-dim": 1, "c17-capital-quantile-summary": 4,
     "c17-calibration-fit": 4, "c18-rosenberg-schuermann-low": 1, "c18-rosenberg-schuermann-high": 1, "regulatory-official-examples": 1,
 }
-E0Y_WITHHELD_PAIRS = {}  # the conformal pairs of C11 are not declared, in either section: see the pin test below
+E0Y_WITHHELD_PAIRS = {"c11-withheld-conformal-var": 4, "c11-withheld-conformal-es": 4}
 
 
 def test_every_pair_of_e0y_binds_the_committed_documents_it_matches():
@@ -1368,41 +1369,6 @@ def test_every_pair_of_e0y_binds_the_committed_documents_it_matches():
                 else:
                     found = ug._collect(read(case, rel), p["prediction"], pair_id, "prediction", "", (None, None, ()))
                     assert found and all(len(v) > 0 for v in found.values()), (pair_id, rel)
-
-
-def test_the_conformal_pairs_of_c11_wait_for_a_window_without_conformal_to_be_judgeable():
-    # E0-y question for the main session: a partial bake builds a window with outputs.conformal null (cases/c11/bake.py) and writes or
-    # checks it (tests/c11 does), and a pair whose path resolves to nothing raises. Declared, the four conformal pairs (two for the published
-    # windows, two under 'withheld') would stop every partial bake: the fix belongs to cases/c11/documents.py (judge them only where the block
-    # exists), outside the scope of the unit that wrote this
-    base = {"target": "outputs.grid.realised_loss.loss", "kind": "series", "unit": "decimal of portfolio value (loss, positive)"}
-    for rel, file_glob in (("equity-2007-09.json", "[cem][aqi]*.json"), ("fx-2008.json", "[fr]*.json")):
-        doc, loss = _withheld_doc(rel) if rel.startswith("equity") else (read("C11", rel), None)
-        if loss is not None:
-            doc["outputs"]["grid"]["realised_loss"]["loss"] = [float(x) for x in loss]
-        for field in ("var", "es"):
-            p = {**base, "id": f"candidate-{field}", "file": file_glob, "prediction": f"outputs.conformal.rows[].series.{field}[]"}
-            assert [v for v in ug.check_pair("C11", rel, doc, p) if v["blocking"]] == []  # with the block the bake builds, the candidate passes
-            assert [v for v in ug.check_pair("C11", rel, plant(doc, p, 100.0), p) if v["blocking"]]  # and refuses a value in percent
-            partial = {**doc, "outputs": {**doc["outputs"], "conformal": None}}  # what a partial bake builds
-            with pytest.raises(ug.UnitGateError, match="resolves to nothing"):
-                ug.check_pair("C11", rel, partial, p)
-    assert not any("conformal" in p["id"] for _, _, p in pairs_of(load_spec()) if p["id"].startswith("c11"))
-
-
-def test_the_c03_sequential_defaults_are_not_declared_because_an_honest_pair_refuses_the_committed_documents():
-    # E0-y finding for the main session: predicted_defaults against defaults per vintage, as the only pair the engine's kinds offer
-    # (a scalar per vintage), refuses five honest vintages of three committed documents: the model predicts 2.0 to 2.3 times the defaults
-    candidate = {"id": "candidate", "file": "fy*.json", "prediction": "outputs.sequential.vintages[].predicted_defaults",
-                 "target": "outputs.sequential.vintages[].defaults", "kind": "scalar", "unit": "defaults (count)",
-                 "group_by": "outputs.sequential.vintages[]"}
-    refused = {}
-    for rel in matched_files("C03", candidate):
-        found = [v for v in ug.check_pair("C03", rel, read("C03", rel), candidate) if v["blocking"]]
-        if found:
-            refused[rel] = sorted(v["element"] for v in found)
-    assert refused == {"fy2011-14.json": [1, 2], "fy2015-17.json": [0, 1], "fy2018-20.json": [2]}
-    assert not any("predicted_defaults" in p["prediction"] for _, _, p in pairs_of(load_spec()))
 
 
 def test_the_regulatory_document_has_its_entry_and_the_shipped_check_judges_it(tmp_path):
@@ -1500,3 +1466,181 @@ def test_a_manifest_takes_the_advisory_class_of_a_method_no_pair_reads():
     m["contract"]["units"] = _block()
     m["contract"]["units"]["advisories"] = [{"class": ug.CLASS_NO_PREDICTION, "pair": "c17-capital-quantile", "method": "sla_cvm", "file": "xi-0-6.json"}]
     validate_document("data/derived/manifests/C04.json", m)
+
+
+# ---- E0-y decision 2: the declared slack of a pair ---------------------------------------------------------------------------------------
+
+def _slack_pair(**kw):
+    return pair(**{"kind": "scalar", "slack": 3, "slack_reason": "the size of the miss is the case's own finding", **kw})
+
+
+@pytest.mark.parametrize("bad, match", [
+    ({"slack": 0.5}, "slack"), ({"slack": 0}, "slack"), ({"slack": "3"}, "slack"), ({"slack": True}, "slack"),
+    ({"slack": float("nan")}, "slack"), ({"slack": float("inf")}, "slack"),
+    ({"slack_reason": None}, "slack_reason"), ({"slack_reason": "  "}, "slack_reason"),
+    ({"kind": "binary", "target": None}, "slack"), ({"kind": "bound", "target": None, "domain": [0, 1], "reason": "r."}, "slack"),
+])
+def test_the_loader_refuses_a_malformed_slack(bad, match):
+    spec = {"CX": {"pairs": [_slack_pair(**bad)]}}
+    with pytest.raises(ug.UnitGateError, match=match):
+        ug.validate_spec(spec)
+
+
+def test_a_slack_above_one_needs_its_reason_and_a_reason_needs_a_slack_above_one():
+    ug.validate_spec({"CX": {"pairs": [_slack_pair()]}})
+    ug.validate_spec({"CX": {"pairs": [pair(kind="scalar", slack=1)]}})  # the default, spelled out, needs no reason
+    without = _slack_pair()
+    del without["slack_reason"]
+    with pytest.raises(ug.UnitGateError, match="slack_reason"):
+        ug.validate_spec({"CX": {"pairs": [without]}})
+    with pytest.raises(ug.UnitGateError, match="slack_reason"):
+        ug.validate_spec({"CX": {"pairs": [pair(kind="scalar", slack_reason="a reason with no slack")]}})
+    with pytest.raises(ug.UnitGateError, match="slack_reason"):
+        ug.validate_spec({"CX": {"pairs": [pair(kind="scalar", slack=1, slack_reason="slack 1 is the default")]}})
+
+
+def test_slack_widens_a_scalar_and_a_series_by_hand_computed_ranges():
+    sc = _slack_pair(kind="scalar", zero_scale=0.5)
+    assert run(sc, {"pred": [39.0], "target": 10.0}).violations == []  # [10 - 3*10, 10 + 3*10] = [-20, 40]
+    v = run(sc, {"pred": [41.0], "target": 10.0}).violations[0]
+    assert v["target_range"] == [-20.0, 40.0]
+    assert run(sc, {"pred": [-1.4], "target": 0.0}).violations == []  # [-0.5 * 3, 0.5 * 3]
+    assert run(sc, {"pred": [1.6], "target": 0.0}).violations[0]["target_range"] == [-1.5, 1.5]
+    se = _slack_pair(kind="series", slack=2)
+    assert run(se, {"pred": [39.0], "target": [10, 20]}).violations == []  # [10 - 2*10, 20 + 2*10] = [-10, 40]
+    assert run(se, {"pred": [41.0], "target": [10, 20]}).violations[0]["target_range"] == [-10.0, 40.0]
+    flat = _slack_pair(kind="series", slack=2, zero_scale=0.25)
+    assert run(flat, {"pred": [10.4], "target": [10.0, 10.0]}).violations == []  # [10 - 0.5, 10 + 0.5]
+    assert run(flat, {"pred": [10.6], "target": [10.0, 10.0]}).violations[0]["target_range"] == [9.5, 10.5]
+
+
+def test_without_a_slack_every_pair_is_judged_exactly_as_before():
+    for kind, doc, wide in (("series", {"pred": [31.0], "target": [10, 20]}, [0.0, 30.0]), ("scalar", {"pred": [21.0], "target": 10.0}, [0.0, 20.0])):
+        plain = run(pair(kind=kind), doc).violations
+        one = run(pair(kind=kind, slack=1), doc).violations
+        assert plain == one and plain[0]["target_range"] == wide
+    assert not any("slack" in p for _, _, p in pairs_of(load_spec()) if not p["id"].startswith("c03-"))
+
+
+def test_the_check_units_counts_move_only_by_the_checks_of_the_c03_pair():
+    spec = load_spec()
+    without = copy.deepcopy(spec)
+    without["C03"]["pairs"] = [p for p in without["C03"]["pairs"] if p["id"] != "c03-sequential-defaults"]
+
+    def totals(sp):
+        n = adv = 0
+        for case, entry in sp.items():
+            if "pairs" in entry:
+                for rel in committed(case):
+                    r = ug.check_document(case, rel, read(case, rel), sp)
+                    n += r.pairs_checked
+                    adv += len(r.advisories)
+        return n, adv
+
+    (n0, a0), (n1, a1) = totals(without), totals(spec)
+    assert n1 - n0 == 5 and a1 == a0  # the five fy documents of C03, and no other pair or advisory moves
+
+
+def test_the_c03_sequential_pair_binds_every_vintage_of_the_committed_documents_and_declares_its_slack():
+    spec = load_spec()
+    p = next(q for _, _, q in pairs_of(spec) if q["id"] == "c03-sequential-defaults")
+    assert p["kind"] == "scalar" and p["slack"] == 9 and p["slack_reason"].strip() and p["group_by"] == "outputs.sequential.vintages[]"
+    total = 0
+    for rel in matched_files("C03", p):
+        doc = read("C03", rel)
+        n = len(doc["outputs"]["sequential"]["vintages"])
+        total += n
+        found = ug.check_pair("C03", rel, doc, p)
+        assert [v for v in found if v["blocking"]] == [] and n > 0, rel
+        # every vintage is its own pair: the planted unit errors move each one out of its range
+        for factor in (100.0, 1000.0):
+            planted = ug.check_pair("C03", rel, plant(doc, p, factor), p)
+            assert sorted(v["element"] for v in planted if v["blocking"]) == list(range(n)), (rel, factor)
+    assert total == 15  # 2 + 3 + 4 + 3 + 3 vintages
+    # with the default slack five honest vintages are refused: the model predicts between a third and 2.3 times the defaults
+    tight = {k: v for k, v in p.items() if k not in ("slack", "slack_reason")}
+    refused = {rel: sorted(v["element"] for v in ug.check_pair("C03", rel, read("C03", rel), tight) if v["blocking"]) for rel in matched_files("C03", p)}
+    assert {r: e for r, e in refused.items() if e} == {"fy2011-14.json": [1, 2], "fy2015-17.json": [0, 1], "fy2018-20.json": [2]}
+
+
+# ---- E0-y decision 3: a null container is a stated absence ------------------------------------------------------------------------------
+
+def _cpair(**kw):
+    return pair(**{"kind": "series", "prediction": "rows[].series.v[]", "target": "t", **kw})
+
+
+def test_a_null_container_on_the_way_to_a_prediction_is_an_advisory_and_judges_nothing():
+    r = run(_cpair(), {"rows": None, "t": [1.0, 2.0]})
+    assert r.violations == [] and [a["class"] for a in r.advisories] == [ug.CLASS_MISSING] and r.pairs_checked == 1
+    r = run(_cpair(), {"rows": [{"series": None}], "t": [1.0, 2.0]})
+    assert r.violations == [] and [a["class"] for a in r.advisories] == [ug.CLASS_MISSING]
+    # the other elements are still judged, and a wrong unit among them still blocks
+    mixed = {"rows": [{"series": None}, {"series": {"v": [1.5]}}], "t": [1.0, 2.0]}
+    assert run(_cpair(), mixed).violations == [] and [a["class"] for a in run(_cpair(), mixed).advisories] == [ug.CLASS_MISSING]
+    mixed["rows"][1]["series"]["v"] = [150.0]
+    assert [v["class"] for v in run(_cpair(), mixed).violations] == [ug.CLASS_OUTSIDE]
+
+
+def test_a_missing_key_still_raises_because_the_shape_moved():
+    for doc in ({"rows": [{}], "t": [1.0, 2.0]}, {"rows": [{"series": {}}], "t": [1.0, 2.0]}, {"t": [1.0, 2.0]}):
+        with pytest.raises(ug.UnitGateError, match="resolves to nothing"):
+            run(_cpair(), doc)
+
+
+def test_a_null_container_under_a_method_walk_is_no_method_without_a_prediction():
+    p = pair(kind="scalar", prediction="cells[].capital.<m>.summary.v", target="t")
+    doc = {"t": 10.0, "cells": [{"capital": {"a": {"summary": {"v": 9.0}}, "b": {"summary": None}}}]}
+    r = ug.check_document("CX", "a.json", doc, {"CX": {"pairs": [p]}})
+    assert r.violations == [] and [(a["class"], a["method"]) for a in r.advisories] == [(ug.CLASS_MISSING, "b")]
+    doc["cells"][0]["capital"]["b"] = None  # the method itself null: also stated
+    r = ug.check_document("CX", "a.json", doc, {"CX": {"pairs": [p]}})
+    assert not [a for a in r.advisories if a["class"] == ug.CLASS_NO_PREDICTION]
+
+
+def test_a_null_group_container_is_an_advisory_not_a_crash():
+    g = pair(kind="scalar", prediction="rows[].p", target="rows[].t", group_by="rows[]")
+    r = run(g, {"rows": None})
+    assert r.violations == [] and [a["class"] for a in r.advisories] == [ug.CLASS_MISSING]
+
+
+def test_a_null_container_on_the_target_side_is_the_same_error_as_a_null_target():
+    # every kind leaves a null target value out and refuses a target of nulls only: a null container is such a value
+    for target in (None, {"v": None}):
+        doc = {"pred": [1.0], "t": target}
+        p = pair(prediction="pred", target="t" if target is None else "t.v")
+        with pytest.raises(ug.UnitGateError, match="nulls only"):
+            run(p, doc)
+
+
+def test_the_conformal_pairs_judge_the_published_windows_and_the_withheld_windows_in_memory():
+    spec = load_spec()
+    for rel in ("fx-2008.json", "rates-2022.json"):
+        r = ug.check_document("C11", rel, read("C11", rel), spec)
+        assert r.violations == [] and r.pairs_checked == 4, rel
+    doc, loss = _withheld_doc("equity-2007-09.json")
+    verdict = c11_documents.check_withheld(doc, loss)
+    assert verdict["pairs_checked"] == 4 and verdict["blocking"] == 0
+    # a partial window (no conformal block) skips the conformal pairs and records the gap as an advisory
+    partial = {**doc, "outputs": {**doc["outputs"], "conformal": None}}
+    skipped = c11_documents.check_withheld(partial, loss)
+    assert skipped["blocking"] == 0 and {a["pair"] for a in skipped["advisories"]} >= {"c11-withheld-conformal-var", "c11-withheld-conformal-es"}
+    assert {a["class"] for a in skipped["advisories"] if "conformal" in a["pair"]} == {ug.CLASS_MISSING}
+    fx = read("C11", "fx-2008.json")
+    fx["outputs"]["conformal"] = None
+    assert ug.check_document("C11", "fx-2008.json", fx, spec).violations == []
+
+
+def test_a_withheld_conformal_refusal_holds_no_number_derived_from_the_realised_series():
+    doc, loss = _withheld_doc("equity-2007-09.json")
+    planted = copy.deepcopy(doc)
+    for row in planted["outputs"]["conformal"]["rows"]:
+        row["series"]["var"] = [x * 1000.0 for x in row["series"]["var"]]
+    with pytest.raises(ug.UnitGateError) as raised:
+        c11_documents.check_withheld(planted, loss)
+    message = str(raised.value)
+    assert "c11-withheld-conformal-var" in message and "withheld, its range is not stated" in message
+    lo, hi = min(loss), max(loss)
+    span = hi - lo
+    for value in (lo, hi, lo - span, hi + span):
+        for digits in (4, 6):
+            assert f"{value:.{digits}g}" not in message, (value, digits)
