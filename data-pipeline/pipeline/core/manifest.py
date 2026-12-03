@@ -147,8 +147,10 @@ def build_artifact(
     findings: Sequence[Mapping[str, Any]],
     lineage: Lineage,
     lane: Mapping[str, Any],
+    planted_defect: bool = False,
 ) -> dict[str, Any]:
-    """The per-variant artifact. Refuses a non-publishable lineage first (CT-002), then checks every block."""
+    """The per-variant artifact. Refuses a non-publishable lineage first (CT-002), then checks every block. ``planted_defect`` is
+    for a variant whose red rows detect a defect the case planted (C22): the generic findings' titles say so."""
     assert_publishable(lineage)
     where = f"{case_id}/{variant_id}"
     if lineage.case_id != case_id:
@@ -158,7 +160,7 @@ def build_artifact(
     _check_findings(findings, test_ids, where, _rate_keys(outputs))
     # every red test row is cited by an open finding: the generic step adds one per red test no open finding cites, before the
     # document is validated and written (U16-R4 ruling 4, unit U16-F12g)
-    findings = [*findings, *red_findings(case_id, tests, findings, model)]
+    findings = [*findings, *red_findings(case_id, tests, findings, model, planted_defect=planted_defect)]
     _check_findings(findings, test_ids, where, _rate_keys(outputs))
     _check_impact(impact, where)
     if lane.get("lane") not in LANES:

@@ -8,9 +8,10 @@ at 9a958d9). This step adds, to the findings of a document, one open finding per
   ``test@model@segment``, ``test@-@segment``), so a case's own finding for that test always wins;
 - the finding's evidence is every red row of the test by its full id (``test@model@segment``, ``test@model`` for a row of no
   segment, ``test@-@segment`` for a row of no model, the bare test id for a row of neither), rows with a model first;
-- its title names the test and the models of its red rows as the web's names module does (``frontend/src/workbench/names/tests.ts``
-  and ``models.gen.json``, so the product says one name per test and per model; at most three models, the others counted) and
-  the count of its red rows, in both languages with the shell's number form; a test with no name is an error and a model with
+- its title is one sentence with a full stop that names the test, the count of its red rows and the models of those rows as the
+  web's names module does (``frontend/src/workbench/names/tests.ts`` and ``models.gen.json``, so the product says one name per
+  test and per model; at most three models, the others counted, a fourth named rather than counted as "1 more"), in both languages
+  with the shell's number form; it names no process and opens no parenthesis; a test with no name is an error and a model with
   none is left to its evidence line, never a raw id on screen;
 - its severity is the one a red light of that test carries in the case (``red_severity``).
 
@@ -146,28 +147,47 @@ def cited_rows(findings: Sequence[Mapping[str, Any]], tests: Sequence[Mapping[st
     return out
 
 
-def _title(name: Mapping[str, str], n: int, models: list[Mapping[str, str]]) -> dict[str, str]:
+def _title(name: Mapping[str, str], n: int, models: list[Mapping[str, str]], planted_defect: bool = False) -> dict[str, str]:
+    """The test and what is red and where, as a sentence with a full stop: ``<test>: red on 2 rows, for the models A; B.`` (E13-R, R5
+    A1.1 to A1.3, B9, E1). No process is named, no parenthesis is opened (a model name holds its own), a count of one agrees with its
+    noun, and a fourth model is named where only one would be left to count. A planted defect (a C22 family) says the defect is
+    detected and names the dataset the red rows are of."""
     out = {}
-    shown, more = models[:MAX_MODELS], len(models) - MAX_MODELS
+    few = len(models) <= MAX_MODELS + 1
+    shown = models if few else models[:MAX_MODELS]
+    more = 0 if few else len(models) - MAX_MODELS
+    one = len(shown) == 1
     for lang in ("en", "es"):
         count = number(n, lang=lang)
         listed = "; ".join(m[lang] for m in shown)  # a model name may hold a comma ("CAViaR, asymmetric slope")
         if more > 0:
-            listed += (f" and {number(more, lang=lang)} more model{'s' if more > 1 else ''}" if lang == "en"
-                       else f" y {number(more, lang=lang)} modelo{'s' if more > 1 else ''} más")
-        who = f" ({listed})" if shown else ""
+            listed += (f" and {number(more, lang=lang)} more models" if lang == "en" else f" y {number(more, lang=lang)} modelos más")
         if lang == "en":
-            rows = "row" if n == 1 else "rows"
-            out[lang] = f"{name[lang]}: red on {count} {rows}{who} that no other finding cites"
+            rows = f"{count} {'row' if n == 1 else 'rows'}"
+            if planted_defect:
+                where = f" of the dataset{'' if one else 's'} {listed}" if shown else ""
+                text = f"{name[lang]}: the planted defect is detected, red on {rows}{where}"
+            else:
+                where = f", for the model{'' if one else 's'} {listed}" if shown else ""
+                text = f"{name[lang]}: red on {rows}{where}"
         else:
-            rows = "fila" if n == 1 else "filas"
-            out[lang] = f"{name[lang]}: en rojo en {count} {rows}{who} que ningún otro hallazgo cita"
+            rows = f"{count} {'fila' if n == 1 else 'filas'}"
+            if planted_defect:
+                where = f" del conjunto de datos {listed}" if one else f" de los conjuntos de datos {listed}" if shown else ""
+                text = f"{name[lang]}: se detecta el defecto plantado, en rojo en {rows}{where}"
+            else:
+                where = f", para el modelo {listed}" if one else f", para los modelos {listed}" if shown else ""
+                text = f"{name[lang]}: en rojo en {rows}{where}"
+        out[lang] = text if text.endswith(".") else text + "."
     return out
 
 
 def red_findings(case_id: str, tests: Sequence[Mapping[str, Any]], findings: Sequence[Mapping[str, Any]],
-                 models: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """The findings to add: one per test with red rows no open finding cites, citing those rows, in test-id order (none when every red row is cited)."""
+                 models: Sequence[Mapping[str, Any]], *, planted_defect: bool = False) -> list[dict[str, Any]]:
+    """The findings to add: one per test with red rows no open finding cites, citing those rows, in test-id order (none when every red row is cited).
+
+    ``planted_defect`` is set by a case whose red rows are the detection of a defect it planted (a C22 validator family): the title
+    says so and names the dataset."""
     cited = cited_rows(findings, tests)
     red: dict[str, list[Mapping[str, Any]]] = {}
     for r in tests:
@@ -191,5 +211,5 @@ def red_findings(case_id: str, tests: Sequence[Mapping[str, Any]], findings: Seq
             k += 1
         out.append({"id": f"{ID_PREFIX}{k:02d}", "severity": red_severity(case_id, tid), "status": "open",
                     "evidence": list(dict.fromkeys(row_id(r) for r in rows)),
-                    "title": _title(names[tid], len(rows), [named[m] for m in model_ids])})
+                    "title": _title(names[tid], len(rows), [named[m] for m in model_ids], planted_defect)})
     return out
