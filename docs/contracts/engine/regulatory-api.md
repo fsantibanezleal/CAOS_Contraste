@@ -1,4 +1,4 @@
-# Engine regulatory API contract: `engine-regulatory-api` 2.2.1
+# Engine regulatory API contract: `engine-regulatory-api` 2.3.0
 
 Owner: U9-S (unit sizing `plans/contraste/units/U9-sizing.md`, CAOS_MANAGE). Implemented by U9-E1 in `riskvalidation.regulatory`
 (`standardised.py`, `output_floor.py`, `sa_ccr.py`, `ba_cva.py`, `frtb.py`; repository CAOS_RiskValidation); called by the regulatory
@@ -273,7 +273,7 @@ def maturity_factor(maturity_years: float, mpor_business_days: int | None = None
 ```
 
 - Units: `maturity_years` in years; `mpor_business_days` the margin period of risk in business days (250 to the year), `None` for an unmargined netting set.
-- Golden: CRE52.48 unmargined `sqrt(min(M, 1))`: `M = 0.25` gives 0.5, `M = 5` gives 1. CRE52.52 margined `1.5 sqrt(MPOR / 250)`: 14 business days gives 0.354965 (the CRE99 netting set 5 value `1.5 sqrt(14/250)`), 10 gives 0.3. Invariants: monotone in `M` (unmargined) and in MPoR (margined); the MPoR floor of 10 business days (CRE52.50) is the caller's, the function does not raise it.
+- Golden: CRE52.48 unmargined `sqrt(min(max(M, 10/250), 1))`, the remaining maturity floored at ten business days: `M = 0.25` gives 0.5, `M = 5` gives 1, and `M = 0.01`, `M = 0` and `M = 10/250` give 0.2 (recomputed on riskvalidation 1.5.1; 1.5.0 and earlier returned `sqrt(M)` below the floor, 0.1 at `M = 0.01`). CRE52.52 margined `1.5 sqrt(MPOR / 250)`: 14 business days gives 0.354965 (the CRE99 netting set 5 value `1.5 sqrt(14/250)`), 10 gives 0.3. Invariants: non-decreasing in `M` (unmargined, constant below the floor and above one year) and increasing in MPoR (margined); the maturity floor applies to the unmargined factor only; the MPoR floor of 10 business days (CRE52.50) is the caller's, the function does not raise it.
 
 Equation (technical report, `12-ccr.tex`, subsubsection "The standardised approach to counterparty credit risk"; the second line of the numbered equation of
 the supervisory duration and the maturity factors). The maturity factors are
@@ -284,10 +284,9 @@ MF^{\mathrm{unmargined}}=\sqrt{\min\{\max\{M,\tfrac{10}{250}\},1\}},\qquad MF^{\
 
 with $`M`$ the residual maturity in years, floored at 10 business days (CRE52.48), and MPoR in business days. Mapping: $`M`$ is `maturity_years`, MPoR is
 `mpor_business_days`, and the return is $`MF^{\mathrm{margined}}`$ when `mpor_business_days` is given and $`MF^{\mathrm{unmargined}}`$ when it is `None`. The
-margined factor is the page's `1.5 sqrt(MPOR / 250)`. Known difference, the contract unchanged: the rule (CRE52.48) floors $`M`$ at ten business days, $`10/250=0.04`$ years;
-the engine at 1.1.0 computes `sqrt(min(M, 1))` without that floor, as the golden line of this function states; the two differ only below 0.04 years, and
-the goldens of this page and the committed documents lie above it. It is recorded as CAOS_RiskValidation issue 70; the golden line and the function follow
-when the product adopts the fixed engine.
+margined factor is the page's `1.5 sqrt(MPOR / 250)`. The engine holds the floor of the rule since riskvalidation 1.5.1 (CAOS_RiskValidation issue 70, closed): the floor
+is $`10/250=0.04`$ years, and before that release the function returned $`\sqrt{M}`$ below it. The goldens of this page above the floor and the committed
+documents did not move with it: the shortest committed trade has half a year left.
 
 ### `riskvalidation.regulatory.sa_ccr.maturity_bucket`
 
@@ -789,5 +788,5 @@ the standardised measurement approach to operational risk ($`\mathrm{ORC}=\mathr
 its own, as the header says), and the equation of the liquidity coverage ratio and the net stable funding ratio, whose functions are U11's
 (`regulatory/lcr_nsfr.py`).
 
-One known difference between the rule and the engine at 1.1.0, with the contract unchanged: the unmargined maturity factor, under `maturity_factor` (the
-rule floors $`M`$ at ten business days, the engine does not; they differ only below 0.04 years; CAOS_RiskValidation issue 70).
+No known difference between the rule and the pinned engine remains on this page: the unmargined maturity factor, which did not floor $`M`$ at ten business
+days before riskvalidation 1.5.1, holds the floor since that release (under `maturity_factor`).

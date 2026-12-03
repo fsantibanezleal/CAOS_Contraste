@@ -144,9 +144,10 @@ def supervisory_duration(start: float, end: float) -> float:
 
 
 def maturity_factor(maturity_years: float, mpor_business_days: int | None) -> float:
-    """CRE52.48 unmargined and CRE52.52 margined (dossier 01 E.2): 250 business days to the year."""
+    """CRE52.48 unmargined and CRE52.52 margined (dossier 01 E.2): 250 business days to the year. The remaining maturity of an
+    unmargined transaction is floored at ten business days (CRE52.48), so below 0.04 years the factor is sqrt(0.04) = 0.2."""
     if mpor_business_days is None:
-        return math.sqrt(min(maturity_years, 1.0) / 1.0)
+        return math.sqrt(min(max(maturity_years, 10.0 / 250.0), 1.0) / 1.0)
     return 1.5 * math.sqrt(mpor_business_days / 250.0)
 
 

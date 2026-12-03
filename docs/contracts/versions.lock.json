@@ -395,9 +395,9 @@
     "sha256": "97b6f7bf06ae540821aa57d91fadbbd820e385ea32524f0bbb081319c0f5a749"
   },
   "engine-regulatory-api": {
-    "version": "2.2.2",
+    "version": "2.3.0",
     "schema": "docs/contracts/engine/regulatory-api.md",
-    "sha256": "e2462ba69d2741b62c0935b564e508af95236484fef4130a4ec7dfc7a23474cb"
+    "sha256": "a4e3d44bbdbcd86a3d37c45e779ebc9b9684bfab566e567a2b58e0581203d410"
   },
   "engine-ccr-api": {
     "version": "2.0.1",
