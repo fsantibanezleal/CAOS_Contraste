@@ -14,7 +14,9 @@ never from the repository.
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -55,20 +57,83 @@ def export_contract_files(paths: PipelinePaths) -> list[str]:
     return export_contracts(paths.root / "contract")
 
 
+TEMP_ROOT_ENV = "CAOS_TEMP_ROOT"
+
+
+def _snapshot_root() -> Path:
+    """The folder that holds the snapshots of a case bake: ``<CAOS_TEMP_ROOT>/bake-snapshots``. The temp root is the device's, set by the
+    caller; none is guessed (no system temp, no folder of the repository), because a snapshot that lands beside the data it protects is
+    the folder a failed bake would damage with it."""
+    value = os.environ.get(TEMP_ROOT_ENV, "").strip()
+    if not value:
+        raise RuntimeError(f"a case bake snapshots its folder under the temp root, and {TEMP_ROOT_ENV} is not set: export it (an absolute "
+                           "folder outside the repository) before baking; no snapshot location is guessed")
+    root = Path(value).resolve()
+    if root == REPO_ROOT or REPO_ROOT in root.parents:
+        raise RuntimeError(f"{TEMP_ROOT_ENV} is {root}, inside the repository {REPO_ROOT}: the snapshot of a case bake never lives in the repository")
+    return root / "bake-snapshots"
+
+
+def _restore_folder(folder: Path, snapshot: Path | None) -> None:
+    """Put ``folder`` back as ``snapshot`` holds it (byte for byte), or remove it when there was none: what the failed bake wrote or added goes."""
+    shutil.rmtree(folder, ignore_errors=False)
+    if snapshot is not None:
+        shutil.copytree(snapshot, folder)
+
+
+def _guard_case_folder(case_id: str, paths: PipelinePaths, run):
+    """Run ``run`` and, when it raises for ANY reason (a gate refusal, a schema violation, an exception of the case, an interrupt), put the
+    case's folder ``<root>/<case_id>`` back as it was before: a bake that fails at the k-th artifact leaves no artifact 1 to k-1 rewritten
+    beside the old manifest. A bake that succeeds drops the snapshot; the snapshot is removed in every outcome, except when the
+    restore itself fails (then it is kept and named in the error, the only copy of the folder). Other cases, the manifests and the raw
+    data are never read or written here."""
+    folder = paths.root / case_id
+    base = _snapshot_root()
+    base.mkdir(parents=True, exist_ok=True)
+    snapshot = base / f"{case_id}-{os.getpid()}-{uuid.uuid4().hex[:8]}"
+    held = folder.is_dir()
+    keep = False
+    try:
+        if held:
+            shutil.copytree(folder, snapshot)
+        try:
+            return run()
+        except BaseException:
+            if held or folder.exists():
+                try:
+                    _restore_folder(folder, snapshot if held else None)
+                except OSError as exc:
+                    keep = True
+                    raise RuntimeError(f"the bake of {case_id} failed and its folder {folder} could not be restored ({exc}); "
+                                       f"the snapshot is kept at {snapshot}") from exc
+            raise
+    finally:
+        if not keep:
+            shutil.rmtree(snapshot, ignore_errors=True)
+            try:
+                base.rmdir()  # only an empty folder: a snapshot of another process keeps it
+            except OSError:
+                pass
+
+
 def _guard_manifest(case_id: str, paths: PipelinePaths, bake) -> dict[str, Any]:
     """Run ``bake`` with the manifest directory staged beside the real one, validate the manifest against its schema
-    and only then move it into place: a manifest that fails its schema is never written where the site reads it."""
-    staging = paths.root / ".staging" / case_id
-    shutil.rmtree(staging, ignore_errors=True)
-    try:
-        manifest = bake(PipelinePaths(root=paths.root, manifests=staging, models=paths.models))
-        validate_document(f"data/derived/manifests/{case_id}.json", manifest)
-        paths.manifests.mkdir(parents=True, exist_ok=True)
-        for f in staging.glob("*.json"):
-            shutil.move(str(f), str(paths.manifests / f.name))
-        return manifest
-    finally:
-        shutil.rmtree(paths.root / ".staging", ignore_errors=True)
+    and only then move it into place: a manifest that fails its schema is never written where the site reads it.
+    The case's folder is snapshotted first and restored when anything in this function raises (``_guard_case_folder``)."""
+    def run() -> dict[str, Any]:
+        staging = paths.root / ".staging" / case_id
+        shutil.rmtree(staging, ignore_errors=True)
+        try:
+            manifest = bake(PipelinePaths(root=paths.root, manifests=staging, models=paths.models))
+            validate_document(f"data/derived/manifests/{case_id}.json", manifest)
+            paths.manifests.mkdir(parents=True, exist_ok=True)
+            for f in staging.glob("*.json"):
+                shutil.move(str(f), str(paths.manifests / f.name))
+            return manifest
+        finally:
+            shutil.rmtree(paths.root / ".staging", ignore_errors=True)
+
+    return _guard_case_folder(case_id, paths, run)
 
 
 def precompute(case_id: str, seed: int = 42, *, output_root: str | Path | None = None,

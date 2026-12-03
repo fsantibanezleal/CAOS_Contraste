@@ -1,0 +1,198 @@
+"""1.02.000 E0-x: what a failed case bake leaves behind (F9), the ledger a bake starts from (F7), and the verdict a manifest states (F8).
+
+The unit gate inside the bake refuses at the k-th artifact of a case; the pipeline's guard (``pipeline._guard_manifest``) snapshots the
+case's folder under the temp root first and puts it back byte for byte when the bake raises for any reason. The tests plant their
+own case folder in a sandbox output root (``tmp_path``), never under ``data/derived/``.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import pathlib
+
+import pytest
+
+from pipeline import pipeline as pl
+from pipeline.core.schemas import SchemaViolation
+from pipeline.stages import export as ex
+from pipeline.stages import unit_gate as ug
+
+ROOT = pathlib.Path(ex.__file__).resolve().parents[3]
+DERIVED = ROOT / "data" / "derived"
+C01_EXACT = frozenset({"sample", "parity"})
+
+
+def tree(folder: pathlib.Path) -> dict[str, str]:
+    """Every file under ``folder`` (relative path) with the hash of its bytes; empty when the folder is absent."""
+    if not folder.exists():
+        return {}
+    return {p.relative_to(folder).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(folder.rglob("*")) if p.is_file()}
+
+
+@pytest.fixture
+def temp_root(tmp_path, monkeypatch):
+    root = tmp_path / "temp-root"
+    root.mkdir()
+    monkeypatch.setenv("CAOS_TEMP_ROOT", str(root))
+    return root
+
+
+@pytest.fixture
+def paths(tmp_path):
+    out = tmp_path / "out"
+    return pl.PipelinePaths(root=out, manifests=out / "manifests", models=out / "models")
+
+
+def plant_case(paths, case="CX", files=None):
+    """A case folder as an earlier bake left it."""
+    files = files or {"a.json": b'{"old":1}', "sub/b.json": b'{"old":2}', "c.bin": bytes(range(256))}
+    for name, data in files.items():
+        f = paths.root / case / name
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(data)
+    return tree(paths.root / case)
+
+
+def snapshots(temp_root):
+    return [p for p in temp_root.rglob("*")]
+
+
+class Boom(RuntimeError):
+    pass
+
+
+def failing_bake(case="CX", error=Boom("the case failed")):
+    def bake(p):
+        (p.root / case / "a.json").write_bytes(b'{"new":1}')  # artifact 1 rewritten
+        (p.root / case / "sub" / "b.json").write_bytes(b'{"new":2}')  # artifact 2 rewritten
+        (p.root / case / "added.json").write_bytes(b"{}")  # a file the old bake did not have
+        (p.root / case / "sub" / "deeper").mkdir()
+        (p.root / case / "sub" / "deeper" / "d.json").write_bytes(b"{}")
+        raise error
+
+    return bake
+
+
+# ---- F9: a failed bake leaves the case as it was --------------------------------------------------------------------
+
+def test_a_bake_that_writes_two_artifacts_then_raises_leaves_the_folder_byte_equal(paths, temp_root):
+    before = plant_case(paths)
+    with pytest.raises(Boom, match="the case failed"):
+        pl._guard_manifest("CX", paths, failing_bake())
+    assert tree(paths.root / "CX") == before
+    assert not (paths.root / "CX" / "added.json").exists() and not (paths.root / "CX" / "sub" / "deeper").exists()
+    assert snapshots(temp_root) == [], "the snapshot is removed in every outcome"
+    assert not (paths.root / ".staging").exists()
+
+
+def test_a_case_folder_that_did_not_exist_is_removed_by_a_failed_bake(paths, temp_root):
+    def bake(p):
+        (p.root / "CX").mkdir(parents=True)
+        (p.root / "CX" / "a.json").write_bytes(b"{}")
+        raise Boom("no")
+
+    with pytest.raises(Boom):
+        pl._guard_manifest("CX", paths, bake)
+    assert not (paths.root / "CX").exists()
+    assert snapshots(temp_root) == []
+
+
+def test_a_bake_that_succeeds_keeps_its_output_and_leaves_no_snapshot(paths, temp_root):
+    plant_case(paths, "C04")
+    manifest = json.loads((DERIVED / "manifests" / "C04.json").read_text(encoding="utf-8"))
+
+    def bake(p):
+        assert snapshots(temp_root), "the folder is snapshotted under the temp root while the bake runs"
+        (p.root / "C04").mkdir(parents=True, exist_ok=True)
+        (p.root / "C04" / "fresh.json").write_bytes(b'{"fresh":true}')
+        p.manifests.mkdir(parents=True, exist_ok=True)
+        (p.manifests / "C04.json").write_text(json.dumps(manifest), encoding="utf-8")
+        return manifest
+
+    assert pl._guard_manifest("C04", paths, bake) == manifest
+    assert (paths.root / "C04" / "fresh.json").read_bytes() == b'{"fresh":true}'
+    assert (paths.manifests / "C04.json").is_file()
+    assert snapshots(temp_root) == []
+
+
+def test_a_manifest_check_that_fails_after_the_last_artifact_restores_too(paths, temp_root):
+    before = plant_case(paths, case="C04")
+
+    def bake(p):
+        (p.root / "C04" / "a.json").write_bytes(b'{"new":1}')
+        return {"schema": "not a manifest"}  # the manifest schema refuses it after every artifact was written
+
+    with pytest.raises(SchemaViolation):
+        pl._guard_manifest("C04", paths, bake)
+    assert tree(paths.root / "C04") == before
+    assert not (paths.manifests / "C04.json").exists()
+    assert snapshots(temp_root) == []
+
+
+def test_a_keyboard_interrupt_restores_the_folder(paths, temp_root):
+    before = plant_case(paths)
+    with pytest.raises(KeyboardInterrupt):
+        pl._guard_manifest("CX", paths, failing_bake(error=KeyboardInterrupt()))
+    assert tree(paths.root / "CX") == before
+    assert snapshots(temp_root) == []
+
+
+def test_the_guard_never_touches_another_case_or_the_manifests_or_the_raw_data(paths, temp_root, tmp_path):
+    before_x = plant_case(paths, "CX")
+    before_y = plant_case(paths, "CY", {"y.json": b"{}"})
+    paths.manifests.mkdir(parents=True)
+    (paths.manifests / "CY.json").write_bytes(b"{}")
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    (raw / "r.csv").write_bytes(b"1,2")
+    with pytest.raises(Boom):
+        pl._guard_manifest("CX", paths, failing_bake())
+    assert tree(paths.root / "CX") == before_x and tree(paths.root / "CY") == before_y
+    assert (paths.manifests / "CY.json").read_bytes() == b"{}" and (raw / "r.csv").read_bytes() == b"1,2"
+
+
+def _percent(doc):
+    out = json.loads(json.dumps(doc))
+    for rung in out["outputs"]["rungs"].values():
+        for row in rung["reliability"]:
+            if row["pd"] is not None:
+                row["pd"] *= 100.0
+    return out
+
+
+def test_the_guard_restores_a_case_after_a_real_gate_refusal_at_the_second_artifact(paths, temp_root):
+    # the review's plant: artifact 1 is honest and rewritten, artifact 2 is a C01 holdout with its PDs in percent
+    before = plant_case(paths, "C01", {"models-german.json": b'{"old":"models"}', "holdout.json": b'{"old":"holdout"}'})
+    models = json.loads((DERIVED / "C01" / "models-german.json").read_text(encoding="utf-8"))
+    holdout = json.loads((DERIVED / "C01" / "holdout.json").read_text(encoding="utf-8"))
+
+    def bake(p):
+        ex.write_artifact(p.root, "C01/models-german.json", models, exact=C01_EXACT, engines={"riskvalidation"}, run_ms=1.0)
+        assert (p.root / "C01" / "models-german.json").read_bytes() != b'{"old":"models"}'  # artifact 1 was rewritten in place
+        ex.write_artifact(p.root, "C01/holdout.json", _percent(holdout), exact=C01_EXACT, engines={"riskvalidation"}, run_ms=1.0)
+
+    with pytest.raises(ex.UnitGateRefusal):
+        pl._guard_manifest("C01", paths, bake)
+    assert tree(paths.root / "C01") == before
+    assert snapshots(temp_root) == []
+
+
+def test_the_temp_root_unset_refuses_to_bake_and_guesses_no_location(paths, monkeypatch):
+    monkeypatch.delenv("CAOS_TEMP_ROOT", raising=False)
+    before = plant_case(paths)
+    called = []
+    with pytest.raises(RuntimeError, match="CAOS_TEMP_ROOT"):
+        pl._guard_manifest("CX", paths, lambda p: called.append(p))
+    assert called == [], "the bake does not start"
+    assert tree(paths.root / "CX") == before
+    monkeypatch.setenv("CAOS_TEMP_ROOT", "")
+    with pytest.raises(RuntimeError, match="CAOS_TEMP_ROOT"):
+        pl._guard_manifest("CX", paths, lambda p: called.append(p))
+    assert called == []
+
+
+def test_a_temp_root_inside_the_repository_is_refused(paths, monkeypatch):
+    monkeypatch.setenv("CAOS_TEMP_ROOT", str(ROOT / "data" / "derived" / "not-a-temp-root"))
+    with pytest.raises(RuntimeError, match="repository"):
+        pl._guard_manifest("CX", paths, lambda p: None)
+    assert not (ROOT / "data" / "derived" / "not-a-temp-root").exists()
