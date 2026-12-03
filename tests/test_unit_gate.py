@@ -1075,3 +1075,48 @@ def test_build_case_manifest_states_the_verdict_of_the_files_it_lists(tmp_path):
     assert units["files_checked"] >= 1 and units["pairs_checked"] >= 3 and units["blocking"] == 0
     assert units["files_written"] >= units["files_checked"] and set(units) >= {"files_checked", "files_written"}
     assert "units" not in manifest["artifacts"][1], "the verdict is the manifest's block, not a field of an artifact entry"
+
+
+# ---- E0-x F4: a non-finite value in a target is a refusal of its own class ----------------------------------------------------
+# An absent target is a None the case writes on purpose, never a NaN: `compact` writes a NaN as null, so a gate that let a NaN target
+# pass (or raised a plain error for it while the same target written as null passes) would read a failed computation as a stated gap.
+
+@pytest.mark.parametrize("kind, doc", [
+    ("series", {"pred": [15.0], "target": [10.0, float("nan"), 20.0]}),
+    ("series", {"pred": [15.0], "target": [10.0, float("inf"), 20.0]}),
+    ("scalar", {"pred": [1.5], "target": float("nan")}),
+    ("binary", {"pred": [0.2], "target": [0.1, float("nan")]}),
+])
+def test_a_non_finite_target_value_is_a_blocking_violation_of_its_own_class(kind, doc):
+    result = run(pair(kind=kind), doc)
+    assert [v["class"] for v in result.violations] == [ug.CLASS_NON_FINITE_TARGET] == ["non_finite_target"]
+    v = result.violations[0]
+    assert v["blocking"] is True and v["pair"] == "p" and "target" in v["detail"] and "not finite" in v["detail"]
+    assert v["target_range"] is None and v["prediction_range"] is not None
+    # the same target with the value left out (a None the case writes on purpose) is judged as before
+    absent = {**doc, "target": ([None if isinstance(t, float) and t != t or t == float("inf") else t for t in doc["target"]]
+                                if isinstance(doc["target"], list) else None)}
+    if kind != "scalar":
+        assert run(pair(kind=kind), absent).violations == []
+
+
+def test_a_non_finite_target_does_not_hide_the_other_methods_of_the_pair():
+    p = pair(prediction="pred.<m>", target="target.<m>")
+    doc = {"pred": {"a": [15.0], "b": [999.0]}, "target": {"a": [10.0, float("nan")], "b": [10.0, 20.0]}}
+    got = sorted((v["method"], v["class"]) for v in run(p, doc).violations)
+    assert got == [("a", "non_finite_target"), ("b", "prediction_outside_observable")]
+
+
+def test_the_gate_names_the_path_of_a_non_finite_target(tmp_path):
+    # the review's plant P7: C10 residential with a NaN where its annual loss rate is null; the same document with None is written
+    doc = read("C10", "residential.json")
+    doc["outputs"]["annual_rates"][0]["loss_rate"] = None
+    assert _write(tmp_path, "C10/residential.json", doc)["units"]["pairs_checked"] >= 1
+    (tmp_path / "C10" / "residential.json").unlink()
+    doc["outputs"]["annual_rates"][0]["loss_rate"] = float("nan")
+    with pytest.raises(ex.UnitGateRefusal) as raised:
+        _write(tmp_path, "C10/residential.json", doc)
+    message = str(raised.value)
+    assert "non_finite_target" in message and "c10-backtest-quantiles" in message and "outputs.annual_rates[].loss_rate" in message
+    assert "C10" in message and "residential.json" in message
+    assert not (tmp_path / "C10" / "residential.json").exists()

@@ -11,6 +11,9 @@ one function. ``tests/test_unit_gate.py`` asserts both.
 
 Violation classes (a violation is a dict, see below)
     non_finite_prediction            a prediction is NaN or infinite                                      blocking
+    non_finite_target                a value of the TARGET is NaN or infinite (of any kind but a          blocking
+                                     ``bound``): an absent target is a ``None`` the case writes on
+                                     purpose, never a NaN, which ``compact`` would write as null
     prediction_outside_observable    EVERY NONZERO prediction lies outside the target's widened range      blocking
                                      (a prediction partly inside passes; an exact 0 is the same number
                                      in every unit, so it carries no evidence about scale and is not
@@ -99,6 +102,7 @@ FLAT_REL = 1e-6
 
 KINDS = ("series", "binary", "scalar", "bound")
 CLASS_NON_FINITE = "non_finite_prediction"
+CLASS_NON_FINITE_TARGET = "non_finite_target"
 CLASS_OUTSIDE = "prediction_outside_observable"
 CLASS_DOMAIN = "prediction_outside_domain"
 CLASS_CONSTANT = "degenerate_constant_prediction"
@@ -344,9 +348,7 @@ def _target_range(pair: dict, tvals: list[float] | None, where: str) -> tuple[li
             lo, hi = min(tvals), max(tvals)
             varies = hi - lo > FLAT_REL * max(abs(lo), abs(hi), 1e-12)
         return [0.0 - RANGE_SLACK, 1.0 + RANGE_SLACK], varies
-    assert tvals is not None
-    if any(not math.isfinite(t) for t in tvals):
-        raise UnitGateError(f"pair {pair['id']!r}: the target holds a value that is not finite{where}")
+    assert tvals is not None  # finite: _check_scope turns a non-finite target value into a violation before it asks for the range
     if kind == "scalar":
         if len(tvals) != 1:
             raise UnitGateError(f"pair {pair['id']!r}: a scalar target resolves to exactly one value, found {len(tvals)}"
@@ -431,6 +433,17 @@ def _empty(pair: dict, role: str, expr: str, rel: str, where: str) -> UnitGateEr
     return UnitGateError(f"pair {pair['id']!r}: the {role} path {expr!r} resolves to nothing in {rel}{where}{extra}")
 
 
+def _non_finite_target(case: str, rel: str, pair: dict, method: Any, element: int | None, given: list[float | None], n_bad: int,
+                       n_target: int, target_path: str | None, where: str) -> dict:
+    who = f"{pair['id']}" + (f" method {method}" if method is not None else "") + (f" element {element}" if element is not None else "")
+    preds = [p for p in given if p is not None]
+    return {"case": case, "file": rel, "pair": pair["id"], "method": method, "element": element, "kind": pair["kind"],
+            "unit": pair["unit"], "prediction_range": _range(preds) if preds else [None, None], "target_range": None,
+            "n_predictions": len(given), "class": CLASS_NON_FINITE_TARGET, "blocking": True,
+            "detail": f"{who}: {n_bad} of {n_target} values of the target path {target_path!r}{where} are not finite (an absent target is a "
+                      "None the case writes on purpose, never a NaN)"}
+
+
 def _check_scope(case: str, rel: str, scope: Any, pair: dict, element: int | None, base: _Bind,
                  pred_path: str, target_path: str | None, where: str) -> list[dict]:
     pid = pair["id"]
@@ -456,6 +469,10 @@ def _check_scope(case: str, rel: str, scope: Any, pair: dict, element: int | Non
             tvals = [t for t in tvals if t is not None]  # a null in a target is left out of its range
             if not tvals:
                 raise UnitGateError(f"pair {pid!r}: the target path {target_path!r} resolves to nulls only{where}")
+            unfit = [t for t in tvals if not math.isfinite(t)]
+            if unfit:  # a NaN is a failed computation, not a stated gap: refused, never left out like the None
+                out.append(_non_finite_target(case, rel, pair, method, element, preds[method], len(unfit), len(tvals), target_path, where))
+                continue
         out.extend(_judge(case, rel, pair, method, element, preds[method], tvals, where))
     return out
 
