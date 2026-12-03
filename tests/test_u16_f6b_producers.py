@@ -23,10 +23,11 @@ NBSP = " "
 GLUED = re.compile(r"\d%")
 
 
-def test_c04_percent_writes_the_english_unchanged_and_the_spanish_as_the_shell():
-    assert c04_transitions._pct(0.012345) == ("1.23%", f"1,23{NBSP}%")
-    assert c04_transitions._pct(0.98, 0) == ("98%", f"98{NBSP}%")
-    assert c04_transitions._pct(12.3456, 1) == ("1234.6%", f"1.234,6{NBSP}%")
+def test_c04_percent_writes_the_shell_form_in_both_languages_with_each_languages_separators():
+    # ruling 1: a number, a no-break space, the sign, in English and in Spanish; only the separators differ
+    assert c04_transitions._pct(0.012345) == (f"1.23{NBSP}%", f"1,23{NBSP}%")
+    assert c04_transitions._pct(0.98, 0) == (f"98{NBSP}%", f"98{NBSP}%")
+    assert c04_transitions._pct(12.3456, 1) == (f"1,234.6{NBSP}%", f"1.234,6{NBSP}%")
 
 
 def test_c04_signed_percent_keeps_its_sign_in_spanish():
@@ -46,12 +47,12 @@ def test_c05_spanish_number_is_the_shell_form():
     assert c05_ldp_calibration._es(1234.5, 1) == "1.234,5"
 
 
-def test_c01_variant_texts_have_no_glued_percent_in_spanish():
+def test_c01_variant_texts_have_no_glued_percent_in_spanish_and_the_label_noise_title_is_the_shell_form():
     for v in c01_retail_pd.VARIANTS:
         for key in ("title", "short", "regime"):
             assert not GLUED.search(v[key]["es"]), (v["id"], key, v[key]["es"])
     noise = next(v for v in c01_retail_pd.VARIANTS if v["id"] == "label-noise")
-    assert noise["title"] == {"en": "Label noise 5%", "es": f"Ruido de etiqueta 5{NBSP}%"}
+    assert noise["title"] == {"en": f"Label noise 5{NBSP}%", "es": f"Ruido de etiqueta 5{NBSP}%"}
 
 
 @pytest.mark.parametrize("family", ["momentum", "cycle", "withdrawals", "thin"])
@@ -60,16 +61,16 @@ def test_c04_ladder_names_carry_no_english_number_form(family):
     assert leaks(name["en"], name["es"]) == []
 
 
-def test_c04_ladder_name_of_withdrawals_keeps_its_english():
+def test_c04_ladder_name_of_withdrawals_carries_the_shell_percent_in_both_languages():
     name = c04_families.LADDERS["withdrawals"]["name"]
-    assert name["en"] == "Informative withdrawal k: 6% a year, times 1 + k in the year before default"
+    assert name["en"] == f"Informative withdrawal k: 6{NBSP}% a year, times 1 + k in the year before default"
     assert f"6{NBSP}% al año" in name["es"]
 
 
 def test_c04_engelmann_note_carries_no_english_number_form():
     note = c04_published.ENTRY_ROUNDING["W hat"]
     assert leaks(note["en"], note["es"]) == []
-    assert "1.0945% against the printed 1.093%" in note["en"]
+    assert f"1.0945{NBSP}% against the printed 1.093{NBSP}%" in note["en"]
 
 
 def test_c07_segment_labels_carry_no_english_number_form():
