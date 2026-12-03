@@ -452,6 +452,17 @@ def es_from_pmf(h: np.ndarray, step: float, level: float, max_missing_share: flo
 - Golden: `h = [0.5, 0.3, 0.2]`, `step = 10`, `level = 0.75`: `q = 10`, `E[Z; Z > q] = 4`, `ES = (4 + 10 (0.8 - 0.75)) / 0.25 = 18.0` (recomputed by calling the engine, with or without `infinite_mean=False`); with `infinite_mean=True` the same call raises `ValueError` with the text above. The benchmark pmf on a grid of 6000 points (`step = 1`, `level = 0.999`) **raises `ValueError`**: its missing mass is
   `0.000936`, far above the tolerance `1e-6`, and the grid-only reading would give `ES = 377.8`, below the VaR 5849. A Pareto-type tail with tail index 1.1 gives a finite grid-only ES that grows with the grid (818.6 at 4000 points, 1073.6 at 8000 in the review of U12-S), and the coarse grid above passes the guard (the engine review of U12-E): only the severity check refuses it.
 
+### `riskvalidation.oprisk.aggregate.es_for_severity`
+
+```python
+def es_for_severity(h: np.ndarray, step: float, level: float, sev_law: str, sev_params: Sequence[float],
+                    max_missing_share: float = 1e-3) -> float: ...
+```
+
+- Units: as `es_from_pmf`, with `sev_law` and `sev_params` the severity of the compound loss whose pmf is `h` (the laws and parameter orders of `severity_cdf`).
+- Invariants: `es_from_pmf` gated on the severity: it raises `ValueError("infinite mean: the severity has a tail index of 1 or more, so the expected shortfall does not exist and is never computed")` **before anything is computed** when `severity_moment(sev_law, sev_params, 1)` is infinite (a GPD or splice tail index of 1 or more), whatever the grid; otherwise it returns `es_from_pmf(h, step, level, max_missing_share)` with its refusals (`max_missing_share` not positive, a grid that does not carry the tail). The C17 bake writes the expected shortfall as null with the reason `infinite mean` on that error. Source: `oprisk/aggregate.py :: es_for_severity`.
+- Golden (recomputed by calling the engine): `h = [0.5, 0.3, 0.2]`, `step = 10`, `level = 0.75`: lognormal `(3, 1)` and GPD `(0.5, 100, 0)` give `18.0`, equal to `es_from_pmf(h, 10, 0.75)`; GPD `(1.0, 100, 0)` and GPD `(1.1, 100, 0)` raise the `ValueError` above.
+
 ### `riskvalidation.oprisk.aggregate.exceedance_from_pmf`
 
 ```python
@@ -566,6 +577,64 @@ def sla_var_mean_corrected(frequency_mean: float, sev_law: str, sev_params: Sequ
 - Invariants: **raises `ValueError` when the severity mean is infinite (a GPD tail index of 1 or more): the correction does not exist** (dossier 05, ladder failure modes: "`xi >= 1` (infinite mean, SLA correction invalid)"); the C17 bake then writes the rung as null with the reason `infinite mean`;
   `var >= var_first_order`.
 - Golden: `E[N] = 10`, `gpd (0.5, 100, 0)`, `level = 0.99`: `E[X] = 200`, `mean_correction = 2000`, `var = 8124.555320`, `status = "UNVERIFIED"`; `gpd (1.0, 100, 0)` and `gpd (1.1, 100, 0)` raise `ValueError`.
+
+## Module `riskvalidation/oprisk/robust.py`
+
+Robust severity estimators and the mean-adjusted single loss approximation. The maximum likelihood fit of a heavy-tailed severity is not robust: a few gross losses move the capital by a multiple. Two alternatives, both on the left-truncated law (internal data are collected above the threshold `H`, so the density is `f(x) / (1 - F(H))`): the minimum Cramer-von Mises distance estimator (`fit_severity_cvm`; the statistic `W2 = 1 / (12 n) + sum_i (u_(i) - (2 i - 1) / (2 n))^2` with `u = (F(x) - F(H)) / (1 - F(H))`, Cramer 1928, von Mises 1931, in Anderson and Darling's 1952 computing form; as an estimator Wolfowitz 1957, minimum distance method) and the optimally bias-robust estimator of Hampel, Ronchetti, Rousseeuw and Stahel (1986, *Robust Statistics: the approach based on influence functions*, section 4.2; `fit_severity_obre`). Opdyke and Cavallo (2012, *Estimating operational risk capital: the challenges of truncation, the hazards of maximum likelihood estimation, and the promise of robust statistics*, Journal of Operational Risk 7(3)) recommend both, with the mean-adjusted single loss approximation, for the truncated severity of an operational risk loss distribution; the engine's docstring cites no DOI or arXiv id for that paper and states that its primary text was not read: the estimators are implemented from the textbook definitions and the approximation from the secondary source named in `sla_var_mean_adjusted`. Laws: `"lognormal"` `(mu, sigma)`, `"weibull"` `(shape, scale)` and `"gpd"` `(xi, beta, location)` with the location fixed at the threshold, as `fit_severity`. Money is a float in the caller's currency; every function is pure and deterministic (no random draw).
+
+### `riskvalidation.oprisk.robust.fit_severity_cvm`
+
+```python
+@dataclass(frozen=True)
+class RobustSeverityFit:
+    law: str
+    method: str                # "cvm" or "obre"
+    params: tuple[float, ...]  # as distributions; the GPD location is the threshold
+    threshold: float
+    n: int
+    statistic: float           # the Cramer-von Mises distance at the fit, dimensionless
+    converged: bool
+    bound: float               # obre: the tuning constant c; cvm: nan
+    efficiency: float          # obre: the asymptotic efficiency at the fit; cvm: nan
+    weights: np.ndarray        # obre: the final weights W_i in (0, 1]; cvm: empty
+
+def fit_severity_cvm(law: str, losses: np.ndarray, collection_threshold: float = 0.0) -> RobustSeverityFit: ...
+```
+
+- Units: `losses` money recorded at or above `collection_threshold` (money, not negative); `law` in `{"lognormal", "weibull", "gpd"}`; `statistic` the Cramer-von Mises distance `W2` at the fit.
+- Invariants: derivative free (Nelder-Mead from the truncated maximum likelihood fit), deterministic; `method == "cvm"`, `bound` and `efficiency` are `nan` and `weights` is empty. `ValueError` for an unsupported law (`"the robust fits support ('lognormal', 'weibull', 'gpd'), got ..."`), fewer than 3 losses, a non-finite loss, a negative threshold, a loss below the threshold (`"a loss lies below the collection threshold: below-threshold rows are rejected"`) and, for a law other than the GPD, a non-positive loss. Source: `oprisk/robust.py :: fit_severity_cvm`, `oprisk/robust.py :: RobustSeverityFit`.
+- Golden (recomputed by calling the engine): `x = exp(10 + 1.5 z)` for `z = numpy.random.default_rng(3).standard_normal(2000)`, kept above `collection_threshold = 20000` (1088 losses), law `"lognormal"`: `params = (9.9558419, 1.5280184)`, `statistic = 0.0667302`, `converged = True`, `n = 1088`, `threshold = 20000.0`.
+
+### `riskvalidation.oprisk.robust.fit_severity_obre`
+
+```python
+def fit_severity_obre(law: str, losses: np.ndarray, collection_threshold: float = 0.0,
+                      efficiency: float = 0.95) -> RobustSeverityFit: ...
+```
+
+- Units: as `fit_severity_cvm`; `efficiency` the asymptotic efficiency versus maximum likelihood, strictly between 0.5 and 1 (0.95 the usual choice; near 1 the fit approaches the maximum likelihood fit).
+- Invariants: the solution of `sum_i A (s(x_i; theta) - a) W_i = 0` with `s` the score of the truncated density, `W_i = min(1, c / ||A (s_i - a)||)` and `(a, A)` fixed by `E[A (s - a) W] = 0` and `E[A (s - a) W s'] = I` under the model (expectations by a quantile midpoint rule of 2,000 nodes); the bound `c` is chosen so that the asymptotic efficiency at the Cramer-von Mises estimate equals `efficiency`. It starts from the Cramer-von Mises estimate; deterministic. `method == "obre"`, `bound` is `c`, `efficiency` the efficiency achieved at the fit, `weights` the final `W_i` in (0, 1] in the order of the input (a weight well below 1 marks a discounted loss). `converged` is `False` when the estimating equation is not solved to tolerance, and the fit then holds the Cramer-von Mises start. `ValueError` as `fit_severity_cvm` except for the minimum, which is **10** losses, and for an `efficiency` outside (0.5, 1) (`"efficiency must lie in (0.5, 1), got ..."`). Source: `oprisk/robust.py :: fit_severity_obre`.
+- Golden (recomputed by calling the engine, the losses of `fit_severity_cvm`): `efficiency = 0.95`: `params = (10.0496719, 1.4691570)`, `converged = True`, `bound = 5.2982053`, `efficiency = 0.9524342`, `weights` in [0.2591696, 1.0]; `efficiency = 0.9` gives `bound = 4.2332796` and `efficiency = 0.9040571`. Robustness: with five losses of `1e9` appended, the obre fit is `(9.9117213, 1.5396848)` and the Cramer-von Mises fit `(9.9196628, 1.5571421)`, the five weights are `0.0597954`; 9 losses or `efficiency = 0.5` or `1.0` raise `ValueError`.
+
+### `riskvalidation.oprisk.robust.sla_var_mean_adjusted`
+
+```python
+@dataclass(frozen=True)
+class MeanAdjustedSla:
+    level: float
+    frequency_mean: float
+    var_first_order: float
+    mean_adjustment: float
+    var: float
+    status: str                # "SECONDARY_SOURCE"
+
+def sla_var_mean_adjusted(frequency_mean: float, sev_law: str, sev_params: Sequence[float],
+                          level: float) -> MeanAdjustedSla: ...
+```
+
+- Units: `frequency_mean` `E[N]` losses per year (a count, at least 1); `level` in (0, 1); the amounts in the severity's currency per year.
+- Invariants: `var = F^{-1}(1 - (1 - level) / E[N]) + (E[N] - 1) E[X]`: the single loss approximation with the mean adjustment, `var_first_order = sla_var(E[N], sev_law, sev_params, level)` and `mean_adjustment = (E[N] - 1) E[X]`, one mean smaller than `sla_var_mean_corrected` (`+ E[N] E[X]`): to the second order the exact aggregate quantile of a subexponential compound sum is the severity quantile at `1 - (1 - level) / E[N]` plus `(E[N] - 1) E[X]` (Degen 2010, Journal of Operational Risk 5(4):3-17, doi:10.21314/JOP.2010.084, as the approximation is stated in arXiv 1607.02319). `status == "SECONDARY_SOURCE"`: the primary text of Opdyke and Cavallo 2012 was not read. `ValueError("infinite mean: the severity has no mean (tail index of 1 or more), so the mean adjustment does not exist")` for a severity without a mean, `ValueError` for `E[N] < 1` (the adjustment would be negative) and for the arguments `sla_var` refuses. Source: `oprisk/robust.py :: sla_var_mean_adjusted`.
+- Golden (recomputed by calling the engine): `E[N] = 10`, lognormal `(10, 2)`, `level = 0.999`: `var_first_order = 37431867.4679`, `mean_adjustment = 1464793.1228` (equal to `9 exp(10 + 2^2 / 2)`), `var = 38896660.5906`; `E[N] = 1` gives `mean_adjustment = 0.0`; `E[N] = 0.5` and a GPD `(1.2, 100, 0)` raise `ValueError`.
 
 ## Module `riskvalidation/oprisk/scenarios.py`
 
