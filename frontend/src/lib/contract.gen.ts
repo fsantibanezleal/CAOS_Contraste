@@ -4040,7 +4040,7 @@ export interface components {
         c10ExceedanceEntry: {
             /** @description The exceedance probability, strictly between 0 and 1. */
             probability: number;
-            /** @description The loss at that probability in the document's currency; null when a sampled rung holds too few scenarios beyond it, with the count in the reason. */
+            /** @description The loss at that probability in the document's currency; null where the rung resolves no quantile (a leading null: the granularity adjustment is negative there, or the importance-sampling weights carry less mass than the probability) or where a sampled rung holds fewer than 30 scenarios at or beyond it (a trailing null, the count in the reason). */
             loss: number | null;
             /** @description Why the loss is null; required when the loss is null. */
             reason?: string;
@@ -4261,7 +4261,7 @@ export interface components {
             cdf: number[];
             /** @description The density (per unit of money) or the histogram density. */
             density: number[];
-            /** @description The loss at which the rung's distribution function reaches one minus each probability, for the thirteen probabilities 0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.002, 0.001, 0.0005, 0.0003, 0.0002, 0.0001 in that order; the losses at 0.01 and 0.001 are the VaR at 0.99 and 0.999 of the rung's measures. */
+            /** @description The loss at which the rung's distribution function reaches one minus each probability, for the thirteen probabilities 0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.002, 0.001, 0.0005, 0.0003, 0.0002, 0.0001 in that order; the losses at 0.01 and 0.001 are the VaR at 0.99 and 0.999 of the rung's measures. The entries are leading nulls, then losses, then trailing nulls, never a null between two losses (a producer check, JSON Schema cannot state it); a rung with no loss has no list. */
             exceedance?: components["schemas"]["c10ExceedanceEntry"][];
         };
         /** @description EL, VaR, ES and EC at one level (dossier 04 H.1): EC = VaR - EL. VaR is not below EL and ES is not below VaR (a producer check, JSON Schema cannot compare fields). A rung that defines no ES (the granularity adjustment) has es null and the reason. */

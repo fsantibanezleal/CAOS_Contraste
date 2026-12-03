@@ -197,8 +197,10 @@ def c10_defs() -> dict:
     one_of(d["c10Measure"], {"es": MONEY, "es_reason": {"type": "null"}}, {"es": {"type": "null"}, "es_reason": S(minLength=1)})
     d["c10ExceedanceEntry"] = Ob({
         "probability": N("The exceedance probability, strictly between 0 and 1.", exclusiveMinimum=0, exclusiveMaximum=1),
-        "loss": nullable(MONEY, "The loss at that probability in the document's currency; null when a sampled rung holds too few scenarios "
-                                "beyond it, with the count in the reason."),
+        "loss": nullable(MONEY, "The loss at that probability in the document's currency; null where the rung resolves no quantile (a leading "
+                                "null: the granularity adjustment is negative there, or the importance-sampling weights carry less mass than "
+                                "the probability) or where a sampled rung holds fewer than 30 scenarios at or beyond it (a trailing null, "
+                                "the count in the reason)."),
         "reason": S("Why the loss is null; required when the loss is null.", minLength=1),
     }, "One entry of a rung's exceedance list.")
     d["c10ExceedanceEntry"]["required"] = ["probability", "loss"]
@@ -215,7 +217,8 @@ def c10_defs() -> dict:
     d["c10LossCurve"]["properties"]["exceedance"] = A(R("c10ExceedanceEntry"), 13, (
         "The loss at which the rung's distribution function reaches one minus each probability, for the thirteen probabilities "
         "0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.002, 0.001, 0.0005, 0.0003, 0.0002, 0.0001 in that order; the losses at 0.01 and "
-        "0.001 are the VaR at 0.99 and 0.999 of the rung's measures."))
+        "0.001 are the VaR at 0.99 and 0.999 of the rung's measures. The entries are leading nulls, then losses, then trailing nulls, "
+        "never a null between two losses (a producer check, JSON Schema cannot state it); a rung with no loss has no list."))
     d["c10LossCurve"]["properties"]["exceedance"]["maxItems"] = 13
     d["c10Rung"] = Ob({
         "id": E(*RUNG_IDS),
