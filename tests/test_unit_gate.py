@@ -422,7 +422,7 @@ def read(case, rel):
 
 def test_every_built_case_is_covered():
     spec = load_spec()
-    built = [c.id for c in registry.built_cases()]
+    built = [c.id for c in registry.built_cases()] + ["regulatory"]  # the regulatory calculators document is judged as the case id "regulatory" (E0-y F2)
     assert sorted(spec) == sorted(built), (
         f"missing from unit_pairs.json: {sorted(set(built) - set(spec))}; not a built case: {sorted(set(spec) - set(built))}")
     for case, entry in spec.items():
@@ -560,7 +560,10 @@ def _planted_ids():
 # a share, a cumulative PD: [0, 1]). Only a bound whose values stay below 1/100 (c05 scaled central tendency, PDs near 0.005) stays
 # inside [0, 1] at x100: no rule about units can see it, and the test pins the factor that does. The ladder is x100, x1000, x1e6;
 # a sign flip is the defect of a non-negative bound.
-NEEDS_MORE_THAN_PERCENT = {"c05-bound-scaled-central": 1000.0}
+NEEDS_MORE_THAN_PERCENT = {"c05-bound-scaled-central": 1000.0,
+                           # a dynamic initial margin profile decays towards 0 at the end of the trade: at x100 and x1000 the tail values
+                           # stay inside the widened range and "a prediction partly inside passes", so only x1e6 moves every nonzero value out
+                           "c12-dim": 1e6}
 ALL_NULL = {"c04-moodys-generators"}  # moodys.json ships null estimator vectors: nothing to plant, the pair stays for the day it ships values
 
 
@@ -588,11 +591,10 @@ def test_a_percent_for_fraction_defect_planted_in_a_committed_document_fails_the
 def test_a_withheld_pair_fails_a_planted_defect_on_the_in_memory_document():
     spec = load_spec()
     for case, key, p in pairs_of(spec, ("withheld",)):
-        field = p["prediction"].rsplit(".", 1)[1]
         for rel in matched_files(case, p):
             doc = read(case, rel)
             levels = doc["outputs"]["models"][0]["by_level"]
-            doc["outputs"]["grid"]["realised_loss"]["loss"] = list(levels[0][field])  # the bake holds the series in memory
+            doc["outputs"]["grid"]["realised_loss"]["loss"] = list(levels[0]["var"])  # the bake holds the series in memory (a stand-in in the unit of the forecasts)
             assert [v for v in ug.check_pair(case, rel, doc, p) if v["blocking"]] == [], (rel, p["id"])
             planted = [v for f in (100.0, 1000.0) for v in ug.check_pair(case, rel, plant(doc, p, f), p) if v["blocking"]]
             assert planted and {v["class"] for v in planted} == {ug.CLASS_OUTSIDE}, (rel, p["id"])
@@ -683,7 +685,7 @@ def test_every_domain_of_the_specification_has_its_reason_and_is_a_bounded_unit(
     assert declared
     for case, p in declared:
         assert p["domain_reason"].strip().endswith("."), (case, p["id"])
-        assert p["unit"].split()[0] in ("probability", "cumulative", "share", "USD"), (case, p["id"], p["unit"])
+        assert p["unit"].split()[0] in ("probability", "cumulative", "share", "USD", "EUR"), (case, p["id"], p["unit"])
 
 
 def test_adversarial_ct2410_a_percent_defect_passes_when_the_domain_is_removed_and_fails_when_it_is_declared():
@@ -1338,3 +1340,155 @@ def test_the_committed_tree_test_fails_when_the_second_c17_path_is_removed():
     rel = next(f for f in committed("C17") if fnmatch.fnmatchcase(f, "xi-*.json"))
     gaps = {a["method"] for a in ug.check_document("C17", rel, read("C17", rel), spec).advisories if a["class"] == ug.CLASS_NO_PREDICTION}
     assert gaps == C17_METHODS - {"lda_lognormal", "lda_lognormal_truncated", "lda_splice", "sla"}
+
+
+# ---- E0-y F2: the pairs no entry declared, each judged on the committed documents it matches, and the regulatory document ----------------------
+
+#: the pairs E0-y adds and the number of committed documents each one judges (a pair that binds no document would be a pair in name only)
+E0Y_FILE_PAIRS = {
+    "c05-golden-published": 1, "c06-term-structure-cumulative": 6, "c06-term-structure-marginal": 6, "c06-term-structure-hazard": 6,
+    "c06-account-origination": 6, "c06-account-current": 6, "c08-downturn-lgd": 6,
+    "c12-discounted-expected-exposure": 5, "c12-eepe": 5, "c12-cva": 5, "c12-dim": 1, "c17-capital-quantile-summary": 4,
+    "c17-calibration-fit": 4, "c18-rosenberg-schuermann-low": 1, "c18-rosenberg-schuermann-high": 1, "regulatory-official-examples": 1,
+}
+E0Y_WITHHELD_PAIRS = {}  # the conformal pairs of C11 are not declared, in either section: see the pin test below
+
+
+def test_every_pair_of_e0y_binds_the_committed_documents_it_matches():
+    spec = load_spec()
+    for key, expected in (("pairs", E0Y_FILE_PAIRS), ("withheld", E0Y_WITHHELD_PAIRS)):
+        for pair_id, n_files in expected.items():
+            case, p = next((c, q) for c, _, q in pairs_of(spec, (key,)) if q["id"] == pair_id)
+            files = matched_files(case, p)
+            assert len(files) == n_files, (pair_id, files)
+            for rel in files:
+                if key == "pairs":
+                    ug.check_pair(case, rel, read(case, rel), p)  # raises when its path resolves to nothing
+                    assert ug.check_document(case, rel, read(case, rel), spec).pairs_checked >= 1, (pair_id, rel)
+                else:
+                    found = ug._collect(read(case, rel), p["prediction"], pair_id, "prediction", "", (None, None, ()))
+                    assert found and all(len(v) > 0 for v in found.values()), (pair_id, rel)
+
+
+def test_the_conformal_pairs_of_c11_wait_for_a_window_without_conformal_to_be_judgeable():
+    # E0-y question for the main session: a partial bake builds a window with outputs.conformal null (cases/c11/bake.py) and writes or
+    # checks it (tests/c11 does), and a pair whose path resolves to nothing raises. Declared, the four conformal pairs (two for the published
+    # windows, two under 'withheld') would stop every partial bake: the fix belongs to cases/c11/documents.py (judge them only where the block
+    # exists), outside the scope of the unit that wrote this
+    base = {"target": "outputs.grid.realised_loss.loss", "kind": "series", "unit": "decimal of portfolio value (loss, positive)"}
+    for rel, file_glob in (("equity-2007-09.json", "[cem][aqi]*.json"), ("fx-2008.json", "[fr]*.json")):
+        doc, loss = _withheld_doc(rel) if rel.startswith("equity") else (read("C11", rel), None)
+        if loss is not None:
+            doc["outputs"]["grid"]["realised_loss"]["loss"] = [float(x) for x in loss]
+        for field in ("var", "es"):
+            p = {**base, "id": f"candidate-{field}", "file": file_glob, "prediction": f"outputs.conformal.rows[].series.{field}[]"}
+            assert [v for v in ug.check_pair("C11", rel, doc, p) if v["blocking"]] == []  # with the block the bake builds, the candidate passes
+            assert [v for v in ug.check_pair("C11", rel, plant(doc, p, 100.0), p) if v["blocking"]]  # and refuses a value in percent
+            partial = {**doc, "outputs": {**doc["outputs"], "conformal": None}}  # what a partial bake builds
+            with pytest.raises(ug.UnitGateError, match="resolves to nothing"):
+                ug.check_pair("C11", rel, partial, p)
+    assert not any("conformal" in p["id"] for _, _, p in pairs_of(load_spec()) if p["id"].startswith("c11"))
+
+
+def test_the_c03_sequential_defaults_are_not_declared_because_an_honest_pair_refuses_the_committed_documents():
+    # E0-y finding for the main session: predicted_defaults against defaults per vintage, as the only pair the engine's kinds offer
+    # (a scalar per vintage), refuses five honest vintages of three committed documents: the model predicts 2.0 to 2.3 times the defaults
+    candidate = {"id": "candidate", "file": "fy*.json", "prediction": "outputs.sequential.vintages[].predicted_defaults",
+                 "target": "outputs.sequential.vintages[].defaults", "kind": "scalar", "unit": "defaults (count)",
+                 "group_by": "outputs.sequential.vintages[]"}
+    refused = {}
+    for rel in matched_files("C03", candidate):
+        found = [v for v in ug.check_pair("C03", rel, read("C03", rel), candidate) if v["blocking"]]
+        if found:
+            refused[rel] = sorted(v["element"] for v in found)
+    assert refused == {"fy2011-14.json": [1, 2], "fy2015-17.json": [0, 1], "fy2018-20.json": [2]}
+    assert not any("predicted_defaults" in p["prediction"] for _, _, p in pairs_of(load_spec()))
+
+
+def test_the_regulatory_document_has_its_entry_and_the_shipped_check_judges_it(tmp_path):
+    spec = load_spec()
+    assert [p["id"] for p in spec["regulatory"]["pairs"]] == ["regulatory-official-examples"]
+    assert committed("regulatory") == ["calculators.json"]
+    clean = run_check(ROOT, tmp_path)
+    assert clean.returncode == 0 and "regulatory pairs: 1 files, 1 pair checks" in clean.stdout, clean.stdout
+    # the document's recomputed outputs written in thousands: the shipped check fails with the regulatory case named
+    p = spec["regulatory"]["pairs"][0]
+    planted = plant(read("regulatory", "calculators.json"), p, 1000.0)
+    root = planted_tree(tmp_path, "regulatory", "calculators.json", lambda doc: plant(doc, p, 1000.0))
+    done = run_check(root, tmp_path)
+    assert done.returncode == 1 and "BLOCKING regulatory calculators.json regulatory-official-examples" in done.stdout, done.stdout
+    assert ug.check_document("regulatory", "calculators.json", planted, spec).violations
+    # the folder is a case of the shipped check: without its entry the check fails naming it (its pattern used to skip it)
+    nameless = planted_tree(tmp_path / "nameless", "regulatory", "calculators.json", lambda doc: doc)
+    spec_path = nameless / "data-pipeline" / "config" / "unit_pairs.json"
+    pairs = json.loads(spec_path.read_text(encoding="utf-8"))
+    del pairs["regulatory"]
+    spec_path.write_text(json.dumps(pairs), encoding="utf-8")
+    bad = run_check(nameless, tmp_path)
+    assert bad.returncode == 1 and "regulatory: a case folder of data/derived/ with no entry" in bad.stdout, bad.stdout
+
+
+def test_write_artifact_judges_the_regulatory_document_before_it_writes_it(tmp_path):
+    from pipeline.regulatory import bake as regulatory_bake
+
+    p = load_spec()["regulatory"]["pairs"][0]
+    planted = plant(read("regulatory", "calculators.json"), p, 100.0)
+    with pytest.raises(ex.UnitGateRefusal, match="regulatory-official-examples"):
+        ex.write_artifact(tmp_path, "regulatory/calculators.json", planted, exact=regulatory_bake.EXACT, engines=regulatory_bake.ENGINES,
+                          run_ms=regulatory_bake.RUN_MS)
+    assert _nothing_written(tmp_path)
+    honest = ex.write_artifact(tmp_path, "regulatory/calculators.json", read("regulatory", "calculators.json"), exact=regulatory_bake.EXACT,
+                               engines=regulatory_bake.ENGINES, run_ms=regulatory_bake.RUN_MS)
+    assert honest["units"]["pairs_checked"] == 1 and honest["units"]["blocking"] == 0
+
+
+def test_each_regulatory_example_names_its_outputs_without_a_published_value():
+    # the gate cannot join two lists by name: the outputs with no printed counterpart are the ones the pair judges only through the range
+    doc = read("regulatory", "calculators.json")
+    unpublished = {e["id"]: sorted({o["name"] for o in e["outputs"]} - {q["name"] for q in e["published"]}) for e in doc["official_examples"]}
+    assert unpublished == {"cre99-netting-set-1": ["addon_eur", "addon_usd", "pfe"], "cre99-netting-set-2": ["pfe"],
+                           "cre99-netting-set-3": ["pfe"], "cre99-netting-set-4": ["pfe"], "cre99-netting-set-5": ["maturity_factor", "pfe"],
+                           "rbc20-13-output-floor": [], "rbc20-13-output-floor-capped": []}
+    assert all({q["name"] for q in e["published"]} <= {o["name"] for o in e["outputs"]} for e in doc["official_examples"])
+
+
+# ---- E0-y F3: C04's case code no longer turns a failed computation into the null the gate records as a deliberate gap ------------------------
+
+def _c04_write(root, name, doc):
+    from pipeline.cases import c04_transitions as c04
+
+    return ex.write_artifact(root, f"C04/{name}.json", doc, exact=c04.EXACT, engines={"riskvalidation"}, run_ms=1.0)
+
+
+def _nan_at(doc, *path):
+    node = doc
+    for key in path[:-1]:
+        node = node[key]
+    node[path[-1]] = float("nan")
+    return doc
+
+
+@pytest.mark.parametrize("name, path", [
+    ("sp", ("outputs", "pd", "d2", 3, 2)),                          # the yearly rate of a grade, outputs.pd.*[][]
+    ("fitch", ("outputs", "generators", "em", "pd_5y", 1)),         # a failed matrix exponential, outputs.generators.<m>.pd_*
+    ("sp", ("outputs", "generators", "diagonal", "pd_1y", 0)),
+])
+def test_a_non_finite_pd_at_a_c04_prediction_path_reaches_the_gate_and_is_refused(tmp_path, name, path):
+    doc = _nan_at(read("C04", f"{name}.json"), *path)
+    with pytest.raises(ex.UnitGateRefusal, match=ug.CLASS_NON_FINITE):
+        _c04_write(tmp_path, name, doc)
+    assert _nothing_written(tmp_path)
+
+
+def test_the_committed_nulls_of_moodys_are_still_written_as_none_and_recorded_as_advisories(tmp_path):
+    doc = read("C04", "moodys.json")
+
+    def vectors(d):
+        return [d["outputs"]["generators"][m][k] for m in ("diagonal", "weighted", "jlt", "em") for k in ("pd_1y", "pd_5y")]             + [d["outputs"]["generators"]["cohort_power"]["pd_5y"]]
+
+    assert sum(v is None for vec in vectors(doc) for v in vec) == 63  # 9 vectors of 7 grades: Moody's page has no default category
+    entry = _c04_write(tmp_path, "moodys", doc)
+    written = json.loads((tmp_path / "C04" / "moodys.json").read_text(encoding="utf-8"))
+    assert vectors(written) == vectors(doc) and sum(v is None for vec in vectors(written) for v in vec) == 63
+    assert entry["units"]["blocking"] == 0
+    assert {a["class"] for a in entry["units"]["advisories"] if a["pair"] == "c04-moodys-generators"} == {ug.CLASS_MISSING}

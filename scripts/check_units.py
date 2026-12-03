@@ -36,7 +36,8 @@ GATE = ROOT / "data-pipeline" / "pipeline" / "stages" / "unit_gate.py"
 SPEC = ROOT / "data-pipeline" / "config" / "unit_pairs.json"
 DERIVED = ROOT / "data" / "derived"
 MANIFESTS = DERIVED / "manifests"
-CASE_DIR = re.compile(r"^C\d+")
+# a case folder (C01...) or the regulatory calculators document, which the bake judges as the case id "regulatory" (E0-y F2)
+CASE_DIR = re.compile(r"^(C\d+|regulatory)$")
 
 
 def load_gate():
