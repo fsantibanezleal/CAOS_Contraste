@@ -572,10 +572,10 @@ class DataQualityCount: check: str; n_checked: int; n_failed: int; share_ok: flo
 
 ```python
 @dataclass(frozen=True)
-class CompletenessCount(DataQualityCount): by_column: tuple[int, ...] = ()
+class CompletenessCount(DataQualityCount): check: str; n_checked: int; n_failed: int; share_ok: float; by_column: tuple[int, ...] = ()
 ```
 
-- Units: by_column the number of NaN cells of each column, in column order; the inherited fields count cells (n_checked = X.size).
+- Units: by_column the number of NaN cells of each column, in column order; the inherited fields (`check`, `n_checked`, `n_failed`, `share_ok`, listed first in the block as the dataclass orders them) count cells (n_checked = X.size).
 - Invariants: Frozen; a DataQualityCount, so every consumer of DataQualityCount accepts it.
 - Amended in 2.0.0: new name (review deviation 9, decision G6). Source: `ml/dataquality.py :: CompletenessCount`, `ml/dataquality.py :: dq_completeness`.
 - Check: Constructed only by dq_completeness; planted NaN cells per column are (2, 0, 1) (`CAOS_RiskValidation/tests/ml/test_ml_leakage_dq.py :: test_dq_completeness_counts_planted_nan_exactly`).
@@ -662,7 +662,8 @@ def grade_disagreement(pd_a: numpy.ndarray, pd_b: numpy.ndarray, edges: numpy.nd
 ### `riskvalidation.ml.plants.LeakPlant`
 
 ```python
-class LeakPlant(GeneratorBase): def __init__(self, n: int, leak_strength: float, seed: int)
+class LeakPlant(GeneratorBase):
+    def __init__(self, n: int, leak_strength: float, seed: int): ...
 ```
 
 - Units: Features (n, p) plus a leaking column; leak_strength a signal-to-noise ratio.
@@ -672,7 +673,8 @@ class LeakPlant(GeneratorBase): def __init__(self, n: int, leak_strength: float,
 ### `riskvalidation.ml.plants.CovariateShiftPlant`
 
 ```python
-class CovariateShiftPlant(GeneratorBase): def __init__(self, n: int, shift: float, features: Sequence[int], seed: int)
+class CovariateShiftPlant(GeneratorBase):
+    def __init__(self, n: int, shift: float, features: Sequence[int], seed: int): ...
 ```
 
 - Units: shift in standard deviations on the feature subset.
@@ -682,7 +684,8 @@ class CovariateShiftPlant(GeneratorBase): def __init__(self, n: int, shift: floa
 ### `riskvalidation.ml.plants.NoiseSensitivityPlant`
 
 ```python
-class NoiseSensitivityPlant(GeneratorBase): def __init__(self, n: int, sensitivity: float, seed: int)
+class NoiseSensitivityPlant(GeneratorBase):
+    def __init__(self, n: int, sensitivity: float, seed: int): ...
 ```
 
 - Units: sensitivity is the standardised separation of the fragile column (the signal column is x_0 = sensitivity * y + N(0, 1), prevalence 0.3, plus a pure-noise column), not 'the AUC loss per unit eps'.
@@ -693,7 +696,8 @@ class NoiseSensitivityPlant(GeneratorBase): def __init__(self, n: int, sensitivi
 ### `riskvalidation.ml.plants.SeedUnstablePlant`
 
 ```python
-class SeedUnstablePlant(GeneratorBase): def __init__(self, n: int, instability: float, seed: int)
+class SeedUnstablePlant(GeneratorBase):
+    def __init__(self, n: int, instability: float, seed: int): ...
 ```
 
 - Units: instability the standard deviation of the injected seed effect on the score.
@@ -703,7 +707,8 @@ class SeedUnstablePlant(GeneratorBase): def __init__(self, n: int, instability: 
 ### `riskvalidation.ml.plants.ExchangeabilityBreakPlant`
 
 ```python
-class ExchangeabilityBreakPlant(GeneratorBase): def __init__(self, n: int, drift: float, seed: int)
+class ExchangeabilityBreakPlant(GeneratorBase):
+    def __init__(self, n: int, drift: float, seed: int): ...
 ```
 
 - Units: drift the label-rate change after the calibration window.

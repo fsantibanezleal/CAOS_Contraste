@@ -441,14 +441,15 @@ def quantile_from_pmf(h: np.ndarray, step: float, level: float) -> float: ...
 ### `riskvalidation.oprisk.aggregate.es_from_pmf`
 
 ```python
-def es_from_pmf(h: np.ndarray, step: float, level: float, max_missing_share: float = 1e-3) -> float: ...
+def es_from_pmf(h: np.ndarray, step: float, level: float, max_missing_share: float = 1e-3,
+                infinite_mean: bool = False) -> float: ...
 ```
 
-- Units: as `quantile_from_pmf`; the expected shortfall `ES = (E[Z; Z > q] + q (P(Z <= q) - level)) / (1 - level)` with `q = quantile_from_pmf(h, step, level)`; `max_missing_share` a share of the tail `1 - level`.
+- Units: as `quantile_from_pmf`; the expected shortfall `ES = (E[Z; Z > q] + q (P(Z <= q) - level)) / (1 - level)` with `q = quantile_from_pmf(h, step, level)`; `max_missing_share` a share of the tail `1 - level` (positive; `ValueError` otherwise); `infinite_mean` (default `False`) is the caller's statement, made from the severity before the call, that the compound loss has no finite mean: when `True` the function raises `ValueError("infinite mean: the severity has a tail index of 1 or more, so the expected shortfall does not exist and is never computed")` before reading `h`. Source: `oprisk/aggregate.py :: es_from_pmf`.
 - Invariants: **the grid must carry the tail: `ValueError` when the mass beyond the grid, `1 - sum(h)`, exceeds `max_missing_share * (1 - level)`** (default `1e-3 * (1 - level)`), because an expected shortfall read off a grid that ends before the tail is too small
   and can fall below its own VaR; the guard is not a test of the severity: the mass beyond any grid of a proper distribution falls to 0 as the grid end grows, so a coarse grid of an infinite-mean tail passes it (GPD(1.1, 100, 0) with Poisson(10), step 1e6 and 32768 points has missing mass 1.66e-7, below the tolerance, and gives a finite ES of 3.17e7).
-  The expected shortfall does not exist for a severity with a tail index of 1 or more (the compound loss then has an infinite mean). A finite ES or mean is therefore **never computed for a severity without a finite mean (tail index 1 or more), and that is checked on the severity before the ES**: the caller (the C17 bake) gates on `severity_moment(law, params, 1)` being finite, and writes the ES as null with the reason `infinite mean` otherwise. No new function is needed. When it returns, `ES >= VaR` and `ES` equals the VaR for a point mass; `ValueError` as `quantile_from_pmf` otherwise.
-- Golden: `h = [0.5, 0.3, 0.2]`, `step = 10`, `level = 0.75`: `q = 10`, `E[Z; Z > q] = 4`, `ES = (4 + 10 (0.8 - 0.75)) / 0.25 = 18.0`. The benchmark pmf on a grid of 6000 points (`step = 1`, `level = 0.999`) **raises `ValueError`**: its missing mass is
+  The expected shortfall does not exist for a severity with a tail index of 1 or more (the compound loss then has an infinite mean). A finite ES or mean is therefore **never computed for a severity without a finite mean (tail index 1 or more), and that is checked on the severity before the ES**: the caller (the C17 bake) gates on `severity_moment(law, params, 1)` being finite, and writes the ES as null with the reason `infinite mean` otherwise. The engine states the gate itself: `infinite_mean=True` raises before computing, and `oprisk/aggregate.py :: es_for_severity` asks `severity_moment` and raises the same error. When it returns, `ES >= VaR` and `ES` equals the VaR for a point mass; `ValueError` as `quantile_from_pmf` otherwise.
+- Golden: `h = [0.5, 0.3, 0.2]`, `step = 10`, `level = 0.75`: `q = 10`, `E[Z; Z > q] = 4`, `ES = (4 + 10 (0.8 - 0.75)) / 0.25 = 18.0` (recomputed by calling the engine, with or without `infinite_mean=False`); with `infinite_mean=True` the same call raises `ValueError` with the text above. The benchmark pmf on a grid of 6000 points (`step = 1`, `level = 0.999`) **raises `ValueError`**: its missing mass is
   `0.000936`, far above the tolerance `1e-6`, and the grid-only reading would give `ES = 377.8`, below the VaR 5849. A Pareto-type tail with tail index 1.1 gives a finite grid-only ES that grows with the grid (818.6 at 4000 points, 1073.6 at 8000 in the review of U12-S), and the coarse grid above passes the guard (the engine review of U12-E): only the severity check refuses it.
 
 ### `riskvalidation.oprisk.aggregate.exceedance_from_pmf`
@@ -616,7 +617,7 @@ class GammaPrior:
     mean: float
     interval: tuple[float, float]
     interval_level: float
-    kind: str
+    kind: str = "unrestricted-gamma-on-pareto-shape"
 ```
 
 - Units: a Gamma prior on the Pareto shape `alpha = 1 / xi` (dimensionless; `xi` the tail index); `shape` and `rate` the Gamma shape and rate (`mean = shape / rate`); `interval` the expert interval of `alpha`; `interval_level` its probability mass; `kind` the string `"unrestricted-gamma-on-pareto-shape"`.

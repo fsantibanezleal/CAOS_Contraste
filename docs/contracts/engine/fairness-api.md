@@ -112,10 +112,10 @@ Here $`x_g`$ and $`n_g`$ are the favourable count and the size of group $`g`$, a
 
 ```python
 @dataclass(frozen=True)
-class FourFifths: highest_rate_group: str; ratio_to_highest: dict[str, float | None]; flag: dict[str, bool]; threshold: float; label: str; is_credit_law_threshold: bool; compared_with: str
+class FourFifths: highest_rate_group: str; ratio_to_highest: dict[str, float | None]; flag: dict[str, bool]; threshold: float = 0.8; label: str = 'employment benchmark'; is_credit_law_threshold: bool = False; compared_with: str = 'highest-rate-group'
 ```
 
-- Units: threshold 0.8; ratio dimensionless.
+- Units: threshold 0.8 (the field default, as are `label`, `is_credit_law_threshold` and `compared_with`: the last four fields have the defaults shown); ratio dimensionless.
 - Invariants: Frozen; label == 'employment benchmark'; is_credit_law_threshold is False; compared_with == 'highest-rate-group'.
 - Check: Constructed only by four_fifths_flag.
 
@@ -370,30 +370,58 @@ def bonferroni_alpha(alpha: float, q: int) -> float
 ### `riskvalidation.fairness.plants.ThresholdBiasPlant`
 
 ```python
-class ThresholdBiasPlant(GeneratorBase): def __init__(self, n: int, gap: float, seed: int)
+@dataclass(frozen=True)
+class ThresholdBiasPlant(_PortfolioPlant):
+    n: int
+    gap: float
+    seed: int
+    base_rate: float = 0.7
+    protected_share: float = 0.5
+    intercept: float = -1.0
+    coefficients: Any = DEFAULT_COEFFICIENTS
+    correlation: float = 0.3
 ```
 
-- Units: gap the group-dependent decision threshold shift.
+- Units: gap the group-dependent decision threshold shift in log-odds (finite and not negative, `ValueError` otherwise); `base_rate` the reference group's selection rate in (0, 1) (default 0.7), `protected_share` the share of the protected group in (0, 1) (default 0.5), `intercept`, `coefficients` (default `DEFAULT_COEFFICIENTS = (0.8, 0.5, 0.3)`) and `correlation` (default 0.3) the logistic portfolio of the plant; `n` an integer of at least 2; each of those outside its range raises `ValueError` (`fairness/plants.py :: _check_common`).
 - Invariants: Built on LogisticPortfolio; truth() gives the true selection-rate gap; gap 0 is the null.
 - Check: Size at gap 0 and power at the planted gap (at least 4,000 repetitions).
 
 ### `riskvalidation.fairness.plants.LabelNoiseBiasPlant`
 
 ```python
-class LabelNoiseBiasPlant(GeneratorBase): def __init__(self, n: int, noise: float, seed: int)
+@dataclass(frozen=True)
+class LabelNoiseBiasPlant(_PortfolioPlant):
+    n: int
+    noise: float
+    seed: int
+    base_rate: float = 0.7
+    protected_share: float = 0.5
+    intercept: float = -1.0
+    coefficients: Any = DEFAULT_COEFFICIENTS
+    correlation: float = 0.3
 ```
 
-- Units: noise the group-dependent label flip rate.
+- Units: noise the group-dependent label flip rate, in [0, 0.5] (`ValueError` otherwise); `base_rate` the reference group's selection rate in (0, 1) (default 0.7), `protected_share` the share of the protected group in (0, 1) (default 0.5), `intercept`, `coefficients` (default `DEFAULT_COEFFICIENTS = (0.8, 0.5, 0.3)`) and `correlation` (default 0.3) the logistic portfolio of the plant; `n` an integer of at least 2; each of those outside its range raises `ValueError` (`fairness/plants.py :: _check_common`).
 - Invariants: truth() gives the flip rate.
 - Check: Power of equalized odds against the planted noise.
 
 ### `riskvalidation.fairness.plants.ProxyFeaturePlant`
 
 ```python
-class ProxyFeaturePlant(GeneratorBase): def __init__(self, n: int, proxy_strength: float, seed: int)
+@dataclass(frozen=True)
+class ProxyFeaturePlant(_PortfolioPlant):
+    n: int
+    proxy_strength: float
+    seed: int
+    proxy_effect: float = 1.0
+    base_rate: float = 0.7
+    protected_share: float = 0.5
+    intercept: float = 0.2
+    coefficients: Any = DEFAULT_COEFFICIENTS
+    correlation: float = 0.3
 ```
 
-- Units: proxy_strength the correlation of a feature with the protected attribute.
+- Units: proxy_strength the correlation of a feature with the protected attribute, in [0, 1) (`ValueError` otherwise); `proxy_effect` the finite weight of the proxy in the decision logit (default 1.0); the intercept default of this plant is 0.2; `base_rate` the reference group's selection rate in (0, 1) (default 0.7), `protected_share` the share of the protected group in (0, 1) (default 0.5), `intercept`, `coefficients` (default `DEFAULT_COEFFICIENTS = (0.8, 0.5, 0.3)`) and `correlation` (default 0.3) the logistic portfolio of the plant; `n` an integer of at least 2; each of those outside its range raises `ValueError` (`fairness/plants.py :: _check_common`).
 - Invariants: truth() names the proxy.
 - Check: Controlled disparity falls as the proxy is controlled for (power).
 

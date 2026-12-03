@@ -35,36 +35,10 @@ HEAD = re.compile(r"^#{2,5} `(riskvalidation(?:\.\w+)+)`")
 FENCE = "`" * 3
 NL = "\n"
 
-# Sections whose block differs from the engine today, by "<page>:<dotted name>". Emptied by the unit that completes the signatures.
-KNOWN_DIFFERENCES: tuple[str, ...] = (
-    "fairness-api.md:riskvalidation.fairness.metrics.FourFifths",
-    "irrbb-api.md:riskvalidation.irrbb.simulation.ear_evar_mc_error",
-    "lgd-ead-api.md:riskvalidation.lgd_ead.ccf.EadFit",
-    "lgd-ead-api.md:riskvalidation.lgd_ead.floors.lgd_floor",
-    "lgd-ead-api.md:riskvalidation.lgd_ead.lgd_models.LgdFit",
-    "ml-api.md:riskvalidation.ml.dataquality.CompletenessCount",
-    "oprisk-api.md:riskvalidation.oprisk.aggregate.es_from_pmf",
-    "oprisk-api.md:riskvalidation.oprisk.scenarios.GammaPrior",
-    "portfolio-api.md:riskvalidation.validation.portfolio.euler_additivity",
-    "provisions-api.md:riskvalidation.validation.ifrs9.ecl_backtest",
-    "provisions-api.md:riskvalidation.validation.ifrs9.lifetime_pd_backtest",
-    "provisions-api.md:riskvalidation.validation.ifrs9.nonlinearity_test",
-    "provisions-api.md:riskvalidation.validation.ifrs9.overlay_diagnostics",
-    "provisions-api.md:riskvalidation.validation.ifrs9.scenario_sensitivity",
-    "provisions-api.md:riskvalidation.validation.ifrs9.sicr_effectiveness",
-    "provisions-api.md:riskvalidation.validation.ifrs9.stage_migration_backtest",
-)
-# Blocks that do not parse as python, by "<page>:<dotted name>". Emptied by the unit that repairs them.
-KNOWN_UNPARSED: tuple[str, ...] = (
-    "fairness-api.md:riskvalidation.fairness.plants.LabelNoiseBiasPlant",
-    "fairness-api.md:riskvalidation.fairness.plants.ProxyFeaturePlant",
-    "fairness-api.md:riskvalidation.fairness.plants.ThresholdBiasPlant",
-    "ml-api.md:riskvalidation.ml.plants.CovariateShiftPlant",
-    "ml-api.md:riskvalidation.ml.plants.ExchangeabilityBreakPlant",
-    "ml-api.md:riskvalidation.ml.plants.LeakPlant",
-    "ml-api.md:riskvalidation.ml.plants.NoiseSensitivityPlant",
-    "ml-api.md:riskvalidation.ml.plants.SeedUnstablePlant",
-)
+# Sections whose block differs from the engine, by "<page>:<dotted name>" (none: the pages state the engine of 1.5.1).
+KNOWN_DIFFERENCES: tuple[str, ...] = ()
+# Blocks that do not parse as python, by "<page>:<dotted name>" (none).
+KNOWN_UNPARSED: tuple[str, ...] = ()
 # Class sections that no rule compares (the object is neither a dataclass, a NamedTuple nor a class with a stated __init__).
 EXPECTED_UNCOMPARED = 1
 # Sections compared as a function, as a constructor and by fields (the floor: a page that loses its sections is seen).
