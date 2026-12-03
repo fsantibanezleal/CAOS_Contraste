@@ -41,9 +41,21 @@ Release 1.01.001 removed the caption's claim that the cut makes the body readabl
 | the importance-sampled rungs | the weighted order statistic the VaR uses |
 | CreditRisk+ | the first point of the recursion's lattice at which the distribution function reaches the level |
 
-A sampled rung with fewer than 30 scenarios beyond a probability writes a null loss with the count as its reason, and
-nothing after it (a full bake has one million scenarios, so 100 lie beyond the last probability; the reduced bakes of the
-tests reach the rule). The contract `c10-outputs` types the field as optional in a minor step; the committed documents stay
+A list has two kinds of null loss, each with its reason, and no null stands between two losses:
+
+- A trailing null: a sampled rung with fewer than 30 scenarios at or beyond a probability writes a null loss with the count as
+  its reason, and every later entry is null too (a full bake has one million scenarios, so 100 lie beyond the last
+  probability; the reduced bakes of the tests reach the rule).
+- A leading null: the method resolves no quantile at that probability. The granularity rung adds to the large homogeneous
+  portfolio's quantile an adjustment that is an expansion at tail levels: on residential it is -2,123,749 USD at the
+  probability 0.5 and -245,281 at 0.2 against a loss of 1,011,830 at 0.5, so the adjusted loss is negative until about the
+  probability 0.1 and is not defined there; it is never clamped. The importance-sampled rung places its weight in the tail: its
+  weights carry 0.2716 of the scenario count at the reduced scale and the engine refuses a quantile whose tail mass is above
+  that, so the entries above the mass read from the result are null without calling the engine; a refusal at a probability the
+  list expected to resolve is an error of the bake.
+
+The losses at 0.01 and 0.001 lie in the tail every method resolves and are present on every rung with a list; a rung with no
+loss at all writes no list. The contract `c10-outputs` types the field as optional in a minor step; the committed documents stay
 valid until the re-bake writes the field everywhere.
 
 **The views (unit E13-C10b, after the re-bake).** The Capital group gains one sub-view and changes one:
