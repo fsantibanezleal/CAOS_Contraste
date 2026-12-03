@@ -262,6 +262,70 @@ def test_rule4_applies_only_to_pages_under_docs(tmp_path):
     clean(run(make(tmp_path, {"src/m.py": SRC, "README.md": "see src/m.py" + colon("99") + "\n"})))
 
 
+# ---------------------------------------------------------------- rule 5: an engine page cites symbols, never lines
+
+def engine(line: str, name: str = "x-api") -> dict[str, str]:
+    return {f"docs/contracts/engine/{name}.md": "# X\n\n" + line + "\n"}
+
+
+def test_adversarial_engine_line_pointer_refused_with_symbol_form(tmp_path):
+    res = run(make(tmp_path, engine("Source: `ml/robustness.py" + colon("25-47") + "`.")))
+    refused(res, "docs/contracts/engine/x-api.md:3:", "ml/robustness.py:25-47", "<path>.py :: <symbol>")
+
+
+def test_adversarial_engine_line_pointer_range_comma_list_test_path_and_table_cell_refused(tmp_path):
+    lines = ["a `scope.py" + colon("35") + "`", "b [code, `inventory.py" + colon("44-107, 120") + "`]; c",
+             "| row | `CAOS_RiskValidation/tests/ml/test_a.py" + colon("120") + "` |", "d; `core/result.py" + colon("78-81") + "` end"]
+    res = run(make(tmp_path, {"docs/contracts/engine/x-api.md": "# X\n\n" + "\n".join(lines) + "\n"}))
+    refused(res, "x-api.md:3:", "x-api.md:4:", "x-api.md:5:", "x-api.md:6:")
+    assert res.stdout.count("x-api.md:") == 4
+
+
+def test_adversarial_engine_continuation_of_a_line_pointer_refused(tmp_path):
+    text = "Source: `ml/a.py" + colon("12") + "`, " + "`" + colon("30-40") + "` and `" + colon("55") + "`."
+    res = run(make(tmp_path, engine(text)))
+    refused(res, "continuation")
+    assert res.stdout.count("x-api.md:3:") == 3
+
+
+def test_adversarial_engine_symbol_form_passes(tmp_path):
+    text = ("Source: `ml/robustness.py :: perturb_features`, `validation/ml.py :: robustness, _cut_matches`, "
+            "`CAOS_RiskValidation/tests/ml/test_a.py :: test_name`, `x.py::name`, `governance/report.py :: module docstring`, "
+            "and a file without a symbol (`core/result.py`).")
+    clean(run(make(tmp_path, engine(text))))
+
+
+def test_adversarial_engine_dossier_reference_by_line_is_not_a_pointer(tmp_path):
+    text = "Sources: dossier 06 (`wip/contraste/06-model-risk.md`, C.7 l.979-1058, I.1 l.1184-1200), dossier 05 line 476; 3:1 odds at 12:30."
+    clean(run(make(tmp_path, engine(text))))
+
+
+def test_adversarial_engine_fenced_block_is_not_scanned(tmp_path):
+    body = "# X\n\n```text\nFile x.py" + colon("12") + ", in f\n```\n\n~~~\nsee y.py" + colon("7") + " and `" + colon("9") + "` in z.py\n~~~\n"
+    clean(run(make(tmp_path, {"docs/contracts/engine/x-api.md": body})))
+    after = "# X\n\n```\nok.py" + colon("1") + "\n```\n\nbad `b.py" + colon("2") + "`\n"
+    (tmp_path / "again").mkdir()
+    refused(run(make(tmp_path / "again", {"docs/contracts/engine/x-api.md": after})), "x-api.md:7:")
+
+
+def test_adversarial_engine_pointer_ok_comment_excepts_the_line(tmp_path):
+    clean(run(make(tmp_path, engine("quoted `ml/a.py" + colon("12") + "` <!-- pointer-ok: a quoted old pointer -->"))))
+
+
+def test_adversarial_engine_pointer_into_a_tracked_file_is_left_to_rule_4(tmp_path):
+    files = {"src/m.py": SRC, **engine("see `src/m.py" + colon("10") + "`")}
+    clean(run(make(tmp_path, files)))
+    past = {"src/m.py": SRC, **engine("see `src/m.py" + colon("11") + "`")}
+    (tmp_path / "past").mkdir()
+    res = run(make(tmp_path / "past", past))
+    refused(res, "10 lines")
+    assert res.stdout.count("x-api.md:3:") == 1
+
+
+def test_adversarial_rule5_applies_only_to_engine_pages(tmp_path):
+    clean(run(make(tmp_path, {"docs/other.md": "# O\n\nsee `ml/a.py" + colon("12") + "`\n", "docs/contracts/schemas/s.md": "see b.py" + colon("3") + "\n"})))
+
+
 # ---------------------------------------------------------------- the repository
 
 def test_repository_is_clean():

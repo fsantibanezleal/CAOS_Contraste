@@ -17,6 +17,12 @@ skipped, never a crash):
      section or subsection title and the file name.
   4. Inside `docs/**/*.md`, a pointer `<tracked path>:<n>`, `<n>-<m>` or a comma list into a tracked text file (a path
      that ends a tracked path at a `/`, once, counts) must lie inside the file (every number at most its number of lines).
+  5. Inside `docs/contracts/engine/*.md`, outside fenced code blocks, a `.py` path followed by `:<digits>` (a line, a range
+     or a comma list) that is not a tracked file of this repository, and the bare continuation of such a pointer
+     (`` `a.py:12` and `:30-40` ``), is refused: the engine package and its tests are not tracked here, so a line goes
+     stale at every engine release; write `<path>.py :: <symbol>` (a method as `Class.method`, several symbols separated
+     by commas, `module docstring` for the docstring). A pointer into a tracked file stays under rule 4; a dossier
+     reference by line (`dossier 05 line 476`) names no `.py` path and is not a pointer.
 A deliberate exception is the HTML comment `<!-- pointer-ok: <reason> -->` on the same line of a Markdown file, and
 nothing else.
 Exit 0 when clean, exit 1 with one line `path:line: message` per finding.
@@ -38,6 +44,10 @@ LINES = r"\d+(?:-\d+)?(?:,\s*\d+(?:-\d+)?)*"
 LINE_PTR = re.compile(r"(?<![\w./-])(" + PAGE + r")(:" + LINES + r")(?!\w|:)")
 TEX_LINE = re.compile(r"[\w.-]+\.tex`?(?::\d+|[^.\n]{0,30}?\blines?\s+\d+)")
 PATH_LINE = re.compile(r"(?<![\w./@:-])(\w[\w./+@-]*\.\w+):(" + LINES + r")(?!\w|:)")
+PY_LINE = re.compile(r"(?<![\w./@:-])(\w[\w./+@-]*\.py):(" + LINES + r")(?!\w|:)")
+# the continuation of a pointer: `a.py:12` and `:30-40`
+CONTINUATION = re.compile(r"(?<=[`\s,(;\[])(:" + LINES + r")(?![\w:])")
+ENGINE_PAGE = re.compile(r"^docs/contracts/engine/[^/]+\.md$")
 BEGIN = re.compile(r"<!--\s*([\w-]+):begin\s*-->")
 END = re.compile(r"<!--\s*([\w-]+):end\s*-->")
 MARKER = re.compile(r"<!--\s*pointer-ok:[^>]*-->")
@@ -45,6 +55,8 @@ FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 HEADING = re.compile(r"^ {0,3}#{1,6}(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$")
 # where a line pointer is allowed: the pages, the changelog fragments, the baked trees
 LINE_PTR_FREE = ("docs/", "changes/", "data/derived/")
+ENGINE_HINT = ("the engine is not tracked here and a line goes stale at every release; "
+               "write <path>.py :: <symbol> (Class.method, several symbols separated by commas)")
 
 
 def tracked() -> list[str]:
@@ -140,9 +152,21 @@ def main() -> int:
         markdown = rel.endswith(".md")
         in_docs_page = markdown and rel.startswith("docs/")
         free = rel == "CHANGELOG.md" or rel.startswith(LINE_PTR_FREE)
+        engine_page = bool(ENGINE_PAGE.match(rel))
         block = ""
+        fence = ""
         for no, line in enumerate(text.split("\n"), 1):
             line = line.rstrip("\r")
+            fenced = bool(fence)
+            f = FENCE.match(line)
+            if f:
+                mark = f.group(1)
+                if not fence:
+                    fence = mark
+                    fenced = True
+                elif mark[0] == fence[0] and len(mark) >= len(fence) and not line.strip(" `~"):
+                    fence = ""
+                    fenced = True
             opened = BEGIN.search(line)
             closed = END.search(line)
             inside = bool(block) or bool(opened)
@@ -177,6 +201,13 @@ def main() -> int:
                     total = line_count(body)
                     if any(n > total or n < 1 for n in numbers(m.group(2))):
                         findings.append(f"{rel}:{no}: {target}:{m.group(2)}: the file has {total} lines")
+            if engine_page and not fenced:
+                for m in PY_LINE.finditer(line):
+                    if resolve(m.group(1)) is None:
+                        findings.append(f"{rel}:{no}: {m.group(1)}:{m.group(2)}: {ENGINE_HINT}")
+                if ".py" in line:
+                    for m in CONTINUATION.finditer(line):
+                        findings.append(f"{rel}:{no}: {m.group(1)}: the continuation of a line pointer; {ENGINE_HINT}")
     for f in findings:
         print(f)
     if findings:
