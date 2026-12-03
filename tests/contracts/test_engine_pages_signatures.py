@@ -316,3 +316,28 @@ def test_adversarial_the_named_constant_form_is_accepted_when_equal():
     folder = PAGES
     found = classify(folder)["differs"]
     assert not any("exposure_band" in f or "deadline_days" in f or "next_dates" in f or "build_report" in f for f in found), found
+
+
+def duplicate_sections(folder: Path) -> list[str]:
+    """Sections whose headings resolve to one engine function or class (a package re-export and its defining module)."""
+    seen: dict[int, list[str]] = {}
+    for page, _, dotted, _ in sections(folder):
+        obj = lookup(dotted)
+        if inspect.isfunction(obj) or inspect.isclass(obj):
+            seen.setdefault(id(obj), []).append(f"{page}:{dotted}")
+    return [" and ".join(v) for v in seen.values() if len(v) > 1]
+
+
+def test_a_page_keeps_one_section_per_engine_object():
+    assert duplicate_sections(PAGES) == []
+
+
+def test_adversarial_a_re_export_section_beside_its_defining_section_is_found(tmp_path):
+    folder = _copy_pages(tmp_path)
+    page = folder / "regulatory-api.md"
+    text = page.read_text(encoding="utf-8")
+    heading = "### `riskvalidation.regulatory.irb.capital_requirement`"
+    assert heading in text
+    page.write_text(text + NL + heading.replace("regulatory.irb.", "regulatory.") + NL + NL + FENCE + "python" + NL
+                    + "def capital_requirement(asset_class: str) -> None: ..." + NL + FENCE + NL, encoding="utf-8", newline="\n")
+    assert any("regulatory.capital_requirement" in d for d in duplicate_sections(folder))
