@@ -963,6 +963,14 @@ def anderson_darling_w2(pits: np.ndarray) -> float: ...
 - Invariants: `W^2 = -n - sum_{k=1}^n (2k - 1) / n [ln F(x_k) + ln(1 - F(x_{n+1-k}))]` of the ordered PITs `x_k` (Anderson and Darling; Formenti et al., arXiv 1505.04593, equation 2) with `F(x) = x` the uniform CDF; the value does not depend on the order of the input; nonnegative. `ValueError("pits must lie strictly inside (0, 1)")` for a value at or outside 0 or 1. Source: `validation/ccr.py :: anderson_darling_w2`.
 - Golden (recomputed by calling the engine): `[0.1, 0.5, 0.9]` gives `0.2725528`; `[0.25, 0.5, 0.75]` gives `0.2694308`; the 100 PITs `k / 101`, `k = 1..100`, give `0.0292126`; `[0.0, 0.5]` raises `ValueError`.
 
+Equation (technical report, `12-ccr.tex`, subsubsection "The exposure backtest"; the second expression of the numbered equation of the probability integral transform and the Anderson-Darling distance, which this page shows in the part each function implements). The Anderson-Darling distance of the $`n`$ transforms $`F(x_1),\dots,F(x_n)`$ ordered increasingly is
+
+```math
+W^2=-n-\sum_{k=1}^{n}\frac{2k-1}{n}\Big[\ln F(x_k)+\ln\big(1-F(x_{n+1-k})\big)\Big]
+```
+
+If the model matches the realised values the transforms are uniform. Mapping: the entries of `pits` are the transforms $`F(x_k)`$ themselves (the Invariants line writes the ordered values as $`x_k`$ with $`F(x)=x`$), so $`F(x_k)`$ is the $`k`$-th smallest entry of `pits`, $`n`$ is `len(pits)` and $`W^2`$ is the return; a transform at 0 or 1 makes a logarithm undefined, which is the refusal "pits must lie strictly inside (0, 1)". The sum does not depend on the order of the input because the function sorts it. The golden for `[0.25, 0.5, 0.75]` is the equation at the stated inputs ($`n=3`$).
+
 ### `riskvalidation.validation.ccr.pit_from_simulated`
 
 ```python
@@ -972,6 +980,14 @@ def pit_from_simulated(realised: np.ndarray, simulated: np.ndarray) -> np.ndarra
 - Units: `realised` (N,) money and `simulated` (N, P) the simulated sample of each realised value (one row per value); the result (N,) in (0, 1).
 - Invariants: `PIT = (i + 1) / (P + 2)` with `i` the number of simulated values strictly below the realised one, so `1 / (P + 2)` below the whole sample and `(P + 1) / (P + 2)` above it: never 0 or 1, so `anderson_darling_w2` accepts it (Formenti et al., arXiv 1505.04593; the page's addendum R5). `ValueError("simulated must have one row per realised value (N), got M")` for a row count that differs. Source: `validation/ccr.py :: pit_from_simulated`.
 - Golden (recomputed by calling the engine): four identical simulated rows `[1, 2, 3, 4]` (`P = 4`) and `realised = [0.5, 2.5, 4.5, 2.0]` give `[1/6, 1/2, 5/6, 1/3]`, that is `[0.1666667, 0.5, 0.8333333, 0.3333333]` (strictly-below counts `0, 2, 4, 1`); two realised values against four rows raise `ValueError`.
+
+Equation (technical report, `12-ccr.tex`, subsubsection "The exposure backtest"; the first expression of the numbered equation of the probability integral transform and the Anderson-Darling distance). For $`P`$ simulated values $`\hat r^{(1)}\lt \dots\lt \hat r^{(P)}`$ and a realised value $`r`$, the probability integral transform is
+
+```math
+F(r)=\begin{cases}\frac{1}{P+2},&r\lt \hat r^{(1)}\\[2pt]\frac{i+1}{P+2},&\hat r^{(i)}\lt r\lt \hat r^{(i+1)}\\[2pt]\frac{P+1}{P+2},&r\gt \hat r^{(P)}\end{cases}
+```
+
+Mapping: $`P`$ is the number of columns of `simulated`, $`\hat r^{(i)}`$ is the $`i`$-th smallest entry of a row of `simulated`, $`r`$ is the entry of `realised` for that row and $`F(r)`$ is the entry of the result; the engine counts the simulated values strictly below $`r`$ and writes the three cases as one, $`(i+1)/(P+2)`$ with $`i`$ that count, which is `PIT` of the Invariants line. The report states the three cases for $`r`$ strictly between order statistics; the fourth value of the golden, a realised value equal to the second simulated value, is the engine's strict count and is not one of the report's cases. The other three goldens, $`1/6`$, $`1/2`$ and $`5/6`$, are the cases below the sample, between two values and above the sample at the stated inputs ($`P=4`$).
 
 ### `riskvalidation.validation.ccr.CriticalValues`
 
