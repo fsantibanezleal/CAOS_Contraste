@@ -20,3 +20,9 @@ The verdict of this feature is generated, never written by hand: every requireme
 row, with its gate and the gate's result in the release run, in [`../release-1-0/verdict.md`](../release-1-0/verdict.md) (filter the
 `feature` column by `units`). While the folder says `Status: planned`, its gates read absent and the verdict is NOT CONVERGED, so the
 folder enters the product with T1 and is live by the 1.01.000 release run.
+
+## Follow-up of the reviews
+
+| Task | What | Depends on | Size |
+|---|---|---|---|
+| E0-z | The second review of unit E0 (findings G2 to G7): `absent_ok` and the C11 full-bake check, the bound on `slack`, the C03 count domain, the one C18 pair, the C06 row left as the schema allows, `run.py restore-snapshot` (CT-2427 to CT-2430, CT-2423 to CT-2425 amended); the staged manifests (G1) are `82afaadc` | E0-y | M15 T3 follow-up, no sizing row changes |

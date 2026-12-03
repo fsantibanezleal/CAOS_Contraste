@@ -411,12 +411,12 @@ Decided by the main session on 2026-11-29 and built in this unit; the re-bake of
 |---|---|---|---|
 | C05 | `c05-golden-published` | `scalar` per cell (`group_by`), unit percent as printed: the printed tables run from 0.03 to 13.14, so one widened range over the 204 cells would be too wide to see a unit error | 1 |
 | C06 | `c06-term-structure-cumulative`, `-marginal`, `-hazard`, `c06-account-origination`, `c06-account-current` | `bound` [0, 1]: a projected PD curve has no realised counterpart (the backtest pairs cover the rows that do) | 6 each |
-| C03 | `c03-sequential-defaults` | `scalar` per vintage with `slack` 9 and its reason (see below) | 5 |
+| C03 | `c03-sequential-defaults` | `scalar` per vintage with `slack` 9 and its reason, domain `[0, null]` (a count; E0-z G4) | 5 |
 | C08 | `c08-downturn-lgd` | `scalar` per row: one downturn LGD repeated in every row, each against its own realised crisis LGD (a `series` reports a constant prediction) | 6 |
 | C11 | `c11-conformal-var`, `c11-conformal-es`; withheld `c11-withheld-conformal-var`, `-es` | `series` against the realised loss (file pairs on the two published windows, in memory on the four withheld) | 2 each, 4 each |
 | C12 | `c12-discounted-expected-exposure`, `c12-eepe`, `c12-cva`, `c12-dim` | `series` (exposure, DIM) and `scalar` (EEPE, CVA) against the ORE run, domain [0, null]; DIM only in `with-im.json` | 5, 5, 5, 1 |
 | C17 | `c17-capital-quantile-summary`, `c17-calibration-fit` | as above | 4 each |
-| C18 | `c18-rosenberg-schuermann-low`, `-high` | `scalar` against each end of the published range, not a `bound`: a case value outside the published range is a finding of the case, not a unit error | 1 each |
+| C18 | `c18-rosenberg-schuermann` | `scalar` against the high end (0.40) of the published range with `slack` 2 (range [-0.4, 1.2]), not a `bound`: a case value outside the published range, a negative overestimate or a value several times the published one is a finding of the case, not a unit error (E0-z G5: it replaced `-low` and `-high`, whose ranges [0, 0.6] and [0, 0.8] would have refused those findings) | 1 |
 | regulatory | `regulatory-official-examples` | `series` per example (`group_by`), see below | 1 |
 
 - **The regulatory document** has the case id `regulatory` (the bake judges `regulatory/calculators.json` under that id) and
@@ -427,7 +427,7 @@ Decided by the main session on 2026-11-29 and built in this unit; the re-bake of
   `maturity_factor` and `pfe` (example 5); the two output-floor examples publish all their outputs
   (`test_each_regulatory_example_names_its_outputs_without_a_published_value`).
 - **The pair model gains `slack`** (decision of 2026-12-03). A `series` or `scalar` pair may declare `slack` k (a finite number of at least 1,
-  default 1) that multiplies the widening: `[lo - k span, hi + k span]`, `[t - k|t|, t + k|t|]`, `zero_scale` times k. A `slack` above 1
+  default 1) that multiplies the widening: `[lo - k span, hi + k span]`, `[t - k|t|, t + k|t|]`, `zero_scale` times k. A `slack` is at most 10 (E0-z G3: one entry cannot switch the range rule off; the loader refuses a larger one, and a test lists every pair that declares one: C03 9, C18 2). A `slack` above 1
   needs a `slack_reason` and a `slack_reason` needs a `slack` above 1 (the loader refuses one without the other); a `binary` or `bound`
   pair refuses both keys. The gate stays loose and about units: a method may be badly wrong and be reported as badly wrong, and an honest
   inaccurate prediction is never refused. Two uses of the word are kept apart: `RANGE_SLACK` is the default one full range, `slack` is a pair's
@@ -483,3 +483,48 @@ manifest field means one re-bake of the 21 manifests: it is the single re-bake o
 ## The web side of the manifest block
 
 The web declares the block `contract.units` in `frontend/src/lib/contract.types.ts` (`MANIFEST.contract` is a map of source summaries with the one named key `units`, whose kind `CONTRACT_UNITS` lists its keys and marks `withheld` and `bake_only` optional) and holds it against the schema file in both directions in `frontend/src/lib/contract.test.ts`, so a block the pipeline writes and the web does not declare, or the reverse, fails there. Where the web lists the sources of a case (the evidence line of the Findings view, the sources note of the Context view) it reads `contractSources(manifest)`, every key of `contract` but `units`; `unitsVerdict(manifest)` gives the verdict or null for a manifest baked before the gate. The web does not show the verdict to a reader in this release step: where it is shown is a later unit's decision, and a manifest with or without the block renders the same text (`frontend/src/workbench/manifest-units.test.tsx`).
+
+### After the second review of the unit (unit E0-z, 2026-12-03): the findings G2 to G7
+
+The second review (`wip/contraste/review-e0-fixes-2026-12-03.md` in the coordination repository) read the fixes of the first with planted
+documents. G1 (cases baked at the same time lost their staged manifests) is the staging fix of `82afaadc`; the other six are here.
+
+- **A null container is a stated absence only where a pair declares it** (G2, narrows "A null container is a stated absence" above). The
+  gate counts, per pair and per file, the bindings of the prediction that reached an explicit null container and the ones that reached a
+  value (a leaf, null or not). Some null among judged ones: `missing_prediction` for the null ones, as before (C04 `moodys.json`
+  `outputs.pd.d4` and `.keep`, C17 `xi-1-1.json` `sla_mean_corrected`, by design). EVERY binding null, which is what a defect that nulled
+  every value leaves (planted: a C04 `sp.json` with all four PD definitions null; a C11 window with `outputs.conformal: null`): the pair raises
+  the error it raised before the rule, "resolves to nothing", unless it declares `absent_ok: true` with a non-empty `absent_reason`. The rule
+  holds per method map (all methods null raises, one among ten is an advisory) and per group (`group_by`: every group null raises). A withheld
+  pair judged in memory follows the same rule on the in-memory view. The loader refuses one key without the other, and `absent_ok` other
+  than `true`. The error is a plain `UnitGateError` (the gate cannot read the document), so at the bake the schema names the defect first when it can.
+  Only the four C11 conformal pairs declare it: a partial bake (a subset of windows or models, as the tests run) builds no wrapped forecasts
+  and writes `outputs.conformal: null`, a full bake always builds them. To close the hole that declaration leaves, `cases/c11/bake.py` refuses a
+  FULL bake (every window, the three wrapped models among its models: the condition under which it computes `wrapped`) whose window document
+  has no conformal block, naming the window, after the documents are built and before the windows are written (the models document is
+  written earlier, and the case guard restores the folder).
+- **Slack, count and C18** (G3, G4, G5): see the pair table and the slack bullet above. The C18 range [-0.4, 1.2] takes the committed 0.3376, a negative
+  overestimate and a value of 1.0, and refuses 33.76 (percent).
+- **G6, left as it is**: the C06 outputs schema declares `predicted_cumulative_pd` as `{"type": "number", "exclusiveMinimum": 0,
+  "exclusiveMaximum": 1}` in both `c06LifetimeBacktest.rows[]` (`docs/contracts/schemas/c06/variant-reporting-date.schema.json` lines 1140 to
+  1144) and `c06DecileCalibration.rows[]` (lines 1460 to 1464), with no null alternative, so a null prediction cannot be written beside
+  its `reason` without a schema change, which this unit does not make. The refusal of F12 stays (`cases/c06/backtest._no_prediction`). The day the
+  schema takes a null there, the row writes `None` with its reason and the gate records `missing_prediction`.
+- **Putting a kept snapshot back** (G7). `python data-pipeline/run.py restore-snapshot <snapshot folder> [--output <root>] [--force]`
+  (`pipeline.restore_snapshot`). Procedure after a bake killed outright (the bake logged the snapshot and this command when it took the snapshot):
+  1. Stop every bake of the case (the check below is a guard, not a substitute). Export `CAOS_TEMP_ROOT` as the bake had it.
+  2. Run the command with the snapshot folder `<CAOS_TEMP_ROOT>/bake-snapshots/<case>-<pid>-<8 hex>` and the bake's `--output` (none for the
+     committed `data/derived`). A bake killed after it rewrote an artifact leaves a file newer than the snapshot, so the command refuses
+     and says so; add `--force` once the process is dead.
+  3. It checks: the path is a folder directly inside `bake-snapshots`; the name parses as `<case>-<process id>-<8 hex digits>`; the case is a built
+     case of the registry; the output root exists and `<root>/<case>` is a folder directly under it (a link or junction to elsewhere is refused);
+     no file of that folder is newer than the newest file of the snapshot (unless `--force`). Nothing is touched on a refusal.
+  4. It copies the snapshot to `<root>/.restore/<case>`, verifies the copy file by file (names, sizes, SHA-256 of the bytes), swaps it for the
+     folder, verifies the folder again, and only then removes the snapshot and the staging folder. A failed check keeps the snapshot and says so.
+     It prints what it restored (case, files, bytes, snapshot and target). The manifests are not part of a snapshot: after a restore, `git status`
+     on `data/derived/manifests` tells whether the kill came during the move of the manifest.
+  The bake's error and log lines that name a snapshot (the log line at the snapshot, the error of a failed restore) state this command with
+  the snapshot and the output root.
+- **Counts of `scripts/check_units.py`**: before this unit 22 cases, 142 documents, 242 pair checks, 73 advisories, 0 blocking; after, 22 cases,
+  142 documents, 241 pair checks (the two C18 pairs became one, and each judged the one file), 73 advisories (the three by-design ones among
+  them), 0 blocking.
