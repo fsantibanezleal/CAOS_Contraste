@@ -43,15 +43,15 @@ def test_c27_m1_a_title_rounds_half_up_as_the_views_do() -> None:
 def test_c27_m5_an_engine_study_text_groups_its_thousands_and_spaces_a_spanish_percent() -> None:
     s = SimpleNamespace(label="2000 days at 10%", null_text="independent hits at 5%", alternative_text="1500 days at 5%")
     t = studies.study_texts(s, 0)
-    assert t["label"] == {"en": "2,000 days at 10%", "es": f"2.000 días al 10{NBSP}%"}
-    assert t["alternative"]["en"] == "1,500 days at 5%"
+    assert t["label"] == {"en": f"2,000 days at 10{NBSP}%", "es": f"2.000 días al 10{NBSP}%"}
+    assert t["alternative"]["en"] == f"1,500 days at 5{NBSP}%"
     assert t["null"]["es"] == f"excedencias independientes al 5{NBSP}%"
 
 
 def test_c27_m13_no_nested_parenthesis_after_a_test_name() -> None:
     s = SimpleNamespace(label="60 years at the 95% level", null_text=None, alternative_text="60 years at the 95% level")
     t = studies.row_label("portfolio.tail_backtest", s, 0, 2)
-    assert t["en"] == "Tail back-test (LHP quantile), 60 years at the 95% level"
+    assert t["en"] == f"Tail back-test (LHP quantile), 60 years at the 95{NBSP}% level"
     assert ") (" not in t["es"]
 
 

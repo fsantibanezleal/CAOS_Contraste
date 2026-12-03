@@ -322,12 +322,12 @@ def build_book(seed: int, spec: VariantSpec, uf_value: float) -> Book:
     fl = p["ur_floating_share"]
     # ---- assets, CLP
     add("CLP", "CLP-CASH", "CLP cash and Central Bank deposits", "Caja y depósitos en el Banco Central en pesos", "asset", "cash", "none",
-        f"synthetic: {asm.CASH_SHARE_OF_ASSETS:.0%} of total assets (assumption); overnight", cash, "overnight", {"kind": "floating", "margin": "cash"})
+        f"synthetic: {tx.percent(asm.CASH_SHARE_OF_ASSETS, 0, lang='en')} of total assets (assumption); overnight", cash, "overnight", {"kind": "floating", "margin": "cash"})
     add("CLP", "CLP-IBK", "CLP loans to banks", "Adeudado por bancos en pesos", "asset", "loans-floating", "none",
         f"{cmf}: Adeudado por Bancos; {syn}", ibk, "one_month", {"kind": "floating", "margin": "interbank"})
     com_clp = com * (1.0 - uf["commercial"])
     add("CLP", "CLP-COM-F", "CLP commercial loans, floating", "Créditos comerciales en pesos, tasa variable", "asset", "loans-floating", "none",
-        f"{cmf}: Comercial, scaled with the C07 book; {syn}; floating share {asm.COMMERCIAL_FLOATING_SHARE:.0%} synthetic",
+        f"{cmf}: Comercial, scaled with the C07 book; {syn}; floating share {tx.percent(asm.COMMERCIAL_FLOATING_SHARE, 0, lang='en')} synthetic",
         com_clp * asm.COMMERCIAL_FLOATING_SHARE, "reprice_3m", {"kind": "floating", "margin": "commercial_floating"})
     add("CLP", "CLP-COM-X", "CLP commercial loans, fixed", "Créditos comerciales en pesos, tasa fija", "asset", "loans-fixed", "none",
         f"{cmf}: Comercial, scaled with the C07 book; {syn}", com_clp * (1.0 - asm.COMMERCIAL_FLOATING_SHARE), "com_fixed",

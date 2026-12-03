@@ -184,7 +184,7 @@ def floor_block(data: LevelData, preds: dict[str, np.ndarray]) -> dict[str, Any]
         rows.append({"facility_class": item, "sa_ccf": float(sa), "reference": ref, "n": int(pred.size),
                      "share_binding": float(bite.share_binding), "mean_ead_before": float(bite.mean_before),
                      "mean_ead_after": float(bite.mean_after)})
-    return {"currency": PARAMS["currency"], "rule": T("On-balance amount + 50% of the off-balance exposure at the SA CCF (CRE32.36, CRE32.64)",
+    return {"currency": PARAMS["currency"], "rule": T("On-balance amount + 50\u00a0% of the off-balance exposure at the SA CCF (CRE32.36, CRE32.64)",
                   "Monto en balance + 50 % de la exposición fuera de balance al CCF del método estandarizado (CRE32.36, CRE32.64)"),
             "off_balance_share": 0.5, "rows": rows}
 

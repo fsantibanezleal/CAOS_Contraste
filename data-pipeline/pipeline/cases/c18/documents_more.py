@@ -37,10 +37,14 @@ def aggregation_document(core: Core) -> dict[str, Any]:
     total = base.block["headline"]["capital_clp_m"]
     impact = {
         "capital_simple_sum": {"value": total, "unit": "CLP millions", "label": T("Headline capital: the simple sum of the four marginals")},
-        "cet1_ratio_end_stress": {"value": a.cet1_clp_m / a.rwa_clp_m, "unit": "share of RWA",
-                                  "label": T("CET1 ratio at the jump-off (this variant runs the baseline aggregation, not a stress)")},
-        "oi_headroom_min": {"value": (a.cet1_clp_m + a.at1_clp_m + a.t2_clp_m) / a.rwa_clp_m - core.target.rv.oi, "unit": "share of RWA",
-                            "label": T("Headroom of the PE ratio over the internal target at the jump-off")},
+        # a value this variant did not compute is stated missing with its reason, never a placeholder number (R4 E13, ruling 12): the
+        # jump-off ratio the variant used to carry here was not an end-of-stress value; the impact item's value is nullable already
+        "cet1_ratio_end_stress": {"value": None, "unit": "share of RWA",
+                                  "label": T("Not computed in this variant: it runs the baseline aggregation, not a stress path, so there is no end-of-stress CET1 ratio",
+                                             "No se calculó en esta variante: corre la agregación base, no una trayectoria de estrés, de modo que no hay razón CET1 al final del estrés")},
+        "oi_headroom_min": {"value": None, "unit": "share of RWA",
+                            "label": T("Not computed in this variant: it runs the baseline aggregation, not a stress path, so there is no minimum headroom over the internal target",
+                                       "No se calculó en esta variante: corre la agregación base, no una trayectoria de estrés, de modo que no hay holgura mínima sobre la meta interna")},
         "p2g_proxy": {"value": None, "unit": "share of RWA", "label": T("Not computed in this variant (it runs the aggregation only)")}}
     band = {r["method"] if r["method"] != "t-copula" else f"t-{r['nu']}": r["capital_clp_m"] for r in base.block["band"]}
     gauss, worst, lower = band["gaussian-copula"], band["worst-case"], band["lower-bound"]
@@ -49,17 +53,17 @@ def aggregation_document(core: Core) -> dict[str, Any]:
     findings = [
         {"id": "headline-simple-sum", "severity": "S4", "status": "open", "evidence": ["aggregation.simple_sum_and_variance_covariance"],
          "title": T(f"The headline capital is the simple sum, CLP {total:,.0f} million. The dependence band runs from CLP {lower:,.0f} million (best case) to CLP {worst:,.0f} "
-                    f"million (worst case); the Gaussian copula figure is {1 - gauss / total:.1%} below the sum and is information, not capital.",
+                    f"million (worst case); the Gaussian copula figure is {tx.percent(1 - gauss / total, 1, lang='en')} below the sum and is information, not capital.",
                     f"El capital principal es la suma simple, CLP {P.es(total, ',.0f')} millones. La banda de dependencia va de CLP {P.es(lower, ',.0f')} millones (mejor caso) a CLP {P.es(worst, ',.0f')} "
-                    f"millones (peor caso); la cifra de la cópula gaussiana está {P.es(1 - gauss / total, '.1%')} bajo la suma y es información, no capital.")},
+                    f"millones (peor caso); la cifra de la cópula gaussiana está {tx.percent(1 - gauss / total, 1, lang='es')} bajo la suma y es información, no capital.")},
         {"id": "model-risk", "severity": "S3", "status": "open", "evidence": ["aggregation.copula_choice_sensitivity"],
-         "title": T(f"The aggregation model moves the figure by up to {am:.1%} over the Gaussian copula (the Barrieu and Scandolo add-on): sensitivity information for the "
+         "title": T(f"The aggregation model moves the figure by up to {tx.percent(am, 1, lang='en')} over the Gaussian copula (the Barrieu and Scandolo add-on): sensitivity information for the "
                     "validator, never capital.",
-                    f"El modelo de agregación mueve la cifra hasta {P.es(am, '.1%')} sobre la cópula gaussiana (el recargo de Barrieu y Scandolo): información de sensibilidad para el "
+                    f"El modelo de agregación mueve la cifra hasta {tx.percent(am, 1, lang='es')} sobre la cópula gaussiana (el recargo de Barrieu y Scandolo): información de sensibilidad para el "
                     "validador, nunca capital.")},
         {"id": "rosenberg-schuermann-reference", "severity": "S4", "status": "open", "evidence": ["aggregation.rosenberg_schuermann_reference"],
-         "title": T(f"The additive approximation exceeds the Gaussian copula figure by {over:.1%}; the published range of 30 to 40 percent is a reference and no gate.",
-                    f"La aproximación aditiva excede la cifra de la cópula gaussiana en {P.es(over, '.1%')}; el rango publicado de 30 a 40 por ciento es una referencia y no una barrera.")}]
+         "title": T(f"The additive approximation exceeds the Gaussian copula figure by {tx.percent(over, 1, lang='en')}; the published range of 30 to 40 percent is a reference and no gate.",
+                    f"La aproximación aditiva excede la cifra de la cópula gaussiana en {tx.percent(over, 1, lang='es')}; el rango publicado de 30 a 40 por ciento es una referencia y no una barrera.")}]
     return {"outputs": plain(outputs), "tests": rows, "impact": impact, "findings": findings}
 
 
@@ -82,8 +86,8 @@ def reverse_finding_title(names: list[str], names_es: list[str], x: Any, distanc
     is written with its exponent, not as "0.0%" (m4)."""
     small = p < 1e-3
     # the exponent upper case, as the views write it ("2.4E-15"); both factors carry their unit, points (U16-R4 c23 m11)
-    p_en = f"{p:.1E}" if small else tx.percent(p, 1, lang="en")
-    p_es = P.es_num(f"{p:.1E}") if small else tx.percent(p, 1, lang="es")
+    p_en = tx.scientific(p, 2, lang="en") if small else tx.percent(p, 1, lang="en")
+    p_es = tx.scientific(p, 2, lang="es") if small else tx.percent(p, 1, lang="es")
     sx = [f"{'+' if v >= 0 else '-'}{tx.number(abs(v), 2, lang='en')}" for v in x[:2]]
     sx_es = [f"{'+' if v >= 0 else '-'}{tx.number(abs(v), 2, lang='es')}" for v in x[:2]]
     return T(f"On the labelled PPNR path, the most plausible scenario that takes CET1 to the legal minimum stack shifts {names[0]} by {sx[0]} points and the {names[1]} by "

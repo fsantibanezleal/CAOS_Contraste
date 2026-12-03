@@ -28,5 +28,5 @@ def test_n4_the_momentum_title_keeps_one_decimal_as_its_evidence_does() -> None:
     out = json.loads((DERIVED / "momentum.json").read_text(encoding="utf-8"))["outputs"]
     rate = next(s for s in out["simulations"] if s["key"] == "rating.time_homogeneity@alpha0.125")["rates"]["p<0.05"]["rate"]
     t = _titles("momentum")["F-MOMENTUM-TESTS"]
-    assert f"by time homogeneity in {100 * rate:.1f}%" in t["en"], t["en"]
+    assert f"by time homogeneity in {100 * rate:.1f} %" in t["en"], t["en"]
     assert f"la homogeneidad temporal en {100 * rate:.1f}".replace(".", ",") + " %" in t["es"], t["es"]

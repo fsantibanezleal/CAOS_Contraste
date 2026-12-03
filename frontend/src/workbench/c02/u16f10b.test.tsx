@@ -22,8 +22,8 @@ const h2cells = () => committedDoc<VariantArtifact<Outputs>>('C02', 'h2').output
 // the producer's texts (data-pipeline/pipeline/cases/c02/conventions.py parameters(), models.py ENGINE_TEXT)
 const UNIT = { en: 'AUC points', es: 'puntos de AUC' };
 const BASIS = {
-  en: 'Train minus test AUC gap beyond which the overfit flag is raised (06 C.7 l.1016-1018 gives no value); about 1.5 to 3 standard errors of an AUC on the Polish holdouts (271 to 515 events per file), approved as a named convention',
-  es: 'Brecha entre el AUC de entrenamiento y el de prueba sobre la cual se levanta la alerta de sobreajuste (06 C.7 l.1016-1018 no da un valor); entre 1,5 y 3 errores estándar de un AUC en las muestras reservadas polacas (271 a 515 eventos por archivo), aprobada como convención con nombre',
+  en: 'Train minus test AUC gap beyond which the overfit flag is raised (dossier 06 C.7 l.1016-1018 gives no value); about 1.5 to 3 standard errors of an AUC on the Polish holdouts (271 to 515 events per file), approved as a named convention',
+  es: 'Brecha entre el AUC de entrenamiento y el de prueba sobre la cual se levanta la alerta de sobreajuste (dossier 06 C.7 l.1016-1018 no da un valor); entre 1,5 y 3 errores estándar de un AUC en las muestras reservadas polacas (271 a 515 eventos por archivo), aprobada como convención con nombre',
 };
 const ENGINE_ES: Record<string, string> = {
   own: 'propio',

@@ -238,7 +238,7 @@ export function C18VariantsTable({ variants, aggregation, reverse, onPick, curre
             {reverse ? (
               <tr data-variant={reverse.variant_id} className={reverse.variant_id === current ? 'ct-current' : undefined}>
                 <td className="ct-text">
-                  <button type="button" className="ct-linkbutton" onClick={() => onPick(reverse.variant_id)}>{pick(variantName('C18', reverse.variant_id) ?? { en: 'Reverse stress', es: 'Tensión inversa' }, lang)}</button>
+                  <button type="button" className="ct-linkbutton" onClick={() => onPick(reverse.variant_id)}>{pick(variantName('C18', reverse.variant_id) ?? { en: 'Reverse stress', es: 'Estrés inverso' }, lang)}</button>
                 </td>
                 {/* the reverse document carries the headline capital of the case, the simple sum (U16-R4 c22 M2: called not computed) */}
                 <td>{maybe(reverse.impact.capital_simple_sum.value, (x) => cell(x, lang), nope)}</td>

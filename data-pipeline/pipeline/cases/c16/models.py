@@ -143,7 +143,7 @@ def models_fit(report: Report, conv: dict, cal: dict[str, Any], generator: dict[
                 "sources": {"annex": "ECB LiST 2019 results annex", "n_banks_slide": 9, "median_slides": [15], "dossier": "dossier 05 E.1 line 240"},
                 "statement": txt("Reference points of the LiST 2019 stress test, not results of this model: 103 banks, median reported survival period 176 days "
                                  "under the Adverse and 122 days under the Extreme shock (results annex slides 9 and 15).",
-                                 "Puntos de referencia de la prueba de estrés LiST 2019, no resultados de este modelo: 103 bancos, periodo de supervivencia mediano "
+                                 "Puntos de referencia de la prueba de estrés LiST 2019, no resultados de este modelo: 103 bancos, período de supervivencia mediano "
                                  "informado de 176 días en el choque Adverso y 122 días en el Extremo (anexo de resultados, láminas 9 y 15).")},
             "calendar_note": txt("The rates are defined on the 2019 TARGET2 relevant-day calendar (125 relevant days in six months); the C16 ladder runs on the "
                                  "US business-day convention.",

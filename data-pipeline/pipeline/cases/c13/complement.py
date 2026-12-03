@@ -161,28 +161,28 @@ def hypothesis_block(flags: dict[str, Any], held_out: dict[str, Any], n_null: in
     # Two measures, each named with its statistic: the union of the three statistics (any of them past the threshold of the 1% family size,
     # the complement's headline) and the rolling-mean statistic alone at that same size (the statistic the plan's rule judges).
     reading = T(
-        f"The hypothesis {word['en']}. At a size of 1% for the union of the three statistics, the union flags the stale-volatility model in "
+        f"The hypothesis {word['en']}. At a size of 1\u00a0% for the union of the three statistics, the union flags the stale-volatility model in "
         f"{_p(union['rate'], 'en')} of {n:,} replications ({_p(union['ci_low'], 'en')} to {_p(union['ci_high'], 'en')}), with a false-alarm rate of "
         f"{_p(union_size['rate'], 'en')} on {nn:,} held-out exact-model replications ({_p(union_size['ci_low'], 'en')} to {_p(union_size['ci_high'], 'en')}); "
         f"the rolling-mean statistic alone, which the plan's rule judges, at the size each statistic then has, flags {_p(power['rate'], 'en')} "
         f"({_p(power['ci_low'], 'en')} to {_p(power['ci_high'], 'en')}) with a false-alarm rate of {_p(size['rate'], 'en')} "
-        f"({_p(size['ci_low'], 'en')} to {_p(size['ci_high'], 'en')}), and at 1% for each statistic {_p(plain['rate'], 'en')}; "
+        f"({_p(size['ci_low'], 'en')} to {_p(size['ci_high'], 'en')}), and at 1\u00a0% for each statistic {_p(plain['rate'], 'en')}; "
         f"the regulatory zone flags {_p(pla['rate'], 'en')}. The thresholds come from {n_null:,} independent null desk-years. "
         f"The plan asks for at least {_p(HOLDS_POWER, 'en')} at a size of at most {_p(SIZE, 'en')} and refutes below {_p(REFUTED_POWER, 'en')}.",
-        f"La hipótesis {word['es']}. Con un tamaño de 1 % para la unión de los tres estadísticos, la unión marca el modelo con volatilidad rezagada en "
+        f"La hipótesis {word['es']}. Con un tamaño de 1\u00a0% para la unión de los tres estadísticos, la unión marca el modelo con volatilidad rezagada en "
         f"{_p(union['rate'], 'es')} de {_n(n)} replicaciones ({_p(union['ci_low'], 'es')} a {_p(union['ci_high'], 'es')}), con una tasa de falsas alarmas de "
         f"{_p(union_size['rate'], 'es')} en {_n(nn)} replicaciones de reserva con el modelo exacto ({_p(union_size['ci_low'], 'es')} a {_p(union_size['ci_high'], 'es')}); "
         f"el estadístico de la media móvil solo, que la regla del plan juzga, con el tamaño que entonces tiene cada estadístico, marca {_p(power['rate'], 'es')} "
         f"({_p(power['ci_low'], 'es')} a {_p(power['ci_high'], 'es')}) con una tasa de falsas alarmas de {_p(size['rate'], 'es')} "
-        f"({_p(size['ci_low'], 'es')} a {_p(size['ci_high'], 'es')}), y con 1 % para cada estadístico {_p(plain['rate'], 'es')}; "
+        f"({_p(size['ci_low'], 'es')} a {_p(size['ci_high'], 'es')}), y con 1\u00a0% para cada estadístico {_p(plain['rate'], 'es')}; "
         f"la zona regulatoria marca {_p(pla['rate'], 'es')}. Los umbrales vienen de {_n(n_null)} años de mesa nulos independientes. "
         f"El plan pide al menos {_p(HOLDS_POWER, 'es')} con un tamaño de a lo sumo {_p(SIZE, 'es')} y la refuta bajo {_p(REFUTED_POWER, 'es')}.")
     return {
         "plan_id": PLAN_ID,
-        "statement": T("At a size of at most 1%, the complement flags the model that uses a 20-day-old volatility in at least 30% of "
-                       "replications, where the regulatory PLA flags none; refuted below 10%.",
-                       "Con un tamaño de a lo sumo 1 %, el complemento marca el modelo que usa una volatilidad de hace 20 días en al "
-                       "menos 30 % de las replicaciones, donde el PLA regulatorio no marca ninguna; se refuta bajo 10 %."),
+        "statement": T("At a size of at most 1\u00a0%, the complement flags the model that uses a 20-day-old volatility in at least 30\u00a0% of "
+                       "replications, where the regulatory PLA flags none; refuted below 10\u00a0%.",
+                       "Con un tamaño de a lo sumo 1\u00a0%, el complemento marca el modelo que usa una volatilidad de hace 20 días en al "
+                       "menos 30\u00a0% de las replicaciones, donde el PLA regulatorio no marca ninguna; se refuta bajo 10\u00a0%."),
         "statistic": "spearman_roll", "size_basis": "family-1pct-bonferroni",
         "power_threshold": HOLDS_POWER, "refuted_below": REFUTED_POWER, "size_limit": SIZE,
         "measured_power": power, "held_out_size": size, "pla_power": pla, "n_null_desk_years": n_null,
@@ -213,13 +213,13 @@ def finding(did: str, b: dict[str, Any]) -> dict[str, Any]:
     if did == "none":
         ok = fam["rate"] <= SIZE
         return {"id": "F-COMPLEMENT", "severity": "S4" if ok else "S3", "status": "accepted" if ok else "open", "evidence": ["market.pla_test"],
-                "title": T(f"With no deficiency the scale-and-level complement flags {pe(fam['rate'])} of {n:,} replications at a size of 1% "
+                "title": T(f"With no deficiency the scale-and-level complement flags {pe(fam['rate'])} of {n:,} replications at a size of 1\u00a0% "
                            f"(the regulatory PLA {pe(pla['rate'])}): its false-alarm rate",
-                           f"Sin deficiencia el complemento de escala y nivel marca {pn(fam['rate'])} de {_n(n)} replicaciones con un tamaño de 1 % "
+                           f"Sin deficiencia el complemento de escala y nivel marca {pn(fam['rate'])} de {_n(n)} replicaciones con un tamaño de 1\u00a0% "
                            f"(el PLA regulatorio {pn(pla['rate'])}): su tasa de falsas alarmas")}
     sev, status = ("S4", "accepted") if fam["rate"] >= 0.95 else (("S3", "open") if fam["rate"] >= 0.5 else ("S2", "open"))
     return {"id": "F-COMPLEMENT", "severity": sev, "status": status, "evidence": ["market.pla_test"],
             "title": T(f"The scale-and-level complement, added beside the PLA, flags the planted deficiency in {pe(fam['rate'])} of {n:,} replications "
-                       f"at a size of 1% (95% interval {pe(fam['ci_low'])} to {pe(fam['ci_high'])}); the regulatory PLA flags {pe(pla['rate'])}",
+                       f"at a size of 1\u00a0% (95\u00a0% interval {pe(fam['ci_low'])} to {pe(fam['ci_high'])}); the regulatory PLA flags {pe(pla['rate'])}",
                        f"El complemento de escala y nivel, agregado junto al PLA, marca la deficiencia sembrada en {pn(fam['rate'])} de {_n(n)} "
-                       f"replicaciones con un tamaño de 1 % (intervalo de 95 % {pn(fam['ci_low'])} a {pn(fam['ci_high'])}); el PLA regulatorio marca {pn(pla['rate'])}")}
+                       f"replicaciones con un tamaño de 1\u00a0% (intervalo de 95\u00a0% {pn(fam['ci_low'])} a {pn(fam['ci_high'])}); el PLA regulatorio marca {pn(pla['rate'])}")}

@@ -100,7 +100,7 @@ VARIANTS: tuple[dict[str, Any], ...] = (
                   "100, 400 y 300 deudores con 0, 2 y 1 incumplimientos; cada cota publicada recalculada.")},
     {"id": "ldp-sim-0", "kind": "ldp", "total": 0, "truth": "synthetic-known-truth",
      "title": _t("Generated year without defaults", "Año generado sin incumplimientos"), "short": _t("0 defaults", "0 incumpl."),
-     "regime": _t("A year of the Vasicek generator (true PDs 0.05%, 0.10%, 0.20%; correlation 12%) with no default.",
+     "regime": _t("A year of the Vasicek generator (true PDs 0.05\u00a0%, 0.10\u00a0%, 0.20\u00a0%; correlation 12\u00a0%) with no default.",
                   "Un año del generador de Vasicek (PD verdaderas 0,05 %, 0,10 %, 0,20 %; correlación 12 %) sin incumplimientos.")},
     {"id": "ldp-sim-1", "kind": "ldp", "total": 1, "truth": "synthetic-known-truth",
      "title": _t("Generated year with one default", "Año generado con un incumplimiento"), "short": _t("1 default", "1 incumpl."),
@@ -269,10 +269,10 @@ def _sp_golden(sp: Sp, year: int, appr: dict[str, dict[str, Any]], tests: list[d
     gap7 = max(abs(c["gap"]) - 1e-4 * abs(c["printed"]) for cells in t7.values() for c in cells)
     return {"table5": t5, "table6": t6, "table7": t7, "table7_p_values": t7p, "table8": t8, "table9_2009": t9,
             "max_gap_table7_pct_beyond_relative": max(gap7, 0.0),
-            "tolerances": {"table5": "one unit of the third decimal", "table6": "one unit of the fourth decimal plus 0.01% of the value",
-                           "table7": "one unit of the fourth decimal plus 0.01% of the value",
+            "tolerances": {"table5": "one unit of the third decimal", "table6": "one unit of the fourth decimal plus 0.01\u00a0% of the value",
+                           "table7": "one unit of the fourth decimal plus 0.01\u00a0% of the value",
                            "table7_p_values": "three Monte Carlo standard errors of a 2,000-sample run plus three of this run",
-                           "table8": "one unit of the printed precision", "table9": "0.2% (the paper's QMM solver offset)"}}
+                           "table8": "one unit of the printed precision", "table9": "0.2\u00a0% (the paper's QMM solver offset)"}}
 
 
 def _parity_sp(sp: Sp, m1: dict[str, Any]) -> dict[str, Any]:
@@ -526,10 +526,10 @@ def _ldp_impact(bounds: dict[str, Any], truth: tuple[float, ...] | None) -> dict
     def avg(pds) -> float:
         return float(np.sum(n * np.array([_irb_rw(p) for p in pds])) / n.sum())
 
-    out = {"rw_expert": {"value": avg(EXPERT_PD), "unit": "share of EAD", "label": _t("Average risk weight, expert PDs (floored at 0.05%)", "Ponderador medio, PD expertas (con piso 0,05 %)")},
-           "rw_independent_75": {"value": avg(bounds["independent"][k75]), "unit": "share of EAD", "label": _t("Average risk weight, most prudent at 75%", "Ponderador medio, más prudente al 75 %")},
-           "rw_correlated_75": {"value": avg(bounds["correlated"][k75]), "unit": "share of EAD", "label": _t("Average risk weight, most prudent at 75%, correlation 12%", "Ponderador medio, más prudente al 75 %, correlación 12 %")},
-           "rw_scaled_75": {"value": avg(bounds["scaled_upper_bound"][k75]["pd"]), "unit": "share of EAD", "label": _t("Average risk weight, scaled to the portfolio bound at 75%", "Ponderador medio, escalado a la cota de la cartera al 75 %")}}
+    out = {"rw_expert": {"value": avg(EXPERT_PD), "unit": "share of EAD", "label": _t("Average risk weight, expert PDs (floored at 0.05\u00a0%)", "Ponderador medio, PD expertas (con piso 0,05 %)")},
+           "rw_independent_75": {"value": avg(bounds["independent"][k75]), "unit": "share of EAD", "label": _t("Average risk weight, most prudent at 75\u00a0%", "Ponderador medio, más prudente al 75 %")},
+           "rw_correlated_75": {"value": avg(bounds["correlated"][k75]), "unit": "share of EAD", "label": _t("Average risk weight, most prudent at 75\u00a0%, correlation 12\u00a0%", "Ponderador medio, más prudente al 75 %, correlación 12 %")},
+           "rw_scaled_75": {"value": avg(bounds["scaled_upper_bound"][k75]["pd"]), "unit": "share of EAD", "label": _t("Average risk weight, scaled to the portfolio bound at 75\u00a0%", "Ponderador medio, escalado a la cota de la cartera al 75 %")}}
     if truth is not None:
         out["rw_truth"] = {"value": avg(truth), "unit": "share of EAD", "label": _t("Average risk weight, the true PDs", "Ponderador medio, las PD verdaderas")}
     return out
@@ -547,30 +547,30 @@ def _ldp_findings(v: dict[str, Any], d: tuple[int, ...], tests: list[dict[str, A
     below = [g for g, e, b in zip(LDP_GRADES, EXPERT_PD, bounds["scaled_upper_bound"][k75]["pd"], strict=True) if e < b]
     out.append({"id": "F-BELOW-BOUND", "severity": "S3" if below else "S4", "status": "open",
                 "evidence": ["design:pluto-tasche-section-5"],
-                "title": _t(f"The expert PDs lie below the most prudent calibration (scaled to the portfolio bound at 75%) in grades {', '.join(below) or 'none'}",
+                "title": _t(f"The expert PDs lie below the most prudent calibration (scaled to the portfolio bound at 75\u00a0%) in grades {', '.join(below) or 'none'}",
                             f"Las PD expertas quedan bajo la calibración más prudente (escalada a la cota de la cartera al 75 %) en los grados {', '.join(below) or 'ninguno'}")})
     if cp is not None:
         power = cp["tests"]["expert"]["vasicek_portfolio"]["reject_5"]
         size_j = cp["tests"]["true"]["jeffreys_portfolio"]["reject_5"]
         size_v = cp["tests"]["true"]["vasicek_portfolio"]["reject_5"]
         out.append({"id": "F-POWER", "severity": "S2", "status": "open", "evidence": ["design:known-truth-power"],
-                    "title": _t(f"Against a model at half the truth, the test that keeps its size (Vasicek binomial, {100 * size_v:.1f}% under the truth) rejects in {100 * power:.1f}% of the years at 5%: the battery cannot see the underestimation",
-                                f"Frente a un modelo a la mitad de la verdad, la prueba que mantiene su tamaño (binomial de Vasicek, {_es(100 * size_v, 1)} % bajo la verdad) rechaza en el {_es(100 * power, 1)} % de los años al 5 %: la batería no ve la subestimación")})
+                    "title": _t(f"Against a model at half the truth, the test that keeps its size (Vasicek binomial, {tx.percent(size_v, 1, lang='en')} under the truth) rejects in {tx.percent(power, 1, lang='en')} of the years at 5\u00a0%: the battery cannot see the underestimation",
+                                f"Frente a un modelo a la mitad de la verdad, la prueba que mantiene su tamaño (binomial de Vasicek, {tx.percent(size_v, 1, lang='es')} bajo la verdad) rechaza en el {tx.percent(power, 1, lang='es')} de los años al 5 %: la batería no ve la subestimación")})
         out.append({"id": "F-SIZE", "severity": "S3", "status": "open", "evidence": ["design:known-truth-size"],
-                    "title": _t(f"With correlated defaults the Jeffreys portfolio test rejects the true PDs in {100 * size_j:.1f}% of the years at 5% (the BCBS WP14 warning on correlation)",
-                                f"Con incumplimientos correlacionados la prueba de Jeffreys de la cartera rechaza las PD verdaderas en el {_es(100 * size_j, 1)} % de los años al 5 % (la advertencia del WP14 de BCBS sobre la correlación)")})
+                    "title": _t(f"With correlated defaults the Jeffreys portfolio test rejects the true PDs in {tx.percent(size_j, 1, lang='en')} of the years at 5\u00a0% (the BCBS WP14 warning on correlation)",
+                                f"Con incumplimientos correlacionados la prueba de Jeffreys de la cartera rechaza las PD verdaderas en el {tx.percent(size_j, 1, lang='es')} de los años al 5 % (la advertencia del WP14 de BCBS sobre la correlación)")})
         ratio = next(r for r in cp["coverage"]["independent"]["C"] if r["gamma"] == 0.75)["ratio_median"]
         sc = next(r for r in cp["coverage"]["scaled"]["C"] if r["gamma"] == 0.50)["coverage"]
         b50 = next(r for r in cp["coverage"]["independent"]["B"] if r["gamma"] == 0.50)["coverage"]
         out.append({"id": "F-CONSERVATISM", "severity": "S4", "status": "accepted", "evidence": ["design:known-truth-coverage"],
-                    "title": _t(f"From 75% up the one-year bounds cover the truth in every generated year, far above it (grade C at 75%: {ratio:.1f} times the true PD in the median year); at 50% a year without defaults puts grade B's bound just under its truth (coverage {100 * b50:.0f}%)",
-                                f"Desde el 75 % las cotas de un año cubren la verdad en todos los años generados, muy por encima (grado C al 75 %: {_es(ratio, 1)} veces la PD verdadera en el año mediano); al 50 % un año sin incumplimientos deja la cota del grado B justo bajo su verdad (cobertura {_es(100 * b50, 0)} %)")})
+                    "title": _t(f"From 75\u00a0% up the one-year bounds cover the truth in every generated year, far above it (grade C at 75\u00a0%: {ratio:.1f} times the true PD in the median year); at 50\u00a0% a year without defaults puts grade B's bound just under its truth (coverage {tx.percent(b50, 0, lang='en')})",
+                                f"Desde el 75 % las cotas de un año cubren la verdad en todos los años generados, muy por encima (grado C al 75 %: {_es(ratio, 1)} veces la PD verdadera en el año mediano); al 50 % un año sin incumplimientos deja la cota del grado B justo bajo su verdad (cobertura {tx.percent(b50, 0, lang='es')})")})
         out.append({"id": "F-SCALED-COVERAGE", "severity": "S3", "status": "open", "evidence": ["design:known-truth-coverage"],
-                    "title": _t(f"Scaled to the portfolio bound at a moderate 50% (the paper's proposal), grade C's estimate covers the truth in {100 * sc:.0f}% of the years",
-                                f"Escalada a la cota de la cartera a un moderado 50 % (la propuesta del artículo), la estimación del grado C cubre la verdad en el {_es(100 * sc, 0)} % de los años")})
+                    "title": _t(f"Scaled to the portfolio bound at a moderate 50\u00a0% (the paper's proposal), grade C's estimate covers the truth in {tx.percent(sc, 0, lang='en')} of the years",
+                                f"Escalada a la cota de la cartera a un moderado 50 % (la propuesta del artículo), la estimación del grado C cubre la verdad en el {tx.percent(sc, 0, lang='es')} de los años")})
     else:
         out.append({"id": "F-PAPER-DEVIATIONS", "severity": "S4", "status": "accepted", "evidence": ["design:pluto-tasche-deviations"],
-                    "title": _t("The paper's Tables 4 (75%), 8, 12 and 13 to 14 deviate from their exact values; the golden table names each cell",
+                    "title": _t("The paper's Tables 4 (75\u00a0%), 8, 12 and 13 to 14 deviate from their exact values; the golden table names each cell",
                                 "Las tablas 4 (75 %), 8, 12 y 13 a 14 del artículo se apartan de sus valores exactos; la tabla de referencia nombra cada celda")})
     return out
 
@@ -606,10 +606,10 @@ def _ldp_golden(pt: dict[int, dict[str, Any]]) -> dict[str, Any]:
             for j, row in enumerate(("pa", "pb", "pc")):
                 add(table, row, gi, m[j])
     return {"cells": cells, "notes": {
-        "4": "75%: the paper's 0.65% is the bound at 76.3%; the exact one is 0.638%, and Table 11 scales with the 0.65%",
-        "8": "every printed cell lies at or above the exact bound, within 0.0094 percentage points",
-        "12": "B at 99.9%: printed 9.54%, exact 9.44%",
-        "13-14": "Monte Carlo of the stated model, checked by a deterministic quadrature in riskvalidation; the print lies 1% to 5% above it at 99% and 99.9%"}}
+        "4": "Table 4, 75\u00a0%: the paper's 0.65\u00a0% is the bound at 76.3\u00a0%; the exact one is 0.638\u00a0%, and Table 11 scales with the 0.65\u00a0%",
+        "8": "Table 8: every printed cell lies at or above the exact bound, within 0.0094 percentage points",
+        "12": "Table 12, B at 99.9\u00a0%: printed 9.54\u00a0%, exact 9.44\u00a0%",
+        "13-14": "Tables 13 and 14: Monte Carlo of the stated model, checked by a deterministic quadrature in riskvalidation; the print lies 1\u00a0% to 5\u00a0% above it at 99\u00a0% and 99.9\u00a0%"}}
 
 
 def _ldp_parity() -> dict[str, Any]:
@@ -633,7 +633,7 @@ def _ldp_variant(v: dict[str, Any], d: tuple[int, ...], seed: int, rv: str, cp: 
                "parameters": {f"pd_{g}": {"value": p, "unit": "probability"} for g, p in zip(LDP_GRADES, EXPERT_PD, strict=True)}}]
     for mid, title, short, params in (
         ("L1-independent", _t("Most prudent bound, independent", "Cota más prudente, independiente"), _t("Independent", "Independiente"), {}),
-        ("L2-correlated", _t("Most prudent bound, correlation 12%", "Cota más prudente, correlación 12 %"), _t("Correlated", "Correlacionada"),
+        ("L2-correlated", _t("Most prudent bound, correlation 12\u00a0%", "Cota más prudente, correlación 12 %"), _t("Correlated", "Correlacionada"),
          {"rho": {"value": RHO, "unit": "unitless"}}),
         ("L3-scaled", _t("Most prudent bound scaled to the portfolio bound", "Cota más prudente escalada a la cota de la cartera"), _t("Scaled", "Escalada"), {}),
     ):

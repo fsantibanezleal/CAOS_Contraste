@@ -100,7 +100,7 @@ def conventions() -> dict:
         ],
         "basis": txt("The call report carries no customer type: the mapping is an assumption of the case design, from dossier 05 E.5 "
                      "and 01 G.1; the band is the dossier's plausible classes. A convention, never a regulatory classification.",
-                     "El reporte de llamada no trae tipo de cliente: el mapeo es un supuesto del diseño del caso, a partir del dossier 05 "
+                     "El Call Report (informe consolidado de situación y resultados) no trae tipo de cliente: el mapeo es un supuesto del diseño del caso, a partir del dossier 05 "
                      "E.5 y 01 G.1; la banda son las clases plausibles del dossier. Una convención, nunca una clasificación regulatoria."),
     }
     c["variant_scenarios"] = {
@@ -178,7 +178,7 @@ def conventions() -> dict:
                                      "El horizonte del evento de marzo 2023: 85 por ciento de SVB en 2 días (05 E.2, Tabla A.1).")
     c["uninsured_share_grid"] = grid([0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95], "share of domestic deposits",
         "The grid of the uninsured share for the sensitivity of the survival period (05 E.5 rung 4).",
-        "La grilla de la proporción no asegurada para la sensibilidad del periodo de supervivencia.")
+        "La grilla de la proporción no asegurada para la sensibilidad del período de supervivencia.")
     c["htm_loss_multiple_grid"] = grid([0.0, 0.5, 1.0, 1.5, 2.0], "multiple of the reported HTM unrealised loss",
         "The grid of the HTM unrealised loss for the sensitivity (05 E.5 rung 4); 1 is the reported loss.",
         "La grilla de la pérdida no realizada HTM para la sensibilidad; 1 es la pérdida informada.")
@@ -191,7 +191,7 @@ def conventions() -> dict:
         "A golden value stated to six decimals holds to 5E-7 (the engine contract's rule).",
         "Un valor de referencia dado con seis decimales se cumple a 5E-7 (la regla del contrato del motor).")
     c["monotonicity_tolerance_days"] = scalar(0, "days", "The survival period must not lengthen as severity rises: no tolerance.",
-                                              "El periodo de supervivencia no debe alargarse al subir la severidad: sin tolerancia.")
+                                              "El período de supervivencia no debe alargarse al subir la severidad: sin tolerancia.")
     c["nlp_identity_tolerance"] = scalar(1e-6, "USD thousands", "The NLP identity of 05 E.1 holds to the rounding of six decimals.",
                                          "La identidad de la NLP se cumple al redondeo de seis decimales.")
     c["cliff_amber_threshold"] = scalar(-0.01, "share of total assets",
@@ -215,7 +215,7 @@ def conventions() -> dict:
     c["htm_revaluation_amber"] = scalar(0.15, "share of the reported unrealised loss", "Amber within 15 percent; red beyond.",
                                         "Ámbar a menos de 15 por ciento; rojo sobre ello.")
     c["round_trip_tolerance_days"] = scalar(0, "days", "The solved multiplier must return the target survival period exactly.",
-                                            "El multiplicador resuelto debe devolver exactamente el periodo objetivo.")
+                                            "El multiplicador resuelto debe devolver exactamente el período objetivo.")
     c["cbc_haircut_band"] = scalar(BAND, "share, added to and taken from each haircut",
         "The width of the sensitivity band of the central bank haircuts.",
         "El ancho de la banda de sensibilidad de los recortes del banco central.")

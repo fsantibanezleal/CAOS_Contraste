@@ -69,7 +69,7 @@ const PIT_METHOD_TEXT: Record<string, BiText> = {
   },
 };
 
-/** A rung of the ladder by its short title ("L1 Hazard"), never its id ("L1-dth"; R2b c07). */
+/** A rung of the ladder by its short title ("L1 Discrete-time hazard"), never its id ("L1-dth"; R2b c07). */
 export function rungName(sel: C06Sel, id: string): BiText {
   return (sel.data.variant.model.find((m) => m.id === id)?.short_title as BiText | undefined) ?? { en: id, es: id };
 }

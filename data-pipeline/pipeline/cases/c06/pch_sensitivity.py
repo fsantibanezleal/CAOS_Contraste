@@ -27,6 +27,7 @@ from typing import Any
 
 import numpy as np
 
+from ...core import text as tx
 from . import backtest as bt
 from . import neural
 from .neural import PchModel, fit_pch
@@ -65,16 +66,16 @@ def _setting(sid: str, parameter: str, en: str, es: str, **kw: Any) -> Setting:
 
 
 SETTINGS: tuple[Setting, ...] = (
-    _setting("default", "default", "Defaults (3-month intervals, hidden layers 32 and 32, weight decay 1e-4, learning rate 0.01)",
-             "Valores por defecto (intervalos de 3 meses, capas ocultas 32 y 32, decaimiento de pesos 1e-4, tasa de aprendizaje 0,01)"),
+    _setting("default", "default", "Defaults (3-month intervals, hidden layers 32 and 32, weight decay 1E-4, learning rate 0.01)",
+             "Valores por defecto (intervalos de 3 meses, capas ocultas 32 y 32, decaimiento de pesos 1E-4, tasa de aprendizaje 0,01)"),
     _setting("width-1.5", "interval_width", "Interval width 1.5 months (120 intervals)", "Ancho de intervalo de 1,5 meses (120 intervalos)",
              interval_months=1.5, intervals=120),
     _setting("width-6", "interval_width", "Interval width 6 months (30 intervals)", "Ancho de intervalo de 6 meses (30 intervalos)",
              interval_months=6.0, intervals=30),
     _setting("hidden-16", "hidden_layers", "Hidden layers 16 and 16", "Capas ocultas de 16 y 16", hidden=(16, 16)),
     _setting("hidden-64", "hidden_layers", "Hidden layers 64 and 64", "Capas ocultas de 64 y 64", hidden=(64, 64)),
-    _setting("weight-decay-1e-5", "weight_decay", "Weight decay 1e-5", "Decaimiento de pesos 1e-5", weight_decay=1e-5),
-    _setting("weight-decay-1e-3", "weight_decay", "Weight decay 1e-3", "Decaimiento de pesos 1e-3", weight_decay=1e-3),
+    _setting("weight-decay-1e-5", "weight_decay", "Weight decay 1E-5", "Decaimiento de pesos 1E-5", weight_decay=1e-5),
+    _setting("weight-decay-1e-3", "weight_decay", "Weight decay 1E-3", "Decaimiento de pesos 1E-3", weight_decay=1e-3),
     _setting("learning-rate-0.003", "learning_rate", "Learning rate 0.003", "Tasa de aprendizaje 0,003", learning_rate=0.003),
     _setting("learning-rate-0.03", "learning_rate", "Learning rate 0.03", "Tasa de aprendizaje 0,03", learning_rate=0.03),
 )
@@ -123,10 +124,10 @@ def fit_status(model: PchModel) -> tuple[str, dict[str, str] | None]:
     if not np.all(np.isfinite(model.rates)):
         return "failed", _t("the fitted rates are not finite", "las tasas ajustadas no son finitas")
     if model.epochs >= neural.MAX_EPOCHS:
-        return "not_converged", _t(f"the fit ran to the cap of {neural.MAX_EPOCHS:,} epochs without the early stopping triggering "
-                                   f"(best epoch {model.best_epoch:,}); its numbers are reported as they are",
-                                   f"el ajuste llegó al tope de {neural.MAX_EPOCHS:,} épocas sin que la parada temprana se activara "
-                                   f"(mejor época {model.best_epoch:,}); sus números se informan tal como son")
+        return "not_converged", _t(f"the fit ran to the cap of {tx.number(neural.MAX_EPOCHS, 0, lang='en')} epochs without the early stopping triggering "
+                                   f"(best epoch {tx.number(model.best_epoch, 0, lang='en')}); its numbers are reported as they are",
+                                   f"el ajuste llegó al tope de {tx.number(neural.MAX_EPOCHS, 0, lang='es')} épocas sin que la parada temprana se activara "
+                                   f"(mejor época {tx.number(model.best_epoch, 0, lang='es')}); sus números se informan tal como son")
     return "fitted", None
 
 

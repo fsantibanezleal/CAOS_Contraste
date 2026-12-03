@@ -233,16 +233,16 @@ def model_summary(spec: Spec, hp: Hyper, engine_version: str, net: qn.NetHyper =
     params = {"window_days": {"value": float(look_back(spec, hp)), "unit": "days"},
               "refit_every_days": {"value": float(refit_days(spec, hp, net)), "unit": "days"}}
     if spec.kind == "ewma":
-        params["lambda"] = {"value": hp.ewma_lambda, "unit": "1"}
+        params["lambda"] = {"value": hp.ewma_lambda, "unit": ""}
     if spec.kind == "awhs":
-        params["lambda"] = {"value": hp.age_weight_lambda, "unit": "1"}
+        params["lambda"] = {"value": hp.age_weight_lambda, "unit": ""}
     if spec.kind == "evt":
-        params["threshold_fraction"] = {"value": hp.evt_threshold_fraction, "unit": "1"}
+        params["threshold_fraction"] = {"value": hp.evt_threshold_fraction, "unit": ""}
     if spec.kind == "nn":
         params.update({"hidden_units": {"value": float(net.hidden_units), "unit": "units"},
                        "epochs": {"value": float(net.epochs), "unit": "epochs"},
-                       "learning_rate": {"value": net.learning_rate, "unit": "1"},
-                       "weight_decay": {"value": net.weight_decay, "unit": "1"},
+                       "learning_rate": {"value": net.learning_rate, "unit": ""},
+                       "weight_decay": {"value": net.weight_decay, "unit": ""},
                        "n_starts": {"value": float(net.n_starts), "unit": "starts"}})
     return {"id": spec.model_id, "family": "market-var-es", "rung": spec.rung, "title": t(spec.en, spec.es), "short_title": t(spec.model_id, spec.model_id),
             "engine": "riskvalidation", "engine_version": engine_version, "licence": "MIT", "calibration": None, "parameters": params,
@@ -252,8 +252,8 @@ def model_summary(spec: Spec, hp: Hyper, engine_version: str, net: qn.NetHyper =
 def hyper_block(hp: Hyper, mc: int = MC_DRAWS, z2: int = Z2_DRAWS, with_net: bool = True, net: qn.NetHyper = qn.NET) -> dict:
     nn_rows = [{"name": "nn_hidden_units", "value": net.hidden_units, "unit": "units"},
                {"name": "nn_epochs", "value": net.epochs, "unit": "epochs"},
-               {"name": "nn_learning_rate", "value": net.learning_rate, "unit": "1"},
-               {"name": "nn_weight_decay", "value": net.weight_decay, "unit": "1"},
+               {"name": "nn_learning_rate", "value": net.learning_rate, "unit": ""},
+               {"name": "nn_weight_decay", "value": net.weight_decay, "unit": ""},
                {"name": "nn_n_starts", "value": net.n_starts, "unit": "starts"},
                {"name": "nn_refit_every_days", "value": net.refit_every_days, "unit": "days"}] if with_net else []
     return {"fixed_on": {"start": SPAN[0], "end": SPAN[1]}, "tuned_on_test_window": False,
