@@ -400,9 +400,7 @@ Decided by the main session on 2026-11-29 and built in this unit; the re-bake of
   its `reason`). A map with no reason, or an empty one, is reported: it has moved shape in silence. A key bound in one element and stated
   absent in another is bound. The committed tree gives zero instances (`test_the_committed_tree_holds_no_method_without_a_prediction`), and
   the same test with the second C17 path removed finds the six methods (`test_the_committed_tree_test_fails_when_the_second_c17_path_is_removed`).
-  OPEN: the manifest schema lists the advisory classes in an enum (`$defs/unitAdvisory.class`: `degenerate_constant_prediction`,
-  `missing_prediction`), so a bake that met the new class would fail the manifest schema after the gate (a loud stop, never a silent pass);
-  adding the class is a second step of `case-manifest` made by the main session.
+  The manifest records it: `case-manifest` 2.3.0 (minor, `api` 42.3.0) adds the class to the enum of `$defs/unitAdvisory.class`.
 - **C17.** The pair `c17-capital-quantile` reads `capital.<m>.capital_eur.*` (four methods); `c17-capital-quantile-summary` reads
   `capital.<m>.summary.capital_eur.*` (the scenario and the five severity-loss-approximation variants), so the ten methods are bound in the
   three files where every method has a capital and nine in `xi-1-1.json`, where `sla_mean_corrected` states in every cell that the mean does not exist.
@@ -413,7 +411,9 @@ Decided by the main session on 2026-11-29 and built in this unit; the re-bake of
 |---|---|---|---|
 | C05 | `c05-golden-published` | `scalar` per cell (`group_by`), unit percent as printed: the printed tables run from 0.03 to 13.14, so one widened range over the 204 cells would be too wide to see a unit error | 1 |
 | C06 | `c06-term-structure-cumulative`, `-marginal`, `-hazard`, `c06-account-origination`, `c06-account-current` | `bound` [0, 1]: a projected PD curve has no realised counterpart (the backtest pairs cover the rows that do) | 6 each |
+| C03 | `c03-sequential-defaults` | `scalar` per vintage with `slack` 9 and its reason (see below) | 5 |
 | C08 | `c08-downturn-lgd` | `scalar` per row: one downturn LGD repeated in every row, each against its own realised crisis LGD (a `series` reports a constant prediction) | 6 |
+| C11 | `c11-conformal-var`, `c11-conformal-es`; withheld `c11-withheld-conformal-var`, `-es` | `series` against the realised loss (file pairs on the two published windows, in memory on the four withheld) | 2 each, 4 each |
 | C12 | `c12-discounted-expected-exposure`, `c12-eepe`, `c12-cva`, `c12-dim` | `series` (exposure, DIM) and `scalar` (EEPE, CVA) against the ORE run, domain [0, null]; DIM only in `with-im.json` | 5, 5, 5, 1 |
 | C17 | `c17-capital-quantile-summary`, `c17-calibration-fit` | as above | 4 each |
 | C18 | `c18-rosenberg-schuermann-low`, `-high` | `scalar` against each end of the published range, not a `bound`: a case value outside the published range is a finding of the case, not a unit error | 1 each |
@@ -426,19 +426,26 @@ Decided by the main session on 2026-11-29 and built in this unit; the re-bake of
   thousands, not one output. The outputs with no printed value are `addon_eur`, `addon_usd` and `pfe` (example 1), `pfe` (examples 2 to 4),
   `maturity_factor` and `pfe` (example 5); the two output-floor examples publish all their outputs
   (`test_each_regulatory_example_names_its_outputs_without_a_published_value`).
-- **Left out, with the numbers.** (1) C03 `outputs.sequential.vintages[].predicted_defaults` against `.defaults`: as a per-vintage `scalar` it
-  refuses five honest vintages of three committed documents, because the model predicts 2.0 to 2.3 times the observed defaults: fy2011-14
-  elements 1 and 2 (2544.70 and 2506.18 against widened ranges up to 2544 and 2480), fy2015-17 elements 0 and 1 (4886.01 and 4742.31
-  against 4268 and 4388), fy2018-20 element 2 (2024.88 against 1888); as a `series` it refuses three documents. The engine's scalar slack (one
-  full |t|) cannot hold a model that is wrong by a factor above two; the pair waits for a decision of the main session
-  (`test_the_c03_sequential_defaults_are_not_declared_because_an_honest_pair_refuses_the_committed_documents` pins the numbers). (2) The
-  conformal forecasts of C11 (`outputs.conformal.rows[].series.var[]` and `.es[]`, six windows: two pairs for `fx-2008` and `rates-2022`,
-  two under `withheld` for the other four): `outputs.conformal` is null in a partial bake (`cases/c11/bake.py`), a pair whose path finds
-  nothing raises, and `tests/c11` builds and writes partial windows (`test_the_traffic_light_of_a_full_window_recomputes_from_the_exceedance_days`,
-  the derived-only builds), so declared they stop every partial bake. The fix is in `cases/c11/documents.py` (`check_withheld`: judge a
-  withheld pair only where its prediction container exists) and in how a file pair treats a null container, outside this unit
-  (`test_the_conformal_pairs_of_c11_wait_for_a_window_without_conformal_to_be_judgeable` shows the four candidates pass on the committed
-  documents and the in-memory view, refuse a value in percent, and raise on the partial window).
+- **The pair model gains `slack`** (decision of 2026-12-03). A `series` or `scalar` pair may declare `slack` k (a finite number of at least 1,
+  default 1) that multiplies the widening: `[lo - k span, hi + k span]`, `[t - k|t|, t + k|t|]`, `zero_scale` times k. A `slack` above 1
+  needs a `slack_reason` and a `slack_reason` needs a `slack` above 1 (the loader refuses one without the other); a `binary` or `bound`
+  pair refuses both keys. The gate stays loose and about units: a method may be badly wrong and be reported as badly wrong, and an honest
+  inaccurate prediction is never refused. Two uses of the word are kept apart: `RANGE_SLACK` is the default one full range, `slack` is a pair's
+  own declared widening. C03 uses it once: `c03-sequential-defaults`, `scalar` per vintage (`group_by outputs.sequential.vintages[]`),
+  `slack` 9 (the range reaches ten times the observed count): the model predicts between about a third and 2.3 times the defaults observed
+  across the 15 vintages of the five committed documents, and a count in another unit is two orders away. With the default slack five
+  honest vintages would be refused: fy2011-14 elements 1 and 2 (2544.70 and 2506.18 against widened ranges up to 2544 and 2480), fy2015-17
+  elements 0 and 1 (4886.01 and 4742.31 against 4268 and 4388), fy2018-20 element 2 (2024.88 against 1888); as a `series` the pair would refuse three documents.
+- **A null container is a stated absence** (decision of 2026-12-03). An explicit JSON null met on the way to a prediction (`outputs.conformal: null`
+  in a partial bake, a rung's `summary: null` beside its `reason`) is a missing value: the pair records `missing_prediction` for the file
+  and judges nothing there, and a method key so null is not a method without a prediction. A key that is missing still raises (the shape moved).
+  On the target side a null container is a null target value for every kind: left out of its range, and a target of nulls only is an error, as
+  for a null target value. Effect on the committed documents: three advisories, C04 `moodys.json` `outputs.pd.d4` and `outputs.pd.keep` (no default
+  page) and C17 `xi-1-1.json` `sla_mean_corrected` (4 of 4 predictions null); advisories 70 to 73.
+- **C11 conformal forecasts.** `c11-conformal-var` and `-es` (file pairs, `fx-2008` and `rates-2022`) and `c11-withheld-conformal-var` and `-es`
+  (the four withheld windows, judged in memory by `check_withheld` on the view that carries the realised series; a window built without the
+  block records the advisory and judges nothing). The refusal of a withheld conformal pair states the pair, the method, the class and the
+  prediction's range only, never a number derived from the realised series (tested on a planted refusal at four and six significant digits).
 - **A limit.** `c12-dim` is caught at x1e6 only: the profile decays towards 0 at the end of the trade, so at x100 and x1000 its tail stays inside
   the widened range and "a prediction partly inside passes" (CT-2402). The EEPE and CVA scalars of the same document catch x100.
 - **F3: a failed computation is not a stated gap.** `c04_agency._strict` writes `None` only where its mask says the value does not exist by
@@ -460,7 +467,7 @@ Decided by the main session on 2026-11-29 and built in this unit; the re-bake of
   prediction is missing; the value `1e-9` is never written in its place. No committed C06 document holds it in a lifetime or decile row (252
   lifetime rows and 180 decile rows searched in the six dates). A genuinely tiny clipped prediction is a number the case made and is kept.
 - **Counts of `scripts/check_units.py`**: before the unit 21 cases, 141 documents, 169 pair checks, 70 advisories, 0 blocking; after,
-  22 cases, 142 documents, 233 pair checks, 70 advisories, 0 blocking.
+  22 cases, 142 documents, 242 pair checks, 73 advisories, 0 blocking.
 
 ## What it does not do
 
