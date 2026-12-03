@@ -4036,6 +4036,21 @@ export interface components {
             /** @constant */
             n_years: 6;
         };
+        /** @description One entry of a rung's exceedance list. */
+        c10ExceedanceEntry: {
+            /** @description The exceedance probability, strictly between 0 and 1. */
+            probability: number;
+            /** @description The loss at that probability in the document's currency; null when a sampled rung holds too few scenarios beyond it, with the count in the reason. */
+            loss: number | null;
+            /** @description Why the loss is null; required when the loss is null. */
+            reason?: string;
+        } & ({
+            /** @description Money in the `currency` of the enclosing block. */
+            loss?: number;
+        } | {
+            loss?: null;
+            reason: string;
+        });
         /** @description The two fits of the yearly series; n_years_used counts the fit-window years with a rate. */
         c10Fit: {
             n_years_used: number;
@@ -4236,7 +4251,7 @@ export interface components {
             irb_asset_class: "corporate" | "sovereign" | "bank" | "financial_institution" | "sme" | "hvcre" | "residential_mortgage" | "qrre" | "other_retail" | "retail_consumer";
             irb_reference: string;
         };
-        /** @description The loss distribution of a rung on a money grid; the three arrays have one length. */
+        /** @description The loss distribution of a rung on a money grid; the three arrays have one length. ``exceedance`` is optional (c10-outputs 2.1.0): the loss at thirteen fixed exceedance probabilities, read from the object the rung's VaR is read from, written by the bake that follows the minor step and required by the major step that follows the one re-bake of every case. */
         c10LossCurve: {
             /** @description ISO 4217 code of the money fields of this block. */
             currency: string;
@@ -4246,6 +4261,8 @@ export interface components {
             cdf: number[];
             /** @description The density (per unit of money) or the histogram density. */
             density: number[];
+            /** @description The loss at which the rung's distribution function reaches one minus each probability, for the thirteen probabilities 0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.002, 0.001, 0.0005, 0.0003, 0.0002, 0.0001 in that order; the losses at 0.01 and 0.001 are the VaR at 0.99 and 0.999 of the rung's measures. */
+            exceedance?: components["schemas"]["c10ExceedanceEntry"][];
         };
         /** @description EL, VaR, ES and EC at one level (dossier 04 H.1): EC = VaR - EL. VaR is not below EL and ES is not below VaR (a producer check, JSON Schema cannot compare fields). A rung that defines no ES (the granularity adjustment) has es null and the reason. */
         c10Measure: {

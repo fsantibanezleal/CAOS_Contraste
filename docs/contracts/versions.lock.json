@@ -110,9 +110,9 @@
     "sha256": "39a0664d7d0414f9fa2ecb1fe578d2ca1c79b8d4a4efc6c7ffae0ba2b48c84f1"
   },
   "api": {
-    "version": "43.0.0",
+    "version": "43.1.0",
     "schema": "docs/contracts/api.openapi.json",
-    "sha256": "8c87d86cc20a7cc9dbabb5b205130de6b5e546aeb38fed98c702a5d24ea0baaa"
+    "sha256": "5d71b0b56c988c37cf631563a0384524210ede9bc6a47d68f097ed57385d19a5"
   },
   "readiness": {
     "version": "1.0.1",
@@ -225,9 +225,9 @@
     "sha256": "eab4a1e3437805dc71a7f3e18079015ffef84930ebd78ef614bcf7d16e19d0c5"
   },
   "c10-outputs": {
-    "version": "2.0.0",
+    "version": "2.1.0",
     "schema": "docs/contracts/schemas/c10/variant-loan-type.schema.json",
-    "sha256": "abbc12f297dff44bdf150664f2bcf6566d9a8dfb52b3c8b513358829d16ba262"
+    "sha256": "33d33b3706f1e5c733742149863bcc85fd44e143d7e6e482114519262f9aaceb"
   },
   "c10-outputs-grid": {
     "version": "2.0.0",
