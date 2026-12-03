@@ -22,6 +22,7 @@ from typing import Any, Iterator
 import pytest
 
 import contract_schemas as cs
+import engine_pages
 
 ROOT = cs.ROOT
 FIXTURES = ROOT / "docs" / "contracts" / "fixtures" / "c17"
@@ -699,8 +700,10 @@ MODULES = {
                       "fit_splice", "TailProfile", "tail_index_profile"],
     "aggregate": ["panjer_coefficients", "panjer_h0", "discretise_severity", "panjer_recursion", "fft_aggregate",
                   "AnnualLossSample", "simulate_annual_losses", "mc_quantile", "quantile_from_pmf", "es_from_pmf",
-                  "exceedance_from_pmf", "CompoundMoments", "compound_poisson_moments"],
+                  "es_for_severity", "exceedance_from_pmf", "CompoundMoments", "compound_poisson_moments"],
     "sla": ["sla_var", "sla_var_poisson_gpd", "SlaResult", "sla_var_mean_corrected"],
+    # 1.02.000: es_for_severity above and the robust severity fits with their single loss approximation, called by the C17 pipeline
+    "robust": ["fit_severity_cvm", "fit_severity_obre", "sla_var_mean_adjusted"],
     "scenarios": ["ScenarioPoint", "scenario_pseudo_observations", "fit_tail_to_scenarios", "GammaPrior",
                   "gamma_prior_from_mean_interval", "gamma_prior_from_scenarios", "CredibilityFit", "credibility_pareto",
                   "scenario_influence"],
@@ -734,7 +737,9 @@ def section(module: str, name: str) -> str:
 
 def test_the_engine_contract_exists_with_its_version() -> None:
     text = API.read_text(encoding="utf-8")
-    assert "engine-oprisk-api" in text and "1.0.0" in text
+    # the heading states the version of the catalog's row (tests/engine_pages.py), whose History keeps 1.0.0, the first one
+    assert engine_pages.heading_version(API, "engine-oprisk-api") == engine_pages.catalog_version("engine-oprisk-api")
+    assert cs.latest_history_version("engine-oprisk-api") == engine_pages.catalog_version("engine-oprisk-api")
     assert "common/test-result" in text
 
 

@@ -989,7 +989,9 @@ REG_MODULES = {
                      "commercial_re_risk_weight", "apply_currency_mismatch", "credit_conversion_factor",
                      "defaulted_risk_weight", "lookup"],
     "output_floor": ["phase_in_factor", "floored_rwa"],
-    "sa_ccr": ["supervisory_duration", "supervisory_delta_option", "supervisory_delta_tranche", "maturity_factor", "maturity_bucket",
+    # 1.02.000: the IRB capital requirement the cases call (the module regulatory/irb.py) and the SA-CCR supervisory parameter lookup
+    "irb": ["capital_requirement"],
+    "sa_ccr": ["supervisory_parameter", "supervisory_duration", "supervisory_delta_option", "supervisory_delta_tranche", "maturity_factor", "maturity_bucket",
                "ir_effective_notional", "ir_addon", "fx_addon", "entity_aggregate", "credit_addon", "equity_addon",
                "commodity_addon", "replacement_cost", "multiplier", "netting_set_ead"],
     "ba_cva": ["materiality_threshold_applies", "sector_risk_weight", "discount_factor", "scva", "k_reduced", "k_hedged", "k_full",
@@ -998,9 +1000,10 @@ REG_MODULES = {
              "sbm_capital", "liquidity_cascade_es"],
 }
 CCR_MODULES = {
-    "hw1f": ["phi", "bond_b", "bond_a", "bond_price", "simulate_state", "simulate_short_rate", "bond_option", "swaption_jamshidian",
-             "calibrate_ar1"],
-    "swaps": ["cash_flow_times", "swap_value", "par_fixed_rate", "swap_values_on_grid"],
+    # 1.02.000: curve_functions, reset_times, simulation_grid, anderson_darling_w2 and pit_from_simulated, called by the C12 pipeline
+    "hw1f": ["curve_functions", "phi", "bond_b", "bond_a", "bond_price", "simulate_state", "simulate_short_rate", "bond_option",
+             "swaption_jamshidian", "calibrate_ar1"],
+    "swaps": ["cash_flow_times", "reset_times", "simulation_grid", "swap_value", "par_fixed_rate", "swap_values_on_grid"],
     "exposure": ["expected_exposure", "effective_ee", "effective_epe", "epe", "pfe", "net_values", "netting_benefit",
                  "effective_maturity", "analytic_ee_single_swap", "rung1_ead"],
     "collateral": ["credit_support_amount", "delivery_amount", "mpor_floor", "mpor_with_remargining", "collateralised_exposure",
@@ -1008,9 +1011,11 @@ CCR_MODULES = {
     "cva": ["survival_from_spread", "default_probabilities", "cva", "dva", "b_from_two_points", "wwr_calibrate_a", "wwr_cva"],
     "validation.ccr": ["ee_analytic_vs_simulated", "martingale_discounted_bonds", "eepe_recomputed", "cva_recomputed",
                        "path_convergence", "reconcile_ee_profile", "pfe_exceedance_backtest", "pit_exposure_backtest",
-                       "simulate_pit_critical_values", "effective_sample_size"],
+                       "simulate_pit_critical_values", "effective_sample_size", "anderson_darling_w2", "pit_from_simulated"],
 }
-CCR_TESTS = [n for n in CCR_MODULES["validation.ccr"] if n not in ("simulate_pit_critical_values", "effective_sample_size")]
+# the functions of validation.ccr that return a statistic or a sample, not a test result
+CCR_HELPERS = ("simulate_pit_critical_values", "effective_sample_size", "anderson_darling_w2", "pit_from_simulated")
+CCR_TESTS = [n for n in CCR_MODULES["validation.ccr"] if n not in CCR_HELPERS]
 CLASS_SECTIONS = {"riskvalidation.regulatory.standardised.RegulatoryParameter", "riskvalidation.ccr.swaps.Swap",
                   "riskvalidation.validation.ccr.CriticalValues"}
 

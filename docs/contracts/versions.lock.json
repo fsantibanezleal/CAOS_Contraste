@@ -220,9 +220,9 @@
     "sha256": "8bd54b9f46c3ee4413937fc18a79d80640bc69cc9c672cbef0247841dd44b264"
   },
   "engine-oprisk-api": {
-    "version": "1.1.0",
+    "version": "1.1.1",
     "schema": "docs/contracts/engine/oprisk-api.md",
-    "sha256": "ae771859a7a2ca87d9ae463bba32ead00356d309b9a80b8475c1a773cb490904"
+    "sha256": "bb6a0779ed5c916afbeab664ec26c71fea4040a6b043bac4eec78a00fe9aff22"
   },
   "c10-outputs": {
     "version": "2.1.1",
@@ -265,9 +265,9 @@
     "sha256": "8eb4188dfc8d7f2fadd5f98e8b249c37bba0931ffa9b787b90888628dfbce5e8"
   },
   "engine-market-api": {
-    "version": "1.1.1",
+    "version": "1.1.2",
     "schema": "docs/contracts/engine/market-api.md",
-    "sha256": "0997b728cf1a8e6ba73b354ef72911ac5aca106d2442ceb4b50b30f27fe8f4bc"
+    "sha256": "32414e11b6ead619f9ebb0ba75df4d169d32f774175f9e7c50003b696c2872a8"
   },
   "c16-outputs": {
     "version": "2.1.0",
@@ -285,9 +285,9 @@
     "sha256": "28cb79c4ad81bee24e63714b2e8c0e7dab3e5dd7138bea01caac2d700f8bd22f"
   },
   "engine-liquidity-api": {
-    "version": "2.1.1",
+    "version": "2.1.2",
     "schema": "docs/contracts/engine/liquidity-api.md",
-    "sha256": "8a4c6665a5e68557885564a8ded369653ac6e1f9a497ff538d1349f596bc5060"
+    "sha256": "d3f6f2c466150074bb7b91440e7cf3cac8f106d3209afcfd8d37b0a62078bb9d"
   },
   "c02-outputs": {
     "version": "4.0.0",
@@ -395,14 +395,14 @@
     "sha256": "97b6f7bf06ae540821aa57d91fadbbd820e385ea32524f0bbb081319c0f5a749"
   },
   "engine-regulatory-api": {
-    "version": "2.4.0",
+    "version": "2.4.1",
     "schema": "docs/contracts/engine/regulatory-api.md",
-    "sha256": "d25dcc22277489ad96c2ab0d62b0c8271dd9c9332169905748554175fd57be0b"
+    "sha256": "ec374a95876d121cea96946ca82b3809f5f8e1c9d61976f73e239abc12afa4b8"
   },
   "engine-ccr-api": {
-    "version": "2.1.1",
+    "version": "2.1.2",
     "schema": "docs/contracts/engine/ccr-api.md",
-    "sha256": "3ff5e711d46f94a38f39a391837c0bd322587111d261c5ce6b350fb7e90650c9"
+    "sha256": "4f061492ea02c356233feb6010bcb4a92bc9f4961e286745bdd7e883a84c5b06"
   },
   "governance-inventory": {
     "version": "1.0.0",

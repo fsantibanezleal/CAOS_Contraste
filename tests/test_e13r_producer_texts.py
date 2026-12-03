@@ -283,6 +283,20 @@ def test_the_reader_texts_of_the_deferred_rows_are_in_the_producers_sources():
     assert "'rung_id': 'L1-dth'" in _source("cases/c06/variant.py").replace('"', "'")  # B46
 
 
+def test_every_committed_c06_document_names_the_rung_of_its_lifetime_backtest():
+    """B46 on the documents of the re-bake of 1.02.000: the member is optional in the schema (c06-outputs 3.1.0) and every committed
+    reporting date carries it, a rung of its own ladder."""
+    import json
+
+    documents = sorted((ROOT / "data" / "derived" / "C06").glob("rd-*.json"))
+    assert len(documents) == 6
+    for path in documents:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        rung = doc["outputs"]["lifetime_backtest"].get("rung_id")
+        assert rung == "L1-dth", (path.name, rung)
+        assert rung in {m["id"] for m in doc["model"]}, path.name
+
+
 def test_c02_files_are_named_with_a_plural_that_agrees():
     src = _source("cases/c02/bake.py")
     assert "year{'s' if n > 1 else ''}" in src and "año{'s' if n > 1 else ''}" in src  # P3: "1 año", "5 años"

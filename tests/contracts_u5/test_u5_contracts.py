@@ -124,17 +124,33 @@ def closed_objects(ref: str) -> list[tuple[tuple, dict]]:
     return list(objects(doc[root_of(ref)], (root_of(ref),)))
 
 
+#: The members a schema of this unit lets a document omit, each with its reason. c06-outputs 3.1.0 added the rung of the lifetime
+#: backtest as an optional member so the documents committed before the re-bake of 1.02.000 stayed valid; every document carries it
+#: since that re-bake (tests/test_e13r_producer_texts.py holds that), and it becomes required with the major step that makes the manifest's unit block
+#: required (release 1.03.000, backlog BL-162).
+OPTIONAL_MEMBERS = {("c06/variant-reporting-date", "outputs/lifetime_backtest/rung_id")}
+
+
 @pytest.mark.parametrize("ref", EXPECTED)
 def test_a_key_removed_from_any_object_fails(ref: str) -> None:
     doc = load(ref)
     checked = 0
+    optional = 0
     for path, obj in closed_objects(ref):
         for key in list(obj):
             bad = copy.deepcopy(doc)
             del get(bad, path)[key]
-            assert cs.errors(ref, bad) != [], f"{ref}: removing {'/'.join(map(str, path))}/{key} still validates"
+            member = f"{'/'.join(map(str, path))}/{key}"
+            if (ref, member) in OPTIONAL_MEMBERS:
+                # a declared optional member: the document without it validates, and that is the whole exemption
+                assert cs.errors(ref, bad) == [], f"{ref}: {member} is listed as optional and its removal is refused"
+                optional += 1
+                continue
+            assert cs.errors(ref, bad) != [], f"{ref}: removing {member} still validates"
             checked += 1
     assert checked > 100
+    # every listed member of this schema was met: a stale entry of the list fails here
+    assert optional == sum(1 for r, _ in OPTIONAL_MEMBERS if r == ref)
 
 
 @pytest.mark.parametrize("ref", EXPECTED)
@@ -363,8 +379,9 @@ MODULES = {
     "ecl": ["discount_factors", "ecl_scenario", "probability_weighted_ecl", "stage3_ecl", "poci_allowance",
             "simplified_matrix_ecl", "commitment_ead", "non_linearity_index", "weight_sensitivity",
             "portfolio_allowance"],
-    "overlays": ["Overlay", "overlay_lines", "overlay_share", "total_allowance"],
-    "reconciliation": ["allowance_rollforward", "gca_rollforward", "check_identities"],
+    # 1.02.000: check_unique, sum_amounts and carried_by_stage, the functions the C06 and C07 pipelines call and the page did not show
+    "overlays": ["Overlay", "check_unique", "sum_amounts", "overlay_lines", "overlay_share", "total_allowance"],
+    "reconciliation": ["allowance_rollforward", "gca_rollforward", "carried_by_stage", "check_identities"],
     "validation.ifrs9": ["lifetime_pd_backtest", "sicr_effectiveness", "sicr_threshold_stability",
                          "stage_migration_backtest", "ecl_backtest", "scenario_sensitivity", "nonlinearity_test",
                          "overlay_diagnostics", "reconciliation_identities"],

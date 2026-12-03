@@ -999,7 +999,8 @@ def test_the_rows_fragment_has_the_four_rows_in_the_catalog_columns_and_every_ci
     for rid, cells in rows.items():
         # engine-liquidity-api 1.1.0 after U11-E (additive: the `scored` keyword of fast_run_scenario), at the batch 3 integration
         # engine-liquidity-api 2.0.1 (1.01.001): the patch step that put the equations of the methods on the engine pages
-        assert cells[1] == {"engine-liquidity-api": "2.0.1", "c16-outputs-reverse": "1.0.1", "c16-outputs": "2.1.0"}.get(rid, "1.0.0") and cells[11] == "real"  # the case rows since C16 merged, the engine row since engine 0.8.0 was released (U16 D16-14)
+        # every row agrees with its History (the form of the U6, U7 and U8 tests): a step of a page or of a schema moves no number here
+        assert cells[1] == cs.latest_history_version(rid) and cells[11] == "real"  # the case rows since C16 merged, the engine row since engine 0.8.0 was released (U16 D16-14)
         assert cells[8].startswith("fixture:docs/contracts/fixtures/c16/") or cells[8].startswith("fixture:docs/contracts/engine/")
         for cell in (cells[5], cells[6], cells[10]):
             for ref in cell.split(", "):
@@ -1053,14 +1054,15 @@ def test_the_changelog_fragment_holds_bullet_lines_only_and_names_the_bump() -> 
 
 MODULES = {
     "liquidity._checks": ["check_nonnegative_stock", "check_unit_share", "check_weights_sum_to_one", "check_increasing_grid"],
-    "liquidity.runoff": ["cumulative_outflow_constant", "cumulative_outflow_path", "daily_rate_from_cumulative",
+    # 1.02.000: ObservedRun, FastRun, Scenario and max_multiplier, the names the C16 pipeline uses and the page did not show
+    "liquidity.runoff": ["ObservedRun", "cumulative_outflow_constant", "cumulative_outflow_path", "daily_rate_from_cumulative",
                          "contractual_rolloff", "financial_no_rollover"],
     "liquidity.cbc": ["haircut_rule", "liquidity_value", "monetisation_capacity", "cbc_stack", "cbc_with_htm_loss"],
     "liquidity.ladder": ["contractual_gaps", "behavioural_outflows", "net_liquidity_position", "survival_period", "minimum_nlp",
                          "cliff_effect"],
-    "liquidity.scenarios": ["list_scenario", "compose_scenario", "fast_run_scenario", "anchor_from_observation",
+    "liquidity.scenarios": ["FastRun", "Scenario", "list_scenario", "compose_scenario", "fast_run_scenario", "anchor_from_observation",
                             "uninsured_share_grid", "htm_loss_grid"],
-    "liquidity.reverse": ["survival_vs_multiplier", "solve_multiplier"],
+    "liquidity.reverse": ["max_multiplier", "survival_vs_multiplier", "solve_multiplier"],
     "liquidity.deposits": ["DepositorConfig", "DepositorGenerator"],
     "regulatory.lcr_nsfr": ["hqla_stock", "lcr_outflows", "lcr_inflows", "net_cash_outflows", "lcr_ratio", "nsfr_asf", "nsfr_rsf",
                             "nsfr_ratio"],
