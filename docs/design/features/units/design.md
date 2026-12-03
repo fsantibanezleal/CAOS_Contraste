@@ -460,7 +460,7 @@ Decided by the main session on 2026-11-29 and built in this unit; the re-bake of
   prediction is missing; the value `1e-9` is never written in its place. No committed C06 document holds it in a lifetime or decile row (252
   lifetime rows and 180 decile rows searched in the six dates). A genuinely tiny clipped prediction is a number the case made and is kept.
 - **Counts of `scripts/check_units.py`**: before the unit 21 cases, 141 documents, 169 pair checks, 70 advisories, 0 blocking; after,
-  22 cases, 142 documents, 237 pair checks, 70 advisories, 0 blocking.
+  22 cases, 142 documents, 233 pair checks, 70 advisories, 0 blocking.
 
 ## What it does not do
 
