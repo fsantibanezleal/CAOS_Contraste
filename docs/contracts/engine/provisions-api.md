@@ -1,4 +1,4 @@
-# Engine provisions API contract: `engine-provisions-api` 1.1.0
+# Engine provisions API contract: `engine-provisions-api` 1.1.1
 
 Owner: U5-S (unit sizing `plans/contraste/units/U5-sizing.md`, CAOS_MANAGE). Implemented by U5-E1 (term structure, staging,
 ECL, overlays, reconciliation, the IFRS 9 battery) and U5-E2 (CMF B-1, BdE Annex 9) in `riskvalidation.provisions` and
@@ -603,7 +603,7 @@ def check_unique(overlays: Sequence[Overlay]) -> None: ...
 ```
 
 - Units: `overlays` a sequence of `Overlay` records (the record above); the result is `None`.
-- Invariants: the overlay ids are unique within a run; `ValueError("overlay ids must be unique within a run, 'a' repeats")` at the first repeated id. It is the guard that `sum_amounts`, `carried_by_stage` and `overlay_diagnostics` call first. Source: `provisions/overlays.py :: check_unique`.
+- Invariants: the overlay ids are unique within a run; `ValueError("overlay ids must be unique within a run, 'a' repeats")` at the first repeated id. It is the guard that `sum_amounts`, `carried_by_stage` and `overlay_diagnostics` call before they read the amounts (`overlay_diagnostics` checks `scenario_direction` before it). Source: `provisions/overlays.py :: check_unique`.
 - Golden (recomputed by calling the engine): ids `a`, `b`, `c`, `d` return `None`; ids `a`, `a` raise `ValueError("overlay ids must be unique within a run, 'a' repeats")`.
 
 ### `riskvalidation.provisions.overlays.sum_amounts`
@@ -741,7 +741,7 @@ def sicr_effectiveness(stage_at_origination_view: np.ndarray, defaulted_within_k
   `not_evaluated`.
 - Light: green when `metric >= 2.0` (Stage 2 defaults at least twice as often as Stage 1), amber when `1.0 <= metric < 2.0`, red below 1.0;
   amber at least when `share_stage3_direct_from_stage1 > 0.5`.
-- Thresholds: `green_ratio` (2.0), `amber_ratio` (1.0) and `direct_share_amber` (0.5) are the cut points of the Light line, and `min_months` (an integer, default 1) is the least number of months in Stage 2 before default that counts a defaulter in `hit_rate` (`hit_rate` is the share of defaulters with `months_in_stage2_before_default >= min_months`) and is written to `extras["min_months"]`. All four are keyword-only; the engine does not validate them, and a cut point that differs from the packaged entry makes `policy_version` the label with `+custom`. Source: `validation/ifrs9.py :: sicr_effectiveness`.
+- Thresholds: `green_ratio` (2.0), `amber_ratio` (1.0) and `direct_share_amber` (0.5) are the cut points of the Light line, and `min_months` (an integer, default 1) is the least number of months in Stage 2 before default that counts a defaulter in `hit_rate` (`hit_rate` is the share of defaulters with `months_in_stage2_before_default >= min_months`) and is written to `extras["min_months"]`. All four are keyword-only and the engine does not validate them. A cut point (`green_ratio`, `amber_ratio`, `direct_share_amber`) that differs from the packaged entry makes `policy_version` the label with `+custom`; `min_months` is recorded in `extras["min_months"]` only and does not mark the label. Source: `validation/ifrs9.py :: sicr_effectiveness`.
 - Golden: Stage 1: 1000 accounts, 10 defaults; Stage 2: 100 accounts, 30 defaults: `metric = 30.0`, green. Thresholds, recomputed by calling the engine on that population with `k_months = 12` and 3 months in Stage 2 for each of the 30 Stage 2 defaulters: `green_ratio = 40` gives `"amber"`; `amber_ratio = 40`, `green_ratio = 50` gives `"red"`; `hit_rate = 0.75` at `min_months = 1` and `0.0` at `min_months = 4`; with all 30 Stage 2 defaulters flagged `stage3_from_stage1` (`share_stage3_direct_from_stage1 = 0.75`) the default is `"amber"` and `direct_share_amber = 1.0` gives `"green"`.
 
 ### `riskvalidation.validation.ifrs9.sicr_threshold_stability`

@@ -1,4 +1,4 @@
-# Engine liquidity API contract: `engine-liquidity-api` 2.1.0
+# Engine liquidity API contract: `engine-liquidity-api` 2.1.1
 
 Owner: U11-S (unit sizing `plans/contraste/units/U11-sizing.md`, CAOS_MANAGE). Implemented by U11-E in `riskvalidation.liquidity`,
 `riskvalidation.regulatory.lcr_nsfr` and `riskvalidation.validation.liquidity` (repository CAOS_RiskValidation); called by the C16 bake
@@ -621,7 +621,7 @@ class FastRun:
 ### `riskvalidation.liquidity.scenarios.Scenario`
 
 ```python
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False)
 class ScenarioSegment:
     segment_id: str
     liquidity_class: str
@@ -636,7 +636,7 @@ class Scenario:
     segments: tuple[ScenarioSegment, ...]
 ```
 
-- Units: a composed scenario (`compose_scenario`): `family` in `idiosyncratic`, `market-wide`, `combined`, `phase` in `acute`, `protracted`, `horizon` in days, and per segment its id, its LiST class, its opening balance (money) and its daily-rate path `(H,)` (decimals per day; the engine copies the array and makes it read-only). The methods `opening` `(S,)`, `rates()` `(S, H)` and `outflows()` `(S, H)` (`ladder.behavioural_outflows`).
+- Units: a composed scenario (`compose_scenario`): `family` in `idiosyncratic`, `market-wide`, `combined`, `phase` in `acute`, `protracted`, `horizon` in days, and per segment its id, its LiST class, its opening balance (money) and its daily-rate path `(H,)` (decimals per day; the engine copies the array and makes it read-only). The property `opening` `(S,)` and the methods `rates()` `(S, H)` and `outflows()` `(S, H)` (`ladder.behavioural_outflows`). A segment compares by identity (`eq=False`), as its scenario does.
 - Invariants: frozen, compared by identity (`eq=False`); the rows of `rates()` follow the segment order. Source: `liquidity/scenarios.py :: Scenario`, `liquidity/scenarios.py :: ScenarioSegment`.
 - Golden (recomputed by calling the engine): `compose_scenario("idiosyncratic", "acute", fast_run, {"s": ("concentrated-uninsured", 100.0)}, 5)` with the fast-run set above gives `opening = [100.0]` and `rates()` of shape `(1, 5)` with every entry `0.05425839`.
 
@@ -689,7 +689,7 @@ def max_multiplier(scenario: Scenario) -> float: ...
 ```
 
 - Units: the result a dimensionless multiplier of the daily-rate paths; `inf` when scaling changes nothing.
-- Invariants: the cap `1 / max(q)` over every segment and day with `q` in `[0, 1)` (decision Q9: a scaled rate must stay below 1), `inf` when no rate lies in `(0, 1)`, so `solve_multiplier` never scales a rate to 1 or more. Source: `liquidity/reverse.py :: max_multiplier`.
+- Invariants: the cap `1 / max(q)` over every segment and day with `q` in `[0, 1)` (decision Q9: a scaled rate stays at or below 1; at the cap the largest rate is exactly 1), `inf` when no rate lies in `(0, 1)`, so `solve_multiplier` never scales a rate above 1. Source: `liquidity/reverse.py :: max_multiplier`.
 - Golden (recomputed by calling the engine): the scenario of `Scenario` above (every rate `0.05425839`) gives `18.4303291` (`1 / 0.05425839`); a fast-run set calibrated on the single row `(0.0, 5)` (daily rate `0.0`) gives `inf`.
 
 ## Module `riskvalidation/liquidity/deposits.py`

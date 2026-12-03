@@ -1,4 +1,4 @@
-# Engine CCR API contract: `engine-ccr-api` 2.1.0
+# Engine CCR API contract: `engine-ccr-api` 2.1.1
 
 Owner: U9-S (unit sizing `plans/contraste/units/U9-sizing.md`, CAOS_MANAGE). Implemented by U9-E2 in `riskvalidation.ccr` (`hw1f.py`,
 `swaps.py`, `exposure.py`, `collateral.py`, `cva.py`) and `riskvalidation.validation.ccr` (repository CAOS_RiskValidation); called by the C12
@@ -350,7 +350,7 @@ def simulation_grid(grid: np.ndarray, swaps: list[Swap]) -> np.ndarray: ...
 ```
 
 - Units: `grid` (G,) exposure dates in years, nonnegative and strictly increasing; the result (G',) the union of `grid` and every reset date of every swap that is not after the last grid point (within `TIME_TOL = 1e-9`), sorted, with dates closer than `TIME_TOL` merged: the grid to simulate on, so that the fixing at the last reset is read from the same path that `swap_values_on_grid` values.
-- Invariants: contains `grid`; strictly increasing; adds no date after `grid[-1]`; `ValueError("grid must be nonnegative and strictly increasing")` otherwise. Source: `ccr/swaps.py :: simulation_grid`.
+- Invariants: contains every date of `grid` to within `TIME_TOL` (`1e-9` years: of two dates closer than that the merge keeps the first); strictly increasing; adds no date after `grid[-1]`; `ValueError("grid must be nonnegative and strictly increasing")` otherwise. Source: `ccr/swaps.py :: simulation_grid`.
 - Golden (recomputed by calling the engine): `grid = [0, 0.5, 1, 1.5, 2]` with the two swaps above gives `[0, 0.25, 0.5, 1, 1.5, 2]` (the reset `0.25` of the second swap is the only new date); `grid = [0, 1]` with the first swap gives `[0, 0.5, 1]`; `grid = [0.5, 0.5]` and `grid = [-0.1, 1]` raise `ValueError`.
 
 ### `riskvalidation.ccr.swaps.swap_values_on_grid`

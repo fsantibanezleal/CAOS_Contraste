@@ -1,4 +1,4 @@
-# Engine ML validation API contract: `engine-ml-api` 2.0.4
+# Engine ML validation API contract: `engine-ml-api` 2.0.5
 
 Owner: U14-S (unit sizing `plans/contraste/units/U14-sizing.md`, CAOS_MANAGE). Implemented by U14-E1 in `riskvalidation.ml` and `riskvalidation.validation.ml` (repository CAOS_RiskValidation); called by the C02 and C20 bakes (U14-P1, U14-P2). The tests of every function are written by U14-E1 against this file: a function exists with exactly the signature below, and each identity, independent reference or planted-defect check is a test. Changing a signature or a unit is a breaking change (a new major version of this contract). Sources: dossier 06 (`wip/contraste/06-model-risk-management-and-validation-2026-10-04.md`, C.7 l.979-1058, I.1 l.1184-1200, I.6), dossier 04 (J.2 l.881-883, ladder P4 l.968), dossier 07 (D patterns 3 and 6) and the product SDD Method ladder. The case documents this contract feeds are `c02-outputs`, `c02-models`, `c20-outputs`, `c20-outputs-shift`, `c20-outputs-seeds`, `c20-outputs-perturbation`, `c20-outputs-leakage` and `c20-models` (`docs/contracts/schemas/c02/`, `c20/`). The engine computes; it states no compliance claim. The drift tests are the existing `validation/stability.py` (PSI, CSI, chi-square, KS, Wasserstein), reused unchanged. This version states what the engine implements at f89adac (branch `task/0-08-000-batch3`; `task/u14-ml` at 626c859 carries the same ml code and differs only in the version strings). Code references such as `ml/robustness.py :: perturb_features` are paths under `src/riskvalidation/` of that engine; `review` is `wip/contraste/review-u14-e1-2026-10-19.md`, `fix report` is `wip/contraste/u14-e1-fixes-2026-10-19.md` and G1 to G6 and G18 are the decisions of `plans/contraste/units/U14-sizing.md` (all in CAOS_MANAGE); every clause amended in 2.0.0 names its source in an 'Amended in 2.0.0' line.
 
@@ -662,33 +662,43 @@ def grade_disagreement(pd_a: numpy.ndarray, pd_b: numpy.ndarray, edges: numpy.nd
 ### `riskvalidation.ml.plants.LeakPlant`
 
 ```python
+@dataclass(frozen=True)
 class LeakPlant(GeneratorBase):
-    def __init__(self, n: int, leak_strength: float, seed: int): ...
+    n: int
+    leak_strength: float
+    seed: int
 ```
 
-- Units: Features (n, p) plus a leaking column; leak_strength a signal-to-noise ratio.
+- Units: Features (n, p) plus a leaking column; leak_strength a signal-to-noise ratio, finite and not negative; `n` an integer of at least 20 (`ValueError` otherwise, at construction).
 - Invariants: Subclass of generators.GeneratorBase built on LogisticPortfolio; truth() names the leaking column; verify() recomputes it.
 - Check: Single-feature AUC of the leak rises with leak_strength; verify() passes.
 
 ### `riskvalidation.ml.plants.CovariateShiftPlant`
 
 ```python
+@dataclass(frozen=True)
 class CovariateShiftPlant(GeneratorBase):
-    def __init__(self, n: int, shift: float, features: Sequence[int], seed: int): ...
+    n: int
+    shift: float
+    features: Sequence[int]
+    seed: int
 ```
 
-- Units: shift in standard deviations on the feature subset.
+- Units: shift in standard deviations on the feature subset, finite; `features` distinct column indices; `n` an integer of at least 20 (`ValueError` otherwise, at construction).
 - Invariants: truth() lists the shifted features and size; shift 0 is the null.
 - Check: Size at shift 0 and power at the planted shift by the harness (at least 4,000 repetitions).
 
 ### `riskvalidation.ml.plants.NoiseSensitivityPlant`
 
 ```python
+@dataclass(frozen=True)
 class NoiseSensitivityPlant(GeneratorBase):
-    def __init__(self, n: int, sensitivity: float, seed: int): ...
+    n: int
+    sensitivity: float
+    seed: int
 ```
 
-- Units: sensitivity is the standardised separation of the fragile column (the signal column is x_0 = sensitivity * y + N(0, 1), prevalence 0.3, plus a pure-noise column), not 'the AUC loss per unit eps'.
+- Units: `n` an integer of at least 20 and sensitivity finite and not negative (`ValueError` otherwise, at construction); sensitivity is the standardised separation of the fragile column (the signal column is x_0 = sensitivity * y + N(0, 1), prevalence 0.3, plus a pure-noise column), not 'the AUC loss per unit eps'.
 - Invariants: truth() gives the true degradation curve: the AUC at scale eps is Phi(sensitivity / sqrt(2 (1 + eps^2 (1 + sensitivity^2 pi (1 - pi))))) and its delta against scale 0; sensitivity 0 has no signal to lose (AUC 0.5 at every scale).
 - Amended in 2.0.0: the unit of `sensitivity`. The AUC at scale eps has zero slope at eps 0 and no constant loss per unit eps, so the 1.0.0 unit cannot be a parameter of this construction; the loss per unit eps is an output of truth() (review deviation 5, decision G6; `ml/plants.py :: NoiseSensitivityPlant`).
 - Check: Recovered curve within Monte Carlo error.
@@ -696,22 +706,28 @@ class NoiseSensitivityPlant(GeneratorBase):
 ### `riskvalidation.ml.plants.SeedUnstablePlant`
 
 ```python
+@dataclass(frozen=True)
 class SeedUnstablePlant(GeneratorBase):
-    def __init__(self, n: int, instability: float, seed: int): ...
+    n: int
+    instability: float
+    seed: int
 ```
 
-- Units: instability the standard deviation of the injected seed effect on the score.
+- Units: instability the standard deviation of the injected seed effect on the score, finite and not negative; `n` an integer of at least 20 (`ValueError` otherwise, at construction).
 - Invariants: truth() gives the true standard deviation across seeds.
 - Check: Measured dispersion within Monte Carlo error of truth().
 
 ### `riskvalidation.ml.plants.ExchangeabilityBreakPlant`
 
 ```python
+@dataclass(frozen=True)
 class ExchangeabilityBreakPlant(GeneratorBase):
-    def __init__(self, n: int, drift: float, seed: int): ...
+    n: int
+    drift: float
+    seed: int
 ```
 
-- Units: drift the label-rate change after the calibration window.
+- Units: drift the label-rate change after the calibration window, finite; `n` an integer of at least 20 (`ValueError` otherwise, at construction).
 - Invariants: truth() gives the true coverage loss; drift 0 is the null.
 - Check: Size of the coverage test at drift 0 and its power at the planted drift.
 

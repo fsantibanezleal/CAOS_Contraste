@@ -145,9 +145,9 @@
     "sha256": "e14abdedbe43418c715cb2dcdb9527372f4413494e952cc79c89cec7ae48a638"
   },
   "engine-provisions-api": {
-    "version": "1.1.0",
+    "version": "1.1.1",
     "schema": "docs/contracts/engine/provisions-api.md",
-    "sha256": "7664a90b5a787d7740d147d5e50c3050a491e13c982b5cb4a7b6490ffa1c689a"
+    "sha256": "6f88f59672919b27319078798032949d5c2db970112bdb5bd625b2b2ed793d8d"
   },
   "c03-outputs": {
     "version": "4.0.0",
@@ -205,9 +205,9 @@
     "sha256": "ea27f46a9d24d6f03e2685c6e90cb159620d77e474034de9cf4ea2d77a87eea2"
   },
   "engine-irrbb-api": {
-    "version": "1.2.0",
+    "version": "1.2.1",
     "schema": "docs/contracts/engine/irrbb-api.md",
-    "sha256": "239210338041c209a6d67f9b10947193ab0e1dd11be8ea244b7f8071b3efdb96"
+    "sha256": "a7ac5ed212765d9dfca1bdb1e79330407bac33bfe0acd0ef937a7e0a1b50f4d3"
   },
   "c17-outputs": {
     "version": "5.0.1",
@@ -265,9 +265,9 @@
     "sha256": "8eb4188dfc8d7f2fadd5f98e8b249c37bba0931ffa9b787b90888628dfbce5e8"
   },
   "engine-market-api": {
-    "version": "1.1.0",
+    "version": "1.1.1",
     "schema": "docs/contracts/engine/market-api.md",
-    "sha256": "a0af468d10e2b532d4ddf952c25fa178962ff2fa3945f8c4eee1b6c277e069ac"
+    "sha256": "0997b728cf1a8e6ba73b354ef72911ac5aca106d2442ceb4b50b30f27fe8f4bc"
   },
   "c16-outputs": {
     "version": "2.1.0",
@@ -285,9 +285,9 @@
     "sha256": "28cb79c4ad81bee24e63714b2e8c0e7dab3e5dd7138bea01caac2d700f8bd22f"
   },
   "engine-liquidity-api": {
-    "version": "2.1.0",
+    "version": "2.1.1",
     "schema": "docs/contracts/engine/liquidity-api.md",
-    "sha256": "0b31c47e3b7b8d2fce3155b72b0ce6a33df48e7630a946ecca5970f7e5e9c842"
+    "sha256": "8a4c6665a5e68557885564a8ded369653ac6e1f9a497ff538d1349f596bc5060"
   },
   "c02-outputs": {
     "version": "4.0.0",
@@ -340,14 +340,14 @@
     "sha256": "1f3414f49df059c31d7f5edd10d6c3184b8e6a9c2e2d925f3e217bcf564dfdbf"
   },
   "engine-ml-api": {
-    "version": "2.0.4",
+    "version": "2.0.5",
     "schema": "docs/contracts/engine/ml-api.md",
-    "sha256": "036c728c0a20bc6cedad31c4a778e1c54dbd13e570d6d5b898e6cf01763193ff"
+    "sha256": "d7ac68ff4ab2cd8ff8432e6cd86f416340e2724b39e55e42f6721f7e94b264a2"
   },
   "engine-fairness-api": {
-    "version": "1.4.0",
+    "version": "1.4.1",
     "schema": "docs/contracts/engine/fairness-api.md",
-    "sha256": "a6deb01139463791908a7ba6009b1f91f10ad81f6a2536af55bec8dc1fe6280a"
+    "sha256": "e62c96000619c75dc5d1611ec0e9deec7e63c0ea2b4fbdfe8eb6565a792d4019"
   },
   "c18-outputs": {
     "version": "2.0.0",
@@ -400,9 +400,9 @@
     "sha256": "d25dcc22277489ad96c2ab0d62b0c8271dd9c9332169905748554175fd57be0b"
   },
   "engine-ccr-api": {
-    "version": "2.1.0",
+    "version": "2.1.1",
     "schema": "docs/contracts/engine/ccr-api.md",
-    "sha256": "b7da9fd7603dc130a395dd476dfa9854acdc0acedd9e0ed9a11cd9375a26a538"
+    "sha256": "3ff5e711d46f94a38f39a391837c0bd322587111d261c5ce6b350fb7e90650c9"
   },
   "governance-inventory": {
     "version": "1.0.0",
