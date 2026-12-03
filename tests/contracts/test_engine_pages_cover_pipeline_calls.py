@@ -53,9 +53,6 @@ KNOWN_UNSHOWN: tuple[str, ...] = (
     "riskvalidation.liquidity.runoff.ObservedRun",
     "riskvalidation.liquidity.scenarios.FastRun",
     "riskvalidation.liquidity.scenarios.Scenario",
-    "riskvalidation.provisions.overlays.check_unique",
-    "riskvalidation.provisions.overlays.sum_amounts",
-    "riskvalidation.provisions.reconciliation.carried_by_stage",
     "riskvalidation.validation.ccr.anderson_darling_w2",
     "riskvalidation.validation.ccr.pit_from_simulated",
 )

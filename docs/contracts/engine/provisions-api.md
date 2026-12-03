@@ -596,6 +596,26 @@ def total_allowance(model_ecl: float, overlays: Sequence[Overlay]) -> float: ...
 - Invariants: equals `portfolio_allowance(...).total` for the same inputs.
 - Golden: `total_allowance(75, [5]) = 80`.
 
+### `riskvalidation.provisions.overlays.check_unique`
+
+```python
+def check_unique(overlays: Sequence[Overlay]) -> None: ...
+```
+
+- Units: `overlays` a sequence of `Overlay` records (the record above); the result is `None`.
+- Invariants: the overlay ids are unique within a run; `ValueError("overlay ids must be unique within a run, 'a' repeats")` at the first repeated id. It is the guard that `sum_amounts`, `carried_by_stage` and `overlay_diagnostics` call first. Source: `provisions/overlays.py :: check_unique`.
+- Golden (recomputed by calling the engine): ids `a`, `b`, `c`, `d` return `None`; ids `a`, `a` raise `ValueError("overlay ids must be unique within a run, 'a' repeats")`.
+
+### `riskvalidation.provisions.overlays.sum_amounts`
+
+```python
+def sum_amounts(overlays: Sequence[Overlay]) -> float: ...
+```
+
+- Units: money in the overlays' currency (the function does not convert: the caller keeps one currency); signed amounts.
+- Invariants: the sum of the signed overlay amounts, exactly rounded (`math.fsum`, so `0.1 + 0.2 + 0.3` is `0.6`, not `0.6000000000000001`); an empty sequence gives `0.0`; `check_unique` runs first, so a repeated id raises `ValueError`. Source: `provisions/overlays.py :: sum_amounts`.
+- Golden (recomputed by calling the engine): overlays of `5.0` (stage2), `2.0` (portfolio level), `-1.0` (stage1) and `0.5` (poci) sum to `6.5`; `0.1`, `0.2`, `0.3` sum to `0.6` exactly.
+
 ## Module `riskvalidation/provisions/reconciliation.py`
 
 The IFRS 7 35H (allowance) and 35I (gross carrying amount) roll-forwards and their identities (dossier 02 I.1 items 9 and 10, I.2).
@@ -661,6 +681,16 @@ def check_identities(allowance: Sequence[RollForwardRow], gca: Sequence[RollForw
   of dossier 02 I.2, one basis for every identity); the function returns names and never raises on a mismatch.
 - Golden: the C06 fixture `docs/contracts/fixtures/c06/variant-reporting-date-fixture.json` returns `[]` (its Stage 2 closing 1758.76 differs
   from its ECL 1758.7575 by 0.0025, inside the tolerance 1e-6 * 230000 = 0.23); moving one movement by 1.0 returns a non-empty list.
+
+### `riskvalidation.provisions.reconciliation.carried_by_stage`
+
+```python
+def carried_by_stage(overlays: Sequence[Overlay]) -> dict[str, float]: ...
+```
+
+- Units: money; the result maps each of `stage1`, `stage2`, `stage3` and `poci` to the overlay money carried in that stage's allowance closing, in that order.
+- Invariants: an overlay is carried in its `stage` and an overlay at portfolio level (`stage` is `None`) goes to `stage1` (`Overlay.carried_stage`); every stage is a key, with `0.0` when no overlay is carried there; the values add up to `sum_amounts(overlays)`; `check_unique` runs first (`ValueError` on a repeated id). Source: `provisions/reconciliation.py :: carried_by_stage`, `provisions/overlays.py :: Overlay`.
+- Golden (recomputed by calling the engine): overlays of `5.0` (stage2), `2.0` (portfolio level), `-1.0` (stage1) and `0.5` (poci) give `{"stage1": 1.0, "stage2": 5.0, "stage3": 0.0, "poci": 0.5}` (the portfolio overlay of `2.0` joins the stage1 `-1.0`); an empty sequence gives `0.0` in every stage.
 
 ## Module `riskvalidation/validation/ifrs9.py`
 
