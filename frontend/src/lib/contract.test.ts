@@ -111,7 +111,7 @@ describe('CONTRACT 2: the unit verdict in the contract block of a manifest', () 
   const advisory = { class: 'missing_prediction', pair: 'P1-scorecard|y', method: null, file: 'C01/holdout.json' };
   const advisoryNamed = { ...advisory, class: 'degenerate_constant_prediction', method: 'P3-ebm' };
   const verdict = (over: Record<string, unknown> = {}) => ({ pairs_checked: 3, blocking: 0, advisories: [advisory], ...over });
-  const block = (over: Record<string, unknown> = {}) => ({ files_checked: 6, pairs_checked: 12, blocking: 0, advisories: [advisoryNamed, advisory], ...over });
+  const block = (over: Record<string, unknown> = {}) => ({ files_checked: 6, files_written: 7, pairs_checked: 12, blocking: 0, advisories: [advisoryNamed, advisory], ...over });
   const planted = (units: unknown): unknown => ({ ...structuredClone(base), contract: { ...structuredClone(base.contract), units } });
   const problemsOf = (units: unknown) => conform(planted(units), { object: MANIFEST }).join('\n');
   const source = Object.keys(base.contract).find((k) => k !== 'units')!;

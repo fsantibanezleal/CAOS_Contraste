@@ -238,11 +238,13 @@ export const CONTRACT_SUMMARY = {
 
 export type UnitAdvisory = components['schemas']['unitAdvisory'];
 export type UnitVerdict = components['schemas']['unitVerdict'];
-/** The unit gate's verdict as the manifest records it under `contract.units` (case-manifest 2.1.0), from the generated
- * components. Written out because the generated `contract` type intersects the named key with an index signature of
- * summaries, which makes `contract.units` read as a summary too; contract.test.ts holds its keys against the schema. */
+/** The unit gate's verdict as the manifest records it under `contract.units` (case-manifest 2.2.0: `files_checked` the
+ * artifacts a pair judged, `files_written` every artifact written through the gate), from the generated components.
+ * Written out because the generated `contract` type intersects the named key with an index signature of summaries,
+ * which makes `contract.units` read as a summary too; contract.test.ts holds its keys against the schema. */
 export type UnitsBlock = {
   files_checked: number;
+  files_written: number;
   pairs_checked: number;
   blocking: 0;
   advisories: UnitAdvisory[];
@@ -269,6 +271,7 @@ export const UNIT_VERDICT = {
 /** The keys of the block `contract.units` and which of them may be absent (the schema's non-required properties). */
 export const CONTRACT_UNITS_FIELDS = {
   files_checked: 'integer',
+  files_written: 'integer',
   pairs_checked: 'integer',
   blocking: 'integer',
   advisories: { array: { object: UNIT_ADVISORY } },

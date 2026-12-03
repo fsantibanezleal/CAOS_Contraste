@@ -16,10 +16,10 @@ const LANGS: Lang[] = ['en', 'es'];
 const advisory = { class: 'degenerate_constant_prediction', pair: 'P1-scorecard|default', method: 'P1-scorecard', file: 'C01/holdout.json' };
 const verdict = { pairs_checked: 4, blocking: 0, advisories: [advisory] };
 const BLOCKS: Array<[string, Record<string, unknown>]> = [
-  ['the verdict alone', { files_checked: 6, pairs_checked: 12, blocking: 0, advisories: [] }],
-  ['with an advisory and withheld', { files_checked: 6, pairs_checked: 12, blocking: 0, advisories: [advisory], withheld: verdict }],
-  ['with bake_only', { files_checked: 6, pairs_checked: 12, blocking: 0, advisories: [], bake_only: { ...verdict, advisories: [] } }],
-  ['with both', { files_checked: 6, pairs_checked: 12, blocking: 0, advisories: [advisory], withheld: verdict, bake_only: verdict }],
+  ['the verdict alone', { files_checked: 6, files_written: 7, pairs_checked: 12, blocking: 0, advisories: [] }],
+  ['with an advisory and withheld', { files_checked: 6, files_written: 7, pairs_checked: 12, blocking: 0, advisories: [advisory], withheld: verdict }],
+  ['with bake_only', { files_checked: 6, files_written: 7, pairs_checked: 12, blocking: 0, advisories: [], bake_only: { ...verdict, advisories: [] } }],
+  ['with both', { files_checked: 6, files_written: 7, pairs_checked: 12, blocking: 0, advisories: [advisory], withheld: verdict, bake_only: verdict }],
 ];
 
 /** A manifest of a committed case with the block planted beside its source reports. */
@@ -71,6 +71,6 @@ describe('E0-F the readers of the manifest contract block', () => {
     expect(findings).toMatch(/records flagged/);
     const context = textOf(render(<ContextView sel={selection('holdout', units)} />, 'en'));
     expect(context).toMatch(/records, .* accepted, .* rejected/);
-    expect(context).not.toMatch(/files_checked|pairs_checked|degenerate_constant_prediction/);
+    expect(context).not.toMatch(/files_checked|files_written|pairs_checked|degenerate_constant_prediction/);
   });
 });
