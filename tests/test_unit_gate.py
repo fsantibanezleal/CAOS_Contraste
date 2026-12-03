@@ -1174,3 +1174,24 @@ def test_the_non_finite_check_stays_on_the_raw_value(tmp_path):
         with pytest.raises(ex.UnitGateRefusal, match="non_finite_prediction"):
             _write(tmp_path, "C22/broken-monotonicity.json", _c22(bad))
     assert _nothing_written(tmp_path)
+
+
+# ---- E0-x F6: the refusal of a withheld pair states the class and the prediction's range, never a number derived from the target ----
+
+def test_a_withheld_refusal_message_leaks_no_number_of_the_withheld_series():
+    doc, loss = _withheld_doc()
+    planted = [x * 100.0 for x in loss]
+    with pytest.raises(ex.UnitGateRefusal) as raised:
+        c11_documents.check_withheld(doc, planted)
+    message = str(raised.value)
+    assert "calm-2004-06.json" in message and "c11-withheld" in message and ug.CLASS_OUTSIDE in message and "prediction range" in message
+    lo, hi = min(planted), max(planted)
+    span = hi - lo
+    for secret in (lo, hi, lo - span, hi + span):  # the series' extremes and the widened range a reader could invert
+        for digits in (4, 6):
+            assert f"{secret:.{digits}g}" not in message, (secret, message)
+    assert "target range" not in message and "widened" not in message
+    # the blocking violations of an ordinary file keep both ranges: only the withheld message drops the target's
+    bad = plant(read("C01", "holdout.json"), _c01_pair(), 100.0)
+    with pytest.raises(ex.UnitGateRefusal, match="target range"):
+        ex.judge_file("C01", "holdout.json", bad, ex.unit_spec())

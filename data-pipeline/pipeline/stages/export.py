@@ -86,14 +86,22 @@ def _range(r: Sequence[float | None] | None) -> str:
     return "[" + ", ".join("open" if x is None else f"{x:.6g}" for x in r) + "]"
 
 
-def refuse(case: str, rel: str, violations: Iterable[dict[str, Any]]) -> None:
-    """Raise ``UnitGateError`` when ``violations`` holds a blocking one; the message names the case, the file, the pair, the method and
-    both ranges of each (at most ten are written out)."""
+def refuse(case: str, rel: str, violations: Iterable[dict[str, Any]], *, withheld: bool = False) -> None:
+    """Raise ``UnitGateRefusal`` when ``violations`` holds a blocking one; the message names the case, the file, the pair, the method and
+    both ranges of each (at most ten are written out). For a ``withheld`` pair the target is not published, so the message states the pair,
+    the method, the class and the prediction's range only: the detail and the target's widened range are derived from the withheld series
+    (inverting that range gives its minimum and maximum) and stay out of it."""
     found = unit_gate.blocking(list(violations))
     if not found:
         return
-    parts = [f"{v['detail']} [class {v['class']}; prediction range {_range(v['prediction_range'])}; target range {_range(v['target_range'])}]"
-             for v in found[:10]]
+    if withheld:
+        parts = [f"{v['pair']}" + (f" method {v['method']}" if v["method"] is not None else "")
+                 + (f" element {v['element']}" if v["element"] is not None else "")
+                 + f" [class {v['class']}; prediction range {_range(v['prediction_range'])}; the target is withheld, its range is not stated]"
+                 for v in found[:10]]
+    else:
+        parts = [f"{v['detail']} [class {v['class']}; prediction range {_range(v['prediction_range'])}; target range {_range(v['target_range'])}]"
+                 for v in found[:10]]
     more = f"; and {len(found) - 10} more" if len(found) > 10 else ""
     raise UnitGateRefusal(f"the unit gate refuses {case} {rel}, nothing is written ({len(found)} blocking): " + "; ".join(parts) + more)
 
@@ -134,7 +142,7 @@ def judge_withheld(case: str, rel: str, doc: Any) -> dict[str, Any]:
     if not withheld:
         raise UnitGateError(f"{case} declares no withheld pair in unit_pairs.json, so its in-memory series has nothing to be judged by")
     result = unit_gate.check_document(case, rel, as_written(_plain(doc)), {case: {"pairs": withheld}})
-    refuse(case, rel, result.violations)
+    refuse(case, rel, result.violations, withheld=True)
     if not result.pairs_checked:
         raise UnitGateError(f"{case} {rel}: no withheld pair of unit_pairs.json matches this file, so its in-memory series is not judged")
     verdict = verdict_of(result)
