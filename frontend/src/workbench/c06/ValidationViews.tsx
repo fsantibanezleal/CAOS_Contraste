@@ -176,6 +176,8 @@ export function BacktestView({ sel }: { sel: C06Sel | null }) {
   if (!sel || !o) return <Pending />;
   const prov = provenanceOf(sel.data.variant.provenance.truth_status);
   const rows = o.lifetime_backtest.rows;
+  // the rung whose curve is the predicted one, by its short title (the document names it from 1.02.000; an earlier one does not)
+  const rung = o.lifetime_backtest.rung_id ? rungName(sel, o.lifetime_backtest.rung_id) : null;
   const cohorts = [...new Set(rows.map((r) => r.origination_cohort))];
   const grid = unionX(rows.map((r) => r.months));
   const series = cohorts.flatMap((c, i) => {
@@ -195,8 +197,8 @@ export function BacktestView({ sel }: { sel: C06Sel | null }) {
         provenance={prov}
         dataKey={stateKey}
         note={{
-          en: 'Observed cumulative incidence by origination cohort: Aalen-Johansen when prepayment competes with default, Kaplan-Meier otherwise. A horizon not yet observed is a gap with its reason in the table, never a zero.',
-          es: 'Incidencia acumulada observada por cohorte de originación: Aalen-Johansen cuando el prepago compite con el incumplimiento, Kaplan-Meier en otro caso. Un horizonte aún no observado es un hueco con su razón en la tabla, nunca un cero.',
+          en: `${rung ? `Predicted is the lifetime curve of ${pick(rung, 'en')}. ` : ''}Observed cumulative incidence by origination cohort: Aalen-Johansen when prepayment competes with default, Kaplan-Meier otherwise. A horizon not yet observed is a gap with its reason in the table, never a zero.`,
+          es: `${rung ? `La predicha es la curva de vida de ${pick(rung, 'es')}. ` : ''}Incidencia acumulada observada por cohorte de originación: Aalen-Johansen cuando el prepago compite con el incumplimiento, Kaplan-Meier en otro caso. Un horizonte aún no observado es un hueco con su razón en la tabla, nunca un cero.`,
         }}
       >
         <UPlotChart

@@ -116,11 +116,19 @@ describe('CONTRACT 2: the unit verdict in the contract block of a manifest', () 
   const problemsOf = (units: unknown) => conform(planted(units), { object: MANIFEST }).join('\n');
   const source = Object.keys(base.contract).find((k) => k !== 'units')!;
 
-  it('the committed manifest has source reports and no block yet, and conforms (the block is optional)', () => {
+  it('the committed manifest has source reports and the block its bake wrote (every case, since the re-bake of 1.02.000), and conforms', () => {
     expect(source).toBeDefined();
-    expect(unitsVerdict(base)).toBeNull();
-    expect(Object.keys(contractSources(base))).toEqual(Object.keys(base.contract));
+    const committed = unitsVerdict(base);
+    expect(committed).not.toBeNull();
+    expect(committed?.blocking).toBe(0);
+    expect(committed?.files_checked).toBeGreaterThan(0);
+    expect(Object.keys(contractSources(base))).toEqual(Object.keys(base.contract).filter((k) => k !== 'units'));
     expect(conform(base, { object: MANIFEST })).toEqual([]);
+    // without the block the manifest still conforms (the block is optional in the schema until it is made required)
+    const { units: _units, ...sourcesOnly } = base.contract as Record<string, unknown>;
+    void _units;
+    expect(unitsVerdict({ ...base, contract: sourcesOnly } as unknown as CaseManifest)).toBeNull();
+    expect(conform({ ...base, contract: sourcesOnly }, { object: MANIFEST })).toEqual([]);
   });
   it('a well-formed block conforms in each of the four optional-key combinations', () => {
     for (const over of [{}, { withheld: verdict() }, { bake_only: verdict({ advisories: [] }) }, { withheld: verdict(), bake_only: verdict({ advisories: [advisoryNamed] }) }]) {
@@ -135,6 +143,7 @@ describe('CONTRACT 2: the unit verdict in the contract block of a manifest', () 
   it('the helpers give every source but units, and the verdict or null', () => {
     const m = planted(block()) as CaseManifest;
     expect(Object.keys(contractSources(m))).toEqual(Object.keys(contractSources(base)));
+    expect(Object.keys(contractSources(m))).toEqual(Object.keys(base.contract).filter((k) => k !== 'units'));
     expect('units' in contractSources(m)).toBe(false);
     expect(unitsVerdict(m)).toEqual(block());
   });

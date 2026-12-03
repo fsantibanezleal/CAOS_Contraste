@@ -28,7 +28,9 @@ const peers: Peers = Object.fromEntries(
 const selOf = (name: string, m: ModelsArtifact = models): C12Sel =>
   defaultSel(fixtureData('C12', committed<VariantArtifact>('C12', `${name}.json`), m, title), peers) as C12Sel;
 /** The models document as the 2.0.0 producer writes it: the estimator bilingual (pipeline/cases/c12/calibration.py ESTIMATOR_TEXT). */
-const ESTIMATOR_ES = 'AR(1) exacto por MCO sobre la tasa cero más corta del Tesoro (Brigo et al., arXiv 0812.4210, ecuaciones 55 a 57)';
+// the sentence of the documents re-baked for 1.02.000 (c12-models 3.0.0: the 3-month Treasury zero rate, named as the proxy of the short
+// rate, where the document said "the shortest Treasury zero rate")
+const ESTIMATOR_ES = 'AR(1) exacto por MCO sobre la tasa cero a 3 meses del Tesoro, el sustituto de la tasa corta (Brigo et al., arXiv 0812.4210, ecuaciones 55 a 57)';
 const estimatorOf = (m: ModelsArtifact): unknown => (m as unknown as { fit: { estimator: unknown } }).fit.estimator;
 const withEstimator = (estimator: unknown): ModelsArtifact => {
   const m = structuredClone(models) as unknown as { fit: { estimator: unknown } };

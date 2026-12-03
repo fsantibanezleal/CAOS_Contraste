@@ -27,7 +27,8 @@ describe('U16-F9c C06', () => {
           const text = textOf(render(el, lang));
           expect(text).not.toMatch(RUNG_ID);
         }
-        expect(textOf(render(<RungsView sel={s} />, lang))).toMatch(/L1 (Hazard|Riesgo en tiempo discreto)/);
+        // the rung's name of the documents re-baked for 1.02.000 (the fourth capture review: "L1 Hazard" named no method), in the language
+        expect(textOf(render(<RungsView sel={s} />, lang))).toContain(lang === 'en' ? 'L1 Discrete-time hazard' : 'L1 Riesgo en tiempo discreto');
       });
 
       it(`ladder (${lang}, ${v}): the conversion names no engine function and wraps as a list of terms`, () => {
