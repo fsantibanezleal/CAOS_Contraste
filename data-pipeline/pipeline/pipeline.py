@@ -131,9 +131,20 @@ def _guard_manifest(case_id: str, paths: PipelinePaths, bake) -> dict[str, Any]:
             paths.manifests.mkdir(parents=True, exist_ok=True)
             for f in staging.glob("*.json"):
                 shutil.move(str(f), str(paths.manifests / f.name))
+            if not (paths.manifests / f"{case_id}.json").is_file():
+                # the bake returned a manifest and none reached its place (it staged no file, or the staged file was lost): the
+                # documents would sit beside the manifest of the bake before, so the bake fails and the guard restores the case
+                raise RuntimeError(f"the bake of {case_id} wrote no manifest to {paths.manifests / (case_id + '.json')}: the staged manifest "
+                                   f"was not found in {staging}")
             return manifest
         finally:
-            shutil.rmtree(paths.root / ".staging", ignore_errors=True)
+            # only this case's staging folder: cases baked at the same time, each in its own process, share <root>/.staging, and
+            # removing the whole of it took the staged manifests of the bakes still running
+            shutil.rmtree(staging, ignore_errors=True)
+            try:
+                (paths.root / ".staging").rmdir()  # the shared folder goes only when no case is staged in it
+            except OSError:
+                pass
 
     return _guard_case_folder(case_id, paths, run)
 

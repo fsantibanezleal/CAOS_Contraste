@@ -275,3 +275,65 @@ def validate_block(block):
     manifest = json.loads((DERIVED / "manifests" / "C04.json").read_text(encoding="utf-8"))
     manifest["contract"]["units"] = block
     validate_document("data/derived/manifests/C04.json", manifest)
+
+
+# ---- the staged manifests of cases baked at the same time (the second review of unit E0, finding G1) --------------------------------
+
+def _real_manifest(case):
+    return json.loads((DERIVED / "manifests" / f"{case}.json").read_text(encoding="utf-8"))
+
+
+def _staging_bake(case, manifest, inside=None):
+    """A fake case bake: one artifact, its manifest staged where the guard told it to, and ``inside`` run while the manifest is staged
+    and not yet moved (the moment another process's bake ends)."""
+    def bake(p):
+        (p.root / case).mkdir(parents=True, exist_ok=True)
+        (p.root / case / "doc.json").write_bytes(b'{"new":true}')
+        p.manifests.mkdir(parents=True, exist_ok=True)
+        (p.manifests / f"{case}.json").write_text(json.dumps(manifest), encoding="utf-8")
+        if inside is not None:
+            inside()
+        return manifest
+
+    return bake
+
+
+def test_a_bake_that_ends_while_another_has_its_manifest_staged_leaves_that_manifest_alone(paths, temp_root):
+    """Two cases baked at the same time, each in its own process, share ``<root>/.staging``: the first to end removes only its own folder."""
+    m13, m14 = _real_manifest("C13"), _real_manifest("C14")
+    seen = {}
+
+    def other_bake_runs_to_its_end():
+        pl._guard_manifest("C14", paths, _staging_bake("C14", m14))
+        seen["c13_staged_after_c14_ended"] = (paths.root / ".staging" / "C13" / "C13.json").is_file()
+
+    assert pl._guard_manifest("C13", paths, _staging_bake("C13", m13, inside=other_bake_runs_to_its_end)) == m13
+    assert seen["c13_staged_after_c14_ended"], "the bake of C14 removed the staged manifest of C13"
+    assert json.loads((paths.manifests / "C13.json").read_text(encoding="utf-8")) == m13
+    assert json.loads((paths.manifests / "C14.json").read_text(encoding="utf-8")) == m14
+    assert not (paths.root / ".staging").exists(), "the shared staging folder is removed once it is empty"
+
+
+def test_the_shared_staging_folder_stays_while_another_case_is_staged(paths, temp_root):
+    m14 = _real_manifest("C14")
+    foreign = paths.root / ".staging" / "C13"
+    foreign.mkdir(parents=True)
+    (foreign / "C13.json").write_text("{}", encoding="utf-8")
+    pl._guard_manifest("C14", paths, _staging_bake("C14", m14))
+    assert (foreign / "C13.json").is_file() and not (paths.root / ".staging" / "C14").exists()
+
+
+def test_a_bake_whose_manifest_did_not_reach_its_place_fails_and_restores_the_case(paths, temp_root):
+    """A bake that returns a valid manifest but staged no file (or lost it) must not report success beside the old manifest."""
+    before = plant_case(paths, "C13")
+    m13 = _real_manifest("C13")
+
+    def bake(p):
+        (p.root / "C13" / "a.json").write_bytes(b'{"new":1}')
+        return m13  # nothing staged
+
+    with pytest.raises(RuntimeError, match="C13.*manifest"):
+        pl._guard_manifest("C13", paths, bake)
+    assert tree(paths.root / "C13") == before
+    assert not (paths.manifests / "C13.json").exists()
+    assert snapshots(temp_root) == []
