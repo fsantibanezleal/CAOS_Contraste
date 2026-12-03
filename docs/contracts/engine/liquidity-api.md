@@ -360,6 +360,14 @@ class ObservedRun:
 - Invariants: frozen. Pass `ObservedRun` rows to `scenarios.fast_run_scenario`: it recognises a 2023 row of a scored calibration by `year`, whereas a plain `(share, days)` pair is matched to `TABLE_A1` by exact float equality, so a pair that differs by rounding passes as a pre-2023 row. Source: `liquidity/runoff.py :: ObservedRun`.
 - Golden (recomputed by calling the engine): `ObservedRun("r1", "Bank", 2023, 0.2, 4).implied_daily_rate = 0.05425839` (the Northern Rock row `(0.20, 4)` of `fast_run_scenario`).
 
+Mathematics (technical report, `13-alm.tex`, paragraph "Run-off by constant daily compounding"; report equation `alm-runoff`). The stock that survives each day is multiplied by $`1-q`$, so the cumulative outflow after $`n`$ days is $`F(n)`$, and inverting gives the daily rate that an observed outflow implies, which is the property `implied_daily_rate`:
+
+```math
+F(n)=1-(1-q)^{n},\qquad q=1-(1-F)^{1/n}.
+```
+
+Mapping to the record: $`F`$ is `outflow_share`, $`n`$ is `days`, and $`q`$ is `implied_daily_rate` (computed with `daily_rate_from_cumulative`, the second equation). The golden `implied_daily_rate = 0.05425839` is the second equation at the stated inputs, $`1-(1-0.2)^{1/4}`$.
+
 ## Module `riskvalidation/liquidity/cbc.py`
 
 The counterbalancing capacity (05 E.1 line 238; LiST para 73 to 75). The LCR haircut is taken from `lcr_nsfr.HQLA_HAIRCUTS`, never a second table
@@ -640,6 +648,14 @@ class Scenario:
 - Invariants: frozen, compared by identity (`eq=False`); the rows of `rates()` follow the segment order. Source: `liquidity/scenarios.py :: Scenario`, `liquidity/scenarios.py :: ScenarioSegment`.
 - Golden (recomputed by calling the engine): `compose_scenario("idiosyncratic", "acute", fast_run, {"s": ("concentrated-uninsured", 100.0)}, 5)` with the fast-run set above gives `opening = [100.0]` and `rates()` of shape `(1, 5)` with every entry `0.05425839`.
 
+Mathematics (technical report, `13-alm.tex`, paragraph "Run-off by constant daily compounding"; report equation `alm-runoff`). A rate that moves with the stress state gives the path form of the outflow of segment $`j`$ on day $`d`$, which the method `outflows()` computes:
+
+```math
+O_{j,d}=A_j\prod_{s\lt d}(1-q_{j,s})\,q_{j,d}
+```
+
+where $`A_j`$ is the opening balance of segment $`j`$. Mapping to the record: $`A_j`$ is `segments[j].opening` (entry `j` of `opening`), $`q_{j,s}`$ is `segments[j].daily_rates[s - 1]` (entry `[j, s - 1]` of `rates()`, days counted from 1 in the equation and from 0 in the array) and $`O_{j,d}`$ is the entry `[j, d - 1]` of `outflows()`, which calls `ladder.behavioural_outflows`, the function that carries the same equation in its own section.
+
 ## Module `riskvalidation/liquidity/reverse.py`
 
 Reverse liquidity stress (05 E.5 rung 5, line 279): the multiplier on the run-off rates at which the survival period first falls to the target (the dossier's example is 30 days, the named
@@ -691,6 +707,14 @@ def max_multiplier(scenario: Scenario) -> float: ...
 - Units: the result a dimensionless multiplier of the daily-rate paths; `inf` when scaling changes nothing.
 - Invariants: the cap `1 / max(q)` over every segment and day with `q` in `[0, 1)` (decision Q9: a scaled rate stays at or below 1; at the cap the largest rate is exactly 1), `inf` when no rate lies in `(0, 1)`, so `solve_multiplier` never scales a rate above 1. Source: `liquidity/reverse.py :: max_multiplier`.
 - Golden (recomputed by calling the engine): the scenario of `Scenario` above (every rate `0.05425839`) gives `18.4303291` (`1 / 0.05425839`); a fast-run set calibrated on the single row `(0.0, 5)` (daily rate `0.0`) gives `inf`.
+
+Mathematics (technical report, `13-alm.tex`, paragraph "Scenarios, the fast run and reverse stress"; the same cap is in `17-proposed.tex`, subsection "Reverse liquidity stress as a run-off multiplier with a refusal rule"). The multiplier scales every daily rate and is capped so that no rate exceeds one:
+
+```math
+m_{\max}=\frac{1}{\max\lbrace q_{j,d}:\ q_{j,d}\lt 1\rbrace}
+```
+
+Mapping to the signature: $`q_{j,d}`$ is the daily rate of segment $`j`$ on day $`d`$, entry `[j, d - 1]` of `scenario.rates()`, the maximum runs over every segment and day with a rate below 1, and $`m_{\max}`$ is the return. The report's algorithm states the value as infinite when no rate lies in $`(0,1)`$, which is the `inf` of the Invariants line. The golden `18.4303291` is the equation at the stated inputs (every rate `0.05425839` to the digits shown, so $`1/q`$ with that $`q`$) and the golden `inf` is the case with no rate in $`(0,1)`$.
 
 ## Module `riskvalidation/liquidity/deposits.py`
 
