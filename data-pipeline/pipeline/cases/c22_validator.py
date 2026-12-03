@@ -930,6 +930,17 @@ def drift_scenarios(s: float) -> dict[str, dict[str, str]]:
     }
 
 
+def psi_bands_finding() -> dict[str, Any]:
+    """F-PSI-BANDS: the sentence compares the fixed 0.25 band, which misses a shift, with the chi-square benchmark, which catches it, so for each
+    of the two shifts it cites the band's rate then the benchmark's rate at 5 % (``rate:<row>#<rule>``, E29; the rules are the labels
+    ``Book.run`` records, the band's from ``_psi_rules`` and the benchmark's from ``LEVELS``)."""
+    band, bench = _psi_rules()[1].label, RULES[0]
+    evidence = [f"stability.psi@s{s:g}#{rule}" for s in (DRIFT[3], DRIFT[2]) for rule in (band, bench)]
+    return _finding("F-PSI-BANDS", "S2", "accepted", evidence,
+                    "With samples of 1,000 the 0.25 band misses shifts the chi-square benchmark catches: fixed bands lose power as samples grow",
+                    "Con muestras de 1.000 la banda 0,25 pierde desplazamientos que la referencia chi-cuadrado detecta: las bandas fijas pierden potencia al crecer las muestras")
+
+
 def _drift(book: Book, yn: dict[str, Any]) -> dict[str, Any]:
     """The current population shifted, the model still right (CT-302, CT-304)."""
     for i, s in enumerate(DRIFT):
@@ -959,9 +970,7 @@ def _drift(book: Book, yn: dict[str, Any]) -> dict[str, Any]:
                                        "Celdas de la Tabla 4 de Yurdakul y Naranjo reproducidas (de 54)"),
     }
     findings = [
-        _finding("F-PSI-BANDS", "S2", "accepted", ["stability.psi@s0.2", "stability.psi@s0.1"],
-                 "With samples of 1,000 the 0.25 band misses shifts the chi-square benchmark catches: fixed bands lose power as samples grow",
-                 "Con muestras de 1.000 la banda 0,25 pierde desplazamientos que la referencia chi-cuadrado detecta: las bandas fijas pierden potencia al crecer las muestras"),
+        psi_bands_finding(),
         _finding("F-DRIFT-NOT-MISCAL", "S4", "accepted", ["pd.hosmer_lemeshow@s0.5", "pd.spiegelhalter@s0.5"],
                  "Drift is not miscalibration: a right model stays calibrated under a covariate shift, so stability alarms and calibration tests answer different questions",
                  "La deriva no es descalibración: un modelo correcto sigue calibrado ante un desplazamiento de covariables; las alarmas de estabilidad y las pruebas de calibración responden preguntas distintas"),
