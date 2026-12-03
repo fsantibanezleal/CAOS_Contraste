@@ -17,8 +17,9 @@ report's macros are written out (`\mathbb{E}` and `\mathbb{P}` for its `\E` and 
 introduced by what it computes and followed by the mapping from its symbols to the parameters and returns of that function; the formulas in code spans elsewhere on this page
 are the same quantities in the contract's own notation, and an equation changes no signature, unit, invariant or golden value. A function whose formula the report does not
 label as an equation carries none here. The report's robust severity estimators (the Cramer-von Mises distance, the optimally bias-robust fit and its efficiency) and its
-mean-adjusted single loss approximation belong to the `robust` module of the engine, which this contract does not specify, and the calibration of the case's generator is
-pipeline code; none of them is transcribed. The mean-corrected form this contract specifies (`sla_var_mean_corrected`, UNVERIFIED) is not the one the report evaluates.
+mean-adjusted single loss approximation are transcribed in the sections of the `robust` module, from `sections/14-oprisk.tex`, the subsection "Robust severity estimators with the
+mean-adjusted single loss approximation", paragraph "Theory" (with the truncated distribution function of the paragraph "Truncation" of the first subsection); the calibration of
+the case's generator is pipeline code and is not transcribed. The mean-corrected form this contract specifies (`sla_var_mean_corrected`, UNVERIFIED) is not the one the report evaluates.
 
 The engine computes; it states no compliance claim. Nothing here is a Basel requirement beyond what dossier 01 section F cites for OPE25, and the LDA is the
 economic-capital and validation tool of dossier 05 F.1, never a Pillar 1 model. Collection thresholds, quantile levels and light parameters are policy
@@ -605,6 +606,19 @@ def fit_severity_cvm(law: str, losses: np.ndarray, collection_threshold: float =
 - Invariants: derivative free (Nelder-Mead from the truncated maximum likelihood fit), deterministic; `method == "cvm"`, `bound` and `efficiency` are `nan` and `weights` is empty. `ValueError` for an unsupported law (`"the robust fits support ('lognormal', 'weibull', 'gpd'), got ..."`), fewer than 3 losses, a non-finite loss, a negative threshold, a loss below the threshold (`"a loss lies below the collection threshold: below-threshold rows are rejected"`) and, for a law other than the GPD, a non-positive loss. Source: `oprisk/robust.py :: fit_severity_cvm`, `oprisk/robust.py :: RobustSeverityFit`.
 - Golden (recomputed by calling the engine): `x = exp(10 + 1.5 z)` for `z = numpy.random.default_rng(3).standard_normal(2000)`, kept above `collection_threshold = 20000` (1088 losses), law `"lognormal"`: `params = (9.9558419, 1.5280184)`, `statistic = 0.0667302`, `converged = True`, `n = 1088`, `threshold = 20000.0`.
 
+The estimator minimises the Cramer-von Mises distance of the left-truncated severity, in its computing form, over the parameters (technical report, `14-oprisk.tex`, subsection "Robust severity estimators with the mean-adjusted single loss approximation", paragraph "Theory"; the truncated distribution function is the one of the subsection "The loss distribution approach and the standardised measurement approach", paragraph "Truncation", report equations `op-cvm` and `op-trunc`).
+
+```math
+W^2(\theta)=\frac{1}{12n}+\sum_{i=1}^{n}\Bigl(u_{(i)}-\frac{2i-1}{2n}\Bigr)^2,\qquad
+\hat\theta_{\mathrm{CvM}}=\arg\min_{\theta}W^2(\theta),
+```
+
+```math
+u_i=F_H(x_i;\theta),\qquad F_H(x)=\frac{F(x)-F(H)}{1-F(H)}\quad(x\ge H).
+```
+
+Here $`u_{(1)}\le\dots\le u_{(n)}`$ are the sorted values of $`u_i`$, $`F`$ is the severity distribution function and $`H`$ the collection threshold. A loss enters through its rank among the others and not through its size, which is why the estimator resists contamination; the report gives $`W^2=1/12`$ for one loss at the median of the model and $`1/24`$ for two losses at its quartiles. Mapping to the signature and the record: $`x_i`$ is `losses[i]`, $`n`$ is `n` of the result (the length of `losses`), $`H`$ is `collection_threshold` (the field `threshold`), $`F`$ is the law `law` with the parameter vector $`\theta`$ (the field `params`, the location of the generalised Pareto law fixed at the threshold), $`\hat\theta_{\mathrm{CvM}}`$ is `params` of the result and $`W^2(\hat\theta_{\mathrm{CvM}})`$ is `statistic`; the minimum of $`W^2`$ over $`n`$ losses is $`1/(12n)`$, so `statistic` is never 0.
+
 ### `riskvalidation.oprisk.robust.fit_severity_obre`
 
 ```python
@@ -615,6 +629,22 @@ def fit_severity_obre(law: str, losses: np.ndarray, collection_threshold: float 
 - Units: as `fit_severity_cvm`; `efficiency` the asymptotic efficiency versus maximum likelihood, strictly between 0.5 and 1 (0.95 the usual choice; near 1 the fit approaches the maximum likelihood fit).
 - Invariants: the solution of `sum_i A (s(x_i; theta) - a) W_i = 0` with `s` the score of the truncated density, `W_i = min(1, c / ||A (s_i - a)||)` and `(a, A)` fixed by `E[A (s - a) W] = 0` and `E[A (s - a) W s'] = I` under the model (expectations by a quantile midpoint rule of 2,000 nodes); the bound `c` is chosen so that the asymptotic efficiency at the Cramer-von Mises estimate equals `efficiency`. It starts from the Cramer-von Mises estimate; deterministic. `method == "obre"`, `bound` is `c`, `efficiency` the efficiency achieved at the fit, `weights` the final `W_i` in (0, 1] in the order of the input (a weight well below 1 marks a discounted loss). `converged` is `False` when the estimating equation is not solved to tolerance, and the fit then holds the Cramer-von Mises start. `ValueError` as `fit_severity_cvm` except for the minimum, which is **10** losses, and for an `efficiency` outside (0.5, 1) (`"efficiency must lie in (0.5, 1), got ..."`). Source: `oprisk/robust.py :: fit_severity_obre`.
 - Golden (recomputed by calling the engine, the losses of `fit_severity_cvm`): `efficiency = 0.95`: `params = (10.0496719, 1.4691570)`, `converged = True`, `bound = 5.2982053`, `efficiency = 0.9524342`, `weights` in [0.2591696, 1.0]; `efficiency = 0.9` gives `bound = 4.2332796` and `efficiency = 0.9040571`. Robustness: with five losses of `1e9` appended, the obre fit is `(9.9117213, 1.5396848)` and the Cramer-von Mises fit `(9.9196628, 1.5571421)`, the five weights are `0.0597954`; 9 losses or `efficiency = 0.5` or `1.0` raise `ValueError`.
+
+The optimally bias-robust estimator solves a weighted score equation, and its bound on the influence of one loss is chosen to reach the requested asymptotic efficiency against maximum likelihood (technical report, `14-oprisk.tex`, subsection "Robust severity estimators with the mean-adjusted single loss approximation", paragraph "Theory", report equations `op-obre` and `op-efficiency`).
+
+```math
+\sum_{i=1}^{n}A\,\bigl(s_i-a\bigr)\,W_i=0,\qquad W_i=\min\Bigl(1,\frac{c}{\lVert A(s_i-a)\rVert}\Bigr),
+```
+
+```math
+\mathbb{E}\big[(s-a)W\big]=0,\qquad \mathbb{E}\big[A(s-a)W\,s^{\top}\big]=I,
+```
+
+```math
+\mathrm{eff}(c)=\frac{\operatorname{tr}\bigl(\mathcal{I}^{-1}\bigr)}{\operatorname{tr}\bigl(\mathbb{E}[\psi\psi^{\top}]\bigr)},\qquad \psi=A(s-a)W.
+```
+
+Here $`s(x;\theta)=\partial_\theta\ln f_H(x;\theta)`$ is the score of the truncated density, $`s_i=s(x_i;\theta)`$, the centre $`a`$ and the symmetric matrix $`A`$ satisfy the second equation under the model, and $`\mathcal{I}=\mathbb{E}[ss^{\top}]`$ is the Fisher information of the truncated model, evaluated at the Cramer-von Mises estimate. A loss whose score is within the bound keeps weight one and a loss beyond it is discounted in proportion; a bound that tends to infinity gives efficiency one and the maximum likelihood fit. Mapping to the signature and the record: $`x_i`$ is `losses[i]`, $`n`$ is the length of `losses` (at least 10), $`f_H`$ is the density of `law` truncated at `collection_threshold`, $`c`$ is the field `bound`, the requested efficiency is the argument `efficiency` (the engine chooses $`c`$ so that $`\mathrm{eff}(c)`$ equals it) and $`\mathrm{eff}(c)`$ at the fit is the field `efficiency` of the result, $`W_i`$ is `weights[i]` in the order of the input, and the solution $`\theta`$ is `params`; the solver starts from the Cramer-von Mises estimate and takes the expectations by the midpoint rule of 2,000 quantile nodes that the Invariants line states.
 
 ### `riskvalidation.oprisk.robust.sla_var_mean_adjusted`
 
@@ -635,6 +665,14 @@ def sla_var_mean_adjusted(frequency_mean: float, sev_law: str, sev_params: Seque
 - Units: `frequency_mean` `E[N]` losses per year (a count, at least 1); `level` in (0, 1); the amounts in the severity's currency per year.
 - Invariants: `var = F^{-1}(1 - (1 - level) / E[N]) + (E[N] - 1) E[X]`: the single loss approximation with the mean adjustment, `var_first_order = sla_var(E[N], sev_law, sev_params, level)` and `mean_adjustment = (E[N] - 1) E[X]`, one mean smaller than `sla_var_mean_corrected` (`+ E[N] E[X]`): to the second order the exact aggregate quantile of a subexponential compound sum is the severity quantile at `1 - (1 - level) / E[N]` plus `(E[N] - 1) E[X]` (Degen 2010, Journal of Operational Risk 5(4):3-17, doi:10.21314/JOP.2010.084, as the approximation is stated in arXiv 1607.02319). `status == "SECONDARY_SOURCE"`: the primary text of Opdyke and Cavallo 2012 was not read. `ValueError("infinite mean: the severity has no mean (tail index of 1 or more), so the mean adjustment does not exist")` for a severity without a mean, `ValueError` for `E[N] < 1` (the adjustment would be negative) and for the arguments `sla_var` refuses. Source: `oprisk/robust.py :: sla_var_mean_adjusted`.
 - Golden (recomputed by calling the engine): `E[N] = 10`, lognormal `(10, 2)`, `level = 0.999`: `var_first_order = 37431867.4679`, `mean_adjustment = 1464793.1228` (equal to `9 exp(10 + 2^2 / 2)`), `var = 38896660.5906`; `E[N] = 1` gives `mean_adjustment = 0.0`; `E[N] = 0.5` and a GPD `(1.2, 100, 0)` raise `ValueError`.
+
+The mean-adjusted single loss approximation adds to the first-order form the other $`\mathbb{E}[N]-1`$ losses of the year at their means, because the first-order term already places one loss at the quantile (technical report, `14-oprisk.tex`, subsection "Robust severity estimators with the mean-adjusted single loss approximation", paragraph "Theory", report equation `op-sla-adjusted`; the first-order form is the equation of the section `sla_var`).
+
+```math
+q_\alpha\approx F^{-1}\!\Bigl(1-\frac{1-\alpha}{\mathbb{E}[N]}\Bigr)+\bigl(\mathbb{E}[N]-1\bigr)\mathbb{E}[X],\qquad \mathbb{E}[X]=m+\frac{\beta}{1-\xi}\ \ (\xi\lt 1).
+```
+
+Here the second expression is the mean of a generalised Pareto severity of location $`m`$, from its moment formula; the adjustment is finite only for $`\xi\lt 1`$ and is refused for an infinite mean and for $`\mathbb{E}[N]\lt 1`$, where it would be negative. Mapping to the signature and the record: $`\alpha`$ is `level`, $`\mathbb{E}[N]`$ is `frequency_mean`, $`F^{-1}`$ is the quantile function of `sev_law` with `sev_params`, the first term is `var_first_order` (the result of `sla_var`), $`(\mathbb{E}[N]-1)\,\mathbb{E}[X]`$ is `mean_adjustment`, $`q_\alpha`$ is `var`, and for the generalised Pareto law `sev_params = (xi, beta, location)` give $`\xi`$, $`\beta`$ and $`m`$. The report writes $`\mathbb{E}[X]`$ for that law only; the engine takes it from the first moment of whichever law `sev_law` names, which is how the lognormal golden has `mean_adjustment` equal to $`9\,e^{10+2^2/2}`$. The report states that the form is one mean smaller than the quoted corrected form, which is the relation of this section to `sla_var_mean_corrected`.
 
 ## Module `riskvalidation/oprisk/scenarios.py`
 
