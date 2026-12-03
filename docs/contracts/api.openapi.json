@@ -70513,6 +70513,7 @@
           "class": {
             "enum": [
               "degenerate_constant_prediction",
+              "method_without_prediction",
               "missing_prediction"
             ]
           },

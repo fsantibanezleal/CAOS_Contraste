@@ -1492,3 +1492,11 @@ def test_the_committed_nulls_of_moodys_are_still_written_as_none_and_recorded_as
     assert vectors(written) == vectors(doc) and sum(v is None for vec in vectors(written) for v in vec) == 63
     assert entry["units"]["blocking"] == 0
     assert {a["class"] for a in entry["units"]["advisories"] if a["pair"] == "c04-moodys-generators"} == {ug.CLASS_MISSING}
+
+
+def test_a_manifest_takes_the_advisory_class_of_a_method_no_pair_reads():
+    # E0-y decision 1: case-manifest 2.3.0 lists method_without_prediction beside the two earlier advisory classes
+    m = _manifest()
+    m["contract"]["units"] = _block()
+    m["contract"]["units"]["advisories"] = [{"class": ug.CLASS_NO_PREDICTION, "pair": "c17-capital-quantile", "method": "sla_cvm", "file": "xi-0-6.json"}]
+    validate_document("data/derived/manifests/C04.json", m)

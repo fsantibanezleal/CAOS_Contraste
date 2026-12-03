@@ -16198,7 +16198,7 @@ export interface components {
         };
         unitAdvisory: {
             /** @enum {unknown} */
-            class: "degenerate_constant_prediction" | "missing_prediction";
+            class: "degenerate_constant_prediction" | "method_without_prediction" | "missing_prediction";
             pair: string;
             method: string | null;
             file: string;

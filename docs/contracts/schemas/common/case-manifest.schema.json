@@ -111,7 +111,7 @@
       "additionalProperties": false,
       "required": ["class", "pair", "method", "file"],
       "properties": {
-        "class": {"enum": ["degenerate_constant_prediction", "missing_prediction"]},
+        "class": {"enum": ["degenerate_constant_prediction", "method_without_prediction", "missing_prediction"]},
         "pair": {"type": "string"},
         "method": {"type": ["string", "null"]},
         "file": {"type": "string"}
