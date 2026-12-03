@@ -13,6 +13,7 @@ import { FIELD_TEXT, GROUP_TEXT } from '../c21/selection';
 import { DESIGN_LIMITS, OUTPUT_BLOCKS } from './design';
 import MODELS from './models.gen.json';
 import { TEST_NAMES } from './tests';
+import { ruleWords, splitRateId } from './ruleWords';
 
 export { DESIGN_LIMITS, OUTPUT_BLOCKS, TEST_NAMES };
 
@@ -548,7 +549,10 @@ export function evidenceLabel(key: string, ctx: NameContext): EvidenceLabel | nu
     return rule ? { kind: 'contract', text: join([bi('Contract 1 rule', 'Regla del contrato 1'), rule], ': ') } : null;
   }
   if (key.startsWith('rate:')) {
-    const text = rateName(key.slice(5), ctx);
+    // `rate:<key>#<rule>` (E29): the row's words, then the rule in words
+    const { key: rowKey = '', rule: ruleKey = null } = splitRateId(key) ?? {};
+    const row = rateName(rowKey, ctx);
+    const text = row && ruleKey ? join([row, ruleWords(ruleKey)], ', ') : row;
     return text ? { kind: 'rate', text } : null;
   }
   const [testId, modelId, ...rest] = key.split('@');

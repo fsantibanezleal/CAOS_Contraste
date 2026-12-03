@@ -35,8 +35,10 @@ MODELS_SCHEMA = "contraste.models/v1"
 ROLES = ("models", "variant")
 #: a finding's evidence is a test in the artifact, a contract-1 rule of the case's inputs, or a stated design limit
 EVIDENCE_PREFIXES = ("contract:", "design:")
-#: or a measured rate of the artifact: ``rate:<key>`` names a row of ``outputs.simulations`` (C22, CT-305)
+#: or a measured rate of the artifact: ``rate:<key>`` names a row of ``outputs.simulations`` (C22, CT-305); ``rate:<key>#<rule>``
+#: names ONE rule of that row, which the row's ``rates`` must hold (E29): the id without the suffix is the row, shown at the rail's level
 RATE_PREFIX = "rate:"
+RATE_RULE_SEPARATOR = "#"  # a row key may hold a '#' too (``test#1@null``): the rule's is the first one AFTER the key's last '@'
 
 #: the keys of ``riskvalidation.TestResult.to_dict()`` (riskvalidation 0.1.0), in its order
 TEST_RESULT_KEYS = (
@@ -86,8 +88,37 @@ def _check_tests(tests: Sequence[Mapping[str, Any]], where: str) -> set[str]:
 
 
 def _rate_keys(outputs: Mapping[str, Any]) -> set[str]:
-    sims = outputs.get("simulations") or []
-    return {f"{RATE_PREFIX}{s['key']}" for s in sims if isinstance(s, Mapping) and isinstance(s.get("key"), str)}
+    """Every rate id the artifact can be cited by: ``rate:<key>`` for each row, and ``rate:<key>#<rule>`` for each rule of its ``rates``."""
+    out: set[str] = set()
+    for s in outputs.get("simulations") or []:
+        if isinstance(s, Mapping) and isinstance(s.get("key"), str):
+            out.add(f"{RATE_PREFIX}{s['key']}")
+            rates = s.get("rates")
+            out.update(f"{RATE_PREFIX}{s['key']}{RATE_RULE_SEPARATOR}{rule}" for rule in (rates if isinstance(rates, Mapping) else ()))
+    return out
+
+
+def split_rate_id(e: str) -> tuple[str, str | None]:
+    """A rate id's row key and its rule (None without one): the rule follows the first '#' after the last '@' of the key, because a row
+    key may hold a '#' of its own before its '@' (``market.duration_test#1@null``)."""
+    body = e[len(RATE_PREFIX):] if e.startswith(RATE_PREFIX) else e
+    h = body.find(RATE_RULE_SEPARATOR, body.rfind("@") + 1)
+    return (body, None) if h < 0 else (body[:h], body[h + 1:])
+
+
+def _rate_id_problem(e: str, rate_keys: frozenset[str] | set[str]) -> str | None:
+    """Why a ``rate:`` id that is not in the artifact is refused, when its suffix is the fault (an id without one gets the general message)."""
+    row, rule = split_rate_id(e)
+    if rule is None:
+        return None
+    body = f"{RATE_PREFIX}{row}"
+    if RATE_RULE_SEPARATOR in rule:
+        return f"{e}: a rate id holds one rule, there is a second '#'"
+    if not rule:
+        return f"{e}: an empty rule after '#'"
+    if body in rate_keys:
+        return f"{e}: the row {body[len(RATE_PREFIX):]} holds no rate for the rule {rule!r}"
+    return None
 
 
 def _check_findings(findings: Sequence[Mapping[str, Any]], test_ids: set[str], where: str,
@@ -106,6 +137,10 @@ def _check_findings(findings: Sequence[Mapping[str, Any]], test_ids: set[str], w
         if not evidence:
             raise ContractViolation(f"{where}: finding {f['id']} names the tests that evidence it")
         unknown = [e for e in evidence if e not in test_ids and e not in rate_keys and not e.startswith(EVIDENCE_PREFIXES)]
+        for e in unknown:
+            problem = _rate_id_problem(e, rate_keys) if e.startswith(RATE_PREFIX) else None
+            if problem:
+                raise ContractViolation(f"{where}: finding {f['id']} cites a rate that is not in this artifact: {problem}")
         if unknown:
             kind = "rates" if all(e.startswith(RATE_PREFIX) for e in unknown) else "tests"
             raise ContractViolation(f"{where}: finding {f['id']} cites {kind} not in this artifact: {unknown}")
