@@ -67,6 +67,19 @@ def _plain(obj: Any) -> Any:
     return obj
 
 
+def as_written(obj: Any, exact: frozenset[str] = frozenset()) -> Any:
+    """``obj`` with every finite float rounded exactly as ``compact`` will write it (``compact`` itself rounds each number; keys in ``exact``
+    are left untouched), and NaN and infinity KEPT (``compact`` writes them as null, which would hide them from the gate): the view the
+    gate judges, so a value one unit in the last place above a bound that ``compact`` writes as the bound is not refused."""
+    if isinstance(obj, float):
+        return compact(obj) if math.isfinite(obj) else obj
+    if isinstance(obj, dict):
+        return {k: (v if k in exact else as_written(v, exact)) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [as_written(v, exact) for v in obj]
+    return obj
+
+
 def _range(r: Sequence[float | None] | None) -> str:
     if r is None:
         return "n/a"
@@ -94,13 +107,13 @@ def verdict_of(result: unit_gate.Result) -> dict[str, Any]:
     return {"pairs_checked": result.pairs_checked, "blocking": len(result.violations), "advisories": advisories}
 
 
-def judge_file(case: str, rel: str, doc: Any, spec: Mapping[str, Any]) -> dict[str, Any]:
+def judge_file(case: str, rel: str, doc: Any, spec: Mapping[str, Any], *, exact: frozenset[str] = frozenset()) -> dict[str, Any]:
     """Judge one document of ``case`` (``rel`` is relative to ``data/derived/<case>/``) against the pairs whose ``file`` glob matches
-    it; raise on a blocking violation, return the verdict. A file no pair matches, and a case without an entry, check nothing."""
+    it; raise on a blocking violation, return the verdict. The document is judged as ``compact`` will write it (``as_written``; ``exact`` keys are not rounded). A file no pair matches, and a case without an entry, check nothing."""
     entry = spec.get(case)
     if not (isinstance(entry, dict) and any(fnmatch.fnmatchcase(rel, p["file"]) for p in entry.get("pairs", []))):
         return verdict_of(unit_gate.Result())
-    result = unit_gate.check_document(case, rel, _plain(doc), spec)
+    result = unit_gate.check_document(case, rel, as_written(_plain(doc), exact), spec)
     refuse(case, rel, result.violations)
     return verdict_of(result)
 
@@ -109,7 +122,7 @@ def judge_pairs(case: str, label: str, doc: Any, pairs: Sequence[dict[str, Any]]
     """Judge an in-memory document (the arrays of a bake-only hook) against pairs a hook builds, with the same function; ``label``
     stands for the file in the message. Raise on a blocking violation, return the verdict."""
     spec = {case: {"pairs": [{**p, "file": "*"} for p in pairs]}}
-    result = unit_gate.check_document(case, label, _plain(doc), spec)
+    result = unit_gate.check_document(case, label, as_written(_plain(doc)), spec)
     refuse(case, label, result.violations)
     return verdict_of(result)
 
@@ -120,7 +133,7 @@ def judge_withheld(case: str, rel: str, doc: Any) -> dict[str, Any]:
     withheld = (unit_spec().get(case) or {}).get("withheld")
     if not withheld:
         raise UnitGateError(f"{case} declares no withheld pair in unit_pairs.json, so its in-memory series has nothing to be judged by")
-    result = unit_gate.check_document(case, rel, _plain(doc), {case: {"pairs": withheld}})
+    result = unit_gate.check_document(case, rel, as_written(_plain(doc)), {case: {"pairs": withheld}})
     refuse(case, rel, result.violations)
     if not result.pairs_checked:
         raise UnitGateError(f"{case} {rel}: no withheld pair of unit_pairs.json matches this file, so its in-memory series is not judged")
@@ -175,7 +188,7 @@ def write_artifact(root: Path, rel: str, artifact: dict[str, Any], *, exact: fro
     until writing the verdict no longer changes it)."""
     case, _, inner = rel.partition("/")
     try:
-        units = judge_file(case, inner, artifact, unit_spec())
+        units = judge_file(case, inner, artifact, unit_spec(), exact=exact)
     except UnitGateRefusal:
         raise
     except UnitGateError:

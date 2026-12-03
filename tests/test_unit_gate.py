@@ -1120,3 +1120,57 @@ def test_the_gate_names_the_path_of_a_non_finite_target(tmp_path):
     assert "non_finite_target" in message and "c10-backtest-quantiles" in message and "outputs.annual_rates[].loss_rate" in message
     assert "C10" in message and "residential.json" in message
     assert not (tmp_path / "C10" / "residential.json").exists()
+
+
+# ---- E0-x F5: the domain and the bound are judged on the value as `compact` writes it ---------------------------------------------
+# A rate of k/n cannot pass 1, but a probability computed as 1 - e (or a sum of clipped terms) can land one unit in the last place above
+# it and `compact` writes it as 1.0: refusing it would refuse an artifact whose written value is inside its observable. A value that
+# stays outside after the rounding, a value under a key the case leaves exact, and a non-finite value are judged as they are.
+
+def _c22(rate):
+    doc = read("C22", "broken-monotonicity.json")
+    doc["outputs"]["simulations"][0]["rates"]["p<0.05"]["rate"] = rate
+    return doc
+
+
+@pytest.mark.parametrize("rate", [1.0000000000000002, np.float64(1.0000000000000002), 1.0 + 4e-10, 1.0])
+def test_a_bound_value_that_compact_writes_inside_its_domain_passes_and_the_document_holds_the_rounded_value(tmp_path, rate):
+    assert float(rate) > 1.0 or float(rate) == 1.0
+    entry = _write(tmp_path, "C22/broken-monotonicity.json", _c22(rate))
+    assert entry["units"]["blocking"] == 0
+    written = json.loads((tmp_path / "C22" / "broken-monotonicity.json").read_text(encoding="utf-8"))
+    assert written["outputs"]["simulations"][0]["rates"]["p<0.05"]["rate"] == 1.0
+
+
+@pytest.mark.parametrize("rate", [1.00000001, 1.0000001, 1.001, 22.0, -1e-9, -0.5])
+def test_a_bound_value_that_stays_outside_after_the_rounding_is_refused(tmp_path, rate):
+    with pytest.raises(ex.UnitGateRefusal, match="prediction_outside_observable"):
+        _write(tmp_path, "C22/broken-monotonicity.json", _c22(rate))
+    assert _nothing_written(tmp_path)
+
+
+def test_a_value_under_an_exact_key_is_judged_as_it_is_written_not_rounded(tmp_path):
+    # `exact` keys are left untouched by compact: 1.0000000000000002 under one is written as it is, so it is outside the domain
+    with pytest.raises(ex.UnitGateRefusal, match="prediction_outside_observable"):
+        ex.write_artifact(tmp_path, "C22/broken-monotonicity.json", _c22(1.0000000000000002), exact=frozenset({"rates"}),
+                          engines={"riskvalidation"}, run_ms=1.0)
+    assert _nothing_written(tmp_path)
+
+
+def test_a_prediction_one_ulp_above_a_domain_passes_and_a_clear_excess_is_refused():
+    # the declared `domain` of a series, binary or scalar pair takes the same rounding (judged here through the hook door, which has no schema)
+    p = pair(kind="series", domain=[0, 1], domain_reason="a probability")
+    doc = {"pred": [0.2, 1.0000000000000002], "target": [0.1, 0.9]}
+    assert ex.judge_pairs("CX", "label", doc, [p])["blocking"] == 0
+    assert ex.judge_pairs("CX", "label", {**doc, "pred": [0.2, np.float64(1.0000000000000002)]}, [p])["blocking"] == 0
+    with pytest.raises(ex.UnitGateRefusal, match="prediction_outside_domain"):
+        ex.judge_pairs("CX", "label", {**doc, "pred": [0.2, 1.001]}, [p])
+    with pytest.raises(ex.UnitGateRefusal, match="prediction_outside_domain"):
+        ex.judge_pairs("CX", "label", {**doc, "pred": [0.2, 1.00000001]}, [p])
+
+
+def test_the_non_finite_check_stays_on_the_raw_value(tmp_path):
+    for bad in (float("nan"), float("inf"), np.float32("nan")):
+        with pytest.raises(ex.UnitGateRefusal, match="non_finite_prediction"):
+            _write(tmp_path, "C22/broken-monotonicity.json", _c22(bad))
+    assert _nothing_written(tmp_path)
