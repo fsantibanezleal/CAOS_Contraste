@@ -49,7 +49,7 @@ describe('U16-F10d C12', () => {
     expect(es).toContain(ESTIMATOR_ES);
     expect(es).not.toContain('exact AR(1) OLS');
     const en = textOf(render(<C12ContextView sel={selOf('netting-set', rebaked())} />, 'en'));
-    expect(en).toContain('exact AR(1) OLS on the shortest Treasury zero rate');
+    expect(en).toContain('exact AR(1) OLS on the 3-month Treasury zero rate, the proxy of the short rate');
     // a document baked before c12-models 2.0.0 (the English sentence alone) still renders
     expect(estimatorOf(models)).toEqual({ en: expect.stringContaining('exact AR(1) OLS'), es: ESTIMATOR_ES });
     expect(textOf(render(<C12ContextView sel={selOf('netting-set', english())} />, 'en'))).toContain('exact AR(1) OLS');

@@ -2182,6 +2182,8 @@ export interface components {
         };
         /** @description Observed against predicted cumulative default by origination cohort and horizon (Aalen-Johansen when prepayment competes, Kaplan-Meier otherwise); a horizon not yet observed is null with its reason. */
         c06LifetimeBacktest: {
+            /** @description The rung of the ladder whose lifetime curve the rows back-test (C06 E13-R, R4 B46); absent in a document baked before 1.02.000. */
+            rung_id?: string;
             rows: {
                 /** @description The origination cohort of the row (for example `2018`), or `all` for the pooled originations. */
                 origination_cohort: string;
@@ -5348,7 +5350,7 @@ export interface components {
             /** @constant */
             model: "hw1f";
             /** @constant */
-            estimator: "exact AR(1) OLS on the shortest Treasury zero rate (Brigo et al., arXiv 0812.4210, equations 55 to 57)";
+            estimator: "exact AR(1) OLS on the 3-month Treasury zero rate, the proxy of the short rate (Brigo et al., arXiv 0812.4210, equations 55 to 57)";
             proxy_tenor_years: number;
             sample_start: string;
             sample_end: string;
@@ -5482,7 +5484,7 @@ export interface components {
         /** @description The HW1F calibration per backtest date with its sample window (which ends before the date), the counterparty curve, the GIRR parameters and the stated limits of the case. The calibration dates are unique and increasing. */
         c12Fit: {
             /** @description The estimator as the views print it, a bilingual text (c12-models 2.0.0); the English sentence alone in a document baked before 2.0.0. */
-            estimator: "exact AR(1) OLS on the shortest Treasury zero rate (Brigo et al., arXiv 0812.4210, equations 55 to 57)" | components["schemas"]["c12Label"];
+            estimator: "exact AR(1) OLS on the 3-month Treasury zero rate, the proxy of the short rate (Brigo et al., arXiv 0812.4210, equations 55 to 57)" | components["schemas"]["c12Label"];
             calibrations: components["schemas"]["c12Calibration"][];
             /** @constant */
             min_history_years: 3;
@@ -11169,11 +11171,11 @@ export interface components {
                 table: string;
             };
             /**
-             * @description The LDCE statistics are of losses of EUR 20,000 or more.
+             * @description The LDCE statistics are of losses of 20,000 EUR or more.
              * @constant
              */
             threshold_eur: 20000;
-            /** @description The median bank's frequency of losses of EUR 20,000 or more per year per EUR billion of consolidated assets. */
+            /** @description The median bank's frequency of losses of 20,000 EUR or more per year per EUR billion of consolidated assets. */
             frequency: {
                 /** @constant */
                 per_eur_bn_assets: 0.82;
@@ -11183,7 +11185,7 @@ export interface components {
                 iqr_high: 1.66;
                 statistic: string;
             };
-            /** @description Median across banks of each bank's percentile of the severity (losses of EUR 20,000 or more, Table ILD7), transcribed and locked: the four pairs, each once; the documents carry only the statistics the calibration uses, never a reproduction of the BCBS tables. */
+            /** @description Median across banks of each bank's percentile of the severity (losses of 20,000 EUR or more, Table ILD7), transcribed and locked: the four pairs, each once; the documents carry only the statistics the calibration uses, never a reproduction of the BCBS tables. */
             severity_percentiles: ({
                 p: number;
                 loss_eur: number;
@@ -11437,7 +11439,7 @@ export interface components {
              * @constant
              */
             currency: "EUR";
-            /** @description OPE25.7 Table 1, transcribed and locked: 12% to EUR 1bn, 15% from 1bn to 30bn, 18% above. */
+            /** @description OPE25.7 Table 1, transcribed and locked: 12% to 1bn EUR, 15% from 1bn to 30bn, 18% above. */
             buckets: components["schemas"]["c17BicBucket"][];
             /** @constant */
             loss_multiple: 15;

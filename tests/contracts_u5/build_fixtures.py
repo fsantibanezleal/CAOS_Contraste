@@ -339,7 +339,7 @@ def build_c06() -> tuple[dict, dict]:
                       "staging_effect": "none", "review_date": "2020-12-31"}],
         "reconciliation": {"currency": "USD", "tolerance": 1e-6, "allowance": rec_allow,
                            "gross_carrying_amount": rec_gca},
-        "lifetime_backtest": {"rows": [
+        "lifetime_backtest": {"rung_id": "L1-dth", "rows": [
             {"origination_cohort": "all", "estimator": "aalen-johansen", "months": m,
              "predicted_cumulative_pd": cur1[i],
              "observed_cumulative_pd": obs, "gap": None if obs is None else r(obs - cur1[i]),

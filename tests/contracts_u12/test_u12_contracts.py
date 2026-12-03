@@ -870,8 +870,8 @@ def test_golden_sla_closed_forms_recompute() -> None:
 
 
 def test_the_dossier_sla_figure_of_647_million_is_reproduced_by_the_log_excess_least_squares_fit() -> None:
-    """Dossier 05 F.6: a GPD for the excesses over EUR 20,000 fitted by least squares on the log of the excess quantiles to the four
-    LDCE median percentiles gives xi 0.96378, beta 22,349.4 and an SLA of EUR 647.1 million at lambda 41 and level 0.999;
+    """Dossier 05 F.6: a GPD for the excesses over 20,000 EUR fitted by least squares on the log of the excess quantiles to the four
+    LDCE median percentiles gives xi 0.96378, beta 22,349.4 and an SLA of 647.1 EUR million at lambda 41 and level 0.999;
     rounding xi to 0.96 gives 624.1 million."""
     u, ps, tgt = 20000.0, (0.25, 0.5, 0.75, 0.95), (27632.0, 41916.0, 82608.0, 418400.0)
 

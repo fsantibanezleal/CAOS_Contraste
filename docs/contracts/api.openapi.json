@@ -10591,6 +10591,10 @@
           "rows"
         ],
         "properties": {
+          "rung_id": {
+            "type": "string",
+            "description": "The rung of the ladder whose lifetime curve the rows back-test (C06 E13-R, R4 B46); absent in a document baked before 1.02.000."
+          },
           "rows": {
             "type": "array",
             "items": {
@@ -24067,7 +24071,7 @@
             "const": "hw1f"
           },
           "estimator": {
-            "const": "exact AR(1) OLS on the shortest Treasury zero rate (Brigo et al., arXiv 0812.4210, equations 55 to 57)"
+            "const": "exact AR(1) OLS on the 3-month Treasury zero rate, the proxy of the short rate (Brigo et al., arXiv 0812.4210, equations 55 to 57)"
           },
           "proxy_tenor_years": {
             "type": "number",
@@ -24571,7 +24575,7 @@
           "estimator": {
             "anyOf": [
               {
-                "const": "exact AR(1) OLS on the shortest Treasury zero rate (Brigo et al., arXiv 0812.4210, equations 55 to 57)"
+                "const": "exact AR(1) OLS on the 3-month Treasury zero rate, the proxy of the short rate (Brigo et al., arXiv 0812.4210, equations 55 to 57)"
               },
               {
                 "$ref": "#/components/schemas/c12Label"
@@ -47340,7 +47344,7 @@
           },
           "threshold_eur": {
             "const": 20000,
-            "description": "The LDCE statistics are of losses of EUR 20,000 or more."
+            "description": "The LDCE statistics are of losses of 20,000 EUR or more."
           },
           "frequency": {
             "type": "object",
@@ -47366,11 +47370,11 @@
                 "minLength": 1
               }
             },
-            "description": "The median bank's frequency of losses of EUR 20,000 or more per year per EUR billion of consolidated assets."
+            "description": "The median bank's frequency of losses of 20,000 EUR or more per year per EUR billion of consolidated assets."
           },
           "severity_percentiles": {
             "type": "array",
-            "description": "Median across banks of each bank's percentile of the severity (losses of EUR 20,000 or more, Table ILD7), transcribed and locked: the four pairs, each once; the documents carry only the statistics the calibration uses, never a reproduction of the BCBS tables.",
+            "description": "Median across banks of each bank's percentile of the severity (losses of 20,000 EUR or more, Table ILD7), transcribed and locked: the four pairs, each once; the documents carry only the statistics the calibration uses, never a reproduction of the BCBS tables.",
             "minItems": 4,
             "maxItems": 4,
             "uniqueItems": true,
@@ -48361,7 +48365,7 @@
             "minItems": 3,
             "maxItems": 3,
             "uniqueItems": true,
-            "description": "OPE25.7 Table 1, transcribed and locked: 12% to EUR 1bn, 15% from 1bn to 30bn, 18% above.",
+            "description": "OPE25.7 Table 1, transcribed and locked: 12% to 1bn EUR, 15% from 1bn to 30bn, 18% above.",
             "items": {
               "$ref": "#/components/schemas/c17BicBucket",
               "oneOf": [

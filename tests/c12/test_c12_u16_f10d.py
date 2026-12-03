@@ -53,7 +53,7 @@ def test_bl4_the_fit_carries_the_estimator_in_both_languages() -> None:
     est = models.fit_block([])["estimator"]
     assert est == calibration.ESTIMATOR_TEXT
     assert est["en"] == calibration.ESTIMATOR  # the English sentence is unchanged; every calibration record keeps it
-    assert est["es"] == "AR(1) exacto por MCO sobre la tasa cero más corta del Tesoro (Brigo et al., arXiv 0812.4210, ecuaciones 55 a 57)"
+    assert est["es"] == "AR(1) exacto por MCO sobre la tasa cero a 3 meses del Tesoro, el sustituto de la tasa corta (Brigo et al., arXiv 0812.4210, ecuaciones 55 a 57)"
 
 
 def test_the_spanish_texts_have_no_ruled_english_word() -> None:
