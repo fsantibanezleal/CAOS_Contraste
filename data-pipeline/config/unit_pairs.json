@@ -631,7 +631,9 @@
         "kind": "series",
         "unit": "decimal of portfolio value (loss, positive)",
         "prediction": "outputs.conformal.rows[].series.var[]",
-        "reason": "The conformal-wrapped forecasts of every wrapped model; only fx-2008.json and rates-2022.json publish the realised loss, the four withheld-derived-only windows are the entries under 'withheld'; a window without the block (a partial bake) has it null and records a missing value."
+        "absent_ok": true,
+      "absent_reason": "A partial bake (a subset of windows or models, as the tests run) builds no wrapped forecasts and writes outputs.conformal null, which this pair then records as a missing value; a full bake always builds them, and the C11 bake itself refuses a full bake whose window has no conformal block.",
+      "reason": "The conformal-wrapped forecasts of every wrapped model; only fx-2008.json and rates-2022.json publish the realised loss, the four withheld-derived-only windows are the entries under 'withheld'; a window without the block (a partial bake) has it null and records a missing value."
       },
       {
         "id": "c11-conformal-es",
@@ -640,7 +642,9 @@
         "kind": "series",
         "unit": "decimal of portfolio value (loss, positive)",
         "prediction": "outputs.conformal.rows[].series.es[]",
-        "reason": "The conformal-wrapped forecasts of every wrapped model; only fx-2008.json and rates-2022.json publish the realised loss, the four withheld-derived-only windows are the entries under 'withheld'; a window without the block (a partial bake) has it null and records a missing value."
+        "absent_ok": true,
+      "absent_reason": "A partial bake (a subset of windows or models, as the tests run) builds no wrapped forecasts and writes outputs.conformal null, which this pair then records as a missing value; a full bake always builds them, and the C11 bake itself refuses a full bake whose window has no conformal block.",
+      "reason": "The conformal-wrapped forecasts of every wrapped model; only fx-2008.json and rates-2022.json publish the realised loss, the four withheld-derived-only windows are the entries under 'withheld'; a window without the block (a partial bake) has it null and records a missing value."
       }
     ],
     "withheld": [
@@ -669,7 +673,9 @@
         "kind": "series",
         "unit": "decimal of portfolio value (loss, positive)",
         "prediction": "outputs.conformal.rows[].series.var[]",
-        "reason": "calm-2004-06, equity-2007-09, equity-2020 and mixed-2023: the realised loss is withheld-derived-only, so the bake checks the conformal-wrapped forecasts in memory and the artifact records only the verdict."
+        "absent_ok": true,
+      "absent_reason": "A partial bake (a subset of windows or models, as the tests run) builds no wrapped forecasts and writes outputs.conformal null, which this pair then records as a missing value; a full bake always builds them, and the C11 bake itself refuses a full bake whose window has no conformal block.",
+      "reason": "calm-2004-06, equity-2007-09, equity-2020 and mixed-2023: the realised loss is withheld-derived-only, so the bake checks the conformal-wrapped forecasts in memory and the artifact records only the verdict."
       },
       {
         "id": "c11-withheld-conformal-es",
@@ -678,7 +684,9 @@
         "kind": "series",
         "unit": "decimal of portfolio value (loss, positive)",
         "prediction": "outputs.conformal.rows[].series.es[]",
-        "reason": "calm-2004-06, equity-2007-09, equity-2020 and mixed-2023: the realised loss is withheld-derived-only, so the bake checks the conformal-wrapped forecasts in memory and the artifact records only the verdict."
+        "absent_ok": true,
+      "absent_reason": "A partial bake (a subset of windows or models, as the tests run) builds no wrapped forecasts and writes outputs.conformal null, which this pair then records as a missing value; a full bake always builds them, and the C11 bake itself refuses a full bake whose window has no conformal block.",
+      "reason": "calm-2004-06, equity-2007-09, equity-2020 and mixed-2023: the realised loss is withheld-derived-only, so the bake checks the conformal-wrapped forecasts in memory and the artifact records only the verdict."
       }
     ]
   },

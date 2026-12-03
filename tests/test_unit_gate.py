@@ -1569,10 +1569,14 @@ def _cpair(**kw):
     return pair(**{"kind": "series", "prediction": "rows[].series.v[]", "target": "t", **kw})
 
 
-def test_a_null_container_on_the_way_to_a_prediction_is_an_advisory_and_judges_nothing():
-    r = run(_cpair(), {"rows": None, "t": [1.0, 2.0]})
+ABSENT = {"absent_ok": True, "absent_reason": "a partial bake builds no rows and writes the block null"}
+
+
+def test_a_null_container_on_the_way_to_a_prediction_is_an_advisory_and_judges_nothing_where_the_pair_declares_the_absence():
+    # E0-z G2: with every binding null the pair raises unless it declares `absent_ok` (see the tests of that rule below)
+    r = run(_cpair(**ABSENT), {"rows": None, "t": [1.0, 2.0]})
     assert r.violations == [] and [a["class"] for a in r.advisories] == [ug.CLASS_MISSING] and r.pairs_checked == 1
-    r = run(_cpair(), {"rows": [{"series": None}], "t": [1.0, 2.0]})
+    r = run(_cpair(**ABSENT), {"rows": [{"series": None}], "t": [1.0, 2.0]})
     assert r.violations == [] and [a["class"] for a in r.advisories] == [ug.CLASS_MISSING]
     # the other elements are still judged, and a wrong unit among them still blocks
     mixed = {"rows": [{"series": None}, {"series": {"v": [1.5]}}], "t": [1.0, 2.0]}
@@ -1598,7 +1602,7 @@ def test_a_null_container_under_a_method_walk_is_no_method_without_a_prediction(
 
 
 def test_a_null_group_container_is_an_advisory_not_a_crash():
-    g = pair(kind="scalar", prediction="rows[].p", target="rows[].t", group_by="rows[]")
+    g = pair(kind="scalar", prediction="rows[].p", target="rows[].t", group_by="rows[]", **ABSENT)
     r = run(g, {"rows": None})
     assert r.violations == [] and [a["class"] for a in r.advisories] == [ug.CLASS_MISSING]
 
@@ -1644,3 +1648,95 @@ def test_a_withheld_conformal_refusal_holds_no_number_derived_from_the_realised_
     for value in (lo, hi, lo - span, hi + span):
         for digits in (4, 6):
             assert f"{value:.{digits}g}" not in message, (value, digits)
+
+
+# ---- E0-z G2: a null container is a stated absence only where the pair declares it ----------------------------------------------------------
+
+C11_ABSENT_OK = ("c11-conformal-var", "c11-conformal-es", "c11-withheld-conformal-var", "c11-withheld-conformal-es")
+
+
+def test_a_pair_whose_every_binding_is_a_null_container_raises_unless_it_declares_the_absence():
+    for doc in ({"rows": None, "t": [1.0, 2.0]}, {"rows": [{"series": None}, {"series": None}], "t": [1.0, 2.0]}):
+        with pytest.raises(ug.UnitGateError, match="resolves to nothing"):
+            run(_cpair(), doc)
+        ok = run(_cpair(**ABSENT), doc)
+        assert ok.violations == [] and [a["class"] for a in ok.advisories] == [ug.CLASS_MISSING]
+
+
+def test_a_pair_with_some_bindings_null_and_others_judged_records_the_null_ones_as_today():
+    mixed = {"rows": [{"series": None}, {"series": {"v": [1.5]}}], "t": [1.0, 2.0]}
+    r = run(_cpair(), mixed)
+    assert r.violations == [] and [a["class"] for a in r.advisories] == [ug.CLASS_MISSING]
+
+
+def test_the_all_null_rule_holds_per_method_map_and_per_group():
+    m = pair(kind="scalar", prediction="cells[].capital.<m>.summary.v", target="t")
+    one = {"t": 10.0, "cells": [{"capital": {"a": {"summary": {"v": 9.0}}, "b": {"summary": None}}}]}
+    assert [(a["class"], a["method"]) for a in run(m, one).advisories] == [(ug.CLASS_MISSING, "b")]  # one of two null: an advisory
+    every = {"t": 10.0, "cells": [{"capital": {"a": {"summary": None}, "b": {"summary": None}}}]}
+    with pytest.raises(ug.UnitGateError, match="resolves to nothing"):
+        run(m, every)
+    assert [a["class"] for a in run(pair(**{**m, **ABSENT}), every).advisories] == [ug.CLASS_MISSING] * 2
+    g = pair(kind="scalar", prediction="rows[].p", target="rows[].t", group_by="rows[]")
+    with pytest.raises(ug.UnitGateError, match="resolves to nothing"):
+        run(g, {"rows": None})
+    some = {"rows": [{"p": None, "t": 1.0}, {"p": 1.5, "t": 1.0}]}
+    assert run(g, some).violations == []  # a null leaf is a missing value, not a null container
+    whole = {"rows": [{"p": {"x": None}, "t": 1.0}]}
+    gx = pair(kind="scalar", prediction="rows[].p.x.y", target="rows[].t", group_by="rows[]")
+    with pytest.raises(ug.UnitGateError, match="resolves to nothing"):
+        run(gx, whole)
+
+
+@pytest.mark.parametrize("bad", [{"absent_ok": True}, {"absent_reason": "why"}, {"absent_ok": True, "absent_reason": "  "},
+                                 {"absent_ok": False, "absent_reason": "why"}, {"absent_ok": "yes", "absent_reason": "why"},
+                                 {"absent_ok": 1, "absent_reason": "why"}])
+def test_the_loader_refuses_one_absent_key_without_the_other(bad):
+    with pytest.raises(ug.UnitGateError, match="absent_"):
+        ug.validate_spec({"CX": {"pairs": [pair(**bad)]}})
+    ug.validate_spec({"CX": {"pairs": [pair(**ABSENT)]}})
+
+
+def test_the_planted_c04_sp_with_every_pd_definition_null_is_refused_and_nothing_is_written(tmp_path):
+    # the review's plant E3b: a failed page reader leaves every definition null
+    doc = read("C04", "sp.json")
+    for definition in doc["outputs"]["pd"]:
+        doc["outputs"]["pd"][definition] = None
+    with pytest.raises(ug.UnitGateError, match="resolves to nothing"):
+        ug.check_document("C04", "sp.json", doc, load_spec())
+    with pytest.raises(ug.UnitGateError):
+        _c04_write(tmp_path, "sp", doc)
+    assert _nothing_written(tmp_path)
+    one = read("C04", "sp.json")
+    one["outputs"]["pd"]["d4"] = None  # one definition null among four: the advisory the committed Moody's carries
+    assert ug.check_document("C04", "sp.json", one, load_spec()).violations == []
+
+
+def test_the_four_c11_conformal_pairs_alone_declare_an_absence_and_the_planted_window_is_written_only_because_of_it(tmp_path):
+    spec = load_spec()
+    declared = sorted(p["id"] for _, _, p in pairs_of(spec) if p.get("absent_ok"))
+    assert declared == sorted(C11_ABSENT_OK)
+    for _, _, p in pairs_of(spec):
+        if p.get("absent_ok"):
+            assert "partial bake" in p["absent_reason"] and "full bake" in p["absent_reason"]
+    fx = read("C11", "fx-2008.json")
+    fx["outputs"]["conformal"] = None  # the review's plant B1
+    assert ug.check_document("C11", "fx-2008.json", fx, spec).violations == []
+    stripped = copy.deepcopy(spec)
+    for _, _, p in pairs_of(stripped):
+        p.pop("absent_ok", None), p.pop("absent_reason", None)
+    with pytest.raises(ug.UnitGateError, match="resolves to nothing"):
+        ug.check_document("C11", "fx-2008.json", fx, stripped)
+
+
+def test_the_committed_tree_keeps_its_three_by_design_advisories_and_no_blocking():
+    spec = load_spec()
+    seen = set()
+    for case in ("C04", "C17"):
+        for rel in committed(case):
+            r = ug.check_document(case, rel, read(case, rel), spec)
+            assert r.violations == [], (case, rel)
+            seen |= {(case, rel, a["pair"], a["method"]) for a in r.advisories if a["class"] == ug.CLASS_MISSING and a["pair"] in
+                     ("c04-moodys-pd-matrices", "c17-capital-quantile-summary")}
+    assert {(c, r, m) for c, r, _, m in seen} >= {("C04", "moodys.json", "d4"), ("C04", "moodys.json", "keep"),
+                                                  ("C17", "xi-1-1.json", "sla_mean_corrected")}

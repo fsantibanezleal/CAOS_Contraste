@@ -294,3 +294,13 @@ def test_adversarial_no_spanish_string_writes_a_decimal_with_a_point(mini):
         assert decimal_point_findings(d) == []
     assert decimal_point_findings({"title": {"en": "lambda 0.94", "es": "lambda 0.94"}}) == ["lambda 0.94"]    # the planted defect is found
     assert decimal_point_findings({"title": {"en": "lambda 0.94", "es": "lambda 0,94"}}) == []
+
+
+def test_a_full_bake_whose_window_has_no_conformal_block_is_refused_with_the_window_named(tmp_path, series, tiny, monkeypatch):
+    """E0-z G2: the conformal pairs of the unit gate declare that a PARTIAL bake may write ``outputs.conformal`` null; a full bake (every
+    window, the wrapped models among its models) always builds the block, so a window without it is a defect the bake refuses. Planted by
+    making the wrapped runs absent in a bake that is full in the case's own sense."""
+    monkeypatch.setattr(_case.cf, "wrap_windows", lambda jobs, *a, **k: {wid: {} for wid in jobs})
+    with pytest.raises(RuntimeError, match="full bake") as raised:
+        _bake(tmp_path, series, tiny, "no-wrap")
+    assert f"window {WINDOWS[0].window_id!r}" in str(raised.value) and "outputs.conformal" in str(raised.value)

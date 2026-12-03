@@ -124,7 +124,7 @@ CLASS_MISSING = "missing_prediction"
 CLASS_NO_PREDICTION = "method_without_prediction"
 ENTRY_KINDS = ("pairs", "bake_only", "withheld", "not_applicable")
 _PAIR_KEYS = {"id", "file", "prediction", "target", "kind", "unit", "group_by", "zero_scale", "domain", "domain_reason", "reason", "slack",
-              "slack_reason"}
+              "slack_reason", "absent_ok", "absent_reason"}
 _NULL = object()  # what a walk yields where a container on the way to a value is an explicit JSON null: a stated absence
 _SEGMENT = re.compile(r"^(?P<name>[^\[\]]+)(?P<arrays>(?:\[\])*)$")
 
@@ -180,6 +180,11 @@ def validate_pair(pair: Any) -> None:
     unknown = sorted(set(pair) - _PAIR_KEYS)
     if unknown:
         raise bad(f"unknown field(s) {unknown}")
+    if "absent_ok" in pair or "absent_reason" in pair:
+        if pair.get("absent_ok") is not True:
+            raise bad("'absent_reason' needs 'absent_ok': true, and 'absent_ok' is true or not declared")
+        if not _text(pair.get("absent_reason")):
+            raise bad("'absent_ok' needs its 'absent_reason' (one sentence: when the document may state the whole prediction absent, and why)")
     kind = pair["kind"]
     if kind not in KINDS:
         raise bad(f"kind {kind!r} is none of {list(KINDS)}")
@@ -355,16 +360,22 @@ def _numbers(value: Any, where: str) -> list[float | None]:
     return [float(value)]
 
 
-def _collect(node: Any, expr: str, pair_id: str, role: str, where: str, base: _Bind) -> dict[Any, list[float]]:
-    """Method id (or None) -> the numbers the path resolves to, in walk order; empty when it resolves to nothing."""
+def _collect(node: Any, expr: str, pair_id: str, role: str, where: str, base: _Bind, tally: dict | None = None) -> dict[Any, list[float]]:
+    """Method id (or None) -> the numbers the path resolves to, in walk order; empty when it resolves to nothing.
+
+    ``tally``, when given, counts the bindings that reached a null container (``null``) and the ones that reached a value (``valued``)."""
     out: dict[Any, list[float]] = {}
     for bind, leaf in _walk(node, _parse(expr, pair_id, role), 0, base):
         if leaf is _NULL:
             out.setdefault(_method(bind), []).append(None)  # the value is absent by the document's own statement: a missing value
+            if tally is not None:
+                tally["null"] += 1
             continue
         values = _numbers(leaf, f"pair {pair_id!r}: the {role} path {expr!r}{where}")
         if values:
             out.setdefault(_method(bind), []).extend(values)
+            if tally is not None:
+                tally["valued"] += 1
     return out
 
 
@@ -487,9 +498,9 @@ def _non_finite_target(case: str, rel: str, pair: dict, method: Any, element: in
 
 
 def _check_scope(case: str, rel: str, scope: Any, pair: dict, element: int | None, base: _Bind,
-                 pred_path: str, target_path: str | None, where: str) -> list[dict]:
+                 pred_path: str, target_path: str | None, where: str, tally: dict) -> list[dict]:
     pid = pair["id"]
-    preds = _collect(scope, pred_path, pid, "prediction", where, base) if pred_path else {}
+    preds = _collect(scope, pred_path, pid, "prediction", where, base, tally) if pred_path else {}
     if not preds:
         raise _empty(pair, "prediction", pred_path, rel, where)
     targets: dict[Any, list[float]] = {}
@@ -530,8 +541,9 @@ def check_pair(case: str, rel: str, doc: Any, pair: dict) -> list[dict]:
     validate_pair(pair)
     pred_path, target_path = pair["prediction"], pair.get("target")
     group = pair.get("group_by")
+    tally = {"null": 0, "valued": 0}  # the bindings of the prediction that reached a null container, and the ones that reached a value
     if group is None:
-        out = _check_scope(case, rel, doc, pair, None, (None, None, ()), pred_path, target_path, "")
+        out = _check_scope(case, rel, doc, pair, None, (None, None, ()), pred_path, target_path, "", tally)
     else:
         walked = list(_walk(doc, _parse(group, pair["id"], "group_by"), 0, (None, None, ())))
         if not walked:
@@ -540,12 +552,18 @@ def check_pair(case: str, rel: str, doc: Any, pair: dict) -> list[dict]:
         out = []
         if len(elements) < len(walked):  # the group's container is null: nothing to judge there, recorded as a missing value
             out.append(_null_container(case, rel, pair, group))
+            tally["null"] += len(walked) - len(elements)
         for bind, element in elements:
             index = bind[2][-1]
             cut = len(group)
             rest = lambda p: None if p is None else p[cut:].lstrip(".")  # noqa: E731
             where = f" (element {index} of {group!r})"
-            out.extend(_check_scope(case, rel, element, pair, index, bind, rest(pred_path), rest(target_path), where))
+            out.extend(_check_scope(case, rel, element, pair, index, bind, rest(pred_path), rest(target_path), where, tally))
+    if tally["null"] and not tally["valued"] and not pair.get("absent_ok"):
+        # every binding of the prediction is an explicit null container: the document states the whole prediction absent, which only a pair
+        # that declares it (``absent_ok``) accepts; elsewhere a defect that nulled every value would be written with advisories only (E0-z G2)
+        raise UnitGateError(f"pair {pair['id']!r}: the prediction path {pred_path!r} resolves to nothing in {rel}: every one of its "
+                            f"{tally['null']} binding(s) is a null container and the pair declares no 'absent_ok'")
     return sorted(out, key=_sort_key)
 
 
