@@ -7,7 +7,8 @@
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang, type BiText } from '@fasl-work/caos-app-shell';
 import { useCard, type Bi } from '../c03/U6Shared';
 import { Pending } from '../Pending';
-import { LabelledOverTable, U14TestsTable, barTight, f3, f4, int, pc1, sig, testsOf } from './U14Common';
+import { LabelledOverTable, U14TestsTable, f3, f4, int, pc1, sig, testsOf } from './U14Common';
+import { barTight } from '../c06/format';
 import { NotInVariant, SgcdNotice } from './C20Common';
 import { SHOCK_TEXT, asKind, blockRows, text, type Block, type C20Sel, type C20ShockRow } from './selection';
 import { es, localTests } from './localise';

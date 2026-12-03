@@ -3,7 +3,7 @@
 // this document says so with its reason; a realised LGD outside [0, 1] keeps its flag.
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang } from '@fasl-work/caos-app-shell';
 import { UPlotChart, parityRange, type ChartTick } from '@fasl-work/caos-app-shell/chart';
-import { ChartOverTable, MaybeNumber } from '../c06/format';
+import { ChartOverTable, MaybeNumber, barTight } from '../c06/format';
 import { Flagged, U6TestsTable, p2, useCard } from '../c03/U6Shared';
 import { Pending } from '../Pending';
 import { cohortLabel, cohortYear, outputsOf, rungLabel, type C08Sel } from './selection';
@@ -130,7 +130,7 @@ export function RungsView({ sel }: { sel: C08Sel | null }) {
           es: 'Error de cada modelo sobre los incumplimientos de esta cohorte (RMSE, menor es mejor), con R cuadrado, MAE, la correlación de rangos y la brecha de calibración en la tabla. Un estadístico no definido para un modelo no tiene número, y su razón dice por qué.',
         }}
       >
-        <ChartOverTable
+        <ChartOverTable tight chartMin={barTight(o.rung_comparison.length)}
           chart={
             <BarChart
               title={{ en: 'RMSE by model', es: 'RMSE por modelo' }}

@@ -9,7 +9,8 @@ import { FindingsCard, FixtureNotice } from '../c06/C06Common';
 import { UnavailableCard } from '../c14/C14Common';
 import { Pending } from '../Pending';
 import { LiveReadout, useCard } from '../c03/U6Shared';
-import { LabelledOverTable, ParamTable, barMin, barTight, f3, int, type NamedParam } from './U14Common';
+import { LabelledOverTable, ParamTable, barMin, f3, int, type NamedParam } from './U14Common';
+import { barTight } from '../c06/format';
 import {
   DATASET_TEXT, KIND_TEXT, SCREEN_TEXT, asKind, blockRows, fitOf, kindOf, outputsOf, text,
   type C20Kind, type C20Outputs, type C20Sel,

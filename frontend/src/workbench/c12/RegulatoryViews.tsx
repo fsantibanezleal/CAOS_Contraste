@@ -5,7 +5,7 @@
 // live; everything else is a field of the document. A convention carries its "convention" label.
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang, type BiText } from '@fasl-work/caos-app-shell';
 import { UPlotChart } from '@fasl-work/caos-app-shell/chart';
-import { ChartOverTable } from '../c06/format';
+import { ChartOverTable, barTight } from '../c06/format';
 import { useCard } from '../c03/U6Shared';
 import { Pending } from '../Pending';
 import { rangeText } from '../c08/words';
@@ -65,7 +65,8 @@ export function ComparisonView({ sel }: { sel: C12Sel | null }) {
       >
         <TallTables>
         <ChartOverTable
-          chartMin="clamp(11rem, 20rem - 15vw, 17rem)"
+          tight
+          chartMin={barTight(bars.length)}
           chart={
             <BarChart
               title={{ en: 'Regulatory and modelled measures', es: 'Medidas regulatorias y modeladas' }}
@@ -298,7 +299,8 @@ export function BaCvaView({ sel }: { sel: C12Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin="clamp(15rem, 30rem - 20vw, 22rem)"
+          tight
+          chartMin={barTight(bySector.length)}
           chart={
             <BarChart
               title={{ en: 'BA-CVA capital by sector', es: 'Capital BA-CVA por sector' }}

@@ -3,7 +3,7 @@
 // approach of OPE25 as specified (the marginal coefficients, the loss component, the discretions, the golden value).
 // Each draws what the c17-models and c17-outputs documents carry; a models artifact that carries no fit says so.
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang } from '@fasl-work/caos-app-shell';
-import { ChartOverTable } from '../c06/format';
+import { ChartOverTable, barTight } from '../c06/format';
 import { useCard } from '../c03/U6Shared';
 import { Pending } from '../Pending';
 import { KeyTable, keepDates } from './KeyTable';
@@ -60,7 +60,8 @@ export function LadderView({ sel }: { sel: C17Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin={`${data.length * 2.5 + 3}rem`}
+          tight
+          chartMin={barTight(data.length)}
           chart={
             <BarChart
               title={{ en: `Share of histories below the true quantile, ${label.en}`, es: `Proporción de historias bajo el cuantil verdadero, ${label.es}` }}
@@ -151,7 +152,8 @@ export function SmaSpecView({ sel }: { sel: C17Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin={`${data.length * 2.5 + 3}rem`}
+          tight
+          chartMin={barTight(data.length)}
           chart={<BarChart title={{ en: 'Marginal coefficient of the business indicator by bucket', es: 'Coeficiente marginal del indicador de negocio por tramo' }} height="fill" orientation="horizontal" data={data} axis={{ label: { en: 'Marginal coefficient', es: 'Coeficiente marginal' }, format: { percent: true, decimals: 0 } }} />}
         >
           <table className="caos-table ct-wrap-head" data-table="sma-spec">

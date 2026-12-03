@@ -5,12 +5,12 @@
 // draws the polyline of the document and nothing between its points that the document does not hold.
 import { BarChart, PlotCard, ViewsRow, pick, useShellLang } from '@fasl-work/caos-app-shell';
 import { UPlotChart, type UPlotChartProps } from '@fasl-work/caos-app-shell/chart';
-import { ChartOverTable, alignTo, unionX } from '../c06/format';
+import { ChartOverTable, alignTo, unionX, barTight } from '../c06/format';
 import { useCard } from '../c03/U6Shared';
 import { Pending } from '../Pending';
 import { span } from './selection';
 import { UnavailableCard } from '../c14/C14Common';
-import { ParamTable, U14TestsTable, barMin, f2, f3, f4, int, pc, sig, testsOf } from '../c20/U14Common';
+import { ParamTable, U14TestsTable, f2, f3, f4, int, pc, sig, testsOf } from '../c20/U14Common';
 import { challengerFor, noNegZero, outputsOf, paramsIn, rungFor, rungName, type C02Sel } from './selection';
 
 const COLORS = ['--color-accent', '--color-magenta', '--color-warn', '--color-good', '--color-bad', '--color-fg-subtle'] as const;
@@ -120,7 +120,8 @@ export function RungsView({ sel }: { sel: C02Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin={barMin(o.rungs.length)}
+          tight
+          chartMin={barTight(o.rungs.length)}
           chart={
             <BarChart
               title={{ en: 'AUC of each rung', es: 'AUC de cada peldaño' }}
@@ -250,7 +251,8 @@ export function StabilityView({ sel }: { sel: C02Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin={barMin(o.rungs.length + 1)}
+          tight
+          chartMin={barTight(o.rungs.length + 1)}
           chart={
             <BarChart
               title={{ en: 'Overfit gap by rung', es: 'Brecha de sobreajuste por peldaño' }}

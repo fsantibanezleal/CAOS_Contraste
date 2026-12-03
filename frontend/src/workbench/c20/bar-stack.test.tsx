@@ -12,7 +12,8 @@ import { FairnessView } from './FairnessViews';
 import { LeakageView } from './RobustnessViews';
 import { CbpeView, ConformalView, SyntheticShiftView } from './ShiftViews';
 import { DegradationView, DriftView, QualityView } from './ShockViews';
-import { BAR_PLOT_FLOOR, barMin, barTight } from './U14Common';
+import { barMin } from './U14Common';
+import { BAR_PLOT_FLOOR, barTight } from '../c06/format';
 
 const models = committedDoc<ModelsArtifact>('C20', 'models-c20-ladder');
 const title = { en: 'ML model validation', es: 'Validación de modelos de ML' };

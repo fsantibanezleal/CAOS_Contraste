@@ -4,7 +4,7 @@
 // CET1, and the whole formulation are Contraste's, not regulatory text, and the views say so. Nothing is solved here: the
 // solution, the starts and the checks are the bake's.
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang, type BiText } from '@fasl-work/caos-app-shell';
-import { ChartOverTable, MaybeNumber } from '../c06/format';
+import { ChartOverTable, MaybeNumber, barTight } from '../c06/format';
 import { useCard } from '../c03/U6Shared';
 import { Pending } from '../Pending';
 import { Defs, NOT_REVERSE, PCT, UnavailableCard, cell, digits } from './C18Common';
@@ -57,7 +57,8 @@ export function ReverseSolutionView({ sel }: { sel: C18Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin={`${fs.factors.length * 2.4 + 4}rem`}
+          tight
+          chartMin={barTight(fs.factors.length)}
           chart={
             <BarChart
               title={{ en: 'The solved scenario in standard deviations of each factor', es: 'El escenario resuelto en desviaciones estándar de cada factor' }}
@@ -163,7 +164,8 @@ export function ReverseSearchView({ sel }: { sel: C18Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin={`${r.starts.length * 2.4 + 4}rem`}
+          tight
+          chartMin={barTight(r.starts.length)}
           chart={
             <BarChart
               title={{ en: 'Distance reached from each start', es: 'Distancia alcanzada desde cada inicio' }}

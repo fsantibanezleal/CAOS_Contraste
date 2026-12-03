@@ -10,8 +10,9 @@ import type { VariantArtifact } from '../../lib/contract.types';
 import { useCard } from '../c03/U6Shared';
 import { Pending } from '../Pending';
 import { UnavailableCard } from '../c14/C14Common';
-import { Labelled, LabelledOverTable, barMin, f3, int, pc } from '../c20/U14Common';
+import { Labelled, LabelledOverTable, f3, int, pc } from '../c20/U14Common';
 import { bareModel, outputsOf, rungFor, rungName, type C02Outputs, type C02Sel } from './selection';
+import { barTight } from '../c06/format';
 
 /** The transfer drawing's least height: its bars scroll in their box under the matrix. */
 const TRANSFER_MIN = '12rem';
@@ -239,6 +240,7 @@ export function EclImpactView({ sel }: { sel: C02Sel | null }) {
         }}
       >
         <LabelledOverTable
+          tight
           head={
             <>
               <Labelled label="exploratory" reason={d.reason} />
@@ -250,7 +252,7 @@ export function EclImpactView({ sel }: { sel: C02Sel | null }) {
               ) : null}
             </>
           }
-          chartMin={barMin(2)}
+          chartMin={barTight(2)}
           chart={
             missing ? null : (
               <BarChart

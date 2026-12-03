@@ -6,7 +6,7 @@
 // Rosenberg and Schuermann reference, which is a reference and never a gate.
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang, type BiText } from '@fasl-work/caos-app-shell';
 import { UPlotChart } from '@fasl-work/caos-app-shell/chart';
-import { ChartOverTable, MaybeNumber } from '../c06/format';
+import { ChartOverTable, MaybeNumber, barTight } from '../c06/format';
 import { useCard, type Bi } from '../c03/U6Shared';
 import { Pending } from '../Pending';
 import { stackBars } from './Waterfall';
@@ -44,7 +44,8 @@ export function BandView({ sel }: { sel: C18Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin={`${a.band.length * 2.2 + 3}rem`}
+          tight
+          chartMin={barTight(a.band.length)}
           chart={
             <BarChart
               title={{ en: 'Capital of the four risks by aggregation method', es: 'Capital de los cuatro riesgos por método de agregación' }}
@@ -177,7 +178,8 @@ export function EulerView({ sel }: { sel: C18Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin="16rem"
+          tight
+          chartMin={barTight(bars.length)}
           chart={
             <BarChart
               title={{ en: 'Euler allocation of the expected shortfall by risk', es: 'Asignación de Euler del déficit esperado por riesgo' }}
@@ -260,7 +262,8 @@ export function MarginalsView({ sel }: { sel: C18Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin="17rem"
+          tight
+          chartMin={barTight(bars.length)}
           chart={
             <BarChart
               title={{ en: 'Capital of each risk and their simple sum', es: 'Capital de cada riesgo y su suma simple' }}

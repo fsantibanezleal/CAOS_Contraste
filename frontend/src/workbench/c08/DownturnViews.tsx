@@ -3,7 +3,7 @@
 // and c08-models documents carry; an LGD outside [0, 1] keeps its flag.
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang } from '@fasl-work/caos-app-shell';
 import { UPlotChart } from '@fasl-work/caos-app-shell/chart';
-import { ChartOverTable } from '../c06/format';
+import { ChartOverTable, barTight } from '../c06/format';
 import { Flagged, p2, useCard } from '../c03/U6Shared';
 import { Pending } from '../Pending';
 import { cohortLabel, cohortYear, fitOf, floorCellLabel, outputsOf, segmentLabel, type C08Sel } from './selection';
@@ -183,7 +183,7 @@ export function FloorsView({ sel }: { sel: C08Sel | null }) {
           es: 'Un piso sube una estimación que cae bajo él. La barra es la proporción de los incumplimientos de cada segmento donde el piso se activa; la tabla da la LGD media antes y después y el alza que causa el piso.',
         }}
       >
-        <ChartOverTable
+        <ChartOverTable tight chartMin={barTight(fb.rows.length)}
           chart={
             <BarChart
               title={{ en: 'Share of defaults where the floor binds', es: 'Proporción de incumplimientos donde el piso se activa' }}

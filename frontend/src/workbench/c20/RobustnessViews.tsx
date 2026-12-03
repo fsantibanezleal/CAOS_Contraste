@@ -4,11 +4,11 @@
 // with its reason. Every view that can show SGCD carries the dataset card's sentence.
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang, type BiText } from '@fasl-work/caos-app-shell';
 import { UPlotChart } from '@fasl-work/caos-app-shell/chart';
-import { ChartOverTable } from '../c06/format';
+import { ChartOverTable, barTight } from '../c06/format';
 import { useCard, type Bi } from '../c03/U6Shared';
 import { Pending } from '../Pending';
 import { NotInVariant, SgcdNotice, rungTitle } from './C20Common';
-import { LabelledOverTable, ParamTable, U14TestsTable, barMin, barTight, f3, f4, int, pc1, testsOf, type NamedParam } from './U14Common';
+import { LabelledOverTable, ParamTable, U14TestsTable, barMin, f3, f4, int, pc1, testsOf, type NamedParam } from './U14Common';
 import { SCREEN_TEXT, asKind, type C20Sel } from './selection';
 import { inputName } from '../names';
 import { LIGHT_TONE } from '../../lib/policy';

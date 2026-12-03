@@ -5,8 +5,7 @@
 // desk at 5, 10, 20 and 40 days, and the hypothesis of the plan is shown with its measured number and its verdict, whichever it is.
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang } from '@fasl-work/caos-app-shell';
 import { UPlotChart } from '@fasl-work/caos-app-shell/chart';
-import { ChartOverTable } from '../c06/format';
-import { rowsMin } from '../c11/MarketCommon';
+import { ChartOverTable, barTight } from '../c06/format';
 import { Pending } from '../Pending';
 import { useCard, type Bi } from '../c03/U6Shared';
 import { ViewFoot, deficiencyName } from './C13Common';
@@ -89,7 +88,8 @@ export function ComplementView({ sel }: { sel: C13Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin={rowsMin(bars.length)}
+          tight
+          chartMin={barTight(bars.length)}
           chart={
             <BarChart
               title={{ en: 'Replications flagged', es: 'Replicaciones marcadas' }}

@@ -5,12 +5,12 @@
 // that did not run says why and draws no number.
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang, type BiText } from '@fasl-work/caos-app-shell';
 import { UPlotChart } from '@fasl-work/caos-app-shell/chart';
-import { ChartOverTable, alignTo, unionX } from '../c06/format';
+import { ChartOverTable, alignTo, unionX, barTight } from '../c06/format';
 import { Pending } from '../Pending';
 import { useCard, type Bi } from '../c03/U6Shared';
 import { noteText } from '../c08/notes';
 import { C10TestsTable, NoticeFlow } from './C10Common';
-import { barMin, fullMoney, moneyAxis } from './format';
+import { fullMoney, moneyAxis } from './format';
 import {
   DIAGNOSTIC_TEXT, ESTIMATOR_KIND_TEXT, EULER_METHOD_TEXT, VAR_METHOD_TEXT, eulerLevelOf, eulerOf, groupLabel, levelBi, measureOf, outputsOf, referenceNote, rungOf, text, measureText,
   type C10Rung, type C10Sel,
@@ -211,7 +211,8 @@ export function RungsView({ sel }: { sel: C10Sel | null }) {
       >
         <NoticeFlow notice={o.portfolio.notice}>
         <ChartOverTable
-          chartMin={barMin(data.length)}
+          tight
+          chartMin={barTight(data.length)}
           chart={<BarChart title={{ en: `VaR at ${lv.en} by rung`, es: `VaR al ${lv.es} por peldaño` }} height="fill" orientation="horizontal" data={data} axis={{ label: { en: `VaR (${unit.en})`, es: `VaR (${unit.es})` }, format: { decimals: div > 1 ? 2 : 0 } }} />}
         >
           <table className="caos-table ct-wrap-head" data-table="c10-rungs">
@@ -327,7 +328,8 @@ export function ContributionsView({ sel }: { sel: C10Sel | null }) {
           </p>
         )}
         <ChartOverTable
-          chartMin={barMin(data.length)}
+          tight
+          chartMin={barTight(data.length)}
           chart={<BarChart title={{ en: `Share of the VaR and of the ES at ${lv.en}`, es: `Parte del VaR y del ES al ${lv.es}` }} height="fill" orientation="horizontal" data={data} axis={{ label: { en: 'Share of the total', es: 'Parte del total' }, format: { percent: true, decimals: 0 } }} />}
         >
           <table className="caos-table ct-wrap-head" data-table="c10-euler" data-euler={block.rung_method}>

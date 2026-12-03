@@ -6,7 +6,7 @@ import { loadAllVariants, useArtifact } from '../../api/artifacts';
 import type { Finding, VariantArtifact } from '../../lib/contract.types';
 import { REPLAY, provenanceOf } from '../model';
 import { Pending } from '../Pending';
-import { ChartOverTable, axisScale, compactMoney, pct, segmentLabel } from './format';
+import { ChartOverTable, axisScale, compactMoney, pct, segmentLabel, barTight } from './format';
 import { columnScale } from './amounts';
 import { IdentitiesView, TestRowsCard } from './ValidationViews';
 import { truthStatusText } from '../c05/selection';
@@ -100,9 +100,10 @@ export function FindingsCard({ variant, head }: { variant: VariantArtifact; head
         </>
       ) : (
         <ChartOverTable
+          tight
           head={head}
           // four severity bars need about 10 rem; the table of findings, the evidence a reader acts on, takes the rest (R3 c14 m1)
-          chartMin="10rem"
+          chartMin={barTight(order.length)}
           chart={
             // the findings by severity, so a short list still shows its weight at a glance (and the stage is drawn)
             <BarChart

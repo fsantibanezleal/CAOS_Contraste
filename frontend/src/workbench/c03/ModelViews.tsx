@@ -3,7 +3,7 @@
 // tests the engine returned. A rung that was not fitted on this cohort is "not available" with its reason.
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang } from '@fasl-work/caos-app-shell';
 import { UPlotChart } from '@fasl-work/caos-app-shell/chart';
-import { ChartOverTable, MaybeNumber } from '../c06/format';
+import { ChartOverTable, MaybeNumber, barTight } from '../c06/format';
 import { Pending } from '../Pending';
 import { inputName } from '../names';
 import { U6TestsTable, p2, useCard } from './U6Shared';
@@ -35,7 +35,7 @@ export function RungsView({ sel }: { sel: C03Sel | null }) {
           es: 'AUC sobre las cosechas de la cohorte de prueba que alcanzaron su marca de 5 años, con su intervalo. Un peldaño que no se ajustó en esta cohorte no tiene número, y su razón dice por qué.',
         }}
       >
-        <ChartOverTable
+        <ChartOverTable tight chartMin={barTight(o.rung_comparison.length)}
           chart={
             <BarChart
               title={{ en: 'AUC by rung', es: 'AUC por peldaño' }}

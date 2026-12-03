@@ -2,7 +2,7 @@
 // [0, 1] kept and flagged (never clipped), and the LGD proxy of the SBA charge-off twin with its bias stated. Each draws
 // what the c08-outputs document carries.
 import { BarChart, Callout, PlotCard, ViewsRow, formatNumber, pick, useShellLang } from '@fasl-work/caos-app-shell';
-import { ChartOverTable, axisScale, money } from '../c06/format';
+import { ChartOverTable, axisScale, money, barTight } from '../c06/format';
 import { FixtureNotice } from '../c06/C06Common';
 import { Pending } from '../Pending';
 import { Flagged, p2, useCard } from '../c03/U6Shared';
@@ -36,7 +36,8 @@ export function DistributionView({ sel }: { sel: C08Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin={`${data.length * 1.5 + 3}rem`}
+          tight
+          chartMin={barTight(data.length)}
           chart={<BarChart title={{ en: 'Share of defaults by LGD tenth', es: 'Proporción de incumplimientos por décima de LGD' }} height="fill" orientation="horizontal" data={data} axis={{ label: { en: 'Share of the defaults', es: 'Proporción de los incumplimientos' }, format: { percent: true, digits: 2 } }} />}
         >
           <table className="caos-table ct-wrap-head" data-table="lgd-summary" data-treatment={d.treatment}>
@@ -139,7 +140,7 @@ export function ProxyView({ sel }: { sel: C08Sel | null }) {
           es: 'La LGD de este caso es una aproximación, no una LGD de recuperación: el archivo público SBA 7(a) no trae flujos de recuperación, así que la pérdida es el castigo bruto sobre el monto aprobado.',
         }}
       >
-        <ChartOverTable
+        <ChartOverTable tight chartMin={barTight(2)}
           chart={
             <BarChart
               title={{ en: 'The two totals of the proxy', es: 'Los dos totales de la aproximación' }}
