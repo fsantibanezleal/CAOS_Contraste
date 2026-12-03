@@ -229,7 +229,7 @@ def psi_rule_title(rule_rate: float, bench_rate: float, bench_within: bool) -> d
     return _t(f"The PSI 0.10 rule of thumb raises a false alarm in {r['en']} of the samples of 100 where nothing changed; the chi-square "
               f"benchmark is far closer to its level ({b['en']} at 5\u00a0%, {side[0]})",
               f"La regla empírica PSI 0,10 da una falsa alarma en el {r['es']} de las muestras de 100 en que nada cambió; la referencia "
-              f"chi-cuadrado queda mucho más cerca de su nivel ({b['es']} al {tx.percent(0.05, 0, lang='es')}, {side[1]})")
+              f"chi-cuadrado queda mucho más cerca de su nivel ({b['es']} al {tx.percent(LEVELS[0], 0, lang='es')}, {side[1]})")
 
 
 def decay_title(power: float) -> dict[str, str]:
@@ -256,9 +256,9 @@ def mc_convergence_label(ex: dict[str, Any]) -> dict[str, str]:
     b = _pct(ex["bound"], 2)
     if ex["exceeds"]:
         return _t(f"Monte Carlo quantile convergence test: size at 1\u00a0% (above its bound of {b['en']} in this run, as the engine documents)",
-                  f"Prueba de convergencia del cuantil Monte Carlo: tamaño al {tx.percent(0.01, 0, lang='es')} (sobre su cota de {b['es']} en esta corrida, como documenta el motor)")
+                  f"Prueba de convergencia del cuantil Monte Carlo: tamaño al {tx.percent(LEVELS[1], 0, lang='es')} (sobre su cota de {b['es']} en esta corrida, como documenta el motor)")
     return _t(f"Monte Carlo quantile convergence test: size at 1\u00a0% (within its bound of {b['en']} in this run; the engine documents an excess)",
-              f"Prueba de convergencia del cuantil Monte Carlo: tamaño al {tx.percent(0.01, 0, lang='es')} (dentro de su cota de {b['es']} en esta corrida; el motor documenta un exceso)")
+              f"Prueba de convergencia del cuantil Monte Carlo: tamaño al {tx.percent(LEVELS[1], 0, lang='es')} (dentro de su cota de {b['es']} en esta corrida; el motor documenta un exceso)")
 
 
 class Book:
