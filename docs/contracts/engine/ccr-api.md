@@ -224,6 +224,16 @@ a put on each coupon bond for a payer swaption and a call for a receiver swaptio
 in the invariant above), $`K_i`$ is the strike of each bond option, $`\mathrm{ZBO}`$ is `bond_option`, the root $`r^\ast`$ is found by Brent's method on
 $`[-10,10]`$ to $`10^{-12}`$, and the return is the Swaption in the money of the nominal.
 
+### `riskvalidation.ccr.hw1f.curve_functions`
+
+```python
+def curve_functions(zero_rates: np.ndarray, tenors: np.ndarray) -> tuple[Curve, Curve]: ...
+```
+
+- Units: `zero_rates` (K,) continuously compounded zero rates (decimals per year) at `tenors` (K,) in years (strictly increasing and positive); the result `(p0, forward)` is a pair of callables of a time `t` in years (an array or a scalar; the output has the shape of `t`): `p0(t) = P(0, t) = exp(-R(t) t)` the discount factor and `forward(t) = f(0, t) = R(t) + t R'(t)` the instantaneous forward rate.
+- Invariants: `R` is linear in the tenor with flat extrapolation beyond the first and last tenor (`irrbb.curves.zero_rates_at`), `f` is the forward of the same curve (`irrbb.simulation._forward_curve`), so `p0` and `forward` are those that `bond_price`, `swap_value` and `swaption_jamshidian` take as the initial curve. `ValueError("tenors must be strictly increasing and positive")` for tenors that do not increase or start at or below 0, and `ValueError` for `zero_rates` and `tenors` of different lengths. Source: `ccr/hw1f.py :: curve_functions`.
+- Golden (recomputed by calling the engine): `zero_rates = [0.02, 0.03]`, `tenors = [1, 5]`: `p0(1) = 0.9801987` (`exp(-0.02)`), `p0(3) = 0.9277435` (`R(3) = 0.025`), `p0(5) = 0.8607080` (`exp(-0.15)`), `p0(10) = 0.7408182` (flat extrapolation at 0.03); `forward(1) = 0.0225`, `forward(3) = 0.0325`, `forward(5) = 0.03`, `forward(10) = 0.03`; `p0(numpy.array([1.0, 3.0]))` is `[0.9801987, 0.9277435]`.
+
 ### `riskvalidation.ccr.hw1f.calibrate_ar1`
 
 ```python
@@ -322,6 +332,26 @@ def par_fixed_rate(maturity: float, frequency: int, p0: Callable, start: float =
 - Units: the result a decimal per year.
 - Invariants: `(P(0, start) - P(0, maturity)) / (sum (1 / frequency) P(0, T_i))`; the value of a swap at that rate is 0.
 - Golden: flat continuous `0.03`, `start = 0`, `maturity = 1`, `frequency = 1` gives `(1 - e^{-0.03}) / e^{-0.03} = 0.030455` (recomputed).
+
+### `riskvalidation.ccr.swaps.reset_times`
+
+```python
+def reset_times(swap: Swap) -> np.ndarray: ...
+```
+
+- Units: the result (n,) the reset dates of the floating leg in years: the start and every fixed payment time but the last (`cash_flow_times(swap)[:-1]`), so a swap has as many resets as fixed payments.
+- Invariants: strictly increasing, the first is `swap.start`, all are before `swap.maturity`. Source: `ccr/swaps.py :: reset_times`.
+- Golden (recomputed by calling the engine): `start = 0`, `maturity = 2`, frequency 2 gives `[0.0, 0.5, 1.0, 1.5]` (payments `[0.5, 1.0, 1.5, 2.0]`); `start = 0.25`, `maturity = 1`, frequency 1 gives `[0.25]` (one payment, at 1.0).
+
+### `riskvalidation.ccr.swaps.simulation_grid`
+
+```python
+def simulation_grid(grid: np.ndarray, swaps: list[Swap]) -> np.ndarray: ...
+```
+
+- Units: `grid` (G,) exposure dates in years, nonnegative and strictly increasing; the result (G',) the union of `grid` and every reset date of every swap that is not after the last grid point (within `TIME_TOL = 1e-9`), sorted, with dates closer than `TIME_TOL` merged: the grid to simulate on, so that the fixing at the last reset is read from the same path that `swap_values_on_grid` values.
+- Invariants: contains `grid`; strictly increasing; adds no date after `grid[-1]`; `ValueError("grid must be nonnegative and strictly increasing")` otherwise. Source: `ccr/swaps.py :: simulation_grid`.
+- Golden (recomputed by calling the engine): `grid = [0, 0.5, 1, 1.5, 2]` with the two swaps above gives `[0, 0.25, 0.5, 1, 1.5, 2]` (the reset `0.25` of the second swap is the only new date); `grid = [0, 1]` with the first swap gives `[0, 0.5, 1]`; `grid = [0.5, 0.5]` and `grid = [-0.1, 1]` raise `ValueError`.
 
 ### `riskvalidation.ccr.swaps.swap_values_on_grid`
 
@@ -922,6 +952,26 @@ is the `i`-th smallest simulated value of a row of `simulated`, $`r`$ is the ent
 and $`W^2`$ is `statistic`; the critical values compared with it come from `critical_simulated` (the simulated 5 and 1 percent values), and without them the
 function returns `not_evaluated`, as the `Light` line says. The page's `(i + 1) / (N_sim + 2)` with tails `1 / (N_sim + 2)` and `(N_sim + 1) / (N_sim + 2)`
 is the first expression, and its `W^2` the second.
+
+### `riskvalidation.validation.ccr.anderson_darling_w2`
+
+```python
+def anderson_darling_w2(pits: np.ndarray) -> float: ...
+```
+
+- Units: `pits` (N,) probability integral transforms strictly inside (0, 1); the result a dimensionless statistic.
+- Invariants: `W^2 = -n - sum_{k=1}^n (2k - 1) / n [ln F(x_k) + ln(1 - F(x_{n+1-k}))]` of the ordered PITs `x_k` (Anderson and Darling; Formenti et al., arXiv 1505.04593, equation 2) with `F(x) = x` the uniform CDF; the value does not depend on the order of the input; nonnegative. `ValueError("pits must lie strictly inside (0, 1)")` for a value at or outside 0 or 1. Source: `validation/ccr.py :: anderson_darling_w2`.
+- Golden (recomputed by calling the engine): `[0.1, 0.5, 0.9]` gives `0.2725528`; `[0.25, 0.5, 0.75]` gives `0.2694308`; the 100 PITs `k / 101`, `k = 1..100`, give `0.0292126`; `[0.0, 0.5]` raises `ValueError`.
+
+### `riskvalidation.validation.ccr.pit_from_simulated`
+
+```python
+def pit_from_simulated(realised: np.ndarray, simulated: np.ndarray) -> np.ndarray: ...
+```
+
+- Units: `realised` (N,) money and `simulated` (N, P) the simulated sample of each realised value (one row per value); the result (N,) in (0, 1).
+- Invariants: `PIT = (i + 1) / (P + 2)` with `i` the number of simulated values strictly below the realised one, so `1 / (P + 2)` below the whole sample and `(P + 1) / (P + 2)` above it: never 0 or 1, so `anderson_darling_w2` accepts it (Formenti et al., arXiv 1505.04593; the page's addendum R5). `ValueError("simulated must have one row per realised value (N), got M")` for a row count that differs. Source: `validation/ccr.py :: pit_from_simulated`.
+- Golden (recomputed by calling the engine): four identical simulated rows `[1, 2, 3, 4]` (`P = 4`) and `realised = [0.5, 2.5, 4.5, 2.0]` give `[1/6, 1/2, 5/6, 1/3]`, that is `[0.1666667, 0.5, 0.8333333, 0.3333333]` (strictly-below counts `0, 2, 4, 1`); two realised values against four rows raise `ValueError`.
 
 ### `riskvalidation.validation.ccr.CriticalValues`
 

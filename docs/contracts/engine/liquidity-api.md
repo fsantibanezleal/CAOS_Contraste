@@ -343,6 +343,23 @@ def financial_no_rollover(maturing: np.ndarray) -> np.ndarray: ...
 - Invariants: maturing interbank and financial deposits do not roll over: the outflow equals the maturing flow (LiST para 98, rate 1.0, 05 E.1 line 237); the input is returned as a new array.
 - Golden: `[100.0, 0.0, 25.0]` returns `[100.0, 0.0, 25.0]`.
 
+### `riskvalidation.liquidity.runoff.ObservedRun`
+
+```python
+@dataclass(frozen=True)
+class ObservedRun:
+    row_id: str
+    bank: str
+    year: int
+    outflow_share: float
+    days: int
+    source: str = TABLE_A1_SOURCE
+```
+
+- Units: one row of BCBS d555 Table A.1: a deposit outflow share (decimal in [0, 1]) observed over `days`; `source` defaults to the citation of Table A.1 (`TABLE_A1_SOURCE`). The property `implied_daily_rate` is `1 - (1 - outflow_share)^(1 / days)`, recomputed with `daily_rate_from_cumulative`, not a dossier value.
+- Invariants: frozen. Pass `ObservedRun` rows to `scenarios.fast_run_scenario`: it recognises a 2023 row of a scored calibration by `year`, whereas a plain `(share, days)` pair is matched to `TABLE_A1` by exact float equality, so a pair that differs by rounding passes as a pre-2023 row. Source: `liquidity/runoff.py :: ObservedRun`.
+- Golden (recomputed by calling the engine): `ObservedRun("r1", "Bank", 2023, 0.2, 4).implied_daily_rate = 0.05425839` (the Northern Rock row `(0.20, 4)` of `fast_run_scenario`).
+
 ## Module `riskvalidation/liquidity/cbc.py`
 
 The counterbalancing capacity (05 E.1 line 238; LiST para 73 to 75). The LCR haircut is taken from `lcr_nsfr.HQLA_HAIRCUTS`, never a second table
@@ -586,6 +603,43 @@ def htm_loss_grid(reported_loss: float, multiples: Sequence[float]) -> list[floa
 - Invariants: `reported_loss x multiple`; a multiple of 0 removes the loss and 1 is the reported loss; multiples are non-negative and increase (05 line 278).
 - Golden: `reported_loss = -15.0`, `multiples = [0.0, 1.0, 2.0]` gives `[0.0, -15.0, -30.0]`.
 
+### `riskvalidation.liquidity.scenarios.FastRun`
+
+```python
+@dataclass(frozen=True)
+class FastRun:
+    rule: str
+    daily_rate: float
+    implied_rates: tuple[float, ...]
+    rows: tuple[tuple[float, int], ...]
+```
+
+- Units: the fast-run parameter set: `daily_rate` the daily rate of the concentrated uninsured segment (decimal per relevant day) fitted by `rule`, `implied_rates` the rate of each row, `rows` the `(share, days)` pairs. The property `open_maturity` is the read-only mapping `{"concentrated-uninsured": daily_rate}` and `class_rate(liquidity_class)` returns `daily_rate`.
+- Invariants: frozen; holds one class, `FAST_RUN_CLASS = "concentrated-uninsured"`: `class_rate` of any other class raises `ValueError("liquidity class 'x': not held by the fast-run parameter set, which holds only 'concentrated-uninsured'")`. Constructed by `fast_run_scenario`. Source: `liquidity/scenarios.py :: FastRun`.
+- Golden (recomputed by calling the engine): the four rows of `fast_run_scenario` give `rule = "maximum-implied-daily-rate"`, `daily_rate = 0.05425839`, `rows = ((0.2, 75), (0.2, 4), (0.1, 10), (0.08, 14))` and `class_rate("concentrated-uninsured") = 0.05425839`.
+
+### `riskvalidation.liquidity.scenarios.Scenario`
+
+```python
+@dataclass(frozen=True)
+class ScenarioSegment:
+    segment_id: str
+    liquidity_class: str
+    opening: float
+    daily_rates: np.ndarray        # (H,) read-only
+
+@dataclass(frozen=True, eq=False)
+class Scenario:
+    family: str
+    phase: str
+    horizon: int
+    segments: tuple[ScenarioSegment, ...]
+```
+
+- Units: a composed scenario (`compose_scenario`): `family` in `idiosyncratic`, `market-wide`, `combined`, `phase` in `acute`, `protracted`, `horizon` in days, and per segment its id, its LiST class, its opening balance (money) and its daily-rate path `(H,)` (decimals per day; the engine copies the array and makes it read-only). The methods `opening` `(S,)`, `rates()` `(S, H)` and `outflows()` `(S, H)` (`ladder.behavioural_outflows`).
+- Invariants: frozen, compared by identity (`eq=False`); the rows of `rates()` follow the segment order. Source: `liquidity/scenarios.py :: Scenario`, `liquidity/scenarios.py :: ScenarioSegment`.
+- Golden (recomputed by calling the engine): `compose_scenario("idiosyncratic", "acute", fast_run, {"s": ("concentrated-uninsured", 100.0)}, 5)` with the fast-run set above gives `opening = [100.0]` and `rates()` of shape `(1, 5)` with every entry `0.05425839`.
+
 ## Module `riskvalidation/liquidity/reverse.py`
 
 Reverse liquidity stress (05 E.5 rung 5, line 279): the multiplier on the run-off rates at which the survival period first falls to the target (the dossier's example is 30 days, the named
@@ -627,6 +681,16 @@ m^{*}=\min\lbrace m\in[1,m_{\max}]:\ \mathrm{SP}(m)\le T\rbrace
 ```
 
 Because $`\mathrm{SP}(m)\le T`$ holds exactly when the minimum of $`\mathrm{NLP}(t)`$ over $`t\le T`$ is negative, a continuous and non-increasing function of $`m`$, the root is bracketed between 1 and the cap and found with Brent's method, rounded up to six decimals. Mapping to the signature: $`T`$ is `target_days`, $`m^{*}`$ is `multiplier`, $`\mathrm{SP}(m^{*})`$ is `survival_at_multiplier`, $`\mathrm{SP}`$ just below $`m^{*}`$ is `survival_just_below`, and a target that is not bracketed is the refusal with its `reason` and no number.
+
+### `riskvalidation.liquidity.reverse.max_multiplier`
+
+```python
+def max_multiplier(scenario: Scenario) -> float: ...
+```
+
+- Units: the result a dimensionless multiplier of the daily-rate paths; `inf` when scaling changes nothing.
+- Invariants: the cap `1 / max(q)` over every segment and day with `q` in `[0, 1)` (decision Q9: a scaled rate must stay below 1), `inf` when no rate lies in `(0, 1)`, so `solve_multiplier` never scales a rate to 1 or more. Source: `liquidity/reverse.py :: max_multiplier`.
+- Golden (recomputed by calling the engine): the scenario of `Scenario` above (every rate `0.05425839`) gives `18.4303291` (`1 / 0.05425839`); a fast-run set calibrated on the single row `(0.0, 5)` (daily rate `0.0`) gives `inf`.
 
 ## Module `riskvalidation/liquidity/deposits.py`
 

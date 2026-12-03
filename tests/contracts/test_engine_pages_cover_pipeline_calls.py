@@ -45,17 +45,7 @@ FIRST_WAVE_USED_COUNT = 112
 # Private engine names the pipeline calls (the unit that moves the pipeline to a public name empties the list).
 PRIVATE_NAMES_USED: tuple[str, ...] = ("riskvalidation.validation.market._z_statistic",)
 # Names the pipeline uses that no page shows today, by dotted name as used (the units that write the sections empty the list).
-KNOWN_UNSHOWN: tuple[str, ...] = (
-    "riskvalidation.ccr.hw1f.curve_functions",
-    "riskvalidation.ccr.swaps.reset_times",
-    "riskvalidation.ccr.swaps.simulation_grid",
-    "riskvalidation.liquidity.reverse.max_multiplier",
-    "riskvalidation.liquidity.runoff.ObservedRun",
-    "riskvalidation.liquidity.scenarios.FastRun",
-    "riskvalidation.liquidity.scenarios.Scenario",
-    "riskvalidation.validation.ccr.anderson_darling_w2",
-    "riskvalidation.validation.ccr.pit_from_simulated",
-)
+KNOWN_UNSHOWN: tuple[str, ...] = ()
 
 
 def package_of(dotted: str) -> str:
