@@ -915,6 +915,16 @@ def test_a_case_without_pairs_and_a_path_outside_a_case_are_written_as_before():
     assert ex.judge_file("C99", "x.json", {"anything": 1}, spec) == NO_PAIRS
 
 
+def test_a_malformed_document_is_named_by_its_schema_and_a_wrong_answer_by_the_gate(tmp_path):
+    bad = {"schema": "contraste.case/v1", "case_id": "C01", "variant_id": "holdout"}  # the pair's path finds nothing: malformed, not a wrong unit
+    with pytest.raises(SchemaViolation, match="C01/holdout.json"):
+        _write(tmp_path, "C01/holdout.json", bad)
+    assert _nothing_written(tmp_path)
+    with pytest.raises(ex.UnitGateRefusal):  # a well formed document with a wrong unit is a refusal of the gate, a UnitGateError
+        _write(tmp_path, "C01/holdout.json", plant(read("C01", "holdout.json"), _c01_pair(), 100.0))
+    assert issubclass(ex.UnitGateRefusal, ug.UnitGateError)
+
+
 def test_the_specification_is_loaded_once_per_process_and_is_the_one_the_gate_checks():
     assert ex.unit_spec() is ex.unit_spec()
     assert ex.unit_spec() == load_spec()

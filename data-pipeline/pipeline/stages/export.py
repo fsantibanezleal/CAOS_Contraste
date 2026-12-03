@@ -45,6 +45,11 @@ def compact(obj: Any, *, exact: frozenset[str] = frozenset()) -> Any:
 
 # ---- the unit gate ------------------------------------------------------------------------------------------------
 
+class UnitGateRefusal(UnitGateError):
+    """A prediction the gate refuses (non-finite, outside its observable or its domain): the document is well formed and its answer is wrong.
+    A plain ``UnitGateError`` is a path that finds nothing or a value that is not a number, which is a malformed document."""
+
+
 def unit_spec() -> dict[str, Any]:
     """``data-pipeline/config/unit_pairs.json``, validated and loaded once per process."""
     return unit_gate.load_spec(SPEC_PATH)
@@ -77,7 +82,7 @@ def refuse(case: str, rel: str, violations: Iterable[dict[str, Any]]) -> None:
     parts = [f"{v['detail']} [class {v['class']}; prediction range {_range(v['prediction_range'])}; target range {_range(v['target_range'])}]"
              for v in found[:10]]
     more = f"; and {len(found) - 10} more" if len(found) > 10 else ""
-    raise UnitGateError(f"the unit gate refuses {case} {rel}, nothing is written ({len(found)} blocking): " + "; ".join(parts) + more)
+    raise UnitGateRefusal(f"the unit gate refuses {case} {rel}, nothing is written ({len(found)} blocking): " + "; ".join(parts) + more)
 
 
 def verdict_of(result: unit_gate.Result) -> dict[str, Any]:
@@ -160,7 +165,14 @@ def write_artifact(root: Path, rel: str, artifact: dict[str, Any], *, exact: fro
     entry carries the measured gate with the final byte size. The verdict is measured on the bytes actually written (it is recomputed
     until writing the verdict no longer changes it)."""
     case, _, inner = rel.partition("/")
-    units = judge_file(case, inner, artifact, unit_spec())
+    try:
+        units = judge_file(case, inner, artifact, unit_spec())
+    except UnitGateRefusal:
+        raise
+    except UnitGateError:
+        # a document the gate cannot read (a pair's path finds nothing, a value is not a number) is malformed: the schema names the defect first
+        validate_document(f"data/derived/{rel}", compact(artifact, exact=exact))
+        raise
     doc = compact(artifact, exact=exact)
     path = Path(root) / rel
     validate_document(f"data/derived/{rel}", doc)  # an invalid document is never written
