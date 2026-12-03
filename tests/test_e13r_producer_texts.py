@@ -341,3 +341,17 @@ def test_the_demler_note_carries_the_quotation_verbatim_then_its_spanish_renderi
 def test_the_frontend_has_no_table_of_quotation_renderings_left_for_the_demler_quotation():
     bi = (ROOT / "frontend" / "src" / "content" / "bi.tsx").read_text(encoding="utf-8")
     assert "QUOTE_ES" not in bi and "el nivel de significación de la prueba F" not in bi
+
+
+def test_a_spanish_text_under_the_chilean_regime_writes_the_margin_with_the_cmf_norms_words():
+    norm = "margen neto de intereses y reajustes"  # RAN 21-13 Annex 1, dossier 03 F.2
+    from pipeline.cases import c18
+    from pipeline.cases.c18 import documents, nii
+
+    assert norm in c18.DEPENDS_REASONS["C15/long-uf.json"]["es"]
+    assert norm in documents.NON_CREDIT_BASIS["es"]
+    assert norm in nii.rate_statement("Prime rate", "prime_rate")["es"]
+    for rel in ("cases/c18/__init__.py", "cases/c18/documents.py", "cases/c18/nii.py"):
+        for _, value in _string_parts(PIPELINE / rel):
+            assert not re.search(r"margen (financiero|neto de intereses)(?! y reajustes)|margen de doce meses", value), (rel, value[:90])
+

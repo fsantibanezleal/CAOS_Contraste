@@ -33,7 +33,7 @@ NON_CREDIT_BASIS = T(
     "Pérdidas esperadas del escenario por riesgo y año. El crédito sale de las proyecciones de los satélites: la exposición de cada clase de Banco Andino por el promedio de "
     "las cuatro tasas trimestrales del año. Mercado no tiene libro de posiciones en C07 ni en C15 y ninguna fuente liga una trayectoria macro con la pérdida operacional, por "
     "lo que cada uno lleva su pérdida esperada anual en todo escenario y año; la pérdida bajo tensión es por tanto un piso (suelo). IRRBB es nulo aquí: un cambio de EVE no es "
-    "una partida de resultados del libro bancario y queda fuera de la trayectoria de capital; la trayectoria de tasas actúa sobre el margen financiero de la fila de PPNR.")
+    "una partida de resultados del libro bancario y queda fuera de la trayectoria de capital; la trayectoria de tasas actúa sobre el margen neto de intereses y reajustes de la fila de PPNR.")
 BACKCAST_SENTENCE = T("The stressed credit path rests on satellites that fail their own 2020 to 2025 back-cast.",
                       "La trayectoria de crédito bajo tensión descansa en satélites que fallan en su propia retroproyección de 2020 a 2025.")
 #: the design limit of the non-credit losses: market and operational at their expected loss, IRRBB out of the capital path (its losses are

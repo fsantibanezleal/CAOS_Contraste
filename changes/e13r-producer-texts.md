@@ -4,3 +4,4 @@
 - Contracts: c06-outputs 3.1.0 (`lifetime_backtest.rung_id`, optional), c12-outputs and c12-models 3.0.0 (the estimator constant names the 3-month Treasury rate as the proxy), c17-outputs 5.0.1 and c17-models 2.0.1 (money amounts as number then code), api 43.0.0.
 - `scripts/check_spanish_words.txt` refuses "periodo" and "periodos" (ruling 14).
 - The Demler quotation of C22 carries its Spanish in the note itself (`Cita: "..." (en español: «...»)`), the English words unchanged; the frontend table of quotation renderings (`QUOTE_ES` of `content/bi.tsx`) and the `pageLang` path of `WithQuotes` are removed (R4 P11).
+- The Spanish texts of C18 under the Chilean regime name the 12-month margin with the words of the CMF norm, "margen neto de intereses y reajustes" (RAN 21-13 Annex 1): the reason of the C15 dependency, the basis of the non-credit losses and the NII statement; the English keeps "net interest income" (ruling 11).
