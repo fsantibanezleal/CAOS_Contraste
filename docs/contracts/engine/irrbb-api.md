@@ -1,4 +1,4 @@
-# Engine IRRBB API contract: `engine-irrbb-api` 1.2.1
+# Engine IRRBB API contract: `engine-irrbb-api` 1.2.2
 
 Owner: U10-S (unit sizing `plans/contraste/units/U10-sizing.md`, CAOS_MANAGE). Implemented by U10-E in `riskvalidation.irrbb` and
 `riskvalidation.validation.irrbb` (repository CAOS_RiskValidation); called by the C14 and C15 bakes (U10-P1, U10-P2). The tests of
@@ -895,7 +895,7 @@ Mathematics (technical report, `13-alm.tex`, paragraph "Net interest income and 
 \mathrm{NII}_m=\frac{1}{12}\sum_{i}s_i\,B_i\,(1+g)^{m/12}\,r_{i,m},\qquad r_{i,m}=\begin{cases}r^{0}_{i} & m\lt q_i,\\ \text{spread}_i+\beta_i\,r_{\lfloor m/\bar q_i\rfloor\bar q_i} & m\ge q_i,\end{cases}\qquad \bar q_i=\max(q_i,1)
 ```
 
-where $`B_i`$ is the balance, $`g`$ the annual growth of the balance sheet ($`g=0`$ for the constant balance sheet), $`\beta_i`$ the pass-through of the market rate $`r`$ to the rate of the item, $`q_i`$ the number of months between its resets ($`q_i=0`$ is an item that resets every month) and $`r^{0}_{i}`$ the current rate of the item, kept until its first reset. Mapping to the signature: $`s_i`$ is `sides`, $`B_i`$ is `balances`, $`g`$ is `growth_annual`, $`r^{0}_{i}`$ is `rate0`, $`\text{spread}_i`$ is `spread`, $`\beta_i`$ is `beta`, $`q_i`$ is `reprice_months` (`0` in both items of the golden: no month keeps `rate0`), $`r`$ is `short_rate_path`, $`\mathrm{NII}_m`$ is `monthly_nii[m]` and the sum over the horizon is `total`. With `rate0 = spread + beta * short_rate_path[0]` the two branches agree at the first month, which is the premise of the flat-path invariant above.
+where $`B_i`$ is the balance, $`g`$ the annual growth of the balance sheet ($`g=0`$ for the constant balance sheet), $`\beta_i`$ the pass-through of the market rate $`r`$ to the rate of the item, $`q_i`$ the number of months between its resets ($`q_i=0`$ is an item that resets every month) $`r^{0}_{i}`$ the current rate of the item, kept until its first reset, and $`m=0,1,\dots`$ the month of the projection. Mapping to the signature: $`s_i`$ is `sides`, $`B_i`$ is `balances`, $`g`$ is `growth_annual`, $`r^{0}_{i}`$ is `rate0`, $`\text{spread}_i`$ is `spread`, $`\beta_i`$ is `beta`, $`q_i`$ is `reprice_months` (`0` in both items of the golden: no month keeps `rate0`), $`r`$ is `short_rate_path`, $`\mathrm{NII}_m`$ is `monthly_nii[m]` and the sum over the horizon is `total`. With `rate0 = spread + beta * short_rate_path[0]` the two branches agree at the first month, which is the premise of the flat-path invariant above.
 
 ### `riskvalidation.irrbb.simulation.hw1f_scenarios`
 

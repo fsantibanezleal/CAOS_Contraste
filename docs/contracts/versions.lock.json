@@ -205,9 +205,9 @@
     "sha256": "ea27f46a9d24d6f03e2685c6e90cb159620d77e474034de9cf4ea2d77a87eea2"
   },
   "engine-irrbb-api": {
-    "version": "1.2.1",
+    "version": "1.2.2",
     "schema": "docs/contracts/engine/irrbb-api.md",
-    "sha256": "a7ac5ed212765d9dfca1bdb1e79330407bac33bfe0acd0ef937a7e0a1b50f4d3"
+    "sha256": "896247cfaf547f809352c58715d7540d8c58a2a5fae988a8091c7432fded416c"
   },
   "c17-outputs": {
     "version": "5.0.1",
