@@ -85,7 +85,7 @@ LRA_KEYS = ("d2", "d3", "d4")
 
 
 def _num(x: Any) -> float | None:
-    """A finite float, or None (JSON holds no NaN or infinity)."""
+    """A finite float, or None (JSON holds no NaN or infinity). For a value no unit pair reads: a prediction goes through ``_strict``."""
     if x is None:
         return None
     v = float(x)
@@ -93,10 +93,27 @@ def _num(x: Any) -> float | None:
 
 
 def _floats(a: Any) -> Any:
-    """An array as nested lists of finite floats, None where a value is undefined."""
+    """An array as nested lists of finite floats, None where a value is undefined. For values no unit pair reads: a prediction goes
+    through ``_strict``, which never turns a failed computation into a stated gap before the unit gate has seen it."""
     arr = np.asarray(a, dtype=float)
     out = arr.astype(object)
     out[~np.isfinite(arr)] = None
+    return out.tolist()
+
+
+def _strict(a: Any, undefined: Any = None) -> Any:
+    """An array as nested lists of floats for a value a unit pair reads (``outputs.pd``, ``outputs.generators.<m>.pd_*``).
+
+    None only where ``undefined`` says the value does not exist by design: a boolean mask of the array's shape (a cell with no ratings), or
+    True where the call site states that every non-finite value of the array is such a cell. Any other NaN or infinity stays a float: the
+    unit gate (``stages/export.py::write_artifact``) refuses it before ``compact`` would write it as a null, which the gate reads as a
+    deliberate missing value and records as an advisory (E0-y F3)."""
+    arr = np.asarray(a, dtype=float)
+    out = arr.astype(object)
+    if undefined is True:
+        out[~np.isfinite(arr)] = None
+    elif undefined is not None:
+        out[np.asarray(undefined, dtype=bool)] = None
     return out.tolist()
 
 
@@ -202,6 +219,7 @@ class _Rates:
     rates: np.ndarray
     defaults: np.ndarray
     n: np.ndarray
+    absent: np.ndarray  # True where the rate does not exist by design: the cohort lacks the page, or the grade has no ratings under it
 
     def pooled(self, cells: np.ndarray | None = None) -> np.ndarray:
         """Defaults over n by grade, summed over the cohorts (``cells``: only the cohort-grade cells it marks); NaN
@@ -235,10 +253,11 @@ def _definition(cohorts: list[Cohort], key: str) -> _Rates | None:
             num[t], den[t] = c.counts[:, D], m["row_sizes"][:K]
             rates[t] = m["matrix"][:K, D]
         seen = True
-    # a cell without a rate pools nothing (tab 3's events in a grade without ratings on tab 4 have no cohort here)
-    undefined = ~np.isfinite(rates)
-    num[undefined], den[undefined] = 0.0, 0.0
-    return _Rates(rates, num, den) if seen else None
+    # a cell without ratings has no rate by design and pools nothing (tab 3's events in a grade without ratings on tab 4 have no cohort
+    # here); a rate that is NaN where ratings exist is a failed computation: it is kept, so it reaches the unit gate (E0-y F3)
+    absent = den == 0
+    num[absent], den[absent] = 0.0, 0.0
+    return _Rates(rates, num, den, absent) if seen else None
 
 
 def _intervals(defaults: np.ndarray, n: np.ndarray) -> dict[str, dict[str, Any]]:
@@ -305,10 +324,11 @@ def _pooled(cohorts: list[Cohort]) -> tuple[dict[str, Any], dict[str, Any]]:
     return ex, estimators.pooled_cohort(tables, withdrawn, treatment="state")
 
 
-def _pd_column(p: np.ndarray, has_default: bool) -> list[float | None]:
+def _pd_column(p: np.ndarray, has_default: bool, undefined: Any = None) -> list[float | None]:
     """A matrix's default column over the performing grades; None throughout where the transition page has no default
-    category (Moody's: the column's zeros are not PDs)."""
-    return _floats(p[:K, D]) if has_default else [None] * K
+    category (Moody's: the column's zeros are not PDs). ``undefined`` is ``_strict``'s: a non-finite PD is None only where the caller
+    says it does not exist by design (a row without ratings, or a chain with a year missing), never because a computation failed."""
+    return _strict(p[:K, D], undefined) if has_default else [None] * K
 
 
 def _horizon_pds(q: np.ndarray, has_default: bool) -> dict[str, list[float | None]]:
@@ -435,7 +455,8 @@ def _semesters_vs_year(cohorts: list[Cohort], halves: list[Cohort]) -> list[dict
         product = _chain(_matrix(h1)["matrix"], _matrix(h2)["matrix"])
         has_default = c.has_default_column and h1.has_default_column and h2.has_default_column
         out.append({"year": c.begin.year, "l1": _num(np.abs(year - product).sum()),
-                    "pd_product": _pd_column(product, has_default), "pd_annual": _pd_column(year, has_default)})
+                    # a grade without ratings leaves its row (and the rows that reach it) NaN by design in ``_matrix`` and ``_chain``
+                    "pd_product": _pd_column(product, has_default, True), "pd_annual": _pd_column(year, has_default, True)})
     return out
 
 
@@ -472,9 +493,10 @@ def _lifetime(windows: list[Cohort], cohorts: list[Cohort], p: np.ndarray, q: np
             for c in chain[1:]:
                 state, exclude = _chain(state, _matrix(c, "state")["matrix"]), _chain(exclude, _matrix(c)["matrix"])
             chain_default = all(c.has_default_column for c in chain)
-            projected = {"chain_state": _pd_column(state, chain_default),
+            # a grade with no ratings at the start of a year leaves its row (and every row that reaches it) NaN by design in ``_chain``
+            projected = {"chain_state": _pd_column(state, chain_default, True),
                          "chain_state_withdrawn": _floats(state[:K, D + 1]),
-                         "chain_exclude": _pd_column(exclude, chain_default)}
+                         "chain_exclude": _pd_column(exclude, chain_default, True)}
         projected["pooled_power"] = _pd_column(np.linalg.matrix_power(p, years), has_default)
         projected["em"] = _pd_column(expm(years * q), has_default)
         cumulative = None
@@ -482,7 +504,7 @@ def _lifetime(windows: list[Cohort], cohorts: list[Cohort], p: np.ndarray, q: np
             base = _tab2_cohort(w)
             cumulative = _floats(np.divide(w.defaulted, base, out=np.full(K, np.nan), where=base > 0))
         out.append({"label": w.label, "first": first, "last": last, "size": _counts(w.size),
-                    "observed": {"default_end": _pd_column(fixed, w.has_default_column),
+                    "observed": {"default_end": _pd_column(fixed, w.has_default_column, True),  # a row without ratings is NaN by design
                                  "withdrawn_end": _floats(fixed[:K, D + 1]), "cumulative_d2": cumulative},
                     "projected": projected})
     return out
@@ -520,7 +542,7 @@ def agency_outputs(code: str, annual: list[Cohort], semesters: list[Cohort],
         "states": list(STATES),
         "cohorts": [_record(c) for c in years],
         "semesters": [_record(c) for c in halves],
-        "pd": {key: None if rates[key] is None else _floats(rates[key].rates) for key in DEFINITION_KEYS},
+        "pd": {key: None if rates[key] is None else _strict(rates[key].rates, rates[key].absent) for key in DEFINITION_KEYS},
         "lra": {key: None if rates[key] is None else _lra(rates[key]) for key in LRA_KEYS},
         "pooled": {"matrix": _floats(p), "matrix_state": _floats(st["matrix"]), "counts": _counts(ex["counts"][:K]),
                    "withdrawn": _counts(ex["withdrawn"][:K]), "row_sizes": _counts(ex["row_sizes"][:K]),
