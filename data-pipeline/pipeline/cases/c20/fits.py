@@ -42,6 +42,13 @@ def check_units(name: str, pds: Mapping[str, np.ndarray], labels: np.ndarray) ->
     return unit_export.judge_pairs(CASE_ID, f"{name} holdout", doc, [PD_PAIR])
 
 
+def judge(label: str, pds: Mapping[str, np.ndarray], labels: np.ndarray) -> None:
+    """Judge PDs that the bake scores against their labels (a refit, a perturbed or shocked input, the planted leak) with ``check_units`` and
+    record the verdict under ``label`` in the manifest's ``bake_only`` section (E0-y F10). A PD that is only an input of an attribution, never
+    scored against a target, is not judged: nothing is predicted there."""
+    unit_export.record_units(CASE_ID, "bake_only", label, check_units(label, pds, labels))
+
+
 def fit_rungs(frame: Frame, seed: int, *, with_xgboost: bool, log: Callable[[str], None] | None = None) -> dict[str, Rung]:
     """The ladder of ``cases/c01_ladder.py`` on the frame's training slice, calibrated on its calibration slice (TabPFN is not run).
 
@@ -52,7 +59,7 @@ def fit_rungs(frame: Frame, seed: int, *, with_xgboost: bool, log: Callable[[str
     rungs = fit_ladder(Xtr, ytr, Xcal, ycal, frame.folds, features=frame.features, categorical=frame.categorical, monotone=frame.monotone,
                        seed=seed, with_xgboost=with_xgboost, with_tabpfn=False, log=log)
     Xh, yh = frame.part("hold")
-    unit_export.record_units(CASE_ID, "bake_only", frame.name, check_units(frame.name, {rid: r.pd(Xh) for rid, r in rungs.items()}, yh))
+    judge(frame.name, {rid: r.pd(Xh) for rid, r in rungs.items()}, yh)
     return rungs
 
 

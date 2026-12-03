@@ -140,7 +140,9 @@ def build(frame: Frame, rungs: dict[str, Any], portfolios: dict[str, fed.Portfol
         shifted[sid] = Xs
         psi_row = ops.row(_psi_row(pd_h, ps, model_id), segment=sid)
         tests.append(psi_row)
-        shifts.append({"shift_id": sid, "score": float(delta), "metric": ops.metric_block(pred_cal(Xs), yh, base_auc), "psi": float(psi_row["metric"]),
+        pc = pred_cal(Xs)
+        fits.judge(f"{model_id} {sid}", {f"{model_id}-raw": ps, f"{model_id}-calibrated": pc}, yh)  # the PDs under the shifted inputs (E0-y F10)
+        shifts.append({"shift_id": sid, "score": float(delta), "metric": ops.metric_block(pc, yh, base_auc), "psi": float(psi_row["metric"]),
                        "flip_share": fits.flip_share(pd_h, ps, cut)})
         window_sets[sid] = (conformal.conformal_sets(ps, qhat), yh)
     main = f"fed-{REFERENCE}-x1"

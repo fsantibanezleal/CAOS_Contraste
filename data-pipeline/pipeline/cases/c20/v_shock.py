@@ -140,6 +140,7 @@ def make_row(ctx: Context, shock_id: str, batches: list[str], X: pd.DataFrame, y
              block: str) -> tuple[dict[str, Any], list[dict[str, Any]], np.ndarray]:
     pd_ = ctx.rung.pd(X)
     seg = f"{block}:{shock_id}"
+    fits.judge(f"{ctx.model_id} {ctx.group} {seg}", {ctx.model_id: pd_}, y)  # the PDs under the shocked inputs, scored against the rows' labels (E0-y F10)
     drift, rows = drift_block(ctx.X_setup, X, ctx.frame.features, ctx.frame.categorical, ctx.pd_setup, pd_, ctx.model_id, seg)
     pairs = sgcd.consistency_pairs(records, ctx.codebook) if records is not None else None
     dq_block, dq_row = quality(X, ctx.frame.features, pairs, ctx.model_id, seg)

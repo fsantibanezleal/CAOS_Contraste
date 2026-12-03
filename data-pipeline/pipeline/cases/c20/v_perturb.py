@@ -20,7 +20,7 @@ from . import data
 from .data import Frame
 
 
-def zeros_kept_curve(pred: Any, X: np.ndarray, y: np.ndarray, grid: list[float], seed: int) -> Any:
+def zeros_kept_curve(pred: Any, X: np.ndarray, y: np.ndarray, grid: list[float], seed: int, label: str = "zeros-kept") -> Any:
     """The control of the grid: the engine's noise at each scale, with every cell that is exactly zero left at zero. The boosted rungs treat an
     exact zero as a bin of its own (the repayment status 0, a payment of 0), so additive noise on a zero moves a row to another bin; the
     control isolates that effect. The curve is built from the engine's noise and the engine's AUC routine and read by the engine's test."""
@@ -30,7 +30,9 @@ def zeros_kept_curve(pred: Any, X: np.ndarray, y: np.ndarray, grid: list[float],
     auc, brier = [auc0], [brier0]
     for eps in grid:
         noisy = rb.perturb_features(X, eps, seed)
-        a, b = ops.auc_brier(pred(np.where(X == 0.0, X, noisy)), y)
+        p = pred(np.where(X == 0.0, X, noisy))
+        fits.judge(f"{label} eps={eps:g}", {label: p}, y)  # the PDs under the noise of this scale, scored against the labels (E0-y F10)
+        a, b = ops.auc_brier(p, y)
         auc.append(a)
         brier.append(b)
     return rb.RobustnessCurve(grid=(0.0, *grid), auc=tuple(auc), brier=tuple(brier), auc_delta=tuple(a - auc0 for a in auc))
