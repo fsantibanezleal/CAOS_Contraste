@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://contraste.fasl-work.com/contracts/common/case-manifest.schema.json",
   "title": "Case manifest",
-  "description": "Catalog row case-manifest 2.1.0: one case (data/derived/manifests/<case>.json): its question, sources, artifacts, the contract-1 reports, the unit gate's verdict (contract.units, optional) and what the case reads of other cases (depends_on).",
+  "description": "Catalog row case-manifest 2.2.0: one case (data/derived/manifests/<case>.json): its question, sources, artifacts, the contract-1 reports, the unit gate's verdict (contract.units, optional) and what the case reads of other cases (depends_on).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -57,9 +57,10 @@
         "units": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["files_checked", "pairs_checked", "blocking", "advisories"],
+          "required": ["files_checked", "files_written", "pairs_checked", "blocking", "advisories"],
           "properties": {
-            "files_checked": {"type": "integer", "minimum": 0, "description": "The artifacts the bake judged with the unit gate."},
+            "files_checked": {"type": "integer", "minimum": 0, "description": "The artifacts with at least one pair judged by the unit gate (an artifact no pair matches is written, not checked)."},
+            "files_written": {"type": "integer", "minimum": 0, "description": "Every artifact the bake wrote through the gate's door, judged or not: a case judged through its hooks states files_checked 0 beside the files it wrote."},
             "pairs_checked": {"type": "integer", "minimum": 0},
             "blocking": {"const": 0, "description": "A blocking violation stops the bake before a byte is written, so a written artifact records none."},
             "advisories": {"type": "array", "items": {"$ref": "#/$defs/unitAdvisory"}},

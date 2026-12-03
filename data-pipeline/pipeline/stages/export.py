@@ -153,14 +153,16 @@ def merge_verdicts(verdicts: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
 
 def units_block(case: str, paths: Sequence[str]) -> dict[str, Any] | None:
     """The ``contract.units`` block of the manifest of ``case`` listing the artifacts ``paths``: the verdict of the files of this process
-    that ``write_artifact`` judged, and the ``withheld`` and ``bake_only`` verdicts the hooks recorded. None when nothing was judged
-    (the block is optional in the manifest schema: a manifest baked before the gate has none)."""
+    that went through ``write_artifact`` (``files_written``: all of them; ``files_checked``: those with at least one pair judged, so a
+    case judged through its hooks states 0 beside the files it wrote), and the ``withheld`` and ``bake_only`` verdicts the hooks
+    recorded. None when nothing went through the gate (the block is optional in the manifest schema: a manifest baked before the gate
+    has none)."""
     files = [_LEDGER[(case, "files", p)] for p in paths if (case, "files", p) in _LEDGER]
     extra = {s: merge_verdicts(v for (c, sec, _), v in sorted(_LEDGER.items()) if c == case and sec == s) for s in SECTIONS[1:]
              if any(c == case and sec == s for (c, sec, _) in _LEDGER)}
     if not files and not extra:
         return None
-    return {"files_checked": len(files), **merge_verdicts(files), **extra}
+    return {"files_checked": sum(1 for f in files if f["pairs_checked"]), "files_written": len(files), **merge_verdicts(files), **extra}
 
 
 def write_artifact(root: Path, rel: str, artifact: dict[str, Any], *, exact: frozenset[str] = frozenset(),

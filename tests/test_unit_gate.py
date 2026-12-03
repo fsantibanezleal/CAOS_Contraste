@@ -1018,7 +1018,7 @@ def _manifest():
 
 
 def _block():
-    return {"files_checked": 3, "pairs_checked": 4, "blocking": 0, "advisories": [], "withheld": {"pairs_checked": 8, "blocking": 0, "advisories": []}}
+    return {"files_checked": 3, "files_written": 5, "pairs_checked": 4, "blocking": 0, "advisories": [], "withheld": {"pairs_checked": 8, "blocking": 0, "advisories": []}}
 
 
 def test_a_manifest_without_the_units_block_passes_its_schema():
@@ -1038,6 +1038,9 @@ def test_a_manifest_with_a_well_formed_units_block_passes_its_schema():
     lambda u: u.update(blocking=1),                       # a written artifact has no blocking violation
     lambda u: u.update(blocking="0"),
     lambda u: u.pop("pairs_checked"),
+    lambda u: u.pop("files_written"),                     # E0-x F8: the block states every artifact written beside those judged
+    lambda u: u.update(files_written=-1),
+    lambda u: u.update(files_written="5"),
     lambda u: u.update(pairs_checked=-1),
     lambda u: u.update(extra=1),                          # a closed object
     lambda u: u["advisories"].append({"class": "made_up_class", "pair": "p", "method": None, "file": "a.json"}),
@@ -1070,4 +1073,5 @@ def test_build_case_manifest_states_the_verdict_of_the_files_it_lists(tmp_path):
                                    riskvalidation_version="1.1.0", depends_on=[])
     units = manifest["contract"]["units"]
     assert units["files_checked"] >= 1 and units["pairs_checked"] >= 3 and units["blocking"] == 0
+    assert units["files_written"] >= units["files_checked"] and set(units) >= {"files_checked", "files_written"}
     assert "units" not in manifest["artifacts"][1], "the verdict is the manifest's block, not a field of an artifact entry"

@@ -14581,7 +14581,7 @@ export interface components {
         };
         /**
          * Case manifest
-         * @description Catalog row case-manifest 2.1.0: one case (data/derived/manifests/<case>.json): its question, sources, artifacts, the contract-1 reports, the unit gate's verdict (contract.units, optional) and what the case reads of other cases (depends_on).
+         * @description Catalog row case-manifest 2.2.0: one case (data/derived/manifests/<case>.json): its question, sources, artifacts, the contract-1 reports, the unit gate's verdict (contract.units, optional) and what the case reads of other cases (depends_on).
          */
         "common-case-manifest": {
             /** @constant */
@@ -14606,8 +14606,10 @@ export interface components {
             contract: {
                 /** @description The unit gate's verdict (CONTRACT 3, units-gate): the pairs of the written artifacts, and apart the verdicts of the windows whose target is withheld from publication and of the bake-only hooks, never a range, a minimum or a maximum of a series. Optional: a manifest baked before the gate has none. */
                 units?: {
-                    /** @description The artifacts the bake judged with the unit gate. */
+                    /** @description The artifacts with at least one pair judged by the unit gate (an artifact no pair matches is written, not checked). */
                     files_checked: number;
+                    /** @description Every artifact the bake wrote through the gate's door, judged or not: a case judged through its hooks states files_checked 0 beside the files it wrote. */
+                    files_written: number;
                     pairs_checked: number;
                     /**
                      * @description A blocking violation stops the bake before a byte is written, so a written artifact records none.

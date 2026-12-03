@@ -62973,7 +62973,7 @@
       },
       "common-case-manifest": {
         "title": "Case manifest",
-        "description": "Catalog row case-manifest 2.1.0: one case (data/derived/manifests/<case>.json): its question, sources, artifacts, the contract-1 reports, the unit gate's verdict (contract.units, optional) and what the case reads of other cases (depends_on).",
+        "description": "Catalog row case-manifest 2.2.0: one case (data/derived/manifests/<case>.json): its question, sources, artifacts, the contract-1 reports, the unit gate's verdict (contract.units, optional) and what the case reads of other cases (depends_on).",
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -63060,6 +63060,7 @@
                 "additionalProperties": false,
                 "required": [
                   "files_checked",
+                  "files_written",
                   "pairs_checked",
                   "blocking",
                   "advisories"
@@ -63068,7 +63069,12 @@
                   "files_checked": {
                     "type": "integer",
                     "minimum": 0,
-                    "description": "The artifacts the bake judged with the unit gate."
+                    "description": "The artifacts with at least one pair judged by the unit gate (an artifact no pair matches is written, not checked)."
+                  },
+                  "files_written": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Every artifact the bake wrote through the gate's door, judged or not: a case judged through its hooks states files_checked 0 beside the files it wrote."
                   },
                   "pairs_checked": {
                     "type": "integer",

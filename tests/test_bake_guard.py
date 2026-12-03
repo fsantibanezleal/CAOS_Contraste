@@ -243,3 +243,35 @@ def test_the_ledger_of_another_case_survives_the_start_of_a_bake(paths, temp_roo
         pl._guard_manifest("CX", paths, failing_bake())
     assert ("CY", "bake_only", "d") in ledger
     assert ("CX", "files", "CX/old.json") not in ledger, "the case's keys are cleared when its bake starts"
+
+
+# ---- F8: files_checked counts the artifacts a pair judged, files_written every artifact written through the gate's door -------------
+
+def test_files_checked_counts_the_artifacts_with_a_pair_judged_and_files_written_every_one(ledger):
+    ex.record_units("CX", "files", "CX/a.json", verdict(2))
+    ex.record_units("CX", "files", "CX/b.json", verdict(0))  # written, no pair matched it
+    ex.record_units("CX", "files", "CX/c.json", verdict(1))
+    ex.record_units("CY", "files", "CY/z.json", verdict(5))
+    paths = ["CX/a.json", "CX/b.json", "CX/c.json", "CX/not-through-the-door.json"]
+    block = ex.units_block("CX", paths)
+    assert block["files_checked"] == 2 and block["files_written"] == 3 and block["pairs_checked"] == 3
+    validate_block(block)
+
+
+def test_a_case_judged_by_its_hook_states_no_file_checked_beside_the_files_it_wrote(ledger):
+    files = [f"C13/f{i}.json" for i in range(7)]
+    for f in files:
+        ex.record_units("C13", "files", f, verdict(0))
+    ex.record_units("C13", "bake_only", "desk", verdict(4))
+    block = ex.units_block("C13", files)
+    assert block["files_checked"] == 0 and block["files_written"] == 7 and block["pairs_checked"] == 0
+    assert block["bake_only"]["pairs_checked"] == 4
+    validate_block(block)
+
+
+def validate_block(block):
+    from pipeline.core.schemas import validate_document
+
+    manifest = json.loads((DERIVED / "manifests" / "C04.json").read_text(encoding="utf-8"))
+    manifest["contract"]["units"] = block
+    validate_document("data/derived/manifests/C04.json", manifest)
