@@ -43,3 +43,10 @@ Planted with the review's plants, `tests/test_bake_guard.py` and `tests/test_uni
 - F6: the planted withheld refusal holds neither the series' minimum and maximum nor the widened range (searched at four and six significant digits); an ordinary file's refusal keeps both ranges.
 - F11: a C01 holdout with percent reliability PDs and its `grades` removed is refused naming both the class and the unreadable pair `c01-grade-bins`; the same document malformed alone is named by its schema.
 
+## What unit E0-y validated (the review of E0, findings F1, F2, F3, F10 and F12)
+
+- F1: a document whose method moved one level deeper is reported by name (`method_without_prediction`); a null value and a map with a `reason` are not; the committed C17 files bind ten methods (nine in `xi-1-1.json`, one stated absent); with the second path removed the committed-tree test finds the six methods.
+- F2: each new pair is judged on every committed document its glob matches (`E0Y_FILE_PAIRS` holds the count), and the parametrised `test_a_percent_for_fraction_defect_planted_in_a_committed_document_fails_the_pair` refuses a value in percent for each (`c12-dim` at x1e6, the profile's decaying tail). The regulatory document is refused by the shipped check and by `write_artifact` when its recomputed values are written in thousands.
+- F3: a NaN at `outputs.pd`, at a failed exponential in `outputs.generators.<m>.pd_*` is refused by `write_artifact`; the 63 Moody's nulls are still written as null and recorded as `missing_prediction`; the agency outputs rebuilt from the data root equal the committed documents before and after.
+- F10: `fits.judge` records and refuses; a sample bake of C20 records the leaky rung, the seed refits and the shifted, shocked and perturbed PDs.
+- F12: no committed C06 document holds `1e-9` in a lifetime or decile row; a missing prediction raises naming the row.

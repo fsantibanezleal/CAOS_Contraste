@@ -391,6 +391,77 @@ Decided by the main session on 2026-11-29 and built in this unit; the re-bake of
   itself fails (the error then names the kept snapshot). Without `CAOS_TEMP_ROOT`, or with it inside the repository, the bake refuses to
   start. Other cases, the manifests (staged as before) and the raw data are never touched.
 
+### After the review of unit E0, part two (unit E0-y, 2026-12-03): the pairs the gate did not read
+
+- **A method no pair reads is reported** (F1, class `method_without_prediction`, advisory). `check_document` groups the pairs of a file by the
+  path up to their `<m>` segment, finds every key at that position anywhere in the document, and reports each key that none of the group's
+  pairs binds to a value, naming the group's first pair, the file and the method. A key that states its own absence is not reported: a null
+  value, or a map holding a `reason` text and no prediction (C17 `sla_mean_corrected` under an infinite-mean severity: `summary: null` beside
+  its `reason`). A map with no reason, or an empty one, is reported: it has moved shape in silence. A key bound in one element and stated
+  absent in another is bound. The committed tree gives zero instances (`test_the_committed_tree_holds_no_method_without_a_prediction`), and
+  the same test with the second C17 path removed finds the six methods (`test_the_committed_tree_test_fails_when_the_second_c17_path_is_removed`).
+  OPEN: the manifest schema lists the advisory classes in an enum (`$defs/unitAdvisory.class`: `degenerate_constant_prediction`,
+  `missing_prediction`), so a bake that met the new class would fail the manifest schema after the gate (a loud stop, never a silent pass);
+  adding the class is a second step of `case-manifest` made by the main session.
+- **C17.** The pair `c17-capital-quantile` reads `capital.<m>.capital_eur.*` (four methods); `c17-capital-quantile-summary` reads
+  `capital.<m>.summary.capital_eur.*` (the scenario and the five severity-loss-approximation variants), so the ten methods are bound in the
+  three files where every method has a capital and nine in `xi-1-1.json`, where `sla_mean_corrected` states in every cell that the mean does not exist.
+  `c17-calibration-fit` (`series`, EUR, domain [0, null]) reads `calibration.fit.fitted_quantiles_eur[]` against the four published severity percentiles.
+- **The pairs added** (the count is the committed documents each one judges; `test_every_pair_of_e0y_binds_the_committed_documents_it_matches`):
+
+| Case | Pair | Kind and why | Files |
+|---|---|---|---|
+| C05 | `c05-golden-published` | `scalar` per cell (`group_by`), unit percent as printed: the printed tables run from 0.03 to 13.14, so one widened range over the 204 cells would be too wide to see a unit error | 1 |
+| C06 | `c06-term-structure-cumulative`, `-marginal`, `-hazard`, `c06-account-origination`, `c06-account-current` | `bound` [0, 1]: a projected PD curve has no realised counterpart (the backtest pairs cover the rows that do) | 6 each |
+| C08 | `c08-downturn-lgd` | `scalar` per row: one downturn LGD repeated in every row, each against its own realised crisis LGD (a `series` reports a constant prediction) | 6 |
+| C12 | `c12-discounted-expected-exposure`, `c12-eepe`, `c12-cva`, `c12-dim` | `series` (exposure, DIM) and `scalar` (EEPE, CVA) against the ORE run, domain [0, null]; DIM only in `with-im.json` | 5, 5, 5, 1 |
+| C17 | `c17-capital-quantile-summary`, `c17-calibration-fit` | as above | 4 each |
+| C18 | `c18-rosenberg-schuermann-low`, `-high` | `scalar` against each end of the published range, not a `bound`: a case value outside the published range is a finding of the case, not a unit error | 1 each |
+| regulatory | `regulatory-official-examples` | `series` per example (`group_by`), see below | 1 |
+
+- **The regulatory document** has the case id `regulatory` (the bake judges `regulatory/calculators.json` under that id) and
+  `scripts/check_units.py` reads its folder as a case (`CASE_DIR` names it; a folder without an entry fails). One pair: each official example's
+  recomputed `outputs[].value` against the range of its printed `published[].value`. The gate cannot join two lists by name, so the pair is
+  coarser than the contract checker's per-name comparison at 1e-9 (`check_regulatory`, which stays). It sees a whole example written in
+  thousands, not one output. The outputs with no printed value are `addon_eur`, `addon_usd` and `pfe` (example 1), `pfe` (examples 2 to 4),
+  `maturity_factor` and `pfe` (example 5); the two output-floor examples publish all their outputs
+  (`test_each_regulatory_example_names_its_outputs_without_a_published_value`).
+- **Left out, with the numbers.** (1) C03 `outputs.sequential.vintages[].predicted_defaults` against `.defaults`: as a per-vintage `scalar` it
+  refuses five honest vintages of three committed documents, because the model predicts 2.0 to 2.3 times the observed defaults: fy2011-14
+  elements 1 and 2 (2544.70 and 2506.18 against widened ranges up to 2544 and 2480), fy2015-17 elements 0 and 1 (4886.01 and 4742.31
+  against 4268 and 4388), fy2018-20 element 2 (2024.88 against 1888); as a `series` it refuses three documents. The engine's scalar slack (one
+  full |t|) cannot hold a model that is wrong by a factor above two; the pair waits for a decision of the main session
+  (`test_the_c03_sequential_defaults_are_not_declared_because_an_honest_pair_refuses_the_committed_documents` pins the numbers). (2) The
+  conformal forecasts of C11 (`outputs.conformal.rows[].series.var[]` and `.es[]`, six windows: two pairs for `fx-2008` and `rates-2022`,
+  two under `withheld` for the other four): `outputs.conformal` is null in a partial bake (`cases/c11/bake.py`), a pair whose path finds
+  nothing raises, and `tests/c11` builds and writes partial windows (`test_the_traffic_light_of_a_full_window_recomputes_from_the_exceedance_days`,
+  the derived-only builds), so declared they stop every partial bake. The fix is in `cases/c11/documents.py` (`check_withheld`: judge a
+  withheld pair only where its prediction container exists) and in how a file pair treats a null container, outside this unit
+  (`test_the_conformal_pairs_of_c11_wait_for_a_window_without_conformal_to_be_judgeable` shows the four candidates pass on the committed
+  documents and the in-memory view, refuse a value in percent, and raise on the partial window).
+- **A limit.** `c12-dim` is caught at x1e6 only: the profile decays towards 0 at the end of the trade, so at x100 and x1000 its tail stays inside
+  the widened range and "a prediction partly inside passes" (CT-2402). The EEPE and CVA scalars of the same document catch x100.
+- **F3: a failed computation is not a stated gap.** `c04_agency._strict` writes `None` only where its mask says the value does not exist by
+  design and keeps any other NaN or infinity, which the gate then refuses before `compact` would write a null. Masks: `outputs.pd`
+  (`_Rates.absent`, a cell with no ratings or a cohort without the page; a NaN where ratings exist is kept, where it used to be zeroed out of the
+  pooled counts and written as null) and the PD vectors of `outputs.generators.<m>.pd_*` (None throughout only when the page has no default
+  category, Moody's: 63 nulls in `moodys.json`; a non-finite exponential is kept). The lifetime columns, which no pair reads, keep their rows
+  without ratings as `None` under an explicit `True` mask. `_num`, `_floats` (and `c04_bounds._f`) stay for values no pair reads: nothing in
+  `outputs.rungs[].bounds` or `withdrawal_bounds` is a pair path, so a null there hides nothing from the gate, and `compact` writes the same
+  null for a NaN. The proof at function level: rebuilding the three agency variants from the data root before and after the change gives
+  outputs with the same hash and the same null counts (416, 596 and 515), equal to the committed documents.
+- **F10: every PD the bake scores against a target is judged.** `c20/fits.judge(label, pds, labels)` runs `check_units` and records the
+  verdict under its label in `bake_only`. Judged: the base fit (as before), the planted-leak rung with its leaking column intact and permuted
+  (`v_leak`), each rung's seed refits on the holdout (`v_seeds`), the PDs under every shipped and applied shock (`v_shock`, on the rows' labels), under
+  the shifts (`v_shift`, raw and calibrated) and under each scale of the zeros-kept noise (`v_perturb`). Not judged, by design: the bootstrap
+  refits of `v_seeds` (their PDs only feed an attribution, nothing is scored against a target) and the engine's own perturbation curve (its PDs
+  are computed inside the engine).
+- **F12: no stand-in prediction.** `cases/c06/backtest._row` and the two decile builders raise (the bake refuses, naming the row) when a
+  prediction is missing; the value `1e-9` is never written in its place. No committed C06 document holds it in a lifetime or decile row (252
+  lifetime rows and 180 decile rows searched in the six dates). A genuinely tiny clipped prediction is a number the case made and is kept.
+- **Counts of `scripts/check_units.py`**: before the unit 21 cases, 141 documents, 169 pair checks, 70 advisories, 0 blocking; after,
+  22 cases, 142 documents, 237 pair checks, 70 advisories, 0 blocking.
+
 ## What it does not do
 
 It does not judge accuracy, never fails an honest method for being wrong, and never reads or writes a withheld series' range. It
