@@ -8,7 +8,7 @@ import { ChartOverTable } from '../c06/format';
 import { useCard, type Bi } from '../c03/U6Shared';
 import { Pending } from '../Pending';
 import { NotInVariant, SgcdNotice, rungTitle } from './C20Common';
-import { LabelledOverTable, ParamTable, U14TestsTable, barMin, f3, f4, int, pc1, testsOf, type NamedParam } from './U14Common';
+import { LabelledOverTable, ParamTable, U14TestsTable, barMin, barTight, f3, f4, int, pc1, testsOf, type NamedParam } from './U14Common';
 import { SCREEN_TEXT, asKind, type C20Sel } from './selection';
 import { inputName } from '../names';
 import { LIGHT_TONE } from '../../lib/policy';
@@ -302,7 +302,8 @@ export function LeakageView({ sel }: { sel: C20Sel | null }) {
         }}
       >
         <LabelledOverTable
-          chartMin={barMin(2)}
+          tight
+          chartMin={barTight(2)}
           chart={
             <BarChart
               title={{ en: 'AUC in development and at decision time', es: 'AUC en desarrollo y en el momento de la decisión' }}

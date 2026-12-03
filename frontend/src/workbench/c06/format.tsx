@@ -105,12 +105,15 @@ export function alignTo(xs: readonly number[], ys: readonly number[], grid: read
 /**
  * A drawing over its tables inside one filling card: the drawing takes the height the tables leave and the tables
  * scroll under it. One card per view keeps the drawing and the numbers it draws together, and the gate measures the
- * drawing (ADR-0071 rule 8), not a short table beside it.
+ * drawing (ADR-0071 rule 8), not a short table beside it. `head` is what the card says before its drawing (a notice the view
+ * must keep): it sits inside the stack with its own height, so the stack still ends at the card's edge; beside the stack it pushed
+ * the stack's last lines under that edge, hidden with no cue (C20's findings at a short window, 2026-12-03).
  */
-export function ChartOverTable({ chart, children, chartMin = '15rem' }: { chart: ReactNode; children?: ReactNode; chartMin?: string }) {
+export function ChartOverTable({ head, chart, children, chartMin = '15rem' }: { head?: ReactNode; chart: ReactNode; children?: ReactNode; chartMin?: string }) {
   // `chartMin`: a horizontal bar chart needs about 1.5rem a row (the axis aside), or its rows scroll inside the drawing
   return (
     <div className="ct-stack" data-caos-flow="">
+      {head}
       <div className="ct-stack-chart" style={{ minHeight: chartMin, '--ct-chart-min': chartMin } as CSSProperties}>{chart}</div>
       {children ? <div className="ct-stack-table">{children}</div> : null}
     </div>

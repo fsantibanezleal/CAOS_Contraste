@@ -19,6 +19,11 @@
 //    such box grows its card's body (R5 c05 M1, M3: no C04 drawing had one, and the long notes took the plots' height); in a
 //    card of a fixed height the note keeps its first lines and scrolls with the cue. The layout probe (layout-probe.mjs)
 //    measures the result.
+// 3. A drawing over its tables never leaves them a window of a line or two (the live site of 1.01.001, 2026-12-03: at a short
+//    window a table of four rows and its note sat in a box of two rows under a drawing that kept its height). While the room the
+//    drawing's least height leaves is under what the tables need to be read (their whole height when short, else TABLE_READ), the
+//    stack carries `data-stack-flow` and scrolls as one box: the drawing at its least height, the tables whole, the cue on the
+//    stack. With more room the tables scroll under the drawing as before.
 // Nothing here draws, and nothing restyles a shell class: the cues are attributes on the app's own boxes and the floors
 // inline heights on them.
 import { useEffect } from 'react';
@@ -27,7 +32,7 @@ import { useEffect } from 'react';
  * scrolls as a whole and was not listed, so it hid a drawing and a table with no cue (R5 c27 M1); a filling card's note scrolls
  * when its card has no room for it (the shell caps it at 35 %; C04 lets it give way to its drawing's floor, R5 c05 M1). */
 export const SCROLL_BOXES =
-  '.ct-stack-table, .ct-stack-rest, .ct-stack-fill, .ct-scroll, .ct-fade-scroll, .ct-panels-fill, .ct-c20-bars, .ct-stack[data-block="finding-evidence"], .caos-plot.fill > .caos-plot-note, [data-scroll-box]';
+  '.ct-stack-table, .ct-stack-rest, .ct-stack-fill, .ct-scroll, .ct-fade-scroll, .ct-panels-fill, .ct-c20-bars, .ct-stack[data-block="finding-evidence"], .ct-stack[data-stack-flow], .caos-plot.fill > .caos-plot-note, [data-scroll-box]';
 /** The least height of a plot that declares none: the axis of ticks under it and about four ticks of a value axis. */
 export const DEFAULT_PLOT_FLOOR = '9rem';
 /** The plots of filling drawings (a fixed-height drawing has the height it asked for). */
@@ -46,6 +51,10 @@ export const CUE_BAND = '2.3rem';
 export const CUE_HALF = 0.275;
 /** What a stack's drawing box leaves the tables under it, at least: their header row and the cue under it. */
 const TABLE_KEEP = '4.5rem';
+
+/** What the box of a stack's tables shows, at least, for the tables to scroll under their drawing: a header of two lines and three
+ * rows above the cue's band (55, 3 x 33 and 37 px at 16 px a rem). With less room the stack scrolls as one box (`stackFlows`). */
+export const TABLE_READ = '12rem';
 
 /** A length of the code ("14rem", "220px") in pixels; 0 for anything else. */
 export function toPx(v: string | null | undefined, remPx: number): number {
@@ -225,6 +234,45 @@ export function floorPlots(remPx: number): boolean {
   return changed;
 }
 
+/** Whether a stack of a drawing over its tables scrolls as one box: the room its drawing's least height leaves the tables (`stack`
+ * less `others`, the stack's other parts and gaps, less `chart`) is under what they need to be read, their whole height (`tables`)
+ * when that is short, else TABLE_READ. Every term is the same in both states of the stack, so the answer does not flip. */
+export function stackFlows(m: { stack: number; others: number; chart: number; tables: number }, remPx: number): boolean {
+  if (m.stack <= 0 || m.tables <= 0) return false;
+  return m.stack - m.others - m.chart < Math.min(m.tables, toPx(TABLE_READ, remPx)) - 1;
+}
+
+/** One pass over the stacks of a drawing that grows over its tables: marks the ones that scroll as one box. True if anything changed. */
+export function flowStacks(remPx: number): boolean {
+  // at 900 px and below every stack flows with its card (contraste.css): nothing to mark
+  const narrow = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 900px)').matches;
+  let changed = false;
+  for (const stack of document.querySelectorAll<HTMLElement>('.ct-stack')) {
+    const chart = stack.querySelector<HTMLElement>(':scope > .ct-stack-chart');
+    const tables = stack.querySelector<HTMLElement>(':scope > .ct-stack-table');
+    let flow = false;
+    // the C21 evidence card scrolls as one box by its own rule
+    if (!narrow && chart && tables && stack.clientHeight > 0 && !stack.matches('[data-block="finding-evidence"]')) {
+      const parts = [...stack.children].filter((c) => c.getBoundingClientRect().height > 0);
+      const gap = (parseFloat(getComputedStyle(stack).rowGap) || 0) * Math.max(0, parts.length - 1);
+      const others = parts.filter((c) => c !== chart && c !== tables).reduce((s, c) => s + c.getBoundingClientRect().height, gap);
+      // the drawing's least height: the view's, or what a pass grew it to for its plot's floor
+      const least = parseFloat(getComputedStyle(chart).minHeight) || 0;
+      flow = stackFlows({ stack: stack.clientHeight, others, chart: least, tables: tables.scrollHeight }, remPx);
+    }
+    if (flow === stack.hasAttribute('data-stack-flow')) continue;
+    if (flow) stack.setAttribute('data-stack-flow', '');
+    else {
+      stack.removeAttribute('data-stack-flow');
+      // it is no scroll box any more: its cue goes with the mark
+      for (const name of ['data-more-y', 'data-more-text', 'data-more-x']) stack.removeAttribute(name);
+      stack.scrollTop = 0;
+    }
+    changed = true;
+  }
+  return changed;
+}
+
 /** One pass over the scroll boxes. */
 export function markBoxes(): boolean {
   const lang = langOf();
@@ -257,8 +305,10 @@ export function useMeasuredLayout(): void {
       timer = null;
       watch();
       const grew = floorPlots(remPx());
+      // after the floors: a stack is judged with its drawing's least height as a pass grew it
+      const flowed = flowStacks(remPx());
       markBoxes();
-      if (grew && chain < 8) {
+      if ((grew || flowed) && chain < 8) {
         chain += 1;
         schedule(false);
       }

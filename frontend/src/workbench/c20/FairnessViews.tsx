@@ -7,7 +7,7 @@ import { Pending } from '../Pending';
 import { LIGHT_TEXT, LIGHT_TONE } from '../../lib/policy';
 import type { Light } from '../../lib/contract.types';
 import { SgcdNotice } from './C20Common';
-import { Labelled, LabelledOverTable, barMin, f3, int, pc1, type NamedParam } from './U14Common';
+import { Labelled, LabelledOverTable, barTight, f3, int, pc1, type NamedParam } from './U14Common';
 import { TallBars, barBox } from './C20Common';
 import { ATTRIBUTE_TEXT, FAIR_TESTS, SHOCK_TEXT, outputsOf, text, type C20Sel } from './selection';
 import { noiseShiftName, windowName } from '../names';
@@ -64,7 +64,8 @@ export function FairnessView({ sel }: { sel: C20Sel | null }) {
       >
         <LabelledOverTable
           head={<Labelled label={b.label} reason={b.notice} />}
-          chartMin={barMin(rows.length)}
+          tight
+          chartMin={barTight(rows.length)}
           chart={
             <BarChart
               title={{ en: 'Gap by protected attribute', es: 'Brecha por atributo protegido' }}

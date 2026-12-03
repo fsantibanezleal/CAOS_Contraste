@@ -25,6 +25,18 @@ export const int = (v: number | null | undefined, lang: Lang) => formatNumber(v,
 /** The height a horizontal bar chart of `rows` rows needs (about 1.8 rem a row and the axis): below it the rows scroll in the drawing. */
 export const barMin = (rows: number): string => `${Math.max(10, 4.4 + rows * 1.8)}rem`;
 
+/**
+ * The least height of a horizontal bar chart that shares its card with tables: what its bars need and no more, so the tables keep
+ * the rest of the card. The shell draws a row of one label line in 22 px (1.375 rem) and the axis, its title and the readout line
+ * in about 64 px (4 rem): 1.4 rem a row over 4 rem. A row whose label takes two lines needs more, which layout.ts measures and
+ * adds (a bar chart never scrolls inside itself).
+ */
+export const barTight = (rows: number): string => `${Math.max(6, Math.round((4 + rows * 1.4) * 10) / 10)}rem`;
+
+/** The plot floor of such a bar chart: under the height of two bars and their axis, so the bars rule the height (`plotNeed` of
+ * layout.ts takes the larger of the floor and the bars), never the nine rem a line plot keeps for its ticks. */
+export const BAR_PLOT_FLOOR = '4rem';
+
 /** The words of the tests the ML validation and fairness engines return; an id without an entry reads the product's name (names/tests.ts). */
 export const TEST_TEXT: Record<string, Bi> = {
   'disc.auc': { en: 'AUC (descriptive)', es: 'AUC (descriptiva)' },
@@ -166,13 +178,20 @@ export function Labelled({ label, reason, children }: { label: string; reason: B
  * A drawing over its tables inside one filling card, with an optional label first (exploratory, a convention, a notice):
  * the label takes its own height, the drawing the height the tables leave and the tables scroll under it, so the card
  * never overflows (ADR-0071 rule 8). `chartMin` is the drawing's least height: a horizontal bar chart needs about
- * 1.8 rem a row or its rows scroll inside the drawing.
+ * 1.8 rem a row or its rows scroll inside the drawing. `tight` is a bar chart that takes what its bars need and no more
+ * (`barTight` and `BAR_PLOT_FLOOR`): its plot declares the floor of a bar chart, so in a card with no room to spare the drawing
+ * keeps that height and the tables get the rest, where the floor of a line plot left a table of four rows cut in a box of two
+ * (the live site of 1.01.001, 2026-12-03). In a card with room to spare the drawing still takes it.
  */
-export function LabelledOverTable({ head, chart, children, chartMin = '15rem' }: { head?: ReactNode; chart?: ReactNode; children?: ReactNode; chartMin?: string }) {
+export function LabelledOverTable({ head, chart, children, chartMin = '15rem', tight = false }: { head?: ReactNode; chart?: ReactNode; children?: ReactNode; chartMin?: string; tight?: boolean }) {
   return (
     <div className="ct-stack" data-caos-flow="">
       {head}
-      {chart ? <div className="ct-stack-chart" style={{ minHeight: chartMin, '--ct-chart-min': chartMin } as CSSProperties}>{chart}</div> : null}
+      {chart ? (
+        <div className="ct-stack-chart" data-plot-floor={tight ? BAR_PLOT_FLOOR : undefined} style={{ minHeight: chartMin, '--ct-chart-min': chartMin } as CSSProperties}>
+          {chart}
+        </div>
+      ) : null}
       {children ? <div className={chart ? 'ct-stack-table' : 'ct-stack-fill'}>{children}</div> : null}
     </div>
   );

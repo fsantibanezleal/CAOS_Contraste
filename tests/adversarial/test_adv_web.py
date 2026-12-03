@@ -1,5 +1,5 @@
 """Plants for the requirements whose gate is a web test (vitest): CT-004, CT-104, CT-105, CT-112 to CT-114, CT-209,
-CT-210, CT-215, CT-216, CT-308, CT-309, CT-410 to CT-412. Each plants one defect in a copy (a committed artifact or a
+CT-210, CT-215, CT-216, CT-308, CT-309, CT-410 to CT-412, CT-2026, CT-2027, WB-022. Each plants one defect in a copy (a committed artifact or a
 source file of the frontend), runs the web test on the copy with the installed packages linked in, and asserts the clean
 copy passes and the planted one fails naming the check.
 
@@ -137,3 +137,25 @@ def test_ct412_a_renamed_group_of_the_c04_instrument_is_found_by_the_order_test(
                lambda r: edit(r, "frontend/src/workbench/c04/instrument.tsx", "label: { en: 'Validation', es: 'Validación' }",
                               "label: { en: 'Checks', es: 'Validación' }"),
                "the groups are the six questions, in order")
+
+
+def test_wb022_a_stack_that_never_scrolls_as_one_box_is_found(repo: Path) -> None:
+    refute_web(repo, "src/workbench/stack-flow.test.ts",
+               lambda r: edit(r, "frontend/src/workbench/layout.ts",
+                              "  return m.stack - m.others - m.chart < Math.min(m.tables, toPx(TABLE_READ, remPx)) - 1;",
+                              "  return false;"),
+               "the stack scrolls as one box")
+
+
+def test_ct2026_a_bar_card_without_its_plot_floor_is_found(repo: Path) -> None:
+    refute_web(repo, "src/workbench/c20/bar-stack.test.tsx",
+               lambda r: edit(r, "frontend/src/workbench/c20/U14Common.tsx", "data-plot-floor={tight ? BAR_PLOT_FLOOR : undefined}",
+                              "data-plot-floor={undefined}"),
+               "declares the bar floor and the compact least height")
+
+
+def test_ct2027_the_dataset_sentence_once_a_card_is_found(repo: Path) -> None:
+    refute_web(repo, "src/workbench/c20/bar-stack.test.tsx",
+               lambda r: edit(r, "frontend/src/workbench/c20/ShockViews.tsx", "{block === 'shipped' ? <SgcdNotice sel={sel} /> : null}",
+                              "<SgcdNotice sel={sel} />"),
+               "carries the sentence of the dataset card once")

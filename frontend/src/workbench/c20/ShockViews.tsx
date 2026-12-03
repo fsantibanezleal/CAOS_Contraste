@@ -7,7 +7,7 @@
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang, type BiText } from '@fasl-work/caos-app-shell';
 import { useCard, type Bi } from '../c03/U6Shared';
 import { Pending } from '../Pending';
-import { LabelledOverTable, U14TestsTable, barMin, f3, f4, int, pc1, sig, testsOf } from './U14Common';
+import { LabelledOverTable, U14TestsTable, barTight, f3, f4, int, pc1, sig, testsOf } from './U14Common';
 import { NotInVariant, SgcdNotice } from './C20Common';
 import { SHOCK_TEXT, asKind, blockRows, text, type Block, type C20Sel, type C20ShockRow } from './selection';
 import { es, localTests } from './localise';
@@ -56,7 +56,8 @@ function BlockCard({ sel, block }: { sel: C20Sel; block: Block }) {
   return (
     <PlotCard fill title={{ en: `${t.title.en}: ${heldOut(o).en}`, es: `${t.title.es}: ${heldOut(o).es}` }} {...card} note={t.note(source)} >
       <LabelledOverTable
-        chartMin={barMin(rows.length)}
+        tight
+        chartMin={barTight(rows.length)}
         chart={
           rows.length === 0 ? (
             <p className="caos-pending" data-state="unavailable">{pick({ en: 'Not available: the block carries no shock row.', es: 'No disponible: el bloque no trae ninguna fila de choque.' }, lang)}</p>
@@ -85,7 +86,7 @@ function BlockCard({ sel, block }: { sel: C20Sel; block: Block }) {
           <tbody>
             {rows.map((r) => (
               <tr key={r.shock_id} data-block={block} data-shock={r.shock_id} data-reach={r.n_reaching_structured_view} className={r.shock_id === sel.shock ? 'ct-current' : undefined}>
-                <td className="ct-text" title={r.batches.join(', ')}>{pick(text(SHOCK_TEXT, r.shock_id), lang)}</td>
+                <td className="ct-text ct-nowrap" title={r.batches.join(', ')}>{pick(text(SHOCK_TEXT, r.shock_id), lang)}</td>
                 <td className="ct-wide-only">{int(r.n_records, lang)}</td>
                 <td>{int(r.n_reaching_structured_view, lang)}</td>
                 <td>{f3(r.performance.auc, lang)}</td>
@@ -95,7 +96,9 @@ function BlockCard({ sel, block }: { sel: C20Sel; block: Block }) {
             ))}
           </tbody>
         </table>
-        <SgcdNotice sel={sel} />
+        {/* the dataset card's sentence once a view (every view that shows SGCD carries it): under the first block, so the second
+            keeps its table whole (the live site of 1.01.001, 2026-12-03: the sentence twice took the last rows of both tables) */}
+        {block === 'shipped' ? <SgcdNotice sel={sel} /> : null}
       </LabelledOverTable>
     </PlotCard>
   );
@@ -146,7 +149,7 @@ export function DriftView({ sel }: { sel: C20Sel | null }) {
       axis={{ label: which === 'psi' ? { en: 'Largest PSI over the inputs', es: 'Mayor PSI entre las entradas' } : { en: 'Largest CSI over the inputs', es: 'Mayor CSI entre las entradas' }, format: { decimals: 2 } }}
     />
   );
-  const min = barMin(rows.length + RULE_OF_THUMB.length);
+  const min = barTight(rows.length + RULE_OF_THUMB.length);
   return (
     <ViewsRow>
       <PlotCard
@@ -158,7 +161,7 @@ export function DriftView({ sel }: { sel: C20Sel | null }) {
           es: 'El índice de estabilidad poblacional de la entrada que más se mueve. Las dos barras grises son la regla empírica heredada (poco cambio bajo 0,10, cambio significativo sobre 0,25): una convención, no un umbral regulatorio, y el valor p de chi-cuadrado de abajo es la prueba que conserva su tasa de error.',
         }}
       >
-        <LabelledOverTable chartMin={min} chart={chart('psi')}>
+        <LabelledOverTable tight chartMin={min} chart={chart('psi')}>
           <table className="caos-table ct-wrap-head" data-table="shock-drift" data-block={sel.block}>
             <thead>
               <tr>
@@ -172,7 +175,7 @@ export function DriftView({ sel }: { sel: C20Sel | null }) {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.shock_id} data-shock={r.shock_id} className={r.shock_id === sel.shock ? 'ct-current' : undefined}>
-                  <td className="ct-text">{pick(text(SHOCK_TEXT, r.shock_id), lang)}</td>
+                  <td className="ct-text ct-nowrap">{pick(text(SHOCK_TEXT, r.shock_id), lang)}</td>
                   <td>{f3(r.drift.psi_max, lang)}</td>
                   <td>{f3(r.drift.csi_max, lang)}</td>
                   <td className="ct-text" data-benchmark={r.drift.chi2_p_value === null ? 'none' : r.drift.chi2_p_value < 0.05 ? 'exceeded' : 'within'} data-na={r.drift.chi2_p_value === null ? 'true' : undefined}>
@@ -194,7 +197,7 @@ export function DriftView({ sel }: { sel: C20Sel | null }) {
         {...card}
         note={{ en: 'The CSI applies the PSI formula to each input. The table lists every input of the shock in focus with its own PSI, CSI and chi-square p-value.', es: 'El CSI aplica la fórmula del PSI a cada entrada. La tabla lista cada entrada del choque en foco con su propio PSI, CSI y valor p de chi-cuadrado.' }}
       >
-        <LabelledOverTable chartMin={min} chart={chart('csi')}>
+        <LabelledOverTable tight chartMin={min} chart={chart('csi')}>
           <table className="caos-table ct-wrap-head" data-table="shock-inputs" data-shock={focus?.shock_id}>
             <thead>
               <tr>
@@ -215,7 +218,7 @@ export function DriftView({ sel }: { sel: C20Sel | null }) {
               ))}
             </tbody>
           </table>
-          <SgcdNotice sel={sel} />
+          {/* the dataset card's sentence is under the first card of this view */}
         </LabelledOverTable>
       </PlotCard>
     </ViewsRow>
@@ -243,7 +246,8 @@ export function QualityView({ sel }: { sel: C20Sel | null }) {
         }}
       >
         <LabelledOverTable
-          chartMin={barMin(rows.length)}
+          tight
+          chartMin={barTight(rows.length)}
           chart={
             <BarChart
               title={{ en: 'Completeness by shock', es: 'Completitud por choque' }}
@@ -266,7 +270,7 @@ export function QualityView({ sel }: { sel: C20Sel | null }) {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.shock_id} data-shock={r.shock_id} className={r.shock_id === sel.shock ? 'ct-current' : undefined}>
-                  <td className="ct-text">{pick(text(SHOCK_TEXT, r.shock_id), lang)}</td>
+                  <td className="ct-text ct-nowrap">{pick(text(SHOCK_TEXT, r.shock_id), lang)}</td>
                   <td>{pc1(r.data_quality.completeness, lang)}</td>
                   <td data-na={r.data_quality.consistency === null ? 'true' : undefined}>
                     {r.data_quality.consistency === null ? (
