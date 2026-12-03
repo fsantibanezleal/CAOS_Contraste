@@ -100,15 +100,19 @@ def scenario_paths(fed: FedTables, history: History, n_quarters: int) -> dict[st
     jump = _fed_jump_off(fed)
     base = fed.scenarios["baseline"][cols].to_numpy(dtype=float)
     sev = fed.scenarios["severely-adverse"][cols].to_numpy(dtype=float)
-    levels = {"baseline": base, "adverse": 0.5 * (base + sev), "severely-adverse": sev}
+    # each scenario as (levels, jump-off). The midpoint scenario is the midpoint of the two SHAPES (the changes from the Fed's
+    # jump-off), so it is transposed as a path whose jump-off is zero: the arithmetic, and every bit, of the loop this replaced
+    zero = np.zeros(len(MACRO_VARS))
+    sources = {"baseline": (base, jump), "adverse": (0.5 * ((base - jump) + (sev - jump)), zero), "severely-adverse": (sev, jump)}
     last = history.at(history.last)
     horizon = base.shape[0]
     base_tail = [transpose_path(base[:, j], jump[j], last[j], horizon)[-1] for j in range(len(MACRO_VARS))]
     out: dict[str, np.ndarray] = {}
     for name in SCENARIOS:
+        levels, offset = sources[name]
         columns = []
         for j in range(len(MACRO_VARS)):
-            col = transpose_path(levels[name][:, j], jump[j], last[j], min(n_quarters, horizon))
+            col = transpose_path(levels[:, j], offset[j], last[j], min(n_quarters, horizon))
             if n_quarters > horizon:
                 col = revert_to_baseline(col, base_tail[j], n_quarters, REVERSION_QUARTERS)
             columns.append(col)

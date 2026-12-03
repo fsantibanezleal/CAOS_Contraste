@@ -52,18 +52,20 @@ def _engine_composition(fed, history: mc.History, n: int) -> dict[str, np.ndarra
     jump = fed.history[fed.history["date"] == pd.Timestamp(mc.FED_JUMPOFF)][cols].to_numpy(dtype=float)[0]
     base = fed.scenarios["baseline"][cols].to_numpy(dtype=float)
     sev = fed.scenarios["severely-adverse"][cols].to_numpy(dtype=float)
-    levels = {"baseline": base, "adverse": 0.5 * (base + sev), "severely-adverse": sev}
+    zero = np.zeros(3)
+    # the midpoint scenario is the midpoint of the two SHAPES (the changes from the jump-off), transposed as a path whose jump-off is zero
+    sources = {"baseline": (base, jump), "adverse": (0.5 * ((base - jump) + (sev - jump)), zero), "severely-adverse": (sev, jump)}
     last = history.at(history.last)
     h = base.shape[0]
     tail = [engine.transpose_path(base[:, j], jump[j], last[j], h)[-1] for j in range(3)]
     out = {}
-    for name, lv in levels.items():
+    for name, (lv, off) in sources.items():
         cols_out = []
         for j in range(3):
             if n <= h:
-                col = engine.transpose_path(lv[:, j], jump[j], last[j], n)
+                col = engine.transpose_path(lv[:, j], off[j], last[j], n)
             else:
-                col = engine.revert_to_baseline(engine.transpose_path(lv[:, j], jump[j], last[j], h), tail[j], n, 12)
+                col = engine.revert_to_baseline(engine.transpose_path(lv[:, j], off[j], last[j], h), tail[j], n, 12)
             cols_out.append(col)
         p = np.column_stack(cols_out)
         p[:, 0] = np.maximum(p[:, 0], 1.0)
@@ -112,18 +114,18 @@ def _compare(fed, dates):
                     assert got[name].shape == (n, 3)
                     d = float(np.max(np.abs(got[name] - ref[name])))
                     worst = max(worst, d)
-                    assert d <= TOL, (ds, name, n, d)
+                    assert d == 0.0, (ds, name, n, d)  # bit for bit: the same arithmetic in the same order
     return worst
 
 
 def test_paths_equal_engine_composition_and_earlier_loop_on_real_tables() -> None:
     fed = _fed_real()
-    assert _compare(fed, _case.REPORTING_DATES) <= TOL
+    assert _compare(fed, _case.REPORTING_DATES) == 0.0
 
 
 def test_paths_equal_engine_composition_and_earlier_loop_on_a_synthetic_table() -> None:
     fed = _synthetic()
-    assert _compare(fed, ("2024-12-31", "2025-06-30", "2025-12-31")) <= TOL
+    assert _compare(fed, ("2024-12-31", "2025-06-30", "2025-12-31")) == 0.0
 
 
 def test_tail_past_published_path_and_reversion_equals_the_baseline() -> None:
