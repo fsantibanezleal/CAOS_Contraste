@@ -337,3 +337,241 @@ def test_a_bake_whose_manifest_did_not_reach_its_place_fails_and_restores_the_ca
     assert tree(paths.root / "C13") == before
     assert not (paths.manifests / "C13.json").exists()
     assert snapshots(temp_root) == []
+
+
+# ---- E0-z G7: put a kept snapshot back (`run.py restore-snapshot`) ---------------------------------------------------------------------
+
+import os  # noqa: E402
+import sys  # noqa: E402
+
+from pipeline import registry  # noqa: E402
+
+OLD = {"a.json": b'{"old":1}', "sub/b.json": b'{"old":2}', "c.bin": bytes(range(256))}
+LONG_AGO = 1_700_000_000  # the mtime of a file the earlier bake wrote
+
+
+def kept_snapshot(temp_root, case="C13", name=None, files=OLD):
+    """A snapshot a killed bake left: a folder ``<temp root>/bake-snapshots/<case>-<pid>-<8 hex>`` holding the case's earlier files."""
+    snap = temp_root / "bake-snapshots" / (name or f"{case}-4242-abcdef12")
+    for rel, data in files.items():
+        f = snap / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(data)
+        os.utime(f, (LONG_AGO, LONG_AGO))
+    return snap
+
+
+def half_rewritten(paths, case="C13", newer=True):
+    """The case folder a process killed outright leaves: one artifact rewritten, one added, one not reached."""
+    plant_case(paths, case, {"a.json": b'{"new":1}', "sub/b.json": b'{"old":2}', "c.bin": bytes(range(256)), "added.json": b"{}"})
+    for f in (paths.root / case).rglob("*"):
+        if f.is_file():
+            stamp = LONG_AGO + (1000 if newer and f.name in ("a.json", "added.json") else 0)
+            os.utime(f, (stamp, stamp))
+
+
+def test_a_kept_snapshot_puts_the_case_back_byte_for_byte_and_is_removed_after_the_check(paths, temp_root):
+    snap = kept_snapshot(temp_root)
+    half_rewritten(paths)
+    outside = paths.root / "C14"
+    other = plant_case(paths, "C14", {"y.json": b"{}"})
+    done = pl.restore_snapshot(snap, paths, force=True)
+    assert tree(paths.root / "C13") == {k: hashlib.sha256(v).hexdigest() for k, v in OLD.items()}
+    assert not (paths.root / "C13" / "added.json").exists()
+    assert tree(outside) == other, "another case is not touched"
+    assert not snap.exists() and not (paths.root / ".restore").exists()
+    assert done["case"] == "C13" and done["files"] == 3 and done["bytes"] == sum(len(v) for v in OLD.values())
+
+
+def test_the_restore_prints_what_it_restored(paths, temp_root, capsys):
+    snap = kept_snapshot(temp_root)
+    half_rewritten(paths)
+    pl.restore_snapshot(snap, paths, force=True)
+    out = capsys.readouterr().out
+    assert "C13" in out and "3 files" in out and str(paths.root / "C13") in out and "removed" in out
+
+
+def test_a_case_folder_with_a_file_newer_than_the_snapshot_is_refused_unless_forced(paths, temp_root):
+    """A bake may be running: a file of the target written after every file of the snapshot says so. The test sets the mtimes by hand."""
+    snap = kept_snapshot(temp_root)
+    half_rewritten(paths, newer=True)
+    before = tree(paths.root / "C13")
+    with pytest.raises(RuntimeError, match="newer than the snapshot.*--force"):
+        pl.restore_snapshot(snap, paths)
+    assert tree(paths.root / "C13") == before and snap.is_dir(), "nothing is touched and the snapshot stays"
+    pl.restore_snapshot(snap, paths, force=True)
+    assert tree(paths.root / "C13") == {k: hashlib.sha256(v).hexdigest() for k, v in OLD.items()}
+
+
+def test_a_case_folder_with_no_file_newer_than_the_snapshot_is_restored_without_force(paths, temp_root):
+    snap = kept_snapshot(temp_root)
+    half_rewritten(paths, newer=False)
+    pl.restore_snapshot(snap, paths)
+    assert tree(paths.root / "C13") == {k: hashlib.sha256(v).hexdigest() for k, v in OLD.items()} and not snap.exists()
+
+
+def test_a_missing_case_folder_is_restored_from_the_snapshot(paths, temp_root):
+    snap = kept_snapshot(temp_root)
+    paths.root.mkdir(parents=True)
+    pl.restore_snapshot(snap, paths)
+    assert tree(paths.root / "C13") == {k: hashlib.sha256(v).hexdigest() for k, v in OLD.items()}
+
+
+@pytest.mark.parametrize("name", ["C13", "C13-4242", "C13-x-abcdef12", "C13-4242-ABCDEF12", "C13-4242-abcdef1", "-4242-abcdef12", "C13-4242-abcdef12-x"])
+def test_a_snapshot_name_that_does_not_parse_is_refused_and_nothing_is_touched(paths, temp_root, name):
+    snap = kept_snapshot(temp_root, name=name)
+    before = plant_case(paths, "C13")
+    with pytest.raises(RuntimeError, match="name"):
+        pl.restore_snapshot(snap, paths, force=True)
+    assert tree(paths.root / "C13") == before and snap.is_dir()
+
+
+@pytest.mark.parametrize("case", ["C99", "CX", "C13a", "regulatory", "manifests"])
+def test_a_case_id_the_registry_does_not_know_is_refused(paths, temp_root, case):
+    snap = kept_snapshot(temp_root, case=case)
+    with pytest.raises(RuntimeError, match="registry"):
+        pl.restore_snapshot(snap, paths, force=True)
+    assert snap.is_dir() and not (paths.root / case).exists()
+
+
+def test_a_planned_case_is_not_a_case_that_was_baked(paths, temp_root):
+    planned = [p.id for p in registry.planned_cases()]
+    if not planned:
+        pytest.skip("every case of the plan is built")
+    snap = kept_snapshot(temp_root, case=planned[0])
+    with pytest.raises(RuntimeError, match="registry"):
+        pl.restore_snapshot(snap, paths, force=True)
+
+
+def test_a_path_that_is_not_inside_bake_snapshots_is_refused(paths, temp_root, tmp_path):
+    elsewhere = tmp_path / "elsewhere" / "C13-4242-abcdef12"
+    elsewhere.mkdir(parents=True)
+    (elsewhere / "a.json").write_bytes(b"{}")
+    before = plant_case(paths, "C13")
+    with pytest.raises(RuntimeError, match="bake-snapshots"):
+        pl.restore_snapshot(elsewhere, paths, force=True)
+    nested = temp_root / "bake-snapshots" / "deeper" / "C13-4242-abcdef12"
+    nested.mkdir(parents=True)
+    with pytest.raises(RuntimeError, match="bake-snapshots"):
+        pl.restore_snapshot(nested, paths, force=True)
+    traversal = temp_root / "bake-snapshots" / ".." / "bake-snapshots" / ".." / "C13-4242-abcdef12"
+    with pytest.raises(RuntimeError, match="bake-snapshots|exist"):
+        pl.restore_snapshot(traversal, paths, force=True)
+    assert tree(paths.root / "C13") == before and elsewhere.is_dir()
+
+
+def test_a_snapshot_folder_that_does_not_exist_is_refused_with_the_reason(paths, temp_root):
+    before = plant_case(paths, "C13")
+    with pytest.raises(RuntimeError, match="does not exist"):
+        pl.restore_snapshot(temp_root / "bake-snapshots" / "C13-4242-abcdef12", paths, force=True)
+    assert tree(paths.root / "C13") == before
+    file_not_folder = temp_root / "bake-snapshots" / "C13-1-abcdef12"
+    file_not_folder.parent.mkdir(parents=True, exist_ok=True)
+    file_not_folder.write_bytes(b"x")
+    with pytest.raises(RuntimeError, match="not a folder"):
+        pl.restore_snapshot(file_not_folder, paths, force=True)
+
+
+def test_a_target_folder_that_is_not_under_the_output_root_is_refused(paths, temp_root, monkeypatch):
+    class Fake:
+        id = ".."
+
+    monkeypatch.setattr(registry, "built_cases", lambda: [Fake()])
+    snap = kept_snapshot(temp_root, case="..")
+    paths.root.mkdir(parents=True)
+    (paths.root.parent / "survivor.txt").write_bytes(b"keep")
+    with pytest.raises(RuntimeError, match="output root"):
+        pl.restore_snapshot(snap, paths, force=True)
+    assert (paths.root.parent / "survivor.txt").read_bytes() == b"keep" and snap.is_dir()
+
+
+def test_a_case_folder_that_is_a_link_to_another_place_is_refused(paths, temp_root, tmp_path):
+    snap = kept_snapshot(temp_root)
+    away = tmp_path / "away"
+    away.mkdir()
+    (away / "precious.json").write_bytes(b"{}")
+    paths.root.mkdir(parents=True)
+    try:
+        os.symlink(away, paths.root / "C13", target_is_directory=True)
+    except (OSError, NotImplementedError):
+        import subprocess
+
+        made = sys.platform == "win32" and subprocess.run(["cmd", "/c", "mklink", "/J", str(paths.root / "C13"), str(away)], capture_output=True).returncode == 0
+        if not made:
+            pytest.skip("this account can create neither a symbolic link nor a junction")
+    with pytest.raises(RuntimeError, match="output root"):
+        pl.restore_snapshot(snap, paths, force=True)
+    assert (away / "precious.json").read_bytes() == b"{}" and snap.is_dir()
+
+
+def test_a_snapshot_is_never_removed_when_the_copy_cannot_be_verified(paths, temp_root, monkeypatch):
+    """The copy is corrupted after it is made (a byte of one file differs): the check file by file finds it, the snapshot stays, and the
+    folder the failed restore touched is not presented as restored."""
+    snap = kept_snapshot(temp_root)
+    half_rewritten(paths)
+    real = pl.shutil.copytree
+
+    def corrupting(src, dst, *a, **k):
+        out = real(src, dst, *a, **k)
+        if pathlib.Path(dst).parent.name == ".restore":  # the copy of the whole case, not the recursive calls for its subfolders
+            (pathlib.Path(dst) / "a.json").write_bytes(b'{"old":9}')
+        return out
+
+    monkeypatch.setattr(pl.shutil, "copytree", corrupting)
+    with pytest.raises(RuntimeError, match="verif.*a\\.json"):
+        pl.restore_snapshot(snap, paths, force=True)
+    assert snap.is_dir() and tree(snap) == {k: hashlib.sha256(v).hexdigest() for k, v in OLD.items()}
+
+
+def test_a_snapshot_is_never_removed_when_a_file_is_missing_from_the_copy(paths, temp_root, monkeypatch):
+    snap = kept_snapshot(temp_root)
+    half_rewritten(paths)
+    real = pl.shutil.copytree
+
+    def short(src, dst, *a, **k):
+        out = real(src, dst, *a, **k)
+        if pathlib.Path(dst).parent.name == ".restore":
+            (pathlib.Path(dst) / "c.bin").unlink()
+        return out
+
+    monkeypatch.setattr(pl.shutil, "copytree", short)
+    with pytest.raises(RuntimeError, match="verif.*c\\.bin"):
+        pl.restore_snapshot(snap, paths, force=True)
+    assert snap.is_dir() and "c.bin" in tree(snap)
+
+
+def test_a_failed_restore_inside_the_bake_names_the_command_that_puts_the_snapshot_back(paths, temp_root, monkeypatch):
+    before = plant_case(paths, "C13")
+
+    def refuse(folder, snapshot):
+        raise PermissionError("planted")
+
+    real = pl._restore_folder
+    monkeypatch.setattr(pl, "_restore_folder", refuse)
+    with pytest.raises(RuntimeError, match="restore-snapshot") as raised:
+        pl._guard_manifest("C13", paths, failing_bake(case="C13"))
+    kept = [p for p in (temp_root / "bake-snapshots").iterdir()]
+    assert len(kept) == 1 and str(kept[0]) in str(raised.value) and str(paths.root) in str(raised.value)
+    monkeypatch.setattr(pl, "_restore_folder", real)
+    pl.restore_snapshot(kept[0], paths, force=True)
+    assert tree(paths.root / "C13") == before and not kept[0].exists()
+
+
+def test_the_bake_logs_the_snapshot_and_the_restore_command_when_it_starts(paths, temp_root, capsys):
+    plant_case(paths, "C13")
+    with pytest.raises(Boom):
+        pl._guard_manifest("C13", paths, failing_bake(case="C13"))
+    err = capsys.readouterr().err
+    assert "bake-snapshots" in err and "restore-snapshot" in err and "C13-" in err
+
+
+def test_the_command_line_restores_a_snapshot(paths, temp_root, monkeypatch, capsys):
+    snap = kept_snapshot(temp_root)
+    half_rewritten(paths, newer=False)
+    monkeypatch.setattr(sys, "argv", ["run.py", "restore-snapshot", str(snap), "--output", str(paths.root)])
+    pl.main()
+    assert tree(paths.root / "C13") == {k: hashlib.sha256(v).hexdigest() for k, v in OLD.items()} and not snap.exists()
+    assert "restored C13" in capsys.readouterr().out
+    monkeypatch.setattr(sys, "argv", ["run.py", "restore-snapshot"])
+    with pytest.raises(SystemExit):
+        pl.main()
