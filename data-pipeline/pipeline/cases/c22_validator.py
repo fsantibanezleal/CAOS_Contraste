@@ -136,6 +136,11 @@ DEMLER = {"rate": 0.001, "runs": 1000,
           "quote": "the significance level for the F-test is close to the nominal 0.05 level, whereas it is 0.001 for the "
                    "DeLong test",
           "reference": "Demler, Pencina and D'Agostino (2012), Statistics in Medicine 31(23), doi:10.1002/sim.5328"}
+#: the note of the Demler reproduction: the quotation verbatim in English (a published record), and in Spanish the same words followed by
+#: their Spanish rendering (the ruling of 2026-10-27; R4 P11: the page used to add the rendering from a table of the frontend)
+DEMLER_QUOTE_ES = ("el nivel de significación de la prueba F está cerca del nivel nominal de 0,05, mientras que para la prueba de DeLong "
+                   "es de 0,001")
+DEMLER_NOTE = _t(f"Quoted: \"{DEMLER['quote']}\".", f"Cita: \"{DEMLER['quote']}\" (en español: «{DEMLER_QUOTE_ES}»).")
 
 # the portfolios the scenarios share
 GR_N = (2500, 2000, 1500, 1500, 800, 400, 150)            # seven grades, 5 to 32 expected defaults each
@@ -1071,7 +1076,7 @@ def _leakage(book: Book) -> dict[str, Any]:
               "cells": [{"table": "section 2.3", "row": "DeLong, nested", "column": "0.05", "published": DEMLER["rate"],
                          "measured": nested.rates["p<0.05"].rate, "z": z, "agrees": bool(ok)}],
               "agree": int(ok), "total": 1,
-              "note": _t(f"Quoted: \"{DEMLER['quote']}\".", f"Cita: \"{DEMLER['quote']}\".")}
+              "note": DEMLER_NOTE}
     lam1 = BinormalScores(150, 4850, separation=1.0, leak=1.0).truth()
     impact = {
         "dev_auc_inflation_l1": _impact(lam1["auc_development"] - lam1["auc_current"], "AUC",

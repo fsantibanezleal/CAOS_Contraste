@@ -314,3 +314,30 @@ def test_c17_writes_a_money_amount_as_the_number_and_then_the_currency_code():
         assert not re.search(r"\bEUR [0-9]", _source(rel)), rel
     for rel in ("c17/models.schema.json", "c17/variant-tail-index.schema.json"):
         assert not re.search(r"\bEUR [0-9]", (ROOT / "docs" / "contracts" / "schemas" / rel).read_text(encoding="utf-8")), rel
+
+
+# --- E13-R-b: the Demler note carries its own Spanish (R4 P11) and the 12-month margin has the norm's words (ruling 11) ---------
+
+DEMLER_QUOTE = "the significance level for the F-test is close to the nominal 0.05 level, whereas it is 0.001 for the DeLong test"
+DEMLER_QUOTE_ES = ("el nivel de significación de la prueba F está cerca del nivel nominal de 0,05, mientras que para la prueba de DeLong "
+                   "es de 0,001")
+
+
+def test_the_demler_quotation_is_the_published_words_and_its_english_note_is_unchanged():
+    from pipeline.cases import c22_validator as v
+
+    assert v.DEMLER["quote"] == DEMLER_QUOTE  # a published record: not a character changes
+    assert v.DEMLER_NOTE["en"] == f'Quoted: "{DEMLER_QUOTE}".'
+
+
+def test_the_demler_note_carries_the_quotation_verbatim_then_its_spanish_rendering_once():
+    from pipeline.cases import c22_validator as v
+
+    es = v.DEMLER_NOTE["es"]
+    assert es == f'Cita: "{DEMLER_QUOTE}" (en español: «{DEMLER_QUOTE_ES}»).'
+    assert es.count("en español") == 1 and es.count(DEMLER_QUOTE) == 1
+
+
+def test_the_frontend_has_no_table_of_quotation_renderings_left_for_the_demler_quotation():
+    bi = (ROOT / "frontend" / "src" / "content" / "bi.tsx").read_text(encoding="utf-8")
+    assert "QUOTE_ES" not in bi and "el nivel de significación de la prueba F" not in bi
