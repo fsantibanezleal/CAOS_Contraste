@@ -1,4 +1,4 @@
-# Engine liquidity API contract: `engine-liquidity-api` 2.0.0
+# Engine liquidity API contract: `engine-liquidity-api` 2.1.0
 
 Owner: U11-S (unit sizing `plans/contraste/units/U11-sizing.md`, CAOS_MANAGE). Implemented by U11-E in `riskvalidation.liquidity`,
 `riskvalidation.regulatory.lcr_nsfr` and `riskvalidation.validation.liquidity` (repository CAOS_RiskValidation); called by the C16 bake

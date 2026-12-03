@@ -10,6 +10,8 @@ from pathlib import Path
 
 import pytest
 
+import engine_pages
+
 API = Path(__file__).resolve().parents[2] / "docs" / "contracts" / "engine" / "liquidity-api.md"
 
 
@@ -31,7 +33,11 @@ def _documented_fields() -> dict[str, list[str]]:
 
 
 def test_the_contract_is_at_2_0_0_and_its_history_states_the_break() -> None:
-    assert _text().startswith("# Engine liquidity API contract: `engine-liquidity-api` 2.0.0")
+    # the interface this file holds is the one of 2.0.0 (the break of BL-082), which the version history above the Conventions records;
+    # the heading states the version of the catalog's row (tests/engine_pages.py), so a later step that adds sections or wording and
+    # changes no existing signature moves no number here
+    assert _text().startswith(f"# Engine liquidity API contract: `engine-liquidity-api` {engine_pages.catalog_version('engine-liquidity-api')}")
+    assert engine_pages.catalog_version("engine-liquidity-api").startswith("2.")
     head = _text().split("## Conventions", 1)[0]
     assert "2.0.0" in head and "BL-082" in head
 

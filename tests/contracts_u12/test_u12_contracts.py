@@ -669,8 +669,12 @@ def test_the_rows_fragment_has_the_three_rows_in_the_catalog_columns() -> None:
         # c17-outputs 4.0.0: the four S-3 capital members (D03), after 3.0.0 the nullable FFT exceedance (U16-R3 c18 B2) and 2.0.0 the Panjer one
         # (U16-F4); c17-models 1.1.0: the four S-3 rungs of the ladder;
             # c17-outputs 5.0.0 (2026-11-01): the exceedance arrays accept null past the last node of their grid again.
-        # engine-oprisk-api 1.0.1 (1.01.001): the patch step that put the equations of the methods on the engine pages
-        assert d["version"] == {"c17-outputs": "5.0.0", "c17-models": "2.0.0", "engine-oprisk-api": "1.0.1"}.get(d["id"], "1.0.0")
+        # engine-oprisk-api: its row agrees with its History, whose steps are the page's (1.0.1 at 1.01.001, the equations of the methods;
+        # 1.1.0 at 1.02.000, the infinite_mean keyword and the sections of oprisk/robust.py), so a step of the page moves no number here
+        # every row agrees with its History (the form of the U6, U7 and U8 tests): c17-outputs was pinned here at 5.0.0 and its patch
+        # step of 1.02.000 (a money amount written as the number then the currency code) was not followed
+        assert d["version"] == cs.latest_history_version(d["id"]), d["id"]
+        assert int(d["version"].split(".")[0]) >= {"c17-outputs": 5, "c17-models": 2}.get(d["id"], 1), d["id"]
         assert d["status"] == "real"                         # the integrator set real when the bake landed (0.11.000)
         assert d["provider"].startswith("fixture:")
         assert (ROOT / d["schema file"]).is_file(), d["schema file"]

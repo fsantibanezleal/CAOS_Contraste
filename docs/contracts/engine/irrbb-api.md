@@ -1,4 +1,4 @@
-# Engine IRRBB API contract: `engine-irrbb-api` 1.1.0
+# Engine IRRBB API contract: `engine-irrbb-api` 1.2.0
 
 Owner: U10-S (unit sizing `plans/contraste/units/U10-sizing.md`, CAOS_MANAGE). Implemented by U10-E in `riskvalidation.irrbb` and
 `riskvalidation.validation.irrbb` (repository CAOS_RiskValidation); called by the C14 and C15 bakes (U10-P1, U10-P2). The tests of

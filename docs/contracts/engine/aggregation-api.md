@@ -1,4 +1,4 @@
-# Engine aggregation API contract: `engine-aggregation-api` 1.1.0
+# Engine aggregation API contract: `engine-aggregation-api` 1.1.2
 
 Owner: U13-S (unit sizing `plans/contraste/units/U13-sizing.md`, CAOS_MANAGE). Implemented by U13-E1 in `riskvalidation.aggregation` and
 `riskvalidation.validation.aggregation` (repository CAOS_RiskValidation, released with the one engine tag of batch 3, R1 of the sizing);

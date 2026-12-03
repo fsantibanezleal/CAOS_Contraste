@@ -1,4 +1,4 @@
-# Engine operational risk API contract: `engine-oprisk-api` 1.0.0
+# Engine operational risk API contract: `engine-oprisk-api` 1.1.0
 
 Owner: U12-S (unit sizing `plans/contraste/units/U12-sizing.md`, CAOS_MANAGE). Implemented by U12-E in `riskvalidation.oprisk` and
 `riskvalidation.validation.oprisk` (repository CAOS_RiskValidation); called by the C17 bake (U12-P). The tests of every function are

@@ -1,4 +1,4 @@
-# Engine market API contract: `engine-market-api` 1.0.0
+# Engine market API contract: `engine-market-api` 1.1.0
 
 Owner: U8-S (unit sizing `plans/contraste/units/U8-sizing.md`, CAOS_MANAGE). Implemented by U8-E in `riskvalidation.market` and
 `riskvalidation.validation.market` (repository CAOS_RiskValidation); called by the C11 and C13 bakes (U8-P1, U8-P2). The tests of

@@ -1,4 +1,4 @@
-# Engine portfolio API contract: `engine-portfolio-api` 1.0.0
+# Engine portfolio API contract: `engine-portfolio-api` 1.1.0
 
 Owner: U7-S (unit sizing `plans/contraste/units/U7-sizing.md`, CAOS_MANAGE). Implemented by U7-E in `riskvalidation.portfolio` and
 `riskvalidation.validation.portfolio` (repository CAOS_RiskValidation, release 0.07.000 or the number the integrator serialises); called by

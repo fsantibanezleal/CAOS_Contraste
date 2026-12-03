@@ -1,4 +1,4 @@
-# Engine LGD and EAD API contract: `engine-lgd-ead-api` 1.0.0
+# Engine LGD and EAD API contract: `engine-lgd-ead-api` 1.1.0
 
 Owner: U6-S (unit sizing `plans/contraste/units/U6-sizing.md`, CAOS_MANAGE). Implemented by U6-E in `riskvalidation.lgd_ead` and
 `riskvalidation.validation.lgd_ead` (repository CAOS_RiskValidation); called by the C08 and C09 bakes (U6-P2, U6-P3). The tests of

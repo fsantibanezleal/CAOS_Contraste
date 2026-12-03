@@ -1,4 +1,4 @@
-# Engine stress API contract: `engine-stress-api` 2.0.0
+# Engine stress API contract: `engine-stress-api` 2.0.2
 
 Owner: U13-S (unit sizing `plans/contraste/units/U13-sizing.md`, CAOS_MANAGE). Implemented by U13-E2 in `riskvalidation.stress` and
 `riskvalidation.validation.stress` (repository CAOS_RiskValidation, released with the one engine tag of batch 3, R1 of the sizing); called
