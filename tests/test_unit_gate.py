@@ -1237,3 +1237,104 @@ def test_write_artifact_names_both_the_refusal_and_the_malformed_pair_and_writes
     with pytest.raises(SchemaViolation, match="grades"):
         _write(tmp_path, "C01/holdout.json", clean)
     assert _nothing_written(tmp_path)
+
+
+# ---- E0-y F1: a method no pair reads is reported, and every C17 capital method is bound -------------------------------------------------
+
+C17_METHODS = {"lda_lognormal", "lda_lognormal_truncated", "lda_splice", "sla", "scenario", "sla_cvm", "sla_cvm_lognormal",
+               "sla_mean_adjusted", "sla_mean_corrected", "sla_obre"}
+
+
+def _bound_methods(case, rel, doc, spec):
+    """The method ids some pair of the file reads a prediction for."""
+    bound = set()
+    for p in spec[case]["pairs"]:
+        if fnmatch.fnmatchcase(rel, p["file"]) and "<m>" in p["prediction"]:
+            bound |= set(ug._collect(doc, p["prediction"], p["id"], "prediction", "", (None, None, ())))
+    return bound
+
+
+def test_the_committed_c17_documents_bind_all_ten_capital_methods():
+    spec = load_spec()
+    files = [f for f in committed("C17") if fnmatch.fnmatchcase(f, "xi-*.json")]
+    assert len(files) == 4
+    for rel in files:
+        doc = read("C17", rel)
+        bound = _bound_methods("C17", rel, doc, spec)
+        # xi-1-1 has an infinite-mean severity: the mean-corrected approximation states in every cell that it does not exist
+        stated = {m for cell in doc["outputs"]["cells"] for m, v in cell["capital"].items() if ug._states_its_absence(v.get("summary", v))
+                  and not ug._collect(v, "summary.capital_eur.*", "t", "prediction", "", (None, None, ()))}
+        assert bound | stated == C17_METHODS, rel
+        assert bound == C17_METHODS - ({"sla_mean_corrected"} if rel == "xi-1-1.json" else set()), rel
+        assert stated == ({"sla_mean_corrected"} if rel == "xi-1-1.json" else set()), rel
+
+
+def _moved_deeper():
+    """A one-pair spec of the C17 shape and a document whose method `b` keeps its capital one level deeper, under `summary`."""
+    spec = {"CX": {"pairs": [{"id": "cap", "file": "*.json", "prediction": "cells[].capital.<m>.capital_eur.*",
+                              "target": "truth", "kind": "scalar", "unit": "EUR"}]}}
+    doc = {"truth": 100.0, "cells": [{"capital": {"a": {"capital_eur": {"p50": 90.0}},
+                                                  "b": {"summary": {"capital_eur": {"p50": 95.0}}, "reason": None}}}]}
+    return spec, doc
+
+
+def test_a_method_no_pair_reads_is_an_advisory_naming_the_pair_the_file_and_the_method():
+    spec, doc = _moved_deeper()
+    result = ug.check_document("CX", "xi.json", doc, spec)
+    assert result.violations == [] and result.pairs_checked == 1
+    gaps = [a for a in result.advisories if a["class"] == ug.CLASS_NO_PREDICTION]
+    assert [(a["pair"], a["file"], a["method"], a["blocking"]) for a in gaps] == [("cap", "xi.json", "b", False)]
+    assert "b" in gaps[0]["detail"] and "cap" in gaps[0]["detail"]
+    assert ug.blocking(result.advisories) == []
+    # the second path binds it: the advisory is gone
+    spec["CX"]["pairs"].append({"id": "cap-deep", "file": "*.json", "prediction": "cells[].capital.<m>.summary.capital_eur.*",
+                                "target": "truth", "kind": "scalar", "unit": "EUR"})
+    assert [a for a in ug.check_document("CX", "xi.json", doc, spec).advisories if a["class"] == ug.CLASS_NO_PREDICTION] == []
+
+
+def test_a_method_read_in_one_element_and_stated_absent_in_another_is_not_a_gap():
+    spec, doc = _moved_deeper()
+    doc["cells"].append({"capital": {"a": {"capital_eur": {"p50": 91.0}}, "b": {"capital_eur": {"p50": 96.0}}}})
+    assert [a for a in ug.check_document("CX", "xi.json", doc, spec).advisories if a["class"] == ug.CLASS_NO_PREDICTION] == []
+
+
+def test_a_method_stated_absent_is_not_a_method_without_a_prediction():
+    spec, doc = _moved_deeper()
+    # a rung that did not run: a null, or a map holding the reason the document states; both say so themselves
+    for stated in (None, {"summary": None, "reason": "the tail index is 1 or more: the mean does not exist"}):
+        doc["cells"][0]["capital"]["b"] = stated
+        assert [a for a in ug.check_document("CX", "xi.json", doc, spec).advisories if a["class"] == ug.CLASS_NO_PREDICTION] == [], stated
+    # the same map without a stated reason, or with an empty one, has moved shape in silence: reported
+    for unstated in ({"summary": None}, {"summary": None, "reason": "  "}, {"summary": {"capital_eur": {"p50": 95.0}}}):
+        doc["cells"][0]["capital"]["b"] = unstated
+        gaps = [a for a in ug.check_document("CX", "xi.json", doc, spec).advisories if a["class"] == ug.CLASS_NO_PREDICTION]
+        assert [g["method"] for g in gaps] == ["b"], unstated
+
+
+def test_the_gap_report_only_judges_the_pairs_of_the_file_and_leaves_a_pair_without_a_method_walk_alone():
+    spec, doc = _moved_deeper()
+    spec["CX"]["pairs"][0]["file"] = "other.json"
+    assert ug.check_document("CX", "xi.json", doc, spec).advisories == []
+    plain = {"CX": {"pairs": [{"id": "flat", "file": "*.json", "prediction": "pred", "target": "target", "kind": "series", "unit": "USD"}]}}
+    assert ug.check_document("CX", "a.json", {"pred": [1.0], "target": [1.0, 2.0], "other": {"x": 1}}, plain).advisories == []
+
+
+def test_the_committed_tree_holds_no_method_without_a_prediction():
+    spec = load_spec()
+    found = []
+    for case, entry in spec.items():
+        if "pairs" not in entry:
+            continue
+        for rel in committed(case):
+            result = ug.check_document(case, rel, read(case, rel), spec)
+            found += [(case, rel, a["pair"], a["method"]) for a in result.advisories if a["class"] == ug.CLASS_NO_PREDICTION]
+    assert found == [], found
+
+
+def test_the_committed_tree_test_fails_when_the_second_c17_path_is_removed():
+    spec = copy.deepcopy(load_spec())
+    spec["C17"]["pairs"] = [p for p in spec["C17"]["pairs"] if "summary" not in p["prediction"]]
+    assert spec["C17"]["pairs"], "the first C17 pair stays"
+    rel = next(f for f in committed("C17") if fnmatch.fnmatchcase(f, "xi-*.json"))
+    gaps = {a["method"] for a in ug.check_document("C17", rel, read("C17", rel), spec).advisories if a["class"] == ug.CLASS_NO_PREDICTION}
+    assert gaps == C17_METHODS - {"lda_lognormal", "lda_lognormal_truncated", "lda_splice", "sla"}

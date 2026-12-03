@@ -671,6 +671,15 @@
         "target": "outputs.truth.annual_loss_quantile.value_eur",
         "kind": "scalar",
         "unit": "EUR"
+      },
+      {
+        "id": "c17-capital-quantile-summary",
+        "file": "xi-*.json",
+        "prediction": "outputs.cells[].capital.<m>.summary.capital_eur.*",
+        "target": "outputs.truth.annual_loss_quantile.value_eur",
+        "kind": "scalar",
+        "unit": "EUR",
+        "reason": "The scenario and the five severity-loss-approximation variants keep their capital one level deeper, under summary, with a stated reason beside it; the pair above never reaches them (E0-y F1)."
       }
     ]
   },

@@ -22,6 +22,12 @@ Violation classes (a violation is a dict, see below)
                                      definition: a probability, a share, a coverage, a count) has ANY
                                      prediction outside it, checked element by element (M15 T2b)
     degenerate_constant_prediction   two or more predictions, all equal, over a target that varies        advisory
+    method_without_prediction        a key at a ``<m>`` position of the document yields no prediction     advisory
+                                     leaf through any pair of its file (a method whose values moved one
+                                     level deeper, or were renamed, is reported by name instead of being
+                                     skipped in silence). A key whose value is null, or a map that holds a
+                                     ``reason`` text and no number, states its own absence (a rung that
+                                     did not run) and is not reported (E0-y F1)
     missing_prediction               a prediction is null (a method with no value there, stated by its    advisory
                                      document); counted, never range-checked, never blocking. In memory
                                      the bake meets NaN and infinity first, as non-finite; a null in a
@@ -63,7 +69,8 @@ Path expressions (dotted)
     ``<m>``      walks the keys of a map in sorted order and binds the key as the method id a violation names
     ``pd_*``     a segment with ``*`` or ``?`` walks the map keys it matches (``fnmatch``, sorted); when the path has no
                  ``<m>``, the matched key is the method id
-    A leaf may be a number or a list of numbers (nested lists flatten). A key missing in an element is skipped; a path that
+    A leaf may be a number or a list of numbers (nested lists flatten). A key missing in an element is skipped (a method key that
+    no pair of its file reads is reported as ``method_without_prediction``); a path that
     resolves to NO value at all is a specification error naming the pair and the path (``UnitGateError``), never a pass.
     A boolean, a string or a JSON null where a number is expected is a ``UnitGateError`` too: the rule and the design do not
     class a null inside a prediction (an artifact writes NaN as null), so the gate refuses it loudly until they do.
@@ -107,6 +114,7 @@ CLASS_OUTSIDE = "prediction_outside_observable"
 CLASS_DOMAIN = "prediction_outside_domain"
 CLASS_CONSTANT = "degenerate_constant_prediction"
 CLASS_MISSING = "missing_prediction"
+CLASS_NO_PREDICTION = "method_without_prediction"
 ENTRY_KINDS = ("pairs", "bake_only", "withheld", "not_applicable")
 _PAIR_KEYS = {"id", "file", "prediction", "target", "kind", "unit", "group_by", "zero_scale", "domain", "domain_reason", "reason"}
 _SEGMENT = re.compile(r"^(?P<name>[^\[\]]+)(?P<arrays>(?:\[\])*)$")
@@ -512,6 +520,54 @@ def blocking(violations: list[dict]) -> list[dict]:
     return [v for v in violations if v.get("blocking", True)]
 
 
+def _method_position(path: str) -> str | None:
+    """The path up to (not including) the ``<m>`` segment, or None when the path walks no method map."""
+    raw = path.split(".")
+    for i, seg in enumerate(raw):
+        if seg.startswith("<m>"):
+            return ".".join(raw[:i])
+    return None
+
+
+def _states_its_absence(value: Any) -> bool:
+    """A method value that says by itself that it holds no prediction: a null (a rung that did not run) or a map with a ``reason`` text."""
+    return value is None or (isinstance(value, dict) and _text(value.get("reason")))
+
+
+def _methods_without_prediction(case: str, rel: str, doc: Any, read: list[dict]) -> list[dict]:
+    """Advisories for the keys at a ``<m>`` position that no pair of the file binds (E0-y F1).
+
+    The pairs that walk the same prefix up to ``<m>`` form a group. The keys found at that position anywhere in the document are
+    compared with the methods the group's pairs bind to at least one value; a key the group never binds, and that does not state its
+    own absence in every place it appears, is reported once, naming the group's first pair."""
+    groups: dict[str, list[dict]] = {}
+    for pair in read:
+        prefix = _method_position(pair["prediction"])
+        if prefix is not None:
+            groups.setdefault(prefix, []).append(pair)
+    out: list[dict] = []
+    for prefix, pairs in sorted(groups.items()):
+        nodes = [doc] if prefix == "" else [n for _, n in _walk(doc, _parse(prefix, pairs[0]["id"], "prediction"), 0, (None, None, ()))]
+        keys: dict[str, bool] = {}  # key -> it states its absence wherever it appears
+        for node in nodes:
+            if isinstance(node, dict):
+                for k, v in node.items():
+                    keys[str(k)] = keys.get(str(k), True) and _states_its_absence(v)
+        bound = {str(m) for p in pairs for m in _collect(doc, p["prediction"], p["id"], "prediction", "", (None, None, ()))}
+        named = ", ".join(p["id"] for p in pairs)
+        for key in sorted(set(keys) - bound):
+            if keys[key]:
+                continue
+            first = pairs[0]
+            out.append({"case": case, "file": rel, "pair": first["id"], "method": key, "element": None, "kind": first["kind"],
+                        "unit": first["unit"], "prediction_range": [None, None], "target_range": None, "n_predictions": 0,
+                        "class": CLASS_NO_PREDICTION, "blocking": False,
+                        "detail": f"{first['id']} method {key}: the key sits at the method position under {prefix or 'the root'!r} of {rel} "
+                                  f"but none of the pairs {named} reads a prediction for it, and it states no reason for its absence "
+                                  "(its values moved, or the path of a pair no longer reaches them)"})
+    return out
+
+
 def check_document(case: str, rel: str, doc: Any, spec: dict) -> Result:
     """Check every pair of ``case`` whose ``file`` glob matches ``rel`` against ``doc``.
 
@@ -531,14 +587,17 @@ def check_document(case: str, rel: str, doc: Any, spec: dict) -> Result:
     result = Result(entry="pairs")
     found: list[dict] = []
     unreadable: list[str] = []
+    read: list[dict] = []
     for pair in entry["pairs"]:
         validate_pair(pair)
         if fnmatch.fnmatchcase(rel, pair["file"]):
             result.pairs_checked += 1
             try:
                 found.extend(check_pair(case, rel, doc, pair))
+                read.append(pair)
             except UnitGateError as exc:  # keep judging: a refusal of a readable pair is not lost behind a pair this document cannot answer
                 unreadable.append(str(exc))
+    found.extend(_methods_without_prediction(case, rel, doc, read))
     found.sort(key=_sort_key)
     if unreadable:
         said = [f"{v['detail']} [class {v['class']}]" for v in blocking(found)]
