@@ -97,3 +97,11 @@ NULL_RHO = 0.12
 ALPHA = 0.05
 FULL_REPLICATIONS = 400     # the moments interval is a 100-draw bootstrap per replication (about 2 s): 1,000 would take hours
 SIM_BOOTSTRAP = 100        # the engine's minimum, for the method-of-moments test of each replication
+
+# --- the exceedance list of a rung: the loss at fixed exceedance probabilities (c10-exceedance, CT-1121 to CT-1123) -------------
+#: three per decade from 0.5 to 0.0001, with the 0.0003 of the 99.97 percent level; 0.01 and 0.001 are the VaR levels
+EXCEEDANCE_PROBABILITIES = (0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.002, 0.001, 0.0005, 0.0003, 0.0002, 0.0001)
+#: the levels the engine is asked for, one minus each probability
+EXCEEDANCE_LEVELS = tuple(round(1.0 - p, 12) for p in EXCEEDANCE_PROBABILITIES)
+#: a sampled rung writes a loss only where at least this many scenarios lie at or beyond it (a count of scenarios)
+EXCEEDANCE_MIN_SCENARIOS = 30

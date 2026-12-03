@@ -77,14 +77,63 @@ def money_grid(total_ead: float, lgd: float, pd: float, rho: float, vars_max: fl
     return pts
 
 
-def curve_from_cdf(grid: list[float], cdf_at, density_at, currency: str) -> dict[str, Any]:
-    """``{currency, loss, cdf, density}``: the cdf at the grid and a histogram density from the cdf at the cell edges."""
+def curve_from_cdf(grid: list[float], cdf_at, density_at, currency: str, exceedance: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    """``{currency, loss, cdf, density[, exceedance]}``: the cdf at the grid and a histogram density from the cdf at the cell edges."""
     g = np.asarray(grid)
     cdf = np.clip(cdf_at(g), 0.0, 1.0)
     cdf = np.maximum.accumulate(cdf)
     dens = density_at(g)
-    return {"currency": currency, "loss": [float(x) for x in g], "cdf": [float(x) for x in cdf],
-            "density": [float(max(x, 0.0)) for x in dens]}
+    out = {"currency": currency, "loss": [float(x) for x in g], "cdf": [float(x) for x in cdf],
+           "density": [float(max(x, 0.0)) for x in dens]}
+    if exceedance is not None:
+        out["exceedance"] = exceedance
+    return out
+
+
+# --- the loss at fixed exceedance probabilities, from the object each rung's VaR is read from (CT-1121 to CT-1123) ---------------
+# One function per source of a quantile. Each calls the engine function that builds the rung's VaR, at the levels of
+# ``params.EXCEEDANCE_LEVELS``, so the loss at 0.01 and 0.001 is the VaR at 0.99 and 0.999 and never a second estimate.
+
+
+def exceedance_entries(losses: list[float], counts: list[int] | None = None) -> list[dict[str, Any]]:
+    """The thirteen ``{probability, loss[, reason]}`` entries. ``counts`` (a sampled rung) is the number of scenarios at or beyond
+    each loss: below the floor the loss is null with the count in its reason, and so is every later entry (a smaller probability
+    never rests on more scenarios)."""
+    out: list[dict[str, Any]] = []
+    cut = False
+    for i, (p, loss) in enumerate(zip(P.EXCEEDANCE_PROBABILITIES, losses, strict=True)):
+        n = None if counts is None else counts[i]
+        if n is not None and n < P.EXCEEDANCE_MIN_SCENARIOS and not cut:
+            cut = True
+            why = (f"{n} scenarios lie at or beyond the loss at probability {p:g}, fewer than the {P.EXCEEDANCE_MIN_SCENARIOS} "
+                   "a quantile needs; the loss is not written")
+        elif cut:
+            why = f"{n} scenarios lie at or beyond the loss at probability {p:g}; an earlier probability already has too few"
+        else:
+            out.append({"probability": p, "loss": float(loss)})
+            continue
+        out.append({"probability": p, "loss": None, "reason": why})
+    return out
+
+
+def exceedance_from_sample(losses: np.ndarray) -> list[dict[str, Any]]:
+    """A plain Monte Carlo rung: ``pf.var_from_sample``, the order statistic ``pf.measures_from_sample`` takes its VaR from."""
+    x = np.asarray(losses)
+    qs = [pf.var_from_sample(x, q) for q in P.EXCEEDANCE_LEVELS]
+    return exceedance_entries(qs, [int((x >= v).sum()) for v in qs])
+
+
+def exceedance_from_lattice(pmf: np.ndarray) -> list[dict[str, Any]]:
+    """CreditRisk+: ``creditrisk_plus.measures_from_pmf``, the first point of the lattice at which the distribution function reaches
+    the level. The expected loss is passed as zero: the engine refuses a VaR below the expected loss, which a median may be."""
+    ms = creditrisk_plus.measures_from_pmf(pmf, P.LOSS_UNIT, P.EXCEEDANCE_LEVELS, el=0.0)
+    return exceedance_entries([m.var for m in ms])
+
+
+def exceedance_from_lhp(total_ead: float, pd: float, rho: float) -> list[dict[str, Any]]:
+    """The large homogeneous portfolio: ``pf.lhp_measures``, the closed-form quantile times the exposure and the loss given default."""
+    ms = pf.lhp_measures(total_ead, P.LGD, pd, rho, P.EXCEEDANCE_LEVELS)
+    return exceedance_entries([m.var for m in ms])
 
 
 def histogram_density(cdf_at, grid: np.ndarray) -> np.ndarray:
@@ -272,12 +321,12 @@ def run_ladder(loan_type: dict[str, Any], pd: float, rho: float, groups: list[di
 
     def mcurve(sample):
         f = sample_cdf(sample.losses)
-        return curve_from_cdf(list(grid), f, lambda g: histogram_density(f, g), cur)
+        return curve_from_cdf(list(grid), f, lambda g: histogram_density(f, g), cur, exceedance_from_sample(sample.losses))
 
     r: list[dict[str, Any]] = []
     r.append(rung("c1-lhp", "C1", "lhp-vasicek", lbl["c1-lhp"], "analytic",
                   [named("pd", pd, "decimal"), named("rho", rho, "-"), named("lgd", P.LGD, "decimal")],
-                  [measure(m) for m in c1], curve_from_cdf(list(grid), cdf_of_lhp, pdf_of_lhp, cur)))
+                  [measure(m) for m in c1], curve_from_cdf(list(grid), cdf_of_lhp, pdf_of_lhp, cur, exceedance_from_lhp(total_ead, pd, rho))))
     r.append(rung("c2-gaussian-1f", "C2", "gaussian-copula-one-factor", lbl["c2-gaussian-1f"], "monte-carlo",
                   [named("rho", rho, "-"), named("lgd", P.LGD, "decimal")], [measure(m) for m in m1], mcurve(s1),
                   sim("c2-gaussian-1f", run.n_scenarios)))
@@ -290,7 +339,7 @@ def run_ladder(loan_type: dict[str, Any], pd: float, rho: float, groups: list[di
                   mcurve(st), sim("c3-student-t", run.n_scenarios)))
     r.append(rung("c4-creditrisk-plus", "C4", "creditrisk-plus", lbl["c4-creditrisk-plus"], "analytic",
                   [named("sigma2", sigma2, "-"), named("loss_unit", P.LOSS_UNIT, cur)], [measure(m) for m in m4],
-                  curve_from_cdf(list(grid), crp_cdf, lambda g: histogram_density(crp_cdf, g), cur),
+                  curve_from_cdf(list(grid), crp_cdf, lambda g: histogram_density(crp_cdf, g), cur, exceedance_from_lattice(pmf)),
                   diagnostics=[named("n_max", pmf.size - 1, "loss units"), named("tail_mass_left_out", 1.0 - float(pmf.sum()), "-"),
                                named("expected_loss", crp_el, cur), named("unit_rounding", unit_rounding, cur)]))
     r.append(rung("c5-granularity", "C5", "granularity-adjustment", lbl["c5-granularity"], "analytic",
