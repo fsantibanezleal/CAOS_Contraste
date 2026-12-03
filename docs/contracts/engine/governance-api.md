@@ -1,4 +1,4 @@
-# Engine governance API contract: `engine-governance-api` 1.1.0
+# Engine governance API contract: `engine-governance-api` 1.1.5
 
 Owner: U15-S (unit sizing `plans/contraste/units/U15-sizing.md`, CAOS_MANAGE). Implemented by U15-E in `riskvalidation.governance` and
 `riskvalidation.validation.governance` (repository CAOS_RiskValidation, released with the engine tag that follows v0.08.000, R1 of the sizing);

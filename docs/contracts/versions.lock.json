@@ -340,9 +340,9 @@
     "sha256": "1f3414f49df059c31d7f5edd10d6c3184b8e6a9c2e2d925f3e217bcf564dfdbf"
   },
   "engine-ml-api": {
-    "version": "2.0.2",
+    "version": "2.0.3",
     "schema": "docs/contracts/engine/ml-api.md",
-    "sha256": "0d62e96392d841210c9049f51f655482e59f9e8ca453f9f22d8f59b71c574024"
+    "sha256": "0c89234a3794ec5c957cdd6e57c0de31d2dcf4859caad5d3baa5bd0933d3ee98"
   },
   "engine-fairness-api": {
     "version": "1.3.1",
@@ -430,8 +430,8 @@
     "sha256": "6136b0b4c10efd34edca8b866fccb8bc99c4d41c64f110878dfb6e411b4e31d2"
   },
   "engine-governance-api": {
-    "version": "1.1.4",
+    "version": "1.1.5",
     "schema": "docs/contracts/engine/governance-api.md",
-    "sha256": "9995f462cef97aa1081c1413a0426db13d855dea1bc96829b888d6bf24283da8"
+    "sha256": "31eae7d0ffaeef6e1338c43b85089d8570bd72fd922c4a9274f65b0a493bd1da"
   }
 }

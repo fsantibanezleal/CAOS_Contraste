@@ -23,6 +23,7 @@ from typing import Any, Callable
 import pytest
 
 import contract_schemas as cs
+import engine_pages
 
 ROOT = cs.ROOT
 FIX = ROOT / "docs" / "contracts" / "fixtures" / "governance"
@@ -1165,7 +1166,8 @@ def api_sections() -> dict[str, str]:
 
 def test_the_engine_contract_exists_with_its_header() -> None:
     text = API.read_text(encoding="utf-8")
-    assert text.startswith("# Engine governance API contract: `engine-governance-api` 1.1.0")
+    # the heading states the version of the catalog's row, written with every version step (tests/engine_pages.py), never a pinned number
+    assert text.startswith(f"# Engine governance API contract: `engine-governance-api` {engine_pages.catalog_version('engine-governance-api')}")
     for word in ("Owner: U15-S", "Changing a signature, a unit or a golden value is a breaking change", "Reused engine functions", "Conventions (all functions)"):
         assert word in text, word
 

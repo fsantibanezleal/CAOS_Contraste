@@ -10,6 +10,7 @@ import json
 import re
 
 import contract_schemas as cs
+import engine_pages
 
 ROOT = cs.ROOT
 API = ROOT / "docs" / "contracts" / "engine" / "governance-api.md"
@@ -37,8 +38,11 @@ def _engine_signature(fn) -> list[str]:
     return list(inspect.signature(fn).parameters)
 
 
-def test_the_contract_is_at_1_1_0() -> None:
-    assert _text().startswith("# Engine governance API contract: `engine-governance-api` 1.1.0")
+def test_the_heading_states_the_catalogs_version_and_the_history_records_1_1_0() -> None:
+    """The interface this file holds is the one of 1.1.0: the version history above the Conventions records it, and the heading states the
+    version of the catalog's row (later steps changed no signature, unit or golden value)."""
+    assert _text().startswith(f"# Engine governance API contract: `engine-governance-api` {engine_pages.catalog_version('engine-governance-api')}")
+    assert engine_pages.catalog_version("engine-governance-api").startswith("1.1.")
     assert "1.1.0" in _text().split("## Conventions", 1)[0]
 
 
