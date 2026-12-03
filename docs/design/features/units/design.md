@@ -26,6 +26,7 @@ array and its target:
 | Class | Meaning | Effect |
 |---|---|---|
 | `non_finite_prediction` | a prediction is NaN or infinite | blocking |
+| `non_finite_target` | a value of the target is NaN or infinite (every kind with a target but `bound`): an absent target is a `None` the case writes on purpose, never a NaN | blocking |
 | `prediction_outside_observable` | every NONZERO prediction lies outside the target's widened range (an exact 0 is not judged) | blocking |
 | `prediction_outside_domain` | a pair that declares a `domain` has ANY prediction outside it, element by element | blocking |
 | `degenerate_constant_prediction` | the prediction is constant while the target varies | advisory, recorded |
@@ -332,10 +333,12 @@ Decided by the main session on 2026-11-29 and built in this unit; the re-bake of
   always 0: a blocking violation raises before there is a verdict).
 - **The manifest.** `core/manifest.py::build_case_manifest` states `contract.units` beside `expect`, from the verdicts the export
   stage kept for the artifacts the manifest lists (a per-process ledger keyed by case, section and file, because six case modules
-  copy the fields of a models entry and would drop a field the entry carries): `files_checked`, `pairs_checked`, `blocking`,
+  copy the fields of a models entry and would drop a field the entry carries): `files_checked` (the artifacts with at least one pair
+  judged), `files_written` (every artifact written through the gate's door, judged or not: C13 and C20, judged through their hooks, state
+  `files_checked: 0` beside `files_written: 7` and their `bake_only` verdict), `pairs_checked`, `blocking`,
   `advisories` (`class`, `pair`, `method`, `file`, each once) and, apart, `withheld` and `bake_only` (the same three fields). The
   `units` field of an entry never reaches an artifact entry of the manifest. **The block is optional** in the schema
-  (`case-manifest` 2.1.0, a minor step by ADR-0080; `api` 42.1.0): the committed manifests were baked without it and stay valid until
+  (`case-manifest` 2.1.0, a minor step by ADR-0080; `api` 42.1.0; the required `files_written` inside the block is the minor step `case-manifest` 2.2.0, `api` 42.2.0, since no committed manifest carries the block): the committed manifests were baked without it and stay valid until
   the release re-bake, and a later unit makes it required (a major step). `scripts/check_units.py` reads `contract.units.withheld`
   and fails on a `blocking` or `violations` value above 0.
 - **The bake-only hooks.** The specification's `bake_only` entries name the hook and the reason, not the arrays, so each hook module
@@ -360,6 +363,33 @@ Decided by the main session on 2026-11-29 and built in this unit; the re-bake of
   benchmark copies the metrics of documents that already passed the gate and holds no series. A scan of the benchmark, readiness, governance, index and contract-family documents (the first elements of each list) finds no list of
   numbers longer than four elements. C11's forecast cache (`cases/c11/forecast.py`, `conformal.py`) and C12's ORE inputs
   (`cases/c12/ore.py`) write outside `data/derived/`.
+
+### After the review of unit E0 (unit E0-x, 2026-12-03): what the gate does inside the bake
+
+- **The order of checks in `write_artifact`.** (1) The gate judges the document as written: `export.as_written` rounds every finite float
+  with `compact` itself (keys the case leaves `exact` are not rounded) and keeps NaN and infinity raw, so a domain or a `bound` is compared
+  on the value `compact` will write (a probability one unit in the last place above 1 is written as 1.0 and passes; one that stays outside
+  after the rounding, or sits under an `exact` key, is refused) and the non-finite checks still see the raw value. (2) `compact`. (3) The
+  schema. (4) The write. The observable ranges are computed from the same written view, so the bake and `scripts/check_units.py`, which
+  reads the committed (already rounded) documents, judge the same numbers.
+- **A document wrong for one pair and malformed for another** (F11). `check_document` judges every pair it can read before it raises on one
+  whose path finds nothing: the `UnitGateError` carries the violations found (`violations`) and the message of each unreadable pair
+  (`errors`). `write_artifact` raises a `UnitGateRefusal` naming both when a readable pair refuses; a document that is only malformed is
+  still named by its schema first. Nothing is written in either case.
+- **An absent target is a `None` the case writes on purpose, never a NaN** (F4). A NaN or infinity in a target is the blocking class
+  `non_finite_target` (it names the pair, the method and the target path); the same target with the value written as null is judged
+  with that value left out. A `bound` pair has no target.
+- **The message of a withheld pair** (F6) states the pair, the method, the class and the prediction's range, and never the target's
+  widened range or any count of the withheld series: inverting that range recovers the minimum and maximum of the series.
+- **The ledger** (F7). The verdicts a manifest states are those of the bake that wrote it: `pipeline._guard_manifest` calls
+  `export.clear_case` first, so two bakes of one case in one process (`run.py all` bakes every case in one) state the block of one.
+  Other cases' verdicts are kept.
+- **What a failed bake leaves** (F9). Nothing. Before a case bake `pipeline._guard_manifest` snapshots `data/derived/<case>/` under
+  `<CAOS_TEMP_ROOT>/bake-snapshots` and, when the bake raises for any reason (a gate refusal at the k-th artifact, a schema violation, the
+  manifest check, an exception of the case, a keyboard interrupt), restores the folder byte for byte and removes what the bake added
+  (a folder that did not exist is removed). A successful bake drops the snapshot, which is removed in every outcome unless the restore
+  itself fails (the error then names the kept snapshot). Without `CAOS_TEMP_ROOT`, or with it inside the repository, the bake refuses to
+  start. Other cases, the manifests (staged as before) and the raw data are never touched.
 
 ## What it does not do
 

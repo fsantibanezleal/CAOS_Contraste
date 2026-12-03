@@ -30,3 +30,16 @@ The gates CT-2401 and CT-2406 of `requirements.md` name tests that exist now (`t
 - The manifest block is optional and closed: a manifest without it and one with a well-formed block pass the schema; eleven malformed blocks (a blocking count above 0, a missing or negative count, an unknown field, an advisory of a blocking class or without its file or with a range, a withheld verdict with a range or a minimum, a withheld value that is not an object) each fail it.
 
 The adversarial rows above stay planned (task T7): they plant the same defects with the guard removed from `write_artifact` and from the withheld check, which the tests above do not do.
+
+## What unit E0-x validated (the review of E0, findings F4 to F9 and F11)
+
+Planted with the review's plants, `tests/test_bake_guard.py` and `tests/test_unit_gate.py`:
+
+- F9: a fake case whose bake writes two artifacts then raises leaves its folder byte-equal and removes what it added; a case folder that did not exist is removed; a bake that fails the manifest schema after its last artifact, a keyboard interrupt and a real gate refusal at the second artifact (a C01 holdout in percent after a rewritten models document) restore too; a successful bake keeps its output; no snapshot remains in any outcome; another case, the manifests folder and the raw data are untouched; an unset temp root, or one inside the repository, refuses to bake.
+- F7: the same bake twice states the block of one, and a narrower second bake does not inherit the keys of the first; another case's verdicts survive.
+- F8: three files with 2, 0 and 1 pairs state `files_checked` 2 and `files_written` 3; a hook-judged case states 0 beside 7; the schema takes the block with `files_written` and refuses it missing, negative or a string.
+- F4: a NaN or infinity in a series, scalar or binary target is `non_finite_target` naming the pair and the path (C10 `residential.json` with a NaN where the annual loss rate is null), while the same target written as null is judged; the other methods of the pair are still judged.
+- F5: a C22 rate of 1.0000000000000002 (also as a numpy float64) and 1 + 4e-10 are written as 1.0; 1.00000001, 1.0000001, 1.001, 22 and negative values stay refused; a value under an exact key is judged as written; NaN and infinity are refused raw.
+- F6: the planted withheld refusal holds neither the series' minimum and maximum nor the widened range (searched at four and six significant digits); an ordinary file's refusal keeps both ranges.
+- F11: a C01 holdout with percent reliability PDs and its `grades` removed is refused naming both the class and the unreadable pair `c01-grade-bins`; the same document malformed alone is named by its schema.
+
