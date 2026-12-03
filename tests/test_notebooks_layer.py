@@ -41,7 +41,7 @@ ENGINE_RELEASE = f"https://pypi.org/project/riskvalidation/{ENGINE_PIN}/"  # the
 # the sha256 of the scripts at template 0.15.006 (run_notebooks.py moved to 0.15.014: the work tree holds manuscripts/; check_notebooks.py: prose `<` that starts no tag is text; run_notebooks.py: the external
 # role environment; check_readme_areas.py unchanged since v0.11.000)
 ADOPTED = {
-    "check_notebooks.py": "7b93c487e5d286473861b2583d905a6f10bbfbb33d512f69e9c4edd870a4d8ce",
+    "check_notebooks.py": "397d5d3acdf036e359183234775941bc4b62dbfdeb48ba87d953362be0f3bf85",
     "run_notebooks.py": "6c1645500aae827f6677a94f496933de65a61eb5aa92235b1590addff7ea29dc",
     "check_readme_areas.py": "1eb76a810d13aeebf12809a69490e8e1cac4cdf6f51516e0568e9d2c717e96e2",
 }
