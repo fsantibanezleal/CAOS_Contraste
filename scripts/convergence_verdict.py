@@ -23,15 +23,25 @@ parts, and a row whose every part is template-only reads ``not applicable``. In 
 the same skip stays a skip (BL-110). A missing result file exits 2, naming the file and the command that writes it, and writes no
 verdict.
 
+``--preview`` (CV-017, BL-146) judges every test gate from the result files in seconds and runs no script gate, so an absent or
+failed test row is seen before the last hour of a release run instead of at its end. In a preview each script part reads
+``not run`` (a status of a preview only; the scripts are not even looked at, and no process is started); a row whose test parts
+all passed and that names a script reads ``not run``, never ``passed``; a row with a failed, absent or skipped test part keeps
+that result. The first line of the document says it is a preview that ran no script gate and is not the release verdict. A
+preview never converges: exit 1 while a test gate is failed or absent, a blocking skip stands or a feature folder has no rows,
+exit 3 when every test gate passed and only script gates are not run. It refuses to write the committed verdict: without ``--out``,
+or with ``--out`` at the default path, it exits 2 and writes nothing.
+
 The same result files give the same bytes: rows are sorted by repository, feature and id, and the date comes from the result
 files, never from the clock. The requirement rows are parsed by ``scripts/check_sdd.py`` (imported, never copied).
 
 Usage (from the repository root)::
 
     python scripts/convergence_verdict.py --product-junit F --engine-junit F --engine-repo DIR --vitest F [--device TEXT] [--sample]
-        [--out docs/design/features/release-1-0/verdict.md]
+        [--out docs/design/features/release-1-0/verdict.md] [--preview]
 
-Exit codes: 0 converged, 1 not converged, 2 a result file or a repository is missing.
+Exit codes: 0 converged, 1 not converged, 2 a result file or a repository is missing (or a preview with no usable ``--out``),
+3 a preview whose test gates all passed.
 """
 from __future__ import annotations
 
@@ -64,8 +74,16 @@ DEVICE_SKIP = re.compile(r"requires_raw|data root|CONTRASTE_DATA|raw data|raw fi
 # tests/test_bootstrap_admission.py): they run only where `.template-source` exists (CAOS_PRODUCT_TEMPLATE#149).
 TEMPLATE_SKIP = re.compile(r"template's actual|products cannot instantiate|upstream template behavio", re.I)
 NOT_APPLICABLE = "not applicable"
+NOT_RUN = "not run"  # a script part in a preview only (CV-017)
 SHOWN = ("passed", "failed", "skipped", "absent", NOT_APPLICABLE)
 ORDER = ("failed", "absent", "skipped", "passed", NOT_APPLICABLE)  # the worst result of a gate's judged parts is the gate's result
+WORST = ("failed", "absent", "skipped", NOT_RUN, "passed")  # a row with a passed test part and a script not run is not passed
+
+
+def statuses(preview: bool) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """(the counts table order, the per repository columns): a preview adds ``not run``, a release run is unchanged."""
+    return (ORDER + (NOT_RUN,), SHOWN + (NOT_RUN,)) if preview else (ORDER, SHOWN)
+
 # Arguments a script gate needs: the gate cell names the script alone (check_sdd accepts a backticked path, not a command line).
 SCRIPT_ARGS: dict[str, list[str]] = {"scripts/check_skeleton.py": ["docs/contracts/catalog.md"]}
 RESULT_COMMANDS = {
@@ -176,7 +194,7 @@ def combine(parts: list[Part]) -> tuple[str, str]:
     aside = [p.detail for p in parts if p.result == NOT_APPLICABLE and p.detail]
     if not judged:
         return NOT_APPLICABLE, "; ".join(dict.fromkeys(aside))
-    worst = min((p.result for p in judged), key=ORDER.index)
+    worst = min((p.result for p in judged), key=WORST.index)
     details = [p.detail for p in judged if p.result != "passed" and p.detail]
     if worst == "passed":
         details = [p.detail for p in judged if p.detail][:1]
@@ -284,7 +302,7 @@ def _run_script(repo: Path, rel: str, timeout: int) -> Part:
     return Part("failed", f"{rel} exit {done.returncode}" + (f": {stable(first)}" if first else ""))
 
 
-def gate_parts(repo: Path, results: Results, gate: str, timeout: int) -> list[Part]:
+def gate_parts(repo: Path, results: Results, gate: str, timeout: int, preview: bool = False) -> list[Part]:
     parts: list[Part] = []
     for token in check_sdd.TICKED.findall(gate):
         if not check_sdd.FILE_LIKE.match(token):
@@ -297,7 +315,7 @@ def gate_parts(repo: Path, results: Results, gate: str, timeout: int) -> list[Pa
         elif suffix in {".ts", ".tsx"} and check_sdd.is_test_file(rel):
             parts.append(vitest_gate(results, rel, name))
         elif not sep and check_sdd.is_script(rel):
-            parts.append(run_script(repo, rel, timeout))
+            parts.append(Part(NOT_RUN, f"{rel} not run in a preview") if preview else run_script(repo, rel, timeout))
         else:
             parts.append(Part("absent", f"{token} is not a test or a script the verdict can read"))
     return parts
@@ -324,19 +342,19 @@ def read_features(repo: Path) -> tuple[list[tuple[str, list[dict[str, str]]]], l
     return found, empty
 
 
-def judge(name: str, repo: Path, results: Results, timeout: int, device: str | None) -> tuple[list[Row], list[str]]:
+def judge(name: str, repo: Path, results: Results, timeout: int, device: str | None, preview: bool = False) -> tuple[list[Row], list[str]]:
     features, empty = read_features(repo)
     in_template = (repo / ".template-source").is_file()
     rows: list[Row] = []
     for feature, reqs in features:
         for req in sorted(reqs, key=lambda r: r["id"]):
-            parts = gate_parts(repo, results, req["gate"], timeout)
+            parts = gate_parts(repo, results, req["gate"], timeout, preview)
             if not in_template:
                 parts = [Part(NOT_APPLICABLE, f"template only, not applicable in a product: {p.detail}")
                          if p.result == "skipped" and p.template_only else p for p in parts]
             result, detail = combine(parts)
             allowed = result == "skipped" and device is not None and all(p.device_ok for p in parts if p.result == "skipped")
-            blocking = result not in ("passed", NOT_APPLICABLE) and not allowed
+            blocking = result not in ("passed", NOT_APPLICABLE, NOT_RUN) and not allowed
             rows.append(Row(name, feature, req["id"], req["gate"], result, detail, blocking=blocking))
     return rows, [f"{name}: {folder}" for folder in empty]
 
@@ -363,25 +381,34 @@ def gate_cell(gate: str, repo: str) -> str:
     return "<br>".join(f"`{t}`" if repo == PRODUCT_NAME else plain(t) for t in named)
 
 
-def render(rows: list[Row], empty: list[str], dates: list[str], device: str | None, sample: bool) -> str:
-    converged = not empty and not any(r.blocking for r in rows)
-    counts = {k: sum(1 for r in rows if r.result == k) for k in ORDER}
+def render(rows: list[Row], empty: list[str], dates: list[str], device: str | None, sample: bool, preview: bool = False) -> str:
+    converged = not empty and not any(r.blocking for r in rows) and not preview
+    order, shown = statuses(preview)
+    counts = {k: sum(1 for r in rows if r.result == k) for k in order}
     first = "# Convergence verdict: Contraste release 1.0" + (" (SAMPLE RUN)" if sample else "")
+    if preview:
+        first += " (PREVIEW: no script gate was run; this is not the release verdict)"
     lines = [first, ""]
+    if preview:
+        failing = empty or any(r.blocking for r in rows)
+        lines += ["This is a PREVIEW: every test gate is judged from the result files and no script gate was run (each reads `not run`). "
+                  "A preview never converges; the release verdict is the run without `--preview`.", ""]
     if sample:
         lines += ["This is a SAMPLE written from small partial result files to show the format. It is replaced by the verdict of the "
                   "release run (`design.md`, the release procedure); until then every figure below is a sample, not a verdict.", ""]
-    lines += [f"Verdict: **{'CONVERGED' if converged else 'NOT CONVERGED'}**", "",
+    verdict = ("PREVIEW, test gates NOT CONVERGED" if failing else "PREVIEW, test gates passed") if preview else \
+        "CONVERGED" if converged else "NOT CONVERGED"
+    lines += [f"Verdict: **{verdict}**", "",
               f"Run date: {max(dates) if dates else 'unknown'} (from the result files).",
               f"Device: {device if device else 'not stated (a skip for a device precondition is then not allowed)'}.",
               f"Rows: {len(rows)}. Generated by `scripts/convergence_verdict.py`; never edit by hand.", "",
               "| result | rows |", "|---|---|"]
-    lines += [f"| {k} | {counts[k]} |" for k in ORDER]
+    lines += [f"| {k} | {counts[k]} |" for k in order]
     # seven cells: the requirements table below has six, and a reader of the verdict tells the two apart by the count
-    lines += ["", "| repository | " + " | ".join(SHOWN) + " | rows |", "|---|" + "---|" * (len(SHOWN) + 1)]
+    lines += ["", "| repository | " + " | ".join(shown) + " | rows |", "|---|" + "---|" * (len(shown) + 1)]
     for repo in sorted({r.repo for r in rows}):
         mine = [r for r in rows if r.repo == repo]
-        lines.append(f"| {repo} | " + " | ".join(str(sum(1 for r in mine if r.result == k)) for k in SHOWN) + f" | {len(mine)} |")
+        lines.append(f"| {repo} | " + " | ".join(str(sum(1 for r in mine if r.result == k)) for k in shown) + f" | {len(mine)} |")
     lines += ["", "## Features with no requirement rows", ""]
     lines += [f"- {e}" for e in empty] or ["None."]
     owners: dict[tuple[str, str], list[str]] = {}
@@ -409,9 +436,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--device", default=None, help="the device the release run states; allows a skip for a device precondition")
     parser.add_argument("--script-timeout", type=int, default=DEFAULT_TIMEOUT, help="seconds a script gate may run (default 600)")
     parser.add_argument("--sample", action="store_true", help="mark the document as a sample run")
+    parser.add_argument("--preview", action="store_true", help="judge the test gates from the result files, run no script gate, "
+                        "never converge (exit 3 when the test gates passed); needs --out other than the default path")
     args = parser.parse_args(argv)
 
     product, engine = args.product_repo.resolve(), args.engine_repo.resolve()
+    if args.preview and (args.out is None or args.out.resolve() == (product / DEFAULT_OUT).resolve()):
+        print("convergence_verdict: a preview never writes the committed verdict; pass --out with another path "
+              f"(not {product / DEFAULT_OUT})", file=sys.stderr)
+        return 2
     missing = [(args.product_junit, "product-junit"), (args.engine_junit, "engine-junit"), (args.vitest, "vitest")]
     problems = [f"missing result file {p}; write it with: {RESULT_COMMANDS[key].format(file=p)}" for p, key in missing if not p.is_file()]
     problems += [f"missing repository folder {r / 'docs' / 'design' / 'features'}" for r in (product, engine)
@@ -423,16 +456,21 @@ def main(argv: list[str] | None = None) -> int:
 
     mine = load_results(args.product_junit, args.vitest)
     theirs = load_results(args.engine_junit, None)
-    rows, empty = judge(PRODUCT_NAME, product, mine, args.script_timeout, args.device)
-    more, empty_engine = judge(ENGINE_NAME, engine, theirs, args.script_timeout, args.device)
+    rows, empty = judge(PRODUCT_NAME, product, mine, args.script_timeout, args.device, args.preview)
+    more, empty_engine = judge(ENGINE_NAME, engine, theirs, args.script_timeout, args.device, args.preview)
     rows += more
-    text = render(rows, empty + empty_engine, mine.dates + theirs.dates, args.device, args.sample)
+    text = render(rows, empty + empty_engine, mine.dates + theirs.dates, args.device, args.sample, args.preview)
     out = args.out if args.out is not None else product / DEFAULT_OUT
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", encoding="utf-8", newline="\n") as handle:
         handle.write(text)
     converged = not (empty + empty_engine) and not any(r.blocking for r in rows)
-    counts = ", ".join(f"{k} {sum(1 for r in rows if r.result == k)}" for k in ORDER)
+    order, _shown = statuses(args.preview)
+    counts = ", ".join(f"{k} {sum(1 for r in rows if r.result == k)}" for k in order)
+    if args.preview:
+        word = "PREVIEW, test gates passed (no script gate run)" if converged else "PREVIEW, test gates NOT CONVERGED"
+        print(f"convergence_verdict: {word}, {len(rows)} rows ({counts}); wrote {out}")
+        return 3 if converged else 1
     print(f"convergence_verdict: {'CONVERGED' if converged else 'NOT CONVERGED'}, {len(rows)} rows ({counts}); wrote {out}")
     return 0 if converged else 1
 

@@ -275,18 +275,42 @@ def test_adversarial_a_dollar_sign_in_a_detail_or_in_an_engine_gate_is_escaped_a
 
 
 def test_a_script_gate_is_run_by_the_verdict_and_its_exit_code_is_the_result(tmp_path):
-    rows = [("CT-001", "`scripts/ok.py`"), ("CT-002", "`scripts/bad.py`"), ("CT-003", "`scripts/slow.py`")]
+    """The default limit: the two quick scripts need a fresh interpreter, whose start time is not this test's subject (BL-146)."""
+    rows = [("CT-001", "`scripts/ok.py`"), ("CT-002", "`scripts/bad.py`")]
     world = World(tmp_path, {"f": rows}, {})
     scripts = world.product / "scripts"
     scripts.mkdir()
     (scripts / "ok.py").write_text("import sys\nsys.exit(0)\n", encoding="utf-8")
     (scripts / "bad.py").write_text("import sys\nprint('broken')\nsys.exit(1)\n", encoding="utf-8")
-    (scripts / "slow.py").write_text("import time\ntime.sleep(30)\n", encoding="utf-8")
-    assert world.run("--script-timeout", "2") == 1
+    assert world.run() == 1
     found = rows_of(world.text())
     assert found[("contraste", "CT-001")][0] == "passed"
     assert found[("contraste", "CT-002")][0] == "failed" and "exit 1" in found[("contraste", "CT-002")][1]
-    assert found[("contraste", "CT-003")][0] == "failed" and "timed out" in found[("contraste", "CT-003")][1]
+
+
+def test_a_script_gate_that_exceeds_its_limit_is_failed_as_timed_out(tmp_path):
+    """Only the slow script and a short limit: the timeout is proved without bounding the start of a quick script (CV-018)."""
+    world = World(tmp_path, {"f": [("CT-001", "`scripts/slow.py`")]}, {})
+    scripts = world.product / "scripts"
+    scripts.mkdir()
+    (scripts / "slow.py").write_text("import time\ntime.sleep(60)\n", encoding="utf-8")
+    assert world.run("--script-timeout", "3") == 1
+    found = rows_of(world.text())
+    assert found[("contraste", "CT-001")][0] == "failed" and "timed out after 3 s" in found[("contraste", "CT-001")][1]
+
+
+def test_adversarial_a_timeout_is_a_failed_gate_whatever_the_script_and_never_a_pass(tmp_path, monkeypatch):
+    """The run is made to time out, so the result does not depend on how fast an interpreter starts: a script that would exit 0 is failed."""
+    def too_slow(command, **kwargs):
+        raise subprocess.TimeoutExpired(command, kwargs["timeout"])
+
+    monkeypatch.setattr(CV.subprocess, "run", too_slow)
+    world = World(tmp_path, {"f": [("CT-001", "`scripts/ok.py`")]}, {})
+    (world.product / "scripts").mkdir()
+    (world.product / "scripts" / "ok.py").write_text("import sys\nsys.exit(0)\n", encoding="utf-8")
+    assert world.run("--script-timeout", "5") == 1
+    found = rows_of(world.text())[("contraste", "CT-001")]
+    assert found[0] == "failed" and "timed out after 5 s" in found[1]
 
 
 def test_an_engine_script_gate_runs_in_the_engine_repository(tmp_path):
@@ -681,3 +705,175 @@ def test_a_script_gate_named_by_several_rows_runs_once(tmp_path, monkeypatch):
     second = cv.run_script(tmp_path, "frontend/scripts/gate.mjs", 10)
     assert calls == ["frontend/scripts/gate.mjs"] and first == second
     cv._SCRIPT_RESULTS.clear()
+
+
+# ---- the preview (CV-017): the test gates judged from the result files, no script run ------------------------------------------------
+
+
+def preview_world(tmp_path: Path, test_cases=None, rows=None) -> World:
+    """Rows of every kind: a test, a script, a test with a script, beside a second repository whose script is never looked at."""
+    rows = rows or [("CT-001", "`tests/test_a.py::test_ok`"), ("CT-002", "`scripts/ok.py`"),
+                    ("CT-003", "`tests/test_a.py::test_ok` and `scripts/ok.py`")]
+    cases = [case("tests/test_a.py", "test_ok")] if test_cases is None else test_cases
+    world = World(tmp_path, {"f": rows}, {"e": [("RV-001", "`tests/test_e.py::test_one`"), ("RV-002", "`scripts/gate.py`")]},
+                  cases, [case("tests/test_e.py", "test_one")])
+    (world.product / "scripts").mkdir()
+    (world.product / "scripts" / "ok.py").write_text("import sys\nsys.exit(0)\n", encoding="utf-8")
+    return world
+
+
+def test_adversarial_a_preview_starts_no_process_and_its_script_rows_read_not_run(tmp_path, monkeypatch):
+    def refuse(*args, **kwargs):
+        raise AssertionError("a preview must start no process")
+
+    monkeypatch.setattr(CV.subprocess, "run", refuse)
+    CV._SCRIPT_RESULTS.clear()
+    world = preview_world(tmp_path)
+    world.run("--preview")
+    found = rows_of(world.text())
+    assert found[("contraste", "CT-002")][0] == "not run" and "not run" in found[("contraste", "CT-002")][1]
+    assert found[("riskvalidation", "RV-002")][0] == "not run"  # the engine's rows are judged the same way
+    assert CV._SCRIPT_RESULTS == {}  # and the cache of a release run is not filled
+
+
+def test_a_preview_exits_1_for_a_failed_or_an_absent_test_row_and_the_rows_read_as_in_a_release_run(tmp_path):
+    for status, name in (("failed", "failed"), (None, "absent")):
+        cases = [case("tests/test_a.py", "test_ok", status)] if status else []
+        world = preview_world(sub(tmp_path, name), cases)
+        assert world.run("--preview") == 1
+        assert result_of(world.text(), "CT-001") == name
+        release = preview_world(sub(tmp_path, name + "-release"), cases)
+        release.run()
+        assert result_of(release.text(), "CT-001") == name  # the same word in a release run
+    skipped = preview_world(sub(tmp_path, "skip"), [case("tests/test_a.py", "test_ok", "skipped", "slow lane")])
+    assert skipped.run("--preview") == 1 and result_of(skipped.text(), "CT-001") == "skipped"  # a blocking skip stands
+
+
+def test_a_preview_whose_test_gates_all_passed_exits_3_never_0(tmp_path):
+    world = preview_world(tmp_path)
+    assert world.run("--preview") == 3
+    assert "NOT CONVERGED" not in world.text() and "Verdict: **CONVERGED**" not in world.text()
+    only_tests = World(sub(tmp_path, "t"), {"f": [("CT-001", "`tests/test_a.py::test_ok`")]}, {}, [case("tests/test_a.py", "test_ok")])
+    assert only_tests.run("--preview") == 3  # no script gate at all: still a preview, still never 0
+    assert "preview" in only_tests.text().splitlines()[0].lower()
+    device = World(sub(tmp_path, "d"), {"f": [("CT-001", "`tests/test_a.py::test_raw`")]}, {},
+                   [case("tests/test_a.py", "test_raw", "skipped", "requires_raw: data root")])
+    assert device.run("--preview", "--device", "the default device") == 3  # an allowed device skip does not block a preview
+
+
+def test_the_first_line_of_a_preview_says_so_and_the_counts_list_not_run(tmp_path):
+    world = preview_world(tmp_path)
+    world.run("--preview")
+    text = world.text()
+    first = text.splitlines()[0]
+    assert first.startswith("# Convergence verdict") and "PREVIEW" in first and "no script gate" in first and "not the release verdict" in first
+    counts = dict(re.findall(r"^\| (passed|failed|skipped|absent|not applicable|not run) \| (\d+) \|", text, re.M))
+    assert counts["not run"] == "3" and counts["passed"] == "2"  # RV-001 and CT-001; three script rows are not run
+    assert re.search(r"^\| repository \|.* not run \|", text, re.M)
+    plain_run = preview_world(sub(tmp_path, "r"))
+    plain_run.run()
+    assert "not run" not in plain_run.text() and "PREVIEW" not in plain_run.text()  # a release run never says it
+    world.run("--preview", "--sample")
+    marked = world.text().splitlines()[0]
+    assert "SAMPLE" in marked and "PREVIEW" in marked  # --sample marks both
+
+
+def test_adversarial_a_row_with_a_passed_test_and_a_script_reads_not_run_and_a_failed_test_part_is_never_hidden_by_it(tmp_path):
+    rows = [("CT-001", "`tests/test_a.py::test_ok` and `scripts/ok.py`"), ("CT-002", "`tests/test_a.py::test_bad` and `scripts/ok.py`"),
+            ("CT-003", "`tests/test_a.py::test_missing` and `scripts/ok.py`"), ("CT-004", "`scripts/ok.py` and `scripts/ok.py`")]
+    cases = [case("tests/test_a.py", "test_ok"), case("tests/test_a.py", "test_bad", "failed")]
+    world = preview_world(tmp_path, cases, rows)
+    assert world.run("--preview") == 1
+    text = world.text()
+    assert [result_of(text, f"CT-00{i}") for i in (1, 2, 3, 4)] == ["not run", "failed", "absent", "not run"]
+    assert "ok.py" in rows_of(text)[("contraste", "CT-001")][1]  # the reader sees which script did not run
+
+
+def test_adversarial_a_preview_without_out_or_with_the_default_path_exits_2_and_writes_nothing(tmp_path, capsys, monkeypatch):
+    world = preview_world(tmp_path)
+    committed = world.product / CV.DEFAULT_OUT
+    committed.parent.mkdir(parents=True, exist_ok=True)
+    committed.write_text("the committed verdict\n", encoding="utf-8")
+    (committed.parent / "requirements.md").write_text(requirements([("CT-900", "`tests/test_a.py::test_ok`")]), encoding="utf-8")
+    without = [a for i, a in enumerate(world.args()) if a != "--out" and world.args()[i - 1] != "--out"]
+    assert CV.main([*without, "--preview"]) == 2
+    assert "--out" in capsys.readouterr().err
+    assert CV.main([*without, "--preview", "--out", str(committed)]) == 2
+    assert "--out" in capsys.readouterr().err
+    monkeypatch.chdir(world.product)
+    assert CV.main([*without, "--preview", "--out", str(CV.DEFAULT_OUT)]) == 2  # the same file written relatively
+    assert committed.read_text(encoding="utf-8") == "the committed verdict\n"
+    assert not world.out.exists()
+    other = world.product / "docs" / "elsewhere.md"
+    assert CV.main([*without, "--preview", "--out", str(other)]) == 3 and other.is_file()  # any other path is fine
+
+
+def test_a_preview_with_a_missing_result_file_exits_2_naming_the_file_and_the_command(tmp_path, capsys):
+    world = preview_world(tmp_path)
+    world.vitest.unlink()
+    assert world.run("--preview") == 2
+    err = capsys.readouterr().err
+    assert str(world.vitest) in err and "--reporter=json" in err and not world.out.exists()
+
+
+def test_the_same_inputs_give_the_same_bytes_twice_in_a_preview(tmp_path):
+    world = preview_world(tmp_path)
+    world.run("--preview")
+    first = world.out.read_bytes()
+    world.out.unlink()
+    done = subprocess.run([sys.executable, str(SCRIPT), *world.args("--preview")], capture_output=True, text=True, check=False)
+    assert done.returncode == 3 and world.out.read_bytes() == first
+
+
+RELEASE_RUN_DOCUMENT = """# Convergence verdict: Contraste release 1.0
+
+Verdict: **NOT CONVERGED**
+
+Run date: 2026-10-20 (from the result files).
+Device: not stated (a skip for a device precondition is then not allowed).
+Rows: 6. Generated by `scripts/convergence_verdict.py`; never edit by hand.
+
+| result | rows |
+|---|---|
+| failed | 1 |
+| absent | 1 |
+| skipped | 0 |
+| passed | 4 |
+| not applicable | 0 |
+
+| repository | passed | failed | skipped | absent | not applicable | rows |
+|---|---|---|---|---|---|---|
+| contraste | 3 | 1 | 0 | 1 | 0 | 5 |
+| riskvalidation | 1 | 0 | 0 | 0 | 0 | 1 |
+
+## Features with no requirement rows
+
+None.
+
+## Requirement IDs used by more than one feature (every row is still listed)
+
+None.
+
+## Requirements
+
+| repository | feature | id | gate | result | detail |
+|---|---|---|---|---|---|
+| contraste | f | CT-001 | `tests/test_a.py::test_ok` | passed | 1 case |
+| contraste | f | CT-002 | `tests/test_a.py::test_bad` | failed | 1 of 1 cases failed |
+| contraste | f | CT-003 | `scripts/ok.py` | passed | scripts/ok.py exit 0 |
+| contraste | f | CT-004 | `tests/test_a.py::test_ok`<br>`scripts/ok.py` | passed | 1 case |
+| contraste | f | CT-005 | `tests/test_a.py::test_missing` | absent | tests/test_a.py::test_missing is in no result file |
+| riskvalidation | e | RV-001 | tests/test_e.py::test_one | passed | 1 case |
+"""
+
+
+def test_adversarial_the_release_run_without_preview_is_byte_for_byte_the_document_it_was_before_the_preview(tmp_path):
+    """The document of this world was generated by the script before the option existed (BL-146); it must not change by a byte."""
+    rows = [("CT-001", "`tests/test_a.py::test_ok`"), ("CT-002", "`tests/test_a.py::test_bad`"), ("CT-003", "`scripts/ok.py`"),
+            ("CT-004", "`tests/test_a.py::test_ok` and `scripts/ok.py`"), ("CT-005", "`tests/test_a.py::test_missing`")]
+    world = World(tmp_path, {"f": rows}, {"e": [("RV-001", "`tests/test_e.py::test_one`")]},
+                  [case("tests/test_a.py", "test_ok"), case("tests/test_a.py", "test_bad", "failed")], [case("tests/test_e.py", "test_one")])
+    (world.product / "scripts").mkdir()
+    (world.product / "scripts" / "ok.py").write_text("import sys\nsys.exit(0)\n", encoding="utf-8")
+    assert world.run() == 1
+    assert world.out.read_bytes() == RELEASE_RUN_DOCUMENT.encode("utf-8")
