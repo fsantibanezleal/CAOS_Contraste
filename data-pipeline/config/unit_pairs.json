@@ -110,6 +110,11 @@
         "kind": "scalar",
         "unit": "defaults (count over the five-year follow-up of a vintage)",
         "group_by": "outputs.sequential.vintages[]",
+        "domain": [
+          0,
+          null
+        ],
+        "domain_reason": "A count of defaults is not negative by definition and has no upper end.",
         "slack": 9,
         "slack_reason": "The size of the miss is the case's own finding: across the committed vintages the model predicts between about a third and 2.3 times the observed defaults, which a range of one observed count on each side would call a unit error; with a slack of 9 the range reaches ten times the observed count, and a count written in another unit (percent, thousands) is two orders away."
       }
@@ -632,8 +637,8 @@
         "unit": "decimal of portfolio value (loss, positive)",
         "prediction": "outputs.conformal.rows[].series.var[]",
         "absent_ok": true,
-      "absent_reason": "A partial bake (a subset of windows or models, as the tests run) builds no wrapped forecasts and writes outputs.conformal null, which this pair then records as a missing value; a full bake always builds them, and the C11 bake itself refuses a full bake whose window has no conformal block.",
-      "reason": "The conformal-wrapped forecasts of every wrapped model; only fx-2008.json and rates-2022.json publish the realised loss, the four withheld-derived-only windows are the entries under 'withheld'; a window without the block (a partial bake) has it null and records a missing value."
+        "absent_reason": "A partial bake (a subset of windows or models, as the tests run) builds no wrapped forecasts and writes outputs.conformal null, which this pair then records as a missing value; a full bake always builds them, and the C11 bake itself refuses a full bake whose window has no conformal block.",
+        "reason": "The conformal-wrapped forecasts of every wrapped model; only fx-2008.json and rates-2022.json publish the realised loss, the four withheld-derived-only windows are the entries under 'withheld'; a window without the block (a partial bake) has it null and records a missing value."
       },
       {
         "id": "c11-conformal-es",
@@ -643,8 +648,8 @@
         "unit": "decimal of portfolio value (loss, positive)",
         "prediction": "outputs.conformal.rows[].series.es[]",
         "absent_ok": true,
-      "absent_reason": "A partial bake (a subset of windows or models, as the tests run) builds no wrapped forecasts and writes outputs.conformal null, which this pair then records as a missing value; a full bake always builds them, and the C11 bake itself refuses a full bake whose window has no conformal block.",
-      "reason": "The conformal-wrapped forecasts of every wrapped model; only fx-2008.json and rates-2022.json publish the realised loss, the four withheld-derived-only windows are the entries under 'withheld'; a window without the block (a partial bake) has it null and records a missing value."
+        "absent_reason": "A partial bake (a subset of windows or models, as the tests run) builds no wrapped forecasts and writes outputs.conformal null, which this pair then records as a missing value; a full bake always builds them, and the C11 bake itself refuses a full bake whose window has no conformal block.",
+        "reason": "The conformal-wrapped forecasts of every wrapped model; only fx-2008.json and rates-2022.json publish the realised loss, the four withheld-derived-only windows are the entries under 'withheld'; a window without the block (a partial bake) has it null and records a missing value."
       }
     ],
     "withheld": [
@@ -674,8 +679,8 @@
         "unit": "decimal of portfolio value (loss, positive)",
         "prediction": "outputs.conformal.rows[].series.var[]",
         "absent_ok": true,
-      "absent_reason": "A partial bake (a subset of windows or models, as the tests run) builds no wrapped forecasts and writes outputs.conformal null, which this pair then records as a missing value; a full bake always builds them, and the C11 bake itself refuses a full bake whose window has no conformal block.",
-      "reason": "calm-2004-06, equity-2007-09, equity-2020 and mixed-2023: the realised loss is withheld-derived-only, so the bake checks the conformal-wrapped forecasts in memory and the artifact records only the verdict."
+        "absent_reason": "A partial bake (a subset of windows or models, as the tests run) builds no wrapped forecasts and writes outputs.conformal null, which this pair then records as a missing value; a full bake always builds them, and the C11 bake itself refuses a full bake whose window has no conformal block.",
+        "reason": "calm-2004-06, equity-2007-09, equity-2020 and mixed-2023: the realised loss is withheld-derived-only, so the bake checks the conformal-wrapped forecasts in memory and the artifact records only the verdict."
       },
       {
         "id": "c11-withheld-conformal-es",
@@ -685,8 +690,8 @@
         "unit": "decimal of portfolio value (loss, positive)",
         "prediction": "outputs.conformal.rows[].series.es[]",
         "absent_ok": true,
-      "absent_reason": "A partial bake (a subset of windows or models, as the tests run) builds no wrapped forecasts and writes outputs.conformal null, which this pair then records as a missing value; a full bake always builds them, and the C11 bake itself refuses a full bake whose window has no conformal block.",
-      "reason": "calm-2004-06, equity-2007-09, equity-2020 and mixed-2023: the realised loss is withheld-derived-only, so the bake checks the conformal-wrapped forecasts in memory and the artifact records only the verdict."
+        "absent_reason": "A partial bake (a subset of windows or models, as the tests run) builds no wrapped forecasts and writes outputs.conformal null, which this pair then records as a missing value; a full bake always builds them, and the C11 bake itself refuses a full bake whose window has no conformal block.",
+        "reason": "calm-2004-06, equity-2007-09, equity-2020 and mixed-2023: the realised loss is withheld-derived-only, so the bake checks the conformal-wrapped forecasts in memory and the artifact records only the verdict."
       }
     ]
   },
@@ -909,22 +914,15 @@
         "reason": "Skips reverse-stress.json, t-copula-baseline.json and models-banco-andino.json: no backcast block."
       },
       {
-        "id": "c18-rosenberg-schuermann-low",
-        "file": "t-copula-baseline.json",
-        "prediction": "outputs.rosenberg_schuermann.case_additive_overestimate",
-        "target": "outputs.rosenberg_schuermann.published_additive_overestimate.low",
-        "kind": "scalar",
-        "unit": "relative overestimate of the additive sum over the copula capital (fraction)",
-        "reason": "Scalar against each end of the published range, not a bound: the case value is an estimate of the same quantity the paper prints as a range, and a value outside the range is a finding of the case, not a unit error; each end widens to [0, 2 x end]."
-      },
-      {
-        "id": "c18-rosenberg-schuermann-high",
+        "id": "c18-rosenberg-schuermann",
         "file": "t-copula-baseline.json",
         "prediction": "outputs.rosenberg_schuermann.case_additive_overestimate",
         "target": "outputs.rosenberg_schuermann.published_additive_overestimate.high",
         "kind": "scalar",
         "unit": "relative overestimate of the additive sum over the copula capital (fraction)",
-        "reason": "Scalar against each end of the published range, not a bound: the case value is an estimate of the same quantity the paper prints as a range, and a value outside the range is a finding of the case, not a unit error; each end widens to [0, 2 x end]."
+        "slack": 2,
+        "slack_reason": "Scalar against the high end of the published range, not a bound: the case value estimates the quantity the paper prints as a range, and a value outside the range is a finding of the case, not a unit error. With a slack of 2 the range is [-0.4, 1.2]: a negative overestimate, which a heavy-tailed copula allows, and a value several times the published one are findings the case reports, while a value written in percent is two orders away.",
+        "reason": "One pair against the high end of the published range (0.40): against the low end (0.30) a value above 0.6 or below 0 would be a unit error, which the range's own reason says it is not."
       }
     ]
   },

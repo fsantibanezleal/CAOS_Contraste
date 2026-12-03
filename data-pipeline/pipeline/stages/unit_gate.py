@@ -35,7 +35,7 @@ Violation classes (a violation is a dict, see below)
                                      in a target is left out of its range; a target of nulls only is an
                                      error (main session ruling, 2026-11-15)
 
-Target kinds (``RANGE_SLACK = 1.0``: one full range on each side; a series or scalar pair may declare ``slack`` k >= 1 with a
+Target kinds (``RANGE_SLACK = 1.0``: one full range on each side; a series or scalar pair may declare ``slack`` 1 <= k <= ``MAX_SLACK`` (10) with a
 ``slack_reason`` when k > 1, and every widening below is multiplied by k: [lo - k span, hi + k span], [t - k|t|, t + k|t|], zero_scale k times.
 A binary or bound pair refuses the key. The gate stays loose and about units: ``slack`` is for a method whose miss is the case's own finding)
     series   an observed series: [lo - span, hi + span]. A span of 0 needs the pair's ``zero_scale`` (then [lo - zs, hi + zs]).
@@ -111,6 +111,7 @@ from dataclasses import dataclass, field
 from typing import Any, Iterator
 
 RANGE_SLACK = 1.0
+MAX_SLACK = 10.0  # the widest range a pair may declare: one entry cannot switch the range rule off (E0-z G3)
 # a target "varies" and a prediction is "constant" at this fraction of their scale (Fragua's FLAT_SERIES_REL)
 FLAT_REL = 1e-6
 
@@ -199,6 +200,8 @@ def validate_pair(pair: Any) -> None:
             raise bad(f"'slack' and 'slack_reason' belong to a series or scalar pair, not to kind {kind!r}")
         if "slack" in pair and not (_number(pair["slack"]) and pair["slack"] >= 1):
             raise bad("'slack' is a finite number of at least 1")
+        if "slack" in pair and pair["slack"] > MAX_SLACK:
+            raise bad(f"'slack' is at most {MAX_SLACK:g}: a wider range stops being a check of units (a count in percent is two orders away)")
         wide = _number(pair.get("slack")) and pair["slack"] > 1
         if wide and not _text(pair.get("slack_reason")):
             raise bad("a 'slack' above 1 needs its 'slack_reason' (one sentence: why the size of the miss is not a unit error)")

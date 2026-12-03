@@ -685,7 +685,7 @@ def test_every_domain_of_the_specification_has_its_reason_and_is_a_bounded_unit(
     assert declared
     for case, p in declared:
         assert p["domain_reason"].strip().endswith("."), (case, p["id"])
-        assert p["unit"].split()[0] in ("probability", "cumulative", "share", "USD", "EUR"), (case, p["id"], p["unit"])
+        assert p["unit"].split()[0] in ("probability", "cumulative", "share", "USD", "EUR", "defaults"), (case, p["id"], p["unit"])
 
 
 def test_adversarial_ct2410_a_percent_defect_passes_when_the_domain_is_removed_and_fails_when_it_is_declared():
@@ -1350,7 +1350,7 @@ E0Y_FILE_PAIRS = {
     "c03-sequential-defaults": 5, "c11-conformal-var": 2, "c11-conformal-es": 2, "c05-golden-published": 1, "c06-term-structure-cumulative": 6, "c06-term-structure-marginal": 6, "c06-term-structure-hazard": 6,
     "c06-account-origination": 6, "c06-account-current": 6, "c08-downturn-lgd": 6,
     "c12-discounted-expected-exposure": 5, "c12-eepe": 5, "c12-cva": 5, "c12-dim": 1, "c17-capital-quantile-summary": 4,
-    "c17-calibration-fit": 4, "c18-rosenberg-schuermann-low": 1, "c18-rosenberg-schuermann-high": 1, "regulatory-official-examples": 1,
+    "c17-calibration-fit": 4, "c18-rosenberg-schuermann": 1, "regulatory-official-examples": 1,
 }
 E0Y_WITHHELD_PAIRS = {"c11-withheld-conformal-var": 4, "c11-withheld-conformal-es": 4}
 
@@ -1519,7 +1519,7 @@ def test_without_a_slack_every_pair_is_judged_exactly_as_before():
         plain = run(pair(kind=kind), doc).violations
         one = run(pair(kind=kind, slack=1), doc).violations
         assert plain == one and plain[0]["target_range"] == wide
-    assert not any("slack" in p for _, _, p in pairs_of(load_spec()) if not p["id"].startswith("c03-"))
+    assert not any("slack" in p for _, _, p in pairs_of(load_spec()) if not p["id"].startswith(("c03-", "c18-")))
 
 
 def test_the_check_units_counts_move_only_by_the_checks_of_the_c03_pair():
@@ -1740,3 +1740,59 @@ def test_the_committed_tree_keeps_its_three_by_design_advisories_and_no_blocking
                      ("c04-moodys-pd-matrices", "c17-capital-quantile-summary")}
     assert {(c, r, m) for c, r, _, m in seen} >= {("C04", "moodys.json", "d4"), ("C04", "moodys.json", "keep"),
                                                   ("C17", "xi-1-1.json", "sla_mean_corrected")}
+
+
+# ---- E0-z G3, G4, G5: the bound on the slack, the C03 count domain, the one C18 pair ---------------------------------------------------------
+
+SLACKS = {"c03-sequential-defaults": 9, "c18-rosenberg-schuermann": 2}
+
+
+def test_a_slack_above_ten_does_not_load():
+    for k in (10.0001, 11, 100, 1e12):
+        with pytest.raises(ug.UnitGateError, match="slack"):
+            ug.validate_spec({"CX": {"pairs": [_slack_pair(slack=k)]}})
+    ug.validate_spec({"CX": {"pairs": [_slack_pair(slack=10)]}})
+
+
+def test_every_pair_that_declares_a_slack_is_listed_with_its_value():
+    declared = {p["id"]: p["slack"] for _, _, p in pairs_of(load_spec()) if "slack" in p}
+    assert declared == SLACKS
+    assert all(1 < k <= 10 for k in declared.values())
+
+
+def test_the_c03_count_declares_its_domain_and_a_negative_count_is_refused():
+    spec = load_spec()
+    p = next(q for _, _, q in pairs_of(spec) if q["id"] == "c03-sequential-defaults")
+    assert p["domain"] == [0, None] and p["domain_reason"].strip() and "count" in p["domain_reason"]
+    for rel in matched_files("C03", p):
+        doc = read("C03", rel)
+        assert [v for v in ug.check_pair("C03", rel, doc, p) if v["blocking"]] == [], rel
+        negative = copy.deepcopy(doc)
+        negative["outputs"]["sequential"]["vintages"][0]["predicted_defaults"] = -1.0
+        refused = [v for v in ug.check_pair("C03", rel, negative, p) if v["blocking"]]
+        assert [(v["class"], v["element"]) for v in refused] == [(ug.CLASS_DOMAIN, 0)], rel
+
+
+def test_c18_has_one_pair_against_the_high_end_of_the_published_range():
+    spec = load_spec()
+    ids = [q["id"] for _, _, q in pairs_of(spec) if q["id"].startswith("c18-rosenberg")]
+    assert ids == ["c18-rosenberg-schuermann"]
+    p = next(q for _, _, q in pairs_of(spec) if q["id"] == ids[0])
+    assert p["target"].endswith("published_additive_overestimate.high") and p["slack"] == 2 and p["slack_reason"].strip()
+    assert "domain" not in p and p["kind"] == "scalar"
+    rel = "t-copula-baseline.json"
+    doc = read("C18", rel)
+    assert doc["outputs"]["rosenberg_schuermann"]["published_additive_overestimate"]["high"] == 0.4
+
+    def judged(value):
+        planted = copy.deepcopy(doc)
+        planted["outputs"]["rosenberg_schuermann"]["case_additive_overestimate"] = value
+        return ug.check_pair("C18", rel, planted, p)
+
+    committed_value = doc["outputs"]["rosenberg_schuermann"]["case_additive_overestimate"]
+    assert 0.33 < committed_value < 0.34 and judged(committed_value) == []
+    assert judged(-0.1) == [] and judged(-0.39) == []        # a negative overestimate, which a heavy-tailed copula allows: a finding, not a unit error
+    assert judged(1.0) == [] and judged(0.9) == []            # a value several times the published one: a finding too
+    assert [v["class"] for v in judged(-0.5)] == [ug.CLASS_OUTSIDE] and [v["class"] for v in judged(1.3)] == [ug.CLASS_OUTSIDE]
+    percent = judged(committed_value * 100)                    # a value written in percent is two orders away
+    assert [v["class"] for v in percent] == [ug.CLASS_OUTSIDE] and percent[0]["target_range"] == pytest.approx([-0.4, 1.2])
