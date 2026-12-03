@@ -22,6 +22,7 @@ import numpy as np
 from riskvalidation.irrbb import behavioural as rv_behavioural
 from riskvalidation.irrbb import slotting as rv_slotting
 
+from ...core import text as tx
 from . import assumptions as asm
 from . import targets
 

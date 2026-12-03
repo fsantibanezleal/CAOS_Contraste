@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import ast
 import re
-import tokenize
 from pathlib import Path
 
 import pytest
@@ -358,13 +357,20 @@ def test_a_spanish_text_under_the_chilean_regime_writes_the_margin_with_the_cmf_
 
 
 
-def test_every_c18_producer_module_that_uses_the_text_helpers_imports_them():
-    """The first unit wrote ``tx.percent`` in ``c18/documents.py`` without importing ``tx``: the C18 documents could not be built."""
-    for path in sorted((PIPELINE / "cases" / "c18").glob("*.py")):
+def test_every_producer_module_that_uses_the_text_helpers_imports_them():
+    """The first unit wrote ``tx.percent`` in ``c18/documents.py`` and in ``c15/book.py`` without importing ``tx``: those documents could
+    not be built (a NameError at the first bake; the tests of C18 found one, the linter the other). Every module of the pipeline that
+    reads the name binds it."""
+    offenders = []
+    for path in sorted(PIPELINE.rglob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"))
-        uses = any(isinstance(n, ast.Name) and n.id == "tx" for n in ast.walk(tree))
-        binds = any(isinstance(n, ast.ImportFrom) and any((a.asname or a.name) == "tx" for a in n.names) for n in ast.walk(tree))
-        assert not uses or binds, path.name
+        uses = any(isinstance(n, ast.Name) and n.id == "tx" and isinstance(n.ctx, ast.Load) for n in ast.walk(tree))
+        binds = (any(isinstance(n, (ast.ImportFrom, ast.Import)) and any((a.asname or a.name) == "tx" for a in n.names) for n in ast.walk(tree))
+                 or any(isinstance(n, ast.Name) and n.id == "tx" and isinstance(n.ctx, ast.Store) for n in ast.walk(tree))
+                 or any(isinstance(n, ast.arg) and n.arg == "tx" for n in ast.walk(tree)))
+        if uses and not binds:
+            offenders.append(path.relative_to(PIPELINE).as_posix())
+    assert offenders == []
 
 
 def test_the_c18_internal_capital_formula_is_the_contracts_constant_not_a_reader_text():

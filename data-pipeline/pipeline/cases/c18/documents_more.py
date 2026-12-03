@@ -33,7 +33,6 @@ def aggregation_document(core: Core) -> dict[str, Any]:
         "correlation_stress": {"pair": {"a": "market", "b": "credit", "value": 0.8}, "aggregation": stress.block},
         "copula_sensitivity": agg.copula_sensitivity(core.band_base), "rosenberg_schuermann": rs_block}
     rows = rows_of([*tests, ell, rs_test])
-    a = core.anchors
     total = base.block["headline"]["capital_clp_m"]
     impact = {
         "capital_simple_sum": {"value": total, "unit": "CLP millions", "label": T("Headline capital: the simple sum of the four marginals")},

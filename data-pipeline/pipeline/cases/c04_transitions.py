@@ -807,10 +807,12 @@ def family_findings(f: dict[str, Any], out: dict[str, Any]) -> list[dict[str, An
         # the tests in words, never their ids (R2b c05 B1: "rating.markov_order" in both languages)
         over_en = ", ".join(TEST_WORDS.get(t, (t, t))[0] for t in over)
         over_es = ", ".join(TEST_WORDS.get(t, (t, t))[1] for t in over)
+        hold_en = "all hold their size at 5\u00a0%"
+        hold_es = "todas mantienen su tamaño al 5\u00a0%"
         res.append({"id": "F-SIZE", "severity": "S2" if over else "S4", "status": "open" if over else "closed",
                     "evidence": [f"rate:{s['key']}" for s in nulls],
-                    "title": _t(f"The four transition tests on the S&P-like chain: {'above their size bound: ' + over_en if over else 'all hold their size at 5\u00a0%'} ({reps} repetitions)",
-                                f"Las cuatro pruebas de transición en la cadena como la de S&P: {'sobre su cota de tamaño: ' + over_es if over else 'todas mantienen su tamaño al 5 %'} ({reps} repeticiones)")})
+                    "title": _t(f"The four transition tests on the S&P-like chain: {'above their size bound: ' + over_en if over else hold_en} ({reps} repetitions)",
+                                f"Las cuatro pruebas de transición en la cadena como la de S&P: {'sobre su cota de tamaño: ' + over_es if over else hold_es} ({reps} repeticiones)")})
         forms = {s["key"].rsplit("-", 1)[1]: s for s in out["simulations"] if s["key"].startswith("rating.markov_order@form-")}
         if set(forms) == {"chi2", "lr"}:
             def _holds(s: dict[str, Any]) -> bool:

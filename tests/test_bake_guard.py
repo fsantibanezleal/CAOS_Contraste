@@ -15,7 +15,6 @@ import pytest
 from pipeline import pipeline as pl
 from pipeline.core.schemas import SchemaViolation
 from pipeline.stages import export as ex
-from pipeline.stages import unit_gate as ug
 
 ROOT = pathlib.Path(ex.__file__).resolve().parents[3]
 DERIVED = ROOT / "data" / "derived"
