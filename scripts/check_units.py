@@ -134,7 +134,7 @@ def main() -> int:
                 units = (read_json(manifest_path).get("contract") or {}).get("units")
                 verdict = units.get("withheld") if isinstance(units, dict) else None
             if verdict is None:
-                extra = f"; withheld {len(entry['withheld'])} pair(s): no verdict recorded in the manifest (a manifest baked before the gate has none; the 1.02.000 re-bake writes it)"
+                extra = f"; withheld {len(entry['withheld'])} pair(s): no verdict recorded in the manifest (a manifest baked before the gate has none; the release re-bake writes it)"
             else:
                 extra = f"; withheld {len(entry['withheld'])} pair(s): verdict recorded in the manifest"
                 for where, value in recorded_violations(verdict, f"{case} manifest contract.units.withheld"):
