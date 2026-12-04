@@ -98,8 +98,8 @@
   <text class="lb lg" x="439.6" y="406">Stressed EEPE (without the factor 1.4)</text>
   <rect class="fs3" x="74" y="416" width="22" height="9"/>
   <text class="lb lg" x="102" y="424">BA-CVA capital</text>
-  <text class="cp" x="74" y="461">Source: data/derived/C12/netting-set.json, sha256 1b6c5e4e50eb</text>
-  <text class="cp" x="74" y="475">Source: data/derived/C12/csa-mpor-10d.json, sha256 19609e6af412</text>
-  <text class="cp" x="74" y="489">Source: data/derived/C12/csa-mpor-20d.json, sha256 3ae8131d5c64</text>
-  <text class="cp" x="74" y="503">Source: data/derived/C12/with-im.json, sha256 28a16606f35d</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C12/netting-set.json, sha256 f310d252f53f</text>
+  <text class="cp" x="74" y="475">Source: data/derived/C12/csa-mpor-10d.json, sha256 b12bdce170d7</text>
+  <text class="cp" x="74" y="489">Source: data/derived/C12/csa-mpor-20d.json, sha256 e220d03ac7bd</text>
+  <text class="cp" x="74" y="503">Source: data/derived/C12/with-im.json, sha256 6994e912d209</text>
 </svg>

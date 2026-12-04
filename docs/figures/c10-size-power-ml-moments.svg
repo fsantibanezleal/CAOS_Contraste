@@ -144,6 +144,6 @@
   <text class="lb lg" x="393.4" y="406">ML, 40 years</text>
   <line class="ls3" stroke-width="2" stroke-dasharray="8 3 2 3" x1="494.6" y1="402" x2="516.6" y2="402"/>
   <text class="lb lg" x="522.6" y="406">Moments, 40 years</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C10/grid-22.json, sha256 e3a0e663f2c1</text>
-  <text class="cp" x="74" y="457">Source: data/derived/C10/grid-40.json, sha256 e91396c65936</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C10/grid-22.json, sha256 0885d5070d34</text>
+  <text class="cp" x="74" y="457">Source: data/derived/C10/grid-40.json, sha256 ce8604cf1d2a</text>
 </svg>

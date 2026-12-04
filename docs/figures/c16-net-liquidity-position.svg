@@ -87,7 +87,7 @@
   <text class="lb lg" x="231.2" y="406">LiST Extreme</text>
   <line class="ls2" stroke-width="2" stroke-dasharray="2 3" x1="332.4" y1="402" x2="354.4" y2="402"/>
   <text class="lb lg" x="360.4" y="406">Adverse, held-to-maturity at fair value</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C16/list-adverse.json, sha256 143fe007ad50</text>
-  <text class="cp" x="74" y="457">Source: data/derived/C16/list-extreme.json, sha256 bb29e242f80c</text>
-  <text class="cp" x="74" y="471">Source: data/derived/C16/htm-losses.json, sha256 5e1aba830fdc</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C16/list-adverse.json, sha256 5e618aab8839</text>
+  <text class="cp" x="74" y="457">Source: data/derived/C16/list-extreme.json, sha256 4d7088e18811</text>
+  <text class="cp" x="74" y="471">Source: data/derived/C16/htm-losses.json, sha256 5c7be7ca9f8c</text>
 </svg>

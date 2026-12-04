@@ -121,5 +121,5 @@
   <text class="lb lg" x="555.6" y="406">Fitted 99% quantile</text>
   <line class="rf" style="stroke-dasharray: 1.5 3" x1="74" y1="420" x2="96" y2="420"/>
   <text class="lb lg" x="102" y="424">Fitted 99.9% quantile</text>
-  <text class="cp" x="74" y="461">Source: data/derived/C10/other-consumer.json, sha256 fa95cf4f8fa4</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C10/other-consumer.json, sha256 294f1e93e49d</text>
 </svg>

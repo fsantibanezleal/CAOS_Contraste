@@ -127,5 +127,5 @@
   <text class="lb lg" x="102" y="424">PC-Hazard, with its Vasicek band</text>
   <line class="ls4" stroke-width="2" stroke-dasharray="12 4" x1="335.2" y1="420" x2="357.2" y2="420"/>
   <text class="lb lg" x="363.2" y="424">Observed (Kaplan-Meier)</text>
-  <text class="cp" x="74" y="461">Source: data/derived/C06/rd-2010-12.json, sha256 c8af56cf4b6a</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C06/rd-2010-12.json, sha256 9da2f3ea2f5e</text>
 </svg>

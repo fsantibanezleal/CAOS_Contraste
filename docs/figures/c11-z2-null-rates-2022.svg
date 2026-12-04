@@ -110,5 +110,5 @@
   <text class="lb lg" x="413.2" y="406">5% critical value</text>
   <line class="rf" style="stroke-dasharray: 1.5 3" x1="74" y1="420" x2="96" y2="420"/>
   <text class="lb lg" x="102" y="424">0.01% critical value</text>
-  <text class="cp" x="74" y="461">Source: data/derived/C11/rates-2022.json, sha256 2873ac623780</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C11/rates-2022.json, sha256 9a3c72c1ec5c</text>
 </svg>

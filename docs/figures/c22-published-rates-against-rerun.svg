@@ -289,6 +289,6 @@
   <text class="lb lg" x="389.6" y="406">Yurdakul and Naranjo Table 4 (54 cells)</text>
   <line class="rf" x1="74" y1="420" x2="96" y2="420"/>
   <text class="lb lg" x="102" y="424">Rerun equals the print</text>
-  <text class="cp" x="74" y="461">Source: data/derived/C22/clustering.json, sha256 1d7c3f0e690b</text>
-  <text class="cp" x="74" y="475">Source: data/derived/C22/drift.json, sha256 8308c01b2c20</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C22/clustering.json, sha256 eb8dfb8ee099</text>
+  <text class="cp" x="74" y="475">Source: data/derived/C22/drift.json, sha256 a74dbeca3e92</text>
 </svg>

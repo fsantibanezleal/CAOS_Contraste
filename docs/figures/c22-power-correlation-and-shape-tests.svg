@@ -135,5 +135,5 @@
   <text class="lb lg" x="290.6" y="424">Traffic lights, exact</text>
   <line class="rf" x1="451.2" y1="420" x2="473.2" y2="420"/>
   <text class="lb lg" x="479.2" y="424">Nominal level 0.05</text>
-  <text class="cp" x="74" y="461">Source: data/derived/C22/miscalibration.json, sha256 6eaf8ed43a59</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C22/miscalibration.json, sha256 d481730aefed</text>
 </svg>

@@ -100,8 +100,8 @@
   <text class="lb lg" x="290.6" y="406">Splice</text>
   <line class="rf" x1="352.2" y1="402" x2="374.2" y2="402"/>
   <text class="lb lg" x="380.2" y="406">True quantile (ratio 1)</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C17/xi-0-6.json, sha256 7e20727eb001</text>
-  <text class="cp" x="74" y="457">Source: data/derived/C17/xi-0-8.json, sha256 6037b2e22b88</text>
-  <text class="cp" x="74" y="471">Source: data/derived/C17/xi-0-96.json, sha256 defb5faa01d4</text>
-  <text class="cp" x="74" y="485">Source: data/derived/C17/xi-1-1.json, sha256 9bb2e1ca3dda</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C17/xi-0-6.json, sha256 d23112b39be3</text>
+  <text class="cp" x="74" y="457">Source: data/derived/C17/xi-0-8.json, sha256 4dd2793830c5</text>
+  <text class="cp" x="74" y="471">Source: data/derived/C17/xi-0-96.json, sha256 35433e4f17de</text>
+  <text class="cp" x="74" y="485">Source: data/derived/C17/xi-1-1.json, sha256 714728c3a192</text>
 </svg>

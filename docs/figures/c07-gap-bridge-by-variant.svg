@@ -116,10 +116,10 @@
   <text class="lb lg" x="402.8" y="437">Discounting at the effective rate</text>
   <rect class="fs4" x="74" y="447" width="22" height="9"/>
   <text class="lb lg" x="102" y="455">IFRS 9 overlays</text>
-  <text class="cp" x="74" y="492">Source: data/derived/C07/base.json, sha256 ccd9b1469409</text>
-  <text class="cp" x="74" y="506">Source: data/derived/C07/recession.json, sha256 bd0d4d678b46</text>
-  <text class="cp" x="74" y="520">Source: data/derived/C07/consumer-arrears-shock.json, sha256 451c119e1174</text>
-  <text class="cp" x="74" y="534">Source: data/derived/C07/house-price-fall.json, sha256 d45f0e7920c5</text>
-  <text class="cp" x="74" y="548">Source: data/derived/C07/uf-inflation-spike.json, sha256 400ea779ffba</text>
-  <text class="cp" x="74" y="562">Source: data/derived/C07/combined-severe.json, sha256 ed409cf71c76</text>
+  <text class="cp" x="74" y="492">Source: data/derived/C07/base.json, sha256 28b318c0b35b</text>
+  <text class="cp" x="74" y="506">Source: data/derived/C07/recession.json, sha256 ecd113eaa5d4</text>
+  <text class="cp" x="74" y="520">Source: data/derived/C07/consumer-arrears-shock.json, sha256 6329a504b5a7</text>
+  <text class="cp" x="74" y="534">Source: data/derived/C07/house-price-fall.json, sha256 f2a5d3e2513d</text>
+  <text class="cp" x="74" y="548">Source: data/derived/C07/uf-inflation-spike.json, sha256 9280cd497fe4</text>
+  <text class="cp" x="74" y="562">Source: data/derived/C07/combined-severe.json, sha256 4dc75639a810</text>
 </svg>

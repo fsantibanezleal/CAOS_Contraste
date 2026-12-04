@@ -249,5 +249,5 @@
   <text class="lb lg" x="492.4" y="406">Cox</text>
   <line class="ls3" stroke-width="2" stroke-dasharray="8 3 2 3" x1="534.2" y1="402" x2="556.2" y2="402"/>
   <text class="lb lg" x="562.2" y="406">PC-Hazard</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C06/models-rd-2010-12.json, sha256 8496b38fb19d</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C06/models-rd-2010-12.json, sha256 d680cbed0e48</text>
 </svg>

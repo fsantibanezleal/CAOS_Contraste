@@ -1,11 +1,11 @@
 {
- "engine_commit": "682adeaf8e247cdf306dc666948b3b7e800468bf",
+ "engine_commit": "8885b7ad7b29baebdbf54edd74e13f797aad209b",
  "cases": {
   "C01": {
    "fit_id": "german",
    "manifest": {
     "path": "data/derived/manifests/C01.json",
-    "sha256": "6795e2068a5d94d3c3e0dc7c356a8f923d95663f940127b32f25b028fb2d160a",
+    "sha256": "1a8627b46ebf1375fc4eb957d04acdf2890c2349565d383b40d33756511c58eb",
     "title": {
      "en": "Retail cards PD: champion vs challenger",
      "es": "PD de tarjetas: campeón vs retador"
@@ -26,9 +26,9 @@
    },
    "models_document": {
     "path": "data/derived/C01/models-german.json",
-    "sha256": "bcdf1a6734732bc5a158a348c720762a7edc2d047c2018fcc47c1d575f584baa",
-    "code_version": "1.00.001",
-    "riskvalidation_version": "1.1.0",
+    "sha256": "e57a117cb50cb82f62996c9af51a45dc32e045e73f841797c03baba3cb710f93",
+    "code_version": "1.01.001",
+    "riskvalidation_version": "1.5.1",
     "truth_status": "real-outcomes",
     "models": [
      {
@@ -118,9 +118,9 @@
     {
      "variant_id": "german-twin",
      "path": "data/derived/C01/german-twin.json",
-     "sha256": "1132cf1a8a4b559f906e7270218759f56c56b79a91dc6c8ea588229e4b2a5bb8",
-     "code_version": "1.00.001",
-     "riskvalidation_version": "1.1.0",
+     "sha256": "95c576c3fe446121dacf9ef0d9365e93f8c0df456b25772b7ce9055245284b87",
+     "code_version": "1.01.001",
+     "riskvalidation_version": "1.5.1",
      "sources": [
       "uci-german"
      ],
@@ -3385,9 +3385,9 @@
     "data/derived/C01/models-german.json#/model/7/engine": "tabpfn",
     "data/derived/C01/models-german.json#/model/7/family": "pd-scoring",
     "data/derived/C01/models-german.json#/model/7/rung": "P5",
-    "data/derived/C01/models-german.json#/provenance/code_version": "1.00.001",
+    "data/derived/C01/models-german.json#/provenance/code_version": "1.01.001",
     "data/derived/C01/models-german.json#/provenance/generators": [],
-    "data/derived/C01/models-german.json#/provenance/riskvalidation_version": "1.1.0",
+    "data/derived/C01/models-german.json#/provenance/riskvalidation_version": "1.5.1",
     "data/derived/manifests/C01.json#/question": {
      "en": "Does a monotone WoE scorecard match the challengers the literature says can beat it, once calibration is required, and what do the validation tests say when the population shifts?",
      "es": "¿Iguala una tarjeta de puntuación WoE monótona a los retadores que según la literatura pueden superarla, cuando se exige calibración, y qué dicen las pruebas de validación cuando la población cambia?"
@@ -3441,7 +3441,7 @@
    "fit_id": "banco-andino",
    "manifest": {
     "path": "data/derived/manifests/C07.json",
-    "sha256": "4081da9d25e53f5350d4e8039cb4fe5cf359beecbcefadf927ef4012821b1c5b",
+    "sha256": "f98220b4c1d6a37f5a010caca17b121e080a157b14ca0ee25cfa3050ba4640c6",
     "title": {
      "en": "Chile provisions trilogy: CMF B-1 vs IFRS 9 vs BdE Annex 9",
      "es": "Trilogía de provisiones en Chile: CMF B-1 vs IFRS 9 vs Anejo 9 del BdE"
@@ -3459,9 +3459,9 @@
    },
    "models_document": {
     "path": "data/derived/C07/models-banco-andino.json",
-    "sha256": "81895507235ae51f458efe72777a280f40efa597e9c0baf43a309a388ee5d954",
-    "code_version": "1.00.000",
-    "riskvalidation_version": "1.1.0",
+    "sha256": "46650ab93b096f5cf7733e1b3f79babfee0a503babca9662c3d337a4541baadf",
+    "code_version": "1.01.001",
+    "riskvalidation_version": "1.5.1",
     "truth_status": "synthetic-calibrated",
     "models": [
      {
@@ -3511,9 +3511,9 @@
     {
      "variant_id": "base",
      "path": "data/derived/C07/base.json",
-     "sha256": "ccd9b1469409d79e62a2ac299190180cece3d3e634f93018af73a0fc9d39aace",
-     "code_version": "1.00.000",
-     "riskvalidation_version": "1.1.0",
+     "sha256": "28b318c0b35b4814e3d50df5a6b63e7ea6d5dead21ec6495a6f722b9fe80e6a4",
+     "code_version": "1.01.001",
+     "riskvalidation_version": "1.5.1",
      "sources": [],
      "findings": [
       {
@@ -3524,7 +3524,7 @@
         "ifrs9.scenario_sensitivity@IFRS9-ecl"
        ],
        "title": {
-        "en": "On one portfolio the IFRS 9 total is 64% of the CMF B-1 total (gap -54.4 CLP bn) and BdE Annex 9 is 52%",
+        "en": "On one portfolio the IFRS 9 total is 64 % of the CMF B-1 total (gap -54.4 CLP bn) and BdE Annex 9 is 52 %",
         "es": "Sobre una misma cartera el total IFRS 9 es 64 % del total CMF B-1 (brecha -54,4 mil millones CLP) y el Anejo 9 del BdE es 52 %"
        }
       },
@@ -3536,7 +3536,7 @@
         "ifrs9.scenario_sensitivity@IFRS9-ecl"
        ],
        "title": {
-        "en": "The weighted ECL exceeds the ECL at the mean scenario path by 7.4%",
+        "en": "The weighted ECL exceeds the ECL at the mean scenario path by 7.4 %",
         "es": "La PCE ponderada supera a la PCE en la trayectoria media de escenarios en 7,4 %"
        }
       },
@@ -3548,7 +3548,7 @@
         "ifrs9.overlay_diagnostics@IFRS9-ecl"
        ],
        "title": {
-        "en": "Overlays are 0.33% of the IFRS 9 allowance, each a separate line",
+        "en": "Overlays are 0.33 % of the IFRS 9 allowance, each a separate line",
         "es": "Los ajustes posmodelo son 0,33 % de la provisión IFRS 9, cada uno en una línea separada"
        }
       },
@@ -3560,7 +3560,7 @@
         "design:b1-minimum-normal-individual"
        ],
        "title": {
-        "en": "The 0.50% minimum on the individually assessed normal portfolio is not binding (top-up 0.0 CLP million)",
+        "en": "The 0.50 % minimum on the individually assessed normal portfolio is not binding (top-up 0.0 CLP million)",
         "es": "El mínimo de 0,50 % de la cartera normal de evaluación individual no es vinculante (complemento 0,0 millones CLP)"
        }
       },
@@ -3572,7 +3572,7 @@
         "ifrs9.sicr_effectiveness@IFRS9-ecl"
        ],
        "title": {
-        "en": "Stage 2 defaults 3.0 times as often as Stage 1 in the generator's realised outcomes, but 86% of Stage 3 entries come directly from Stage 1 (amber)",
+        "en": "Stage 2 defaults 3.0 times as often as Stage 1 in the generator's realised outcomes, but 86 % of Stage 3 entries come directly from Stage 1 (amber)",
         "es": "La Etapa 2 incumple 3,0 veces más que la Etapa 1 en los resultados realizados del generador, pero el 86 % de las entradas a Etapa 3 viene directo de la Etapa 1 (ámbar)"
        }
       }
@@ -3770,9 +3770,9 @@
     {
      "variant_id": "combined-severe",
      "path": "data/derived/C07/combined-severe.json",
-     "sha256": "ed409cf71c76126873b7c6938ce517b007a25dfcd14320a3201cf84b4bb586df",
-     "code_version": "1.00.000",
-     "riskvalidation_version": "1.1.0",
+     "sha256": "4dc75639a81036b0b3f0c02c791d7056b27040daef57b7f232f19285c2a1d11e",
+     "code_version": "1.01.001",
+     "riskvalidation_version": "1.5.1",
      "sources": [],
      "findings": [
       {
@@ -3783,7 +3783,7 @@
         "ifrs9.scenario_sensitivity@IFRS9-ecl"
        ],
        "title": {
-        "en": "On one portfolio the IFRS 9 total is 119% of the CMF B-1 total (gap 52.0 CLP bn) and BdE Annex 9 is 69%",
+        "en": "On one portfolio the IFRS 9 total is 119 % of the CMF B-1 total (gap 52.0 CLP bn) and BdE Annex 9 is 69 %",
         "es": "Sobre una misma cartera el total IFRS 9 es 119 % del total CMF B-1 (brecha 52,0 mil millones CLP) y el Anejo 9 del BdE es 69 %"
        }
       },
@@ -3795,7 +3795,7 @@
         "ifrs9.scenario_sensitivity@IFRS9-ecl"
        ],
        "title": {
-        "en": "The weighted ECL exceeds the ECL at the mean scenario path by 6.3%",
+        "en": "The weighted ECL exceeds the ECL at the mean scenario path by 6.3 %",
         "es": "La PCE ponderada supera a la PCE en la trayectoria media de escenarios en 6,3 %"
        }
       },
@@ -3807,7 +3807,7 @@
         "ifrs9.overlay_diagnostics@IFRS9-ecl"
        ],
        "title": {
-        "en": "Overlays are 0.10% of the IFRS 9 allowance, each a separate line",
+        "en": "Overlays are 0.10 % of the IFRS 9 allowance, each a separate line",
         "es": "Los ajustes posmodelo son 0,10 % de la provisión IFRS 9, cada uno en una línea separada"
        }
       },
@@ -3819,7 +3819,7 @@
         "design:b1-minimum-normal-individual"
        ],
        "title": {
-        "en": "The 0.50% minimum on the individually assessed normal portfolio is not binding (top-up 0.0 CLP million)",
+        "en": "The 0.50 % minimum on the individually assessed normal portfolio is not binding (top-up 0.0 CLP million)",
         "es": "El mínimo de 0,50 % de la cartera normal de evaluación individual no es vinculante (complemento 0,0 millones CLP)"
        }
       }
@@ -3929,9 +3929,9 @@
     {
      "variant_id": "consumer-arrears-shock",
      "path": "data/derived/C07/consumer-arrears-shock.json",
-     "sha256": "451c119e11746cd0882bc7078a761184d4ce6d5a7fbff9b8d57f4a2c6672356b",
-     "code_version": "1.00.000",
-     "riskvalidation_version": "1.1.0",
+     "sha256": "6329a504b5a77cc4292eb28d9ee81d020882487a47d1a167e09d69937eceb710",
+     "code_version": "1.01.001",
+     "riskvalidation_version": "1.5.1",
      "sources": [],
      "findings": [
       {
@@ -3942,7 +3942,7 @@
         "ifrs9.scenario_sensitivity@IFRS9-ecl"
        ],
        "title": {
-        "en": "On one portfolio the IFRS 9 total is 71% of the CMF B-1 total (gap -52.4 CLP bn) and BdE Annex 9 is 54%",
+        "en": "On one portfolio the IFRS 9 total is 71 % of the CMF B-1 total (gap -52.4 CLP bn) and BdE Annex 9 is 54 %",
         "es": "Sobre una misma cartera el total IFRS 9 es 71 % del total CMF B-1 (brecha -52,4 mil millones CLP) y el Anejo 9 del BdE es 54 %"
        }
       },
@@ -3954,7 +3954,7 @@
         "ifrs9.scenario_sensitivity@IFRS9-ecl"
        ],
        "title": {
-        "en": "The weighted ECL exceeds the ECL at the mean scenario path by 6.6%",
+        "en": "The weighted ECL exceeds the ECL at the mean scenario path by 6.6 %",
         "es": "La PCE ponderada supera a la PCE en la trayectoria media de escenarios en 6,6 %"
        }
       },
@@ -3966,7 +3966,7 @@
         "ifrs9.overlay_diagnostics@IFRS9-ecl"
        ],
        "title": {
-        "en": "Overlays are 0.26% of the IFRS 9 allowance, each a separate line",
+        "en": "Overlays are 0.26 % of the IFRS 9 allowance, each a separate line",
         "es": "Los ajustes posmodelo son 0,26 % de la provisión IFRS 9, cada uno en una línea separada"
        }
       },
@@ -3978,7 +3978,7 @@
         "design:b1-minimum-normal-individual"
        ],
        "title": {
-        "en": "The 0.50% minimum on the individually assessed normal portfolio is not binding (top-up 0.0 CLP million)",
+        "en": "The 0.50 % minimum on the individually assessed normal portfolio is not binding (top-up 0.0 CLP million)",
         "es": "El mínimo de 0,50 % de la cartera normal de evaluación individual no es vinculante (complemento 0,0 millones CLP)"
        }
       },
@@ -3990,7 +3990,7 @@
         "ifrs9.sicr_effectiveness@IFRS9-ecl"
        ],
        "title": {
-        "en": "Stage 2 defaults 2.7 times as often as Stage 1 in the generator's realised outcomes, but 80% of Stage 3 entries come directly from Stage 1 (amber)",
+        "en": "Stage 2 defaults 2.7 times as often as Stage 1 in the generator's realised outcomes, but 80 % of Stage 3 entries come directly from Stage 1 (amber)",
         "es": "La Etapa 2 incumple 2,7 veces más que la Etapa 1 en los resultados realizados del generador, pero el 80 % de las entradas a Etapa 3 viene directo de la Etapa 1 (ámbar)"
        }
       }
@@ -4100,9 +4100,9 @@
     {
      "variant_id": "house-price-fall",
      "path": "data/derived/C07/house-price-fall.json",
-     "sha256": "d45f0e7920c5ad7160cec1ec843dfe5e85eb31b252764afdb7d062fcaf4b9004",
-     "code_version": "1.00.000",
-     "riskvalidation_version": "1.1.0",
+     "sha256": "f2a5d3e2513d40cc014f9f3da23085a0f3cb1249cc79d532b69bdac7b8b080ee",
+     "code_version": "1.01.001",
+     "riskvalidation_version": "1.5.1",
      "sources": [],
      "findings": [
       {
@@ -4113,7 +4113,7 @@
         "ifrs9.scenario_sensitivity@IFRS9-ecl"
        ],
        "title": {
-        "en": "On one portfolio the IFRS 9 total is 76% of the CMF B-1 total (gap -40.0 CLP bn) and BdE Annex 9 is 56%",
+        "en": "On one portfolio the IFRS 9 total is 76 % of the CMF B-1 total (gap -40.0 CLP bn) and BdE Annex 9 is 56 %",
         "es": "Sobre una misma cartera el total IFRS 9 es 76 % del total CMF B-1 (brecha -40,0 mil millones CLP) y el Anejo 9 del BdE es 56 %"
        }
       },
@@ -4125,7 +4125,7 @@
         "ifrs9.scenario_sensitivity@IFRS9-ecl"
        ],
        "title": {
-        "en": "The weighted ECL exceeds the ECL at the mean scenario path by 7.8%",
+        "en": "The weighted ECL exceeds the ECL at the mean scenario path by 7.8 %",
         "es": "La PCE ponderada supera a la PCE en la trayectoria media de escenarios en 7,8 %"
        }
       },
@@ -4137,7 +4137,7 @@
         "ifrs9.overlay_diagnostics@IFRS9-ecl"
        ],
        "title": {
-        "en": "Overlays are 0.25% of the IFRS 9 allowance, each a separate line",
+        "en": "Overlays are 0.25 % of the IFRS 9 allowance, each a separate line",
         "es": "Los ajustes posmodelo son 0,25 % de la provisión IFRS 9, cada uno en una línea separada"
        }
       },
@@ -4149,7 +4149,7 @@
         "design:b1-minimum-normal-individual"
        ],
        "title": {
-        "en": "The 0.50% minimum on the individually assessed normal portfolio is not binding (top-up 0.0 CLP million)",
+        "en": "The 0.50 % minimum on the individually assessed normal portfolio is not binding (top-up 0.0 CLP million)",
         "es": "El mínimo de 0,50 % de la cartera normal de evaluación individual no es vinculante (complemento 0,0 millones CLP)"
        }
       },
@@ -4161,7 +4161,7 @@
         "ifrs9.sicr_effectiveness@IFRS9-ecl"
        ],
        "title": {
-        "en": "Stage 2 defaults 2.9 times as often as Stage 1 in the generator's realised outcomes, but 79% of Stage 3 entries come directly from Stage 1 (amber)",
+        "en": "Stage 2 defaults 2.9 times as often as Stage 1 in the generator's realised outcomes, but 79 % of Stage 3 entries come directly from Stage 1 (amber)",
         "es": "La Etapa 2 incumple 2,9 veces más que la Etapa 1 en los resultados realizados del generador, pero el 79 % de las entradas a Etapa 3 viene directo de la Etapa 1 (ámbar)"
        }
       }
@@ -4271,9 +4271,9 @@
     {
      "variant_id": "recession",
      "path": "data/derived/C07/recession.json",
-     "sha256": "bd0d4d678b461c774dd9a0839651822ece391bc7414809e982616542c3149f0a",
-     "code_version": "1.00.000",
-     "riskvalidation_version": "1.1.0",
+     "sha256": "ecd113eaa5d4ce4a4c0c42ad8fc83b308723ba4280eddd5ac2e9e79491f54d52",
+     "code_version": "1.01.001",
+     "riskvalidation_version": "1.5.1",
      "sources": [],
      "findings": [
       {
@@ -4284,7 +4284,7 @@
         "ifrs9.scenario_sensitivity@IFRS9-ecl"
        ],
        "title": {
-        "en": "On one portfolio the IFRS 9 total is 86% of the CMF B-1 total (gap -27.7 CLP bn) and BdE Annex 9 is 59%",
+        "en": "On one portfolio the IFRS 9 total is 86 % of the CMF B-1 total (gap -27.7 CLP bn) and BdE Annex 9 is 59 %",
         "es": "Sobre una misma cartera el total IFRS 9 es 86 % del total CMF B-1 (brecha -27,7 mil millones CLP) y el Anejo 9 del BdE es 59 %"
        }
       },
@@ -4296,7 +4296,7 @@
         "ifrs9.scenario_sensitivity@IFRS9-ecl"
        ],
        "title": {
-        "en": "The weighted ECL exceeds the ECL at the mean scenario path by 7.3%",
+        "en": "The weighted ECL exceeds the ECL at the mean scenario path by 7.3 %",
         "es": "La PCE ponderada supera a la PCE en la trayectoria media de escenarios en 7,3 %"
        }
       },
@@ -4308,7 +4308,7 @@
         "ifrs9.overlay_diagnostics@IFRS9-ecl"
        ],
        "title": {
-        "en": "Overlays are 0.19% of the IFRS 9 allowance, each a separate line",
+        "en": "Overlays are 0.19 % of the IFRS 9 allowance, each a separate line",
         "es": "Los ajustes posmodelo son 0,19 % de la provisión IFRS 9, cada uno en una línea separada"
        }
       },
@@ -4320,7 +4320,7 @@
         "design:b1-minimum-normal-individual"
        ],
        "title": {
-        "en": "The 0.50% minimum on the individually assessed normal portfolio is not binding (top-up 0.0 CLP million)",
+        "en": "The 0.50 % minimum on the individually assessed normal portfolio is not binding (top-up 0.0 CLP million)",
         "es": "El mínimo de 0,50 % de la cartera normal de evaluación individual no es vinculante (complemento 0,0 millones CLP)"
        }
       },
@@ -4332,7 +4332,7 @@
         "ifrs9.sicr_effectiveness@IFRS9-ecl"
        ],
        "title": {
-        "en": "Stage 2 defaults 2.2 times as often as Stage 1 in the generator's realised outcomes, but 58% of Stage 3 entries come directly from Stage 1 (amber)",
+        "en": "Stage 2 defaults 2.2 times as often as Stage 1 in the generator's realised outcomes, but 58 % of Stage 3 entries come directly from Stage 1 (amber)",
         "es": "La Etapa 2 incumple 2,2 veces más que la Etapa 1 en los resultados realizados del generador, pero el 58 % de las entradas a Etapa 3 viene directo de la Etapa 1 (ámbar)"
        }
       }
@@ -4442,9 +4442,9 @@
     {
      "variant_id": "uf-inflation-spike",
      "path": "data/derived/C07/uf-inflation-spike.json",
-     "sha256": "400ea779ffba2d7c8355a0fbca7315379defb680ab1e2e40990772fca98221a1",
-     "code_version": "1.00.000",
-     "riskvalidation_version": "1.1.0",
+     "sha256": "9280cd497fe49dd6064cab8f9ba1d0986f260c63eff491c251c9aca6f6b21fa9",
+     "code_version": "1.01.001",
+     "riskvalidation_version": "1.5.1",
      "sources": [],
      "findings": [
       {
@@ -4455,7 +4455,7 @@
         "ifrs9.scenario_sensitivity@IFRS9-ecl"
        ],
        "title": {
-        "en": "On one portfolio the IFRS 9 total is 70% of the CMF B-1 total (gap -49.5 CLP bn) and BdE Annex 9 is 51%",
+        "en": "On one portfolio the IFRS 9 total is 70 % of the CMF B-1 total (gap -49.5 CLP bn) and BdE Annex 9 is 51 %",
         "es": "Sobre una misma cartera el total IFRS 9 es 70 % del total CMF B-1 (brecha -49,5 mil millones CLP) y el Anejo 9 del BdE es 51 %"
        }
       },
@@ -4467,7 +4467,7 @@
         "ifrs9.scenario_sensitivity@IFRS9-ecl"
        ],
        "title": {
-        "en": "The weighted ECL exceeds the ECL at the mean scenario path by 7.1%",
+        "en": "The weighted ECL exceeds the ECL at the mean scenario path by 7.1 %",
         "es": "La PCE ponderada supera a la PCE en la trayectoria media de escenarios en 7,1 %"
        }
       },
@@ -4479,7 +4479,7 @@
         "ifrs9.overlay_diagnostics@IFRS9-ecl"
        ],
        "title": {
-        "en": "Overlays are 0.28% of the IFRS 9 allowance, each a separate line",
+        "en": "Overlays are 0.28 % of the IFRS 9 allowance, each a separate line",
         "es": "Los ajustes posmodelo son 0,28 % de la provisión IFRS 9, cada uno en una línea separada"
        }
       },
@@ -4491,7 +4491,7 @@
         "design:b1-minimum-normal-individual"
        ],
        "title": {
-        "en": "The 0.50% minimum on the individually assessed normal portfolio is not binding (top-up 0.0 CLP million)",
+        "en": "The 0.50 % minimum on the individually assessed normal portfolio is not binding (top-up 0.0 CLP million)",
         "es": "El mínimo de 0,50 % de la cartera normal de evaluación individual no es vinculante (complemento 0,0 millones CLP)"
        }
       },
@@ -4503,7 +4503,7 @@
         "ifrs9.sicr_effectiveness@IFRS9-ecl"
        ],
        "title": {
-        "en": "Stage 2 defaults 3.0 times as often as Stage 1 in the generator's realised outcomes, but 81% of Stage 3 entries come directly from Stage 1 (amber)",
+        "en": "Stage 2 defaults 3.0 times as often as Stage 1 in the generator's realised outcomes, but 81 % of Stage 3 entries come directly from Stage 1 (amber)",
         "es": "La Etapa 2 incumple 3,0 veces más que la Etapa 1 en los resultados realizados del generador, pero el 81 % de las entradas a Etapa 3 viene directo de la Etapa 1 (ámbar)"
        }
       }
@@ -4672,11 +4672,11 @@
     "data/derived/C07/models-banco-andino.json#/model/3/engine": "riskvalidation.provisions.local_es",
     "data/derived/C07/models-banco-andino.json#/model/3/family": "statutory-provision",
     "data/derived/C07/models-banco-andino.json#/model/3/rung": "bde-annex9",
-    "data/derived/C07/models-banco-andino.json#/provenance/code_version": "1.00.000",
+    "data/derived/C07/models-banco-andino.json#/provenance/code_version": "1.01.001",
     "data/derived/C07/models-banco-andino.json#/provenance/generators": [
      "banco-andino-synthetic/1.0.0"
     ],
-    "data/derived/C07/models-banco-andino.json#/provenance/riskvalidation_version": "1.1.0",
+    "data/derived/C07/models-banco-andino.json#/provenance/riskvalidation_version": "1.5.1",
     "data/derived/manifests/C07.json#/question": {
      "en": "How far apart are the provisions of CMF B-1, IFRS 9 and BdE Annex 9 on the same portfolio under stress?",
      "es": "¿Qué tan distintas son las provisiones de CMF B-1, IFRS 9 y el Anejo 9 del BdE sobre una misma cartera bajo tensión?"
@@ -4764,7 +4764,7 @@
    "fit_id": "banco-andino",
    "manifest": {
     "path": "data/derived/manifests/C18.json",
-    "sha256": "c326bc8a9560a5e7009fc1d49427b69fb54d16b71b36577a6bf005ac7d88153a",
+    "sha256": "9dac2840dec83947afc415ec56a4820a4687cab9dfce316c8329abf5a0524c2b",
     "title": {
      "en": "ICAAP and IAPE capital aggregation under macro scenarios",
      "es": "Agregación de capital ICAAP e IAPE bajo escenarios macro"
@@ -4788,9 +4788,9 @@
    },
    "models_document": {
     "path": "data/derived/C18/models-banco-andino.json",
-    "sha256": "76b77e27b339ec8ec8c8454675a0eb71e06bd380b876fae8233fdf3f2c811272",
-    "code_version": "1.00.000",
-    "riskvalidation_version": "1.1.0",
+    "sha256": "bd58144f5962c53ddba7824c813d150d469e4f9de1f64e262ade700ca11b038e",
+    "code_version": "1.01.001",
+    "riskvalidation_version": "1.5.1",
     "truth_status": "synthetic-calibrated",
     "models": [
      {
@@ -4850,9 +4850,9 @@
     {
      "variant_id": "baseline",
      "path": "data/derived/C18/baseline.json",
-     "sha256": "a4625043cdf3707d29083631b4fcfb9aa082be924af66fa46dbcd03d0086a38c",
-     "code_version": "1.00.000",
-     "riskvalidation_version": "1.1.0",
+     "sha256": "a85caaf10a34f821e1486e5756a27f2aaa0ee26a7f528b0f3982c93bfa5468ba",
+     "code_version": "1.01.001",
+     "riskvalidation_version": "1.5.1",
      "sources": [
       "fed-stress-tests",
       "fed-chargeoff",
@@ -4869,7 +4869,7 @@
         "aggregation.simple_sum_and_variance_covariance"
        ],
        "title": {
-        "en": "The headline capital is the simple sum, CLP 658,046 million; the Gaussian copula figure, 25.2% lower, is information and not capital. The stressed credit path rests on satellites that fail their own 2020 to 2025 back-cast.",
+        "en": "The headline capital is the simple sum, CLP 658,046 million; the Gaussian copula figure, 25.2 % lower, is information and not capital. The stressed credit path rests on satellites that fail their own 2020 to 2025 back-cast.",
         "es": "El capital principal es la suma simple, CLP 658.046 millones; la cifra de la cópula gaussiana, 25,2 % menor, es información y no capital. La trayectoria de crédito bajo tensión descansa en satélites que fallan en su propia retroproyección de 2020 a 2025."
        }
       },
@@ -4881,7 +4881,7 @@
         "design:outputs.capital_plan"
        ],
        "title": {
-        "en": "Under this scenario the PE ratio stays 0.81% of RWA above the internal target of 14.50% at its lowest, in year 3.",
+        "en": "Under this scenario the PE ratio stays 0.81 % of RWA above the internal target of 14.50 % at its lowest, in year 3.",
         "es": "Bajo este escenario la razón de PE se mantiene 0,81 % de los APR sobre el objetivo interno de 14,50 % en su punto más bajo, el año 3."
        }
       },
@@ -5217,9 +5217,9 @@
     {
      "variant_id": "eba-2025-adverse",
      "path": "data/derived/C18/eba-2025-adverse.json",
-     "sha256": "a63630a984ae4a71a4201f522a94578b95886b7fda48d22d52c149ed9edce1c2",
-     "code_version": "1.00.000",
-     "riskvalidation_version": "1.1.0",
+     "sha256": "3aa984a67417838311f765485f311f85b58a766ac9aa80f51521aa96b9dc5071",
+     "code_version": "1.01.001",
+     "riskvalidation_version": "1.5.1",
      "sources": [
       "fed-stress-tests",
       "fed-chargeoff",
@@ -5236,7 +5236,7 @@
         "aggregation.simple_sum_and_variance_covariance"
        ],
        "title": {
-        "en": "The headline capital is the simple sum, CLP 658,046 million; the Gaussian copula figure, 25.2% lower, is information and not capital. The stressed credit path rests on satellites that fail their own 2020 to 2025 back-cast.",
+        "en": "The headline capital is the simple sum, CLP 658,046 million; the Gaussian copula figure, 25.2 % lower, is information and not capital. The stressed credit path rests on satellites that fail their own 2020 to 2025 back-cast.",
         "es": "El capital principal es la suma simple, CLP 658.046 millones; la cifra de la cópula gaussiana, 25,2 % menor, es información y no capital. La trayectoria de crédito bajo tensión descansa en satélites que fallan en su propia retroproyección de 2020 a 2025."
        }
       },
@@ -5248,7 +5248,7 @@
         "design:outputs.capital_plan"
        ],
        "title": {
-        "en": "Under this scenario the PE ratio falls to 12.98% of RWA in year 3, 1.52% of RWA below the internal target of 14.50%.",
+        "en": "Under this scenario the PE ratio falls to 12.98 % of RWA in year 3, 1.52 % of RWA below the internal target of 14.50 %.",
         "es": "Bajo este escenario la razón de PE cae a 12,98 % de los APR en el año 3, 1,52 % de los APR bajo el objetivo interno de 14,50 %."
        }
       },
@@ -5260,7 +5260,7 @@
         "design:outputs.headline_cet1"
        ],
        "title": {
-        "en": "On the loss-only path CET1 falls to 7.09% of RWA in year 3, below the Chilean legal minimum stack of 9.06%; the labelled PPNR row, which credits earnings, is shown beside it.",
+        "en": "On the loss-only path CET1 falls to 7.09 % of RWA in year 3, below the Chilean legal minimum stack of 9.06 %; the labelled PPNR row, which credits earnings, is shown beside it.",
         "es": "En la trayectoria solo de pérdidas el CET1 cae a 7,09 % de los APR en el año 3, bajo el mínimo legal de 9,06 %; la fila rotulada de PPNR, que acredita utilidades, se muestra al lado."
        }
       },
@@ -5472,9 +5472,9 @@
     {
      "variant_id": "fed-2026-severely-adverse",
      "path": "data/derived/C18/fed-2026-severely-adverse.json",
-     "sha256": "d2b5c91858be93bd48d3fb77744ad62b70a5939d8e12ce33422541da6bcb71cc",
-     "code_version": "1.00.000",
-     "riskvalidation_version": "1.1.0",
+     "sha256": "6f15587d422e0eaa26b50596d35c7192f34d66d9f544c39a7f4a982d3b12a8bc",
+     "code_version": "1.01.001",
+     "riskvalidation_version": "1.5.1",
      "sources": [
       "fed-stress-tests",
       "fed-chargeoff",
@@ -5491,7 +5491,7 @@
         "aggregation.simple_sum_and_variance_covariance"
        ],
        "title": {
-        "en": "The headline capital is the simple sum, CLP 658,046 million; the Gaussian copula figure, 25.2% lower, is information and not capital. The stressed credit path rests on satellites that fail their own 2020 to 2025 back-cast.",
+        "en": "The headline capital is the simple sum, CLP 658,046 million; the Gaussian copula figure, 25.2 % lower, is information and not capital. The stressed credit path rests on satellites that fail their own 2020 to 2025 back-cast.",
         "es": "El capital principal es la suma simple, CLP 658.046 millones; la cifra de la cópula gaussiana, 25,2 % menor, es información y no capital. La trayectoria de crédito bajo tensión descansa en satélites que fallan en su propia retroproyección de 2020 a 2025."
        }
       },
@@ -5503,7 +5503,7 @@
         "design:outputs.capital_plan"
        ],
        "title": {
-        "en": "Under this scenario the PE ratio falls to 13.25% of RWA in year 3, 1.25% of RWA below the internal target of 14.50%.",
+        "en": "Under this scenario the PE ratio falls to 13.25 % of RWA in year 3, 1.25 % of RWA below the internal target of 14.50 %.",
         "es": "Bajo este escenario la razón de PE cae a 13,25 % de los APR en el año 3, 1,25 % de los APR bajo el objetivo interno de 14,50 %."
        }
       },
@@ -5515,7 +5515,7 @@
         "design:outputs.headline_cet1"
        ],
        "title": {
-        "en": "On the loss-only path CET1 falls to 7.36% of RWA in year 3, below the Chilean legal minimum stack of 9.06%; the labelled PPNR row, which credits earnings, is shown beside it.",
+        "en": "On the loss-only path CET1 falls to 7.36 % of RWA in year 3, below the Chilean legal minimum stack of 9.06 %; the labelled PPNR row, which credits earnings, is shown beside it.",
         "es": "En la trayectoria solo de pérdidas el CET1 cae a 7,36 % de los APR en el año 3, bajo el mínimo legal de 9,06 %; la fila rotulada de PPNR, que acredita utilidades, se muestra al lado."
        }
       },
@@ -5727,9 +5727,9 @@
     {
      "variant_id": "ngfs-delayed-transition",
      "path": "data/derived/C18/ngfs-delayed-transition.json",
-     "sha256": "dea195175d2ce73c3aeb5598e8a3ea3dd31cda89ca0abf59b0d8860b053d018d",
-     "code_version": "1.00.000",
-     "riskvalidation_version": "1.1.0",
+     "sha256": "5a8cc40aaa7a2add281fd804b587b719ac368c58c33d39c540e0eb28aa6eddfa",
+     "code_version": "1.01.001",
+     "riskvalidation_version": "1.5.1",
      "sources": [
       "fed-stress-tests",
       "fed-chargeoff",
@@ -5746,7 +5746,7 @@
         "aggregation.simple_sum_and_variance_covariance"
        ],
        "title": {
-        "en": "The headline capital is the simple sum, CLP 658,046 million; the Gaussian copula figure, 25.2% lower, is information and not capital. The stressed credit path rests on satellites that fail their own 2020 to 2025 back-cast.",
+        "en": "The headline capital is the simple sum, CLP 658,046 million; the Gaussian copula figure, 25.2 % lower, is information and not capital. The stressed credit path rests on satellites that fail their own 2020 to 2025 back-cast.",
         "es": "El capital principal es la suma simple, CLP 658.046 millones; la cifra de la cópula gaussiana, 25,2 % menor, es información y no capital. La trayectoria de crédito bajo tensión descansa en satélites que fallan en su propia retroproyección de 2020 a 2025."
        }
       },
@@ -5758,7 +5758,7 @@
         "design:outputs.capital_plan"
        ],
        "title": {
-        "en": "Under this scenario the PE ratio stays 0.56% of RWA above the internal target of 14.50% at its lowest, in year 3.",
+        "en": "Under this scenario the PE ratio stays 0.56 % of RWA above the internal target of 14.50 % at its lowest, in year 3.",
         "es": "Bajo este escenario la razón de PE se mantiene 0,56 % de los APR sobre el objetivo interno de 14,50 % en su punto más bajo, el año 3."
        }
       },
@@ -5979,9 +5979,9 @@
     {
      "variant_id": "reverse-stress",
      "path": "data/derived/C18/reverse-stress.json",
-     "sha256": "fc11c1c44aa6fc8f09031f40d01a539749787a88df6bf3f8b02490bafcdb35dd",
-     "code_version": "1.00.000",
-     "riskvalidation_version": "1.1.0",
+     "sha256": "cb0d9e5e0a0f1e16ffc0355a16fa002fec1a9f730b25f584ef1c91dc0497293f",
+     "code_version": "1.01.001",
+     "riskvalidation_version": "1.5.1",
      "sources": [
       "fed-stress-tests",
       "fed-chargeoff",
@@ -6018,9 +6018,9 @@
     {
      "variant_id": "t-copula-baseline",
      "path": "data/derived/C18/t-copula-baseline.json",
-     "sha256": "c8be2c077739dc0a57cdec50c10e2b672602f39591df6df19eb26fa82933bba4",
-     "code_version": "1.00.000",
-     "riskvalidation_version": "1.1.0",
+     "sha256": "4fdd9cb9855dcc8734a192826f4f5028bf9a7a496ae0b07d7228a70478c6adc9",
+     "code_version": "1.01.001",
+     "riskvalidation_version": "1.5.1",
      "sources": [
       "fed-stress-tests",
       "fed-chargeoff",
@@ -6037,7 +6037,7 @@
         "aggregation.simple_sum_and_variance_covariance"
        ],
        "title": {
-        "en": "The headline capital is the simple sum, CLP 658,046 million. The dependence band runs from CLP 118,517 million (best case) to CLP 823,332 million (worst case); the Gaussian copula figure is 25.2% below the sum and is information, not capital.",
+        "en": "The headline capital is the simple sum, CLP 658,046 million. The dependence band runs from CLP 118,517 million (best case) to CLP 823,332 million (worst case); the Gaussian copula figure is 25.2 % below the sum and is information, not capital.",
         "es": "El capital principal es la suma simple, CLP 658.046 millones. La banda de dependencia va de CLP 118.517 millones (mejor caso) a CLP 823.332 millones (peor caso); la cifra de la cópula gaussiana está 25,2 % bajo la suma y es información, no capital."
        }
       },
@@ -6049,7 +6049,7 @@
         "aggregation.copula_choice_sensitivity"
        ],
        "title": {
-        "en": "The aggregation model moves the figure by up to 67.4% over the Gaussian copula (the Barrieu and Scandolo add-on): sensitivity information for the validator, never capital.",
+        "en": "The aggregation model moves the figure by up to 67.4 % over the Gaussian copula (the Barrieu and Scandolo add-on): sensitivity information for the validator, never capital.",
         "es": "El modelo de agregación mueve la cifra hasta 67,4 % sobre la cópula gaussiana (el recargo de Barrieu y Scandolo): información de sensibilidad para el validador, nunca capital."
        }
       },
@@ -6061,7 +6061,7 @@
         "aggregation.rosenberg_schuermann_reference"
        ],
        "title": {
-        "en": "The additive approximation exceeds the Gaussian copula figure by 33.8%; the published range of 30 to 40 percent is a reference and no gate.",
+        "en": "The additive approximation exceeds the Gaussian copula figure by 33.8 %; the published range of 30 to 40 percent is a reference and no gate.",
         "es": "La aproximación aditiva excede la cifra de la cópula gaussiana en 33,8 %; el rango publicado de 30 a 40 por ciento es una referencia y no una barrera."
        }
       }
@@ -6216,9 +6216,9 @@
     "data/derived/C18/models-banco-andino.json#/model/4/engine": "riskvalidation",
     "data/derived/C18/models-banco-andino.json#/model/4/family": "stress",
     "data/derived/C18/models-banco-andino.json#/model/4/rung": "growth-at-risk-quantile",
-    "data/derived/C18/models-banco-andino.json#/provenance/code_version": "1.00.000",
+    "data/derived/C18/models-banco-andino.json#/provenance/code_version": "1.01.001",
     "data/derived/C18/models-banco-andino.json#/provenance/generators": [],
-    "data/derived/C18/models-banco-andino.json#/provenance/riskvalidation_version": "1.1.0",
+    "data/derived/C18/models-banco-andino.json#/provenance/riskvalidation_version": "1.5.1",
     "data/derived/manifests/C18.json#/question": {
      "en": "Does Banco Andino hold its internal capital target for three years under each scenario once credit, market, IRRBB and operational risk are aggregated, and how much of the answer rests on the aggregation method?",
      "es": "¿Mantiene Banco Andino su objetivo interno de capital durante tres años bajo cada escenario una vez agregados los riesgos de crédito, mercado, IRRBB y operacional, y cuánto de la respuesta depende del método de agregación?"
@@ -6356,7 +6356,7 @@
    "fit_id": "generators",
    "manifest": {
     "path": "data/derived/manifests/C22.json",
-    "sha256": "88d9e910790ffa6690bba7cad43530e93c0c5a00b33ee0b297a717aed460b818",
+    "sha256": "bf2458f8bd1b99dd18234f1224ae45a1e115ae3b1424255c9f5225a0334f9c63",
     "title": {
      "en": "Validating the validator: size and power of every test",
      "es": "Validar al validador: tamaño y potencia de cada prueba"
@@ -6377,9 +6377,9 @@
    },
    "models_document": {
     "path": "data/derived/C22/models-generators.json",
-    "sha256": "0cf5ccad14c0f492deaadd0294a3aa7db0ef614517281326db89c450bbbb7c35",
-    "code_version": "1.00.000",
-    "riskvalidation_version": "1.1.0",
+    "sha256": "dc7f6318ab7e90c11a42a7aa1f801aead6ea00e1e9a6a928c846fd5b072b9ea7",
+    "code_version": "1.01.001",
+    "riskvalidation_version": "1.5.1",
     "truth_status": "synthetic-known-truth",
     "models": [
      {
@@ -6609,9 +6609,9 @@
     {
      "variant_id": "broken-monotonicity",
      "path": "data/derived/C22/broken-monotonicity.json",
-     "sha256": "8a75c1d1e3843066c5be92a75032f2ace9d78f8f295501e15d70eb2a28b9e2e4",
-     "code_version": "1.00.000",
-     "riskvalidation_version": "1.1.0",
+     "sha256": "881a26809b9863bf098e4eabcb1201cc44d077bada590a956d5937050baf8313",
+     "code_version": "1.01.001",
+     "riskvalidation_version": "1.5.1",
      "sources": [],
      "findings": [
       {
@@ -6652,9 +6652,9 @@
     {
      "variant_id": "clustering",
      "path": "data/derived/C22/clustering.json",
-     "sha256": "1d7c3f0e690b00063e6131c75e4f426270657876a75134843a8e3bc434e8c10a",
-     "code_version": "1.00.000",
-     "riskvalidation_version": "1.1.0",
+     "sha256": "eb8dfb8ee0990f62fa936376c039a5e9f7624eef08875cdf1e4592c629441f01",
+     "code_version": "1.01.001",
+     "riskvalidation_version": "1.5.1",
      "sources": [
       "bcbs-wp14"
      ],
@@ -6711,9 +6711,9 @@
     {
      "variant_id": "concentration",
      "path": "data/derived/C22/concentration.json",
-     "sha256": "62a33a8588cd12fed93dfc9a3ff795b362552533f8a3d1a07361d1814b21a4f1",
-     "code_version": "1.00.000",
-     "riskvalidation_version": "1.1.0",
+     "sha256": "e3bd32a0b53c9b97254015152fce2cfc258cf1c8cd0ac1581362682149530067",
+     "code_version": "1.01.001",
+     "riskvalidation_version": "1.5.1",
      "sources": [],
      "findings": [
       {
@@ -6725,7 +6725,7 @@
         "rate:stability.chi2@c0.05"
        ],
        "title": {
-        "en": "The ECB concentration statistic is bounded: with ten grades and an initial CV of 0.6 it cannot reject at 5%; test concentration on the counts",
+        "en": "The ECB concentration statistic is bounded: with ten grades and an initial CV of 0.6 it cannot reject at 5 %; test concentration on the counts",
         "es": "El estadístico de concentración del BCE es acotado: con diez grados y un CV inicial de 0,6 no puede rechazar al 5 %; pruébese la concentración en los conteos"
        }
       }
@@ -6754,9 +6754,9 @@
     {
      "variant_id": "discrimination-decay",
      "path": "data/derived/C22/discrimination-decay.json",
-     "sha256": "def90270984ec92b622129fea98b79e43937a397fb98df876182d024607ed4b2",
-     "code_version": "1.00.000",
-     "riskvalidation_version": "1.1.0",
+     "sha256": "35dea09464db66d6bc39128211d22c0f1b89194fa302dbcfda1bf87b3dc2715c",
+     "code_version": "1.01.001",
+     "riskvalidation_version": "1.5.1",
      "sources": [],
      "findings": [
       {
@@ -6810,9 +6810,9 @@
     {
      "variant_id": "drift",
      "path": "data/derived/C22/drift.json",
-     "sha256": "8308c01b2c20c247159411a270621bcaf035d8a1417cca6fc119ffc26c4b92b0",
-     "code_version": "1.00.000",
-     "riskvalidation_version": "1.1.0",
+     "sha256": "a74dbeca3e92b9113fc446bda938b7b22a5273d3ad93a4fd0350bb774c0451b5",
+     "code_version": "1.01.001",
+     "riskvalidation_version": "1.5.1",
      "sources": [
       "yurdakul-naranjo-2020"
      ],
@@ -6822,8 +6822,10 @@
        "severity": "S2",
        "status": "accepted",
        "evidence": [
-        "rate:stability.psi@s0.2",
-        "rate:stability.psi@s0.1"
+        "rate:stability.psi@s0.2#metric>0.25",
+        "rate:stability.psi@s0.2#p<0.05",
+        "rate:stability.psi@s0.1#metric>0.25",
+        "rate:stability.psi@s0.1#p<0.05"
        ],
        "title": {
         "en": "With samples of 1,000 the 0.25 band misses shifts the chi-square benchmark catches: fixed bands lose power as samples grow",
@@ -6868,9 +6870,9 @@
     {
      "variant_id": "leakage",
      "path": "data/derived/C22/leakage.json",
-     "sha256": "4ee81803eae6e468cb0956ee2617d7da78e315db5ced17db2102190b87afb703",
-     "code_version": "1.00.000",
-     "riskvalidation_version": "1.1.0",
+     "sha256": "be84da6b3841c8f1648ff4286c8c456c57a82211621a995b0d8a30afb3e84776",
+     "code_version": "1.01.001",
+     "riskvalidation_version": "1.5.1",
      "sources": [],
      "findings": [
       {
@@ -6924,9 +6926,9 @@
     {
      "variant_id": "miscalibration",
      "path": "data/derived/C22/miscalibration.json",
-     "sha256": "6eaf8ed43a5962fc632c5993b86e8aab5e12b792afd16dfc5c9ce229ff985062",
-     "code_version": "1.00.000",
-     "riskvalidation_version": "1.1.0",
+     "sha256": "d481730aefede869e940c3c5a424dd05246bbcf984670b317c51ad2fc0396cb9",
+     "code_version": "1.01.001",
+     "riskvalidation_version": "1.5.1",
      "sources": [],
      "findings": [
       {
@@ -6998,9 +7000,9 @@
     {
      "variant_id": "null",
      "path": "data/derived/C22/null.json",
-     "sha256": "eee74c13be17f6731eae6cceee0aa62103fe841a73f9ffbe00bc67e425ec5687",
-     "code_version": "1.00.000",
-     "riskvalidation_version": "1.1.0",
+     "sha256": "93fab352e6e42d8f08ed8d7f5b6386e966a9172ef9b248511a3ac039e7d4be36",
+     "code_version": "1.01.001",
+     "riskvalidation_version": "1.5.1",
      "sources": [],
      "findings": [
       {
@@ -7064,7 +7066,7 @@
        ],
        "title": {
         "en": "The ECB AUC test treats the development AUC as known; estimated, it over-rejects; C01 now adds its variance",
-        "es": "La prueba de AUC del BCE trata el AUC de desarrollo como conocida; estimada, sobrerrechaza; C01 ahora suma su varianza"
+        "es": "La prueba de AUC del BCE trata el AUC de desarrollo como conocido; estimado, sobrerrechaza; C01 ahora suma su varianza"
        }
       },
       {
@@ -7076,7 +7078,7 @@
         "rate:pd.binomial@null"
        ],
        "title": {
-        "en": "The Jeffreys test is Bayesian; on a discrete count its exact size moves with the number of obligors and can exceed the level (1.38% at 1% for 1,000 obligors at PD 1%)",
+        "en": "The Jeffreys test is Bayesian; on a discrete count its exact size moves with the number of obligors and can exceed the level (1.38 % at 1 % for 1,000 obligors at PD 1 %)",
         "es": "La prueba de Jeffreys es bayesiana; sobre un conteo discreto su tamaño exacto cambia con el número de deudores y puede exceder el nivel (1,38 % al 1 % para 1.000 deudores con PD 1 %)"
        }
       },
@@ -7088,7 +7090,7 @@
         "rate:stability.psi@n100"
        ],
        "title": {
-        "en": "The PSI 0.10 rule of thumb raises a false alarm in 85.0 % of the samples of 100 where nothing changed; the chi-square benchmark is far closer to its level (7.0 % at 5%, above its bound at this size)",
+        "en": "The PSI 0.10 rule of thumb raises a false alarm in 85.0 % of the samples of 100 where nothing changed; the chi-square benchmark is far closer to its level (7.0 % at 5 %, above its bound at this size)",
         "es": "La regla empírica PSI 0,10 da una falsa alarma en el 85,0 % de las muestras de 100 en que nada cambió; la referencia chi-cuadrado queda mucho más cerca de su nivel (7,0 % al 5 %, sobre su cota en este tamaño)"
        }
       },
@@ -7104,7 +7106,7 @@
         "rate:rating.markov_order@null-20000"
        ],
        "title": {
-        "en": "The four transition tests in their default forms on a Markov chain of 5,000 obligors over five years: 4 of 4 pass the size screen at both levels (at 5%: Time homogeneity (chi-square) 4.73 %, Markov order (grouped by direction) 6.05 %, Matrix against a reference 3.70 %, Downward momentum (hazard) 4.45 %); the order test passes it near its bound: in 4,000 repetitions it rejects 6.05 % at 5%, an interval of 5.35 % to 6.83 % that lies wholly above the level, and over 20,000 repetitions it rejects 5.05 % at 5%, an interval of 4.76 % to 5.36 % that includes the level; the printed forms of three fail on sparse rating tables, which is why riskvalidation defaults to these",
+        "en": "The four transition tests in their default forms on a Markov chain of 5,000 obligors over five years: 4 of 4 pass the size screen at both levels (at 5 %: Time homogeneity (chi-square) 4.73 %, Markov order (grouped by direction) 6.05 %, Matrix against a reference 3.70 %, Downward momentum (hazard) 4.45 %); the order test passes it near its bound: in 4,000 repetitions it rejects 6.05 % at 5 %, an interval of 5.35 % to 6.83 % that lies wholly above the level, and over 20,000 repetitions it rejects 5.05 % at 5 %, an interval of 4.76 % to 5.36 % that includes the level; the printed forms of three fail on sparse rating tables, which is why riskvalidation defaults to these",
         "es": "Las cuatro pruebas de transición en sus formas por defecto sobre una cadena de Markov de 5.000 deudores en cinco años: 4 de 4 pasan el filtro de tamaño en ambos niveles (al 5 %: Homogeneidad temporal (chi-cuadrado) 4,73 %, Orden de Markov (agrupado por dirección) 6,05 %, Matriz contra una referencia 3,70 %, Impulso a la baja (riesgo) 4,45 %); la prueba de orden lo pasa cerca de su cota: en 4.000 repeticiones rechaza 6,05 % al 5 %, un intervalo de 5,35 % a 6,83 % que queda por completo sobre el nivel, y en 20.000 repeticiones rechaza 5,05 % al 5 %, un intervalo de 4,76 % a 5,36 % que incluye el nivel; las formas impresas de tres fallan en tablas de calificación ralas, por eso riskvalidation usa estas por defecto"
        }
       },
@@ -7117,7 +7119,7 @@
         "rate:market.christoffersen_conditional_coverage@null"
        ],
        "title": {
-        "en": "19 of 21 tests of the other seven families pass the size screen at 5% and 1% in 4,000 repetitions (all 25 studies counted); above their bound and not documented by the engine: Christoffersen independence, Christoffersen conditional coverage",
+        "en": "19 of 21 tests of the other seven families pass the size screen at 5 % and 1 % in 4,000 repetitions (all 25 studies counted); above their bound and not documented by the engine: Christoffersen independence, Christoffersen conditional coverage",
         "es": "19 de 21 pruebas de las otras siete familias pasan el filtro de tamaño al 5 % y 1 % en 4.000 repeticiones (se cuentan los 25 estudios); sobre su cota y sin documentar por el motor: Independencia de Christoffersen, Cobertura condicional de Christoffersen"
        }
       },
@@ -7129,8 +7131,8 @@
         "rate:portfolio.mc_convergence@null"
        ],
        "title": {
-        "en": "The Monte Carlo quantile convergence test measures 1.33 % at 1% against a bound of 1.49 % (within it in this run); the engine documents an excess of its own run on its page docs/portfolio/07_validation-tests.md: The engine's page states the measured size, 1.55% at 1% against a bound of 1.49% (4,000 repetitions): the z-test of the sample quantile estimates its standard error from the sample (Woodruff), which oversizes it slightly at 1%; with the exact standard error its size is 1.20%, within both bounds.",
-        "es": "La prueba de convergencia del cuantil Monte Carlo mide 1,33 % al 1 % contra una cota de 1,49 % (dentro de ella en esta corrida); el motor documenta un exceso de su propia corrida en su página docs/portfolio/07_validation-tests.md: La página del motor declara el tamaño medido, 1,55 % al 1 % contra una cota de 1,49 % (4.000 repeticiones): la prueba z del cuantil muestral estima su error estándar desde la muestra (Woodruff), lo que la sobredimensiona levemente al 1 %; con el error estándar exacto su tamaño es 1,20 %, dentro de ambas cotas."
+        "en": "The Monte Carlo quantile convergence test measures 1.33 % at 1 % against a bound of 1.49 % (within it in this run); the engine documents an excess of its own run on its page, the validation-tests page of its portfolio documentation: The engine's page states the measured size, 1.55% at 1% against a bound of 1.49% (4,000 repetitions): the z-test of the sample quantile estimates its standard error from the sample (Woodruff), which oversizes it slightly at 1%; with the exact standard error its size is 1.20%, within both bounds.",
+        "es": "La prueba de convergencia del cuantil Monte Carlo mide 1,33 % al 1 % contra una cota de 1,49 % (dentro de ella en esta corrida); el motor documenta un exceso de su propia corrida en su página, la página de pruebas de validación de su documentación de portafolio: La página del motor declara el tamaño medido, 1,55 % al 1 % contra una cota de 1,49 % (4.000 repeticiones): la prueba z del cuantil muestral estima su error estándar desde la muestra (Woodruff), lo que la sobredimensiona levemente al 1 %; con el error estándar exacto su tamaño es 1,20 %, dentro de ambas cotas."
        }
       },
       {
@@ -7148,7 +7150,7 @@
         "rate:market.dynamic_quantile_test#3@null"
        ],
        "title": {
-        "en": "8 studies are conservative: their rate at 5% lies wholly below the level (McNeil-Frey residual test, Tail back-test (LHP quantile), 60 years at the 95% level, Tail back-test (LHP quantile), 250 years at the 99% level, CreditRisk+ recursion against Monte Carlo, Duration test, Dynamic quantile test (1,500 days at 5%), Dynamic quantile test (250 days at 2.5%), Dynamic quantile test (750 days at 1%)); a discrete or estimated null makes them under-reject, which costs power, not credibility",
+        "en": "8 studies are conservative: their rate at 5 % lies wholly below the level (McNeil-Frey residual test, Tail back-test (LHP quantile), 60 years at the 95 % level, Tail back-test (LHP quantile), 250 years at the 99 % level, CreditRisk+ recursion against Monte Carlo, Duration test, Dynamic quantile test (1,500 days at 5 %), Dynamic quantile test (250 days at 2.5 %), Dynamic quantile test (750 days at 1 %)); a discrete or estimated null makes them under-reject, which costs power, not credibility",
         "es": "8 estudios son conservadores: su tasa al 5 % queda por completo bajo el nivel (Prueba de residuos de McNeil-Frey, Prueba retrospectiva de cola (cuantil LHP), 60 años al nivel 95 %, Prueba retrospectiva de cola (cuantil LHP), 250 años al nivel 99 %, Recursión de CreditRisk+ contra Monte Carlo, Prueba de duración, Prueba de cuantil dinámico (1.500 días al 5 %), Prueba de cuantil dinámico (250 días al 2,5 %), Prueba de cuantil dinámico (750 días al 1 %)); una nula discreta o estimada los hace rechazar de menos, lo que cuesta potencia, no credibilidad"
        }
       }
@@ -7347,7 +7349,7 @@
        "rate:stability.chi2@c0.05"
       ],
       "title": {
-       "en": "The ECB concentration statistic is bounded: with ten grades and an initial CV of 0.6 it cannot reject at 5%; test concentration on the counts",
+       "en": "The ECB concentration statistic is bounded: with ten grades and an initial CV of 0.6 it cannot reject at 5 %; test concentration on the counts",
        "es": "El estadístico de concentración del BCE es acotado: con diez grados y un CV inicial de 0,6 no puede rechazar al 5 %; pruébese la concentración en los conteos"
       }
      }
@@ -7420,7 +7422,7 @@
     "data/derived/C22/models-generators.json#/model/9/engine": "riskvalidation.generators.credit.StageTransitions",
     "data/derived/C22/models-generators.json#/model/9/family": "generator",
     "data/derived/C22/models-generators.json#/model/9/rung": "dgp",
-    "data/derived/C22/models-generators.json#/provenance/code_version": "1.00.000",
+    "data/derived/C22/models-generators.json#/provenance/code_version": "1.01.001",
     "data/derived/C22/models-generators.json#/provenance/generators": [
      "DefaultCounts",
      "BinormalScores",
@@ -7444,7 +7446,7 @@
      "CovariateShiftPlant",
      "ExchangeabilityBreakPlant"
     ],
-    "data/derived/C22/models-generators.json#/provenance/riskvalidation_version": "1.1.0",
+    "data/derived/C22/models-generators.json#/provenance/riskvalidation_version": "1.5.1",
     "data/derived/manifests/C22.json#/question": {
      "en": "How often does each validation test reject a right model, and which defects does it catch?",
      "es": "¿Con qué frecuencia cada prueba de validación rechaza un modelo correcto, y qué defectos detecta?"

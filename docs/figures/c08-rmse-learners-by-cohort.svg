@@ -116,10 +116,10 @@
   <text class="lb lg" x="419.8" y="406">Random forest</text>
   <line class="ls3" stroke-width="2" stroke-dasharray="8 3 2 3" x1="527.6" y1="402" x2="549.6" y2="402"/>
   <text class="lb lg" x="555.6" y="406">Neural network</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C08/dc-2003-06.json, sha256 e1a8afb25cd3</text>
-  <text class="cp" x="74" y="457">Source: data/derived/C08/dc-2007-08.json, sha256 2e113111906b</text>
-  <text class="cp" x="74" y="471">Source: data/derived/C08/dc-2009-10.json, sha256 32030df2acfa</text>
-  <text class="cp" x="74" y="485">Source: data/derived/C08/dc-2011-13.json, sha256 cddc371e7060</text>
-  <text class="cp" x="74" y="499">Source: data/derived/C08/dc-2014-19.json, sha256 69de8142d008</text>
-  <text class="cp" x="74" y="513">Source: data/derived/C08/dc-2020-23.json, sha256 c1fc3dbe22f6</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C08/dc-2003-06.json, sha256 4ad84633328c</text>
+  <text class="cp" x="74" y="457">Source: data/derived/C08/dc-2007-08.json, sha256 27d267431a0b</text>
+  <text class="cp" x="74" y="471">Source: data/derived/C08/dc-2009-10.json, sha256 cf89dee3496a</text>
+  <text class="cp" x="74" y="485">Source: data/derived/C08/dc-2011-13.json, sha256 437dc3a57ac5</text>
+  <text class="cp" x="74" y="499">Source: data/derived/C08/dc-2014-19.json, sha256 46c8151110c1</text>
+  <text class="cp" x="74" y="513">Source: data/derived/C08/dc-2020-23.json, sha256 2de07a9ce934</text>
 </svg>

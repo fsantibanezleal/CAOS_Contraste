@@ -110,5 +110,5 @@
   <text class="lb lg" x="551.8" y="406">Wald, power</text>
   <line class="ls3" stroke-width="2" stroke-dasharray="8 3 2 3" x1="74" y1="420" x2="96" y2="420"/>
   <text class="lb lg" x="102" y="424">Wald, false alarms</text>
-  <text class="cp" x="74" y="461">Source: data/derived/C13/stale-volatility.json, sha256 f94cfaa1fe7c</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C13/stale-volatility.json, sha256 6e1ab89e1fc2</text>
 </svg>

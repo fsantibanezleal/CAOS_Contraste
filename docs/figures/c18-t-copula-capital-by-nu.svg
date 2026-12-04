@@ -95,6 +95,6 @@
   <text class="lb lg" x="369.8" y="406">t copula, market-credit correlation 0.8</text>
   <line class="rf" x1="74" y1="420" x2="96" y2="420"/>
   <text class="lb lg" x="102" y="424">Gaussian copula, correlation of the case</text>
-  <text class="cp" x="74" y="461">Source: data/derived/C18/baseline.json, sha256 a4625043cdf3</text>
-  <text class="cp" x="74" y="475">Source: data/derived/C18/t-copula-baseline.json, sha256 c8be2c077739</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C18/baseline.json, sha256 a85caaf10a34</text>
+  <text class="cp" x="74" y="475">Source: data/derived/C18/t-copula-baseline.json, sha256 4fdd9cb9855d</text>
 </svg>
