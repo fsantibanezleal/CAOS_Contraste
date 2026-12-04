@@ -205,9 +205,9 @@
     "sha256": "ea27f46a9d24d6f03e2685c6e90cb159620d77e474034de9cf4ea2d77a87eea2"
   },
   "engine-irrbb-api": {
-    "version": "1.2.2",
+    "version": "1.2.3",
     "schema": "docs/contracts/engine/irrbb-api.md",
-    "sha256": "896247cfaf547f809352c58715d7540d8c58a2a5fae988a8091c7432fded416c"
+    "sha256": "e131e2c8c242672247fdd9547ca14d3efed7cceea506c68eff8d059085168122"
   },
   "c17-outputs": {
     "version": "5.0.1",
@@ -400,9 +400,9 @@
     "sha256": "ec374a95876d121cea96946ca82b3809f5f8e1c9d61976f73e239abc12afa4b8"
   },
   "engine-ccr-api": {
-    "version": "2.1.2",
+    "version": "2.1.3",
     "schema": "docs/contracts/engine/ccr-api.md",
-    "sha256": "4f061492ea02c356233feb6010bcb4a92bc9f4961e286745bdd7e883a84c5b06"
+    "sha256": "3ae240cefe7b58c203471404e9c657e5bdf0b23aeaaa368a632498a76df9b08b"
   },
   "governance-inventory": {
     "version": "1.0.0",

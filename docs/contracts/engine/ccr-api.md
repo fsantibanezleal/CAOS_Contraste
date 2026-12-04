@@ -1,4 +1,4 @@
-# Engine CCR API contract: `engine-ccr-api` 2.1.2
+# Engine CCR API contract: `engine-ccr-api` 2.1.3
 
 Owner: U9-S (unit sizing `plans/contraste/units/U9-sizing.md`, CAOS_MANAGE). Implemented by U9-E2 in `riskvalidation.ccr` (`hw1f.py`,
 `swaps.py`, `exposure.py`, `collateral.py`, `cva.py`) and `riskvalidation.validation.ccr` (repository CAOS_RiskValidation); called by the C12
@@ -430,13 +430,14 @@ Equation (technical report, `12-ccr.tex`, subsubsection "Exposure measures"; the
 effective measures). The effective expected positive exposure is the time average of the running maximum over the first year:
 
 ```math
-\mathrm{EEPE}=\frac{\sum_{t_k\le\min(1,\,T_{\max})}\mathrm{EEE}_{t_k}\,\Delta t_k}{\sum_{t_k\le\min(1,\,T_{\max})}\Delta t_k}
+\mathrm{EEPE}=\frac{\sum_{t_k\le T_h}\mathrm{EEE}_{t_k}\,\Delta t_k}{\sum_{t_k\le T_h}\Delta t_k},\qquad \Delta t_k=t_k-t_{k-1},\ t_0=0
 ```
 
-with $`T_{\max}`$ the longest maturity; it is the weighted average of CRE53.13, whose denominator is the time the profile covers, and it equals the plain
-sum when the profile covers one year. Mapping: $`t_k`$ is `grid[k]`, $`\Delta t_k=t_k-t_{k-1}`$ with $`t_0=0`$, $`\mathrm{EEE}_{t_k}`$ is `eff_ee[k]`, the bound
-$`\min(1,T_{\max})`$ is the `horizon` (default 1) capped at the end of the profile, the denominator is the covered time of the invariant above, and the return
-is $`\mathrm{EEPE}`$.
+with $`T_h`$ the horizon of the average; it is the weighted average of CRE53.13, whose denominator is the time the profile covers, and it equals the plain
+sum when the profile covers one year. Mapping: $`t_k`$ is `grid[k]`, $`\mathrm{EEE}_{t_k}`$ is `eff_ee[k]`, $`T_h`$ is `horizon` (default 1), the
+denominator is the last grid point at or before the horizon (the covered time of the invariant above), and the return is $`\mathrm{EEPE}`$. The function
+has no cap at the longest maturity of the netting set: a grid that runs past the maturity of a set that matures within the horizon is averaged over the
+whole horizon, with the effective EE held at its running maximum.
 
 ### `riskvalidation.ccr.exposure.epe`
 
