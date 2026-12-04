@@ -773,8 +773,8 @@ def extra_numbers(D: dict) -> None:
     put("PowAz", power("market.acerbi_szekely"), "data/derived/C22/other-families.json market.acerbi_szekely alternative (percent)", 1)
     put("PowInd", power("market.christoffersen_independence"), "data/derived/C22/other-families.json market.christoffersen_independence alternative (percent)", 1)
     put("PowKup", power("market.kupiec_pof"), "data/derived/C22/other-families.json market.kupiec_pof alternative (percent)", 1)
-    put("PowDqShort", power("market.dynamic_quantile_test", "250 days at 1%"), "data/derived/C22/other-families.json dynamic_quantile 250 days at 1% alternative (percent)", 1)
-    put("PowDqLong", power("market.dynamic_quantile_test", "750 days at 1%"), "data/derived/C22/other-families.json dynamic_quantile 750 days at 1% alternative (percent)", 1)
+    put("PowDqShort", power("market.dynamic_quantile_test", "250 days at 1 %"), "data/derived/C22/other-families.json dynamic_quantile 250 days at 1 % alternative (percent)", 1)
+    put("PowDqLong", power("market.dynamic_quantile_test", "750 days at 1 %"), "data/derived/C22/other-families.json dynamic_quantile 750 days at 1 % alternative (percent)", 1)
 
 
 def t_sizepower_rows(D: dict) -> list[dict]:
