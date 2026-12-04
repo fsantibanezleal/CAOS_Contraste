@@ -151,10 +151,11 @@ def test_the_c04_definition_gap_quotes_the_pooled_rates_beside_the_pooled_ratio(
             lra = doc["outputs"]["lra"]
             d4, d2 = lra["d4"]["pooled_rate"][6], lra["d2"]["pooled_rate"][6]
             ratio = round(100 * d4 / d2)
-            assert f"{ratio}%" in f["title"]["en"]
+            # the percent in the shell's form in both languages: a no-break space before the sign (1.02.000)
+            assert f"{ratio}\u00a0%" in f["title"]["en"]
             assert "pooled rates" in f["title"]["en"] and "long-run averages" not in f["title"]["en"]
             assert "tasas agrupadas" in f["title"]["es"] and "promedios de largo plazo" not in f["title"]["es"]
-            en_rates = re.search(r"pooled rates ([\d.]+)% against ([\d.]+)%", f["title"]["en"])
+            en_rates = re.search(r"pooled rates ([\d.]+)\u00a0% against ([\d.]+)\u00a0%", f["title"]["en"])
             assert en_rates, f["title"]["en"]
             assert abs(float(en_rates.group(1)) - 100 * d4) < 0.006 and abs(float(en_rates.group(2)) - 100 * d2) < 0.006
     assert seen >= 1

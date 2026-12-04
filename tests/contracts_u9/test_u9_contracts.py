@@ -1051,7 +1051,9 @@ def test_the_engine_contracts_exist_with_their_version_and_cover_every_module_of
     for m in ("hw1f", "swaps", "exposure", "collateral", "cva"):
         assert f"`riskvalidation/ccr/{m}.py`" in ccr, m
     assert "`riskvalidation/validation/ccr.py`" in ccr
-    assert "irb.py" in reg and "not part of it" in reg
+    # the capital requirement of regulatory/irb.py that the cases call has its section since 2.4.0 (1.02.000); the rest of the module
+    # stays outside the contract
+    assert "`riskvalidation/regulatory/irb.py`" in reg and "is part of it since 2.4.0, the rest of that module is not" in reg
 
 
 @pytest.mark.parametrize("path,modules,keyf", [(REG_API, REG_MODULES, reg_key), (CCR_API, CCR_MODULES, ccr_key)],

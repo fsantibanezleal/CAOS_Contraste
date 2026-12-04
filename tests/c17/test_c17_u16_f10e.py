@@ -42,9 +42,10 @@ def test_m6_a_ratio_near_zero_keeps_two_significant_digits() -> None:
 
 def test_m9_the_s2_title_names_the_threshold_of_its_cell() -> None:
     t = _titles()["F-1"]
-    assert "with 5 years of data and threshold EUR 10,000" in t["en"], t["en"]
-    assert "5 años de datos y umbral de EUR 10.000" in t["es"], t["es"]
-    assert f"330{NBSP}%" in t["es"] and "330%" in t["en"]
+    # a money amount is the number then its currency code, and the percent has the shell's form in both languages (1.02.000)
+    assert "with 5 years of data and threshold 10,000 EUR" in t["en"], t["en"]
+    assert "5 años de datos y umbral de 10.000 EUR" in t["es"], t["es"]
+    assert f"330{NBSP}%" in t["es"] and f"330{NBSP}%" in t["en"]
 
 
 def test_m8_the_generator_notice_glosses_the_acronym_in_spanish() -> None:

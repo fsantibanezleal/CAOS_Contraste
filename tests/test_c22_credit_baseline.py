@@ -30,7 +30,10 @@ BASELINE = {
     "clustering": "f276a5266a1a5416bb35113cc4758e833ade52e700cd41cc10b1bd295236dc2c",
     "concentration": "bbca530dc53888ddb9c2d87bbbbb9c772793674de62e0a765b3d814adf0bd2ce",
     "discrimination-decay": "5f52891afe717b684f8f7eda8ca60cbe129c494e97cd40f7474af6ecb95790e9",
-    "drift": "ef001f02b3a053411b14ce5ac02d1aa27780d03b95afc36b62c3cbc191588677",
+    # re-pinned at the re-bake of 1.02.000: the finding on the fixed PSI bands cites, for each shift, the rate of the band and the
+    # rate of the benchmark (four evidence ids where it cited two); every other leaf of the view, and every number, is the one of
+    # the earlier digest ef001f02... (compared leaf by leaf against the documents of tag v1.01.001)
+    "drift": "f8f5214ea2553ee7b0731bc05d7f9661d1b85fcc603659cb3706b847e8bbb073",
     "leakage": "f03b69868fbf4ca3cdf2364c6b9e2f577e2ff901ce2385e276e3ce4d4480944b",
     "miscalibration": "260b4f95a91e3dd6b49fa95574b3f7e611b83fa9bb50743d1220a044fc9e2b5d",
     "null": "ceb29a4e5e591f2bd90ea5fd1088425420c857872ec1a8526456cf898174dafe",

@@ -17,3 +17,7 @@ engine's. The frontend unit (E13-C10b) follows the re-bake.
 Not in these tasks, recorded where they belong: a notebook on reading a tail from the exceedance curve (the notebooks unit
 of the line, with the coverage map); the report's C10 section, which may show the same curves (the report unit of the
 line).
+
+## Convergence verdict
+
+The verdict of this feature is generated, never written by hand. Every requirement of [`requirements.md`](requirements.md) has its row, with its gate and the gate's result in the release run, in [`../release-1-0/verdict.md`](../release-1-0/verdict.md) (filter the `feature` column by `c10-exceedance`). `scripts/convergence_verdict.py` writes that document from the result files of the release run; the procedure is in [`../release-1-0/design.md`](../release-1-0/design.md).

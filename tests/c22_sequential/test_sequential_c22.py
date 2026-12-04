@@ -258,9 +258,12 @@ def test_only_the_other_families_variant_carries_the_block():
         assert (out["sequential"] is not None) == (p.stem == "other-families"), p.name
 
 
-def test_the_committed_block_is_the_run_of_2000_series_per_scenario_on_the_engine_1_1_0():
+def test_the_committed_block_is_the_run_of_2000_series_per_scenario_on_the_pinned_engine():
     s = _variant("other-families")["outputs"]["sequential"]
-    assert s["method"]["engine"] == "riskvalidation.validation.sequential" and s["method"]["engine_version"] == "1.1.0"
+    # the release of the engine that ran the monitors: the pinned one, which is the installed one (1.5.1 since release 1.02.000)
+    import riskvalidation
+
+    assert s["method"]["engine"] == "riskvalidation.validation.sequential" and s["method"]["engine_version"] == riskvalidation.__version__
     assert s["method"]["alpha_level"] == 0.05 and s["method"]["threshold"] == 20.0
     assert s["hits"]["reps"] == 2000 and s["pd_grades"]["reps"] == 2000
     assert [x["id"] for x in s["hits"]["scenarios"]][:4] == ["null", "rate-x2", "rate-x3", "rate-x4"]

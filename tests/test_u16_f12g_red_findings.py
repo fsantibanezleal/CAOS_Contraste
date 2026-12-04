@@ -185,6 +185,12 @@ def _variants():
             yield p, d
 
 
+def _planted(d: dict) -> bool:
+    """Whether the red rows of a document are the detection of a defect its case planted: the validator variants of C22 other than
+    the null and the other families (`cases/c22_validator.py` passes the same flag to the step, 1.02.000)."""
+    return d["case_id"] == "C22" and d["variant_id"] not in ("null", "other-families")
+
+
 def _generic(d: dict) -> list[dict]:
     """The generic red-row findings a committed document carries (baked since the fix round 6 re-bake)."""
     return [f for f in d["findings"] if f["id"].startswith("F-RED-")]
@@ -306,6 +312,6 @@ def test_every_committed_generic_finding_is_what_the_step_writes_today():
     n = 0
     for p, d in _variants():
         own = [f for f in d["findings"] if not f["id"].startswith(rf.ID_PREFIX)]
-        assert rf.red_findings(d["case_id"], d["tests"], own, d["model"]) == _generic(d), p.relative_to(ROOT).as_posix()
+        assert rf.red_findings(d["case_id"], d["tests"], own, d["model"], planted_defect=_planted(d)) == _generic(d), p.relative_to(ROOT).as_posix()
         n += len(_generic(d))
     assert n > 100

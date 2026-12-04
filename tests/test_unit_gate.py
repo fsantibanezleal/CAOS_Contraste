@@ -803,12 +803,17 @@ def test_a_case_folder_without_an_entry_fails(tmp_path):
 
 
 def test_a_withheld_verdict_recording_a_blocking_violation_fails(tmp_path):
-    # the committed manifests carry no verdict yet (T3 is in release 1.02.000), so the test plants its own fixture document
+    # the committed manifests carry the verdict of their bake since the re-bake of 1.02.000: the clean tree reports it; a manifest
+    # without the block (one baked before the gate) is reported and is no failure; a recorded blocking violation fails
     root = planted_tree(tmp_path, "C01", next(iter(committed("C01"))), lambda d: d)
     clean = run_check(root, tmp_path)
-    assert clean.returncode == 0 and "no verdict recorded" in clean.stdout, clean.stdout
+    assert clean.returncode == 0 and "verdict recorded in the manifest" in clean.stdout and "no verdict recorded" not in clean.stdout, clean.stdout
     path = root / "data" / "derived" / "manifests" / "C11.json"
     manifest = json.loads(path.read_text(encoding="utf-8"))
+    del manifest["contract"]["units"]
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    bare = run_check(root, tmp_path)
+    assert bare.returncode == 0 and "no verdict recorded" in bare.stdout, bare.stdout
     verdict = {"pairs_checked": 8, "violations": [], "advisories": 0}
     manifest["contract"]["units"] = {"withheld": {"calm-2004-06.json": {"c11-withheld-var": verdict}}}
     path.write_text(json.dumps(manifest), encoding="utf-8")
@@ -1024,8 +1029,11 @@ def _block():
 
 
 def test_a_manifest_without_the_units_block_passes_its_schema():
+    # the committed manifest carries the block since the re-bake of 1.02.000; without it the manifest still passes its schema (the
+    # block stays optional until the step that makes it required)
     m = _manifest()
-    assert "units" not in m["contract"]
+    assert "units" in m["contract"]
+    del m["contract"]["units"]
     validate_document("data/derived/manifests/C04.json", m)
 
 
