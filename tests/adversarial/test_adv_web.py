@@ -1,5 +1,5 @@
 """Plants for the requirements whose gate is a web test (vitest): CT-004, CT-104, CT-105, CT-112 to CT-114, CT-209,
-CT-210, CT-215, CT-216, CT-308, CT-309, CT-410 to CT-412, CT-2026, CT-2027, WB-022, WB-023, CT-524, CT-1826. Each plants one defect in a copy (a committed artifact or a
+CT-210, CT-215, CT-216, CT-308, CT-309, CT-410 to CT-412, CT-2026, CT-2027, WB-022, WB-023, CT-524, CT-1826, CT-1314, CT-714. Each plants one defect in a copy (a committed artifact or a
 source file of the frontend), runs the web test on the copy with the installed packages linked in, and asserts the clean
 copy passes and the planted one fails naming the check.
 
@@ -179,3 +179,19 @@ def test_ct1826_a_variants_card_note_outside_its_stack_is_found(repo: Path) -> N
     refute_web(repo, "src/workbench/c18/variants-card.test.tsx",
                lambda r: edit(r, "frontend/src/workbench/c06/format.tsx", "      {foot}\n    </div>", "    </div>"),
                "the note of the reverse stress is a part of the stack")
+
+
+def test_ct1314_a_lag_ladder_reason_outside_a_flowing_box_is_found(repo: Path) -> None:
+    refute_web(repo, "src/workbench/c13/lag-ladder-card.test.tsx",
+               lambda r: edit(r, "frontend/src/workbench/c13/ComplementViews.tsx",
+                              '<div className="ct-scroll" data-caos-flow="">\n            <p className="ct-note" data-state="unavailable">',
+                              '<div className="ct-scroll">\n            <p className="ct-note" data-state="unavailable">'),
+               "sit in a box that flows with the card")
+
+
+def test_ct714_a_scenario_card_table_outside_a_scroll_box_is_found(repo: Path) -> None:
+    refute_web(repo, "src/workbench/c07/delta-card.test.tsx",
+               lambda r: edit(r, "frontend/src/workbench/c07/RegimeViews.tsx",
+                              '        <div className="ct-scroll" data-caos-flow="">\n          {dv === null ? (',
+                              '        <div>\n          {dv === null ? ('),
+               "each card holds its table in a scroll box that flows")

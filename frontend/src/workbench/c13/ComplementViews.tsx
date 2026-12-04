@@ -187,16 +187,19 @@ export function LagLadderView({ sel }: { sel: C13Sel | null }) {
     return (
       <ViewsRow>
         <PlotCard fill title={{ en: `Lag ladder, ${name.en}`, es: `Escalera de rezagos, ${name.es}` }} {...card}>
-          <p className="ct-note" data-state="unavailable">
-            {pick(
-              {
-                en: 'The lag ladder runs on the stale-volatility desk only: pick that variant to see how fast the complement and the regulatory PLA lose or gain power as the model lags the true volatility.',
-                es: 'La escalera de rezagos corre solo sobre la mesa con volatilidad desactualizada: elija esa variante para ver con qué rapidez el complemento y el PLA regulatorio ganan o pierden potencia a medida que el modelo rezaga la volatilidad verdadera.',
-              },
-              lang,
-            )}
-          </p>
-          <ViewFoot o={o} />
+          {/* a body that holds a data-caos-flow box grows with its content on a phone; two notes with no box were cut at the card's edge (the walk of 2026-12-03, 390 x 844 in Spanish) */}
+          <div className="ct-scroll" data-caos-flow="">
+            <p className="ct-note" data-state="unavailable">
+              {pick(
+                {
+                  en: 'The lag ladder runs on the stale-volatility desk only: pick that variant to see how fast the complement and the regulatory PLA lose or gain power as the model lags the true volatility.',
+                  es: 'La escalera de rezagos corre solo sobre la mesa con volatilidad desactualizada: elija esa variante para ver con qué rapidez el complemento y el PLA regulatorio ganan o pierden potencia a medida que el modelo rezaga la volatilidad verdadera.',
+                },
+                lang,
+              )}
+            </p>
+            <ViewFoot o={o} />
+          </div>
         </PlotCard>
       </ViewsRow>
     );
