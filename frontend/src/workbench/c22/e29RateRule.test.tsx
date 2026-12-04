@@ -1,6 +1,6 @@
 // E29 (1.02.000, E13-R-b): a finding cites ONE rule of a simulation row by `rate:<row key>#<rule>`. The C22 findings view prints that rule's
 // rate with the rule in words, in both languages; an id without a suffix renders as before. The document is built in the test from the
-// committed drift variant (its own F-PSI-BANDS evidence is the old one until the re-bake).
+// committed drift variant, which carries the four ids with a rule since the re-bake of 1.02.000; the ids without a rule are planted here.
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { CaseData } from '../../api/artifacts';
@@ -22,7 +22,8 @@ const NEW_EVIDENCE = [
   'rate:stability.psi@s0.1#metric>0.25',
   'rate:stability.psi@s0.1#p<0.05',
 ];
-/** The committed drift variant with F-PSI-BANDS carrying the new evidence (or the old ids, when `evidence` is left out). */
+const OLD_EVIDENCE = ['rate:stability.psi@s0.2', 'rate:stability.psi@s0.1'];
+/** The committed drift variant, the evidence of F-PSI-BANDS replaced when `evidence` is given. */
 const load = (evidence?: string[]): CaseData => {
   const variant = read<VariantArtifact>(entry.path) as unknown as VariantArtifact & { findings: Array<{ id: string; evidence: string[] }> };
   if (evidence) variant.findings = variant.findings.map((f) => (f.id === 'F-PSI-BANDS' ? { ...f, evidence } : f));
@@ -57,7 +58,9 @@ describe('E29 rate id with a rule', () => {
   });
 
   it('the findings view prints the four lines, the band then the benchmark for each shift, with the named rule rate, in English and Spanish', () => {
-    const data = load(NEW_EVIDENCE);
+    const data = load();
+    // the committed document cites the four rules itself
+    expect((data.variant as unknown as { findings: Array<{ id: string; evidence: string[] }> }).findings.find((f) => f.id === 'F-PSI-BANDS')!.evidence).toEqual(NEW_EVIDENCE);
     const expected = [['stability.psi@s0.2', 'metric>0.25'], ['stability.psi@s0.2', 'p<0.05'], ['stability.psi@s0.1', 'metric>0.25'], ['stability.psi@s0.1', 'p<0.05']];
     for (const lang of ['en', 'es'] as const) {
       setLang(lang);
@@ -76,7 +79,7 @@ describe('E29 rate id with a rule', () => {
   });
 
   it('an id without a suffix renders exactly as before: the row at the rail level, no rule words', () => {
-    const data = load();
+    const data = load(OLD_EVIDENCE);
     const out = lines(html(<C22FindingsView sel={sel(data)} />));
     expect(out).toHaveLength(2);
     for (const l of out) expect(l).not.toMatch(/fixed 0\.25 band|chi-square benchmark at/);

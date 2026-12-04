@@ -129,14 +129,16 @@ const fitWords = (caseId: string, fit: string, lang: 'en' | 'es'): string => {
 };
 const count = (n: string, lang: 'en' | 'es') => formatNumber(Number(n), lang, { decimals: 0 });
 
-/** The sentences the engine's report builder (riskvalidation.governance.report) writes with a fit id, source ids or a plural that
- * does not agree with its count, read whole in words; any other sentence is shown as it comes (the R2b page review c23). */
+/** The sentences the engine's report builder (riskvalidation.governance.report) writes with a fit id, source ids or a count as a
+ * figure, read whole in words; any other sentence is shown as it comes (the R2b page review c23). The engine agrees each count with
+ * its noun since riskvalidation 1.5.1 ("its 1 variant", "1 model record", "1 register row is a stated limit"); the plural an
+ * earlier engine wrote for every count is read the same way. */
 const REPORT_SENTENCES: Array<[RegExp, (m: RegExpMatchArray, lang: 'en' | 'es', caseId: string, t: Text) => string]> = [
-  [/^Scope: the fit (\S+) of case (C\d\d); the full battery of the default variant \((\d+) test rows\) and the findings of its (\d+) variants\.$/,
+  [/^Scope: the fit (\S+) of case (C\d\d); the full battery of the default variant \((\d+) test rows?\) and the findings of its (\d+) variants?\.$/,
     (m, lang) => lang === 'en'
-      ? `Scope: ${m[2]}, ${fitWords(m[2], m[1], 'en')}; the full battery of the default variant (${count(m[3], 'en')} test rows) and the findings of its ${m[4] === '1' ? 'one variant' : `${count(m[4], 'en')} variants`}.`
-      : `Alcance: ${m[2]}, ${fitWords(m[2], m[1], 'es')}; la batería completa de la variante por defecto (${count(m[3], 'es')} filas de prueba) y los hallazgos de ${m[4] === '1' ? 'su única variante' : `sus ${count(m[4], 'es')} variantes`}.`],
-  [/^(.+): (\d+) model records in the fit (\S+); tier (\d) \((.+)\)\.$/,
+      ? `Scope: ${m[2]}, ${fitWords(m[2], m[1], 'en')}; the full battery of the default variant (${m[3] === '1' ? 'one test row' : `${count(m[3], 'en')} test rows`}) and the findings of its ${m[4] === '1' ? 'one variant' : `${count(m[4], 'en')} variants`}.`
+      : `Alcance: ${m[2]}, ${fitWords(m[2], m[1], 'es')}; la batería completa de la variante por defecto (${m[3] === '1' ? 'una fila de prueba' : `${count(m[3], 'es')} filas de prueba`}) y los hallazgos de ${m[4] === '1' ? 'su única variante' : `sus ${count(m[4], 'es')} variantes`}.`],
+  [/^(.+): (\d+) model records? in the fit (\S+); tier (\d) \((.+)\)\.$/,
     (m, lang, caseId, t) => {
       const n = m[2] === '1' ? (lang === 'en' ? 'one model record' : 'un registro de modelo') : lang === 'en' ? `${count(m[2], 'en')} model records` : `${count(m[2], 'es')} registros de modelo`;
       if (lang === 'en') return `${m[1]}: ${n} in the ${fitWords(caseId, m[3], 'en')}; tier ${m[4]} (${m[5]}).`;
@@ -149,7 +151,7 @@ const REPORT_SENTENCES: Array<[RegExp, (m: RegExpMatchArray, lang: 'en' | 'es', 
       `${lang === 'en' ? 'The design alternatives are the rungs of the ladder in the models document' : 'Las alternativas de diseño son los peldaños de la escalera del documento de modelos'}: ${m[1].split(', ').map((id) => rungWords(caseId, id, lang)).join(', ')}.`],
   [/^(?:Sources|Fuentes): (.+)\.$/,
     (m, lang) => `${lang === 'en' ? 'Sources' : 'Fuentes'}: ${m[1].split(', ').map((s) => sourceName(s) ?? s).join('; ')}.`],
-  [/^(\d+) register rows are stated limits of the synthetic case \(risk_accepted\); use restrictions are the SDD non-goals\.$/,
+  [/^(\d+) register rows? (?:is a stated limit|are stated limits) of the synthetic case \(risk_accepted\); use restrictions are the SDD non-goals\.$/,
     (m, lang) => lang === 'en'
       ? `${m[1] === '1' ? 'One register row is a stated limit' : `${count(m[1], 'en')} register rows are stated limits`} of the synthetic case (risk accepted); use restrictions are the SDD non-goals.`
       : `${m[1] === '1' ? 'Una fila del registro es un límite declarado' : `${count(m[1], 'es')} filas del registro son límites declarados`} del caso sintético (riesgo aceptado); las restricciones de uso son los no-objetivos del SDD.`],
