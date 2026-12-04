@@ -126,7 +126,19 @@ where $\mathcal{F}$ is the discrete Fourier transform, $G$ the number of grid po
 Poisson count; zero padding guards against the wrap-around of a heavy tail, and a negative value beyond $-10^{-12}$ is refused as
 aliasing. The quantile is read from the masses as $q_\alpha=n^\ast\Delta$ with $n^\ast$ the smallest index whose cumulative mass reaches
 $\alpha$, and an expected shortfall is refused when the mass beyond the grid exceeds a tolerance or when the severity has no
-mean, because a grid can end before a tail whose index is one or more without the missing mass revealing it. \Cref{alg:op-aggregate}
+mean, because a grid can end before a tail whose index is one or more without the missing mass revealing it.
+
+The expected shortfall is read from the masses $h_n$ of the grid. With $H_n=\sum_{j\le n}h_j$ the cumulative mass, $n^\ast$ the
+smallest index with $H_{n^\ast}\ge\alpha$ and $q_\alpha=n^\ast\Delta$ the quantile just defined, the engine computes
+\begin{equation}
+\widehat{\mathrm{ES}}_\alpha=\frac{1}{1-\alpha}\Bigl[\sum_{n>n^\ast}n\Delta\,h_n+q_\alpha\bigl(H_{n^\ast}-\alpha\bigr)\Bigr],
+\label{eq:op-es-pmf}
+\end{equation}
+in which $H_{n^\ast}-\alpha\le h_{n^\ast}$ is the part of the mass at the quantile that belongs to the tail, so that the tail carries the
+mass $1-\alpha$ exactly. It is the estimator of \cref{eq:cc-sample-es} for a sample of equal masses, with the masses $1/S$ of the sample
+replaced by the masses $h_n$ of the grid and the boundary scenario by the boundary point $n^\ast\Delta$. The function raises an error
+when the mass beyond the grid, $1-\sum_nh_n$, exceeds $10^{-3}(1-\alpha)$ by default, and the variant that takes the severity raises
+before it reads the masses when the severity has no finite mean, as stated above. \Cref{alg:op-aggregate}
 states the procedure the product follows to obtain the capital of one fitted model.
 
 \begin{algorithm}[htbp]
@@ -249,7 +261,7 @@ $O(T)$ in the number of years $T$.
 \texttt{quantile\_\allowbreak from\_\allowbreak pmf}); the approximations in \texttt{riskvalidation.\allowbreak oprisk.\allowbreak sla}; the scenario combination in
 \texttt{riskvalidation.\allowbreak oprisk.\allowbreak scenarios}; the standardised approach in \texttt{riskvalidation.\allowbreak oprisk.\allowbreak sma}
 (\texttt{business\_\allowbreak indicator}, \texttt{bic}, \texttt{ilm}, \texttt{sma\_\allowbreak capital}); and the five validation tests in
-\texttt{riskvalidation.\allowbreak validation.\allowbreak oprisk}, all in release 1.1.0 of the \texttt{riskvalidation} package. The generator, the truth, the replication
+\texttt{riskvalidation.\allowbreak validation.\allowbreak oprisk}, all in release \enginerelease{} of the \texttt{riskvalidation} package. The generator, the truth, the replication
 and the grid plumbing of the case are the modules \texttt{generator}, \texttt{truth}, \texttt{replicate} and \texttt{aggregation} of the
 pipeline package \texttt{pipeline.cases.c17}; the pipeline holds no distribution of its own and draws every loss through the engine's
 inverse distribution function.\par\endgroup
@@ -290,8 +302,10 @@ distance estimator \citep{oprisk:wolfowitz1957}. One loss at the median of the m
 quartiles give $1/24$, the values the engine tests against. Every summand lies between zero and one because $u_{(i)}$ and $(2i-1)/(2n)$ both lie in
 the unit interval, so a loss enters through its rank among the others and not through its size, which is why the estimator resists contamination.
 
-The optimally bias-robust estimator solves a weighted score equation \citep{oprisk:hampel1986}. With $s(x;\theta)=\partial_\theta\ln f_H(x;\theta)$ the
-score of the truncated density,
+The optimally bias-robust estimator solves a weighted score equation \citep{oprisk:hampel1986}. With $s_0(x;\eta)=\partial_\eta\ln f_H$ the
+score of the truncated density with respect to the unconstrained parameters $\eta$ (the logarithm of every positive parameter, and the location of
+the lognormal law as it is), $\mathcal{I}=\E[s_0s_0^{\top}]$ its Fisher information over the quantile midpoints of the model and $T$ the matrix with
+$T^{\top}\mathcal{I}\,T=I$, the equations are written for the whitened score $s=T^{\top}s_0$,
 \begin{equation}
 \sum_{i=1}^{n}A\,\bigl(s_i-a\bigr)\,W_i=0,\qquad W_i=\min\Bigl(1,\frac{c}{\lVert A(s_i-a)\rVert}\Bigr),
 \label{eq:op-obre}
@@ -303,7 +317,9 @@ discounted in proportion. The bound is chosen to reach a requested asymptotic ef
 \mathrm{eff}(c)=\frac{\operatorname{tr}\bigl(\mathcal{I}^{-1}\bigr)}{\operatorname{tr}\bigl(\E[\psi\psi^{\top}]\bigr)},\qquad \psi=A(s-a)W,
 \label{eq:op-efficiency}
 \end{equation}
-with $\mathcal{I}=\E[ss^{\top}]$ the Fisher information of the truncated model, evaluated at the Cram\'er-von Mises estimate; a bound that tends to infinity gives
+with $\mathcal{I}=\E[ss^{\top}]$ the Fisher information of the whitened score, which is the identity matrix, so that $\operatorname{tr}(\mathcal{I}^{-1})$ is the number of
+parameters; the matrix $T$ is evaluated at the Cram\'er-von Mises estimate for the choice of the bound and at the current parameter in the final solution of
+\cref{eq:op-obre}. A bound that tends to infinity gives
 efficiency one and the maximum likelihood fit, and a smaller bound discounts more. The final weights $W_i$ identify the losses the estimator
 discounts. \Cref{alg:op-obre} states the computation.
 
@@ -348,7 +364,10 @@ cases above. The fit recovers the parameters of a simulated truncated sample, an
 0.01 in the efficiency of \cref{eq:op-efficiency}. A fit at an efficiency near one approaches the maximum likelihood fit, as the limit of the bound requires. When 4 percent of the
 losses of a sample are multiplied by 400, at least 30 of the 40 smallest weights $W_i$ belong to the gross losses, so the weights locate the contamination. The mean-adjusted
 approximation is smaller than the quoted corrected form by exactly $\E[X]$, a difference a test pins. The plain fixed point on the matrix $A$ diverges, because the weights feed back on $A$,
-which is why the two moment conditions are solved by Levenberg--Marquardt on scores whitened by the Fisher information.
+which is why the two moment conditions are solved by Levenberg--Marquardt on scores whitened by the Fisher information. The whitening is
+not conditioning only: the bound $c$, the efficiency of \cref{eq:op-efficiency} and the weights $W_i$ are defined on the whitened score of the log-parametrised model, and in
+another basis of the score the same equations give another bound, another efficiency and other weights, so a reader who works in the parameters of the law, and
+not in this basis, does not obtain the engine's values.
 
 \paragraph{Complexity.} The Cram\'er-von Mises objective costs $O(n\log n)$ per evaluation because of the sort, multiplied by the evaluations of the simplex search. The optimally
 bias-robust fit solves, for each trial bound, the two moment conditions on $2{,}000$ nodes, at a cost $O(2000\,p^2)$ per iteration for $p$ parameters, repeats this for the

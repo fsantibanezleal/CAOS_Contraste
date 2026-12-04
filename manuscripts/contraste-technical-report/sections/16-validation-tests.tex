@@ -250,7 +250,7 @@ and had a power of 28 percent. The light now reads the observed drop against the
   p=\frac{1+\#\{r:\ \Delta^{*}_r\ge\Delta_{\mathrm{obs}}\}}{R+1},
   \label{eq:vt-shift-p}
 \end{equation}
-where $R\le R_0$ counts, of the $R_0$ draws requested, those whose worst subsample holds both classes (a draw with a single class is skipped, \cref{alg:vt-shift}). The $p$-value
+where $R\le R_0$ counts, of the $R_0$ draws requested, those whose worst subsample holds both classes (a draw with a single class is skipped, \cref{alg:vt-shift}); when every draw is skipped ($R=0$) the engine returns a NaN in place of a $p$-value, and not the value $1$ that the formula would give. The $p$-value
 is valid under the null because the evaluation rows are then exchangeable with the development rows \citep{validation-tests:phipson2010}. The overfit gap is $M_{\mathrm{train}}-M_{\mathrm{test}}$ for a metric where higher is
 better, flagged when it exceeds $\tau$, and the weak spots are the slices of at least 30 rows whose mean error exceeds a multiple $k$ of the overall mean.
 
