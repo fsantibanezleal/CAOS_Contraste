@@ -3,6 +3,7 @@
 // "regression proxy" once and leaves the bound to the document's limit (BL2), the collateral table comes before the long read-out
 // so its rows show at 1280 (m1, m14), the W² chart keeps the room its axis title needs at 1280 (MJ1) and says a rejection in words
 // (m12), and no Spanish string of the C12 views carries an English word of the 2026-10-27 ruling.
+import { barTight } from '../c06/format';
 import { readFileSync, readdirSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ModelsArtifact, VariantArtifact } from '../../lib/contract.types';
@@ -80,9 +81,9 @@ describe('U16-F10d C12', () => {
       expect(render(<CollateralView sel={selOf('with-im')} />, lang)).toContain('data-series="5"');
     });
 
-    it(`MJ1, m12 (${lang}): the W² chart keeps 13.5rem at 1280 and a rejected horizon says so in its label`, () => {
+    it(`MJ1, m12 (${lang}): the W² chart takes what its six bars need (barTight) and a rejected horizon says so in its label`, () => {
       const markup = render(<ExceedanceView sel={selOf('netting-set')} />, lang);
-      expect(markup).toMatch(/class="ct-stack-chart" style="min-height:clamp\(13\.5rem/);
+      expect(markup).toContain(`class="ct-stack-chart" data-plot-floor="4rem" style="min-height:${barTight(6)}`);
       const rows = horizonsOf(outputsOf(selOf('netting-set')), 'book');
       const bars = w2Bars(rows, '10bd');
       expect(bars.map((b) => b.id)).toEqual(['10bd', '20bd', '1m', '3m', '6m', '12m']);
