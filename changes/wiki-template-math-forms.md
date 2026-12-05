@@ -1,1 +1,0 @@
-- The framework-card template of the wiki names the two forms the mathematics guard accepts (a fenced `math` block and the inline backtick form) where it still told authors to write a dollar block; found by the row-by-row walk of release 1.01.001.

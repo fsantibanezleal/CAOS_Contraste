@@ -116,7 +116,7 @@ describe('CONTRACT 2: the unit verdict in the contract block of a manifest', () 
   const problemsOf = (units: unknown) => conform(planted(units), { object: MANIFEST }).join('\n');
   const source = Object.keys(base.contract).find((k) => k !== 'units')!;
 
-  it('the committed manifest has source reports and the block its bake wrote (every case, since the re-bake of 1.02.000), and conforms', () => {
+  it('the committed manifest has source reports and the block its bake wrote (every case, since the re-bake on engine 1.5.1), and conforms', () => {
     expect(source).toBeDefined();
     const committed = unitsVerdict(base);
     expect(committed).not.toBeNull();
