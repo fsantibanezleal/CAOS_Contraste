@@ -100,7 +100,7 @@ risk appetite, `frontend/src/pages/methodology/governance.tsx`) and its computat
 
 <!-- governance-results:begin -->
 
-The documents were baked over the committed case documents with `riskvalidation` 1.5.1 as of 2026-12-02 (the newest release heading of the changelog; a convention, never the clock). 187 paths were read, each listed with its sha256 in the documents.
+The documents were baked over the committed case documents with `riskvalidation` 1.5.1 as of 2026-12-05 (the newest release heading of the changelog; a convention, never the clock). 187 paths were read, each listed with its sha256 in the documents.
 
 ### The inventory
 
@@ -135,8 +135,8 @@ The documents were baked over the committed case documents with `riskvalidation`
 | `C12/hw1f-treasury-2000-2025` | 1 | 4 | 1 | 3 | 6 | 27 | 0 | 27 | 0 | 0 | 2027-12-02 |
 | `C13/generator` | 2 | 3 | 1 | 3 | 6 | 25 | 0 | 4 | 8 | 0 | 2027-12-02 |
 | `C14/svb-2021-2022` | 1 | 4 | 1 | 4 | 3 | 12 | 3 | 4 | 5 | 0 | 2027-12-02 |
-| `C15/banco-andino-2026-09` | 1 | 4 | 2 | 3 | 6 | 24 | 0 | 1 | 17 | 6 | 2027-12-02 |
-| `C16/svb-liquidity` | 1 | 4 | 1 | 3 | 6 | 19 | 0 | 13 | 5 | 1 | 2027-12-02 |
+| `C15/banco-andino-2026-09` | 1 | 4 | 2 | 3 | 6 | 24 | 0 | 1 | 17 | 6 | 2027-12-05 |
+| `C16/svb-liquidity` | 1 | 4 | 1 | 3 | 6 | 19 | 0 | 13 | 5 | 1 | 2027-12-05 |
 | `C17/generator` | 1 | 4 | 1 | 3 | 4 | 25 | 0 | 13 | 12 | 0 | 2027-12-02 |
 | `C18/banco-andino` | 1 | 4 | 2 | 4 | 6 | 33 | 2 | 6 | 17 | 8 | 2027-12-02 |
 | `C20/c20-ladder` | 2 | 3 | 2 | 3 | 6 | 39 | 0 | 18 | 9 | 0 | 2027-12-02 |

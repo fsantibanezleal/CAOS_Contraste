@@ -122,5 +122,5 @@
   <text class="lb lg" x="376.4" y="424">Extreme base: threshold multiplier</text>
   <line class="rf" style="stroke-dasharray: 1.5 3" x1="74" y1="438" x2="96" y2="438"/>
   <text class="lb lg" x="102" y="442">Survival target</text>
-  <text class="cp" x="74" y="479">Source: data/derived/C16/reverse-stress.json, sha256 69bd01dd0730</text>
+  <text class="cp" x="74" y="479">Source: data/derived/C16/reverse-stress.json, sha256 5154e9b798c8</text>
 </svg>

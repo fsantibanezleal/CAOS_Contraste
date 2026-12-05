@@ -6356,7 +6356,7 @@
    "fit_id": "generators",
    "manifest": {
     "path": "data/derived/manifests/C22.json",
-    "sha256": "bf2458f8bd1b99dd18234f1224ae45a1e115ae3b1424255c9f5225a0334f9c63",
+    "sha256": "357d22057e9ea7f92c05ff1786614ccb8fc71a586d6aee6c255f5fd6082a65c7",
     "title": {
      "en": "Validating the validator: size and power of every test",
      "es": "Validar al validador: tamaño y potencia de cada prueba"
@@ -6926,7 +6926,7 @@
     {
      "variant_id": "miscalibration",
      "path": "data/derived/C22/miscalibration.json",
-     "sha256": "d481730aefede869e940c3c5a424dd05246bbcf984670b317c51ad2fc0396cb9",
+     "sha256": "00ae66ea3954e8b15aed0b9b44c228c8b2edf6c00caa07d024e51c740f3e1f9d",
      "code_version": "1.01.001",
      "riskvalidation_version": "1.5.1",
      "sources": [],
