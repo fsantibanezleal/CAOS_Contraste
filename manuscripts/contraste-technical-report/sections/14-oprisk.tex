@@ -135,7 +135,7 @@ smallest index with $H_{n^\ast}\ge\alpha$ and $q_\alpha=n^\ast\Delta$ the quanti
 \label{eq:op-es-pmf}
 \end{equation}
 in which $H_{n^\ast}-\alpha\le h_{n^\ast}$ is the part of the mass at the quantile that belongs to the tail, so that the tail carries the
-mass $1-\alpha$ exactly. It is the estimator of \cref{eq:cc-sample-es} for a sample of equal masses, with the masses $1/S$ of the sample
+mass $1-\alpha$ exactly when the grid carries all the mass. \Cref{eq:op-es-pmf} is the estimator of \cref{eq:cc-sample-es} for a sample of equal masses, with the masses $1/S$ of the sample
 replaced by the masses $h_n$ of the grid and the boundary scenario by the boundary point $n^\ast\Delta$. The function raises an error
 when the mass beyond the grid, $1-\sum_nh_n$, exceeds $10^{-3}(1-\alpha)$ by default, and the variant that takes the severity raises
 before it reads the masses when the severity has no finite mean, as stated above. \Cref{alg:op-aggregate}
