@@ -140,7 +140,8 @@ export function ProxyView({ sel }: { sel: C08Sel | null }) {
           es: 'La LGD de este caso es una aproximación, no una LGD de recuperación: el archivo público SBA 7(a) no trae flujos de recuperación, así que la pérdida es el castigo bruto sobre el monto aprobado.',
         }}
       >
-        <ChartOverTable tight chartMin={barTight(2)}
+        {/* not tight: its sentences outgrow the card, and the bar floor left the two bars on 18 % of the stage (G6, 1.02.000) */}
+        <ChartOverTable
           chart={
             <BarChart
               title={{ en: 'The two totals of the proxy', es: 'Los dos totales de la aproximación' }}

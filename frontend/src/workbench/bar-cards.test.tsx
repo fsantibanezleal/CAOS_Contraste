@@ -5,6 +5,8 @@
 // a view on every committed variant of its case and counts the drawing boxes that carry the floor: a view holds at least as many as
 // it has cards of the shape. A line plot, grouped bars, a box of two drawings, a drawing in a scroll box and vertical bars are
 // not of the shape and are not listed.
+// Nor is C08's proxy card: two totals over a list of sentences that outgrows the card, where the bar floor left the drawing on
+// 18 % of its stage at 1280 x 800 (the 1.02.000 release gate, G6); it keeps the least height of a drawing (c08/proxy-stack.test.tsx).
 import type { ComponentType } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { VariantArtifact } from '../lib/contract.types';
@@ -47,7 +49,6 @@ const ROWS: Row[] = [
   { caseId: 'C08', view: 'FloorsView', cards: 1, load: () => import('./c08/DownturnViews') },
   { caseId: 'C08', view: 'RungsView', cards: 1, load: () => import('./c08/ModelViews') },
   { caseId: 'C08', view: 'DistributionView', cards: 1, load: () => import('./c08/SeverityViews') },
-  { caseId: 'C08', view: 'ProxyView', cards: 1, load: () => import('./c08/SeverityViews') },
   { caseId: 'C09', view: 'DistributionView', cards: 1, load: () => import('./c09/CcfViews') },
   { caseId: 'C10', view: 'RungsView', cards: 1, load: () => import('./c10/CapitalViews') },
   { caseId: 'C10', view: 'ContributionsView', cards: 1, load: () => import('./c10/CapitalViews') },

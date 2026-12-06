@@ -39,4 +39,14 @@ describe('the proxy view of C08 on a phone (BL-120)', () => {
     expect(block![2]).toMatch(/grid-column:\s*1\s*\/\s*-1/);
     expect(css).not.toMatch(/\n\.ct-defs-stack[^{]*\{/);
   });
+
+  // 1.02.000 release gate: under the tight rule of BL-159 the two bars kept 6.8 rem over a list of sentences that outgrows the card, so
+  // the drawing covered 18 % (English) and 19 % (Spanish) of its stage at 1280 x 800, under the shell gate's floor of 30 % (G6). The
+  // card is not a chart over the table of its numbers: it keeps the least height of a drawing, 15 rem, as it had at 1.01.001.
+  it('keeps the least height of a drawing, not the bar floor of a chart over its own table', () => {
+    const box = html(<ProxyView sel={sel} />).match(/<div class="ct-stack-chart"[^>]*>/)?.[0] ?? '';
+    expect(box).not.toBe('');
+    expect(box).not.toContain('data-plot-floor');
+    expect(box).toMatch(/min-height:15rem/);
+  });
 });
