@@ -35,9 +35,9 @@
     "sha256": "539649465c24766c73d5ae09355be4ff13b69128bcfb366f49e36a47b5d14607"
   },
   "c04-agency": {
-    "version": "2.0.0",
+    "version": "2.1.0",
     "schema": "docs/contracts/schemas/c04/variant-agency.schema.json",
-    "sha256": "05681a6c1fdaa09a4936cbe64d8a62ec253233258a92d34143aaf055943628c5"
+    "sha256": "067112390c756f0a11b16030ce4ae5db8890d1c241b073c6bbd2f2044b227aaf"
   },
   "c04-family": {
     "version": "2.0.0",
