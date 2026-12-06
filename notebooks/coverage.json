@@ -127,6 +127,9 @@
   "M-38": [
    "07-market-risk/07-dynamic-semiparametric-es.ipynb"
   ],
+  "M-39": [
+   "07-market-risk/08-the-published-e-backtests-of-var-and-es.ipynb"
+  ],
   "BS-1": [
    "13-ml-and-ai-risk/09-measured-size-and-power-of-the-corrected-tests.ipynb",
    "14-validating-the-validator/09-the-size-and-power-of-every-test-measured-on-planted-defects.ipynb"
@@ -166,7 +169,7 @@
    "11-operational-risk/08-capital-stability-measured-on-independent-histories-of-known-truth.ipynb"
   ],
   "BS-13": [
-   "07-market-risk/08-a-scale-and-level-complement-to-the-pla-test.ipynb"
+   "07-market-risk/09-a-scale-and-level-complement-to-the-pla-test.ipynb"
   ],
   "BS-14": [
    "03-ratings-and-calibration/12-an-anchored-pd-under-informative-withdrawals.ipynb"
@@ -175,7 +178,7 @@
    "14-validating-the-validator/10-sequential-monitors-that-keep-their-size-when-read-every-day.ipynb"
   ],
   "BS-16": [
-   "07-market-risk/09-adaptive-conformal-recalibration-of-the-var.ipynb"
+   "07-market-risk/10-adaptive-conformal-recalibration-of-the-var.ipynb"
   ]
  },
  "contracts": {
@@ -357,8 +360,9 @@
    "07-market-risk/05-comparing-models-under-consistent-scoring.ipynb",
    "07-market-risk/06-frtb-desk-eligibility-pla-and-desk-backtest.ipynb",
    "07-market-risk/07-dynamic-semiparametric-es.ipynb",
-   "07-market-risk/08-a-scale-and-level-complement-to-the-pla-test.ipynb",
-   "07-market-risk/09-adaptive-conformal-recalibration-of-the-var.ipynb",
+   "07-market-risk/08-the-published-e-backtests-of-var-and-es.ipynb",
+   "07-market-risk/09-a-scale-and-level-complement-to-the-pla-test.ipynb",
+   "07-market-risk/10-adaptive-conformal-recalibration-of-the-var.ipynb",
    "08-counterparty-and-regulatory-calculators/01-the-exposure-of-one-swap.ipynb",
    "08-counterparty-and-regulatory-calculators/02-collateral-the-margin-period-of-risk-and-initial-margin.ipynb",
    "08-counterparty-and-regulatory-calculators/03-cva-dva-and-wrong-way-risk.ipynb",
@@ -568,7 +572,8 @@
    "07-market-risk/05-comparing-models-under-consistent-scoring.ipynb",
    "07-market-risk/06-frtb-desk-eligibility-pla-and-desk-backtest.ipynb",
    "07-market-risk/07-dynamic-semiparametric-es.ipynb",
-   "07-market-risk/09-adaptive-conformal-recalibration-of-the-var.ipynb",
+   "07-market-risk/08-the-published-e-backtests-of-var-and-es.ipynb",
+   "07-market-risk/10-adaptive-conformal-recalibration-of-the-var.ipynb",
    "14-validating-the-validator/10-sequential-monitors-that-keep-their-size-when-read-every-day.ipynb"
   ],
   "c11-models": [
@@ -577,7 +582,7 @@
   ],
   "c13-outputs": [
    "07-market-risk/06-frtb-desk-eligibility-pla-and-desk-backtest.ipynb",
-   "07-market-risk/08-a-scale-and-level-complement-to-the-pla-test.ipynb"
+   "07-market-risk/09-a-scale-and-level-complement-to-the-pla-test.ipynb"
   ],
   "c13-models": [
    "07-market-risk/06-frtb-desk-eligibility-pla-and-desk-backtest.ipynb"
@@ -822,8 +827,9 @@
    "07-market-risk/05-comparing-models-under-consistent-scoring.ipynb",
    "07-market-risk/06-frtb-desk-eligibility-pla-and-desk-backtest.ipynb",
    "07-market-risk/07-dynamic-semiparametric-es.ipynb",
-   "07-market-risk/08-a-scale-and-level-complement-to-the-pla-test.ipynb",
-   "07-market-risk/09-adaptive-conformal-recalibration-of-the-var.ipynb",
+   "07-market-risk/08-the-published-e-backtests-of-var-and-es.ipynb",
+   "07-market-risk/09-a-scale-and-level-complement-to-the-pla-test.ipynb",
+   "07-market-risk/10-adaptive-conformal-recalibration-of-the-var.ipynb",
    "08-counterparty-and-regulatory-calculators/01-the-exposure-of-one-swap.ipynb",
    "08-counterparty-and-regulatory-calculators/02-collateral-the-margin-period-of-risk-and-initial-margin.ipynb",
    "08-counterparty-and-regulatory-calculators/03-cva-dva-and-wrong-way-risk.ipynb",

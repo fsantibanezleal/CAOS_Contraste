@@ -5,5 +5,8 @@
   ],
   "M-18": [
     "07-market-risk/07-dynamic-semiparametric-es.ipynb"
+  ],
+  "M-39": [
+    "07-market-risk/08-the-published-e-backtests-of-var-and-es.ipynb"
   ]
 }
