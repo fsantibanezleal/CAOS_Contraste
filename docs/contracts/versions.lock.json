@@ -254,6 +254,11 @@
     "schema": "docs/contracts/engine/transitions-api.md",
     "sha256": "b004cfd327da6b702f18ed7c8b157b94dc280c5ddd608a5e25f2bdda8dc5852e"
   },
+  "engine-harness-api": {
+    "version": "1.0.0",
+    "schema": "docs/contracts/engine/harness-api.md",
+    "sha256": "5dd7a24bfe2e4b89c16aa467e91afa686efc1574672b93e1b74551b16ac28d63"
+  },
   "c11-outputs": {
     "version": "3.0.0",
     "schema": "docs/contracts/schemas/c11/variant-window.schema.json",
