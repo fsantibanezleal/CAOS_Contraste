@@ -167,7 +167,7 @@ def test_adversarial_a_finding_that_prints_another_ratio_than_the_measured_one_i
 # CT-1833 ------------------------------------------------------------------------------------------------
 
 
-def test_adversarial_quantiles_of_growth_written_in_decimals_instead_of_percent_are_refused_by_the_unit_gate() -> None:
+def test_adversarial_quantiles_written_as_an_index_level_instead_of_a_growth_rate_are_refused_by_the_unit_gate() -> None:
     spec = unit_gate.load_spec(ROOT / "data-pipeline" / "config" / "unit_pairs.json")
     doc = json.loads((C18 / "models-banco-andino.json").read_text(encoding="utf-8"))
     ok = unit_gate.check_document("C18", "models-banco-andino.json", doc, spec)
@@ -176,6 +176,6 @@ def test_adversarial_quantiles_of_growth_written_in_decimals_instead_of_percent_
     rec = next(m for m in bad["model"] if m["id"] == sr.GAR_MODEL_ID)
     for w in rec["details"]["growth_at_risk"]["windows"]:
         for o in w["origins"]:
-            o["quantiles"] = [q / 100.0 for q in o["quantiles"]]          # a growth rate of 0.03 where 3 percent is meant
+            o["quantiles"] = [100.0 + q for q in o["quantiles"]]          # an index level of 103 where a growth of 3 percent is meant
     got = unit_gate.check_document("C18", "models-banco-andino.json", bad, spec)
     assert any(v["pair"] == "c18-growth-at-risk" for v in unit_gate.blocking(got.violations))

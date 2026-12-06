@@ -207,3 +207,18 @@ def write_page(page: Path, variants: dict[str, dict[str, Any]], models: dict[str
     head, rest = text.split(BEGIN, 1)
     tail = rest.split(END, 1)[1]
     page.write_text(f"{head}{BEGIN}\n{results_block(variants, models)}{END}{tail}", encoding="utf-8", newline="\n")
+
+
+def main() -> None:
+    """Rewrite the results block of docs/cases/C18.md from the committed documents."""
+    import json
+
+    repo = Path(__file__).resolve().parents[4]
+    derived = repo / "data" / "derived" / "C18"
+    variants = {v: json.loads((derived / f"{v}.json").read_text(encoding="utf-8")) for v in (*SCENARIO_ORDER, "t-copula-baseline", "reverse-stress")}
+    models = json.loads((derived / "models-banco-andino.json").read_text(encoding="utf-8"))
+    write_page(repo / "docs" / "cases" / "C18.md", variants, models)
+
+
+if __name__ == "__main__":
+    main()

@@ -3,7 +3,7 @@ growth-at-risk quantile satellite (plan S-2 of the Contraste method tiers, tier 
 
 Both are computed by ``riskvalidation.stress.scenario_models`` (``fit_var``, ``var_conditional_forecast``, ``gar_quantile_regressions``,
 ``fit_skewed_t_to_quantiles``) and scored by ``riskvalidation.validation.stress`` (``satellite_backcast``, ``sensitivity_monotonicity``),
-on the Board's historic table and charge-off rates the OLS satellites read, and nothing else (agency series only, decision Q7). Every
+on the Board's historic table and charge-off rates the OLS satellites read (the VAR reads nothing else); the growth-at-risk rung reads, beside them, the quarterly averages of the Chicago Fed National Financial Conditions Index (``chicago-fed-nfci``, derived-only: the weekly rows stay in the data root). Every
 fit reads the train span only: the quarters up to the window's ``fit_end``, which is before the first quarter of the episode it
 predicts; a window whose fit ends at or after its start is refused (a leakage). Two windows are back-cast: the global financial crisis
 (fit to 2007 Q4, predict 2008 Q1 to 2009 Q4) and the pandemic window the OLS satellites already carry (fit to 2019 Q4, predict 2020
