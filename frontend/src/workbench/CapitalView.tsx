@@ -1,7 +1,8 @@
 // The Impact group's Capital view (CT-212 to CT-216): the IRB capital (8% of the RWA) of the champion's and the
 // challenger's approved books at the rail's approval rate and LGD, under Basel III final, EU CRR3 and Basel II. The
 // pipeline commits each book's capital at unit LGD along its cut-off curve; retail capital is linear in the LGD, so
-// the view multiplies by the rail's LGD and interpolates at the rail's approval rate, exactly.
+// the view multiplies by the LGD each regime computes at (the rail's LGD raised to the regime's input floor, which the
+// document takes from the engine, CT-216) and interpolates at the rail's approval rate, exactly.
 import { PlotCard, Verdict, formatNumber, pick, useShellLang, useWorkbenchState, type BiText } from '@fasl-work/caos-app-shell';
 import { UPlotChart } from '@fasl-work/caos-app-shell/chart';
 import { useMemo } from 'react';
@@ -9,6 +10,7 @@ import type { RungOutputs } from '../lib/contract.types';
 import { CHAMPION, defaultChallenger, grid, interp, provenanceOf, rung, shortName, type Selection } from './model';
 import { Pending } from './Pending';
 import { currencyName } from './c01Text';
+import { lgdUsed } from '../engine/credit';
 
 /** Money in millions, as in the decision view. */
 const MILLION = 1e6;
@@ -39,7 +41,8 @@ export function CapitalView({ sel }: { sel: Selection | null }) {
     if (!sel) return null;
     const v = sel.data.variant;
     const x = grid(0.3, 1, 71);
-    const series = (cut: Cut) => interp(cut.approval_rate, cut.capital_per_lgd.basel3, x).map((y) => (y === null ? null : (y * sel.lgd) / MILLION));
+    const used = lgdUsed(sel.lgd, v.outputs.irb.lgd_floors.basel3?.floor ?? null);
+    const series = (cut: Cut) => interp(cut.approval_rate, cut.capital_per_lgd.basel3, x).map((y) => (y === null ? null : (y * used) / MILLION));
     return { x, champion: series(v.outputs.rungs[CHAMPION].cutoff), challenger: series(v.outputs.rungs[sel.challenger].cutoff) };
   }, [sel]);
   if (!sel || !chart) return <Pending />;
@@ -56,17 +59,23 @@ export function CapitalView({ sel }: { sel: Selection | null }) {
   const money = (x: number | null) => formatNumber(x === null ? null : x / MILLION, lang, { digits: 3 });
   const [eadA] = interp(champ.approval_rate, champ.ead, [sel.approval]);
   const [eadB] = interp(chall.approval_rate, chall.ead, [sel.approval]);
+  const floors = irb.lgd_floors;
+  // each regime's capital is at the LGD the regime allows: the rail's, raised to its input floor where it has one
   const rows = irb.regimes.map((r) => {
+    const used = lgdUsed(sel.lgd, floors[r]?.floor ?? null);
     const a = unitAt(champ, r, sel.approval);
     const b = unitAt(chall, r, sel.approval);
-    return { r, a: a === null ? null : a * sel.lgd, b: b === null ? null : b * sel.lgd };
+    return { r, a: a === null ? null : a * used, b: b === null ? null : b * used };
   });
   const b3 = rows.find((r) => r.r === 'basel3');
   const diff = b3 && b3.a && b3.b !== null ? b3.b / b3.a - 1 : null;
   const cell = (c: number | null, e: number | null) =>
     `${money(c)} (${c !== null && e ? formatNumber(c / e, lang, { percent: true, decimals: 2 }) : '-'})`;
-  const belowFloor = sel.lgd < irb.lgd_floor_basel3 - 1e-12;
-  const floorText = formatNumber(irb.lgd_floor_basel3, lang, { percent: true, decimals: 0 });
+  // a regime whose floor binds (the rail's LGD below it), and the regimes that have no floor for the class
+  const binding = irb.regimes.filter((r) => floors[r]?.floor != null && sel.lgd < (floors[r].floor as number) - 1e-12);
+  const unfloored = irb.regimes.filter((r) => floors[r]?.floor == null);
+  const regimeName = (r: string, l: 'en' | 'es') => pick(REGIME[r] ?? { en: r, es: r }, l);
+  const pct = (x: number, l: 'en' | 'es') => formatNumber(x, l, { percent: true, decimals: 0 });
   // the six-month full payers as transactors, at the rail's approval rate, for both books under Basel III
   const effect = (cut: Cut): number | null => {
     const rev = unitAt(cut, 'basel3', sel.approval);
@@ -115,7 +124,7 @@ export function CapitalView({ sel }: { sel: Selection | null }) {
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.r}>
+                  <tr key={r.r} data-regime-row={r.r}>
                     <td className="ct-text">{pick(REGIME[r.r] ?? { en: r.r, es: r.r }, lang)}</td>
                     <td>{cell(r.a, eadA)}</td>
                     <td>{cell(r.b, eadB)}</td>
@@ -145,17 +154,32 @@ export function CapitalView({ sel }: { sel: Selection | null }) {
                 )}
               </p>
             )}
-            {belowFloor && (
-              <p className="ct-note" data-lgd-floor="below">
+            {binding.map((r) => {
+              const f = floors[r];
+              const floor = f.floor as number;
+              return (
+                <p key={r} className="ct-note" data-lgd-floor="binding" data-regime={r}>
+                  {pick(
+                    {
+                      en: `${regimeName(r, 'en')}: the rail's LGD of ${pct(sel.lgd, 'en')} is below the regime's LGD input floor of ${pct(floor, 'en')} for this class (${f.source}); its capital is computed at ${pct(floor, 'en')}.`,
+                      es: `${regimeName(r, 'es')}: la LGD del panel, ${pct(sel.lgd, 'es')}, está bajo el piso de LGD de entrada del régimen, ${pct(floor, 'es')}, para esta clase (${f.source}); su capital se calcula con ${pct(floor, 'es')}.`,
+                    },
+                    lang,
+                  )}
+                </p>
+              );
+            })}
+            {unfloored.map((r) => (
+              <p key={r} className="ct-note" data-lgd-floor="none" data-regime={r}>
                 {pick(
                   {
-                    en: `The rail's LGD is below the Basel III input floor of ${floorText} for this class (BCBS d424, IRB paragraph 121): a bank's Basel III capital would use ${floorText}. Basel II has none; CRR3's (Article 164(4)) is not stated until read.`,
-                    es: `La LGD del panel está bajo el piso de Basilea III de ${floorText} para esta clase (BCBS d424, párrafo 121 del IRB): el capital de Basilea III de un banco usaría ${floorText}. Basilea II no tiene; el de CRR3 (artículo 164(4)) no se indica hasta leerlo.`,
+                    en: `${regimeName(r, 'en')} sets no LGD input floor for this class: its capital is computed at the rail's LGD.`,
+                    es: `${regimeName(r, 'es')} no fija un piso de LGD de entrada para esta clase: su capital se calcula con la LGD del panel.`,
                   },
                   lang,
                 )}
               </p>
-            )}
+            ))}
           </div>
         </div>
       </PlotCard>
@@ -166,8 +190,8 @@ export function CapitalView({ sel }: { sel: Selection | null }) {
         provenance={prov}
         dataKey={stateKey}
         note={{
-          en: `At the rail's LGD, in million ${cname.en}.${sensitivity('en')}`,
-          es: `A la LGD del panel, en millones de ${cname.es}.${sensitivity('es')}`,
+          en: `At the LGD Basel III allows (the rail's, raised to its input floor), in million ${cname.en}.${sensitivity('en')}`,
+          es: `A la LGD que permite Basilea III (la del panel, subida a su piso de entrada), en millones de ${cname.es}.${sensitivity('es')}`,
         }}
       >
         <UPlotChart

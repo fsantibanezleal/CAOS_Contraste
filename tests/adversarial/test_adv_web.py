@@ -91,10 +91,29 @@ def test_ct215_a_retail_risk_weight_one_part_in_a_million_off_the_live_port_is_f
     refute_web(repo, "src/engine/credit.test.ts", _json("data/derived/C01/holdout.json", mutate), "retail risk weight equals regulatory.irb")
 
 
-def test_ct216_a_capital_view_that_does_not_flag_an_lgd_below_the_floor_is_found(repo: Path) -> None:
+def test_ct216_a_capital_view_that_does_not_say_a_floor_binds_is_found(repo: Path) -> None:
     refute_web(repo, "src/workbench/workbench.test.tsx",
-               lambda r: edit(r, "frontend/src/workbench/CapitalView.tsx", 'data-lgd-floor="below"', 'data-lgd-floor="ok"'),
-               "flags a rail LGD below the Basel III input floor")
+               lambda r: edit(r, "frontend/src/workbench/CapitalView.tsx", 'data-lgd-floor="binding"', 'data-lgd-floor="ok"'),
+               "says when the regime floor binds")
+
+
+def test_ct216_a_capital_view_that_ignores_the_regime_floor_is_found(repo: Path) -> None:
+    refute_web(repo, "src/workbench/workbench.test.tsx",
+               lambda r: edit(r, "frontend/src/workbench/CapitalView.tsx", "lgdUsed(sel.lgd, floors[r]?.floor ?? null)", "sel.lgd"),
+               "applies the regime floor from the document")
+
+
+def test_ct216_a_web_floor_that_is_not_the_engines_is_found(repo: Path) -> None:
+    refute_web(repo, "src/engine/credit.test.ts",
+               lambda r: edit(r, "frontend/src/engine/credit.ts", "Math.max(lgd, floor)", "lgd"),
+               "the floored points")
+
+
+def test_ct216_a_floored_parity_point_one_part_in_a_million_off_the_engine_is_found(repo: Path) -> None:
+    def mutate(d: dict) -> None:
+        next(p for p in d["outputs"]["irb"]["parity"] if p["floor"] is not None)["risk_weight"] *= 1.000001
+
+    refute_web(repo, "src/engine/credit.test.ts", _json("data/derived/C01/holdout.json", mutate), "retail risk weight equals regulatory.irb")
 
 
 def test_ct308_an_exact_rejection_probability_one_part_in_a_million_off_the_live_port_is_found(repo: Path) -> None:
