@@ -5,6 +5,7 @@
 // transitions.ts is held to the engine's intervals at each grade's default correlation).
 import { readFileSync } from 'node:fs';
 import { useLangStore } from '@fasl-work/caos-app-shell';
+import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
@@ -32,8 +33,8 @@ function inLang<T>(lang: 'en' | 'es', f: () => T): T {
     langState.lang = before;
   }
 }
-const html = (lang: 'en' | 'es', node: JSX.Element) => inLang(lang, () => renderToStaticMarkup(<MemoryRouter>{node}</MemoryRouter>));
-const outputs = (d: CaseData) => (d.variant as VariantArtifact<C04AgencyOutputs>).outputs;
+const html = (lang: 'en' | 'es', node: ReactElement) => inLang(lang, () => renderToStaticMarkup(<MemoryRouter>{node}</MemoryRouter>));
+const outputs = (d: CaseData) => (d.variant as unknown as VariantArtifact<C04AgencyOutputs>).outputs;
 const withPanel = (d: CaseData, panel: unknown): CaseData => ({ ...d, variant: { ...d.variant, outputs: { ...outputs(d), panel_correlation: panel } } as unknown as VariantArtifact });
 
 function Section({ data, id, grade }: { data: CaseData; id: string; grade?: number }) {
