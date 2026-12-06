@@ -169,7 +169,7 @@ def test_the_fixture_is_labelled_as_a_fixture_and_carries_the_governance_header(
     assert doc["provenance"]["generators"] == ["fixture:u15-s-contracts"]
     assert doc["provenance"]["documents_read"], "the sha256 of every case document read"
     assert all(re.fullmatch(r"[0-9a-f]{64}", d["sha256"]) for d in doc["provenance"]["documents_read"])
-    assert doc["as_of"] == "2026-12-31"
+    assert doc["as_of"] == expected_as_of().isoformat()
     basis = doc["as_of_basis"]
     assert basis["label"] == "convention" and "to exercise the overdue rule" in basis["basis"]["en"] and "not the date of publication" in basis["basis"]["en"]
     assert basis["basis"]["es"].strip() and "no es la fecha de publicación" in basis["basis"]["es"]
@@ -313,6 +313,33 @@ def test_the_owner_is_a_synthetic_role_the_developer_the_module_and_the_validato
         assert val["status"] == "derivable" and val["value"].startswith("riskvalidation ")
         assert "independence" in val["basis"]
     assert entry_of(inv, "C22/generators")["attributes"]["A31"]["basis"].count("exact") >= 1   # the validator of the validator, W15-4
+
+
+def quarter_end_after(d: date) -> date:
+    """The first calendar quarter end strictly after ``d``, found by walking the quarter ends (written here, not imported from the
+    builder, so the two check each other)."""
+    for year in range(d.year, d.year + 2):
+        for month, day in ((3, 31), (6, 30), (9, 30), (12, 31)):
+            if date(year, month, day) > d:
+                return date(year, month, day)
+    raise AssertionError(d)
+
+
+def expected_as_of() -> date:
+    """The fixtures' as-of convention: the first quarter end after the earliest due date the deadline table allows, the oldest
+    release that baked a fixture case plus the shortest deadline (30 days)."""
+    ex = cs.load_json(EXTRACT)
+    rel = release_dates()
+    raised = min(iso(rel[v["code_version"]]) for c in ex["cases"].values() for v in c["variants"])
+    return quarter_end_after(raised + timedelta(days=30))
+
+
+def test_the_as_of_convention_exercises_the_overdue_rule_and_reproduces_the_earlier_date() -> None:
+    # cases of 1.00.000 (raised 2026-11-08) gave the quarter end 2026-12-31; a quarter end that is the earliest due date is not after it
+    assert quarter_end_after(date(2026, 11, 8) + timedelta(days=30)) == date(2026, 12, 31)
+    assert quarter_end_after(date(2026, 12, 31)) == date(2027, 3, 31)
+    open_rows = [r for r in load("findings")["rows"] if r["status"] in OPEN_STATES]
+    assert any(r["overdue"] for r in open_rows) and any(not r["overdue"] for r in open_rows)
 
 
 def release_dates() -> dict[str, str]:
@@ -581,8 +608,9 @@ def test_the_appetite_recomputes_from_the_inventory_and_the_register() -> None:
     over = [r for r in rows if r["overdue"]]
     distinct = lambda rs: len({(r["entry_key"], r["id"]) for r in rs})   # noqa: E731
     assert m["open-high-severity"]["numerator"] == distinct(high) == 5 and m["open-high-severity"]["register_rows"] == len(high) == 9
-    # the fixtures follow the release date (the governance as-of is the newest CHANGELOG heading, 2026-11-08 at 1.00.000)
-    assert m["overdue-remediation"]["numerator"] == distinct(over) == 1 and m["overdue-remediation"]["register_rows"] == len(over) == 2
+    # the raised dates follow the release that baked each case (1.01.001, 2026-12-02, since the re-bake of 1.02.000) and the as-of is the
+    # first quarter end after the earliest due date (2027-03-31): 38 of the 50 open rows, 11 distinct findings, are past their due date
+    assert m["overdue-remediation"]["numerator"] == distinct(over) == 11 and m["overdue-remediation"]["register_rows"] == len(over) == 38
     assert m["open-high-severity"]["denominator"] == m["overdue-remediation"]["denominator"] == distinct(rows) == 42
     assert all(m[k]["register_rows"] is None for k in m if k not in ("open-high-severity", "overdue-remediation"))
     assert m["entries-under-exception"]["numerator"] == sum(1 for e in inv["entries"] if e["lifecycle"]["exception"])
@@ -1442,8 +1470,8 @@ def test_golden_the_register_report_and_appetite_numbers_of_the_contract_equal_t
         assert f"({x['numerator']}, {x['denominator']}, {x['value']}, {x['register_rows']})" in _golden_text(f"appetite.{fn}")
     assert f"({m['entries-in-breach']['numerator']}, {m['entries-in-breach']['denominator']}, {m['entries-in-breach']['value']})" in         _golden_text("appetite.entries_in_breach")
     assert f"({m['pma-magnitude']['numerator']}, {m['pma-magnitude']['denominator']}, {m['pma-magnitude']['value']:.7f})" in         _golden_text("appetite.pma_magnitude")
-    assert [x["light"] for x in app["metrics"]] == ["green", "red", "amber", "green", "red", "green", "red"]
-    assert "lights green, red, amber, green, red, green, red" in _golden_text("appetite.appetite_metrics")
+    assert [x["light"] for x in app["metrics"]] == ["green", "red", "red", "green", "red", "green", "red"]
+    assert "lights green, red, red, green, red, green, red" in _golden_text("appetite.appetite_metrics")
     assert len(rep["sections"][10]["opinion"]["open_findings"]) == 29 and "29 open findings" in _golden_text("report.build_report")
 
 

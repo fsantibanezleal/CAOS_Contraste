@@ -3,12 +3,12 @@
  "case_id": "GOVERNANCE",
  "governance_id": "appetite",
  "schema_version": "1.0.0",
- "as_of": "2026-12-31",
+ "as_of": "2027-03-31",
  "as_of_basis": {
   "label": "convention",
   "basis": {
-   "en": "a fixture date chosen after the due dates to exercise the overdue rule; not the date of publication",
-   "es": "una fecha de fixture elegida después de los vencimientos para ejercer la regla de vencimiento; no es la fecha de publicación"
+   "en": "a fixture date chosen after the due dates to exercise the overdue rule (the first quarter end after the earliest due date the deadline table allows); not the date of publication",
+   "es": "una fecha de fixture elegida después de los vencimientos para ejercer la regla de vencimiento (el primer cierre de trimestre posterior al vencimiento más temprano que permite la tabla de plazos); no es la fecha de publicación"
   }
  },
  "provenance": {
@@ -223,11 +223,11 @@
     "es": "Remediacion vencida"
    },
    "kind": "count",
-   "value": 0,
+   "value": 11,
    "unit": "count",
-   "numerator": 0,
+   "numerator": 11,
    "denominator": 42,
-   "register_rows": 0,
+   "register_rows": 38,
    "reason": null,
    "threshold": {
     "label": "convention",
@@ -236,7 +236,7 @@
     "green_limit": 0,
     "amber_limit": 3
    },
-   "light": "green"
+   "light": "red"
   },
   {
    "id": "entries-under-exception",

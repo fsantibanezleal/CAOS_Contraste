@@ -430,8 +430,8 @@
     "sha256": "6136b0b4c10efd34edca8b866fccb8bc99c4d41c64f110878dfb6e411b4e31d2"
   },
   "engine-governance-api": {
-    "version": "1.1.5",
+    "version": "1.1.6",
     "schema": "docs/contracts/engine/governance-api.md",
-    "sha256": "31eae7d0ffaeef6e1338c43b85089d8570bd72fd922c4a9274f65b0a493bd1da"
+    "sha256": "0ba128a4d381bb5dcc78892f19efae88a4e57726c5c3397744dbc2373df9c5a0"
   }
 }

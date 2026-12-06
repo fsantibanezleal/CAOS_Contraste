@@ -3,12 +3,12 @@
  "case_id": "GOVERNANCE",
  "governance_id": "report",
  "schema_version": "1.0.0",
- "as_of": "2026-12-31",
+ "as_of": "2027-03-31",
  "as_of_basis": {
   "label": "convention",
   "basis": {
-   "en": "a fixture date chosen after the due dates to exercise the overdue rule; not the date of publication",
-   "es": "una fecha de fixture elegida después de los vencimientos para ejercer la regla de vencimiento; no es la fecha de publicación"
+   "en": "a fixture date chosen after the due dates to exercise the overdue rule (the first quarter end after the earliest due date the deadline table allows); not the date of publication",
+   "es": "una fecha de fixture elegida después de los vencimientos para ejercer la regla de vencimiento (el primer cierre de trimestre posterior al vencimiento más temprano que permite la tabla de plazos); no es la fecha de publicación"
   }
  },
  "provenance": {
@@ -1230,7 +1230,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C18/baseline/satellite-backcast",
@@ -1238,7 +1238,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C18/baseline/non-credit-losses-at-expected-loss",
@@ -1246,7 +1246,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C18/eba-2025-adverse/headline-simple-sum",
@@ -1262,7 +1262,7 @@
        "F3",
        "open",
        "2027-01-31",
-       false
+       true
       ],
       [
        "C18/eba-2025-adverse/cet1-stack-breached",
@@ -1270,7 +1270,7 @@
        "F4",
        "open",
        "2027-01-01",
-       false
+       true
       ],
       [
        "C18/eba-2025-adverse/satellite-sign",
@@ -1278,7 +1278,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C18/eba-2025-adverse/satellite-backcast",
@@ -1286,7 +1286,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C18/eba-2025-adverse/scenario-milder-than-gfc",
@@ -1294,7 +1294,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C18/eba-2025-adverse/non-credit-losses-at-expected-loss",
@@ -1302,7 +1302,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C18/fed-2026-severely-adverse/headline-simple-sum",
@@ -1318,7 +1318,7 @@
        "F3",
        "open",
        "2027-01-31",
-       false
+       true
       ],
       [
        "C18/fed-2026-severely-adverse/cet1-stack-breached",
@@ -1326,7 +1326,7 @@
        "F4",
        "open",
        "2027-01-01",
-       false
+       true
       ],
       [
        "C18/fed-2026-severely-adverse/satellite-sign",
@@ -1334,7 +1334,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C18/fed-2026-severely-adverse/satellite-backcast",
@@ -1342,7 +1342,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C18/fed-2026-severely-adverse/scenario-milder-than-gfc",
@@ -1350,7 +1350,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C18/fed-2026-severely-adverse/non-credit-losses-at-expected-loss",
@@ -1358,7 +1358,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C18/ngfs-delayed-transition/headline-simple-sum",
@@ -1382,7 +1382,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C18/ngfs-delayed-transition/satellite-backcast",
@@ -1390,7 +1390,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C18/ngfs-delayed-transition/scenario-milder-than-gfc",
@@ -1398,7 +1398,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C18/ngfs-delayed-transition/non-credit-losses-at-expected-loss",
@@ -1406,7 +1406,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C18/reverse-stress/reverse-scenario",
@@ -1414,7 +1414,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C18/t-copula-baseline/headline-simple-sum",
@@ -1430,7 +1430,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C18/t-copula-baseline/rosenberg-schuermann-reference",

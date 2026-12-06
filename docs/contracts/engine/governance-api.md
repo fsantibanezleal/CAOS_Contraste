@@ -1,4 +1,4 @@
-# Engine governance API contract: `engine-governance-api` 1.1.5
+# Engine governance API contract: `engine-governance-api` 1.1.6
 
 Owner: U15-S (unit sizing `plans/contraste/units/U15-sizing.md`, CAOS_MANAGE). Implemented by U15-E in `riskvalidation.governance` and
 `riskvalidation.validation.governance` (repository CAOS_RiskValidation, released with the engine tag that follows v0.08.000, R1 of the sizing);
@@ -57,7 +57,8 @@ amendments by the review (`wip/contraste/review-u15-e-2026-10-20.md`, D4); `[F1]
   `rwea_share_of_anchor` and `resolve_policy` return English strings only (the rationale and every reason). The stable key of a reason is its **reason code**, a key of `riskvalidation.governance.reasons.REASONS`; the English sentence is human text that a minor release may reword, and the code is the API. The bake reads the Spanish of such a reason with `reasons.bilingual(sentence)` (keys `en` and `es`), which replaces the translation table of the 0.15.000 bake.
 - The as-of date (W15-13): every document carries `as_of` and `as_of_basis` (label `convention`, a basis in English and Spanish). The production rule is the date of the newest release
   heading of `CHANGELOG.md` when the bake runs: committed (R4), never later than publication, never earlier than a raised date (the checker refuses an `as_of` before the newest
-  raised date or last validation date). A fixture says its date is "a fixture date chosen after the due dates to exercise the overdue rule; not the date of publication".
+  raised date or last validation date). A fixture says its date is "a fixture date chosen after the due dates to exercise the overdue rule (the first quarter end after the earliest
+  due date the deadline table allows); not the date of publication": the fixtures of 1.02.000 read cases raised on 2026-12-02, so their date is 2027-03-31.
 - Text rules: no string of a governance document states that a model is approved, certified or compliant (the checker's `approval_claims`, English and Spanish, the fixed negations
   "Contraste approves no model" and "no approval" exempt), and none calls a convention a requirement of a regulator or supervisor (`regulatory_claims`).
 - The named convention parameters, each labelled `convention` with its basis in the document that carries it:
@@ -659,7 +660,7 @@ def register_counts(rows: Sequence[Mapping[str, Any]]) -> dict: ...
 ```
 
 - Units: register rows; returns `total`, `by_severity` (S1 to S4), `by_status` (the seven states), `overdue` and `by_case`, a list sorted by case id with the same four counts.
-- Golden: for the fixture register: total 84, by_severity S1 2, S2 15, S3 41, S4 26, by_status open 50, validated_closed 4, risk_accepted 30 (the other four states 0), overdue 2.
+- Golden: for the fixture register: total 84, by_severity S1 2, S2 15, S3 41, S4 26, by_status open 50, validated_closed 4, risk_accepted 30 (the other four states 0), overdue 38.
 - Invariants: each of `by_severity` and `by_status` sums to `total`; the `by_case` totals sum to `total`. A row holds `case_id`, `severity`, `status` and `overdue`; an unknown severity or state raises `ValueError` ([code] `governance/findings.py :: register_counts`).
 
 ## Module `riskvalidation/governance/schedule.py`
@@ -772,7 +773,7 @@ def tier1_validated_on_time(entries: Sequence[Mapping[str, Any]], as_of: date) -
 
 - Units: entries with a tier and a next review date; returns (numerator, denominator, value): the Tier 1 entries whose next review is on or after the as-of date, the Tier 1 entries, and
   their share (a decimal).
-- Golden: for the fixture entries at 2026-12-31: (2, 2, 1.0).
+- Golden: for the fixture entries at 2027-03-31: (2, 2, 1.0).
 - Invariants: value `None` (not evaluated, with a reason) when there is no Tier 1 entry; an entry holds `tier_block.tier` and `schedule.next_review` (a `date` or an ISO string) ([code] `governance/appetite.py :: _next_review, _tier1, tier1_validated_on_time`).
 
 ### `riskvalidation.governance.appetite.open_high_severity`
@@ -793,7 +794,7 @@ def overdue_remediation(rows: Sequence[Mapping[str, Any]]) -> tuple[float, float
 ```
 
 - Units: register rows; returns (numerator, denominator, value, register rows): the distinct (entry, id) findings with an overdue row, the distinct findings of the register, the count, and the overdue rows.
-- Golden: for the fixture register: (1, 42, 1, 2).
+- Golden: for the fixture register: (11, 42, 11, 38).
 - Invariants: the row count equals the number of rows `is_overdue` flags at the as-of date; a finding counts once per entry.
 
 ### `riskvalidation.governance.appetite.entries_under_exception`
@@ -850,7 +851,7 @@ def appetite_metrics(entries: Sequence[Mapping[str, Any]], rows: Sequence[Mappin
 - Text [c3, F7]: the names and reasons are bilingual. The `threshold.basis` is the engine's sentence, `a convention (item 30 of the dossier UNVERIFIED list): green up to 0, amber up to 3, red above` (a lower-is-better metric) or `... green from 90 percent, amber from 75 percent, red below` (a higher-is-better one; the limits of the units `share` and `share-of-model-output` are written in percent). The fixture holds another sentence (`a proposal (item 30): ...`); the engine's reproduction test compares every field of the seven records except this one, and the contract binds the basis only to be non-empty and the label to be `convention`.
 - Golden, the default thresholds (direction, green limit, amber limit): tier1 `('higher-is-better', 0.9, 0.75)`; open-high-severity `('lower-is-better', 0, 3)`; overdue-remediation
   `('lower-is-better', 0, 3)`; entries-under-exception `('lower-is-better', 0, 1)`; entries-in-breach `('lower-is-better', 0, 1)`; pma-magnitude `('lower-is-better', 0.01, 0.03)`;
-  owner-and-complete-record `('higher-is-better', 0.9, 0.5)`. For the fixture: lights green, red, amber, green, red, green, red.
+  owner-and-complete-record `('higher-is-better', 0.9, 0.5)`. For the fixture: lights green, red, red, green, red, green, red.
 - Invariants: a share equals numerator over denominator, a count equals its numerator; a metric with no value has light `not_evaluated` and a reason; every threshold carries the label `convention`.
 
 ## Module `riskvalidation/governance/policy.py`
@@ -985,7 +986,7 @@ def findings_overdue(register: Sequence[Mapping[str, Any]], as_of: date, *, poli
 - Reference: dossier 06 B.7 l.614-628.
 - Units: `metric` is the share of open-state rows that are overdue; `n` the open-state rows; `n_events` the overdue rows.
 - Light: `upper_bad`: amber above 0, red above 0.25 (a convention).
-- Golden: the fixture register at 2026-12-31: n = 50, n_events = 2, metric = 0.0400, light `amber`.
+- Golden: the fixture register at 2027-03-31: n = 50, n_events = 38, metric = 0.7600, light `red`.
 - Invariants: no open-state row returns `not_evaluated`; the overdue count equals `is_overdue` over the rows.
 
 ### `riskvalidation.validation.governance.validation_due`
@@ -999,7 +1000,7 @@ def validation_due(inventory: Mapping[str, Any], as_of: date, *, policy: Policy 
 - Reference: dossier 06 B.8 l.630-640.
 - Units: `metric` is the number of entries whose next review date is before the as-of date; `n` the entries.
 - Light: `upper_bad`: amber at 1, red at 2 or more (a convention).
-- Golden: the fixture inventory at 2026-12-31: n = 4, metric = 0, light `green`.
+- Golden: the fixture inventory at 2027-03-31: n = 4, metric = 0, light `green`.
 - Invariants: `n_events` equals the metric.
 
 ### `riskvalidation.validation.governance.tier_override_documented`

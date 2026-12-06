@@ -3,12 +3,12 @@
  "case_id": "GOVERNANCE",
  "governance_id": "report",
  "schema_version": "1.0.0",
- "as_of": "2026-12-31",
+ "as_of": "2027-03-31",
  "as_of_basis": {
   "label": "convention",
   "basis": {
-   "en": "a fixture date chosen after the due dates to exercise the overdue rule; not the date of publication",
-   "es": "una fecha de fixture elegida después de los vencimientos para ejercer la regla de vencimiento; no es la fecha de publicación"
+   "en": "a fixture date chosen after the due dates to exercise the overdue rule (the first quarter end after the earliest due date the deadline table allows); not the date of publication",
+   "es": "una fecha de fixture elegida después de los vencimientos para ejercer la regla de vencimiento (el primer cierre de trimestre posterior al vencimiento más temprano que permite la tabla de plazos); no es la fecha de publicación"
   }
  },
  "provenance": {
@@ -1065,7 +1065,7 @@
        "F3",
        "open",
        "2027-01-31",
-       false
+       true
       ],
       [
        "C07/base/F-NONLINEARITY",
@@ -1073,7 +1073,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C07/base/F-OVERLAY",
@@ -1097,7 +1097,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C07/combined-severe/F-GAP",
@@ -1105,7 +1105,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C07/combined-severe/F-NONLINEARITY",
@@ -1113,7 +1113,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C07/combined-severe/F-OVERLAY",
@@ -1137,7 +1137,7 @@
        "F3",
        "open",
        "2027-01-31",
-       false
+       true
       ],
       [
        "C07/consumer-arrears-shock/F-NONLINEARITY",
@@ -1145,7 +1145,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C07/consumer-arrears-shock/F-OVERLAY",
@@ -1169,7 +1169,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C07/house-price-fall/F-GAP",
@@ -1177,7 +1177,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C07/house-price-fall/F-NONLINEARITY",
@@ -1185,7 +1185,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C07/house-price-fall/F-OVERLAY",
@@ -1209,7 +1209,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C07/recession/F-GAP",
@@ -1217,7 +1217,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C07/recession/F-NONLINEARITY",
@@ -1225,7 +1225,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C07/recession/F-OVERLAY",
@@ -1249,7 +1249,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C07/uf-inflation-spike/F-GAP",
@@ -1257,7 +1257,7 @@
        "F3",
        "open",
        "2027-01-31",
-       false
+       true
       ],
       [
        "C07/uf-inflation-spike/F-NONLINEARITY",
@@ -1265,7 +1265,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ],
       [
        "C07/uf-inflation-spike/F-OVERLAY",
@@ -1289,7 +1289,7 @@
        "F2",
        "open",
        "2027-03-02",
-       false
+       true
       ]
      ]
     }

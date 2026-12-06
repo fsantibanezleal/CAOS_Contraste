@@ -3,12 +3,12 @@
  "case_id": "GOVERNANCE",
  "governance_id": "findings",
  "schema_version": "1.0.0",
- "as_of": "2026-12-31",
+ "as_of": "2027-03-31",
  "as_of_basis": {
   "label": "convention",
   "basis": {
-   "en": "a fixture date chosen after the due dates to exercise the overdue rule; not the date of publication",
-   "es": "una fecha de fixture elegida después de los vencimientos para ejercer la regla de vencimiento; no es la fecha de publicación"
+   "en": "a fixture date chosen after the due dates to exercise the overdue rule (the first quarter end after the earliest due date the deadline table allows); not the date of publication",
+   "es": "una fecha de fixture elegida después de los vencimientos para ejercer la regla de vencimiento (el primer cierre de trimestre posterior al vencimiento más temprano que permite la tabla de plazos); no es la fecha de publicación"
   }
  },
  "provenance": {
@@ -289,7 +289,7 @@
    "raised": "2026-12-02",
    "deadline_days": 120,
    "due": "2027-04-01",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -335,7 +335,7 @@
    "raised": "2026-12-02",
    "deadline_days": 120,
    "due": "2027-04-01",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -376,7 +376,7 @@
    "raised": "2026-12-02",
    "deadline_days": 120,
    "due": "2027-04-01",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -433,8 +433,8 @@
    "raised": "2026-12-02",
    "deadline_days": 60,
    "due": "2027-01-31",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -479,8 +479,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -525,7 +525,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -577,7 +577,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -634,8 +634,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -680,8 +680,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -726,8 +726,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -772,7 +772,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -824,7 +824,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -881,8 +881,8 @@
    "raised": "2026-12-02",
    "deadline_days": 60,
    "due": "2027-01-31",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -927,8 +927,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -973,7 +973,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -1025,7 +1025,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -1082,8 +1082,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -1128,8 +1128,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -1174,8 +1174,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -1220,7 +1220,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -1272,7 +1272,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -1329,8 +1329,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -1375,8 +1375,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -1421,8 +1421,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -1467,7 +1467,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -1519,7 +1519,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -1576,8 +1576,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -1622,8 +1622,8 @@
    "raised": "2026-12-02",
    "deadline_days": 60,
    "due": "2027-01-31",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -1668,8 +1668,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -1714,7 +1714,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -1766,7 +1766,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -1823,8 +1823,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -1864,7 +1864,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -1905,7 +1905,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -1946,8 +1946,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -1987,8 +1987,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -2028,8 +2028,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -2069,7 +2069,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -2110,8 +2110,8 @@
    "raised": "2026-12-02",
    "deadline_days": 60,
    "due": "2027-01-31",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -2151,8 +2151,8 @@
    "raised": "2026-12-02",
    "deadline_days": 30,
    "due": "2027-01-01",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -2192,8 +2192,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -2233,8 +2233,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -2274,8 +2274,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -2315,8 +2315,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -2356,7 +2356,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -2397,8 +2397,8 @@
    "raised": "2026-12-02",
    "deadline_days": 60,
    "due": "2027-01-31",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -2438,8 +2438,8 @@
    "raised": "2026-12-02",
    "deadline_days": 30,
    "due": "2027-01-01",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -2479,8 +2479,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -2520,8 +2520,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -2561,8 +2561,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -2602,8 +2602,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -2643,7 +2643,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -2684,7 +2684,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -2725,8 +2725,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -2766,8 +2766,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -2807,8 +2807,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -2848,8 +2848,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -2889,8 +2889,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -2930,7 +2930,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -2971,8 +2971,8 @@
    "raised": "2026-12-02",
    "deadline_days": 90,
    "due": "2027-03-02",
-   "ageing_days": 29,
-   "overdue": false,
+   "ageing_days": 119,
+   "overdue": true,
    "remediation": null,
    "remediation_reason": {
     "en": "no remediation plan: the finding is an open result or a stated limit of a synthetic case",
@@ -3012,7 +3012,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -3054,7 +3054,7 @@
    "raised": "2026-12-02",
    "deadline_days": 270,
    "due": "2027-08-29",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -3108,7 +3108,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -3161,7 +3161,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -3214,7 +3214,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -3256,7 +3256,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -3298,7 +3298,7 @@
    "raised": "2026-12-02",
    "deadline_days": 270,
    "due": "2027-08-29",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -3353,7 +3353,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -3406,7 +3406,7 @@
    "raised": "2026-12-02",
    "deadline_days": 365,
    "due": "2027-12-02",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -3459,7 +3459,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -3512,7 +3512,7 @@
    "raised": "2026-12-02",
    "deadline_days": 270,
    "due": "2027-08-29",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -3565,7 +3565,7 @@
    "raised": "2026-12-02",
    "deadline_days": 365,
    "due": "2027-12-02",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -3618,7 +3618,7 @@
    "raised": "2026-12-02",
    "deadline_days": 270,
    "due": "2027-08-29",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -3671,7 +3671,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -3712,7 +3712,7 @@
    "raised": "2026-12-02",
    "deadline_days": 270,
    "due": "2027-08-29",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -3765,7 +3765,7 @@
    "raised": "2026-12-02",
    "deadline_days": 270,
    "due": "2027-08-29",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -3818,7 +3818,7 @@
    "raised": "2026-12-02",
    "deadline_days": 270,
    "due": "2027-08-29",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -3871,7 +3871,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -3913,7 +3913,7 @@
    "raised": "2026-12-02",
    "deadline_days": 365,
    "due": "2027-12-02",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -3965,7 +3965,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -4021,7 +4021,7 @@
    "raised": "2026-12-02",
    "deadline_days": 365,
    "due": "2027-12-02",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -4063,7 +4063,7 @@
    "raised": "2026-12-02",
    "deadline_days": 180,
    "due": "2027-05-31",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -4104,7 +4104,7 @@
    "raised": "2026-12-02",
    "deadline_days": 365,
    "due": "2027-12-02",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -4163,7 +4163,7 @@
    "raised": "2026-12-02",
    "deadline_days": 365,
    "due": "2027-12-02",
-   "ageing_days": 29,
+   "ageing_days": 119,
    "overdue": false,
    "remediation": null,
    "remediation_reason": {
@@ -4201,7 +4201,7 @@
    "overdue": 0,
    "risk_accepted": 30
   },
-  "overdue": 0,
+  "overdue": 38,
   "by_case": [
    {
     "case_id": "C01",
@@ -4241,7 +4241,7 @@
      "overdue": 0,
      "risk_accepted": 12
     },
-    "overdue": 0
+    "overdue": 17
    },
    {
     "case_id": "C18",
@@ -4261,7 +4261,7 @@
      "overdue": 0,
      "risk_accepted": 0
     },
-    "overdue": 0
+    "overdue": 21
    },
    {
     "case_id": "C22",
