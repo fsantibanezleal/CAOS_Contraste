@@ -180,9 +180,9 @@
     "sha256": "c7ae40cf9da48e6519befdab80a2127d745b1b1c9918b9b2980e271c7e6f7115"
   },
   "engine-lgd-ead-api": {
-    "version": "1.1.0",
+    "version": "1.2.0",
     "schema": "docs/contracts/engine/lgd-ead-api.md",
-    "sha256": "1f5b143e2651a1a2fec6cab2512629beea8f1c8e64ba91005d227cae3d5627ea"
+    "sha256": "c9b392a4a92e0541e768ceef712e2d95a5c516d0a80c49f8ca54bce36126b583"
   },
   "c14-outputs": {
     "version": "2.0.0",
