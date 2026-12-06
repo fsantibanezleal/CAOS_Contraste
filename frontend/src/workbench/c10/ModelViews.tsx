@@ -3,9 +3,8 @@
 // correlation estimators and the simulator grid the bake runs. Read from the models artifact, so a rung or a group is the
 // same words here and in the loss views.
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang, type BiText } from '@fasl-work/caos-app-shell';
-import { ChartOverTable } from '../c06/format';
+import { ChartOverTable, barTight } from '../c06/format';
 import { Pending } from '../Pending';
-import { barMin } from './format';
 import { useCard } from '../c03/U6Shared';
 import { NoticeFlow } from './C10Common';
 import { noteText } from '../c08/notes';
@@ -56,7 +55,8 @@ export function LadderView({ sel }: { sel: C10Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin={barMin(data.length)}
+          tight
+          chartMin={barTight(data.length)}
           chart={<BarChart title={{ en: 'Monte Carlo scenarios by rung', es: 'Escenarios de Monte Carlo por peldaño' }} height="fill" orientation="horizontal" data={data} axis={{ label: { en: 'Scenarios', es: 'Escenarios' }, format: { decimals: 0 } }} />}
         >
           <table className="caos-table ct-wrap-head" data-table="c10-ladder">
@@ -118,7 +118,8 @@ export function PortfolioView({ sel }: { sel: C10Sel | null }) {
       >
         <NoticeFlow notice={spec.notice}>
         <ChartOverTable
-          chartMin={barMin(spec.groups.length)}
+          tight
+          chartMin={barTight(spec.groups.length)}
           chart={
             <BarChart
               title={{ en: 'Probability of default by group', es: 'Probabilidad de incumplimiento por grupo' }}

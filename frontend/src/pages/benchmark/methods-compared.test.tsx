@@ -43,6 +43,9 @@ const plain = (markup: string) =>
     .replace(/&#x27;/g, "'")
     .replace(/&nbsp;| /g, ' ')
     .replace(/\s+/g, ' ');
+/** A document text as `plain` reads it off the page: the white space folded, so the no-break space the document writes before a percent sign
+ * (1.02.000) compares as the page shows it. The markup comparisons keep `docText`, which leaves the document's characters as they are. */
+const said = (t: Parameters<typeof docText>[0], lang: 'en' | 'es') => docText(t, lang).replace(/\s+/g, ' ');
 const BAD = /NaN|(?<!is )undefined|Infinity|\[object/; // a null reason may say a quantity "is undefined"
 /** The tier words, a ladder id and an internal id never reach the reader. */
 const TIER = /state[\s-]+of[\s-]+the[\s-]+art|\bsota\b|classical|cl[áa]sic[oa]|\btiers?\b|\bbeyond\b|m[áa]s allá|\bBS-\d+|\bM-\d+\b|estado del arte/i;
@@ -117,17 +120,17 @@ describe('BM-103: the overview tab lists every question and every question not b
       const markup = overview(lang);
       const text = plain(markup);
       for (const q of doc.questions) {
-        expect(text, `${q.id} title`).toContain(docText(q.title, lang));
+        expect(text, `${q.id} title`).toContain(said(q.title, lang));
         expect(markup, `${q.id} link`).toContain(`data-open-question="${q.id}"`);
       }
       for (const n of doc.not_built) {
-        expect(text, `${n.id} title`).toContain(docText(n.title, lang));
-        expect(text, `${n.id} reason`).toContain(docText(n.reason, lang));
+        expect(text, `${n.id} title`).toContain(said(n.title, lang));
+        expect(text, `${n.id} reason`).toContain(said(n.reason, lang));
       }
       expect((markup.match(/data-open-question="/g) ?? []).length).toBe(doc.questions.length);
       for (const r of overviewRows(doc)) {
-        expect(text, r.question.id).toContain(docText(r.protocol, lang));
-        for (const b of r.best) for (const w of b.winners) expect(text, `${r.question.id} ${b.metric.id}`).toContain(docText(w.method, lang));
+        expect(text, r.question.id).toContain(said(r.protocol, lang));
+        for (const b of r.best) for (const w of b.winners) expect(text, `${r.question.id} ${b.metric.id}`).toContain(said(w.method, lang));
       }
       expect(text).not.toMatch(BAD);
       expect(text).not.toMatch(TIER);
@@ -289,7 +292,7 @@ describe('BM-106: a cell the product does not compute shows its reason in the pa
     const page = chunkColumns(m.columns).findIndex((p) => p.includes(cell.column));
     for (const lang of LANGS) {
       const text = plain(render(q, lang, m.id, page));
-      expect(text).toContain(docText(cell.null_reason!, lang));
+      expect(text).toContain(said(cell.null_reason!, lang));
       expect(docText(cell.null_reason!, lang)).not.toMatch(/BL-\d+|backlog/i);
     }
   });
@@ -301,7 +304,7 @@ describe('BM-106: a cell the product does not compute shows its reason in the pa
           const nulls = q.rows.flatMap((r) => r.cells).filter((c) => c.metric === m.id && c.value === null && pages[i].includes(c.column));
           if (!nulls.length) return;
           const text = plain(render(q, 'es', m.id, i));
-          for (const c of nulls) expect(text, `${q.id} ${m.id} ${c.column}`).toContain(docText(c.null_reason!, 'es'));
+          for (const c of nulls) expect(text, `${q.id} ${m.id} ${c.column}`).toContain(said(c.null_reason!, 'es'));
         });
       }
     }
@@ -406,16 +409,16 @@ describe('BM-109: both languages, no tier word, no raw id', () => {
         const markup = render(q, lang);
         const text = plain(markup);
         expect(markup, q.id).toContain(`id="methods-${q.id.toLowerCase()}"`);
-        expect(text, q.id).toContain(docText(q.title, lang));
-        expect(text, q.id).toContain(docText(q.protocol, lang));
-        expect(text, q.id).toContain(docText(q.reading, lang));
+        expect(text, q.id).toContain(said(q.title, lang));
+        expect(text, q.id).toContain(said(q.protocol, lang));
+        expect(text, q.id).toContain(said(q.reading, lang));
         const m = defaultMetric(q);
         for (const g of tableGroups(q, m, chunkColumns(m.columns)[0])) {
-          expect(text, `${q.id} ${g.standing}`).toContain(docText(STANDING_LABEL[g.standing], lang));
-          for (const r of g.rows) expect(text, `${q.id} ${r.row.id}`).toContain(docText(r.row.method, lang));
+          expect(text, `${q.id} ${g.standing}`).toContain(said(STANDING_LABEL[g.standing], lang));
+          for (const r of g.rows) expect(text, `${q.id} ${r.row.id}`).toContain(said(r.row.method, lang));
         }
         const other = lang === 'en' ? 'es' : 'en';
-        for (const s of STANDING_ORDER) if (docText(STANDING_LABEL[s], other) !== docText(STANDING_LABEL[s], lang)) expect(text, `${q.id} ${lang}`).not.toContain(docText(STANDING_LABEL[s], other));
+        for (const s of STANDING_ORDER) if (said(STANDING_LABEL[s], other) !== said(STANDING_LABEL[s], lang)) expect(text, `${q.id} ${lang}`).not.toContain(said(STANDING_LABEL[s], other));
         expect(text, q.id).not.toMatch(BAD);
         expect(text, q.id).not.toMatch(TIER);
         expect(text.match(RAW_IDS)?.[0], q.id).toBeUndefined();
@@ -436,9 +439,9 @@ describe('BM-109: both languages, no tier word, no raw id', () => {
   });
   it('shows the manuscript that reports a proposed method losing, and the methods a question states absent', () => {
     const q2 = question('Q2');
-    expect(plain(render(q2, 'en'))).toContain(docText(q2.negative_results[0].text, 'en'));
-    expect(plain(render(question('Q4'), 'es'))).toContain(docText(question('Q4').negative_results[0].text, 'es'));
-    for (const a of q2.absent) expect(plain(render(q2, 'en'))).toContain(docText(a.reason, 'en'));
+    expect(plain(render(q2, 'en'))).toContain(said(q2.negative_results[0].text, 'en'));
+    expect(plain(render(question('Q4'), 'es'))).toContain(said(question('Q4').negative_results[0].text, 'es'));
+    for (const a of q2.absent) expect(plain(render(q2, 'en'))).toContain(said(a.reason, 'en'));
   });
   it('adversarial: a tier word planted in a method name or a reading is caught by the pattern the page is held to', () => {
     for (const planted of ['a method of the beyond tier', 'a state of the art method', 'a classical estimator', 'BS-14 refuted', 'M-18 variant', 'un método clásico', 'más allá del estado del arte']) expect(planted, planted).toMatch(TIER);

@@ -119,7 +119,7 @@ def c12_defs() -> dict:
        "with the tenors present stated, never interpolated silently.")
     d[p + "Calibration"] = Ob({
         "backtest_date": DATE, "model": C("hw1f"),
-        "estimator": C("exact AR(1) OLS on the shortest Treasury zero rate (Brigo et al., arXiv 0812.4210, equations 55 to 57)"),
+        "estimator": C("exact AR(1) OLS on the 3-month Treasury zero rate, the proxy of the short rate (Brigo et al., arXiv 0812.4210, equations 55 to 57)"),
         "proxy_tenor_years": N(exclusiveMinimum=0), "sample_start": DATE, "sample_end": DATE, "n_obs": Int(2),
         "history_years": N(minimum=3, description="At least three years of history (CRE53.51)."),
         "a": N(exclusiveMinimum=0), "sigma": N(exclusiveMinimum=0), "a_se": N(minimum=0), "sigma_se": N(minimum=0),
@@ -394,7 +394,7 @@ def c12_models() -> dict:
     d[p + "Fit"] = Ob({
         # c12-models 2.0.0 (U16-F10d, R3 c13 BL4): the estimator the views print is a bilingual text; a document baked before
         # 2.0.0 carries the English sentence alone and stays valid until the case is re-baked
-        "estimator": {"anyOf": [C("exact AR(1) OLS on the shortest Treasury zero rate (Brigo et al., arXiv 0812.4210, equations 55 "
+        "estimator": {"anyOf": [C("exact AR(1) OLS on the 3-month Treasury zero rate, the proxy of the short rate (Brigo et al., arXiv 0812.4210, equations 55 "
                                   "to 57)"), LBL(p)],
                       "description": "The estimator as the views print it, a bilingual text (c12-models 2.0.0); the English sentence "
                                      "alone in a document baked before 2.0.0."},

@@ -85,10 +85,10 @@
   <text class="lb lg" x="203" y="256">NII with the charge</text>
   <line class="rf" x1="350.4" y1="252" x2="372.4" y2="252"/>
   <text class="lb lg" x="378.4" y="256">Annex 1 threshold (5.0 percent)</text>
-  <text class="cp" x="175" y="293">Source: data/derived/C15/long-uf.json, sha256 ec7446652b74</text>
-  <text class="cp" x="175" y="307">Source: data/derived/C15/short-uf.json, sha256 bcc57be53c93</text>
-  <text class="cp" x="175" y="321">Source: data/derived/C15/cpi-surprise.json, sha256 01a5522303c6</text>
-  <text class="cp" x="175" y="335">Source: data/derived/C15/clp-steepener.json, sha256 551dc8c10fb5</text>
-  <text class="cp" x="175" y="349">Source: data/derived/C15/offset-on-off.json, sha256 6b18908ceef9</text>
-  <text class="cp" x="175" y="363">Source: data/derived/C15/floors-active.json, sha256 bcbb23b7b803</text>
+  <text class="cp" x="175" y="293">Source: data/derived/C15/long-uf.json, sha256 f3d44661cb3e</text>
+  <text class="cp" x="175" y="307">Source: data/derived/C15/short-uf.json, sha256 ebc5760ac25c</text>
+  <text class="cp" x="175" y="321">Source: data/derived/C15/cpi-surprise.json, sha256 5306024af59f</text>
+  <text class="cp" x="175" y="335">Source: data/derived/C15/clp-steepener.json, sha256 aa99ff2b6827</text>
+  <text class="cp" x="175" y="349">Source: data/derived/C15/offset-on-off.json, sha256 a732dae6ce57</text>
+  <text class="cp" x="175" y="363">Source: data/derived/C15/floors-active.json, sha256 477d6d60f27d</text>
 </svg>

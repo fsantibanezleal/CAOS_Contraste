@@ -4,6 +4,7 @@
 // and the wide Against cell). jsdom applies no media query, so the test reads the phone span itself. The minors: the Table A.1 bars
 // leave the table its room at 1280 (n2), the reason for a missing implied rate is said once in the note (n3) and the cliff reason
 // reads in its value cell (n5).
+import { barTight } from '../c06/format';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ModelsArtifact, VariantArtifact } from '../../lib/contract.types';
 import { committedDoc, fixtureData, html, setLang, visibleText } from '../c14/testkit';
@@ -43,9 +44,9 @@ describe('U16-F13d C16', () => {
       }
     });
 
-    it(`n2 (${lang}): the nine Table A.1 bars keep 16.5rem, not 22rem, so the table has its room at 1280`, () => {
+    it(`n2 (${lang}): the nine Table A.1 bars take what they need (barTight(9)), not 22rem, so the table has its room at 1280`, () => {
       const markup = view(<RunSpeedsView sel={selOf('fast-run')} />, lang);
-      expect(markup).toContain('class="ct-stack-chart" style="min-height:16.5rem');
+      expect(markup).toContain(`class="ct-stack-chart" data-plot-floor="4rem" style="min-height:${barTight(9)}`);
     });
 
     it(`n3 (${lang}): the reason for a row with no implied daily rate is said once, in the note, not in each cell`, () => {

@@ -1,4 +1,4 @@
-# Engine LGD and EAD API contract: `engine-lgd-ead-api` 1.0.0
+# Engine LGD and EAD API contract: `engine-lgd-ead-api` 1.1.0
 
 Owner: U6-S (unit sizing `plans/contraste/units/U6-sizing.md`, CAOS_MANAGE). Implemented by U6-E in `riskvalidation.lgd_ead` and
 `riskvalidation.validation.lgd_ead` (repository CAOS_RiskValidation); called by the C08 and C09 bakes (U6-P2, U6-P3). The tests of
@@ -249,7 +249,7 @@ class LgdFit:
     kind: str                  # "ols", "fractional-logit", "beta", "hurdle", "tobit"
     names: tuple[str, ...]     # one per column of X
     coefficients: np.ndarray   # (K,) of the mean model (for a hurdle: the severity stage)
-    extras: dict               # beta: "phi", "epsilon"; hurdle: "stage1_coefficients", "severity_columns"; tobit: "sigma"
+    extras: dict = field(default_factory=dict)   # beta: "phi", "epsilon"; hurdle: "stage1_coefficients", "severity_columns"; tobit: "sigma"
 ```
 
 - Amended 2026-10-13 (engine review, riskvalidation U6-E, deviation 2): the hurdle `extras` also hold `severity_columns`, the indices of the severity-stage columns in `X`.
@@ -553,7 +553,7 @@ class EadFit:
     kind: str                  # "direct-ead" or "utilisation-change"
     names: tuple[str, ...]
     coefficients: np.ndarray   # (K,)
-    extras: dict               # direct-ead: "n_clipped_below", "n_clipped_above"
+    extras: dict = field(default_factory=dict)   # direct-ead: "n_clipped_below", "n_clipped_above"
 ```
 
 - Units: coefficients on the logit scale (`direct-ead`) or the identity scale of the utilisation change (`utilisation-change`).
@@ -615,15 +615,19 @@ transcribed from the dossier; the paragraph text itself was not re-read for this
 ### `riskvalidation.lgd_ead.floors.lgd_floor`
 
 ```python
-def lgd_floor(portfolio: str, collateral: str) -> float: ...
+def lgd_floor(portfolio: str, collateral: str, regime: str = "basel3") -> float: ...
 ```
 
-- Units: `portfolio` in `{"corporate", "retail"}`, `collateral` in `{"unsecured", "financial", "receivables", "real-estate", "other-physical", "qrre", "mortgage"}`;
-  the result an LGD decimal. A combination without a cell (a corporate `qrre`) raises `ValueError`. Sovereign exposures are exempt (CRE32.16) and are not
-  passed to this function.
+- Units: `portfolio` in `{"corporate", "retail", "public-sector"}`, `collateral` in `{"unsecured", "financial", "receivables", "real-estate", "other-physical", "qrre", "mortgage"}`,
+  `regime` in `{"basel3", "crr3"}` (engine 1.2.0; default `"basel3"`, the table below); the result an LGD decimal. `basel3` is CRE32.16 and CRE32.58 to CRE32.59; `crr3` is Articles 161(4), 161(5)
+  and 164(4) of the CRR3 (applies from 2025-01-01), with the same cells for corporate and retail, the retail `other-physical` cell `0.15` and the `public-sector` unsecured cell `0.05`
+  (Article 161(5): a regional government, a local authority or a public sector entity; the engine has no asset class of its own for them), which `basel3` has no cell for.
+  A combination without a cell (a corporate `qrre`; `public-sector` under `basel3`; `public-sector` with a collateral other than `unsecured`) raises
+  `ValueError("<regime> has no floor cell for <portfolio> / <collateral>")`; an unknown `regime`, `portfolio` or `collateral` raises `ValueError` naming the allowed values.
+  Sovereign exposures are exempt (CRE32.16) and are not passed to this function. Source: `lgd_ead/floors.py :: lgd_floor`, `lgd_ead/floors.py :: LGD_FLOOR_CELLS_CRR3`.
 - Invariants: the table below, exactly; the floor of a partly secured exposure is not a cell: dossier 01 (section A.5, CRE32.17) gives it as
   `Floor = LGD_U,floor E_U / (E (1 + H_E)) + LGD_S,floor E_S / (E (1 + H_E))`, with `E_S` capped at `E (1 + H_E)` and `E_U = E (1 + H_E) - E_S`, and the caller applies the floor to each part with this function and combines them with that formula.
-- Golden (every cell):
+- Golden (every cell; recomputed by calling the engine: `lgd_floor("public-sector", "unsecured", regime="crr3")` is `0.05`, `lgd_floor("retail", "other-physical", regime="crr3")` is `0.15`, and every cell of the table is equal under `crr3`; `lgd_floor("public-sector", "unsecured")` raises `ValueError("basel3 has no floor cell for public-sector / unsecured")`):
 
 | portfolio | collateral | floor | reference |
 |---|---|---|---|

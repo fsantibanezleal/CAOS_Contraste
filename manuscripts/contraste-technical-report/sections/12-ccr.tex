@@ -80,6 +80,17 @@ division. Two identities guard the transcription. At $t=0$ and $r=\varphi(0)=f(0
 $A$ and the price equals $P(0,T)$ for every $T$ of the curve and every pair $(a,\sigma)$; and the discounted bond prices are martingales
 under the simulated measure, $E[e^{-\int_0^t r_s\mathrm{d}s}P(t,T;r_t)]=P(0,T)$ at every date.
 
+The curve enters through $P(0,t)$ and $f(0,t)$, and the engine builds both from the continuously compounded zero rates $R(\tau_k)$ at the
+pillars $0<\tau_1<\dots<\tau_n$ of the curve with one convention,
+\begin{equation}
+P(0,t)=e^{-R(t)\,t},\qquad f(0,t)=-\frac{\partial}{\partial t}\ln P(0,t)=R(t)+t\,R'(t),
+\label{eq:ccr-curve}
+\end{equation}
+where $R(t)$ is linear in the tenor $t$ between two pillars, equal to $R(\tau_1)$ before the first and to $R(\tau_n)$ after the last, and
+$R'(t)$ is the slope of the segment that starts at the pillar at or before $t$, which is zero before the first pillar and after the last. The
+discount factor is therefore the exponential of minus the rate times the tenor, and the forward is the rate plus the tenor times its slope. Because the slope changes
+at every pillar, the forward $f(0,t)$ of \cref{eq:ccr-curve} jumps there, even though $P(0,t)$ and $R(t)$ are continuous.
+
 The state is simulated by its exact transition rather than by an Euler step. On a grid $0=t_0<t_1<\dots<t_K$ with steps
 $\Delta_i=t_i-t_{i-1}$,
 \begin{equation}
@@ -201,13 +212,19 @@ the running maximum of the expected exposure, its time average over the first ye
 \begin{equation}
 \begin{aligned}
 \mathrm{EEE}_{t_k}&=\max(\mathrm{EEE}_{t_{k-1}},\mathrm{EE}_{t_k}),\qquad
-\mathrm{EEPE}=\frac{\sum_{t_k\le\min(1,\,T_{\max})}\mathrm{EEE}_{t_k}\,\Delta t_k}{\sum_{t_k\le\min(1,\,T_{\max})}\Delta t_k},\\
+\mathrm{EEPE}=\frac{\sum_{t_k\le T_h}\mathrm{EEE}_{t_k}\,\Delta t_k}{\sum_{t_k\le T_h}\Delta t_k},\qquad \Delta t_k=t_k-t_{k-1},\ t_0=0,\\
 M&=\min\!\left(5,\ \frac{\sum_{t_k\le1}\mathrm{EEE}_k\Delta t_kdf_k+\sum_{t_k>1}\mathrm{EE}_k\Delta t_kdf_k}{\sum_{t_k\le1}\mathrm{EEE}_k\Delta t_kdf_k}\right),
 \end{aligned}
 \label{eq:ccr-eff}
 \end{equation}
-with $\mathrm{EEE}_{t_0}$ the current exposure, $T_{\max}$ the longest maturity and $df_k$ the discount factors; the EEPE is the average of the effective EE that the text of CRE53.13 defines (over the first year, or until all contracts mature when they mature sooner), so the sum of its equation 3 is divided by the time the profile covers, which leaves it unchanged when the profile covers one year; when every contract matures within the year the effective maturity is 1, and the cap is five years. In Contraste the
-effective EE starts from zero and the current exposure is the replacement cost of the SA-CCR block. The regulatory exposure at default under the model is $1.4$ times the EEPE, and the engine states the measures and
+with $\mathrm{EEE}_{t_0}$ the current exposure of the effective EE, $df_k$ the discount factors and $T_h$ the horizon of the average, one year
+in the engine's function and in the case, which passes no other; the grid is $0=t_0<t_1<\dots$, so the first step is $\Delta t_1=t_1$ and the denominator is the last grid
+point at or before $T_h$, which is the time the profile covers. The EEPE is the average of the effective EE that the text of CRE53.13 defines (over the first year, or until all contracts
+mature when they mature sooner), so the sum of its equation 3 is divided by the time the profile covers, which leaves it unchanged when the profile covers one year. The engine has no cap at the longest maturity of
+the netting set: it averages the grid points up to $T_h$ with the effective EE held at its running maximum, so a grid that runs past the maturity of a set that matures within the year
+is averaged over the whole year, and it agrees with CRE53.13 for such a set only when the grid ends at the maturity (the monthly grid of case C12 reaches past one year, and the netting set matures later); when every contract matures within the year the effective maturity is 1, and the cap is five years. In Contraste the
+effective EE starts from zero, because the engine takes the current exposure as an argument that defaults to zero and the pipeline passes none; the replacement cost of the SA-CCR block is
+the current exposure of the standardised approach and does not enter the effective EE. The regulatory exposure at default under the model is $1.4$ times the EEPE, and the engine states the measures and
 applies no multiplier; the factor 1.4 is applied where Contraste compares the measures (Section~\ref{sec:results-ccr}). The expectation of the model is taken in the risk-neutral measure of the simulation; the footnote of CRE53.12 states that the expectation should in theory be under
 the actual distribution and that supervisors do not mandate which distribution is used, so the profiles are those of the model's measure and the PFE is a quantile in that measure.
 
@@ -370,7 +387,7 @@ Jamshidian swaption at one date & $O(In)$ for $I$ root iterations & $O(n)$ \\
 The procedure is Algorithm~\ref{alg:ccr-exposure}. Its costs are in Table~\ref{tab:ccr-cost}; they are derived here from the structure of the loops and are not measured. The valuation of the swaps dominates for a large book, the regression of the margin adds a cubic term in the order only, and the memory is the matrix of values of $P$ paths and $K$ dates. The simulation is deterministic given the seed:
 every function is pure, takes a seed where it has randomness and uses \ccrfn{numpy.random.default_rng}, and the thread counts of the bake are pinned so that the summation order does not change.
 
-The implementation is the package \ccrfn{riskvalidation} 1.1.0 on PyPI, modules \ccrfn{riskvalidation.ccr.hw1f}, \ccrfn{swaps}, \ccrfn{exposure}, \ccrfn{collateral} and \ccrfn{cva} for the model, the swaps, the measures, the margin and the adjustment (Table~\ref{tab:ccr-modules}), and \ccrfn{riskvalidation.validation.ccr} for the test battery; the product's pipeline modules \ccrfn{pipeline/cases/c12/exposure.py}, \ccrfn{credit.py},
+The implementation is the package \ccrfn{riskvalidation} \enginerelease{} on PyPI, modules \ccrfn{riskvalidation.ccr.hw1f}, \ccrfn{swaps}, \ccrfn{exposure}, \ccrfn{collateral} and \ccrfn{cva} for the model, the swaps, the measures, the margin and the adjustment (Table~\ref{tab:ccr-modules}), and \ccrfn{riskvalidation.validation.ccr} for the test battery; the product's pipeline modules \ccrfn{pipeline/cases/c12/exposure.py}, \ccrfn{credit.py},
 \ccrfn{regulatory.py}, \ccrfn{backtest.py}, \ccrfn{reconcile.py} and \ccrfn{variant.py} sequence the engine calls for the six variants and never compute a measure themselves. The module \ccrfn{pipeline/cases/c12/ore.py} runs ORE 1.8.17.0 natively from its wheel with \ccrOreSamples{} antithetic samples, a linear Gauss-Markov model carrying the Hull-White $a$ and $\sigma$ without calibration, 30/360 time and monthly scenario tenors.
 The engine itself is pure NumPy and SciPy; ORE and QuantLib belong to the bake, never to the engine.
 
@@ -530,7 +547,7 @@ Every parameter of the calculators is a transcribed regulatory constant and carr
 of the central calculator is Algorithm~\ref{alg:ccr-saccr}; the others are direct evaluations of Equations~\ref{eq:ccr-bacva} to~\ref{eq:ccr-cascade}. The costs are linear or quadratic and small: SA-CCR is $O(T)$ for $T$ trades plus the cost of the hedging-set aggregation, BA-CVA is $O(C\,N)$ for $C$ counterparties with $N$ netting sets, the sensitivities-based aggregation is $O(K^2)$ per bucket for $K$ risk factors and $O(B^2)$ across $B$
 buckets, and the output floor, the standardised measurement approach and the two liquidity ratios are $O(1)$ in the size of the inputs. These are derived orders from the formulas.
 
-The implementation is \ccrfn{riskvalidation} 1.1.0: \ccrfn{riskvalidation.regulatory.sa_ccr}, \ccrfn{ba_cva}, \ccrfn{output_floor}, \ccrfn{frtb} and \ccrfn{lcr_nsfr}, and \ccrfn{riskvalidation.oprisk.sma}. Every function is pure and deterministic, never mutates its inputs and raises an error naming the field when an input is missing or invalid. The pipeline module \ccrfn{pipeline/cases/c12/regulatory.py} reads the fields of the SA-CCR, BA-CVA and GIRR calls
+The implementation is \ccrfn{riskvalidation} \enginerelease{}: \ccrfn{riskvalidation.regulatory.sa_ccr}, \ccrfn{ba_cva}, \ccrfn{output_floor}, \ccrfn{frtb} and \ccrfn{lcr_nsfr}, and \ccrfn{riskvalidation.oprisk.sma}. Every function is pure and deterministic, never mutates its inputs and raises an error naming the field when an input is missing or invalid. The pipeline module \ccrfn{pipeline/cases/c12/regulatory.py} reads the fields of the SA-CCR, BA-CVA and GIRR calls
 into the C12 documents, and the parity bake of the regulatory calculators writes the examples that follow. The acceptance criterion of the specification is that the official worked examples are reproduced (the five SA-CCR netting sets, the business indicator component of 5.37 billion for a business indicator of 35 billion, and the output floor values of 101.5 and 95) and that invariants hold for BA-CVA, the sensitivities-based method, the LCR and
 the NSFR where no official example exists. The results of both tests are in Section~\ref{sec:results-ccr}.
 

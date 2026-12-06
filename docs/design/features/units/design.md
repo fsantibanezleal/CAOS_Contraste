@@ -26,6 +26,7 @@ array and its target:
 | Class | Meaning | Effect |
 |---|---|---|
 | `non_finite_prediction` | a prediction is NaN or infinite | blocking |
+| `non_finite_target` | a value of the target is NaN or infinite (every kind with a target but `bound`): an absent target is a `None` the case writes on purpose, never a NaN | blocking |
 | `prediction_outside_observable` | every NONZERO prediction lies outside the target's widened range (an exact 0 is not judged) | blocking |
 | `prediction_outside_domain` | a pair that declares a `domain` has ANY prediction outside it, element by element | blocking |
 | `degenerate_constant_prediction` | the prediction is constant while the target varies | advisory, recorded |
@@ -90,7 +91,7 @@ the rule forbids. A `bound` pair carries a one-sentence `reason` in the specific
 - `bake_only`: `{hook, reason}` for a case whose predictions never reach an artifact with their target (C13's desk VaR per
   replication in `cases/c13/measure.py`, C20's PD arrays in `cases/c20/fits.py`).
 - `withheld`: the pairs a case checks in memory because its target may not be published (C11's four `withheld-derived-only`
-  windows, decision 3): the artifact records the verdict (`contract.units`: pairs checked, violations, advisories), never a range,
+  windows, decision 3): the case manifest records the verdict (`contract.units.withheld`: pairs checked, blocking count, advisories), never a range,
   a minimum or a maximum of the withheld series.
 - `not_applicable`: one sentence on why nothing is predicted and scored against a target (C21: estimators of a disparity
   coefficient; the amount blocks of C07 and C15 compare methods with each other on a synthetic bank).
@@ -158,9 +159,12 @@ advisories (unchanged).
 ### Where it runs
 
 1. In the bake, at the single choke point. `stages/export.py::write_artifact` (37 call sites in 21 case modules) calls
-   `unit_gate.check_document(case, rel, doc, spec)` after the schema validation and before writing. A blocking violation raises
-   `UnitGateError` naming the case, the file, the pair, the method and the ranges, and nothing is written. The bake's manifest
-   records `contract.units` (pairs checked, advisories) beside `expect` (`core/manifest.py`).
+   `unit_gate.check_document(case, rel, doc, spec)` on the document AS THE CASE BUILT IT: before `compact` (which turns NaN and
+   infinity into null, so a gate after it would read a failed computation as a stated missing value), before the schema validation
+   and before anything is written (the first sentence of this item said "after the schema validation"; T3 corrected it, and a
+   C11 VaR a thousand times too large, which the schema has no bound for, is the test that shows the order). A blocking violation
+   raises `UnitGateError` naming the case, the file, the pair, the method and both ranges, and nothing is written. The bake's
+   manifest records `contract.units` beside `expect` (`core/manifest.py`): see "T3, what the bake does" below.
 2. In the bake-only hooks (C13, C20) and the withheld windows (C11), on the in-memory arrays, with the same function.
 3. Over the shipped artifacts: `scripts/check_units.py`, standard library only, next to `scripts/check_artifacts.py` in `ci.yml`,
    `deploy-pages.yml` and `scripts/smoke.sh`/`smoke.ps1`. It reads the specification and the committed `data/derived/`, so an
@@ -317,6 +321,154 @@ code line alone, against the rule of under 5 percent in each stratum. What the f
   C15 margins by item kind, C22 correlations by true or assumed); a guard allows "or" only in a quoted phrase.
 - The baseline keeps 2,083 entries for 2,083 literals.
 
+## T3, what the bake does (release 1.02.000, unit E0)
+
+Decided by the main session on 2026-11-29 and built in this unit; the re-bake of every case is the release's, once, on engine 1.5.0.
+
+- **The choke point.** `write_artifact(root, "<case>/<file>", artifact, ...)` takes the case from the first segment of `rel`, loads the
+  specification once per process (`unit_gate.load_spec`, validated, cached by path; `stages/export.unit_spec`), and, when a pair of the
+  case matches the file, judges a plain copy of the document (numpy scalars and arrays as Python numbers, NaN kept: a float32 or an
+  integer element is not a number to the gate). A file no pair matches, and a case with no entry, are written as before and count
+  0 pairs. The entry `write_artifact` returns gains `units`: `{pairs_checked, blocking, advisories}` of that file (`blocking` is
+  always 0: a blocking violation raises before there is a verdict).
+- **The manifest.** `core/manifest.py::build_case_manifest` states `contract.units` beside `expect`, from the verdicts the export
+  stage kept for the artifacts the manifest lists (a per-process ledger keyed by case, section and file, because six case modules
+  copy the fields of a models entry and would drop a field the entry carries): `files_checked` (the artifacts with at least one pair
+  judged), `files_written` (every artifact written through the gate's door, judged or not: C13 and C20, judged through their hooks, state
+  `files_checked: 0` beside `files_written: 7` and their `bake_only` verdict), `pairs_checked`, `blocking`,
+  `advisories` (`class`, `pair`, `method`, `file`, each once) and, apart, `withheld` and `bake_only` (the same three fields). The
+  `units` field of an entry never reaches an artifact entry of the manifest. **The block is optional** in the schema
+  (`case-manifest` 2.1.0, a minor step by ADR-0080; `api` 42.1.0; the required `files_written` inside the block is the minor step `case-manifest` 2.2.0, `api` 42.2.0, since no committed manifest carries the block): the committed manifests were baked without it and stay valid until
+  the release re-bake, and a later unit makes it required (a major step). `scripts/check_units.py` reads `contract.units.withheld`
+  and fails on a `blocking` or `violations` value above 0.
+- **The bake-only hooks.** The specification's `bake_only` entries name the hook and the reason, not the arrays, so each hook module
+  holds its own pair and calls the same function (`export.judge_pairs`): `cases/c13/measure.py::check_units` judges each replication's
+  desk VaR by tail level (`var.<m>`) against that replication's own daily loss (`-HPL`), series kind, and `measure` records the
+  variant's verdict; `cases/c20/fits.py::check_units` judges the holdout PD of every fitted rung (`pd.<m>`) against the 0/1 labels,
+  binary kind with the `[0, 1]` domain, called by `fit_rungs` for each frame. A blocking violation raises.
+- **The withheld windows.** `cases/c11/documents.py::check_withheld` runs when `build_window` builds a window whose realised loss is
+  withheld: the `withheld` pairs of the specification are judged on a view of the document that carries the realised series read
+  from the data root, the document itself keeps `loss: null`, and the verdict (pairs checked, blocking count, advisory classes with
+  pair, method and window file) is recorded for `contract.units.withheld`. Never a range, a minimum or a maximum of the series, and
+  not the range of the predictions either. A withheld window no `withheld` glob matches is an error, not a skip.
+- **A NaN is not a missing value** unless the document states it. C11's `undefined-on-days` ES levels are written as `None` at their
+  source (`level_result`), so the gate records `missing_prediction`; a NaN the document does not state is a computation that failed
+  and blocks. The bakes of this unit's five cases report every non-finite value met at a prediction path in the unit's report.
+- **The writers of `data/derived/` that do not go through `write_artifact`** (decision 6): the manifests (`write_json` of each case
+  module and `pipeline._guard_manifest`), the source records and checksums of a case (`raw-sources`, `SHA256SUMS.txt`, C10
+  `SOURCES.txt`), `data/derived/manifests/index.json` (`pipeline.write_index`), `readiness.json` (`core/readiness.py`), the contract-1 family
+  declarations (`io/contract.py::export_contracts`, written to `data/derived/contract/`), the governance documents
+  (`governance/bake.py`) and `benchmark/methods-compared.json` (`benchmark/methods.py`). Each carries no prediction: a manifest,
+  a checksum list, an index, a readiness verdict, a family declaration and a governance register hold counts, names and hashes; the
+  benchmark copies the metrics of documents that already passed the gate and holds no series. A scan of the benchmark, readiness, governance, index and contract-family documents (the first elements of each list) finds no list of
+  numbers longer than four elements. C11's forecast cache (`cases/c11/forecast.py`, `conformal.py`) and C12's ORE inputs
+  (`cases/c12/ore.py`) write outside `data/derived/`.
+
+### After the review of unit E0 (unit E0-x, 2026-12-03): what the gate does inside the bake
+
+- **The order of checks in `write_artifact`.** (1) The gate judges the document as written: `export.as_written` rounds every finite float
+  with `compact` itself (keys the case leaves `exact` are not rounded) and keeps NaN and infinity raw, so a domain or a `bound` is compared
+  on the value `compact` will write (a probability one unit in the last place above 1 is written as 1.0 and passes; one that stays outside
+  after the rounding, or sits under an `exact` key, is refused) and the non-finite checks still see the raw value. (2) `compact`. (3) The
+  schema. (4) The write. The observable ranges are computed from the same written view, so the bake and `scripts/check_units.py`, which
+  reads the committed (already rounded) documents, judge the same numbers.
+- **A document wrong for one pair and malformed for another** (F11). `check_document` judges every pair it can read before it raises on one
+  whose path finds nothing: the `UnitGateError` carries the violations found (`violations`) and the message of each unreadable pair
+  (`errors`). `write_artifact` raises a `UnitGateRefusal` naming both when a readable pair refuses; a document that is only malformed is
+  still named by its schema first. Nothing is written in either case.
+- **An absent target is a `None` the case writes on purpose, never a NaN** (F4). A NaN or infinity in a target is the blocking class
+  `non_finite_target` (it names the pair, the method and the target path); the same target with the value written as null is judged
+  with that value left out. A `bound` pair has no target.
+- **The message of a withheld pair** (F6) states the pair, the method, the class and the prediction's range, and never the target's
+  widened range or any count of the withheld series: inverting that range recovers the minimum and maximum of the series.
+- **The ledger** (F7). The verdicts a manifest states are those of the bake that wrote it: `pipeline._guard_manifest` calls
+  `export.clear_case` first, so two bakes of one case in one process (`run.py all` bakes every case in one) state the block of one.
+  Other cases' verdicts are kept.
+- **What a failed bake leaves** (F9). Nothing. Before a case bake `pipeline._guard_manifest` snapshots `data/derived/<case>/` under
+  `<CAOS_TEMP_ROOT>/bake-snapshots` and, when the bake raises for any reason (a gate refusal at the k-th artifact, a schema violation, the
+  manifest check, an exception of the case, a keyboard interrupt), restores the folder byte for byte and removes what the bake added
+  (a folder that did not exist is removed). A successful bake drops the snapshot, which is removed in every outcome unless the restore
+  itself fails (the error then names the kept snapshot). Without `CAOS_TEMP_ROOT`, or with it inside the repository, the bake refuses to
+  start. Other cases, the manifests (staged as before) and the raw data are never touched.
+
+### After the review of unit E0, part two (unit E0-y, 2026-12-03): the pairs the gate did not read
+
+- **A method no pair reads is reported** (F1, class `method_without_prediction`, advisory). `check_document` groups the pairs of a file by the
+  path up to their `<m>` segment, finds every key at that position anywhere in the document, and reports each key that none of the group's
+  pairs binds to a value, naming the group's first pair, the file and the method. A key that states its own absence is not reported: a null
+  value, or a map holding a `reason` text and no prediction (C17 `sla_mean_corrected` under an infinite-mean severity: `summary: null` beside
+  its `reason`). A map with no reason, or an empty one, is reported: it has moved shape in silence. A key bound in one element and stated
+  absent in another is bound. The committed tree gives zero instances (`test_the_committed_tree_holds_no_method_without_a_prediction`), and
+  the same test with the second C17 path removed finds the six methods (`test_the_committed_tree_test_fails_when_the_second_c17_path_is_removed`).
+  The manifest records it: `case-manifest` 2.3.0 (minor, `api` 42.3.0) adds the class to the enum of `$defs/unitAdvisory.class`.
+- **C17.** The pair `c17-capital-quantile` reads `capital.<m>.capital_eur.*` (four methods); `c17-capital-quantile-summary` reads
+  `capital.<m>.summary.capital_eur.*` (the scenario and the five severity-loss-approximation variants), so the ten methods are bound in the
+  three files where every method has a capital and nine in `xi-1-1.json`, where `sla_mean_corrected` states in every cell that the mean does not exist.
+  `c17-calibration-fit` (`series`, EUR, domain [0, null]) reads `calibration.fit.fitted_quantiles_eur[]` against the four published severity percentiles.
+- **The pairs added** (the count is the committed documents each one judges; `test_every_pair_of_e0y_binds_the_committed_documents_it_matches`):
+
+| Case | Pair | Kind and why | Files |
+|---|---|---|---|
+| C05 | `c05-golden-published` | `scalar` per cell (`group_by`), unit percent as printed: the printed tables run from 0.03 to 13.14, so one widened range over the 204 cells would be too wide to see a unit error | 1 |
+| C06 | `c06-term-structure-cumulative`, `-marginal`, `-hazard`, `c06-account-origination`, `c06-account-current` | `bound` [0, 1]: a projected PD curve has no realised counterpart (the backtest pairs cover the rows that do) | 6 each |
+| C03 | `c03-sequential-defaults` | `scalar` per vintage with `slack` 9 and its reason, domain `[0, null]` (a count; E0-z G4) | 5 |
+| C08 | `c08-downturn-lgd` | `scalar` per row: one downturn LGD repeated in every row, each against its own realised crisis LGD (a `series` reports a constant prediction) | 6 |
+| C11 | `c11-conformal-var`, `c11-conformal-es`; withheld `c11-withheld-conformal-var`, `-es` | `series` against the realised loss (file pairs on the two published windows, in memory on the four withheld) | 2 each, 4 each |
+| C12 | `c12-discounted-expected-exposure`, `c12-eepe`, `c12-cva`, `c12-dim` | `series` (exposure, DIM) and `scalar` (EEPE, CVA) against the ORE run, domain [0, null]; DIM only in `with-im.json` | 5, 5, 5, 1 |
+| C17 | `c17-capital-quantile-summary`, `c17-calibration-fit` | as above | 4 each |
+| C18 | `c18-rosenberg-schuermann` | `scalar` against the high end (0.40) of the published range with `slack` 2 (range [-0.4, 1.2]), not a `bound`: a case value outside the published range, a negative overestimate or a value several times the published one is a finding of the case, not a unit error (E0-z G5: it replaced `-low` and `-high`, whose ranges [0, 0.6] and [0, 0.8] would have refused those findings) | 1 |
+| regulatory | `regulatory-official-examples` | `series` per example (`group_by`), see below | 1 |
+
+- **The regulatory document** has the case id `regulatory` (the bake judges `regulatory/calculators.json` under that id) and
+  `scripts/check_units.py` reads its folder as a case (`CASE_DIR` names it; a folder without an entry fails). One pair: each official example's
+  recomputed `outputs[].value` against the range of its printed `published[].value`. The gate cannot join two lists by name, so the pair is
+  coarser than the contract checker's per-name comparison at 1e-9 (`check_regulatory`, which stays). It sees a whole example written in
+  thousands, not one output. The outputs with no printed value are `addon_eur`, `addon_usd` and `pfe` (example 1), `pfe` (examples 2 to 4),
+  `maturity_factor` and `pfe` (example 5); the two output-floor examples publish all their outputs
+  (`test_each_regulatory_example_names_its_outputs_without_a_published_value`).
+- **The pair model gains `slack`** (decision of 2026-12-03). A `series` or `scalar` pair may declare `slack` k (a finite number of at least 1,
+  default 1) that multiplies the widening: `[lo - k span, hi + k span]`, `[t - k|t|, t + k|t|]`, `zero_scale` times k. A `slack` is at most 10 (E0-z G3: one entry cannot switch the range rule off; the loader refuses a larger one, and a test lists every pair that declares one: C03 9, C18 2). A `slack` above 1
+  needs a `slack_reason` and a `slack_reason` needs a `slack` above 1 (the loader refuses one without the other); a `binary` or `bound`
+  pair refuses both keys. The gate stays loose and about units: a method may be badly wrong and be reported as badly wrong, and an honest
+  inaccurate prediction is never refused. Two uses of the word are kept apart: `RANGE_SLACK` is the default one full range, `slack` is a pair's
+  own declared widening. C03 uses it once: `c03-sequential-defaults`, `scalar` per vintage (`group_by outputs.sequential.vintages[]`),
+  `slack` 9 (the range reaches ten times the observed count): the model predicts between about a third and 2.3 times the defaults observed
+  across the 15 vintages of the five committed documents, and a count in another unit is two orders away. With the default slack five
+  honest vintages would be refused: fy2011-14 elements 1 and 2 (2544.70 and 2506.18 against widened ranges up to 2544 and 2480), fy2015-17
+  elements 0 and 1 (4886.01 and 4742.31 against 4268 and 4388), fy2018-20 element 2 (2024.88 against 1888); as a `series` the pair would refuse three documents.
+- **A null container is a stated absence** (decision of 2026-12-03). An explicit JSON null met on the way to a prediction (`outputs.conformal: null`
+  in a partial bake, a rung's `summary: null` beside its `reason`) is a missing value: the pair records `missing_prediction` for the file
+  and judges nothing there, and a method key so null is not a method without a prediction. A key that is missing still raises (the shape moved).
+  On the target side a null container is a null target value for every kind: left out of its range, and a target of nulls only is an error, as
+  for a null target value. Effect on the committed documents: three advisories, C04 `moodys.json` `outputs.pd.d4` and `outputs.pd.keep` (no default
+  page) and C17 `xi-1-1.json` `sla_mean_corrected` (4 of 4 predictions null); advisories 70 to 73.
+- **C11 conformal forecasts.** `c11-conformal-var` and `-es` (file pairs, `fx-2008` and `rates-2022`) and `c11-withheld-conformal-var` and `-es`
+  (the four withheld windows, judged in memory by `check_withheld` on the view that carries the realised series; a window built without the
+  block records the advisory and judges nothing). The refusal of a withheld conformal pair states the pair, the method, the class and the
+  prediction's range only, never a number derived from the realised series (tested on a planted refusal at four and six significant digits).
+- **A limit.** `c12-dim` is caught at x1e6 only: the profile decays towards 0 at the end of the trade, so at x100 and x1000 its tail stays inside
+  the widened range and "a prediction partly inside passes" (CT-2402). The EEPE and CVA scalars of the same document catch x100.
+- **F3: a failed computation is not a stated gap.** `c04_agency._strict` writes `None` only where its mask says the value does not exist by
+  design and keeps any other NaN or infinity, which the gate then refuses before `compact` would write a null. Masks: `outputs.pd`
+  (`_Rates.absent`, a cell with no ratings or a cohort without the page; a NaN where ratings exist is kept, where it used to be zeroed out of the
+  pooled counts and written as null) and the PD vectors of `outputs.generators.<m>.pd_*` (None throughout only when the page has no default
+  category, Moody's: 63 nulls in `moodys.json`; a non-finite exponential is kept). The lifetime columns, which no pair reads, keep their rows
+  without ratings as `None` under an explicit `True` mask. `_num`, `_floats` (and `c04_bounds._f`) stay for values no pair reads: nothing in
+  `outputs.rungs[].bounds` or `withdrawal_bounds` is a pair path, so a null there hides nothing from the gate, and `compact` writes the same
+  null for a NaN. The proof at function level: rebuilding the three agency variants from the data root before and after the change gives
+  outputs with the same hash and the same null counts (416, 596 and 515), equal to the committed documents.
+- **F10: every PD the bake scores against a target is judged.** `c20/fits.judge(label, pds, labels)` runs `check_units` and records the
+  verdict under its label in `bake_only`. Judged: the base fit (as before), the planted-leak rung with its leaking column intact and permuted
+  (`v_leak`), each rung's seed refits on the holdout (`v_seeds`), the PDs under every shipped and applied shock (`v_shock`, on the rows' labels), under
+  the shifts (`v_shift`, raw and calibrated) and under each scale of the zeros-kept noise (`v_perturb`). Not judged, by design: the bootstrap
+  refits of `v_seeds` (their PDs only feed an attribution, nothing is scored against a target) and the engine's own perturbation curve (its PDs
+  are computed inside the engine).
+- **F12: no stand-in prediction.** `cases/c06/backtest._row` and the two decile builders raise (the bake refuses, naming the row) when a
+  prediction is missing; the value `1e-9` is never written in its place. No committed C06 document holds it in a lifetime or decile row (252
+  lifetime rows and 180 decile rows searched in the six dates). A genuinely tiny clipped prediction is a number the case made and is kept.
+- **Counts of `scripts/check_units.py`**: before the unit 21 cases, 141 documents, 169 pair checks, 70 advisories, 0 blocking; after,
+  22 cases, 142 documents, 242 pair checks, 73 advisories, 0 blocking.
+
 ## What it does not do
 
 It does not judge accuracy, never fails an honest method for being wrong, and never reads or writes a withheld series' range. It
@@ -326,4 +478,53 @@ does not walk integer literals (scenario counts, milliseconds); the rule names f
 
 The sizing's estimates: CONTRACT 3 about 4 to 5 days of implementer time, CONTRACT 3b about 4 to 5 days, the review of 1,161
 method literals and 456 parameter literals the dominant cost (a pattern first pass, then a reviewer). Order in `tasks.md`. The
-manifest field means one re-bake of the 21 manifests, folded into 1.01.000's re-bakes.
+manifest field means one re-bake of the 21 manifests: it is the single re-bake of release 1.02.000 (T3 shipped the code and the optional block; the release run writes the documents).
+
+## The web side of the manifest block
+
+The web declares the block `contract.units` in `frontend/src/lib/contract.types.ts` (`MANIFEST.contract` is a map of source summaries with the one named key `units`, whose kind `CONTRACT_UNITS` lists its keys and marks `withheld` and `bake_only` optional) and holds it against the schema file in both directions in `frontend/src/lib/contract.test.ts`, so a block the pipeline writes and the web does not declare, or the reverse, fails there. Where the web lists the sources of a case (the evidence line of the Findings view, the sources note of the Context view) it reads `contractSources(manifest)`, every key of `contract` but `units`; `unitsVerdict(manifest)` gives the verdict or null for a manifest baked before the gate. The web does not show the verdict to a reader in this release step: where it is shown is a later unit's decision, and a manifest with or without the block renders the same text (`frontend/src/workbench/manifest-units.test.tsx`).
+
+### After the second review of the unit (unit E0-z, 2026-12-03): the findings G2 to G7
+
+The second review (`wip/contraste/review-e0-fixes-2026-12-03.md` in the coordination repository) read the fixes of the first with planted
+documents. G1 (cases baked at the same time lost their staged manifests) is the staging fix of `82afaadc`; the other six are here.
+
+- **A null container is a stated absence only where a pair declares it** (G2, narrows "A null container is a stated absence" above). The
+  gate counts, per pair and per file, the bindings of the prediction that reached an explicit null container and the ones that reached a
+  value (a leaf, null or not). Some null among judged ones: `missing_prediction` for the null ones, as before (C04 `moodys.json`
+  `outputs.pd.d4` and `.keep`, C17 `xi-1-1.json` `sla_mean_corrected`, by design). EVERY binding null, which is what a defect that nulled
+  every value leaves (planted: a C04 `sp.json` with all four PD definitions null; a C11 window with `outputs.conformal: null`): the pair raises
+  the error it raised before the rule, "resolves to nothing", unless it declares `absent_ok: true` with a non-empty `absent_reason`. The rule
+  holds per method map (all methods null raises, one among ten is an advisory) and per group (`group_by`: every group null raises). A withheld
+  pair judged in memory follows the same rule on the in-memory view. The loader refuses one key without the other, and `absent_ok` other
+  than `true`. The error is a plain `UnitGateError` (the gate cannot read the document), so at the bake the schema names the defect first when it can.
+  Only the four C11 conformal pairs declare it: a partial bake (a subset of windows or models, as the tests run) builds no wrapped forecasts
+  and writes `outputs.conformal: null`, a full bake always builds them. To close the hole that declaration leaves, `cases/c11/bake.py` refuses a
+  FULL bake (every window, the three wrapped models among its models: the condition under which it computes `wrapped`) whose window document
+  has no conformal block, naming the window, after the documents are built and before the windows are written (the models document is
+  written earlier, and the case guard restores the folder).
+- **Slack, count and C18** (G3, G4, G5): see the pair table and the slack bullet above. The C18 range [-0.4, 1.2] takes the committed 0.3376, a negative
+  overestimate and a value of 1.0, and refuses 33.76 (percent).
+- **G6, left as it is**: the C06 outputs schema declares `predicted_cumulative_pd` as `{"type": "number", "exclusiveMinimum": 0,
+  "exclusiveMaximum": 1}` in both `c06LifetimeBacktest.rows[]` (`docs/contracts/schemas/c06/variant-reporting-date.schema.json` lines 1140 to
+  1144) and `c06DecileCalibration.rows[]` (lines 1460 to 1464), with no null alternative, so a null prediction cannot be written beside
+  its `reason` without a schema change, which this unit does not make. The refusal of F12 stays (`cases/c06/backtest._no_prediction`). The day the
+  schema takes a null there, the row writes `None` with its reason and the gate records `missing_prediction`.
+- **Putting a kept snapshot back** (G7). `python data-pipeline/run.py restore-snapshot <snapshot folder> [--output <root>] [--force]`
+  (`pipeline.restore_snapshot`). Procedure after a bake killed outright (the bake logged the snapshot and this command when it took the snapshot):
+  1. Stop every bake of the case (the check below is a guard, not a substitute). Export `CAOS_TEMP_ROOT` as the bake had it.
+  2. Run the command with the snapshot folder `<CAOS_TEMP_ROOT>/bake-snapshots/<case>-<pid>-<8 hex>` and the bake's `--output` (none for the
+     committed `data/derived`). A bake killed after it rewrote an artifact leaves a file newer than the snapshot, so the command refuses
+     and says so; add `--force` once the process is dead.
+  3. It checks: the path is a folder directly inside `bake-snapshots`; the name parses as `<case>-<process id>-<8 hex digits>`; the case is a built
+     case of the registry; the output root exists and `<root>/<case>` is a folder directly under it (a link or junction to elsewhere is refused);
+     no file of that folder is newer than the newest file of the snapshot (unless `--force`). Nothing is touched on a refusal.
+  4. It copies the snapshot to `<root>/.restore/<case>`, verifies the copy file by file (names, sizes, SHA-256 of the bytes), swaps it for the
+     folder, verifies the folder again, and only then removes the snapshot and the staging folder. A failed check keeps the snapshot and says so.
+     It prints what it restored (case, files, bytes, snapshot and target). The manifests are not part of a snapshot: after a restore, `git status`
+     on `data/derived/manifests` tells whether the kill came during the move of the manifest.
+  The bake's error and log lines that name a snapshot (the log line at the snapshot, the error of a failed restore) state this command with
+  the snapshot and the output root.
+- **Counts of `scripts/check_units.py`**: before this unit 22 cases, 142 documents, 242 pair checks, 73 advisories, 0 blocking; after, 22 cases,
+  142 documents, 241 pair checks (the two C18 pairs became one, and each judged the one file), 73 advisories (the three by-design ones among
+  them), 0 blocking.

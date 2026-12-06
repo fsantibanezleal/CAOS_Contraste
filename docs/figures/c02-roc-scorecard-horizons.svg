@@ -93,6 +93,6 @@
   <text class="lb lg" x="303.8" y="406">P1 Scorecard, horizon 5</text>
   <line class="rf" x1="477.6" y1="402" x2="499.6" y2="402"/>
   <text class="lb lg" x="505.6" y="406">No discrimination</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C02/h1.json, sha256 4af65d9e2579</text>
-  <text class="cp" x="74" y="457">Source: data/derived/C02/h5.json, sha256 3b7b50559985</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C02/h1.json, sha256 64212d7d3f6a</text>
+  <text class="cp" x="74" y="457">Source: data/derived/C02/h5.json, sha256 19389e762cc4</text>
 </svg>

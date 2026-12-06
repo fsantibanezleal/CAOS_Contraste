@@ -90,10 +90,10 @@ def test_the_evidence_is_every_red_row_of_the_test_by_its_full_id():
 def test_the_title_names_the_test_the_models_and_the_count_in_both_languages():
     out = {f["evidence"][0].split("@")[0]: f for f in rf.red_findings("C01", fixture_tests(), fixture_findings(), MODELS)}
     t = out["stability.csi"]["title"]
-    assert t["en"].startswith("CSI of each input: red on 2 rows (P1 Scorecard; P4 LightGBM) that no other finding cites")
-    assert t["es"].startswith("CSI de cada variable: en rojo en 2 filas (P1 Tarjeta de puntuación; P4 LightGBM) que ningún otro hallazgo cita")
+    assert t["en"] == "CSI of each input: red on 2 rows, for the models P1 Scorecard; P4 LightGBM."
+    assert t["es"] == "CSI de cada variable: en rojo en 2 filas, para los modelos P1 Tarjeta de puntuación; P4 LightGBM."
     one = out["stability.chi2"]["title"]
-    assert "red on 1 row that" in one["en"] and "en rojo en 1 fila que" in one["es"]
+    assert one["en"].endswith("red on 1 row.") and one["es"].endswith("en rojo en 1 fila.")
     # no test id, no model id in the reader text
     for f in out.values():
         for lang in ("en", "es"):
@@ -127,7 +127,7 @@ def test_an_unknown_test_name_is_an_error_and_an_unknown_model_is_never_printed(
         rf.red_findings("C01", [row("pd.not_a_test", "P1-scorecard", "portfolio", "red")], [], MODELS)
     (f,) = rf.red_findings("C01", [row("pd.jeffreys", "P9-unknown", "portfolio", "red")], [], MODELS)
     assert "P9-unknown" not in f["title"]["en"] + f["title"]["es"]
-    assert f["title"]["en"].startswith("Jeffreys: red on 1 row that")
+    assert f["title"]["en"] == "Jeffreys: red on 1 row."
 
 
 # --- the severity a red light carries in the case --------------------------------------------------------------------------
@@ -185,6 +185,12 @@ def _variants():
             yield p, d
 
 
+def _planted(d: dict) -> bool:
+    """Whether the red rows of a document are the detection of a defect its case planted: the validator variants of C22 other than
+    the null and the other families (`cases/c22_validator.py` passes the same flag to the step, 1.02.000)."""
+    return d["case_id"] == "C22" and d["variant_id"] not in ("null", "other-families")
+
+
 def _generic(d: dict) -> list[dict]:
     """The generic red-row findings a committed document carries (baked since the fix round 6 re-bake)."""
     return [f for f in d["findings"] if f["id"].startswith("F-RED-")]
@@ -229,7 +235,7 @@ def test_the_models_are_named_as_the_web_names_them_and_at_most_three_are_listed
     (f,) = rf.red_findings("C11", tests, [], models)
     en, es = f["title"]["en"], f["title"]["es"]
     assert "Age-weighted historical simulation" in en and "Simulación histórica ponderada por edad" in es
-    assert "and 2 more models)" in en and "y 2 modelos más)" in es
+    assert en.endswith("and 2 more models.") and es.endswith("y 2 modelos más.")
     for i in ids:
         assert f"({i}" not in en and f" {i}," not in en and i not in es.replace("garch", "")
     assert len(f["evidence"]) == 5
@@ -241,7 +247,7 @@ def test_a_model_whose_name_is_its_id_is_not_listed():
     models = [{"id": "port-9999-k9", "short_title": {"en": "port-9999-k9", "es": "port-9999-k9"}}]
     (f,) = rf.red_findings("C22", [row("pd.jeffreys", "port-9999-k9", None, "red")], [], models)
     assert "port-9999" not in f["title"]["en"] + f["title"]["es"]
-    assert f["title"]["en"].startswith("Jeffreys: red on 1 row that no other finding cites")
+    assert f["title"]["en"] == "Jeffreys: red on 1 row."
     assert f["evidence"] == ["pd.jeffreys@port-9999-k9"]
 
 
@@ -296,8 +302,8 @@ def test_adversarial_a_bake_from_a_tree_whose_names_file_lacks_a_rung_writes_the
     monkeypatch.setattr(rf, "model_names", lambda: lacking)
     assert rf.red_findings("C17", doc["tests"], own, doc["model"]) == full
     (stability,) = [f for f in full if len({e.split("@")[1] for e in f["evidence"]}) == 10]
-    assert stability["title"]["en"].endswith("and 7 more models) that no other finding cites")
-    assert "y 7 modelos más)" in stability["title"]["es"]
+    assert stability["title"]["en"].endswith("and 7 more models.")
+    assert stability["title"]["es"].endswith("y 7 modelos más.")
 
 
 def test_every_committed_generic_finding_is_what_the_step_writes_today():
@@ -306,6 +312,6 @@ def test_every_committed_generic_finding_is_what_the_step_writes_today():
     n = 0
     for p, d in _variants():
         own = [f for f in d["findings"] if not f["id"].startswith(rf.ID_PREFIX)]
-        assert rf.red_findings(d["case_id"], d["tests"], own, d["model"]) == _generic(d), p.relative_to(ROOT).as_posix()
+        assert rf.red_findings(d["case_id"], d["tests"], own, d["model"], planted_defect=_planted(d)) == _generic(d), p.relative_to(ROOT).as_posix()
         n += len(_generic(d))
     assert n > 100

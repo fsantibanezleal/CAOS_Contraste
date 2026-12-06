@@ -22,6 +22,7 @@ from typing import Any, Iterator
 import pytest
 
 import contract_schemas as cs
+import engine_pages
 
 ROOT = cs.ROOT
 FIXTURES = ROOT / "docs" / "contracts" / "fixtures" / "c17"
@@ -669,8 +670,12 @@ def test_the_rows_fragment_has_the_three_rows_in_the_catalog_columns() -> None:
         # c17-outputs 4.0.0: the four S-3 capital members (D03), after 3.0.0 the nullable FFT exceedance (U16-R3 c18 B2) and 2.0.0 the Panjer one
         # (U16-F4); c17-models 1.1.0: the four S-3 rungs of the ladder;
             # c17-outputs 5.0.0 (2026-11-01): the exceedance arrays accept null past the last node of their grid again.
-        # engine-oprisk-api 1.0.1 (1.01.001): the patch step that put the equations of the methods on the engine pages
-        assert d["version"] == {"c17-outputs": "5.0.0", "c17-models": "2.0.0", "engine-oprisk-api": "1.0.1"}.get(d["id"], "1.0.0")
+        # engine-oprisk-api: its row agrees with its History, whose steps are the page's (1.0.1 at 1.01.001, the equations of the methods;
+        # 1.1.0 at 1.02.000, the infinite_mean keyword and the sections of oprisk/robust.py), so a step of the page moves no number here
+        # every row agrees with its History (the form of the U6, U7 and U8 tests): c17-outputs was pinned here at 5.0.0 and its patch
+        # step of 1.02.000 (a money amount written as the number then the currency code) was not followed
+        assert d["version"] == cs.latest_history_version(d["id"]), d["id"]
+        assert int(d["version"].split(".")[0]) >= {"c17-outputs": 5, "c17-models": 2}.get(d["id"], 1), d["id"]
         assert d["status"] == "real"                         # the integrator set real when the bake landed (0.11.000)
         assert d["provider"].startswith("fixture:")
         assert (ROOT / d["schema file"]).is_file(), d["schema file"]
@@ -695,8 +700,10 @@ MODULES = {
                       "fit_splice", "TailProfile", "tail_index_profile"],
     "aggregate": ["panjer_coefficients", "panjer_h0", "discretise_severity", "panjer_recursion", "fft_aggregate",
                   "AnnualLossSample", "simulate_annual_losses", "mc_quantile", "quantile_from_pmf", "es_from_pmf",
-                  "exceedance_from_pmf", "CompoundMoments", "compound_poisson_moments"],
+                  "es_for_severity", "exceedance_from_pmf", "CompoundMoments", "compound_poisson_moments"],
     "sla": ["sla_var", "sla_var_poisson_gpd", "SlaResult", "sla_var_mean_corrected"],
+    # 1.02.000: es_for_severity above and the robust severity fits with their single loss approximation, called by the C17 pipeline
+    "robust": ["fit_severity_cvm", "fit_severity_obre", "sla_var_mean_adjusted"],
     "scenarios": ["ScenarioPoint", "scenario_pseudo_observations", "fit_tail_to_scenarios", "GammaPrior",
                   "gamma_prior_from_mean_interval", "gamma_prior_from_scenarios", "CredibilityFit", "credibility_pareto",
                   "scenario_influence"],
@@ -730,7 +737,9 @@ def section(module: str, name: str) -> str:
 
 def test_the_engine_contract_exists_with_its_version() -> None:
     text = API.read_text(encoding="utf-8")
-    assert "engine-oprisk-api" in text and "1.0.0" in text
+    # the heading states the version of the catalog's row (tests/engine_pages.py), whose History keeps 1.0.0, the first one
+    assert engine_pages.heading_version(API, "engine-oprisk-api") == engine_pages.catalog_version("engine-oprisk-api")
+    assert cs.latest_history_version("engine-oprisk-api") == engine_pages.catalog_version("engine-oprisk-api")
     assert "common/test-result" in text
 
 
@@ -870,8 +879,8 @@ def test_golden_sla_closed_forms_recompute() -> None:
 
 
 def test_the_dossier_sla_figure_of_647_million_is_reproduced_by_the_log_excess_least_squares_fit() -> None:
-    """Dossier 05 F.6: a GPD for the excesses over EUR 20,000 fitted by least squares on the log of the excess quantiles to the four
-    LDCE median percentiles gives xi 0.96378, beta 22,349.4 and an SLA of EUR 647.1 million at lambda 41 and level 0.999;
+    """Dossier 05 F.6: a GPD for the excesses over 20,000 EUR fitted by least squares on the log of the excess quantiles to the four
+    LDCE median percentiles gives xi 0.96378, beta 22,349.4 and an SLA of 647.1 EUR million at lambda 41 and level 0.999;
     rounding xi to 0.96 gives 624.1 million."""
     u, ps, tgt = 20000.0, (0.25, 0.5, 0.75, 0.95), (27632.0, 41916.0, 82608.0, 418400.0)
 

@@ -1,4 +1,4 @@
-# Engine portfolio API contract: `engine-portfolio-api` 1.0.0
+# Engine portfolio API contract: `engine-portfolio-api` 1.1.0
 
 Owner: U7-S (unit sizing `plans/contraste/units/U7-sizing.md`, CAOS_MANAGE). Implemented by U7-E in `riskvalidation.portfolio` and
 `riskvalidation.validation.portfolio` (repository CAOS_RiskValidation, release 0.07.000 or the number the integrator serialises); called by
@@ -1046,12 +1046,17 @@ def mc_convergence(estimate: float, se: float, anchor: float, quantity: str = "v
 
 ```python
 def euler_additivity(contributions: np.ndarray, total: float, tolerance: float = 1e-6, model_id: str | None = None,
-                     segment: str | None = None) -> TestResult: ...
+                     segment: str | None = None, basis: str | None = None) -> TestResult: ...
 ```
 
 - Units: `contributions` (G,) money, `total` money (the portfolio ES or VaR the contributions allocate), `tolerance` a relative decimal; `test_id = "portfolio.euler_additivity"`. `h0`: the Euler contributions add up to the total
   (dossier 05 G.4 and G.5: "check the allocation sums to the total").
-- Invariants: `statistic = sum(contributions)`, `metric = abs(sum - total) / abs(total)`, `p_value` null; `extras` carries `sum`, `total` and `thresholds = {"tolerance": tolerance}`; `total = 0` gives `not_evaluated`. The ES
+- `basis` (default `None`) names the allocation being tested: `exact-allocation` for the ES and aggregation allocations, `kernel-var` for the kernel VaR contributions. It is written to `extras["basis"]`
+  (`None` when the caller does not state it), and the packaged policy `contraste-portfolio-battery 1.0.0` finds its tolerance there (`1e-06` for no basis and for `exact-allocation`, `0.01` for `kernel-var`):
+  `policy_version` is that label, or the label with `+custom` and a `policy_override` in `extras` when the `tolerance` passed differs from the entry's. Recomputed by calling the engine: `contributions = (0.5, 0.3, 0.2)`,
+  `total = 1.0` gives `policy_version = "contraste-portfolio-battery 1.0.0"` for `basis = None`, `"exact-allocation"` and any other string (an unknown basis is not refused and selects the default entry), and `"contraste-portfolio-battery 1.0.0+custom"` for `basis = "kernel-var"` with the default `tolerance = 1e-06` (it differs from `0.01`); `basis = "kernel-var"` with `tolerance = 0.01` gives the plain label.
+  Source: `validation/portfolio.py :: euler_additivity`.
+- Invariants: `statistic = sum(contributions)`, `metric = abs(sum - total) / abs(total)`, `p_value` null; `extras` carries `sum`, `total`, `basis` and `thresholds = {"tolerance": tolerance}`; `total = 0` gives `not_evaluated`. The ES
   contributions of `euler.es_contributions` pass at `1e-6`; the kernel VaR contributions are tested with the document tolerance (`0.01`).
 - Light: green when `metric <= tolerance`, red above (no amber: an allocation either adds up or it does not).
 - Golden: `contributions = (0.5, 0.3, 0.2)`, `total = 1.0`: `statistic = 1.0`, `metric = 0.0`, `light = "green"`; `contributions = (0.5, 0.3, 0.1)`: `statistic = 0.9`, `metric = 0.1`, `light = "red"`.

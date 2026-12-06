@@ -380,7 +380,7 @@
     "es": "L0 Kaplan-Meier"
    },
    "L1-dth": {
-    "en": "L1 Hazard",
+    "en": "L1 Discrete-time hazard",
     "es": "L1 Riesgo en tiempo discreto"
    },
    "L2-cox": {
@@ -903,7 +903,7 @@
    },
    "binormal-150": {
     "en": "150 defaulters, 4,850 survivors, AUC 0.80, development AUC known",
-    "es": "150 incumplidos, 4.850 sobrevivientes, AUC 0,80, AUC de desarrollo conocida"
+    "es": "150 incumplidos, 4.850 sobrevivientes, AUC 0,80, AUC de desarrollo conocido"
    },
    "binormal-150-d0": {
     "en": "development AUC 0.80 known, current 0.80",
@@ -931,7 +931,7 @@
    },
    "binormal-150-dev1": {
     "en": "the development AUC estimated on an equal sample (ECB form)",
-    "es": "el AUC de desarrollo estimada en una muestra igual (forma BCE)"
+    "es": "el AUC de desarrollo estimado en una muestra igual (forma BCE)"
    },
    "binormal-150-leak0": {
     "en": "the leaked feature shifted by 0 for defaulters in development",
@@ -1010,11 +1010,11 @@
     "es": "dos puntajes no anidados de igual AUC en una muestra independiente"
    },
    "ccr.pfe_exceedance_backtest-alternative": {
-    "en": "PFE at 95%, 1,000 dates; the PFE forecast is 90% of the true 95% quantile (exceedance frequency 6.94%, not 5%)",
+    "en": "PFE at 95 %, 1,000 dates; the PFE forecast is 90 % of the true 95 % quantile (exceedance frequency 6.94 %, not 5 %)",
     "es": "PFE al 95 %, 1.000 fechas; el pronóstico de PFE es 90 % del cuantil 95 % verdadero (frecuencia de excedencia 6,94 %, no 5 %)"
    },
    "ccr.pfe_exceedance_backtest-null": {
-    "en": "PFE at 95%, 1,000 dates; the test's null holds at its boundary",
+    "en": "PFE at 95 %, 1,000 dates; the test's null holds at its boundary",
     "es": "PFE al 95 %, 1.000 fechas; la nula de la prueba se cumple en su frontera"
    },
    "fair.fisher_exact-alternative": {
@@ -1038,27 +1038,27 @@
     "es": "diez grados, 5.000 deudores, la distribución inicial sin cambio"
    },
    "grades-10-c0": {
-    "en": "0% of every grade's mass moved into the modal grade; 5,000 obligors per sample",
+    "en": "0 % of every grade's mass moved into the modal grade; 5,000 obligors per sample",
     "es": "0 % de la masa de cada grado movida al grado modal; 5.000 deudores por muestra"
    },
    "grades-10-c0.01": {
-    "en": "1% of every grade's mass moved into the modal grade; 5,000 obligors per sample",
+    "en": "1 % of every grade's mass moved into the modal grade; 5,000 obligors per sample",
     "es": "1 % de la masa de cada grado movida al grado modal; 5.000 deudores por muestra"
    },
    "grades-10-c0.02": {
-    "en": "2% of every grade's mass moved into the modal grade; 5,000 obligors per sample",
+    "en": "2 % of every grade's mass moved into the modal grade; 5,000 obligors per sample",
     "es": "2 % de la masa de cada grado movida al grado modal; 5.000 deudores por muestra"
    },
    "grades-10-c0.05": {
-    "en": "5% of every grade's mass moved into the modal grade; 5,000 obligors per sample",
+    "en": "5 % of every grade's mass moved into the modal grade; 5,000 obligors per sample",
     "es": "5 % de la masa de cada grado movida al grado modal; 5.000 deudores por muestra"
    },
    "grades-10-c0.1": {
-    "en": "10% of every grade's mass moved into the modal grade; 5,000 obligors per sample",
+    "en": "10 % of every grade's mass moved into the modal grade; 5,000 obligors per sample",
     "es": "10 % de la masa de cada grado movida al grado modal; 5.000 deudores por muestra"
    },
    "grades-10-c0.5": {
-    "en": "50% of every grade's mass moved into the modal grade; 5,000 obligors per sample",
+    "en": "50 % of every grade's mass moved into the modal grade; 5,000 obligors per sample",
     "es": "50 % de la masa de cada grado movida al grado modal; 5.000 deudores por muestra"
    },
    "grades-7": {
@@ -1090,27 +1090,27 @@
     "es": "siete grados, cada PD verdadera 3 veces la del grado"
    },
    "grades-7-rho0": {
-    "en": "seven grades, one factor, correlation 0%",
+    "en": "seven grades, one factor, correlation 0 %",
     "es": "siete grados, un factor, correlación 0 %"
    },
    "grades-7-rho0.02": {
-    "en": "seven grades, one factor, correlation 2%",
+    "en": "seven grades, one factor, correlation 2 %",
     "es": "siete grados, un factor, correlación 2 %"
    },
    "grades-7-rho0.05": {
-    "en": "seven grades, one factor, correlation 5%",
+    "en": "seven grades, one factor, correlation 5 %",
     "es": "siete grados, un factor, correlación 5 %"
    },
    "grades-7-rho0.1": {
-    "en": "seven grades, one factor, correlation 10%",
+    "en": "seven grades, one factor, correlation 10 %",
     "es": "siete grados, un factor, correlación 10 %"
    },
    "grades-7-rho0.15": {
-    "en": "seven grades, one factor, correlation 15%",
+    "en": "seven grades, one factor, correlation 15 %",
     "es": "siete grados, un factor, correlación 15 %"
    },
    "grades-7-rho0.2": {
-    "en": "seven grades, one factor, correlation 20%",
+    "en": "seven grades, one factor, correlation 20 %",
     "es": "siete grados, un factor, correlación 20 %"
    },
    "grades-7-swap0": {
@@ -1142,7 +1142,7 @@
     "es": "un mejor grado que espera 0,6 incumplimientos"
    },
    "ifrs9.stage_migration_backtest-alternative": {
-    "en": "three stages, 4,000, 1,500 and 500 accounts; the stage 1 to stage 2 migration is 9.5%, not the predicted 8% (stage 1 staying 88.5%)",
+    "en": "three stages, 4,000, 1,500 and 500 accounts; the stage 1 to stage 2 migration is 9.5 %, not the predicted 8 % (stage 1 staying 88.5 %)",
     "es": "tres etapas, 4.000, 1.500 y 500 cuentas; la migración de etapa 1 a etapa 2 es 9,5 %, no el 8 % predicho (la etapa 1 permanece 88,5 %)"
    },
    "ifrs9.stage_migration_backtest-null": {
@@ -1174,7 +1174,7 @@
     "es": "cinco años de incumplimiento, 60 recuperaciones cada uno; la nula de la prueba se cumple en su frontera"
    },
    "logistic-5000": {
-    "en": "5,000 obligors, mean PD 5%, PDs given (G = 10)",
+    "en": "5,000 obligors, mean PD 5 %, PDs given (G = 10)",
     "es": "5.000 deudores, PD media 5 %, PD dadas (G = 10)"
    },
    "logistic-5000-k1": {
@@ -1202,27 +1202,27 @@
     "es": "5.000 deudores, cada razón de chances del modelo dividida por 3"
    },
    "logistic-5000-rho0": {
-    "en": "5,000 obligors, one factor, correlation 0%",
+    "en": "5,000 obligors, one factor, correlation 0 %",
     "es": "5.000 deudores, un factor, correlación 0 %"
    },
    "logistic-5000-rho0.02": {
-    "en": "5,000 obligors, one factor, correlation 2%",
+    "en": "5,000 obligors, one factor, correlation 2 %",
     "es": "5.000 deudores, un factor, correlación 2 %"
    },
    "logistic-5000-rho0.05": {
-    "en": "5,000 obligors, one factor, correlation 5%",
+    "en": "5,000 obligors, one factor, correlation 5 %",
     "es": "5.000 deudores, un factor, correlación 5 %"
    },
    "logistic-5000-rho0.1": {
-    "en": "5,000 obligors, one factor, correlation 10%",
+    "en": "5,000 obligors, one factor, correlation 10 %",
     "es": "5.000 deudores, un factor, correlación 10 %"
    },
    "logistic-5000-rho0.15": {
-    "en": "5,000 obligors, one factor, correlation 15%",
+    "en": "5,000 obligors, one factor, correlation 15 %",
     "es": "5.000 deudores, un factor, correlación 15 %"
    },
    "logistic-5000-rho0.2": {
-    "en": "5,000 obligors, one factor, correlation 20%",
+    "en": "5,000 obligors, one factor, correlation 20 %",
     "es": "5.000 deudores, un factor, correlación 20 %"
    },
    "logistic-5000-s0": {
@@ -1250,55 +1250,55 @@
     "es": "5.000 deudores, covariables desplazadas 0,5 DE, el modelo correcto"
    },
    "market.acerbi_szekely-alternative": {
-    "en": "250 days at 2.5%; the realised losses are 1.25 times as dispersed as the VaR and ES forecasts say",
+    "en": "250 days at 2.5 %; the realised losses are 1.25 times as dispersed as the VaR and ES forecasts say",
     "es": "250 días al 2,5 %; las pérdidas realizadas son 1,25 veces más dispersas de lo que dicen los pronósticos de VaR y ES"
    },
    "market.acerbi_szekely-null": {
-    "en": "250 days at 2.5%; normal losses with their true VaR and ES",
+    "en": "250 days at 2.5 %; normal losses with their true VaR and ES",
     "es": "250 días al 2,5 %; pérdidas normales con su VaR y ES verdaderos"
    },
    "market.christoffersen_conditional_coverage-alternative": {
-    "en": "1,500 days at 5%; a hit is followed by a hit with probability 15%, not 5% (clustered exceedances at the same hit rate)",
+    "en": "1,500 days at 5 %; a hit is followed by a hit with probability 15 %, not 5 % (clustered exceedances at the same hit rate)",
     "es": "1.500 días al 5 %; tras una excedencia sigue otra con probabilidad 15 %, no 5 % (excedencias agrupadas con la misma tasa)"
    },
    "market.christoffersen_conditional_coverage-null": {
-    "en": "1,500 days at 5%; independent hits at 5%",
+    "en": "1,500 days at 5 %; independent hits at 5 %",
     "es": "1.500 días al 5 %; excedencias independientes al 5 %"
    },
    "market.christoffersen_independence-alternative": {
-    "en": "1,500 days at 5%; a hit is followed by a hit with probability 15%, not 5% (clustered exceedances at the same hit rate)",
+    "en": "1,500 days at 5 %; a hit is followed by a hit with probability 15 %, not 5 % (clustered exceedances at the same hit rate)",
     "es": "1.500 días al 5 %; tras una excedencia sigue otra con probabilidad 15 %, no 5 % (excedencias agrupadas con la misma tasa)"
    },
    "market.christoffersen_independence-null": {
-    "en": "1,500 days at 5%; independent hits at 5%",
+    "en": "1,500 days at 5 %; independent hits at 5 %",
     "es": "1.500 días al 5 %; excedencias independientes al 5 %"
    },
    "market.du_escanciano_conditional-alternative": {
-    "en": "2,000 days at 10%; the tail PITs (below 0.10) cluster: one follows another with probability 20%, not 10%",
+    "en": "2,000 days at 10 %; the tail PITs (below 0.10) cluster: one follows another with probability 20 %, not 10 %",
     "es": "2.000 días al 10 %; los PIT de cola (bajo 0,10) se agrupan: uno sigue a otro con probabilidad 20 %, no 10 %"
    },
    "market.du_escanciano_conditional-null": {
-    "en": "2,000 days at 10%; uniform PITs",
+    "en": "2,000 days at 10 %; uniform PITs",
     "es": "2.000 días al 10 %; PIT uniformes"
    },
    "market.du_escanciano_unconditional-alternative": {
-    "en": "2,000 days at 10%; the lower tail has too much mass (u = r^1.05: 11.2% of the PITs below 0.10, not 10%)",
+    "en": "2,000 days at 10 %; the lower tail has too much mass (u = r^1.05: 11.2 % of the PITs below 0.10, not 10 %)",
     "es": "2.000 días al 10 %; la cola inferior tiene demasiada masa (u = r^1,05: 11,2 % de los PIT bajo 0,10, no 10 %)"
    },
    "market.du_escanciano_unconditional-null": {
-    "en": "2,000 days at 10%; uniform PITs",
+    "en": "2,000 days at 10 %; uniform PITs",
     "es": "2.000 días al 10 %; PIT uniformes"
    },
    "market.duration_test-alternative": {
-    "en": "400 days at 5%; a hit is followed by a hit with probability 40%, not 5% (clustered exceedances at the same hit rate)",
+    "en": "400 days at 5 %; a hit is followed by a hit with probability 40 %, not 5 % (clustered exceedances at the same hit rate)",
     "es": "400 días al 5 %; tras una excedencia sigue otra con probabilidad 40 %, no 5 % (excedencias agrupadas con la misma tasa)"
    },
    "market.duration_test-null": {
-    "en": "400 days at 5%; independent hits at 5%",
+    "en": "400 days at 5 %; independent hits at 5 %",
     "es": "400 días al 5 %; excedencias independientes al 5 %"
    },
    "market.dynamic_quantile_test#1-alternative": {
-    "en": "a hit is followed by a hit with probability 10%, not 1% (clustered exceedances at the same hit rate)",
+    "en": "a hit is followed by a hit with probability 10 %, not 1 % (clustered exceedances at the same hit rate)",
     "es": "tras una excedencia sigue otra con probabilidad 10 %, no 1 % (excedencias agrupadas con la misma tasa)"
    },
    "market.dynamic_quantile_test#1-null": {
@@ -1306,7 +1306,7 @@
     "es": "excedencias independientes"
    },
    "market.dynamic_quantile_test#2-alternative": {
-    "en": "a hit is followed by a hit with probability 15%, not 2.5% (clustered exceedances at the same hit rate)",
+    "en": "a hit is followed by a hit with probability 15 %, not 2.5 % (clustered exceedances at the same hit rate)",
     "es": "tras una excedencia sigue otra con probabilidad 15 %, no 2,5 % (excedencias agrupadas con la misma tasa)"
    },
    "market.dynamic_quantile_test#2-null": {
@@ -1314,7 +1314,7 @@
     "es": "excedencias independientes"
    },
    "market.dynamic_quantile_test#3-alternative": {
-    "en": "a hit is followed by a hit with probability 10%, not 1% (clustered exceedances at the same hit rate)",
+    "en": "a hit is followed by a hit with probability 10 %, not 1 % (clustered exceedances at the same hit rate)",
     "es": "tras una excedencia sigue otra con probabilidad 10 %, no 1 % (excedencias agrupadas con la misma tasa)"
    },
    "market.dynamic_quantile_test#3-null": {
@@ -1322,7 +1322,7 @@
     "es": "excedencias independientes"
    },
    "market.dynamic_quantile_test-alternative": {
-    "en": "a hit is followed by a hit with probability 15%, not 5% (clustered exceedances at the same hit rate)",
+    "en": "a hit is followed by a hit with probability 15 %, not 5 % (clustered exceedances at the same hit rate)",
     "es": "tras una excedencia sigue otra con probabilidad 15 %, no 5 % (excedencias agrupadas con la misma tasa)"
    },
    "market.dynamic_quantile_test-null": {
@@ -1330,19 +1330,19 @@
     "es": "excedencias independientes"
    },
    "market.kupiec_pof-alternative": {
-    "en": "1,500 days at 5%; the VaR is exceeded 1.3 times too often (a hit rate of 6.5%, not 5%)",
+    "en": "1,500 days at 5 %; the VaR is exceeded 1.3 times too often (a hit rate of 6.5 %, not 5 %)",
     "es": "1.500 días al 5 %; el VaR se excede 1,3 veces más de lo debido (una tasa de excedencia de 6,5 %, no 5 %)"
    },
    "market.kupiec_pof-null": {
-    "en": "1,500 days at 5%; independent hits at 5%",
+    "en": "1,500 days at 5 %; independent hits at 5 %",
     "es": "1.500 días al 5 %; excedencias independientes al 5 %"
    },
    "market.mcneil_frey_residual_test-alternative": {
-    "en": "2,500 days at 5%, 125 exceedances expected; the ES forecast is 95% of the true 5% expected shortfall of a normal loss (mean residual 0.103)",
+    "en": "2,500 days at 5 %, 125 exceedances expected; the ES forecast is 95 % of the true 5 % expected shortfall of a normal loss (mean residual 0.103)",
     "es": "2.500 días al 5 %, 125 excedencias esperadas; el pronóstico de ES es 95 % del expected shortfall verdadero al 5 % de una pérdida normal (residuo medio 0,103)"
    },
    "market.mcneil_frey_residual_test-null": {
-    "en": "2,500 days at 5%, 125 exceedances expected; the test's null holds at its boundary",
+    "en": "2,500 days at 5 %, 125 exceedances expected; the test's null holds at its boundary",
     "es": "2.500 días al 5 %, 125 excedencias esperadas; la nula de la prueba se cumple en su frontera"
    },
    "migrations-7-2000-r1": {
@@ -1398,11 +1398,11 @@
     "es": "grado 4 a grado 2 a 4 veces grado 4 a grado 3; 500 deudores por grado"
    },
    "ml.conformal_coverage-alternative": {
-    "en": "2,000 test rows, 90% coverage; log-odds drift 0.5 between calibration and test",
+    "en": "2,000 test rows, 90 % coverage; log-odds drift 0.5 between calibration and test",
     "es": "2.000 filas de prueba, cobertura 90 %; deriva de 0,5 en el logaritmo de la razón de probabilidades entre calibración y prueba"
    },
    "ml.conformal_coverage-null": {
-    "en": "2,000 test rows, 90% coverage; drift 0",
+    "en": "2,000 test rows, 90 % coverage; drift 0",
     "es": "2.000 filas de prueba, cobertura 90 %; deriva 0"
    },
    "ml.shift_resilience-alternative": {
@@ -1422,59 +1422,59 @@
     "es": "cinco grados e incumplimiento, 1.000 deudores cada uno, cinco instantáneas anuales de una cadena de Markov"
    },
    "port-1000-1pct": {
-    "en": "1,000 obligors, PD 1%, independent",
+    "en": "1,000 obligors, PD 1 %, independent",
     "es": "1.000 deudores, PD 1 %, independientes"
    },
    "port-1000-1pct-rho12": {
-    "en": "1,000 obligors, PD 1%, correlation 12% assumed and true",
+    "en": "1,000 obligors, PD 1 %, correlation 12 % assumed and true",
     "es": "1.000 deudores, PD 1 %, correlación 12 % supuesta y verdadera"
    },
    "port-1000-rho0": {
-    "en": "1,000 obligors, PD 1% right, asset correlation 0%",
+    "en": "1,000 obligors, PD 1 % right, asset correlation 0 %",
     "es": "1.000 deudores, PD 1 % correcta, correlación de activos 0 %"
    },
    "port-1000-rho0.02": {
-    "en": "1,000 obligors, PD 1% right, asset correlation 2%",
+    "en": "1,000 obligors, PD 1 % right, asset correlation 2 %",
     "es": "1.000 deudores, PD 1 % correcta, correlación de activos 2 %"
    },
    "port-1000-rho0.05": {
-    "en": "1,000 obligors, PD 1% right, asset correlation 5%",
+    "en": "1,000 obligors, PD 1 % right, asset correlation 5 %",
     "es": "1.000 deudores, PD 1 % correcta, correlación de activos 5 %"
    },
    "port-1000-rho0.1": {
-    "en": "1,000 obligors, PD 1% right, asset correlation 10%",
+    "en": "1,000 obligors, PD 1 % right, asset correlation 10 %",
     "es": "1.000 deudores, PD 1 % correcta, correlación de activos 10 %"
    },
    "port-1000-rho0.15": {
-    "en": "1,000 obligors, PD 1% right, asset correlation 15%",
+    "en": "1,000 obligors, PD 1 % right, asset correlation 15 %",
     "es": "1.000 deudores, PD 1 % correcta, correlación de activos 15 %"
    },
    "port-1000-rho0.2": {
-    "en": "1,000 obligors, PD 1% right, asset correlation 20%",
+    "en": "1,000 obligors, PD 1 % right, asset correlation 20 %",
     "es": "1.000 deudores, PD 1 % correcta, correlación de activos 20 %"
    },
    "port-5000-k1": {
-    "en": "5,000 obligors, PD applied 2%, true 2%",
+    "en": "5,000 obligors, PD applied 2 %, true 2 %",
     "es": "5.000 deudores, PD aplicada 2 %, verdadera 2 %"
    },
    "port-5000-k1.1": {
-    "en": "5,000 obligors, PD applied 2%, true 2.2%",
+    "en": "5,000 obligors, PD applied 2 %, true 2.2 %",
     "es": "5.000 deudores, PD aplicada 2 %, verdadera 2,2 %"
    },
    "port-5000-k1.25": {
-    "en": "5,000 obligors, PD applied 2%, true 2.5%",
+    "en": "5,000 obligors, PD applied 2 %, true 2.5 %",
     "es": "5.000 deudores, PD aplicada 2 %, verdadera 2,5 %"
    },
    "port-5000-k1.5": {
-    "en": "5,000 obligors, PD applied 2%, true 3%",
+    "en": "5,000 obligors, PD applied 2 %, true 3 %",
     "es": "5.000 deudores, PD aplicada 2 %, verdadera 3 %"
    },
    "port-5000-k2": {
-    "en": "5,000 obligors, PD applied 2%, true 4%",
+    "en": "5,000 obligors, PD applied 2 %, true 4 %",
     "es": "5.000 deudores, PD aplicada 2 %, verdadera 4 %"
    },
    "port-5000-k3": {
-    "en": "5,000 obligors, PD applied 2%, true 6%",
+    "en": "5,000 obligors, PD applied 2 %, true 6 %",
     "es": "5.000 deudores, PD aplicada 2 %, verdadera 6 %"
    },
    "portfolio.crp_recursion_vs_mc-alternative": {
@@ -1486,15 +1486,15 @@
     "es": "2.000 escenarios, 400 deudores en cinco bandas de exposición; la nula de la prueba se cumple en su frontera"
    },
    "portfolio.mc_convergence-alternative": {
-    "en": "20,000 scenarios, the 99% quantile of the LHP loss rate; the run simulates correlation 0.13, the anchor is the closed form at 0.12 (quantile 0.964 against 0.917)",
+    "en": "20,000 scenarios, the 99 % quantile of the LHP loss rate; the run simulates correlation 0.13, the anchor is the closed form at 0.12 (quantile 0.964 against 0.917)",
     "es": "20.000 escenarios, el cuantil 99 % de la tasa de pérdida LHP; la corrida simula correlación 0,13, el ancla es la forma cerrada con 0,12 (cuantil 0,0964 contra 0,0917)"
    },
    "portfolio.mc_convergence-null": {
-    "en": "20,000 scenarios, the 99% quantile of the LHP loss rate; the test's null holds at its boundary",
+    "en": "20,000 scenarios, the 99 % quantile of the LHP loss rate; the test's null holds at its boundary",
     "es": "20.000 escenarios, el cuantil 99 % de la tasa de pérdida LHP; la nula de la prueba se cumple en su frontera"
    },
    "portfolio.tail_backtest#1-alternative": {
-    "en": "the true asset correlation is 0.30, the fit says 0.12 (the 99% quantile is exceeded 4.29% of the years, not 1%)",
+    "en": "the true asset correlation is 0.30, the fit says 0.12 (the 99 % quantile is exceeded 4.29 % of the years, not 1 %)",
     "es": "la correlación de activos verdadera es 0,30, el ajuste dice 0,12 (el cuantil 99 % se excede en 4,29 % de los años, no 1 %)"
    },
    "portfolio.tail_backtest#1-null": {
@@ -1502,7 +1502,7 @@
     "es": "la nula de la prueba se cumple en su frontera"
    },
    "portfolio.tail_backtest-alternative": {
-    "en": "the true asset correlation is 0.30, the fit says 0.12 (the 95% quantile is exceeded 9.12% of the years, not 5%)",
+    "en": "the true asset correlation is 0.30, the fit says 0.12 (the 95 % quantile is exceeded 9.12 % of the years, not 5 %)",
     "es": "la correlación de activos verdadera es 0,30, el ajuste dice 0,12 (el cuantil 95 % se excede en 9,12 % de los años, no 5 %)"
    },
    "portfolio.tail_backtest-null": {
@@ -1510,55 +1510,55 @@
     "es": "la nula de la prueba se cumple en su frontera"
    },
    "series-5y-3pct": {
-    "en": "five independent years of 1,000 obligors at PD 3%",
+    "en": "five independent years of 1,000 obligors at PD 3 %",
     "es": "cinco años independientes de 1.000 deudores con PD 3 %"
    },
    "series-5y-k1": {
-    "en": "five years, PD applied 3%, true 3%",
+    "en": "five years, PD applied 3 %, true 3 %",
     "es": "cinco años, PD aplicada 3 %, verdadera 3 %"
    },
    "series-5y-k1.1": {
-    "en": "five years, PD applied 3%, true 3.3%",
+    "en": "five years, PD applied 3 %, true 3.3 %",
     "es": "cinco años, PD aplicada 3 %, verdadera 3,3 %"
    },
    "series-5y-k1.25": {
-    "en": "five years, PD applied 3%, true 3.75%",
+    "en": "five years, PD applied 3 %, true 3.75 %",
     "es": "cinco años, PD aplicada 3 %, verdadera 3,75 %"
    },
    "series-5y-k1.5": {
-    "en": "five years, PD applied 3%, true 4.5%",
+    "en": "five years, PD applied 3 %, true 4.5 %",
     "es": "cinco años, PD aplicada 3 %, verdadera 4,5 %"
    },
    "series-5y-k2": {
-    "en": "five years, PD applied 3%, true 6%",
+    "en": "five years, PD applied 3 %, true 6 %",
     "es": "cinco años, PD aplicada 3 %, verdadera 6 %"
    },
    "series-5y-k3": {
-    "en": "five years, PD applied 3%, true 9%",
+    "en": "five years, PD applied 3 %, true 9 %",
     "es": "cinco años, PD aplicada 3 %, verdadera 9 %"
    },
    "series-5y-rho0": {
-    "en": "five years, correlation 0% within a year, factor correlation 0.2 across",
+    "en": "five years, correlation 0 % within a year, factor correlation 0.2 across",
     "es": "cinco años, correlación 0 % en el año, correlación del factor 0,2 entre años"
    },
    "series-5y-rho0.02": {
-    "en": "five years, correlation 2% within a year, factor correlation 0.2 across",
+    "en": "five years, correlation 2 % within a year, factor correlation 0.2 across",
     "es": "cinco años, correlación 2 % en el año, correlación del factor 0,2 entre años"
    },
    "series-5y-rho0.05": {
-    "en": "five years, correlation 5% within a year, factor correlation 0.2 across",
+    "en": "five years, correlation 5 % within a year, factor correlation 0.2 across",
     "es": "cinco años, correlación 5 % en el año, correlación del factor 0,2 entre años"
    },
    "series-5y-rho0.1": {
-    "en": "five years, correlation 10% within a year, factor correlation 0.2 across",
+    "en": "five years, correlation 10 % within a year, factor correlation 0.2 across",
     "es": "cinco años, correlación 10 % en el año, correlación del factor 0,2 entre años"
    },
    "series-5y-rho0.15": {
-    "en": "five years, correlation 15% within a year, factor correlation 0.2 across",
+    "en": "five years, correlation 15 % within a year, factor correlation 0.2 across",
     "es": "cinco años, correlación 15 % en el año, correlación del factor 0,2 entre años"
    },
    "series-5y-rho0.2": {
-    "en": "five years, correlation 20% within a year, factor correlation 0.2 across",
+    "en": "five years, correlation 20 % within a year, factor correlation 0.2 across",
     "es": "cinco años, correlación 20 % en el año, correlación del factor 0,2 entre años"
    },
    "two-sample-100": {
@@ -1598,15 +1598,15 @@
  "rates": {
   "C22": {
    "ccr.pfe_exceedance_backtest@d0": {
-    "en": "PFE at 95%, 1,000 dates; the test's null holds at its boundary",
+    "en": "PFE at 95 %, 1,000 dates; the test's null holds at its boundary",
     "es": "PFE al 95 %, 1.000 fechas; la nula de la prueba se cumple en su frontera"
    },
    "ccr.pfe_exceedance_backtest@d1": {
-    "en": "PFE at 95%, 1,000 dates; the PFE forecast is 90% of the true 95% quantile (exceedance frequency 6.94%, not 5%)",
+    "en": "PFE at 95 %, 1,000 dates; the PFE forecast is 90 % of the true 95 % quantile (exceedance frequency 6.94 %, not 5 %)",
     "es": "PFE al 95 %, 1.000 fechas; el pronóstico de PFE es 90 % del cuantil 95 % verdadero (frecuencia de excedencia 6,94 %, no 5 %)"
    },
    "ccr.pfe_exceedance_backtest@null": {
-    "en": "PFE at 95%, 1,000 dates; the test's null holds at its boundary",
+    "en": "PFE at 95 %, 1,000 dates; the test's null holds at its boundary",
     "es": "PFE al 95 %, 1.000 fechas; la nula de la prueba se cumple en su frontera"
    },
    "disc.auc_vs_initial@d0": {
@@ -1635,7 +1635,7 @@
    },
    "disc.auc_vs_initial@dev1": {
     "en": "the development AUC estimated on an equal sample (ECB form)",
-    "es": "el AUC de desarrollo estimada en una muestra igual (forma BCE)"
+    "es": "el AUC de desarrollo estimado en una muestra igual (forma BCE)"
    },
    "disc.auc_vs_initial@dev1-extended": {
     "en": "the same with the development AUC's variance added",
@@ -1703,7 +1703,7 @@
    },
    "disc.auc_vs_initial@null": {
     "en": "150 defaulters, 4,850 survivors, AUC 0.80, development AUC known",
-    "es": "150 incumplidos, 4.850 sobrevivientes, AUC 0,80, AUC de desarrollo conocida"
+    "es": "150 incumplidos, 4.850 sobrevivientes, AUC 0,80, AUC de desarrollo conocido"
    },
    "disc.delong@d0": {
     "en": "champion AUC 0.80, challenger 0.80, same sample",
@@ -1770,7 +1770,7 @@
     "es": "tres etapas, 4.000, 1.500 y 500 cuentas; la nula de la prueba se cumple en su frontera"
    },
    "ifrs9.stage_migration_backtest@d1": {
-    "en": "three stages, 4,000, 1,500 and 500 accounts; the stage 1 to stage 2 migration is 9.5%, not the predicted 8% (stage 1 staying 88.5%)",
+    "en": "three stages, 4,000, 1,500 and 500 accounts; the stage 1 to stage 2 migration is 9.5 %, not the predicted 8 % (stage 1 staying 88.5 %)",
     "es": "tres etapas, 4.000, 1.500 y 500 cuentas; la migración de etapa 1 a etapa 2 es 9,5 %, no el 8 % predicho (la etapa 1 permanece 88,5 %)"
    },
    "ifrs9.stage_migration_backtest@null": {
@@ -1814,75 +1814,75 @@
     "es": "cinco años de incumplimiento, 60 recuperaciones cada uno; la nula de la prueba se cumple en su frontera"
    },
    "market.acerbi_szekely@d0": {
-    "en": "250 days at 2.5%; normal losses with their true VaR and ES",
+    "en": "250 days at 2.5 %; normal losses with their true VaR and ES",
     "es": "250 días al 2,5 %; pérdidas normales con su VaR y ES verdaderos"
    },
    "market.acerbi_szekely@d1": {
-    "en": "250 days at 2.5%; the realised losses are 1.25 times as dispersed as the VaR and ES forecasts say",
+    "en": "250 days at 2.5 %; the realised losses are 1.25 times as dispersed as the VaR and ES forecasts say",
     "es": "250 días al 2,5 %; las pérdidas realizadas son 1,25 veces más dispersas de lo que dicen los pronósticos de VaR y ES"
    },
    "market.acerbi_szekely@null": {
-    "en": "250 days at 2.5%; normal losses with their true VaR and ES",
+    "en": "250 days at 2.5 %; normal losses with their true VaR and ES",
     "es": "250 días al 2,5 %; pérdidas normales con su VaR y ES verdaderos"
    },
    "market.christoffersen_conditional_coverage@d0": {
-    "en": "1,500 days at 5%; independent hits at 5%",
+    "en": "1,500 days at 5 %; independent hits at 5 %",
     "es": "1.500 días al 5 %; excedencias independientes al 5 %"
    },
    "market.christoffersen_conditional_coverage@d1": {
-    "en": "1,500 days at 5%; a hit is followed by a hit with probability 15%, not 5% (clustered exceedances at the same hit rate)",
+    "en": "1,500 days at 5 %; a hit is followed by a hit with probability 15 %, not 5 % (clustered exceedances at the same hit rate)",
     "es": "1.500 días al 5 %; tras una excedencia sigue otra con probabilidad 15 %, no 5 % (excedencias agrupadas con la misma tasa)"
    },
    "market.christoffersen_conditional_coverage@null": {
-    "en": "1,500 days at 5%; independent hits at 5%",
+    "en": "1,500 days at 5 %; independent hits at 5 %",
     "es": "1.500 días al 5 %; excedencias independientes al 5 %"
    },
    "market.christoffersen_independence@d0": {
-    "en": "1,500 days at 5%; independent hits at 5%",
+    "en": "1,500 days at 5 %; independent hits at 5 %",
     "es": "1.500 días al 5 %; excedencias independientes al 5 %"
    },
    "market.christoffersen_independence@d1": {
-    "en": "1,500 days at 5%; a hit is followed by a hit with probability 15%, not 5% (clustered exceedances at the same hit rate)",
+    "en": "1,500 days at 5 %; a hit is followed by a hit with probability 15 %, not 5 % (clustered exceedances at the same hit rate)",
     "es": "1.500 días al 5 %; tras una excedencia sigue otra con probabilidad 15 %, no 5 % (excedencias agrupadas con la misma tasa)"
    },
    "market.christoffersen_independence@null": {
-    "en": "1,500 days at 5%; independent hits at 5%",
+    "en": "1,500 days at 5 %; independent hits at 5 %",
     "es": "1.500 días al 5 %; excedencias independientes al 5 %"
    },
    "market.du_escanciano_conditional@d0": {
-    "en": "2,000 days at 10%; uniform PITs",
+    "en": "2,000 days at 10 %; uniform PITs",
     "es": "2.000 días al 10 %; PIT uniformes"
    },
    "market.du_escanciano_conditional@d1": {
-    "en": "2,000 days at 10%; the tail PITs (below 0.10) cluster: one follows another with probability 20%, not 10%",
+    "en": "2,000 days at 10 %; the tail PITs (below 0.10) cluster: one follows another with probability 20 %, not 10 %",
     "es": "2.000 días al 10 %; los PIT de cola (bajo 0,10) se agrupan: uno sigue a otro con probabilidad 20 %, no 10 %"
    },
    "market.du_escanciano_conditional@null": {
-    "en": "2,000 days at 10%; uniform PITs",
+    "en": "2,000 days at 10 %; uniform PITs",
     "es": "2.000 días al 10 %; PIT uniformes"
    },
    "market.du_escanciano_unconditional@d0": {
-    "en": "2,000 days at 10%; uniform PITs",
+    "en": "2,000 days at 10 %; uniform PITs",
     "es": "2.000 días al 10 %; PIT uniformes"
    },
    "market.du_escanciano_unconditional@d1": {
-    "en": "2,000 days at 10%; the lower tail has too much mass (u = r^1.05: 11.2% of the PITs below 0.10, not 10%)",
+    "en": "2,000 days at 10 %; the lower tail has too much mass (u = r^1.05: 11.2 % of the PITs below 0.10, not 10 %)",
     "es": "2.000 días al 10 %; la cola inferior tiene demasiada masa (u = r^1,05: 11,2 % de los PIT bajo 0,10, no 10 %)"
    },
    "market.du_escanciano_unconditional@null": {
-    "en": "2,000 days at 10%; uniform PITs",
+    "en": "2,000 days at 10 %; uniform PITs",
     "es": "2.000 días al 10 %; PIT uniformes"
    },
    "market.duration_test@d0": {
-    "en": "400 days at 5%; independent hits at 5%",
+    "en": "400 days at 5 %; independent hits at 5 %",
     "es": "400 días al 5 %; excedencias independientes al 5 %"
    },
    "market.duration_test@d1": {
-    "en": "400 days at 5%; a hit is followed by a hit with probability 40%, not 5% (clustered exceedances at the same hit rate)",
+    "en": "400 days at 5 %; a hit is followed by a hit with probability 40 %, not 5 % (clustered exceedances at the same hit rate)",
     "es": "400 días al 5 %; tras una excedencia sigue otra con probabilidad 40 %, no 5 % (excedencias agrupadas con la misma tasa)"
    },
    "market.duration_test@null": {
-    "en": "400 days at 5%; independent hits at 5%",
+    "en": "400 days at 5 %; independent hits at 5 %",
     "es": "400 días al 5 %; excedencias independientes al 5 %"
    },
    "market.dynamic_quantile_test#1@d0": {
@@ -1890,7 +1890,7 @@
     "es": "excedencias independientes"
    },
    "market.dynamic_quantile_test#1@d1": {
-    "en": "a hit is followed by a hit with probability 10%, not 1% (clustered exceedances at the same hit rate)",
+    "en": "a hit is followed by a hit with probability 10 %, not 1 % (clustered exceedances at the same hit rate)",
     "es": "tras una excedencia sigue otra con probabilidad 10 %, no 1 % (excedencias agrupadas con la misma tasa)"
    },
    "market.dynamic_quantile_test#1@null": {
@@ -1902,7 +1902,7 @@
     "es": "excedencias independientes"
    },
    "market.dynamic_quantile_test#2@d1": {
-    "en": "a hit is followed by a hit with probability 15%, not 2.5% (clustered exceedances at the same hit rate)",
+    "en": "a hit is followed by a hit with probability 15 %, not 2.5 % (clustered exceedances at the same hit rate)",
     "es": "tras una excedencia sigue otra con probabilidad 15 %, no 2,5 % (excedencias agrupadas con la misma tasa)"
    },
    "market.dynamic_quantile_test#2@null": {
@@ -1914,7 +1914,7 @@
     "es": "excedencias independientes"
    },
    "market.dynamic_quantile_test#3@d1": {
-    "en": "a hit is followed by a hit with probability 10%, not 1% (clustered exceedances at the same hit rate)",
+    "en": "a hit is followed by a hit with probability 10 %, not 1 % (clustered exceedances at the same hit rate)",
     "es": "tras una excedencia sigue otra con probabilidad 10 %, no 1 % (excedencias agrupadas con la misma tasa)"
    },
    "market.dynamic_quantile_test#3@null": {
@@ -1926,7 +1926,7 @@
     "es": "excedencias independientes"
    },
    "market.dynamic_quantile_test@d1": {
-    "en": "a hit is followed by a hit with probability 15%, not 5% (clustered exceedances at the same hit rate)",
+    "en": "a hit is followed by a hit with probability 15 %, not 5 % (clustered exceedances at the same hit rate)",
     "es": "tras una excedencia sigue otra con probabilidad 15 %, no 5 % (excedencias agrupadas con la misma tasa)"
    },
    "market.dynamic_quantile_test@null": {
@@ -1934,39 +1934,39 @@
     "es": "excedencias independientes"
    },
    "market.kupiec_pof@d0": {
-    "en": "1,500 days at 5%; independent hits at 5%",
+    "en": "1,500 days at 5 %; independent hits at 5 %",
     "es": "1.500 días al 5 %; excedencias independientes al 5 %"
    },
    "market.kupiec_pof@d1": {
-    "en": "1,500 days at 5%; the VaR is exceeded 1.3 times too often (a hit rate of 6.5%, not 5%)",
+    "en": "1,500 days at 5 %; the VaR is exceeded 1.3 times too often (a hit rate of 6.5 %, not 5 %)",
     "es": "1.500 días al 5 %; el VaR se excede 1,3 veces más de lo debido (una tasa de excedencia de 6,5 %, no 5 %)"
    },
    "market.kupiec_pof@null": {
-    "en": "1,500 days at 5%; independent hits at 5%",
+    "en": "1,500 days at 5 %; independent hits at 5 %",
     "es": "1.500 días al 5 %; excedencias independientes al 5 %"
    },
    "market.mcneil_frey_residual_test@d0": {
-    "en": "2,500 days at 5%, 125 exceedances expected; the test's null holds at its boundary",
+    "en": "2,500 days at 5 %, 125 exceedances expected; the test's null holds at its boundary",
     "es": "2.500 días al 5 %, 125 excedencias esperadas; la nula de la prueba se cumple en su frontera"
    },
    "market.mcneil_frey_residual_test@d1": {
-    "en": "2,500 days at 5%, 125 exceedances expected; the ES forecast is 95% of the true 5% expected shortfall of a normal loss (mean residual 0.103)",
+    "en": "2,500 days at 5 %, 125 exceedances expected; the ES forecast is 95 % of the true 5 % expected shortfall of a normal loss (mean residual 0.103)",
     "es": "2.500 días al 5 %, 125 excedencias esperadas; el pronóstico de ES es 95 % del expected shortfall verdadero al 5 % de una pérdida normal (residuo medio 0,103)"
    },
    "market.mcneil_frey_residual_test@null": {
-    "en": "2,500 days at 5%, 125 exceedances expected; the test's null holds at its boundary",
+    "en": "2,500 days at 5 %, 125 exceedances expected; the test's null holds at its boundary",
     "es": "2.500 días al 5 %, 125 excedencias esperadas; la nula de la prueba se cumple en su frontera"
    },
    "ml.conformal_coverage@d0": {
-    "en": "2,000 test rows, 90% coverage; drift 0",
+    "en": "2,000 test rows, 90 % coverage; drift 0",
     "es": "2.000 filas de prueba, cobertura 90 %; deriva 0"
    },
    "ml.conformal_coverage@d1": {
-    "en": "2,000 test rows, 90% coverage; log-odds drift 0.5 between calibration and test",
+    "en": "2,000 test rows, 90 % coverage; log-odds drift 0.5 between calibration and test",
     "es": "2.000 filas de prueba, cobertura 90 %; deriva de 0,5 en el logaritmo de la razón de probabilidades entre calibración y prueba"
    },
    "ml.conformal_coverage@null": {
-    "en": "2,000 test rows, 90% coverage; drift 0",
+    "en": "2,000 test rows, 90 % coverage; drift 0",
     "es": "2.000 filas de prueba, cobertura 90 %; deriva 0"
    },
    "ml.shift_resilience@d0": {
@@ -1982,107 +1982,107 @@
     "es": "2.000 filas de desarrollo, un cuarto en el peor subconjunto; desplazamiento 0"
    },
    "pd.binomial@k1": {
-    "en": "5,000 obligors, PD applied 2%, true 2%",
+    "en": "5,000 obligors, PD applied 2 %, true 2 %",
     "es": "5.000 deudores, PD aplicada 2 %, verdadera 2 %"
    },
    "pd.binomial@k1.1": {
-    "en": "5,000 obligors, PD applied 2%, true 2.2%",
+    "en": "5,000 obligors, PD applied 2 %, true 2.2 %",
     "es": "5.000 deudores, PD aplicada 2 %, verdadera 2,2 %"
    },
    "pd.binomial@k1.25": {
-    "en": "5,000 obligors, PD applied 2%, true 2.5%",
+    "en": "5,000 obligors, PD applied 2 %, true 2.5 %",
     "es": "5.000 deudores, PD aplicada 2 %, verdadera 2,5 %"
    },
    "pd.binomial@k1.5": {
-    "en": "5,000 obligors, PD applied 2%, true 3%",
+    "en": "5,000 obligors, PD applied 2 %, true 3 %",
     "es": "5.000 deudores, PD aplicada 2 %, verdadera 3 %"
    },
    "pd.binomial@k2": {
-    "en": "5,000 obligors, PD applied 2%, true 4%",
+    "en": "5,000 obligors, PD applied 2 %, true 4 %",
     "es": "5.000 deudores, PD aplicada 2 %, verdadera 4 %"
    },
    "pd.binomial@k3": {
-    "en": "5,000 obligors, PD applied 2%, true 6%",
+    "en": "5,000 obligors, PD applied 2 %, true 6 %",
     "es": "5.000 deudores, PD aplicada 2 %, verdadera 6 %"
    },
    "pd.binomial@null": {
-    "en": "1,000 obligors, PD 1%, independent",
+    "en": "1,000 obligors, PD 1 %, independent",
     "es": "1.000 deudores, PD 1 %, independientes"
    },
    "pd.binomial@rho0": {
-    "en": "1,000 obligors, PD 1% right, asset correlation 0%",
+    "en": "1,000 obligors, PD 1 % right, asset correlation 0 %",
     "es": "1.000 deudores, PD 1 % correcta, correlación de activos 0 %"
    },
    "pd.binomial@rho0.02": {
-    "en": "1,000 obligors, PD 1% right, asset correlation 2%",
+    "en": "1,000 obligors, PD 1 % right, asset correlation 2 %",
     "es": "1.000 deudores, PD 1 % correcta, correlación de activos 2 %"
    },
    "pd.binomial@rho0.05": {
-    "en": "1,000 obligors, PD 1% right, asset correlation 5%",
+    "en": "1,000 obligors, PD 1 % right, asset correlation 5 %",
     "es": "1.000 deudores, PD 1 % correcta, correlación de activos 5 %"
    },
    "pd.binomial@rho0.1": {
-    "en": "1,000 obligors, PD 1% right, asset correlation 10%",
+    "en": "1,000 obligors, PD 1 % right, asset correlation 10 %",
     "es": "1.000 deudores, PD 1 % correcta, correlación de activos 10 %"
    },
    "pd.binomial@rho0.15": {
-    "en": "1,000 obligors, PD 1% right, asset correlation 15%",
+    "en": "1,000 obligors, PD 1 % right, asset correlation 15 %",
     "es": "1.000 deudores, PD 1 % correcta, correlación de activos 15 %"
    },
    "pd.binomial@rho0.2": {
-    "en": "1,000 obligors, PD 1% right, asset correlation 20%",
+    "en": "1,000 obligors, PD 1 % right, asset correlation 20 %",
     "es": "1.000 deudores, PD 1 % correcta, correlación de activos 20 %"
    },
    "pd.binomial_vasicek@k1": {
-    "en": "5,000 obligors, PD applied 2%, true 2%",
+    "en": "5,000 obligors, PD applied 2 %, true 2 %",
     "es": "5.000 deudores, PD aplicada 2 %, verdadera 2 %"
    },
    "pd.binomial_vasicek@k1.1": {
-    "en": "5,000 obligors, PD applied 2%, true 2.2%",
+    "en": "5,000 obligors, PD applied 2 %, true 2.2 %",
     "es": "5.000 deudores, PD aplicada 2 %, verdadera 2,2 %"
    },
    "pd.binomial_vasicek@k1.25": {
-    "en": "5,000 obligors, PD applied 2%, true 2.5%",
+    "en": "5,000 obligors, PD applied 2 %, true 2.5 %",
     "es": "5.000 deudores, PD aplicada 2 %, verdadera 2,5 %"
    },
    "pd.binomial_vasicek@k1.5": {
-    "en": "5,000 obligors, PD applied 2%, true 3%",
+    "en": "5,000 obligors, PD applied 2 %, true 3 %",
     "es": "5.000 deudores, PD aplicada 2 %, verdadera 3 %"
    },
    "pd.binomial_vasicek@k2": {
-    "en": "5,000 obligors, PD applied 2%, true 4%",
+    "en": "5,000 obligors, PD applied 2 %, true 4 %",
     "es": "5.000 deudores, PD aplicada 2 %, verdadera 4 %"
    },
    "pd.binomial_vasicek@k3": {
-    "en": "5,000 obligors, PD applied 2%, true 6%",
+    "en": "5,000 obligors, PD applied 2 %, true 6 %",
     "es": "5.000 deudores, PD aplicada 2 %, verdadera 6 %"
    },
    "pd.binomial_vasicek@null": {
-    "en": "1,000 obligors, PD 1%, correlation 12% assumed and true",
+    "en": "1,000 obligors, PD 1 %, correlation 12 % assumed and true",
     "es": "1.000 deudores, PD 1 %, correlación 12 % supuesta y verdadera"
    },
    "pd.binomial_vasicek@rho0": {
-    "en": "1,000 obligors, PD 1% right, asset correlation 0%",
+    "en": "1,000 obligors, PD 1 % right, asset correlation 0 %",
     "es": "1.000 deudores, PD 1 % correcta, correlación de activos 0 %"
    },
    "pd.binomial_vasicek@rho0.02": {
-    "en": "1,000 obligors, PD 1% right, asset correlation 2%",
+    "en": "1,000 obligors, PD 1 % right, asset correlation 2 %",
     "es": "1.000 deudores, PD 1 % correcta, correlación de activos 2 %"
    },
    "pd.binomial_vasicek@rho0.05": {
-    "en": "1,000 obligors, PD 1% right, asset correlation 5%",
+    "en": "1,000 obligors, PD 1 % right, asset correlation 5 %",
     "es": "1.000 deudores, PD 1 % correcta, correlación de activos 5 %"
    },
    "pd.binomial_vasicek@rho0.1": {
-    "en": "1,000 obligors, PD 1% right, asset correlation 10%",
+    "en": "1,000 obligors, PD 1 % right, asset correlation 10 %",
     "es": "1.000 deudores, PD 1 % correcta, correlación de activos 10 %"
    },
    "pd.binomial_vasicek@rho0.15": {
-    "en": "1,000 obligors, PD 1% right, asset correlation 15%",
+    "en": "1,000 obligors, PD 1 % right, asset correlation 15 %",
     "es": "1.000 deudores, PD 1 % correcta, correlación de activos 15 %"
    },
    "pd.binomial_vasicek@rho0.2": {
-    "en": "1,000 obligors, PD 1% right, asset correlation 20%",
+    "en": "1,000 obligors, PD 1 % right, asset correlation 20 %",
     "es": "1.000 deudores, PD 1 % correcta, correlación de activos 20 %"
    },
    "pd.chi2_grades@k1": {
@@ -2114,27 +2114,27 @@
     "es": "siete grados, 5 a 32 incumplimientos esperados cada uno"
    },
    "pd.chi2_grades@rho0": {
-    "en": "seven grades, one factor, correlation 0%",
+    "en": "seven grades, one factor, correlation 0 %",
     "es": "siete grados, un factor, correlación 0 %"
    },
    "pd.chi2_grades@rho0.02": {
-    "en": "seven grades, one factor, correlation 2%",
+    "en": "seven grades, one factor, correlation 2 %",
     "es": "siete grados, un factor, correlación 2 %"
    },
    "pd.chi2_grades@rho0.05": {
-    "en": "seven grades, one factor, correlation 5%",
+    "en": "seven grades, one factor, correlation 5 %",
     "es": "siete grados, un factor, correlación 5 %"
    },
    "pd.chi2_grades@rho0.1": {
-    "en": "seven grades, one factor, correlation 10%",
+    "en": "seven grades, one factor, correlation 10 %",
     "es": "siete grados, un factor, correlación 10 %"
    },
    "pd.chi2_grades@rho0.15": {
-    "en": "seven grades, one factor, correlation 15%",
+    "en": "seven grades, one factor, correlation 15 %",
     "es": "siete grados, un factor, correlación 15 %"
    },
    "pd.chi2_grades@rho0.2": {
-    "en": "seven grades, one factor, correlation 20%",
+    "en": "seven grades, one factor, correlation 20 %",
     "es": "siete grados, un factor, correlación 20 %"
    },
    "pd.chi2_grades@swap0": {
@@ -2246,31 +2246,31 @@
     "es": "5.000 deudores, cada razón de chances del modelo dividida por 3"
    },
    "pd.hosmer_lemeshow@null": {
-    "en": "5,000 obligors, mean PD 5%, PDs given (G = 10)",
+    "en": "5,000 obligors, mean PD 5 %, PDs given (G = 10)",
     "es": "5.000 deudores, PD media 5 %, PD dadas (G = 10)"
    },
    "pd.hosmer_lemeshow@rho0": {
-    "en": "5,000 obligors, one factor, correlation 0%",
+    "en": "5,000 obligors, one factor, correlation 0 %",
     "es": "5.000 deudores, un factor, correlación 0 %"
    },
    "pd.hosmer_lemeshow@rho0.02": {
-    "en": "5,000 obligors, one factor, correlation 2%",
+    "en": "5,000 obligors, one factor, correlation 2 %",
     "es": "5.000 deudores, un factor, correlación 2 %"
    },
    "pd.hosmer_lemeshow@rho0.05": {
-    "en": "5,000 obligors, one factor, correlation 5%",
+    "en": "5,000 obligors, one factor, correlation 5 %",
     "es": "5.000 deudores, un factor, correlación 5 %"
    },
    "pd.hosmer_lemeshow@rho0.1": {
-    "en": "5,000 obligors, one factor, correlation 10%",
+    "en": "5,000 obligors, one factor, correlation 10 %",
     "es": "5.000 deudores, un factor, correlación 10 %"
    },
    "pd.hosmer_lemeshow@rho0.15": {
-    "en": "5,000 obligors, one factor, correlation 15%",
+    "en": "5,000 obligors, one factor, correlation 15 %",
     "es": "5.000 deudores, un factor, correlación 15 %"
    },
    "pd.hosmer_lemeshow@rho0.2": {
-    "en": "5,000 obligors, one factor, correlation 20%",
+    "en": "5,000 obligors, one factor, correlation 20 %",
     "es": "5.000 deudores, un factor, correlación 20 %"
    },
    "pd.hosmer_lemeshow@s0": {
@@ -2298,107 +2298,107 @@
     "es": "5.000 deudores, covariables desplazadas 0,5 DE, el modelo correcto"
    },
    "pd.jeffreys@k1": {
-    "en": "5,000 obligors, PD applied 2%, true 2%",
+    "en": "5,000 obligors, PD applied 2 %, true 2 %",
     "es": "5.000 deudores, PD aplicada 2 %, verdadera 2 %"
    },
    "pd.jeffreys@k1.1": {
-    "en": "5,000 obligors, PD applied 2%, true 2.2%",
+    "en": "5,000 obligors, PD applied 2 %, true 2.2 %",
     "es": "5.000 deudores, PD aplicada 2 %, verdadera 2,2 %"
    },
    "pd.jeffreys@k1.25": {
-    "en": "5,000 obligors, PD applied 2%, true 2.5%",
+    "en": "5,000 obligors, PD applied 2 %, true 2.5 %",
     "es": "5.000 deudores, PD aplicada 2 %, verdadera 2,5 %"
    },
    "pd.jeffreys@k1.5": {
-    "en": "5,000 obligors, PD applied 2%, true 3%",
+    "en": "5,000 obligors, PD applied 2 %, true 3 %",
     "es": "5.000 deudores, PD aplicada 2 %, verdadera 3 %"
    },
    "pd.jeffreys@k2": {
-    "en": "5,000 obligors, PD applied 2%, true 4%",
+    "en": "5,000 obligors, PD applied 2 %, true 4 %",
     "es": "5.000 deudores, PD aplicada 2 %, verdadera 4 %"
    },
    "pd.jeffreys@k3": {
-    "en": "5,000 obligors, PD applied 2%, true 6%",
+    "en": "5,000 obligors, PD applied 2 %, true 6 %",
     "es": "5.000 deudores, PD aplicada 2 %, verdadera 6 %"
    },
    "pd.jeffreys@null": {
-    "en": "1,000 obligors, PD 1%, independent",
+    "en": "1,000 obligors, PD 1 %, independent",
     "es": "1.000 deudores, PD 1 %, independientes"
    },
    "pd.jeffreys@rho0": {
-    "en": "1,000 obligors, PD 1% right, asset correlation 0%",
+    "en": "1,000 obligors, PD 1 % right, asset correlation 0 %",
     "es": "1.000 deudores, PD 1 % correcta, correlación de activos 0 %"
    },
    "pd.jeffreys@rho0.02": {
-    "en": "1,000 obligors, PD 1% right, asset correlation 2%",
+    "en": "1,000 obligors, PD 1 % right, asset correlation 2 %",
     "es": "1.000 deudores, PD 1 % correcta, correlación de activos 2 %"
    },
    "pd.jeffreys@rho0.05": {
-    "en": "1,000 obligors, PD 1% right, asset correlation 5%",
+    "en": "1,000 obligors, PD 1 % right, asset correlation 5 %",
     "es": "1.000 deudores, PD 1 % correcta, correlación de activos 5 %"
    },
    "pd.jeffreys@rho0.1": {
-    "en": "1,000 obligors, PD 1% right, asset correlation 10%",
+    "en": "1,000 obligors, PD 1 % right, asset correlation 10 %",
     "es": "1.000 deudores, PD 1 % correcta, correlación de activos 10 %"
    },
    "pd.jeffreys@rho0.15": {
-    "en": "1,000 obligors, PD 1% right, asset correlation 15%",
+    "en": "1,000 obligors, PD 1 % right, asset correlation 15 %",
     "es": "1.000 deudores, PD 1 % correcta, correlación de activos 15 %"
    },
    "pd.jeffreys@rho0.2": {
-    "en": "1,000 obligors, PD 1% right, asset correlation 20%",
+    "en": "1,000 obligors, PD 1 % right, asset correlation 20 %",
     "es": "1.000 deudores, PD 1 % correcta, correlación de activos 20 %"
    },
    "pd.normal_multiperiod@k1": {
-    "en": "five years, PD applied 3%, true 3%",
+    "en": "five years, PD applied 3 %, true 3 %",
     "es": "cinco años, PD aplicada 3 %, verdadera 3 %"
    },
    "pd.normal_multiperiod@k1.1": {
-    "en": "five years, PD applied 3%, true 3.3%",
+    "en": "five years, PD applied 3 %, true 3.3 %",
     "es": "cinco años, PD aplicada 3 %, verdadera 3,3 %"
    },
    "pd.normal_multiperiod@k1.25": {
-    "en": "five years, PD applied 3%, true 3.75%",
+    "en": "five years, PD applied 3 %, true 3.75 %",
     "es": "cinco años, PD aplicada 3 %, verdadera 3,75 %"
    },
    "pd.normal_multiperiod@k1.5": {
-    "en": "five years, PD applied 3%, true 4.5%",
+    "en": "five years, PD applied 3 %, true 4.5 %",
     "es": "cinco años, PD aplicada 3 %, verdadera 4,5 %"
    },
    "pd.normal_multiperiod@k2": {
-    "en": "five years, PD applied 3%, true 6%",
+    "en": "five years, PD applied 3 %, true 6 %",
     "es": "cinco años, PD aplicada 3 %, verdadera 6 %"
    },
    "pd.normal_multiperiod@k3": {
-    "en": "five years, PD applied 3%, true 9%",
+    "en": "five years, PD applied 3 %, true 9 %",
     "es": "cinco años, PD aplicada 3 %, verdadera 9 %"
    },
    "pd.normal_multiperiod@null": {
-    "en": "five independent years of 1,000 obligors at PD 3%",
+    "en": "five independent years of 1,000 obligors at PD 3 %",
     "es": "cinco años independientes de 1.000 deudores con PD 3 %"
    },
    "pd.normal_multiperiod@rho0": {
-    "en": "five years, correlation 0% within a year, factor correlation 0.2 across",
+    "en": "five years, correlation 0 % within a year, factor correlation 0.2 across",
     "es": "cinco años, correlación 0 % en el año, correlación del factor 0,2 entre años"
    },
    "pd.normal_multiperiod@rho0.02": {
-    "en": "five years, correlation 2% within a year, factor correlation 0.2 across",
+    "en": "five years, correlation 2 % within a year, factor correlation 0.2 across",
     "es": "cinco años, correlación 2 % en el año, correlación del factor 0,2 entre años"
    },
    "pd.normal_multiperiod@rho0.05": {
-    "en": "five years, correlation 5% within a year, factor correlation 0.2 across",
+    "en": "five years, correlation 5 % within a year, factor correlation 0.2 across",
     "es": "cinco años, correlación 5 % en el año, correlación del factor 0,2 entre años"
    },
    "pd.normal_multiperiod@rho0.1": {
-    "en": "five years, correlation 10% within a year, factor correlation 0.2 across",
+    "en": "five years, correlation 10 % within a year, factor correlation 0.2 across",
     "es": "cinco años, correlación 10 % en el año, correlación del factor 0,2 entre años"
    },
    "pd.normal_multiperiod@rho0.15": {
-    "en": "five years, correlation 15% within a year, factor correlation 0.2 across",
+    "en": "five years, correlation 15 % within a year, factor correlation 0.2 across",
     "es": "cinco años, correlación 15 % en el año, correlación del factor 0,2 entre años"
    },
    "pd.normal_multiperiod@rho0.2": {
-    "en": "five years, correlation 20% within a year, factor correlation 0.2 across",
+    "en": "five years, correlation 20 % within a year, factor correlation 0.2 across",
     "es": "cinco años, correlación 20 % en el año, correlación del factor 0,2 entre años"
    },
    "pd.spiegelhalter@k1": {
@@ -2426,31 +2426,31 @@
     "es": "5.000 deudores, cada razón de chances del modelo dividida por 3"
    },
    "pd.spiegelhalter@null": {
-    "en": "5,000 obligors, mean PD 5%",
+    "en": "5,000 obligors, mean PD 5 %",
     "es": "5.000 deudores, PD media 5 %"
    },
    "pd.spiegelhalter@rho0": {
-    "en": "5,000 obligors, one factor, correlation 0%",
+    "en": "5,000 obligors, one factor, correlation 0 %",
     "es": "5.000 deudores, un factor, correlación 0 %"
    },
    "pd.spiegelhalter@rho0.02": {
-    "en": "5,000 obligors, one factor, correlation 2%",
+    "en": "5,000 obligors, one factor, correlation 2 %",
     "es": "5.000 deudores, un factor, correlación 2 %"
    },
    "pd.spiegelhalter@rho0.05": {
-    "en": "5,000 obligors, one factor, correlation 5%",
+    "en": "5,000 obligors, one factor, correlation 5 %",
     "es": "5.000 deudores, un factor, correlación 5 %"
    },
    "pd.spiegelhalter@rho0.1": {
-    "en": "5,000 obligors, one factor, correlation 10%",
+    "en": "5,000 obligors, one factor, correlation 10 %",
     "es": "5.000 deudores, un factor, correlación 10 %"
    },
    "pd.spiegelhalter@rho0.15": {
-    "en": "5,000 obligors, one factor, correlation 15%",
+    "en": "5,000 obligors, one factor, correlation 15 %",
     "es": "5.000 deudores, un factor, correlación 15 %"
    },
    "pd.spiegelhalter@rho0.2": {
-    "en": "5,000 obligors, one factor, correlation 20%",
+    "en": "5,000 obligors, one factor, correlation 20 %",
     "es": "5.000 deudores, un factor, correlación 20 %"
    },
    "pd.spiegelhalter@s0": {
@@ -2478,27 +2478,27 @@
     "es": "5.000 deudores, covariables desplazadas 0,5 DE, el modelo correcto"
    },
    "pd.traffic_lights@k1": {
-    "en": "five years, PD applied 3%, true 3%",
+    "en": "five years, PD applied 3 %, true 3 %",
     "es": "cinco años, PD aplicada 3 %, verdadera 3 %"
    },
    "pd.traffic_lights@k1.1": {
-    "en": "five years, PD applied 3%, true 3.3%",
+    "en": "five years, PD applied 3 %, true 3.3 %",
     "es": "cinco años, PD aplicada 3 %, verdadera 3,3 %"
    },
    "pd.traffic_lights@k1.25": {
-    "en": "five years, PD applied 3%, true 3.75%",
+    "en": "five years, PD applied 3 %, true 3.75 %",
     "es": "cinco años, PD aplicada 3 %, verdadera 3,75 %"
    },
    "pd.traffic_lights@k1.5": {
-    "en": "five years, PD applied 3%, true 4.5%",
+    "en": "five years, PD applied 3 %, true 4.5 %",
     "es": "cinco años, PD aplicada 3 %, verdadera 4,5 %"
    },
    "pd.traffic_lights@k2": {
-    "en": "five years, PD applied 3%, true 6%",
+    "en": "five years, PD applied 3 %, true 6 %",
     "es": "cinco años, PD aplicada 3 %, verdadera 6 %"
    },
    "pd.traffic_lights@k3": {
-    "en": "five years, PD applied 3%, true 9%",
+    "en": "five years, PD applied 3 %, true 9 %",
     "es": "cinco años, PD aplicada 3 %, verdadera 9 %"
    },
    "pd.traffic_lights@null": {
@@ -2506,27 +2506,27 @@
     "es": "cinco años independientes, la regla de empates impresa"
    },
    "pd.traffic_lights@rho0": {
-    "en": "five years, correlation 0% within a year, factor correlation 0.2 across",
+    "en": "five years, correlation 0 % within a year, factor correlation 0.2 across",
     "es": "cinco años, correlación 0 % en el año, correlación del factor 0,2 entre años"
    },
    "pd.traffic_lights@rho0.02": {
-    "en": "five years, correlation 2% within a year, factor correlation 0.2 across",
+    "en": "five years, correlation 2 % within a year, factor correlation 0.2 across",
     "es": "cinco años, correlación 2 % en el año, correlación del factor 0,2 entre años"
    },
    "pd.traffic_lights@rho0.05": {
-    "en": "five years, correlation 5% within a year, factor correlation 0.2 across",
+    "en": "five years, correlation 5 % within a year, factor correlation 0.2 across",
     "es": "cinco años, correlación 5 % en el año, correlación del factor 0,2 entre años"
    },
    "pd.traffic_lights@rho0.1": {
-    "en": "five years, correlation 10% within a year, factor correlation 0.2 across",
+    "en": "five years, correlation 10 % within a year, factor correlation 0.2 across",
     "es": "cinco años, correlación 10 % en el año, correlación del factor 0,2 entre años"
    },
    "pd.traffic_lights@rho0.15": {
-    "en": "five years, correlation 15% within a year, factor correlation 0.2 across",
+    "en": "five years, correlation 15 % within a year, factor correlation 0.2 across",
     "es": "cinco años, correlación 15 % en el año, correlación del factor 0,2 entre años"
    },
    "pd.traffic_lights@rho0.2": {
-    "en": "five years, correlation 20% within a year, factor correlation 0.2 across",
+    "en": "five years, correlation 20 % within a year, factor correlation 0.2 across",
     "es": "cinco años, correlación 20 % en el año, correlación del factor 0,2 entre años"
    },
    "pd.traffic_lights@upper": {
@@ -2546,15 +2546,15 @@
     "es": "2.000 escenarios, 400 deudores en cinco bandas de exposición; la nula de la prueba se cumple en su frontera"
    },
    "portfolio.mc_convergence@d0": {
-    "en": "20,000 scenarios, the 99% quantile of the LHP loss rate; the test's null holds at its boundary",
+    "en": "20,000 scenarios, the 99 % quantile of the LHP loss rate; the test's null holds at its boundary",
     "es": "20.000 escenarios, el cuantil 99 % de la tasa de pérdida LHP; la nula de la prueba se cumple en su frontera"
    },
    "portfolio.mc_convergence@d1": {
-    "en": "20,000 scenarios, the 99% quantile of the LHP loss rate; the run simulates correlation 0.13, the anchor is the closed form at 0.12 (quantile 0.964 against 0.917)",
+    "en": "20,000 scenarios, the 99 % quantile of the LHP loss rate; the run simulates correlation 0.13, the anchor is the closed form at 0.12 (quantile 0.964 against 0.917)",
     "es": "20.000 escenarios, el cuantil 99 % de la tasa de pérdida LHP; la corrida simula correlación 0,13, el ancla es la forma cerrada con 0,12 (cuantil 0,0964 contra 0,0917)"
    },
    "portfolio.mc_convergence@null": {
-    "en": "20,000 scenarios, the 99% quantile of the LHP loss rate; the test's null holds at its boundary",
+    "en": "20,000 scenarios, the 99 % quantile of the LHP loss rate; the test's null holds at its boundary",
     "es": "20.000 escenarios, el cuantil 99 % de la tasa de pérdida LHP; la nula de la prueba se cumple en su frontera"
    },
    "portfolio.tail_backtest#1@d0": {
@@ -2562,7 +2562,7 @@
     "es": "la nula de la prueba se cumple en su frontera"
    },
    "portfolio.tail_backtest#1@d1": {
-    "en": "the true asset correlation is 0.30, the fit says 0.12 (the 99% quantile is exceeded 4.29% of the years, not 1%)",
+    "en": "the true asset correlation is 0.30, the fit says 0.12 (the 99 % quantile is exceeded 4.29 % of the years, not 1 %)",
     "es": "la correlación de activos verdadera es 0,30, el ajuste dice 0,12 (el cuantil 99 % se excede en 4,29 % de los años, no 1 %)"
    },
    "portfolio.tail_backtest#1@null": {
@@ -2574,7 +2574,7 @@
     "es": "la nula de la prueba se cumple en su frontera"
    },
    "portfolio.tail_backtest@d1": {
-    "en": "the true asset correlation is 0.30, the fit says 0.12 (the 95% quantile is exceeded 9.12% of the years, not 5%)",
+    "en": "the true asset correlation is 0.30, the fit says 0.12 (the 95 % quantile is exceeded 9.12 % of the years, not 5 %)",
     "es": "la correlación de activos verdadera es 0,30, el ajuste dice 0,12 (el cuantil 95 % se excede en 9,12 % de los años, no 5 %)"
    },
    "portfolio.tail_backtest@null": {
@@ -2582,27 +2582,27 @@
     "es": "la nula de la prueba se cumple en su frontera"
    },
    "rating.hhi@c0": {
-    "en": "0% of every grade's mass moved into the modal grade; 5,000 obligors per sample",
+    "en": "0 % of every grade's mass moved into the modal grade; 5,000 obligors per sample",
     "es": "0 % de la masa de cada grado movida al grado modal; 5.000 deudores por muestra"
    },
    "rating.hhi@c0.01": {
-    "en": "1% of every grade's mass moved into the modal grade; 5,000 obligors per sample",
+    "en": "1 % of every grade's mass moved into the modal grade; 5,000 obligors per sample",
     "es": "1 % de la masa de cada grado movida al grado modal; 5.000 deudores por muestra"
    },
    "rating.hhi@c0.02": {
-    "en": "2% of every grade's mass moved into the modal grade; 5,000 obligors per sample",
+    "en": "2 % of every grade's mass moved into the modal grade; 5,000 obligors per sample",
     "es": "2 % de la masa de cada grado movida al grado modal; 5.000 deudores por muestra"
    },
    "rating.hhi@c0.05": {
-    "en": "5% of every grade's mass moved into the modal grade; 5,000 obligors per sample",
+    "en": "5 % of every grade's mass moved into the modal grade; 5,000 obligors per sample",
     "es": "5 % de la masa de cada grado movida al grado modal; 5.000 deudores por muestra"
    },
    "rating.hhi@c0.1": {
-    "en": "10% of every grade's mass moved into the modal grade; 5,000 obligors per sample",
+    "en": "10 % of every grade's mass moved into the modal grade; 5,000 obligors per sample",
     "es": "10 % de la masa de cada grado movida al grado modal; 5.000 deudores por muestra"
    },
    "rating.hhi@c0.5": {
-    "en": "50% of every grade's mass moved into the modal grade; 5,000 obligors per sample",
+    "en": "50 % of every grade's mass moved into the modal grade; 5,000 obligors per sample",
     "es": "50 % de la masa de cada grado movida al grado modal; 5.000 deudores por muestra"
    },
    "rating.hhi@null": {
@@ -2682,27 +2682,27 @@
     "es": "cinco grados e incumplimiento, 1.000 deudores cada uno, cinco instantáneas anuales de una cadena de Markov"
    },
    "stability.chi2@c0": {
-    "en": "0% of every grade's mass moved into the modal grade; 5,000 obligors per sample",
+    "en": "0 % of every grade's mass moved into the modal grade; 5,000 obligors per sample",
     "es": "0 % de la masa de cada grado movida al grado modal; 5.000 deudores por muestra"
    },
    "stability.chi2@c0.01": {
-    "en": "1% of every grade's mass moved into the modal grade; 5,000 obligors per sample",
+    "en": "1 % of every grade's mass moved into the modal grade; 5,000 obligors per sample",
     "es": "1 % de la masa de cada grado movida al grado modal; 5.000 deudores por muestra"
    },
    "stability.chi2@c0.02": {
-    "en": "2% of every grade's mass moved into the modal grade; 5,000 obligors per sample",
+    "en": "2 % of every grade's mass moved into the modal grade; 5,000 obligors per sample",
     "es": "2 % de la masa de cada grado movida al grado modal; 5.000 deudores por muestra"
    },
    "stability.chi2@c0.05": {
-    "en": "5% of every grade's mass moved into the modal grade; 5,000 obligors per sample",
+    "en": "5 % of every grade's mass moved into the modal grade; 5,000 obligors per sample",
     "es": "5 % de la masa de cada grado movida al grado modal; 5.000 deudores por muestra"
    },
    "stability.chi2@c0.1": {
-    "en": "10% of every grade's mass moved into the modal grade; 5,000 obligors per sample",
+    "en": "10 % of every grade's mass moved into the modal grade; 5,000 obligors per sample",
     "es": "10 % de la masa de cada grado movida al grado modal; 5.000 deudores por muestra"
    },
    "stability.chi2@c0.5": {
-    "en": "50% of every grade's mass moved into the modal grade; 5,000 obligors per sample",
+    "en": "50 % of every grade's mass moved into the modal grade; 5,000 obligors per sample",
     "es": "50 % de la masa de cada grado movida al grado modal; 5.000 deudores por muestra"
    },
    "stability.chi2@null": {
@@ -2842,7 +2842,7 @@
     "es": "Muestra reservada tal como se observa"
    },
    "label-noise": {
-    "en": "Label noise 5%",
+    "en": "Label noise 5 %",
     "es": "Ruido de etiqueta 5 %"
    },
    "prior-shift": {
@@ -3281,7 +3281,7 @@
    },
    "reverse-stress": {
     "en": "Reverse stress",
-    "es": "Tensión inversa"
+    "es": "Estrés inverso"
    },
    "t-copula-baseline": {
     "en": "t-copula aggregation",

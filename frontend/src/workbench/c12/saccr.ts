@@ -5,7 +5,7 @@
 //   RC unmargined = max(V - C, 0); RC margined = max(V - C, TH + MTA - NICA, 0)              CRE52.10, CRE52.18
 //   PFE = multiplier AddOn, multiplier = min(1, Floor + (1 - Floor) exp((V - C) / (2 (1 - Floor) AddOn))), Floor 5%   CRE52.20, CRE52.23
 //   supervisory duration SD = (exp(-0.05 S) - exp(-0.05 E)) / 0.05                           CRE52.34
-//   maturity factor, unmargined sqrt(min(M, 1)); margined 3/2 sqrt(MPOR / 1 year), 250 business days to the year   CRE52.48, CRE52.52
+//   maturity factor, unmargined sqrt(min(max(M, 10 business days), 1)); margined 3/2 sqrt(MPOR / 1 year), 250 business days to the year   CRE52.48, CRE52.52
 //   interest rate buckets B1 (under 1 year), B2 (1 to 5 years), B3 (over 5), offset formula or the sum of absolute values   CRE52.57
 //   interest rate supervisory factor 0.50%                                                   CRE52.72 Table 2
 // The swaps of the case are linear: the supervisory delta is +1 for a payer and -1 for a receiver and is read from the
@@ -86,9 +86,12 @@ export interface SaCcrResult {
 /** CRE52.34. */
 export const supervisoryDuration = (start: number, end: number): number => (Math.exp(-SA_CCR_RATE * start) - Math.exp(-SA_CCR_RATE * end)) / SA_CCR_RATE;
 
-/** CRE52.48 (unmargined) and CRE52.52 (margined). */
+/** The floor CRE52.48 puts on the remaining maturity of an unmargined transaction: ten business days, in years. */
+export const SA_CCR_MATURITY_FLOOR_YEARS = 10 / SA_CCR_BUSINESS_DAYS;
+
+/** CRE52.48 (unmargined, the remaining maturity floored at ten business days) and CRE52.52 (margined). */
 export function maturityFactor(endYears: number, mporBusinessDays: number | null): number {
-  if (mporBusinessDays === null) return Math.sqrt(Math.min(endYears, 1));
+  if (mporBusinessDays === null) return Math.sqrt(Math.min(Math.max(endYears, SA_CCR_MATURITY_FLOOR_YEARS), 1));
   return 1.5 * Math.sqrt(mporBusinessDays / SA_CCR_BUSINESS_DAYS);
 }
 

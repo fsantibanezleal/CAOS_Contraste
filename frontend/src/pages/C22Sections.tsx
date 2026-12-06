@@ -379,7 +379,7 @@ export function C22BenchmarkSection({ manifest }: { manifest: CaseManifest }) {
         </table>
         {golden.map((g) => (
           <p key={g.study} className="ct-note">
-            <WithQuotes text={pick(g.note, lang)} pageLang={lang} />
+            <WithQuotes text={pick(g.note, lang)} />
           </p>
         ))}
       </PlotCard>

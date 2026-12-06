@@ -27,6 +27,7 @@ from riskvalidation.validation import market as rv_val
 from riskvalidation.validation.market import _z_statistic
 
 from ...core.text import percent
+from ...stages import export as unit_export
 from . import portfolio as pf
 from .constants import (BASEL_DAYS, LEVELS, MC_DRAWS, MCS_BLOCK, MCS_BOOTSTRAP, MCS_CONFIDENCE, MCS_STATISTIC, SIGNIFICANCE, SPAN,
                         WINDOWS, Z2_DRAWS)
@@ -232,16 +233,16 @@ def model_summary(spec: Spec, hp: Hyper, engine_version: str, net: qn.NetHyper =
     params = {"window_days": {"value": float(look_back(spec, hp)), "unit": "days"},
               "refit_every_days": {"value": float(refit_days(spec, hp, net)), "unit": "days"}}
     if spec.kind == "ewma":
-        params["lambda"] = {"value": hp.ewma_lambda, "unit": "1"}
+        params["lambda"] = {"value": hp.ewma_lambda, "unit": ""}
     if spec.kind == "awhs":
-        params["lambda"] = {"value": hp.age_weight_lambda, "unit": "1"}
+        params["lambda"] = {"value": hp.age_weight_lambda, "unit": ""}
     if spec.kind == "evt":
-        params["threshold_fraction"] = {"value": hp.evt_threshold_fraction, "unit": "1"}
+        params["threshold_fraction"] = {"value": hp.evt_threshold_fraction, "unit": ""}
     if spec.kind == "nn":
         params.update({"hidden_units": {"value": float(net.hidden_units), "unit": "units"},
                        "epochs": {"value": float(net.epochs), "unit": "epochs"},
-                       "learning_rate": {"value": net.learning_rate, "unit": "1"},
-                       "weight_decay": {"value": net.weight_decay, "unit": "1"},
+                       "learning_rate": {"value": net.learning_rate, "unit": ""},
+                       "weight_decay": {"value": net.weight_decay, "unit": ""},
                        "n_starts": {"value": float(net.n_starts), "unit": "starts"}})
     return {"id": spec.model_id, "family": "market-var-es", "rung": spec.rung, "title": t(spec.en, spec.es), "short_title": t(spec.model_id, spec.model_id),
             "engine": "riskvalidation", "engine_version": engine_version, "licence": "MIT", "calibration": None, "parameters": params,
@@ -251,8 +252,8 @@ def model_summary(spec: Spec, hp: Hyper, engine_version: str, net: qn.NetHyper =
 def hyper_block(hp: Hyper, mc: int = MC_DRAWS, z2: int = Z2_DRAWS, with_net: bool = True, net: qn.NetHyper = qn.NET) -> dict:
     nn_rows = [{"name": "nn_hidden_units", "value": net.hidden_units, "unit": "units"},
                {"name": "nn_epochs", "value": net.epochs, "unit": "epochs"},
-               {"name": "nn_learning_rate", "value": net.learning_rate, "unit": "1"},
-               {"name": "nn_weight_decay", "value": net.weight_decay, "unit": "1"},
+               {"name": "nn_learning_rate", "value": net.learning_rate, "unit": ""},
+               {"name": "nn_weight_decay", "value": net.weight_decay, "unit": ""},
                {"name": "nn_n_starts", "value": net.n_starts, "unit": "starts"},
                {"name": "nn_refit_every_days", "value": net.refit_every_days, "unit": "days"}] if with_net else []
     return {"fixed_on": {"start": SPAN[0], "end": SPAN[1]}, "tuned_on_test_window": False,
@@ -292,6 +293,21 @@ def provenance_block(p: pf.Portfolio, seed: int, code_version: str, engine_versi
                "files": [{"name": f.name, "sha256": f.sha256} for f in s.files]} for s in p.components]
     return {"truth_status": "real-outcomes", "inputs": inputs, "licence_classes": {i["source"]: i["class"] for i in inputs},
             "generators": ["contraste:c11-bake"], "seed": seed, "code_version": code_version, "riskvalidation_version": engine_version}
+
+
+def check_withheld(doc: dict, loss: Any) -> dict:
+    """The unit gate on a window whose realised loss is withheld from publication (licence class ``withheld-derived-only``), in memory.
+
+    ``doc`` is the window document as built (its ``realised_loss.loss`` is null); ``loss`` is the realised series the bake holds. The
+    ``withheld`` pairs of C11 in ``config/unit_pairs.json`` are judged on a view of the document that carries the series; ``doc`` is not
+    changed, so the artifact still publishes nothing of it. The conformal pairs judge the window's conformal-wrapped series when the document
+    has them; a window built without them (``outputs.conformal`` null, a partial bake) is a stated absence for the gate, which records the
+    advisory ``missing_prediction`` for those pairs and judges nothing there (E0-y). Raise ``UnitGateError`` on a blocking violation; return, and record for the
+    manifest's ``contract.units.withheld``, the verdict only: pairs checked, the blocking count and the advisories (never a range, a
+    minimum or a maximum of the series, and not the range of the predictions either)."""
+    grid = doc["outputs"]["grid"]
+    view = {**doc, "outputs": {**doc["outputs"], "grid": {**grid, "realised_loss": {**grid["realised_loss"], "loss": [float(x) for x in loss]}}}}
+    return unit_export.judge_withheld("C11", f"{doc['variant_id']}.json", view)
 
 
 def build_window(p: pf.Portfolio, runs: dict[str, ModelRun], hp: Hyper, *, code_version: str, engine_version: str,
@@ -365,10 +381,13 @@ def build_window(p: pf.Portfolio, runs: dict[str, ModelRun], hp: Hyper, *, code_
 
         rows = [r for m in cf.WRAPPED for r in cf.build_rows(SPEC_BY_ID[m], loss, conformal[m], models, hp, z2_draws)]
         outputs["conformal"] = cf.block(rows, None)
-    return {"schema": "contraste.case/v1", "case_id": "C11", "variant_id": w.window_id,
-            "model": [model_summary(s, hp, engine_version, net) for s in specs], "outputs": outputs, "tests": tests, "impact": impact,
-            "findings": findings(models, tests), "provenance": provenance_block(p, hp.seed, code_version, engine_version),
-            "lane": {"lane": "precompute", "reasons": []}}
+    doc = {"schema": "contraste.case/v1", "case_id": "C11", "variant_id": w.window_id,
+           "model": [model_summary(s, hp, engine_version, net) for s in specs], "outputs": outputs, "tests": tests, "impact": impact,
+           "findings": findings(models, tests), "provenance": provenance_block(p, hp.seed, code_version, engine_version),
+           "lane": {"lane": "precompute", "reasons": []}}
+    if derived:  # the realised loss is not in the document, so write_artifact cannot judge it: the bake does, here, in memory (CT-2406)
+        check_withheld(doc, loss)
+    return doc
 
 
 #: what the eligible count is: the models no gate rejects; a gate that did not run (no exceedance) rejects nothing, so the count is not

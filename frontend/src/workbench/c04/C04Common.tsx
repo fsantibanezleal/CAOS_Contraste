@@ -78,6 +78,7 @@ import {
 } from './selection';
 import { esDecimals } from './esDecimals';
 import { OUTPUT_BLOCKS } from '../names';
+import { splitRateId } from '../names/ruleWords';
 import { TableBox } from '../TableBox';
 
 const LIVE = 'live' as const;
@@ -149,7 +150,8 @@ export function citedOf(v: VariantArtifact<unknown>, ref: string): Cited {
   if (ref.startsWith('design:')) return { kind: 'design', key: ref.slice(7) };
   if (ref.startsWith('rate:')) {
     if (!isFamily(v)) return { kind: 'missing' };
-    const sim = v.outputs.simulations.find((s) => s.key === ref.slice(5));
+    // `rate:<key>#<rule>` names one rule of the row (E29, C22): C04's findings cite the row, and a suffixed id resolves to the same row
+    const sim = v.outputs.simulations.find((s) => s.key === splitRateId(ref)?.key);
     return sim ? { kind: 'rate', sim, family: v } : { kind: 'missing' };
   }
   const [testId, model, segment] = ref.split('@');

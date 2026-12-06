@@ -184,7 +184,10 @@ and the integral has the closed form
 \label{eq:mk-t-es}
 \end{equation}
 where $f_\nu$ is the Student-$t$ density. The engine tests the closed form against the quadrature of the definition and the one-step variance against the
-filter of the \texttt{arch} package with the same fixed parameters. The three models of case C11 use Student-$t$ innovations and a
+filter of the \texttt{arch} package with the same fixed parameters. In the exponential model the \texttt{arch} package that the engine calls
+does not take the expectation $\E|z_{t-1}|$ of \cref{eq:mk-egarch} under the law of the innovation: it uses its value under the normal law,
+$\sqrt{2/\pi}$, for every innovation, the Student-$t$ included. This is a stated property of the implementation and not of the equation: for an
+innovation that is not normal the centring term of the recursion differs from that of the equation by the constant $\gamma\bigl(\E|z|-\sqrt{2/\pi}\bigr)$. The three models of case C11 use Student-$t$ innovations and a
 constant mean, on a window of \mkEstWin{} returns refitted every day. The GARCH misses the leverage of equity returns, which the GJR
 and the exponential models add; quasi-maximum likelihood with a heavy tail needs a long window, which is why the window length is a
 selected hyperparameter (\cref{tab:market-selection}).
@@ -249,7 +252,7 @@ Cornish--Fisher estimators compute moments of the window, $O(TN)$; the EWMA is $
 GARCH-family fit evaluates the likelihood recursion, which costs $O(N)$ per evaluation, $I$ times in the optimiser, and runs $T/R$ times: $O\big((T/R)\,I\,N\big)$, with
 $R=1$ in the case. Filtered historical simulation and the extreme-value model add a sort of the residuals per day. The scoring is $O(T)$ per model and level.
 
-The engine implements the estimators of this subsection in the \texttt{riskvalidation} package, release 1.1.0:
+The engine implements the estimators of this subsection in the \texttt{riskvalidation} package, release \enginerelease{}:
 \mkfn{riskvalidation.market.historical} (the sample estimator, age-weighted simulation, filtered and volatility-updated simulation),
 \mkfn{riskvalidation.market.parametric} (delta-normal, Cornish--Fisher, EWMA), \mkfn{riskvalidation.market.garch} and
 \mkfn{riskvalidation.market.evt} (the GARCH family through the optional \texttt{arch} package, the generalised Pareto tail),
@@ -665,7 +668,7 @@ Spearman statistic dominated by a sort.
 The tests are implemented in \mkfn{riskvalidation.validation.market} (\mkfn{kupiec_pof}, \mkfn{christoffersen_independence},
 \mkfn{christoffersen_conditional_coverage}, \mkfn{duration_test}, \mkfn{dynamic_quantile_test}, \mkfn{basel_traffic_light}, \mkfn{acerbi_szekely},
 \mkfn{du_escanciano_unconditional}, \mkfn{du_escanciano_conditional}, \mkfn{mcneil_frey_residual_test}, \mkfn{pla_test}, \mkfn{desk_backtest}), with the scoring
-and the model confidence set in \mkfn{riskvalidation.market.scoring} and the desk statistics and zones in \mkfn{riskvalidation.market.frtb}, all in release 1.1.0 of the
+and the model confidence set in \mkfn{riskvalidation.market.scoring} and the desk statistics and zones in \mkfn{riskvalidation.market.frtb}, all in release \enginerelease{} of the
 \texttt{riskvalidation} package. Each returns one result record with its statistic, $p$-value, light and reference. The pipeline modules are
 \mkfn{data-pipeline/pipeline/cases/c11/documents.py} (the tests, the null of equation~\eqref{eq:mk-null}, the eligibility and the comparison) and
 \mkfn{data-pipeline/pipeline/cases/c13/generator.py} and \mkfn{measure.py} (the desk generator and the measurement). The acceptance criterion of the product is that the traffic-light table of MAR99 (Table 2)

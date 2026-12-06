@@ -217,7 +217,7 @@ def lifetime_results(loans: Loans, run: DateRun, follow: FollowUp, *, rungs: tup
             sub_t, sub_e = follow.time[elig], follow.event[elig]
             for d, part in enumerate(parts, start=1):
                 n = int(part.size)
-                pred = float(np.clip(pk[part].mean(), 1e-9, 1 - 1e-9)) if n else 1e-9
+                pred = float(np.clip(pk[part].mean(), 1e-9, 1 - 1e-9)) if n else _no_prediction(f"rung comparison decile {d} at {k} months", "an empty decile")
                 obs, _ = km_observed(sub_t[part], sub_e[part], (k,), follow.horizon)
                 o = None if not np.isfinite(obs[0]) else float(obs[0])
                 why = None if o is not None else "the horizon is beyond the last date the file is as of"
@@ -244,7 +244,7 @@ def decile_calibration_rows(rung: str, run: DateRun, follow: FollowUp) -> list[d
         parts = np.array_split(np.argsort(pk, kind="stable"), 10)
         for d, part in enumerate(parts, start=1):
             n = int(part.size)
-            pred = float(np.clip(pk[part].mean(), 1e-9, 1 - 1e-9)) if n else 1e-9
+            pred = float(np.clip(pk[part].mean(), 1e-9, 1 - 1e-9)) if n else _no_prediction(f"decile calibration decile {d} at {k} months", "an empty decile")
             km = aj = None
             reason = None
             if k > follow.horizon + 1e-9:
@@ -321,10 +321,18 @@ def s4_verdict(holds_by_date: list[bool | None]) -> dict[str, Any]:
             "verdict": None if n == 0 else ("holds" if 2 * k > n else "refuted")}
 
 
+def _no_prediction(where: str, why: str | None = None) -> float:
+    """A prediction the case did not make is never written as a number: the bake refuses and names the row (E0-y F12). A stand-in such as
+    1e-9 would be read by the unit gate as a prediction in the unit of its target, and recorded as one."""
+    raise ValueError(f"C06 {where}: there is no predicted cumulative PD{f' ({why})' if why else ''}, and no stand-in value is written in its place")
+
+
 def _row(cohort: str, months: int, pred: float | None, obs: float | None, gap: float | None, brier: float | None,
          reason: str | None) -> dict[str, Any]:
+    if pred is None:
+        _no_prediction(f"lifetime backtest row of cohort {cohort} at {months} months", reason)
     return {"origination_cohort": cohort, "months": months, "estimator": "kaplan-meier",
-            "predicted_cumulative_pd": pred if pred is not None else 1e-9, "observed_cumulative_pd": obs, "gap": gap,
+            "predicted_cumulative_pd": pred, "observed_cumulative_pd": obs, "gap": gap,
             "brier": brier, "reason": reason}
 
 

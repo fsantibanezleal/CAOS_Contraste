@@ -84,6 +84,7 @@ def build(frame: Frame, rungs: dict[str, Any], seed: int) -> dict[str, Any]:
             pds.append(r.pd(Xh_df))
             phi, _, _ = fits.shap_values(r, Xh_df.iloc[shap_ix])
             importances.append(fits.mean_abs(phi))
+        fits.judge(f"{frame.name} {rid} seed refits", {f"{mid}-seed-{s}": p for s, p in zip(seeds, pds)}, yh)  # each refit's holdout PDs (E0-y F10)
         disp = sd.seed_auc_dispersion(lambda s: cache[s], Xh, yh, seeds)
         grade = sd.grade_assignment_stability(np.vstack(pds), edges)
         tau = sd.attribution_rank_stability(np.vstack(importances))

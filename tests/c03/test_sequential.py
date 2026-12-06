@@ -18,6 +18,13 @@ DERIVED = ROOT / "data" / "derived" / "C03"
 MONTHS = [12, 24, 36, 48, 60]
 
 
+def _engine_release() -> str:
+    """The release of the engine the pipeline pins, read from the installed package."""
+    import riskvalidation
+
+    return riskvalidation.__version__
+
+
 def _curve(fy: int, n: int, pred: list[float], obs: list[float | None]) -> dict:
     until = 12 * sum(o is not None for o in obs)
     return {"fiscal_year": fy, "n": n, "gross_approval": 1.0, "months": MONTHS, "predicted_cumulative_pd": pred,
@@ -128,7 +135,8 @@ def test_every_committed_cohort_carries_the_block_and_it_is_the_build_of_its_own
     again = compact(sq.build([x for x in d["outputs"]["vintage_curves"]], d["tests"], champ))
     assert _same(again, {k: v for k, v in s.items() if k in again})
     assert s["months"] == MONTHS and s["alpha_level"] == 0.05 and s["threshold"] == 20.0
-    assert s["engine"] == "riskvalidation.validation.sequential" and s["engine_version"] == "1.1.0"
+    # the release of the engine that ran the monitors: the pinned one, which is the installed one (1.5.1 since release 1.02.000)
+    assert s["engine"] == "riskvalidation.validation.sequential" and s["engine_version"] == _engine_release()
     for t in ("reading", "limits"):
         assert set(s[t]) == {"en", "es"}
 

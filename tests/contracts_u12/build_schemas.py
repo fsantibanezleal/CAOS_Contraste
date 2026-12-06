@@ -210,7 +210,7 @@ def write(name: str, doc: dict) -> None:
 
 # ---------------------------------------------------------------------------------------------------------- C17
 
-# The LDCE median percentiles of the severity of losses of EUR 20,000 or more (BCBS 160, Table ILD7; dossier 05 F.6),
+# The LDCE median percentiles of the severity of losses of 20,000 EUR or more (BCBS 160, Table ILD7; dossier 05 F.6),
 # transcribed: a document that drifts from them fails.
 LDCE_PERCENTILES = [(0.25, 27632), (0.5, 41916), (0.75, 82608), (0.95, 418400)]
 # OPE25.7 Table 1 (dossier 01 section F), EUR.
@@ -295,16 +295,16 @@ def c17_defs() -> dict:
             "date": {"const": "2009-07-28"},
             "table": S(minLength=1),
         }, "BCBS, Results from the 2008 Loss Data Collection Exercise for Operational Risk (BCBS 160)."),
-        "threshold_eur": {"const": 20000, "description": "The LDCE statistics are of losses of EUR 20,000 or more."},
+        "threshold_eur": {"const": 20000, "description": "The LDCE statistics are of losses of 20,000 EUR or more."},
         "frequency": Ob({
             "per_eur_bn_assets": {"const": 0.82},
             "iqr_low": {"const": 0.36},
             "iqr_high": {"const": 1.66},
             "statistic": S(minLength=1),
-        }, "The median bank's frequency of losses of EUR 20,000 or more per year per EUR billion of consolidated assets."),
+        }, "The median bank's frequency of losses of 20,000 EUR or more per year per EUR billion of consolidated assets."),
         "severity_percentiles": {
             "type": "array",
-            "description": "Median across banks of each bank's percentile of the severity (losses of EUR 20,000 or more, Table ILD7), "
+            "description": "Median across banks of each bank's percentile of the severity (losses of 20,000 EUR or more, Table ILD7), "
                            "transcribed and locked: the four pairs, each once; the documents carry only the statistics the "
                            "calibration uses, never a reproduction of the BCBS tables.",
             "minItems": 4, "maxItems": 4, "uniqueItems": True,
@@ -541,7 +541,7 @@ def c17_defs() -> dict:
         "currency": CUR,
         "buckets": {
             "type": "array", "minItems": 3, "maxItems": 3, "uniqueItems": True,
-            "description": "OPE25.7 Table 1, transcribed and locked: 12% to EUR 1bn, 15% from 1bn to 30bn, 18% above.",
+            "description": "OPE25.7 Table 1, transcribed and locked: 12% to 1bn EUR, 15% from 1bn to 30bn, 18% above.",
             "items": one_of(R("c17BicBucket"), *[{"bucket": {"const": i + 1}, "upper_eur": {"const": up}, "coefficient": {"const": c}}
                                                  for i, (up, c) in enumerate(BIC_COEFFICIENTS)]),
         },

@@ -112,5 +112,5 @@
   <text class="lb lg" x="406.6" y="406">FY2007 predicted</text>
   <line class="ls3" stroke-width="2" stroke-dasharray="8 3 2 3" x1="534.2" y1="402" x2="556.2" y2="402"/>
   <text class="lb lg" x="562.2" y="406">FY2007 observed</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C03/fy2006-07.json, sha256 ff42238e5776</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C03/fy2006-07.json, sha256 472f717ad943</text>
 </svg>

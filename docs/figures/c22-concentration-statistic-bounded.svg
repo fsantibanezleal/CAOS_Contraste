@@ -94,5 +94,5 @@
   <text class="lb lg" x="532" y="406">10 grades, initial CV 1</text>
   <line class="ls3" stroke-width="2" stroke-dasharray="8 3 2 3" x1="74" y1="420" x2="96" y2="420"/>
   <text class="lb lg" x="102" y="424">26 grades, initial CV 0.6</text>
-  <text class="cp" x="74" y="461">Source: data/derived/C22/concentration.json, sha256 62a33a8588cd</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C22/concentration.json, sha256 e3bd32a0b53c</text>
 </svg>

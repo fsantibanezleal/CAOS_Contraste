@@ -261,7 +261,8 @@ def bake_case(seed: int, paths: Any, data_root: Path | str | None, *, manifest: 
             title, short = cv.POOLED_TITLE, cv.POOLED_SHORT
         else:
             title = cv.t(f"{o['years']}-year file", f"Archivo de {o['years']} año{'s' if o['years'] > 1 else ''}")
-            short = cv.t(f"{o['years']} y", f"{o['years']} a")
+            n = o["years"]  # a count of one agrees with its noun in both languages (R5 P3)
+            short = cv.t(f"{n} year{'s' if n > 1 else ''}", f"{n} año{'s' if n > 1 else ''}")
         entries.append({"role": "variant", "variant_id": vid, "truth_status": "real-outcomes", "title": title, "short_title": short,
                         "regime": regime, "models_ref": MODELS_REL, **e})
         _log(f"{vid}: {e['bytes']:,} bytes")

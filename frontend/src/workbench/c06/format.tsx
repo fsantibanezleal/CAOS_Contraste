@@ -103,16 +103,37 @@ export function alignTo(xs: readonly number[], ys: readonly number[], grid: read
 }
 
 /**
+ * The least height of a horizontal bar chart that shares its card with tables: what its bars need and no more, so the tables keep
+ * the rest of the card. The shell draws a row of one label line in 22 px (1.375 rem) and the axis, its title and the readout line
+ * in about 64 px (4 rem): 1.4 rem a row over 4 rem. A row whose label takes two lines needs more, which layout.ts measures and
+ * adds (a bar chart never scrolls inside itself). The one home of the rule: every case's stack of one bar chart over tables uses it
+ * through the `tight` prop of its stack component.
+ */
+export const barTight = (rows: number): string => `${Math.max(6, Math.round((4 + rows * 1.4) * 10) / 10)}rem`;
+
+/** The plot floor of such a bar chart: under the height of two bars and their axis, so the bars rule the height (`plotNeed` of
+ * layout.ts takes the larger of the floor and the bars), never the nine rem a line plot keeps for its ticks. */
+export const BAR_PLOT_FLOOR = '4rem';
+
+/**
  * A drawing over its tables inside one filling card: the drawing takes the height the tables leave and the tables
  * scroll under it. One card per view keeps the drawing and the numbers it draws together, and the gate measures the
- * drawing (ADR-0071 rule 8), not a short table beside it.
+ * drawing (ADR-0071 rule 8), not a short table beside it. `head` is what the card says before its drawing (a notice the view
+ * must keep): it sits inside the stack with its own height, so the stack still ends at the card's edge; beside the stack it pushed
+ * the stack's last lines under that edge, hidden with no cue (C20's findings at a short window, 2026-12-03). `foot` is what the card
+ * says after its tables (a note the view must keep): a part of the stack with its own height, never a sibling of the stack, which is as
+ * tall as the card's body and left the note 29 px under it (C18's variants card at 1280 x 800, 2026-12-03). `tight` is a bar chart
+ * that takes what its bars need and no more (`barTight` and `BAR_PLOT_FLOOR`): its plot declares the floor of a bar chart, so in a
+ * card with no room to spare the drawing keeps that height and the tables get the rest; with room to spare it still takes it.
  */
-export function ChartOverTable({ chart, children, chartMin = '15rem' }: { chart: ReactNode; children?: ReactNode; chartMin?: string }) {
+export function ChartOverTable({ head, chart, children, foot, chartMin = '15rem', tight = false }: { head?: ReactNode; chart: ReactNode; children?: ReactNode; foot?: ReactNode; chartMin?: string; tight?: boolean }) {
   // `chartMin`: a horizontal bar chart needs about 1.5rem a row (the axis aside), or its rows scroll inside the drawing
   return (
     <div className="ct-stack" data-caos-flow="">
-      <div className="ct-stack-chart" style={{ minHeight: chartMin, '--ct-chart-min': chartMin } as CSSProperties}>{chart}</div>
+      {head}
+      <div className="ct-stack-chart" data-plot-floor={tight ? BAR_PLOT_FLOOR : undefined} style={{ minHeight: chartMin, '--ct-chart-min': chartMin } as CSSProperties}>{chart}</div>
       {children ? <div className="ct-stack-table">{children}</div> : null}
+      {foot}
     </div>
   );
 }

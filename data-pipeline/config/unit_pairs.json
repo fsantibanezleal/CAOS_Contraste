@@ -101,6 +101,22 @@
           1
         ],
         "domain_reason": "A probability lies in [0, 1] by definition."
+      },
+      {
+        "id": "c03-sequential-defaults",
+        "file": "fy*.json",
+        "prediction": "outputs.sequential.vintages[].predicted_defaults",
+        "target": "outputs.sequential.vintages[].defaults",
+        "kind": "scalar",
+        "unit": "defaults (count over the five-year follow-up of a vintage)",
+        "group_by": "outputs.sequential.vintages[]",
+        "domain": [
+          0,
+          null
+        ],
+        "domain_reason": "A count of defaults is not negative by definition and has no upper end.",
+        "slack": 9,
+        "slack_reason": "The size of the miss is the case's own finding: across the committed vintages the model predicts between about a third and 2.3 times the observed defaults, which a range of one observed count on each side would call a unit error; with a slack of 9 the range reaches ten times the observed count, and a count written in another unit (percent, thousands) is two orders away."
       }
     ]
   },
@@ -312,6 +328,17 @@
         "reason": "Series, not scalar: the observed default rate is one value per grade (seventeen), so the range is that vector widened by its span."
       },
       {
+        "id": "c05-golden-published",
+        "file": "ldp-published.json",
+        "prediction": "outputs.golden.cells[].ours",
+        "target": "outputs.golden.cells[].printed",
+        "kind": "scalar",
+        "unit": "percent as the paper prints it (percentage points)",
+        "group_by": "outputs.golden.cells[]",
+        "zero_scale": 1.0,
+        "reason": "Scalar per cell, not series: each cell recomputes one printed number of the paper, and the printed tables mix levels from 0.03 to 13.14 percent, so one widened range over all of them would be too wide to catch a unit error."
+      },
+      {
         "id": "c05-bound-independent",
         "file": "ldp-*.json",
         "prediction": "outputs.bounds.independent[][]",
@@ -405,6 +432,71 @@
           1
         ],
         "domain_reason": "A cumulative probability of default lies in [0, 1] by definition."
+      },
+      {
+        "id": "c06-term-structure-cumulative",
+        "file": "rd-*.json",
+        "prediction": "outputs.term_structures[].cumulative_pd[]",
+        "target": null,
+        "kind": "bound",
+        "unit": "probability",
+        "domain": [
+          0,
+          1
+        ],
+        "reason": "A projected PD term structure or account curve has no realised counterpart (the backtest pairs above cover the rows that do), so only the probability domain is checked."
+      },
+      {
+        "id": "c06-term-structure-marginal",
+        "file": "rd-*.json",
+        "prediction": "outputs.term_structures[].marginal_pd[]",
+        "target": null,
+        "kind": "bound",
+        "unit": "probability",
+        "domain": [
+          0,
+          1
+        ],
+        "reason": "A projected PD term structure or account curve has no realised counterpart (the backtest pairs above cover the rows that do), so only the probability domain is checked."
+      },
+      {
+        "id": "c06-term-structure-hazard",
+        "file": "rd-*.json",
+        "prediction": "outputs.term_structures[].hazard[]",
+        "target": null,
+        "kind": "bound",
+        "unit": "probability",
+        "domain": [
+          0,
+          1
+        ],
+        "reason": "A projected PD term structure or account curve has no realised counterpart (the backtest pairs above cover the rows that do), so only the probability domain is checked."
+      },
+      {
+        "id": "c06-account-origination",
+        "file": "rd-*.json",
+        "prediction": "outputs.account_curves[].origination_cumulative_pd[]",
+        "target": null,
+        "kind": "bound",
+        "unit": "probability",
+        "domain": [
+          0,
+          1
+        ],
+        "reason": "A projected PD term structure or account curve has no realised counterpart (the backtest pairs above cover the rows that do), so only the probability domain is checked."
+      },
+      {
+        "id": "c06-account-current",
+        "file": "rd-*.json",
+        "prediction": "outputs.account_curves[].current_cumulative_pd[]",
+        "target": null,
+        "kind": "bound",
+        "unit": "probability",
+        "domain": [
+          0,
+          1
+        ],
+        "reason": "A projected PD term structure or account curve has no realised counterpart (the backtest pairs above cover the rows that do), so only the probability domain is checked."
       }
     ]
   },
@@ -440,6 +532,17 @@
         "kind": "series",
         "unit": "LGD fraction of exposure",
         "zero_scale": 1.0
+      },
+      {
+        "id": "c08-downturn-lgd",
+        "file": "dc-*.json",
+        "prediction": "outputs.downturn.rows[].downturn_lgd.value",
+        "target": "outputs.downturn.rows[].crisis_realised_lgd.value",
+        "kind": "scalar",
+        "unit": "LGD fraction of exposure",
+        "group_by": "outputs.downturn.rows[]",
+        "zero_scale": 1.0,
+        "reason": "Scalar per row, not series: the downturn LGD is one number repeated in every row, each row against its own realised crisis LGD."
       }
     ]
   },
@@ -525,6 +628,28 @@
         "kind": "series",
         "unit": "decimal of portfolio value (loss, positive)",
         "reason": "Only fx-2008.json and rates-2022.json publish the realised loss; the four withheld-derived-only windows are the entries under 'withheld'."
+      },
+      {
+        "id": "c11-conformal-var",
+        "file": "[fr]*.json",
+        "target": "outputs.grid.realised_loss.loss",
+        "kind": "series",
+        "unit": "decimal of portfolio value (loss, positive)",
+        "prediction": "outputs.conformal.rows[].series.var[]",
+        "absent_ok": true,
+        "absent_reason": "A partial bake (a subset of windows or models, as the tests run) builds no wrapped forecasts and writes outputs.conformal null, which this pair then records as a missing value; a full bake always builds them, and the C11 bake itself refuses a full bake whose window has no conformal block.",
+        "reason": "The conformal-wrapped forecasts of every wrapped model; only fx-2008.json and rates-2022.json publish the realised loss, the four withheld-derived-only windows are the entries under 'withheld'; a window without the block (a partial bake) has it null and records a missing value."
+      },
+      {
+        "id": "c11-conformal-es",
+        "file": "[fr]*.json",
+        "target": "outputs.grid.realised_loss.loss",
+        "kind": "series",
+        "unit": "decimal of portfolio value (loss, positive)",
+        "prediction": "outputs.conformal.rows[].series.es[]",
+        "absent_ok": true,
+        "absent_reason": "A partial bake (a subset of windows or models, as the tests run) builds no wrapped forecasts and writes outputs.conformal null, which this pair then records as a missing value; a full bake always builds them, and the C11 bake itself refuses a full bake whose window has no conformal block.",
+        "reason": "The conformal-wrapped forecasts of every wrapped model; only fx-2008.json and rates-2022.json publish the realised loss, the four withheld-derived-only windows are the entries under 'withheld'; a window without the block (a partial bake) has it null and records a missing value."
       }
     ],
     "withheld": [
@@ -545,6 +670,28 @@
         "kind": "series",
         "unit": "decimal of portfolio value (loss, positive)",
         "reason": "calm-2004-06, equity-2007-09, equity-2020 and mixed-2023: the realised loss is withheld-derived-only, so the bake checks this pair in memory and the artifact records only the verdict."
+      },
+      {
+        "id": "c11-withheld-conformal-var",
+        "file": "[cem][aqi]*.json",
+        "target": "outputs.grid.realised_loss.loss",
+        "kind": "series",
+        "unit": "decimal of portfolio value (loss, positive)",
+        "prediction": "outputs.conformal.rows[].series.var[]",
+        "absent_ok": true,
+        "absent_reason": "A partial bake (a subset of windows or models, as the tests run) builds no wrapped forecasts and writes outputs.conformal null, which this pair then records as a missing value; a full bake always builds them, and the C11 bake itself refuses a full bake whose window has no conformal block.",
+        "reason": "calm-2004-06, equity-2007-09, equity-2020 and mixed-2023: the realised loss is withheld-derived-only, so the bake checks the conformal-wrapped forecasts in memory and the artifact records only the verdict."
+      },
+      {
+        "id": "c11-withheld-conformal-es",
+        "file": "[cem][aqi]*.json",
+        "target": "outputs.grid.realised_loss.loss",
+        "kind": "series",
+        "unit": "decimal of portfolio value (loss, positive)",
+        "prediction": "outputs.conformal.rows[].series.es[]",
+        "absent_ok": true,
+        "absent_reason": "A partial bake (a subset of windows or models, as the tests run) builds no wrapped forecasts and writes outputs.conformal null, which this pair then records as a missing value; a full bake always builds them, and the C11 bake itself refuses a full bake whose window has no conformal block.",
+        "reason": "calm-2004-06, equity-2007-09, equity-2020 and mixed-2023: the realised loss is withheld-derived-only, so the bake checks the conformal-wrapped forecasts in memory and the artifact records only the verdict."
       }
     ]
   },
@@ -563,6 +710,64 @@
         ],
         "domain_reason": "An expected exposure is the expectation of a positive part, so it is non-negative by definition.",
         "reason": "Skips wrong-way-risk.json (no ORE run, so no reference series; see c12-wrong-way-exposure) and models-hw1f-treasury-2000-2025.json."
+      },
+      {
+        "id": "c12-discounted-expected-exposure",
+        "file": "[!m]*[!k].json",
+        "prediction": "outputs.exposure.ee_discounted.values",
+        "target": "outputs.ore_reconciliation.ore_ee_discounted.values",
+        "kind": "series",
+        "unit": "USD",
+        "domain": [
+          0,
+          null
+        ],
+        "domain_reason": "A discounted expected exposure is the expectation of a positive part times a discount factor, so it is non-negative by definition.",
+        "reason": "Skips wrong-way-risk.json (no ORE run, so no reference series) and models-hw1f-treasury-2000-2025.json."
+      },
+      {
+        "id": "c12-eepe",
+        "file": "[!m]*[!k].json",
+        "prediction": "outputs.exposure.eepe.amount",
+        "target": "outputs.ore_reconciliation.ore_eepe.amount",
+        "kind": "scalar",
+        "unit": "USD",
+        "zero_scale": 1.0,
+        "domain": [
+          0,
+          null
+        ],
+        "domain_reason": "An effective expected positive exposure is non-negative by definition.",
+        "reason": "Skips wrong-way-risk.json (no ORE run) and models-hw1f-treasury-2000-2025.json."
+      },
+      {
+        "id": "c12-cva",
+        "file": "[!m]*[!k].json",
+        "prediction": "outputs.cva_dva.cva.amount",
+        "target": "outputs.ore_reconciliation.ore_cva.amount",
+        "kind": "scalar",
+        "unit": "USD",
+        "zero_scale": 1.0,
+        "domain": [
+          0,
+          null
+        ],
+        "domain_reason": "A credit valuation adjustment is a sum of discounted expected positive exposures times default probabilities, so it is non-negative by definition.",
+        "reason": "Skips wrong-way-risk.json (no ORE run) and models-hw1f-treasury-2000-2025.json."
+      },
+      {
+        "id": "c12-dim",
+        "file": "with-im.json",
+        "prediction": "outputs.initial_margin.dim.values",
+        "target": "outputs.ore_reconciliation.ore_dim.values",
+        "kind": "series",
+        "unit": "USD",
+        "domain": [
+          0,
+          null
+        ],
+        "domain_reason": "A dynamic initial margin is a quantile of a positive amount, so it is non-negative by definition.",
+        "reason": "Only with-im.json carries an initial-margin run and its ORE counterpart."
       },
       {
         "id": "c12-wrong-way-exposure",
@@ -671,6 +876,28 @@
         "target": "outputs.truth.annual_loss_quantile.value_eur",
         "kind": "scalar",
         "unit": "EUR"
+      },
+      {
+        "id": "c17-capital-quantile-summary",
+        "file": "xi-*.json",
+        "prediction": "outputs.cells[].capital.<m>.summary.capital_eur.*",
+        "target": "outputs.truth.annual_loss_quantile.value_eur",
+        "kind": "scalar",
+        "unit": "EUR",
+        "reason": "The scenario and the five severity-loss-approximation variants keep their capital one level deeper, under summary, with a stated reason beside it; the pair above never reaches them (E0-y F1)."
+      },
+      {
+        "id": "c17-calibration-fit",
+        "file": "xi-*.json",
+        "prediction": "outputs.calibration.fit.fitted_quantiles_eur[]",
+        "target": "outputs.calibration.targets.severity_percentiles[].loss_eur",
+        "kind": "series",
+        "unit": "EUR",
+        "domain": [
+          0,
+          null
+        ],
+        "domain_reason": "A loss quantile of a severity above a positive threshold is a non-negative amount by definition."
       }
     ]
   },
@@ -685,6 +912,17 @@
         "unit": "quarterly loss rate (decimal)",
         "group_by": "outputs.backcast.per_loan_type[]",
         "reason": "Skips reverse-stress.json, t-copula-baseline.json and models-banco-andino.json: no backcast block."
+      },
+      {
+        "id": "c18-rosenberg-schuermann",
+        "file": "t-copula-baseline.json",
+        "prediction": "outputs.rosenberg_schuermann.case_additive_overestimate",
+        "target": "outputs.rosenberg_schuermann.published_additive_overestimate.high",
+        "kind": "scalar",
+        "unit": "relative overestimate of the additive sum over the copula capital (fraction)",
+        "slack": 2,
+        "slack_reason": "Scalar against the high end of the published range, not a bound: the case value estimates the quantity the paper prints as a range, and a value outside the range is a finding of the case, not a unit error. With a slack of 2 the range is [-0.4, 1.2]: a negative overestimate, which a heavy-tailed copula allows, and a value several times the published one are findings the case reports, while a value written in percent is two orders away.",
+        "reason": "One pair against the high end of the published range (0.40): against the low end (0.30) a value above 0.6 or below 0 would be a unit error, which the range's own reason says it is not."
       }
     ]
   },
@@ -721,6 +959,21 @@
           1
         ],
         "reason": "A simulated rejection rate is a Monte Carlo estimate of a probability whose reference differs by scenario (the nominal size, an exact curve point present in only some scenarios, a power), so only the probability domain is checked."
+      }
+    ]
+  },
+  "regulatory": {
+    "pairs": [
+      {
+        "id": "regulatory-official-examples",
+        "file": "calculators.json",
+        "prediction": "official_examples[].outputs[].value",
+        "target": "official_examples[].published[].value",
+        "kind": "series",
+        "unit": "the unit of each official example (USD thousands, or index points)",
+        "group_by": "official_examples[]",
+        "zero_scale": 1.0,
+        "reason": "Series per example, not one pair per output: the recomputed outputs and the printed values sit in two lists of different length and order, which the gate cannot join by name, so each example's recomputed values are judged against the range of its printed ones; check_regulatory compares the named values to 1e-9."
       }
     ]
   }

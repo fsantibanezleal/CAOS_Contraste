@@ -246,13 +246,13 @@ def findings(out: dict[str, Any]) -> list[dict[str, Any]]:
         name_en, name_es = DEFICIENCY_EN.get(did, did.replace('-', ' ')), DEFICIENCY_ES.get(did, did.replace('-', ' '))
         if p >= 0.5:
             title = T(f"The PLA catches the planted {name_en} in {_pe(p)} of {d['n_replications']:,} replications "
-                      f"(amber or red; red in {_pe(p_red)}; 95% interval {_pe(d['ci_low'])} to {_pe(d['ci_high'])})",
+                      f"(amber or red; red in {_pe(p_red)}; 95\u00a0% interval {_pe(d['ci_low'])} to {_pe(d['ci_high'])})",
                       f"El PLA detecta la deficiencia sembrada ({name_es}) en {_p(p)} de {_n(d['n_replications'])} replicaciones "
                       f"(ámbar o rojo; rojo en {_p(p_red)}; intervalo de 95 % {_p(d['ci_low'])} a {_p(d['ci_high'])})")
         else:
             # a miss states the miss rate, then the catch rate it comes from (R2b c14 B1: "misses ... in 0.0%" read as never missing)
             title = T(f"The PLA misses the planted {name_en} in {_pe(1 - p)} of {d['n_replications']:,} replications: it is amber or "
-                      f"red in {_pe(p)} (red in {_pe(p_red)}; 95% interval {_pe(d['ci_low'])} to {_pe(d['ci_high'])})",
+                      f"red in {_pe(p)} (red in {_pe(p_red)}; 95\u00a0% interval {_pe(d['ci_low'])} to {_pe(d['ci_high'])})",
                       f"El PLA no detecta la deficiencia sembrada ({name_es}) en {_p(1 - p)} de {_n(d['n_replications'])} replicaciones: es ámbar "
                       f"o rojo en {_p(p)} (rojo en {_p(p_red)}; intervalo de 95 % {_p(d['ci_low'])} a {_p(d['ci_high'])})")
         f.append({"id": "F-PLA", "severity": sev, "status": status, "evidence": ["market.pla_test"], "title": title})
@@ -263,8 +263,8 @@ def findings(out: dict[str, Any]) -> list[dict[str, Any]]:
     f.append({"id": "F-DESK", "severity": "S3" if desk[0.01]["share_over_limit"] >= 0.05 or desk[0.025]["share_over_limit"] >= 0.05 else "S4",
               "status": "open" if max(desk[0.01]["share_over_limit"], desk[0.025]["share_over_limit"]) >= 0.05 else "accepted",
               "evidence": ["market.desk_backtest"],
-              "title": T(f"The desk exceeds its exception limit in {_pe(desk[0.025]['share_over_limit'])} of the replications at 97.5% "
-                         f"(limit {desk[0.025]['limit_exceptions']}) and {_pe(desk[0.01]['share_over_limit'])} at 99% (limit {desk[0.01]['limit_exceptions']})",
+              "title": T(f"The desk exceeds its exception limit in {_pe(desk[0.025]['share_over_limit'])} of the replications at 97.5\u00a0% "
+                         f"(limit {desk[0.025]['limit_exceptions']}) and {_pe(desk[0.01]['share_over_limit'])} at 99\u00a0% (limit {desk[0.01]['limit_exceptions']})",
                          f"La mesa supera su límite de excepciones en {_p(desk[0.025]['share_over_limit'])} de las replicaciones al 97,5 % "
                          f"(límite {desk[0.025]['limit_exceptions']}) y {_p(desk[0.01]['share_over_limit'])} al 99 % (límite {desk[0.01]['limit_exceptions']})")})
     if "pla_complement" in out:

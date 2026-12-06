@@ -46,9 +46,10 @@ def variant_with_overlay(tables):
     return bake_variant(tables["loans"], tables["fed"], np.datetime64("2010-12-31"), 42, overlays=[ov], min_quarter_at_risk=MIN_QUARTER)
 
 
-def sample_expect(values):
-    """Broad ranges for the sample: the plumbing of the expected-range check, not the real result."""
-    return {k: (-1e18, 1e18) for k in values}
+def declared_only(case_id, expect, values):
+    """What a sample bake does with the expected ranges (BL-122, ruled 2026-11-19, as C02, C10 and C20 do): it records the ranges its case
+    declares for the results it produced and compares none, so no range of the test's own enters a sample bake."""
+    return {k: [float(lo), float(hi)] for k, (lo, hi) in sorted(expect.items()) if k in values}
 
 
 @pytest.fixture(scope="session")
@@ -57,14 +58,14 @@ def sample_bake(tmp_path_factory, tables):
     import pytest as _pt
 
     from pipeline.cases.c06 import _case
-    from pipeline.cases.c06 import build as bd
+    from pipeline.core import expect as expectations
     from pipeline.pipeline import PipelinePaths
 
     out = {}
     mp = _pt.MonkeyPatch()
     mp.setattr(_case, "REPORTING_DATES", SAMPLE_DATES)
     mp.setattr(_case, "DEFAULT_VARIANT", "rd-2020-06")
-    mp.setattr(bd, "EXPECT", {f"coverage@{d}": (0.0, 1.0) for d in SAMPLE_DATES})
+    mp.setattr(expectations, "check", declared_only)  # BL-122: the bake records the case's own declared ranges and compares none
     mp.setattr("pipeline.cases.c06.variant.MIN_QUARTER_DEFAULT", MIN_QUARTER, raising=False)
     mp.setattr(_case, "MIN_QUARTER_AT_RISK", MIN_QUARTER, raising=False)
     try:

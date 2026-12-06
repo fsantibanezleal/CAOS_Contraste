@@ -6,7 +6,7 @@ LightGBM and XGBoost rungs) and reach the engine as arrays.
 """
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 
 from ...model import gbm
+from ...stages import export as unit_export
 from ..c01_ladder import Rung, fit_ladder
 from .data import Frame
 
@@ -26,12 +27,40 @@ def rung_id(rung: str, frame: Frame) -> str:
     return f"{rung}-{frame.name}"
 
 
+CASE_ID = "C20"
+#: the bake-only pair of ``config/unit_pairs.json`` (C20 ``bake_only``, hook ``cases/c20/fits.py``): the PD of each rung on the holdout
+#: against its default labels. The PD arrays never reach an artifact beside their labels (the artifacts ship AUC, Brier and PSI), so the
+#: bake judges them here, on the arrays, with the gate's one function (M15 T3). A PD is a probability: its domain is [0, 1].
+PD_PAIR = {"id": "c20-ladder-pd", "file": "*", "prediction": "pd.<m>", "target": "label", "kind": "binary", "unit": "probability",
+           "domain": [0, 1], "domain_reason": "A probability lies in [0, 1] by definition."}
+
+
+def check_units(name: str, pds: Mapping[str, np.ndarray], labels: np.ndarray) -> dict[str, Any]:
+    """The unit gate on the holdout PDs of a frame's rungs (``rung id -> array``) against its 0/1 default labels, in memory. Raise
+    ``UnitGateError`` on a blocking violation (a non-finite PD, one outside [0, 1] or in the wrong scale); return the verdict."""
+    doc = {"pd": {rid: np.asarray(p, dtype=float) for rid, p in pds.items()}, "label": np.asarray(labels, dtype=float)}
+    return unit_export.judge_pairs(CASE_ID, f"{name} holdout", doc, [PD_PAIR])
+
+
+def judge(label: str, pds: Mapping[str, np.ndarray], labels: np.ndarray) -> None:
+    """Judge PDs that the bake scores against their labels (a refit, a perturbed or shocked input, the planted leak) with ``check_units`` and
+    record the verdict under ``label`` in the manifest's ``bake_only`` section (E0-y F10). A PD that is only an input of an attribution, never
+    scored against a target, is not judged: nothing is predicted there."""
+    unit_export.record_units(CASE_ID, "bake_only", label, check_units(label, pds, labels))
+
+
 def fit_rungs(frame: Frame, seed: int, *, with_xgboost: bool, log: Callable[[str], None] | None = None) -> dict[str, Rung]:
-    """The ladder of ``cases/c01_ladder.py`` on the frame's training slice, calibrated on its calibration slice (TabPFN is not run)."""
+    """The ladder of ``cases/c01_ladder.py`` on the frame's training slice, calibrated on its calibration slice (TabPFN is not run).
+
+    The holdout PDs of the fitted rungs are judged by the unit gate (``check_units``) before the ladder is returned, and the verdict of
+    the frame is recorded for the manifest."""
     Xtr, ytr = frame.part("train")
     Xcal, ycal = frame.part("cal")
-    return fit_ladder(Xtr, ytr, Xcal, ycal, frame.folds, features=frame.features, categorical=frame.categorical, monotone=frame.monotone,
-                      seed=seed, with_xgboost=with_xgboost, with_tabpfn=False, log=log)
+    rungs = fit_ladder(Xtr, ytr, Xcal, ycal, frame.folds, features=frame.features, categorical=frame.categorical, monotone=frame.monotone,
+                       seed=seed, with_xgboost=with_xgboost, with_tabpfn=False, log=log)
+    Xh, yh = frame.part("hold")
+    judge(frame.name, {rid: r.pd(Xh) for rid, r in rungs.items()}, yh)
+    return rungs
 
 
 @dataclass

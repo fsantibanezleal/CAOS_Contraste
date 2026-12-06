@@ -374,6 +374,7 @@ def _forms(text: str) -> dict[str, str]:
     """An engine study text in both languages with the shell's number forms (U16-R4 c27 m5, c26 m4): the English groups a count of
     thousands ("2,000 days"; the engine writes "2000 days"), the Spanish gives a percent its no-break space ("al 5 %")."""
     en = re.sub(r"\b\d{4,}\b", lambda m: tx.number(int(m.group(0)), 0, lang="en"), text)
+    en = re.sub(r"(\d)%", "\\1\u00a0%", en)  # the engine writes "5%": the product's reader text is the shell's form in both languages (ruling 1)
     es = re.sub(r"(\d)%", "\\1\u00a0%", _es(text))
     return _t(en, es)
 

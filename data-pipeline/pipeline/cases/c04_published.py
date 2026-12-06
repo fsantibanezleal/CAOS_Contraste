@@ -68,10 +68,10 @@ IRW_NOT_FROM_P = (FIRST_MATRIX, "jlt")
 #: rounding of the printed entries instead of at the printed digits, and why
 ENTRY_ROUNDING = {
     "W hat": {
-        "en": "built by stressing the matrix with z = 1 and propagating W_ttc one year, under a correlation the paper "
-              "does not state; its printed four-digit entries give 1.0945% against the printed 1.093%, 0.0015 "
+        "en": "built by stressing the matrix with z = 1 and propagating the TTC portfolio one year, under a correlation the paper "
+              "does not state; its printed four-digit entries give 1.0945\u00a0% against the printed 1.093\u00a0%, 0.0015 "
               "percentage points apart, within the 0.0021 that their rounding and the PD's allow",
-        "es": "construido estresando la matriz con z = 1 y propagando W_ttc un año, con una correlación que el "
+        "es": "construido estresando la matriz con z = 1 y propagando la cartera TTC un año, con una correlación que el "
               "artículo no declara; sus entradas impresas de cuatro dígitos dan 1,0945 % frente al 1,093 % impreso, a "
               "0,0015 puntos porcentuales, dentro de los 0,0021 que permiten su redondeo y el de la PD",
     },

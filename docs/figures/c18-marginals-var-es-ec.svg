@@ -92,5 +92,5 @@
   <text class="lb lg" x="237.8" y="406">Expected shortfall</text>
   <rect class="fs2" x="378.6" y="398" width="22" height="9"/>
   <text class="lb lg" x="406.6" y="406">Economic capital</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C18/baseline.json, sha256 a4625043cdf3</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C18/baseline.json, sha256 a85caaf10a34</text>
 </svg>

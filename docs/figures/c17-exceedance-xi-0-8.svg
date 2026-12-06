@@ -115,5 +115,5 @@
   <text class="lb lg" x="102" y="406">Monte Carlo</text>
   <line class="ls1" stroke-width="2" stroke-dasharray="7 4" x1="196.6" y1="402" x2="218.6" y2="402"/>
   <text class="lb lg" x="224.6" y="406">Panjer recursion</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C17/xi-0-8.json, sha256 6037b2e22b88</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C17/xi-0-8.json, sha256 4dd2793830c5</text>
 </svg>

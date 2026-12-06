@@ -5,10 +5,9 @@
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang, type BiText } from '@fasl-work/caos-app-shell';
 import { UPlotChart } from '@fasl-work/caos-app-shell/chart';
 import { LIGHT_TEXT } from '../../lib/policy';
-import { ChartOverTable, alignTo, unionX } from '../c06/format';
+import { ChartOverTable, alignTo, unionX, barTight } from '../c06/format';
 import { Pending } from '../Pending';
 import { noteText } from '../c08/notes';
-import { barMin } from './format';
 import { useCard } from '../c03/U6Shared';
 import { C10TestsTable } from './C10Common';
 import { DENSITY_TITLE, ESTIMATOR_TEXT, LIKELIHOOD_TITLE, MARK_SHORT, cutoffLabel, INTERVAL_TEXT, IRB_CLASS_TEXT, REGIME_TEXT, levelBi, outputsOf, text, type C10Sel } from './selection';
@@ -222,7 +221,8 @@ export function BacktestView({ sel }: { sel: C10Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin={barMin(data.length)}
+          tight
+          chartMin={barTight(data.length)}
           chart={<BarChart title={{ en: 'Evaluation years above each fitted quantile', es: 'Años de evaluación sobre cada cuantil ajustado' }} height="fill" orientation="horizontal" data={data} axis={{ label: { en: 'Number of years', es: 'Número de años' }, format: { digits: 3 } }} />}
         >
           <table className="caos-table ct-wrap-head" data-table="c10-backtest">
@@ -281,7 +281,8 @@ export function IrbView({ sel }: { sel: C10Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin="9rem"
+          tight
+          chartMin={barTight(2)}
           chart={
             <BarChart
               title={{ en: 'Capital per unit of exposure', es: 'Capital por unidad de exposición' }}

@@ -38,7 +38,9 @@ def test_the_case_title_and_question_say_prueba_retrospectiva_in_spanish():
     m = {"title": _case.C11.title, "question": _case.C11.question}
     for k in ("title", "question"):
         assert not ENGLISH_ES.search(m[k]["es"]), m[k]["es"]
-    assert m["title"]["es"].startswith("Pruebas retrospectivas de VaR/ES de mercado")
+    # the title is the question the case answers (1.02.000), and its Spanish says pruebas retrospectivas
+    assert m["title"]["en"] == "Do market VaR and expected shortfall models pass their backtests?"
+    assert m["title"]["es"].endswith("sus pruebas retrospectivas?") and m["title"]["es"].startswith("\u00bfPasan los modelos de VaR")
 
 
 def test_the_scoring_rule_says_pruebas_retrospectivas_in_spanish():

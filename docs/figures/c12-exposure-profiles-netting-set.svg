@@ -192,5 +192,5 @@
   <text class="lb lg" x="264.2" y="406">ENE (undiscounted)</text>
   <line class="ls2" stroke-width="2" stroke-dasharray="2 3" x1="405" y1="402" x2="427" y2="402"/>
   <text class="lb lg" x="433" y="406">PFE 95%</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C12/netting-set.json, sha256 1b6c5e4e50eb</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C12/netting-set.json, sha256 f310d252f53f</text>
 </svg>

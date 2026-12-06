@@ -10591,6 +10591,10 @@
           "rows"
         ],
         "properties": {
+          "rung_id": {
+            "type": "string",
+            "description": "The rung of the ladder whose lifetime curve the rows back-test (C06 E13-R, R4 B46); absent in a document baked before 1.02.000."
+          },
           "rows": {
             "type": "array",
             "items": {
@@ -18390,6 +18394,66 @@
         },
         "description": "The out-of-sample evaluation window, fixed by the SDD (section 5, case C10): 2007-2012. A fit window that overlaps it, or windows swapped, fail the schema."
       },
+      "c10ExceedanceEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "probability",
+          "loss"
+        ],
+        "properties": {
+          "probability": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 1,
+            "description": "The exceedance probability, strictly between 0 and 1."
+          },
+          "loss": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "description": "Money in the `currency` of the enclosing block."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The loss at that probability in the document's currency; null where the rung resolves no quantile (a leading null: the granularity adjustment is negative there, or the importance-sampling weights carry less mass than the probability) or where a sampled rung holds fewer than 30 scenarios at or beyond it (a trailing null, the count in the reason)."
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why the loss is null; required when the loss is null."
+          }
+        },
+        "description": "One entry of a rung's exceedance list.",
+        "oneOf": [
+          {
+            "properties": {
+              "loss": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Money in the `currency` of the enclosing block."
+              }
+            }
+          },
+          {
+            "properties": {
+              "loss": {
+                "type": "null"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "reason"
+            ]
+          }
+        ]
+      },
       "c10Fit": {
         "type": "object",
         "additionalProperties": false,
@@ -19244,9 +19308,18 @@
             },
             "minItems": 8,
             "description": "The density (per unit of money) or the histogram density."
+          },
+          "exceedance": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/c10ExceedanceEntry"
+            },
+            "minItems": 13,
+            "description": "The loss at which the rung's distribution function reaches one minus each probability, for the thirteen probabilities 0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.002, 0.001, 0.0005, 0.0003, 0.0002, 0.0001 in that order; the losses at 0.01 and 0.001 are the VaR at 0.99 and 0.999 of the rung's measures. The entries are leading nulls, then losses, then trailing nulls, never a null between two losses (a producer check, JSON Schema cannot state it); a rung with no loss has no list.",
+            "maxItems": 13
           }
         },
-        "description": "The loss distribution of a rung on a money grid; the three arrays have one length."
+        "description": "The loss distribution of a rung on a money grid; the three arrays have one length. ``exceedance`` is optional (c10-outputs 2.1.0): the loss at thirteen fixed exceedance probabilities, read from the object the rung's VaR is read from, written by the bake that follows the minor step and required by the major step that follows the one re-bake of every case."
       },
       "c10Measure": {
         "type": "object",
@@ -24067,7 +24140,7 @@
             "const": "hw1f"
           },
           "estimator": {
-            "const": "exact AR(1) OLS on the shortest Treasury zero rate (Brigo et al., arXiv 0812.4210, equations 55 to 57)"
+            "const": "exact AR(1) OLS on the 3-month Treasury zero rate, the proxy of the short rate (Brigo et al., arXiv 0812.4210, equations 55 to 57)"
           },
           "proxy_tenor_years": {
             "type": "number",
@@ -24571,7 +24644,7 @@
           "estimator": {
             "anyOf": [
               {
-                "const": "exact AR(1) OLS on the shortest Treasury zero rate (Brigo et al., arXiv 0812.4210, equations 55 to 57)"
+                "const": "exact AR(1) OLS on the 3-month Treasury zero rate, the proxy of the short rate (Brigo et al., arXiv 0812.4210, equations 55 to 57)"
               },
               {
                 "$ref": "#/components/schemas/c12Label"
@@ -47340,7 +47413,7 @@
           },
           "threshold_eur": {
             "const": 20000,
-            "description": "The LDCE statistics are of losses of EUR 20,000 or more."
+            "description": "The LDCE statistics are of losses of 20,000 EUR or more."
           },
           "frequency": {
             "type": "object",
@@ -47366,11 +47439,11 @@
                 "minLength": 1
               }
             },
-            "description": "The median bank's frequency of losses of EUR 20,000 or more per year per EUR billion of consolidated assets."
+            "description": "The median bank's frequency of losses of 20,000 EUR or more per year per EUR billion of consolidated assets."
           },
           "severity_percentiles": {
             "type": "array",
-            "description": "Median across banks of each bank's percentile of the severity (losses of EUR 20,000 or more, Table ILD7), transcribed and locked: the four pairs, each once; the documents carry only the statistics the calibration uses, never a reproduction of the BCBS tables.",
+            "description": "Median across banks of each bank's percentile of the severity (losses of 20,000 EUR or more, Table ILD7), transcribed and locked: the four pairs, each once; the documents carry only the statistics the calibration uses, never a reproduction of the BCBS tables.",
             "minItems": 4,
             "maxItems": 4,
             "uniqueItems": true,
@@ -48361,7 +48434,7 @@
             "minItems": 3,
             "maxItems": 3,
             "uniqueItems": true,
-            "description": "OPE25.7 Table 1, transcribed and locked: 12% to EUR 1bn, 15% from 1bn to 30bn, 18% above.",
+            "description": "OPE25.7 Table 1, transcribed and locked: 12% to 1bn EUR, 15% from 1bn to 30bn, 18% above.",
             "items": {
               "$ref": "#/components/schemas/c17BicBucket",
               "oneOf": [
@@ -62973,7 +63046,7 @@
       },
       "common-case-manifest": {
         "title": "Case manifest",
-        "description": "Catalog row case-manifest 2.0.0: one case (data/derived/manifests/<case>.json): its question, sources, artifacts, the contract-1 reports and what the case reads of other cases (depends_on).",
+        "description": "Catalog row case-manifest 2.2.0: one case (data/derived/manifests/<case>.json): its question, sources, artifacts, the contract-1 reports, the unit gate's verdict (contract.units, optional) and what the case reads of other cases (depends_on).",
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -63054,10 +63127,56 @@
           },
           "contract": {
             "type": "object",
+            "properties": {
+              "units": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "files_checked",
+                  "files_written",
+                  "pairs_checked",
+                  "blocking",
+                  "advisories"
+                ],
+                "properties": {
+                  "files_checked": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "The artifacts with at least one pair judged by the unit gate (an artifact no pair matches is written, not checked)."
+                  },
+                  "files_written": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Every artifact the bake wrote through the gate's door, judged or not: a case judged through its hooks states files_checked 0 beside the files it wrote."
+                  },
+                  "pairs_checked": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "blocking": {
+                    "const": 0,
+                    "description": "A blocking violation stops the bake before a byte is written, so a written artifact records none."
+                  },
+                  "advisories": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/unitAdvisory"
+                    }
+                  },
+                  "withheld": {
+                    "$ref": "#/components/schemas/unitVerdict"
+                  },
+                  "bake_only": {
+                    "$ref": "#/components/schemas/unitVerdict"
+                  }
+                },
+                "description": "The unit gate's verdict (CONTRACT 3, units-gate): the pairs of the written artifacts, and apart the verdicts of the windows whose target is withheld from publication and of the bake-only hooks, never a range, a minimum or a maximum of a series. Optional: a manifest baked before the gate has none."
+              }
+            },
             "additionalProperties": {
               "$ref": "#/components/schemas/common-contract-summary"
             },
-            "description": "The contract-1 report of each source the case read, keyed by source id."
+            "description": "The contract-1 report of each source the case read, keyed by source id; the key units is the unit gate's verdict."
           },
           "expect": {
             "type": "object",
@@ -70451,6 +70570,61 @@
           "es": {
             "type": "string",
             "minLength": 1
+          }
+        }
+      },
+      "unitAdvisory": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "class",
+          "pair",
+          "method",
+          "file"
+        ],
+        "properties": {
+          "class": {
+            "enum": [
+              "degenerate_constant_prediction",
+              "method_without_prediction",
+              "missing_prediction"
+            ]
+          },
+          "pair": {
+            "type": "string"
+          },
+          "method": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "file": {
+            "type": "string"
+          }
+        }
+      },
+      "unitVerdict": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pairs_checked",
+          "blocking",
+          "advisories"
+        ],
+        "properties": {
+          "pairs_checked": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "blocking": {
+            "const": 0
+          },
+          "advisories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/unitAdvisory"
+            }
           }
         }
       },

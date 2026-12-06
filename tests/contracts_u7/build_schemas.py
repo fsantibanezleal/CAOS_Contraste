@@ -195,12 +195,31 @@ def c10_defs() -> dict:
        "check, JSON Schema cannot compare fields). A rung that defines no ES (the granularity adjustment) has es null and the "
        "reason.")
     one_of(d["c10Measure"], {"es": MONEY, "es_reason": {"type": "null"}}, {"es": {"type": "null"}, "es_reason": S(minLength=1)})
+    d["c10ExceedanceEntry"] = Ob({
+        "probability": N("The exceedance probability, strictly between 0 and 1.", exclusiveMinimum=0, exclusiveMaximum=1),
+        "loss": nullable(MONEY, "The loss at that probability in the document's currency; null where the rung resolves no quantile (a leading "
+                                "null: the granularity adjustment is negative there, or the importance-sampling weights carry less mass than "
+                                "the probability) or where a sampled rung holds fewer than 30 scenarios at or beyond it (a trailing null, "
+                                "the count in the reason)."),
+        "reason": S("Why the loss is null; required when the loss is null.", minLength=1),
+    }, "One entry of a rung's exceedance list.")
+    d["c10ExceedanceEntry"]["required"] = ["probability", "loss"]
+    one_of(d["c10ExceedanceEntry"], {"loss": MONEY}, {"loss": {"type": "null"}, "reason": S(minLength=1)})
+    d["c10ExceedanceEntry"]["oneOf"][1]["required"] = ["reason"]
     d["c10LossCurve"] = Ob({
         "currency": CUR,
         "loss": A(MONEY, 8, "Portfolio loss in money, strictly increasing."),
         "cdf": A(UNIT, 8, "The distribution function of the loss, nondecreasing."),
         "density": A(N(minimum=0), 8, "The density (per unit of money) or the histogram density."),
-    }, "The loss distribution of a rung on a money grid; the three arrays have one length.")
+    }, "The loss distribution of a rung on a money grid; the three arrays have one length. ``exceedance`` is optional (c10-outputs "
+       "2.1.0): the loss at thirteen fixed exceedance probabilities, read from the object the rung's VaR is read from, written "
+       "by the bake that follows the minor step and required by the major step that follows the one re-bake of every case.")
+    d["c10LossCurve"]["properties"]["exceedance"] = A(R("c10ExceedanceEntry"), 13, (
+        "The loss at which the rung's distribution function reaches one minus each probability, for the thirteen probabilities "
+        "0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.002, 0.001, 0.0005, 0.0003, 0.0002, 0.0001 in that order; the losses at 0.01 and "
+        "0.001 are the VaR at 0.99 and 0.999 of the rung's measures. The entries are leading nulls, then losses, then trailing nulls, "
+        "never a null between two losses (a producer check, JSON Schema cannot state it); a rung with no loss has no list."))
+    d["c10LossCurve"]["properties"]["exceedance"]["maxItems"] = 13
     d["c10Rung"] = Ob({
         "id": E(*RUNG_IDS),
         "rung": E("C1", "C2", "C3", "C4", "C5", "C6"),

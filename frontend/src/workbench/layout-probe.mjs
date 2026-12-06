@@ -93,7 +93,7 @@ const settleMs = 900;
 
 /** The boxes layout.ts marks (layout.ts SCROLL_BOXES; a vitest holds the two lists equal). */
 export const BOXES =
-  '.ct-stack-table, .ct-stack-rest, .ct-stack-fill, .ct-scroll, .ct-fade-scroll, .ct-panels-fill, .ct-c20-bars, .ct-stack[data-block="finding-evidence"], .caos-plot.fill > .caos-plot-note, [data-scroll-box]';
+  '.ct-stack-table, .ct-stack-rest, .ct-stack-fill, .ct-scroll, .ct-fade-scroll, .ct-panels-fill, .ct-c20-bars, .ct-stack[data-block="finding-evidence"], .ct-stack[data-stack-flow], .caos-plot.fill > .caos-plot-note, [data-scroll-box]';
 
 /** The opacity of a band drawn as `linear-gradient(transparent, surface <stop>%)` of `h` px at `y` px under its top. */
 export function bandOpacity(y, h, stop) {

@@ -21,7 +21,6 @@ import { SeverityStatusBars, AppetiteSection } from './governance/RegisterView';
 import { ReportDocument } from './governance/ReportView';
 import { BatteryView } from './ValidationViews';
 import { Table } from '../pages/U6Sections';
-import { findingsSize } from '../pages/methodology/governance';
 import * as Benchmark from '../pages/Benchmark';
 import * as Figures from '../architecture/figures';
 
@@ -195,16 +194,17 @@ describe('VS-10: the Benchmark robustness chart has a table of its variants', ()
   });
 });
 
-describe('VS-11: the methodology prose counts the register as the register does', () => {
-  const findings = json<{ counts: { total: number; by_case: unknown[] } }>('../../../data/derived/governance/findings.json');
-  it('states the total rows and the cases of findings.json, in both languages, read from the document', () => {
+describe('VS-11: the methodology prose never counts the register differently from the register', () => {
+  it('writes no count of finding rows: neither a literal that goes stale nor a number that arrives after the page is shown', () => {
     const src = text('../pages/methodology/governance.tsx');
     expect(src).not.toMatch(/447/);
-    // the sentence is computed from the governance document since the third fix unit of the capture reviews (R4 P25, P26): a
-    // count written in the source went stale once, so the source holds none and the sentence is the document's
+    // a count written in the source went stale once (R4 P25, P26), and a count read from the governance document changed the sentence
+    // when the document arrived, which the measured gate caught on the live site (BL-152): the prose states none, and the register's
+    // size is shown where the register is
     expect(src).not.toMatch(/\d{2,} (finding rows|filas de hallazgos)/);
-    expect(findingsSize(findings.counts, 'en')).toBe(`${findings.counts.total} finding rows in ${findings.counts.by_case.length} cases`);
-    expect(findingsSize(findings.counts, 'es')).toBe(`${findings.counts.total} filas de hallazgos en ${findings.counts.by_case.length} casos`);
+    expect(src).not.toMatch(/useGovernance|findingsSize/);
+    expect(src).toContain('the finding rows of every case and their views already use it');
+    expect(src).toContain('las filas de hallazgos de cada caso y sus vistas ya la usan');
   });
 });
 

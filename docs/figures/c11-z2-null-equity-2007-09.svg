@@ -114,5 +114,5 @@
   <text class="lb lg" x="413.2" y="406">5% critical value</text>
   <line class="rf" style="stroke-dasharray: 1.5 3" x1="74" y1="420" x2="96" y2="420"/>
   <text class="lb lg" x="102" y="424">0.01% critical value</text>
-  <text class="cp" x="74" y="461">Source: data/derived/C11/equity-2007-09.json, sha256 a25be04cb885</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C11/equity-2007-09.json, sha256 96a9cdf790a5</text>
 </svg>

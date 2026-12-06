@@ -2,7 +2,7 @@
 
 Every table is generated from the committed artifacts of case C12 (``data/derived/C12``) and of the regulatory calculators
 (``data/derived/regulatory/calculators.json``); the rows of the table of the other regulatory calculators are calls of the pinned
-engine ``riskvalidation`` 1.1.0, next to the reference value its documentation prints (``docs/regulatory/u9`` and ``docs/oprisk``
+engine ``riskvalidation`` 1.5.1, next to the reference value its documentation prints (``docs/regulatory/u9`` and ``docs/oprisk``
 of the engine repository, quoted in the table). The numbers the prose quotes are written as macros to ``tables/ccr-numbers.tex``
 (``\\ccr<Name>``), so that no number of the chapter is typed by hand.
 

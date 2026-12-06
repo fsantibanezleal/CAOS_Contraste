@@ -41,10 +41,17 @@ def fit_2008(tables, cohort_2008):
     return fit.fit_window(tables["loans"], windows.training_window(cohort_2008), SEED)
 
 
+def declared_only(case_id, expect, values):
+    """What a sample bake does with the expected ranges (BL-122, ruled 2026-11-19, as C02, C10 and C20 do): it records the ranges its case
+    declares for the results it produced and compares none, so no range of the test's own enters a sample bake."""
+    return {k: [float(lo), float(hi)] for k, (lo, hi) in sorted(expect.items()) if k in values}
+
+
 @pytest.fixture(scope="session")
 def sample_bake(tmp_path_factory):
     """Two bakes of the case on the sample, one cohort (a ladder fit takes about half a minute), into two output roots (the seed the same)."""
     from pipeline.cases.c03 import _case, windows
+    from pipeline.core import expect as expectations
     from pipeline.pipeline import PipelinePaths
 
     out = {}
@@ -52,7 +59,7 @@ def sample_bake(tmp_path_factory):
     cohorts = tuple(c for c in windows.COHORTS if c.id in SAMPLE_COHORTS)
     mp.setattr(_case, "COHORTS", cohorts)
     mp.setattr(_case, "DEFAULT_VARIANT", cohorts[-1].id)
-    mp.setattr(_case, "EXPECT", {f"observed_5y_pd@{c.id}": (0.0, 1.0) for c in cohorts})
+    mp.setattr(expectations, "check", declared_only)  # BL-122: the bake records the case's own declared ranges and compares none
     try:
         for name in ("a", "b"):
             root = tmp_path_factory.mktemp(f"bake-{name}")

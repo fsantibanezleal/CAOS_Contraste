@@ -4,7 +4,7 @@
 // with its reason, never a zero.
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang, type BiText, type ShellColorToken } from '@fasl-work/caos-app-shell';
 import { UPlotChart } from '@fasl-work/caos-app-shell/chart';
-import { ChartOverTable, MaybeNumber, unionX } from '../c06/format';
+import { ChartOverTable, MaybeNumber, unionX, barTight } from '../c06/format';
 import { Pending } from '../Pending';
 import { p2, useCard, type Bi } from './U6Shared';
 import { outputsOf, type C03Sel } from './selection';
@@ -122,7 +122,7 @@ export function FiveYearView({ sel }: { sel: C03Sel | null }) {
           es: 'El objetivo es el castigo dentro de 60 meses desde la aprobación, y una cosecha se lee solo en su marca de 5 años: antes de esa fecha la PD observada no está disponible, y su razón dice cuándo cae la marca. La predicha es la PD del modelo a 60 meses.',
         }}
       >
-        <ChartOverTable
+        <ChartOverTable tight chartMin={barTight(data.length)}
           chart={<BarChart title={{ en: 'Five-year PD by vintage', es: 'PD a cinco años por cosecha' }} height="fill" orientation="horizontal" data={data} axis={{ label: { en: 'PD at 60 months', es: 'PD a 60 meses' }, format: { percent: true, decimals: 1 } }} />}
         >
           <table className="caos-table ct-wrap-head" data-table="five-year-mark">
@@ -192,7 +192,7 @@ export function StabilityView({ sel }: { sel: C03Sel | null }) {
         {...card}
         note={s.psi_note}
       >
-        <ChartOverTable
+        <ChartOverTable tight chartMin={barTight(s.rows.length)}
           chart={
             <BarChart
               title={{ en: 'Population stability index by vintage', es: 'Índice de estabilidad poblacional por cosecha' }}

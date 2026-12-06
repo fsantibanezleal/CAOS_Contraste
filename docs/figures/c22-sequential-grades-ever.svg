@@ -113,5 +113,5 @@
   <text class="lb lg" x="102" y="442">Chi-square across grades, read once at year 10</text>
   <line class="rf" x1="427.6" y1="438" x2="449.6" y2="438"/>
   <text class="lb lg" x="455.6" y="442">Level of the monitors</text>
-  <text class="cp" x="74" y="479">Source: data/derived/C22/other-families.json, sha256 c9e282c0b9bc</text>
+  <text class="cp" x="74" y="479">Source: data/derived/C22/other-families.json, sha256 bee894dd5752</text>
 </svg>

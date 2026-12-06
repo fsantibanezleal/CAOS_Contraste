@@ -14,9 +14,17 @@ import numpy as np
 from riskvalidation.market import frtb
 from scipy import stats
 
+from ...stages import export as unit_export
 from . import generator, params
 
 ZONES = ("green", "amber", "red")
+CASE_ID = "C13"
+#: the bake-only pair of ``config/unit_pairs.json`` (C13 ``bake_only``, hook ``cases/c13/measure.py``): the desk VaR forecast of each
+#: replication, one prediction per tail level (the method id of the map walk), against that replication's own daily loss. The forecast
+#: never reaches an artifact beside its target, so the bake judges it here, on the arrays, with the gate's one function (M15 T3).
+VAR_PAIR = {"id": "c13-desk-var", "file": "*", "prediction": "var.<m>", "target": "loss", "kind": "series",
+            "unit": "decimal of desk notional (loss, positive)",
+            "reason": "The desk VaR forecast per replication exists only inside the bake; the artifact ships the P&L series and the zone counts."}
 BEST_KS = 0.0            # a KS of 0 never decides a zone, so the zone of (spearman, 0) is the Spearman-only zone
 BEST_SPEARMAN = 1.0      # and the zone of (1, ks) is the KS-only zone
 
@@ -73,14 +81,24 @@ class Measurement:
         return {"none": None, "spearman": self.n_spearman_flagged, "ks": self.n_ks_flagged, "either": self.n_either_flagged}[intended]
 
 
+def check_units(rep: generator.Replication) -> dict[str, Any]:
+    """The unit gate on one replication, in memory: the desk VaR of each tail level against the replication's own loss
+    (``VAR_PAIR``). Raise ``UnitGateError`` on a blocking violation (a non-finite VaR, one in the wrong unit); return the verdict."""
+    doc = {"var": {f"{a:g}": rep.var[a] for a in sorted(rep.var)}, "loss": rep.loss}
+    return unit_export.judge_pairs(CASE_ID, f"{rep.deficiency} replication {rep.index}", doc, [VAR_PAIR])
+
+
 def measure(did: str, case_seed: int, n: int) -> Measurement:
-    """Replications ``0..n-1`` of ``did`` for the bake with case seed ``case_seed``, through the engine."""
+    """Replications ``0..n-1`` of ``did`` for the bake with case seed ``case_seed``, through the engine; each replication's desk VaR is
+    judged by the unit gate (``check_units``) and the verdict of the variant is recorded for the manifest."""
     sp, ks = np.empty(n), np.empty(n)
     zone, z_sp, z_ks = [], [], []
     exc = {a: np.empty(n, dtype=np.int64) for a in params.ALPHAS}
     hpl, rtpl = np.empty((n, params.WINDOW_DAYS)), np.empty((n, params.WINDOW_DAYS))
+    verdicts = []
     for i in range(n):
         rep = generator.replicate(did, i, case_seed)
+        verdicts.append(check_units(rep))
         sp[i], ks[i] = frtb.pla_spearman(rep.hpl, rep.rtpl), frtb.pla_ks(rep.hpl, rep.rtpl)
         zone.append(frtb.pla_zone(float(sp[i]), float(ks[i])))
         z_sp.append(frtb.pla_zone(float(sp[i]), BEST_KS))
@@ -88,6 +106,7 @@ def measure(did: str, case_seed: int, n: int) -> Measurement:
         for a in params.ALPHAS:
             exc[a][i] = frtb.desk_exceptions(rep.loss, rep.var[a])
         hpl[i], rtpl[i] = rep.hpl, rep.rtpl
+    unit_export.record_units(CASE_ID, "bake_only", did, unit_export.merge_verdicts(verdicts))
     return Measurement(did, case_seed, n, sp, ks, zone, z_sp, z_ks, exc, hpl.ravel(), rtpl.ravel())
 
 

@@ -1,4 +1,4 @@
-// The executive view of Contraste (CAOS_MANAGE conventions/problem-context-first.md, BL-073, schema 2.0.0): its data is valid against
+// The executive view of Contraste (CAOS_MANAGE conventions/problem-context-first.md, BL-073, schema 2.1.0): its data is valid against
 // the shell's rules and its three illustrations meet the standard the shell's gate measures in the page.
 import { readFileSync } from 'node:fs';
 import { EXECUTIVE_SCHEMA_VERSION, FLIP_LIMITS, FOUR_CS, validateExecutive } from '@fasl-work/caos-app-shell';
@@ -115,8 +115,8 @@ describe('the animated illustrations (shell 0.14.0, G17)', () => {
 });
 
 describe('the Contraste executive view', () => {
-  it('the data is valid against the shell schema 2.0.0 and the 4 CS are present in order', () => {
-    expect(EXECUTIVE_SCHEMA_VERSION).toBe('2.0.0');
+  it('the data is valid against the shell schema 2.1.0 and the 4 CS are present in order', () => {
+    expect(EXECUTIVE_SCHEMA_VERSION).toBe('2.1.0');
     expect(validateExecutive(executive)).toEqual([]);
     expect(executive.proposal.four_cs.map((c) => c.c.en)).toEqual(FOUR_CS.map((c) => c.name.en));
   });

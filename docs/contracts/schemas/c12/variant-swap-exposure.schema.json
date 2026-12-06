@@ -615,7 +615,7 @@
           "const": "hw1f"
         },
         "estimator": {
-          "const": "exact AR(1) OLS on the shortest Treasury zero rate (Brigo et al., arXiv 0812.4210, equations 55 to 57)"
+          "const": "exact AR(1) OLS on the 3-month Treasury zero rate, the proxy of the short rate (Brigo et al., arXiv 0812.4210, equations 55 to 57)"
         },
         "proxy_tenor_years": {
           "type": "number",

@@ -5,7 +5,7 @@
 // its reason.
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang, type BiText } from '@fasl-work/caos-app-shell';
 import { UPlotChart } from '@fasl-work/caos-app-shell/chart';
-import { ChartOverTable, MaybeNumber } from '../c06/format';
+import { ChartOverTable, MaybeNumber, barTight } from '../c06/format';
 import { useCard } from '../c03/U6Shared';
 import { Pending } from '../Pending';
 import { BASE_ORDER, BASE_TEXT, baseOf, outputsOf, reverseOf, survivalDay, survivalText, text, type C16Sel, type C16Survival } from './selection';
@@ -259,7 +259,8 @@ export function ReverseBasesView({ sel }: { sel: C16Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin="12rem"
+          tight
+          chartMin={barTight(bases.length)}
           chart={
             <BarChart
               title={{ en: 'Solved multiplier by base scenario', es: 'Multiplicador resuelto por escenario base' }}

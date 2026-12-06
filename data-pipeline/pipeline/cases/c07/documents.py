@@ -147,7 +147,7 @@ def variant_outputs(book: Book, ev: dict[str, Any], base_ev: dict[str, Any], ove
         "by_segment": [{"segment_id": s, "provision": b1_seg[s], "coverage_rate": b1_seg[s] / gross[s]} for s in SEG_IDS],
         "by_category": _b1_categories(book, ev), "status": "statutory-chile-loans",
         "unallocated_lines": [{"id": "minimum-top-up", "kind": "minimum-top-up", "amount": top_up, "label": T(
-            "Top-up to the 0.50% minimum on the individually assessed normal portfolio",
+            "Top-up to the 0.50\u00a0% minimum on the individually assessed normal portfolio",
             "Complemento al mínimo de 0,50 % de la cartera normal de evaluación individual")}]}
     # --- IFRS 9
     ecl_acc = ifrs9.account_ecl(ifr)
@@ -279,24 +279,24 @@ def findings(out: dict[str, Any], rows: list[dict[str, Any]], model_ids: dict[st
     byt = {(r["test_id"]): r for r in rows if r["segment"] is None}
     f: list[dict[str, Any]] = [{
         "id": "F-GAP", "severity": sev, "status": "open", "evidence": [f"ifrs9.scenario_sensitivity@{mid}"],
-        "title": T(f"On one portfolio the IFRS 9 total is {ratio:.0%} of the CMF B-1 total (gap {(f9 - b1t) / 1e9:,.1f} CLP bn) and "
-                   f"BdE Annex 9 is {bd / b1t:.0%}",
+        "title": T(f"On one portfolio the IFRS 9 total is {tx.percent(ratio, 0, lang='en')} of the CMF B-1 total (gap {(f9 - b1t) / 1e9:,.1f} CLP bn) and "
+                   f"BdE Annex 9 is {tx.percent(bd / b1t, 0, lang='en')}",
                    f"Sobre una misma cartera el total IFRS 9 es {tx.percent(ratio, 0, lang='es')} del total CMF B-1 "
                    f"(brecha {tx.number((f9 - b1t) / 1e9, 1, lang='es')} mil millones CLP) "
                    f"y el Anejo 9 del BdE es {tx.percent(bd / b1t, 0, lang='es')}")}]
     nl = byt["ifrs9.scenario_sensitivity"]
     f.append({"id": "F-NONLINEARITY", "severity": "S3" if nl["light"] == "green" else "S2", "status": "open",
               "evidence": [f"ifrs9.scenario_sensitivity@{mid}"],
-              "title": T(f"The weighted ECL exceeds the ECL at the mean scenario path by {nl['metric']:.1%}",
+              "title": T(f"The weighted ECL exceeds the ECL at the mean scenario path by {tx.percent(nl['metric'], 1, lang='en')}",
                          f"La PCE ponderada supera a la PCE en la trayectoria media de escenarios en {tx.percent(nl['metric'], 1, lang='es')}")})
     ov = byt["ifrs9.overlay_diagnostics"]
     f.append({"id": "F-OVERLAY", "severity": "S4" if ov["light"] == "green" else "S3", "status": "accepted" if ov["light"] == "green" else "open",
               "evidence": [f"ifrs9.overlay_diagnostics@{mid}"],
-              "title": T(f"Overlays are {ov['metric']:.2%} of the IFRS 9 allowance, each a separate line",
+              "title": T(f"Overlays are {tx.percent(ov['metric'], 2, lang='en')} of the IFRS 9 allowance, each a separate line",
                          f"Los ajustes posmodelo son {tx.percent(ov['metric'], 2, lang='es')} de la provisión IFRS 9, cada uno en una línea separada")})
     mc = out["b1_detail"]["minimum_check"]
     f.append({"id": "F-MINIMUM", "severity": "S4", "status": "accepted", "evidence": ["design:b1-minimum-normal-individual"],
-              "title": T("The 0.50% minimum on the individually assessed normal portfolio is "
+              "title": T("The 0.50\u00a0% minimum on the individually assessed normal portfolio is "
                          + ("binding" if mc["binding"] else "not binding") + f" (top-up {mc['top_up'] / 1e6:,.1f} CLP million)",
                          "El mínimo de 0,50 % de la cartera normal de evaluación individual "
                          + ("es vinculante" if mc["binding"] else "no es vinculante") + f" (complemento {tx.number(mc['top_up'] / 1e6, 1, lang='es')} millones CLP)")})
@@ -311,7 +311,7 @@ def findings(out: dict[str, Any], rows: list[dict[str, Any]], model_ids: dict[st
         f.append({"id": "F-SICR", "severity": "S3" if sc_["light"] == "amber" else "S2", "status": "open",
                   "evidence": [f"ifrs9.sicr_effectiveness@{mid}"],
                   "title": T(f"Stage 2 defaults {sc_['metric']:.1f} times as often as Stage 1 in the generator's realised outcomes, but "
-                             f"{sc_['extras']['share_stage3_direct_from_stage1']:.0%} of Stage 3 entries come directly from Stage 1 ({sc_['light']})",
+                             f"{tx.percent(sc_['extras']['share_stage3_direct_from_stage1'], 0, lang='en')} of Stage 3 entries come directly from Stage 1 ({sc_['light']})",
                              f"La Etapa 2 incumple {tx.number(sc_['metric'], 1, lang='es')} veces más que la Etapa 1 en los resultados realizados del generador, pero "
                              f"el {tx.percent(sc_['extras']['share_stage3_direct_from_stage1'], 0, lang='es')} de las entradas a Etapa 3 viene directo de la Etapa 1 "
                              f"({tx.light(sc_['light'], 'es')})")})
@@ -525,8 +525,8 @@ ASSUMPTIONS = {
     "flow_factor": "assumption of the case: the annual default rate is half the 90-day stock ratio",
     "tiers": "assumption of the case: one high-risk tier per portfolio (LTV above 80 per cent, arrears in the system, no guarantee, "
              "categories A5 to B4), its share solved so that the B-1 provision index equals the CMF index",
-    "eir": "assumption of the case, order of magnitude only: mortgages 8%, consumer instalment 20%, cards 30%, commercial group 12%, "
-           "individual 8%",
+    "eir": "assumption of the case, order of magnitude only: mortgages 8\u00a0%, consumer instalment 20\u00a0%, cards 30\u00a0%, commercial group 12\u00a0%, "
+           "individual 8\u00a0%",
     "asset_correlation": "assumption of the case in the ranges of Basel CRE31: mortgages 0.15, consumer instalment 0.10, cards 0.04, "
                          "commercial group 0.12, individual 0.20",
     "recoveries": "assumption of the case: recovered share = 80 per cent of the collateral appraisal plus a case-specific extra; "

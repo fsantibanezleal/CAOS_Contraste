@@ -6,11 +6,11 @@ import { Fragment } from 'react';
 import { loadAllVariants, useArtifact } from '../../api/artifacts';
 import type { VariantArtifact } from '../../lib/contract.types';
 import { FindingsCard, FixtureNotice } from '../c06/C06Common';
-import { ChartOverTable } from '../c06/format';
+import { ChartOverTable, barTight } from '../c06/format';
 import { Pending } from '../Pending';
 import { rangeText, truthText } from '../c08/words';
 import { LiveReadout, useCard, type Bi } from '../c03/U6Shared';
-import { ConventionLine, rowsMin } from '../c11/MarketCommon';
+import { ConventionLine } from '../c11/MarketCommon';
 import { DEFICIENCY_TEXT, GENERATOR_TEXT, INTENDED_TEXT, PARAMETER_TEXT, UNIT_TEXT, parameterText, STATISTIC_TEXT, ZONE_TEXT, fitOf, levelLabel, outputsOf, seedText, text, type C13Outputs, type C13Sel } from './selection';
 
 const count = (v: number, lang: 'en' | 'es') => formatNumber(v, lang, { decimals: 0 });
@@ -104,7 +104,8 @@ export function C13VariantsTable({ variants, onPick, current }: { variants: Arra
       }}
     >
       <ChartOverTable
-        chartMin={rowsMin(variants.length)}
+        tight
+        chartMin={barTight(variants.length)}
         chart={
           <BarChart
             title={{ en: 'Replications where the PLA zone is amber or red', es: 'Replicaciones donde la zona PLA es ámbar o roja' }}

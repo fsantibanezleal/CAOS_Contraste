@@ -49,6 +49,7 @@ export function seriesStyle(i: number): { color: ShellColorToken; dash?: number[
   return { color: PALETTE[i % PALETTE.length], dash: i >= PALETTE.length ? [10, 3, 2, 3] : undefined };
 }
 
+export { ruleWords, splitRateId } from '../names/ruleWords';
 export const rule = (level: number) => `p<${level}`;
 
 /** The engine's documented excess of a simulation (a size above its bound that the engine's own page states), or null:

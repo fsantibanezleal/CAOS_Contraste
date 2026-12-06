@@ -101,5 +101,5 @@
   <text class="lb lg" x="102" y="437">Nominal level</text>
   <line class="rf" style="stroke-dasharray: 9 3" x1="209.8" y1="433" x2="231.8" y2="433"/>
   <text class="lb lg" x="237.8" y="437">Criterion for the existing treatments (below)</text>
-  <text class="cp" x="74" y="474">Source: data/derived/C04/withdrawals.json, sha256 0cff3655d95e</text>
+  <text class="cp" x="74" y="474">Source: data/derived/C04/withdrawals.json, sha256 635830008d40</text>
 </svg>

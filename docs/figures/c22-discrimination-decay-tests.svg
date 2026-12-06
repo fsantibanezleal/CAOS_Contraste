@@ -106,5 +106,5 @@
   <text class="lb lg" x="303.8" y="406">DeLong</text>
   <line class="rf" x1="365.4" y1="402" x2="387.4" y2="402"/>
   <text class="lb lg" x="393.4" y="406">Nominal level 0.05</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C22/discrimination-decay.json, sha256 def90270984e</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C22/discrimination-decay.json, sha256 35dea09464db</text>
 </svg>

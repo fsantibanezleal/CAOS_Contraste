@@ -107,9 +107,9 @@
   <text class="lb lg" x="389.6" y="419">Method of moments, bootstrap interval</text>
   <rect class="fs2" x="74" y="429" width="22" height="9"/>
   <text class="lb lg" x="102" y="437">IRB correlation of the class</text>
-  <text class="cp" x="74" y="474">Source: data/derived/C10/commercial-industrial.json, sha256 aabcddf9a72d</text>
-  <text class="cp" x="74" y="488">Source: data/derived/C10/commercial-real-estate.json, sha256 acfddb005e27</text>
-  <text class="cp" x="74" y="502">Source: data/derived/C10/residential.json, sha256 a4d83a97e719</text>
-  <text class="cp" x="74" y="516">Source: data/derived/C10/credit-cards.json, sha256 77a17e7c0baf</text>
-  <text class="cp" x="74" y="530">Source: data/derived/C10/other-consumer.json, sha256 fa95cf4f8fa4</text>
+  <text class="cp" x="74" y="474">Source: data/derived/C10/commercial-industrial.json, sha256 4f04ee427d4e</text>
+  <text class="cp" x="74" y="488">Source: data/derived/C10/commercial-real-estate.json, sha256 feba002c4f8b</text>
+  <text class="cp" x="74" y="502">Source: data/derived/C10/residential.json, sha256 738177e6109e</text>
+  <text class="cp" x="74" y="516">Source: data/derived/C10/credit-cards.json, sha256 0a98b11260de</text>
+  <text class="cp" x="74" y="530">Source: data/derived/C10/other-consumer.json, sha256 294f1e93e49d</text>
 </svg>

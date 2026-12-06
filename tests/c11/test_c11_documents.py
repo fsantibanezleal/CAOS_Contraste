@@ -15,22 +15,29 @@ from riskvalidation.validation import market as rv_val
 from pipeline.cases.c11 import bake as _case, documents as docs
 from pipeline.cases.c11.constants import WINDOWS
 from pipeline.cases.c11.forecast import SPEC_BY_ID, Hyper
-from pipeline.core import red_findings
+from pipeline.core import expect as expectations, red_findings
 from pipeline.core.schemas import validate_document
 from producer_checks import GATES, c11_models_violations, c11_variant_violations
 
 ROOT = Path(__file__).resolve().parents[2]
 COMMITTED = ROOT / "data" / "derived"
 CHEAP = ("hs-250", "awhs", "dn-rolling", "cf-rolling", "ewma", "garch-t", "fhs", "evt-mf")
-BROAD = {f"n_forecast_days@{w.window_id}": (1.0, 1000.0) for w in WINDOWS}
 DRAWS = dict(mc_draws=200, z2_draws=300)
+
+
+def declared_only(case_id, expect, values):
+    """What a sample bake does with the expected ranges (BL-122, ruled 2026-11-19, as C02, C10 and C20 do): it records the ranges its case
+    declares for the results it produced and compares none, so no range of the test's own enters a sample bake."""
+    return {k: [float(lo), float(hi)] for k, (lo, hi) in sorted(expect.items()) if k in values}
 
 
 def _bake(tmp_path, series, tiny, name, **kw):
     out = tmp_path / name
-    args = dict(hp=tiny, model_ids=CHEAP, series=series, expect=BROAD, evidence_dir=None, limit=30, workers=1, **DRAWS)
+    args = dict(hp=tiny, model_ids=CHEAP, series=series, evidence_dir=None, limit=30, workers=1, **DRAWS)
     args.update(kw)
-    return out, _case.bake_all(out, tmp_path, tmp_path / f"cache-{name}", **args)
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(expectations, "check", declared_only)  # BL-122: the bake records the case's own declared ranges and compares none
+        return out, _case.bake_all(out, tmp_path, tmp_path / f"cache-{name}", **args)
 
 
 @pytest.fixture(scope="module")
@@ -287,3 +294,13 @@ def test_adversarial_no_spanish_string_writes_a_decimal_with_a_point(mini):
         assert decimal_point_findings(d) == []
     assert decimal_point_findings({"title": {"en": "lambda 0.94", "es": "lambda 0.94"}}) == ["lambda 0.94"]    # the planted defect is found
     assert decimal_point_findings({"title": {"en": "lambda 0.94", "es": "lambda 0,94"}}) == []
+
+
+def test_a_full_bake_whose_window_has_no_conformal_block_is_refused_with_the_window_named(tmp_path, series, tiny, monkeypatch):
+    """E0-z G2: the conformal pairs of the unit gate declare that a PARTIAL bake may write ``outputs.conformal`` null; a full bake (every
+    window, the wrapped models among its models) always builds the block, so a window without it is a defect the bake refuses. Planted by
+    making the wrapped runs absent in a bake that is full in the case's own sense."""
+    monkeypatch.setattr(_case.cf, "wrap_windows", lambda jobs, *a, **k: {wid: {} for wid in jobs})
+    with pytest.raises(RuntimeError, match="full bake") as raised:
+        _bake(tmp_path, series, tiny, "no-wrap")
+    assert f"window {WINDOWS[0].window_id!r}" in str(raised.value) and "outputs.conformal" in str(raised.value)

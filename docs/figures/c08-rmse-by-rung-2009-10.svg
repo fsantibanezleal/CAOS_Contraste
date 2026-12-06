@@ -88,5 +88,5 @@
   </g>
   <rect class="fs0" x="74" y="487" width="22" height="9"/>
   <text class="lb lg" x="102" y="495">RMSE on the cohort</text>
-  <text class="cp" x="74" y="532">Source: data/derived/C08/dc-2009-10.json, sha256 32030df2acfa</text>
+  <text class="cp" x="74" y="532">Source: data/derived/C08/dc-2009-10.json, sha256 cf89dee3496a</text>
 </svg>

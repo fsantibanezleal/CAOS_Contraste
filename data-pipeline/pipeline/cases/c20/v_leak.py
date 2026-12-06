@@ -96,11 +96,14 @@ def build(frame: Frame, rungs: dict[str, Any], seed: int) -> dict[str, Any]:
     feats = (*frame.features, LEAK)
     mid_leaky = f"P4-lightgbm-{frame.name}-planted-leak"
     mid_clean = fits.rung_id("P4-lightgbm", frame)
-    dev_auc = ops.auc_brier(leaky.pd(Xh), yh)[0]
+    p_dev = leaky.pd(Xh)
+    dev_auc = ops.auc_brier(p_dev, yh)[0]
     permuted = Xh.copy()
     permuted[LEAK] = np.random.default_rng([seed, 4]).permutation(permuted[LEAK].to_numpy())
     p_dec = leaky.pd(permuted)
     dec_auc = ops.auc_brier(p_dec, yh)[0]
+    # the leaky rung's PDs, with the leaking column intact and permuted, are scored against the holdout labels: judged by the unit gate (E0-y F10)
+    fits.judge(f"{frame.name} planted-leak", {mid_leaky: p_dev, f"{mid_leaky}-decision-time": p_dec}, yh)
     # the screens
     ids = frame.X["id"].astype(str).to_numpy()
     train_ids, test_ids = list(ids[frame.train]), list(ids[frame.hold])

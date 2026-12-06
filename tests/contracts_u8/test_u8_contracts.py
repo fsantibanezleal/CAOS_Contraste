@@ -21,6 +21,7 @@ from typing import Any, Iterator
 import pytest
 
 import contract_schemas as cs
+import engine_pages
 import market_math as mm
 import producer_checks as pc
 
@@ -940,9 +941,14 @@ MODULES = {
     "conventions": ["to_loss_numbers", "from_loss_numbers", "var_es_from_sample", "var_es_from_distribution"],
     "historical": ["age_weights", "historical_var_es", "age_weighted_var_es", "filtered_hs_var_es", "volatility_updated_hs_var_es"],
     "parametric": ["delta_normal_var_es", "cornish_fisher_var", "ewma_variance", "ewma_effective_days", "ewma_var_es"],
-    "garch": ["GarchFit", "fit_garch", "garch_var_es_forecast"],
+    # 1.02.000: the sections of the functions the pipeline calls and the page did not show (garch_filter, innovation_var_es,
+    # caviar_es_fit) and the two modules of the conformal recalibration and of the complement to the attribution test
+    "garch": ["GarchFit", "fit_garch", "garch_filter", "innovation_var_es", "garch_var_es_forecast"],
     "evt": ["GpdFit", "fit_gpd", "evt_var_es", "conditional_evt_forecast", "threshold_stability"],
-    "caviar": ["CaviarFit", "fit_caviar", "caviar_var_forecast", "caviar_es_forecast", "dynamic_quantile_statistic"],
+    "caviar": ["CaviarFit", "fit_caviar", "caviar_es_fit", "caviar_var_forecast", "caviar_es_forecast", "dynamic_quantile_statistic"],
+    "conformal": ["AciResult", "aci_var_es", "historical_forecaster", "forecast_scores"],
+    "pla_complement": ["PLAComplementStatistics", "PLAComplementThresholds", "pla_complement_statistics", "pla_complement_calibrate",
+                       "pla_complement_decide"],
     "gas_fz": ["GasFzFit", "fit_gas_fz", "gas_fz_forecast", "fit_hybrid_garch_fz"],
     "scoring": ["fz0_loss", "tick_loss", "mean_scores", "diebold_mariano", "model_confidence_set"],
     "frtb": ["binomial_cumulative_probability", "traffic_light_zone", "mar32_multiplier", "desk_exception_limit",
@@ -952,7 +958,7 @@ MODULES = {
                           "mcneil_frey_residual_test", "dynamic_quantile_test", "pla_test", "desk_backtest"],
 }
 TEST_FUNCTIONS = MODULES["validation.market"]
-DATACLASSES = {"GarchFit", "GpdFit", "CaviarFit", "GasFzFit"}
+DATACLASSES = {"GarchFit", "GpdFit", "CaviarFit", "GasFzFit", "AciResult", "PLAComplementStatistics", "PLAComplementThresholds"}
 
 
 def prefix_of(module: str) -> str:
@@ -975,7 +981,10 @@ def section(module: str, name: str) -> str:
 
 def test_the_engine_contract_exists_with_its_version() -> None:
     text = API.read_text(encoding="utf-8")
-    assert "engine-market-api" in text and "1.0.0" in text
+    # the heading states the version of the catalog's row (tests/engine_pages.py), whose History keeps 1.0.0, the first one
+    assert engine_pages.heading_version(API, "engine-market-api") == engine_pages.catalog_version("engine-market-api")
+    history = (ROOT / "docs" / "contracts" / "catalog.md").read_text(encoding="utf-8").split("## History", 1)[1]
+    assert any(ln.startswith("| engine-market-api | 1.0.0 |") for ln in history.splitlines())
     assert "common/test-result" in text and "positive loss" in text and "return convention" in text
 
 

@@ -114,5 +114,5 @@
   <text class="lb lg" x="551.8" y="406">Quantile 0.95</text>
   <line class="ls3" stroke-width="2" stroke-dasharray="8 3 2 3" x1="74" y1="420" x2="96" y2="420"/>
   <text class="lb lg" x="102" y="424">Realised growth</text>
-  <text class="cp" x="74" y="461">Source: data/derived/C18/models-banco-andino.json, sha256 76b77e27b339</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C18/models-banco-andino.json, sha256 bd58144f5962</text>
 </svg>

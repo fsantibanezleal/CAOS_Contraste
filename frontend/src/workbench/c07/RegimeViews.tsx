@@ -648,60 +648,64 @@ export function DeltaView({ sel }: { sel: C07Sel | null }) {
   return (
     <ViewsRow shares={[1, 1]}>
       <PlotCard fill title={{ en: `Scenario ${pick(scenarioName(sel, o.scenario_id), 'en')}`, es: `Escenario ${pick(scenarioName(sel, o.scenario_id), 'es')}` }} lane={REPLAY} provenance={prov} dataKey={stateKey}>
-        <p>{pick(o.scenario.description, lang)}</p>
-        {o.scenario.shocks.length === 0 ? (
-          <p className="ct-note">{pick({ en: 'The scenario applies no shock to any driver.', es: 'El escenario no aplica choque a ningún motor.' }, lang)}</p>
-        ) : (
-          <table className="caos-table" data-table="shocks">
-            <thead>
-              <tr>
-                <th className="ct-text">{pick({ en: 'Driver', es: 'Motor' }, lang)}</th>
-                <th>{pick({ en: 'Shock', es: 'Choque' }, lang)}</th>
-                <th className="ct-text">{pick({ en: 'Unit', es: 'Unidad' }, lang)}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {o.scenario.shocks.map((s) => (
-                <tr key={s.driver} data-driver={s.driver}>
-                  <td className="ct-text">{pick(DRIVER_TEXT[s.driver] ?? { en: s.driver, es: s.driver }, lang)}</td>
-                  <td>{formatNumber(s.value, lang, { digits: 3 })}</td>
-                  <td className="ct-text">{pick(UNIT_TEXT[s.unit] ?? { en: s.unit, es: s.unit }, lang)}</td>
+        <div className="ct-scroll" data-caos-flow="">
+          <p>{pick(o.scenario.description, lang)}</p>
+          {o.scenario.shocks.length === 0 ? (
+            <p className="ct-note">{pick({ en: 'The scenario applies no shock to any driver.', es: 'El escenario no aplica choque a ningún motor.' }, lang)}</p>
+          ) : (
+            <table className="caos-table" data-table="shocks">
+              <thead>
+                <tr>
+                  <th className="ct-text">{pick({ en: 'Driver', es: 'Motor' }, lang)}</th>
+                  <th>{pick({ en: 'Shock', es: 'Choque' }, lang)}</th>
+                  <th className="ct-text">{pick({ en: 'Unit', es: 'Unidad' }, lang)}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+              </thead>
+              <tbody>
+                {o.scenario.shocks.map((s) => (
+                  <tr key={s.driver} data-driver={s.driver}>
+                    <td className="ct-text">{pick(DRIVER_TEXT[s.driver] ?? { en: s.driver, es: s.driver }, lang)}</td>
+                    <td>{formatNumber(s.value, lang, { digits: 3 })}</td>
+                    <td className="ct-text">{pick(UNIT_TEXT[s.unit] ?? { en: s.unit, es: s.unit }, lang)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
       </PlotCard>
       <PlotCard fill title={{ en: 'Change against the base scenario', es: 'Cambio contra el escenario base' }} lane={REPLAY} provenance={prov} dataKey={stateKey}>
-        {dv === null ? (
-          <p className="caos-pending" data-state="unavailable">
-            {pick({ en: 'Not available: this is the base scenario, the reference the other scenarios are measured against.', es: 'No disponible: este es el escenario base, la referencia contra la que se miden los otros.' }, lang)}
-          </p>
-        ) : (
-          <table className="caos-table" data-table="delta-vs-base">
-            <thead>
-              <tr>
-                <th className="ct-text">{pick({ en: 'Regime', es: 'Régimen' }, lang)}</th>
-                <th>{`${pick({ en: 'Change', es: 'Cambio' }, lang)} (${dv.currency})`}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr data-delta="cmf-b1">
-                <td className="ct-text">CMF B-1</td>
-                <td>{money(dv.cmf_b1_delta, lang, dv.currency)}</td>
-              </tr>
-              <tr data-delta="ifrs9">
-                <td className="ct-text">{pick(IFRS9_NAME, lang)}</td>
-                <td>{money(dv.ifrs9_delta, lang, dv.currency)}</td>
-              </tr>
-              <tr data-delta="bde-annex9">
-                <td className="ct-text">{pick({ en: 'BdE Annex 9', es: 'Anejo 9 del BdE' }, lang)}</td>
-                <td>{money(dv.bde_annex9_delta, lang, dv.currency)}</td>
-              </tr>
-            </tbody>
-          </table>
-        )}
-        <p className="ct-note">{pick({ en: `Amounts in ${cur}. The changes are the document's own, measured against the base scenario.`, es: `Montos en ${cur}. Los cambios son los del documento, medidos contra el escenario base.` }, lang)}</p>
+        <div className="ct-scroll" data-caos-flow="">
+          {dv === null ? (
+            <p className="caos-pending" data-state="unavailable">
+              {pick({ en: 'Not available: this is the base scenario, the reference the other scenarios are measured against.', es: 'No disponible: este es el escenario base, la referencia contra la que se miden los otros.' }, lang)}
+            </p>
+          ) : (
+            <table className="caos-table" data-table="delta-vs-base">
+              <thead>
+                <tr>
+                  <th className="ct-text">{pick({ en: 'Regime', es: 'Régimen' }, lang)}</th>
+                  <th>{`${pick({ en: 'Change', es: 'Cambio' }, lang)} (${dv.currency})`}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-delta="cmf-b1">
+                  <td className="ct-text">CMF B-1</td>
+                  <td>{money(dv.cmf_b1_delta, lang, dv.currency)}</td>
+                </tr>
+                <tr data-delta="ifrs9">
+                  <td className="ct-text">{pick(IFRS9_NAME, lang)}</td>
+                  <td>{money(dv.ifrs9_delta, lang, dv.currency)}</td>
+                </tr>
+                <tr data-delta="bde-annex9">
+                  <td className="ct-text">{pick({ en: 'BdE Annex 9', es: 'Anejo 9 del BdE' }, lang)}</td>
+                  <td>{money(dv.bde_annex9_delta, lang, dv.currency)}</td>
+                </tr>
+              </tbody>
+            </table>
+          )}
+          <p className="ct-note">{pick({ en: `Amounts in ${cur}. The changes are the document's own, measured against the base scenario.`, es: `Montos en ${cur}. Los cambios son los del documento, medidos contra el escenario base.` }, lang)}</p>
+        </div>
       </PlotCard>
     </ViewsRow>
   );

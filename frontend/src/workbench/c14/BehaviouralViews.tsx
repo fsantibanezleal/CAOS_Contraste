@@ -3,7 +3,7 @@
 // estimation windows, the supervisory caps shown with and without the cap, and the parameter changes that coincide with
 // a limit breach (the Silicon Valley Bank lesson). The behaviour is synthetic and labelled as such; the numbers are the bake's.
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang, type BiText } from '@fasl-work/caos-app-shell';
-import { ChartOverTable, MaybeNumber } from '../c06/format';
+import { ChartOverTable, MaybeNumber, barTight } from '../c06/format';
 import { useCard } from '../c03/U6Shared';
 import { Pending } from '../Pending';
 import { signedRange } from '../barRange';
@@ -43,7 +43,8 @@ export function WithWithoutView({ sel }: { sel: C14Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin="13rem"
+          tight
+          chartMin={barTight(mine.length)}
           chart={
             <BarChart
               title={{ en: 'Behavioural minus contractual delta EVE', es: 'Delta EVE conductual menos contractual' }}
@@ -195,7 +196,8 @@ export function CapsView({ sel }: { sel: C14Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin="17rem"
+          tight
+          chartMin={barTight(rows.length)}
           chart={
             <BarChart
               title={{ en: 'Core share requested and used', es: 'Parte estable pedida y usada' }}

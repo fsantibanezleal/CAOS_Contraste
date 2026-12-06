@@ -154,6 +154,18 @@
 .ct-stack-chart { flex: 1 1 0; min-height: var(--ct-chart-min, 15rem); display: flex; flex-direction: column; }
 .ct-stack-fixed { flex: 0 0 var(--ct-chart-min, 15rem); min-height: var(--ct-chart-min, 15rem); display: flex; flex-direction: column; }
 .ct-stack-table { flex: 0 1 auto; overflow: auto; min-height: 0; }
+/* A drawing over its tables never leaves them a window of a line or two: while the room its least height leaves is under what the
+   tables need to be read, layout.ts marks the stack (`data-stack-flow`) and it scrolls as one box, the drawing at its least height
+   and the tables whole, with the cue on the stack (the live site of 1.01.001, 2026-12-03: at a short window a table of four rows
+   and its note sat in a box of two rows). At 900 px and below every stack flows with its card already. */
+@media (min-width: 901px) {
+  .ct-stack[data-stack-flow] { overflow-y: auto; }
+  .ct-stack[data-stack-flow] > .ct-stack-chart { flex: none; height: var(--ct-chart-min, 15rem); }
+  .ct-stack[data-stack-flow] > .ct-stack-table { flex: none; overflow-y: visible; }
+  /* the cue's band is a part of the stack: it keeps its height (a part that may shrink lost 3 px of it where the stack overflows,
+     and the cue then counted a row the band as drawn left readable) */
+  .ct-stack[data-stack-flow]::after { flex: none; }
+}
 /* the C21 evidence card holds two drawings of 21 rem and a table: it scrolls inside its card when they do not fit */
 .ct-stack[data-block="finding-evidence"] { overflow-y: auto; }
 .ct-stack-rest, .ct-stack-fill { flex: 1 1 0; overflow: auto; min-height: 0; }
@@ -191,7 +203,7 @@
   .ct-stack-table, .ct-stack-rest, .ct-stack-fill, .ct-scroll, .ct-fade-scroll { padding-bottom: 0.5rem; }
 }
 /* the C21 evidence card and a card's note are listed with no specificity of their own, so the rules that follow still apply */
-:is(.ct-stack-table, .ct-stack-rest, .ct-stack-fill, .ct-scroll, .ct-fade-scroll, .ct-panels-fill, .ct-c20-bars, [data-scroll-box], :where(.ct-stack[data-block="finding-evidence"], .caos-plot.fill > .caos-plot-note))[data-more-y]::after {
+:is(.ct-stack-table, .ct-stack-rest, .ct-stack-fill, .ct-scroll, .ct-fade-scroll, .ct-panels-fill, .ct-c20-bars, [data-scroll-box], :where(.ct-stack[data-block="finding-evidence"], .ct-stack[data-stack-flow], .caos-plot.fill > .caos-plot-note))[data-more-y]::after {
   content: attr(data-more-text); display: block; position: sticky; bottom: 0; left: 0; z-index: 2;
   box-sizing: border-box; height: 2.3rem; margin-top: -2.3rem; padding: 1.15rem 0.5rem 0.2rem;
   background: linear-gradient(to bottom, transparent, var(--color-surface) 55%);
@@ -204,7 +216,7 @@
 }
 /* in a panel grid the band spans the grid */
 .ct-panels-fill[data-more-y]::after { grid-column: 1 / -1; }
-:is(.ct-stack-table, .ct-stack-rest, .ct-stack-fill, .ct-scroll, .ct-fade-scroll, .ct-panels-fill, .ct-c20-bars, [data-scroll-box], :where(.ct-stack[data-block="finding-evidence"], .caos-plot.fill > .caos-plot-note))[data-more-x] {
+:is(.ct-stack-table, .ct-stack-rest, .ct-stack-fill, .ct-scroll, .ct-fade-scroll, .ct-panels-fill, .ct-c20-bars, [data-scroll-box], :where(.ct-stack[data-block="finding-evidence"], .ct-stack[data-stack-flow], .caos-plot.fill > .caos-plot-note))[data-more-x] {
   mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
 }
 /* the C21 evidence card: two drawings of 21 rem (the plot of each keeps three ticks next to its title, key and readout) */
@@ -259,6 +271,10 @@
 /* a text column that may be narrow (a bin label wraps at its space on a phone): left-aligned, wrapping, without the
    shell's 16ch minimum of a text column */
 th.ct-text, td.ct-text { text-align: left; white-space: normal; }
+/* a short name that heads its row (a shock of C20) stays on one line where the instrument is wide: the table's headers wrap
+   instead (ct-wrap-head) and each row keeps one line of height, where a name on two lines cost a table of four rows the height of
+   two more (the live site of 1.01.001, 2026-12-03). At 900 px and below the cell wraps again, as every cell does there. */
+@media (min-width: 901px) { th.ct-nowrap, td.ct-nowrap { white-space: nowrap; } }
 
 /* headers that may wrap, for a table whose column names are longer than its numbers (C05's variants: the Spanish
    approach names pushed two columns past the card at 1280 px) */
@@ -334,8 +350,10 @@ table.ct-wrap-head th { white-space: normal; }
 .ct-c20-pair > * { flex: 1 1 0; min-height: 0; }
 @media (max-width: 900px) {
   .ct-c20-bars { flex: none; overflow-y: visible; }
-  .ct-c20-pair { flex: none; }
-  .ct-c20-pair > * { flex: none; min-height: 10rem; }
+  /* the pair fills its drawing box (36 rem for five rungs) and its two drawings share it: pinned at ten rem each they left most of
+     the box empty, the bars of each kept 41 px and scrolled inside the drawing (the live site of 1.01.001, measured 2026-12-03) */
+  .ct-c20-pair { flex: 1 0 auto; }
+  .ct-c20-pair > * { flex: 1 0 10rem; min-height: 10rem; }
 }
 
 /* C21 (U16-F9c, R2b c21): the rates and the replication tables hold a handful of rows; at 1280 their box takes the room they need

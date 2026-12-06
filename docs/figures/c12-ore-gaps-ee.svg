@@ -264,9 +264,9 @@
   <text class="lb lg" x="509.4" y="406">CSA, MPoR 20 days</text>
   <line class="ls4" stroke-width="2" stroke-dasharray="12 4" x1="74" y1="420" x2="96" y2="420"/>
   <text class="lb lg" x="102" y="424">CSA, MPoR 10 days, with initial margin</text>
-  <text class="cp" x="74" y="461">Source: data/derived/C12/single-swap.json, sha256 f5ef78440d67</text>
-  <text class="cp" x="74" y="475">Source: data/derived/C12/netting-set.json, sha256 1b6c5e4e50eb</text>
-  <text class="cp" x="74" y="489">Source: data/derived/C12/csa-mpor-10d.json, sha256 19609e6af412</text>
-  <text class="cp" x="74" y="503">Source: data/derived/C12/csa-mpor-20d.json, sha256 3ae8131d5c64</text>
-  <text class="cp" x="74" y="517">Source: data/derived/C12/with-im.json, sha256 28a16606f35d</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C12/single-swap.json, sha256 5e147020c068</text>
+  <text class="cp" x="74" y="475">Source: data/derived/C12/netting-set.json, sha256 f310d252f53f</text>
+  <text class="cp" x="74" y="489">Source: data/derived/C12/csa-mpor-10d.json, sha256 b12bdce170d7</text>
+  <text class="cp" x="74" y="503">Source: data/derived/C12/csa-mpor-20d.json, sha256 e220d03ac7bd</text>
+  <text class="cp" x="74" y="517">Source: data/derived/C12/with-im.json, sha256 6994e912d209</text>
 </svg>

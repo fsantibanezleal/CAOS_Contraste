@@ -67,7 +67,8 @@ def test_the_finding_states_the_hypothesis_the_numbers_and_the_verdict(withdrawa
     en, es = f["title"]["en"], f["title"]["es"]
     first = next(r for r in v["rows"] if r["id"] == "anchored-coverage" and r["design"] == "first_year"
                  and r["informative"] == 9.0)
-    assert f"{100 * first['value']:.1f}%" in en
+    # the percent in the shell's form in both languages: a no-break space before the sign (1.02.000)
+    assert f"{100 * first['value']:.1f}\u00a0%" in en
     assert ("holds" if v["summary"]["anchored_covers_90"] else "does not hold") in en
     assert ("se sostiene" if v["summary"]["anchored_covers_90"] else "no se sostiene") in es
     assert ("is met" if v["summary"]["refuted"] else "is not met") in en

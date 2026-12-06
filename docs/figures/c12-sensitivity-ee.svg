@@ -262,5 +262,5 @@
   <text class="lb lg" x="409.4" y="424">Volatility plus one standard error</text>
   <line class="ls4" stroke-width="2" stroke-dasharray="12 4" x1="74" y1="438" x2="96" y2="438"/>
   <text class="lb lg" x="102" y="442">Volatility minus one standard error</text>
-  <text class="cp" x="74" y="479">Source: data/derived/C12/netting-set.json, sha256 1b6c5e4e50eb</text>
+  <text class="cp" x="74" y="479">Source: data/derived/C12/netting-set.json, sha256 f310d252f53f</text>
 </svg>

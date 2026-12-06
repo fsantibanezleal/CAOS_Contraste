@@ -116,7 +116,9 @@ def test_adversarial_variants_out_of_order_are_found():
 def test_an_expected_range_is_enforced(sample_bake):
     root, manifest = sample_bake["a"]
     assert manifest["expect"], "the manifest carries the ranges"
-    assert set(manifest["expect"]) == {"observed_5y_pd@fy2008-10"}
+    # BL-122: a sample bake records the ranges the case declares for the results it produced (the sample cohort's) and compares none
+    assert manifest["expect"] == {k: [float(lo), float(hi)] for k, (lo, hi) in sorted(_case.EXPECT.items()) if k.endswith("@fy2008-10")}
+    assert set(manifest["expect"]) == {"observed_5y_pd@fy2008-10", "training_event_rate@fy2008-10", "champion_auc@fy2008-10"}
     committed = json.loads((COMMITTED / "manifests" / "C03.json").read_text(encoding="utf-8"))
     assert {"observed_5y_pd@fy2006-07", "training_event_rate@fy2018-20"} <= set(committed["expect"])
     assert set(committed["expect"]) == set(_case.EXPECT)

@@ -8,10 +8,11 @@ import { useCard } from '../c03/U6Shared';
 import { C21TestsTable, Marked } from './Marked';
 import { Pending } from '../Pending';
 import { UnavailableCard } from '../c14/C14Common';
-import { LabelledOverTable, barMin, f2, f3, int, pc1, sig, testsOf } from '../c20/U14Common';
+import { LabelledOverTable, f2, f3, int, pc1, sig, testsOf } from '../c20/U14Common';
 import { LegalSentences, NoLegalClaim, legalOf } from './C21Common';
 import { FIELD_TEXT, attributeFor, groupBi, outputsOf, text, type C21Sel } from './selection';
 import { es } from './localise';
+import { barTight } from '../c06/format';
 
 const noAttribute = (sel: C21Sel | null, title: BiText) => (
   <UnavailableCard sel={sel} title={title} reason={{ en: 'Not available: this document carries no protected attribute.', es: 'No disponible: este documento no trae ningún atributo protegido.' }} />
@@ -41,8 +42,9 @@ export function RatesView({ sel }: { sel: C21Sel | null }) {
         {/* the table of a handful of groups shows every row at 1280 (R2b c21: 5 of 6): a taller box, a drawing of 1.6 rem a bar */}
         <div className="ct-c21-tall">
         <LabelledOverTable
+          tight
           head={<NoLegalClaim legal={legalOf(sel)} />}
-          chartMin={`${a.groups.length * 1.6 + 3.5}rem`}
+          chartMin={barTight(a.groups.length)}
           chart={
             <BarChart
               title={{ en: 'Approval rate by group', es: 'Tasa de aprobación por grupo' }}
@@ -120,6 +122,7 @@ export function FourFifthsView({ sel }: { sel: C21Sel | null }) {
         {/* a tall box like Rates, so the six rows show at 1280 (U16-R3 c21 m2) */}
         <div className="ct-c21-tall">
         <LabelledOverTable
+          tight
           head={
             <>
               <NoLegalClaim legal={legalOf(sel)} />
@@ -129,7 +132,7 @@ export function FourFifthsView({ sel }: { sel: C21Sel | null }) {
               </p>
             </>
           }
-          chartMin={barMin(f.groups.length + 1)}
+          chartMin={barTight(f.groups.length + 1)}
           chart={
             <BarChart
               title={{ en: 'Rate over the highest rate', es: 'Tasa sobre la mayor tasa' }}
@@ -190,8 +193,9 @@ export function TestsView({ sel }: { sel: C21Sel | null }) {
         }}
       >
         <LabelledOverTable
+          tight
           head={<NoLegalClaim legal={legalOf(sel)} />}
-          chartMin={barMin(a.contrasts.length + 1)}
+          chartMin={barTight(a.contrasts.length + 1)}
           chart={
             <BarChart
               title={{ en: 'Approval rate of each group and of the reference', es: 'Tasa de aprobación de cada grupo y de la referencia' }}

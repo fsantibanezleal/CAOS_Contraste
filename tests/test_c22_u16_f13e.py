@@ -54,7 +54,7 @@ def test_c28_spanish_scenarios_write_spanish_numbers() -> None:
             assert re.search(r"\d%", s["es"]) is None, (k, name, s["es"])
     p = cv.miscalibration_scenarios(1.1)["portfolio"]
     assert p["es"] == f"5.000 deudores, PD aplicada 2{NBSP}%, verdadera 2,2{NBSP}%", p["es"]
-    assert p["en"] == "5,000 obligors, PD applied 2%, true 2.2%", p["en"]
+    assert p["en"] == f"5,000 obligors, PD applied 2{NBSP}%, true 2.2{NBSP}%", p["en"]
     for s in cv.DRIFT:
         for name, sc in cv.drift_scenarios(s).items():
             assert "1,000" not in sc["es"] and "5,000" not in sc["es"] and not re.search(r"\d\.\d{1,2}\b", sc["es"]), (s, name, sc["es"])
@@ -71,7 +71,7 @@ def test_c28_m2_a_spanish_percent_takes_its_no_break_space() -> None:
 
 
 def test_c28_m6_all_odds_are() -> None:
-    assert cv.HL_POWER_LABEL["en"] == "Hosmer-Lemeshow power at 5% when all odds are 1.25 times too low"
+    assert cv.HL_POWER_LABEL["en"] == f"Hosmer-Lemeshow power at 5{NBSP}% when all odds are 1.25 times too low"
     assert "todas las razones de chances son 1,25 veces" in cv.HL_POWER_LABEL["es"]
 
 

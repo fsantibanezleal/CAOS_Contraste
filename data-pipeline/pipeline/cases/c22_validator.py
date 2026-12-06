@@ -87,6 +87,24 @@ def _num(x: float, lang: str) -> str:
     return tx.number(x, decimals, lang=lang)
 
 
+def _measured(rows: list[dict[str, Any]], lang: str) -> str:
+    """How the studies of a banner were measured, read from the document's rows (ruling 13, R4 P01): the studies measured exactly
+    (a row with an ``exact`` block) say exact, the simulated ones give their number of replications; no single count stands for all."""
+    n_exact = sum(1 for r in rows if r.get("exact"))
+    counts = sorted({int(r["n_rep"]) for r in rows if not r.get("exact")})
+    if lang == "en":
+        listed = " and ".join(", ".join(tx.number(c, 0, lang=lang) for c in counts).rsplit(", ", 1)) if counts else ""
+        sim = f"in {listed} repetitions" + (" by study" if len(counts) > 1 else "") if counts else ""
+        exact = f"exactly for {tx.number(n_exact, 0, lang=lang)} of {tx.number(len(rows), 0, lang=lang)} studies" if n_exact else ""
+    else:
+        listed = " y ".join(", ".join(tx.number(c, 0, lang=lang) for c in counts).rsplit(", ", 1)) if counts else ""
+        sim = f"en {listed} repeticiones" + (" según el estudio" if len(counts) > 1 else "") if counts else ""
+        exact = f"de forma exacta en {tx.number(n_exact, 0, lang=lang)} de {tx.number(len(rows), 0, lang=lang)} estudios" if n_exact else ""
+    if sim and exact:
+        return f"{exact} and {sim}" if lang == "en" else f"{exact} y {sim}"
+    return sim or exact
+
+
 def _with(value: str, label: str) -> str:
     """A value with the label it belongs to, never a parenthesis inside another (U16-R5 c29 m13: "14 % (Dynamic quantile test (250
     days at 1%))")."""
@@ -118,6 +136,11 @@ DEMLER = {"rate": 0.001, "runs": 1000,
           "quote": "the significance level for the F-test is close to the nominal 0.05 level, whereas it is 0.001 for the "
                    "DeLong test",
           "reference": "Demler, Pencina and D'Agostino (2012), Statistics in Medicine 31(23), doi:10.1002/sim.5328"}
+#: the note of the Demler reproduction: the quotation verbatim in English (a published record), and in Spanish the same words followed by
+#: their Spanish rendering (the ruling of 2026-10-27; R4 P11: the page used to add the rendering from a table of the frontend)
+DEMLER_QUOTE_ES = ("el nivel de significación de la prueba F está cerca del nivel nominal de 0,05, mientras que para la prueba de DeLong "
+                   "es de 0,001")
+DEMLER_NOTE = _t(f"Quoted: \"{DEMLER['quote']}\".", f"Cita: \"{DEMLER['quote']}\" (en español: «{DEMLER_QUOTE_ES}»).")
 
 # the portfolios the scenarios share
 GR_N = (2500, 2000, 1500, 1500, 800, 400, 150)            # seven grades, 5 to 32 expected defaults each
@@ -189,17 +212,17 @@ def _against_level(low: float, high: float, level: float, lang: str) -> str:
     return "includes the level" if lang == "en" else "incluye el nivel"
 
 
-def _order_reading(small: dict[str, Any], big: dict[str, Any], lang: str) -> str:
+def _order_reading(small: dict[str, Any], big: dict[str, Any], lang: str, n_small: int, n_big: int) -> str:
     """The Markov-order test as the cells measure it, with the interval against the level: it passes the size screen near its bound in 4,000
     repetitions while that cell's interval lies above the level; the run of 20,000 repetitions is the larger cell of the same test."""
     p = lambda x: _pct(x, 2)[lang]  # noqa: E731
     ivl = lambda r: f"{p(r['wilson_low'])} to {p(r['wilson_high'])}" if lang == "en" else f"{p(r['wilson_low'])} a {p(r['wilson_high'])}"  # noqa: E731
     if lang == "en":
-        return (f"the order test passes it near its bound: in 4,000 repetitions it rejects {p(small['rate'])} at 5%, an interval of {ivl(small)} that "
-                f"{_against_level(small['wilson_low'], small['wilson_high'], 0.05, lang)}, and over 20,000 repetitions it rejects {p(big['rate'])} at 5%, "
+        return (f"the order test passes it near its bound: in {tx.number(n_small, 0, lang=lang)} repetitions it rejects {p(small['rate'])} at 5\u00a0%, an interval of {ivl(small)} that "
+                f"{_against_level(small['wilson_low'], small['wilson_high'], 0.05, lang)}, and over {tx.number(n_big, 0, lang=lang)} repetitions it rejects {p(big['rate'])} at 5\u00a0%, "
                 f"an interval of {ivl(big)} that {_against_level(big['wilson_low'], big['wilson_high'], 0.05, lang)}")
-    return (f"la prueba de orden lo pasa cerca de su cota: en 4.000 repeticiones rechaza {p(small['rate'])} al 5%, un intervalo de {ivl(small)} que "
-            f"{_against_level(small['wilson_low'], small['wilson_high'], 0.05, lang)}, y en 20.000 repeticiones rechaza {p(big['rate'])} al 5%, "
+    return (f"la prueba de orden lo pasa cerca de su cota: en {tx.number(n_small, 0, lang=lang)} repeticiones rechaza {p(small['rate'])} al 5\u00a0%, un intervalo de {ivl(small)} que "
+            f"{_against_level(small['wilson_low'], small['wilson_high'], 0.05, lang)}, y en {tx.number(n_big, 0, lang=lang)} repeticiones rechaza {p(big['rate'])} al 5\u00a0%, "
             f"un intervalo de {ivl(big)} que {_against_level(big['wilson_low'], big['wilson_high'], 0.05, lang)}")
 
 
@@ -209,9 +232,9 @@ def psi_rule_title(rule_rate: float, bench_rate: float, bench_within: bool) -> d
     r, b = _pct(rule_rate), _pct(bench_rate)
     side = ("within its bound", "dentro de su cota") if bench_within else ("above its bound at this size", "sobre su cota en este tamaño")
     return _t(f"The PSI 0.10 rule of thumb raises a false alarm in {r['en']} of the samples of 100 where nothing changed; the chi-square "
-              f"benchmark is far closer to its level ({b['en']} at 5%, {side[0]})",
+              f"benchmark is far closer to its level ({b['en']} at 5\u00a0%, {side[0]})",
               f"La regla empírica PSI 0,10 da una falsa alarma en el {r['es']} de las muestras de 100 en que nada cambió; la referencia "
-              f"chi-cuadrado queda mucho más cerca de su nivel ({b['es']} al 5{tx.NBSP}%, {side[1]})")
+              f"chi-cuadrado queda mucho más cerca de su nivel ({b['es']} al {tx.percent(LEVELS[0], 0, lang='es')}, {side[1]})")
 
 
 def decay_title(power: float) -> dict[str, str]:
@@ -237,10 +260,10 @@ def mc_convergence_label(ex: dict[str, Any]) -> dict[str, str]:
     documented excess" beside a rate this run measures within its bound)."""
     b = _pct(ex["bound"], 2)
     if ex["exceeds"]:
-        return _t(f"Monte Carlo quantile convergence test: size at 1% (above its bound of {b['en']} in this run, as the engine documents)",
-                  f"Prueba de convergencia del cuantil Monte Carlo: tamaño al 1{tx.NBSP}% (sobre su cota de {b['es']} en esta corrida, como documenta el motor)")
-    return _t(f"Monte Carlo quantile convergence test: size at 1% (within its bound of {b['en']} in this run; the engine documents an excess)",
-              f"Prueba de convergencia del cuantil Monte Carlo: tamaño al 1{tx.NBSP}% (dentro de su cota de {b['es']} en esta corrida; el motor documenta un exceso)")
+        return _t(f"Monte Carlo quantile convergence test: size at 1\u00a0% (above its bound of {b['en']} in this run, as the engine documents)",
+                  f"Prueba de convergencia del cuantil Monte Carlo: tamaño al {tx.percent(LEVELS[1], 0, lang='es')} (sobre su cota de {b['es']} en esta corrida, como documenta el motor)")
+    return _t(f"Monte Carlo quantile convergence test: size at 1\u00a0% (within its bound of {b['en']} in this run; the engine documents an excess)",
+              f"Prueba de convergencia del cuantil Monte Carlo: tamaño al {tx.percent(LEVELS[1], 0, lang='es')} (dentro de su cota de {b['es']} en esta corrida; el motor documenta un exceso)")
 
 
 class Book:
@@ -384,31 +407,31 @@ def _null(book: Book) -> dict[str, Any]:
 
     sc = [
         ("pd.binomial@null", "pd.binomial", port, "port-1000-1pct", feed_cell(), {}, "calibration",
-         _t("1,000 obligors, PD 1%, independent", "1.000 deudores, PD 1%, independientes"),
+         _t("1,000 obligors, PD 1\u00a0%, independent", "1.000 deudores, PD 1\u00a0%, independientes"),
          _exact_counts("pd.binomial", 1000, 0.01, pd_true=0.01, rho_true=0.0)),
         ("pd.jeffreys@null", "pd.jeffreys", port, "port-1000-1pct", feed_cell(), {}, "calibration",
-         _t("1,000 obligors, PD 1%, independent", "1.000 deudores, PD 1%, independientes"),
+         _t("1,000 obligors, PD 1\u00a0%, independent", "1.000 deudores, PD 1\u00a0%, independientes"),
          _exact_counts("pd.jeffreys", 1000, 0.01, pd_true=0.01, rho_true=0.0)),
         ("pd.binomial_vasicek@null", "pd.binomial_vasicek", port_rho, "port-1000-1pct-rho12", feed_cell(), {"rho": 0.12},
-         "calibration", _t("1,000 obligors, PD 1%, correlation 12% assumed and true",
-                           "1.000 deudores, PD 1%, correlación 12% supuesta y verdadera"),
+         "calibration", _t("1,000 obligors, PD 1\u00a0%, correlation 12\u00a0% assumed and true",
+                           "1.000 deudores, PD 1\u00a0%, correlación 12\u00a0% supuesta y verdadera"),
          _exact_counts("pd.binomial_vasicek", 1000, 0.01, pd_true=0.01, rho_true=0.12, rho=0.12)),
         ("pd.chi2_grades@null", "pd.chi2_grades", grades, "grades-7", feed_grades(), {}, "calibration",
          _t("seven grades, 5 to 32 expected defaults each", "siete grados, 5 a 32 incumplimientos esperados cada uno"), None),
         ("pd.default_profile@null", "pd.default_profile", grades, "grades-7", feed_grades(), {"n_sim": 2000}, "calibration",
          _t("seven grades; Monte Carlo p-value of 2,000 draws", "siete grados; valor p de Monte Carlo con 2.000 sorteos"), None),
         ("pd.hosmer_lemeshow@null", "pd.hosmer_lemeshow", logit, "logistic-5000", None, {}, "calibration",
-         _t("5,000 obligors, mean PD 5%, PDs given (G = 10)", "5.000 deudores, PD media 5%, PD dadas (G = 10)"), None),
+         _t("5,000 obligors, mean PD 5\u00a0%, PDs given (G = 10)", "5.000 deudores, PD media 5\u00a0%, PD dadas (G = 10)"), None),
         ("pd.spiegelhalter@null", "pd.spiegelhalter", logit, "logistic-5000", None, {}, "calibration",
-         _t("5,000 obligors, mean PD 5%", "5.000 deudores, PD media 5%"), None),
+         _t("5,000 obligors, mean PD 5\u00a0%", "5.000 deudores, PD media 5\u00a0%"), None),
         ("pd.normal_multiperiod@null", "pd.normal_multiperiod", SERIES, "series-5y-3pct", feed_series(), {}, "calibration",
-         _t("five independent years of 1,000 obligors at PD 3%", "cinco años independientes de 1.000 deudores con PD 3%"), None),
+         _t("five independent years of 1,000 obligors at PD 3\u00a0%", "cinco años independientes de 1.000 deudores con PD 3\u00a0%"), None),
         ("pd.traffic_lights@null", "pd.traffic_lights", SERIES, "series-5y-3pct", feed_series(), {}, "calibration",
          _t("five independent years, the printed tie rule", "cinco años independientes, la regla de empates impresa"),
          _exact_traffic([1000] * 5, 0.03, 0.03)),
         ("disc.auc_vs_initial@null", "disc.auc_vs_initial", binorm, "binormal-150", None, {}, "discrimination",
          _t("150 defaulters, 4,850 survivors, AUC 0.80, development AUC known",
-            "150 incumplidos, 4.850 sobrevivientes, AUC 0,80, AUC de desarrollo conocida"), None),
+            "150 incumplidos, 4.850 sobrevivientes, AUC 0,80, AUC de desarrollo conocido"), None),
         ("disc.delong@null", "disc.delong", pairs, "binormal-150-pair", None, {}, "discrimination",
          _t("two scores of equal AUC 0.80, correlation 0.5", "dos puntajes de igual AUC 0,80, correlación 0,5"), None),
         ("stability.psi@null", "stability.psi", two, "two-sample-1000", None, {}, "stability",
@@ -444,7 +467,7 @@ def _null(book: Book) -> dict[str, Any]:
         ("pd.chi2_grades@thin", "pd.chi2_grades", thin, "grades-7-thin", feed_grades(), {}, "settings",
          _t("a best grade expecting 0.6 defaults", "un mejor grado que espera 0,6 incumplimientos"), None),
         ("disc.auc_vs_initial@dev1", "disc.auc_vs_initial", dev1, "binormal-150-dev1", None, {}, "settings",
-         _t("the development AUC estimated on an equal sample (ECB form)", "el AUC de desarrollo estimada en una muestra igual (forma BCE)"), None),
+         _t("the development AUC estimated on an equal sample (ECB form)", "el AUC de desarrollo estimado en una muestra igual (forma BCE)"), None),
         ("disc.auc_vs_initial@dev1-extended", "disc.auc_vs_initial", dev1, "binormal-150-dev1", ext, {}, "settings",
          _t("the same with the development AUC's variance added", "lo mismo sumando la varianza del AUC de desarrollo"), None),
     ]
@@ -482,13 +505,13 @@ def _null(book: Book) -> dict[str, Any]:
     holds = {row["key"]: _holds(row, book.sims[row["key"]]) for row in book.rows if row["key"].endswith("@null")}
     within = sum(holds.values())
     impact = {
-        "tests_within_bound": _impact(within, "tests", f"Tests of the battery that pass the size screen at 5% and 1% (of {len(holds)})",
-                                      f"Pruebas de la batería que pasan el filtro de tamaño al 5% y 1% (de {len(holds)})"),
+        "tests_within_bound": _impact(within, "tests", f"Tests of the battery that pass the size screen at 5\u00a0% and 1\u00a0% (of {len(holds)})",
+                                      f"Pruebas de la batería que pasan el filtro de tamaño al 5\u00a0% y 1\u00a0% (de {len(holds)})"),
         "size_hl_fitted": _impact(book.rate("pd.hosmer_lemeshow@fitted"), "probability",
-                                  "Hosmer-Lemeshow with G − 2 on a validation sample: size at 5%",
-                                  "Hosmer-Lemeshow con G − 2 en una muestra de validación: tamaño al 5%"),
+                                  "Hosmer-Lemeshow with G − 2 on a validation sample: size at 5\u00a0%",
+                                  "Hosmer-Lemeshow con G − 2 en una muestra de validación: tamaño al 5\u00a0%"),
         "size_normal": _impact(book.rate("pd.normal_multiperiod@null"), "probability",
-                               "Normal test over five years: size at 5%", "Prueba normal en cinco años: tamaño al 5%"),
+                               "Normal test over five years: size at 5\u00a0%", "Prueba normal en cinco años: tamaño al 5\u00a0%"),
         "psi010_false_alarm_n100": _impact(book.rate("stability.psi@n100", "metric>0.1"), "probability",
                                            "PSI > 0.10 when nothing changed, samples of 100",
                                            "PSI > 0,10 cuando nada cambió, muestras de 100"),
@@ -508,10 +531,10 @@ def _null(book: Book) -> dict[str, Any]:
                  "La prueba chi-cuadrado por grados excede su nivel cuando un grado espera menos de un incumplimiento"),
         _finding("F-AUC-INIT", "S2", "closed", ["disc.auc_vs_initial@dev1", "disc.auc_vs_initial@dev1-extended"],
                  "The ECB AUC test treats the development AUC as known; estimated, it over-rejects; C01 now adds its variance",
-                 "La prueba de AUC del BCE trata el AUC de desarrollo como conocida; estimada, sobrerrechaza; C01 ahora suma su varianza"),
+                 "La prueba de AUC del BCE trata el AUC de desarrollo como conocido; estimado, sobrerrechaza; C01 ahora suma su varianza"),
         _finding("F-JEFFREYS-DISCRETE", "S4", "accepted", ["pd.jeffreys@null", "pd.binomial@null"],
-                 "The Jeffreys test is Bayesian; on a discrete count its exact size moves with the number of obligors and can exceed the level (1.38% at 1% for 1,000 obligors at PD 1%)",
-                 "La prueba de Jeffreys es bayesiana; sobre un conteo discreto su tamaño exacto cambia con el número de deudores y puede exceder el nivel (1,38% al 1% para 1.000 deudores con PD 1%)"),
+                 "The Jeffreys test is Bayesian; on a discrete count its exact size moves with the number of obligors and can exceed the level (1.38\u00a0% at 1\u00a0% for 1,000 obligors at PD 1\u00a0%)",
+                 "La prueba de Jeffreys es bayesiana; sobre un conteo discreto su tamaño exacto cambia con el número de deudores y puede exceder el nivel (1,38\u00a0% al 1\u00a0% para 1.000 deudores con PD 1\u00a0%)"),
         {**_finding("F-PSI-RULE", "S2", "accepted", ["stability.psi@n100"], "", ""),
          "title": psi_rule_title(book.rate("stability.psi@n100", "metric>0.1"), book.rate("stability.psi@n100"),
                                  within_size(book.sims["stability.psi@n100"].rates["p<0.05"], 0.05))},
@@ -524,12 +547,13 @@ def _null(book: Book) -> dict[str, Any]:
     small = book.sims["rating.markov_order@null"].rates["p<0.05"].to_dict()
     bigr = book.sims["rating.markov_order@null-20000"].rates["p<0.05"].to_dict()
     big = book.rate("rating.markov_order@null-20000")
-    order_en, order_es = _order_reading(small, bigr, "en"), _order_reading(small, bigr, "es")
+    n_small, n_big = book.sims["rating.markov_order@null"].n_rep, book.sims["rating.markov_order@null-20000"].n_rep
+    order_en, order_es = _order_reading(small, bigr, "en", n_small, n_big), _order_reading(small, bigr, "es", n_small, n_big)
     findings.append(_finding(
         "F-TRANSITION-SIZE", "S4" if len(kept) == len(trans) else "S2", "closed" if len(kept) == len(trans) else "open",
         [*trans, "rating.markov_order@null-20000"],
-        f"The four transition tests in their default forms on a Markov chain of 5,000 obligors over five years: {len(kept)} of 4 pass the size screen at both levels (at 5%: {sizes}); {order_en}; the printed forms of three fail on sparse rating tables, which is why riskvalidation defaults to these",
-        f"Las cuatro pruebas de transición en sus formas por defecto sobre una cadena de Markov de 5.000 deudores en cinco años: {len(kept)} de 4 pasan el filtro de tamaño en ambos niveles (al 5%: {sizes_es}); {order_es}; las formas impresas de tres fallan en tablas de calificación ralas, por eso riskvalidation usa estas por defecto"))
+        f"The four transition tests in their default forms on a Markov chain of 5,000 obligors over five years: {len(kept)} of 4 pass the size screen at both levels (at 5\u00a0%: {sizes}); {order_en}; the printed forms of three fail on sparse rating tables, which is why riskvalidation defaults to these",
+        f"Las cuatro pruebas de transición en sus formas por defecto sobre una cadena de Markov de 5.000 deudores en cinco años: {len(kept)} de 4 pasan el filtro de tamaño en ambos niveles (al 5\u00a0%: {sizes_es}); {order_es}; las formas impresas de tres fallan en tablas de calificación ralas, por eso riskvalidation usa estas por defecto"))
     values = {"size_hl_given": book.rate("pd.hosmer_lemeshow@null"), "size_hl_fitted": book.rate("pd.hosmer_lemeshow@fitted"),
               "size_normal": book.rate("pd.normal_multiperiod@null"),
               "auc_init_ecb_dev1": book.rate("disc.auc_vs_initial@dev1"),
@@ -570,10 +594,10 @@ def mc_excess_title(ex: dict[str, Any]) -> tuple[str, str]:
         en_doc, es_doc = "the engine documents this excess on its page", "el motor documenta este exceso en su página"
     else:
         en_doc, es_doc = "the engine documents an excess of its own run on its page", "el motor documenta un exceso de su propia corrida en su página"
-    return (f"The Monte Carlo quantile convergence test measures {_pct(ex['measured'], 2)['en']} at 1% against a bound of {_pct(ex['bound'], 2)['en']} ("
-            f"{'above' if ex['exceeds'] else 'within'} it in this run); {en_doc} {ex['page']}: {ex['engine']['en']}",
-            f"La prueba de convergencia del cuantil Monte Carlo mide {_pct(ex['measured'], 2)['es']} al 1% contra una cota de {_pct(ex['bound'], 2)['es']} ("
-            f"{'sobre' if ex['exceeds'] else 'dentro de'} ella en esta corrida); {es_doc} {ex['page']}: {ex['engine']['es']}")
+    return (f"The Monte Carlo quantile convergence test measures {_pct(ex['measured'], 2)['en']} at 1\u00a0% against a bound of {_pct(ex['bound'], 2)['en']} ("
+            f"{'above' if ex['exceeds'] else 'within'} it in this run); {en_doc}, the validation-tests page of its portfolio documentation: {ex['engine']['en']}",
+            f"La prueba de convergencia del cuantil Monte Carlo mide {_pct(ex['measured'], 2)['es']} al 1\u00a0% contra una cota de {_pct(ex['bound'], 2)['es']} ("
+            f"{'sobre' if ex['exceeds'] else 'dentro de'} ella en esta corrida); {es_doc}, la página de pruebas de validación de su documentación de portafolio: {ex['engine']['es']}")
 
 
 def _null_other(book: Book) -> dict[str, Any]:
@@ -597,8 +621,8 @@ def _null_other(book: Book) -> dict[str, Any]:
     ex = mc["study"]["excess"]
     conservative = [r for r in rows if r["rates"]["p<0.05"]["wilson_high"] < 0.05]
     impact = {
-        "other_tests_within_bound": _impact(len(kept), "tests", f"Tests of the other seven families that pass the size screen at 5% and 1% (of {len(by_test)})",
-                                            f"Pruebas de las otras siete familias que pasan el filtro de tamaño al 5% y 1% (de {len(by_test)})"),
+        "other_tests_within_bound": _impact(len(kept), "tests", f"Tests of the other seven families that pass the size screen at 5\u00a0% and 1\u00a0% (of {len(by_test)})",
+                                            f"Pruebas de las otras siete familias que pasan el filtro de tamaño al 5\u00a0% y 1\u00a0% (de {len(by_test)})"),
         "other_size_mc_convergence": {"value": float(ex["measured"]), "unit": "probability", "label": mc_convergence_label(ex)},
     }
     if undocumented:
@@ -613,15 +637,15 @@ def _null_other(book: Book) -> dict[str, Any]:
         sev, status, tail_en, tail_es = "S4", "closed", "", ""
     findings = [
         _finding("F-OTHER-SIZE", sev, status, [r["key"] for r in over] or [top["key"]],
-                 f"{len(kept)} of {len(by_test)} tests of the other seven families pass the size screen at 5% and 1% in 4,000 repetitions (all {len(rows)} studies counted){tail_en}",
-                 f"{len(kept)} de {len(by_test)} pruebas de las otras siete familias pasan el filtro de tamaño al 5% y 1% en 4.000 repeticiones (se cuentan los {len(rows)} estudios){tail_es}"),
+                 f"{len(kept)} of {len(by_test)} tests of the other seven families pass the size screen at 5\u00a0% and 1\u00a0% {_measured(rows, 'en')} (all {len(rows)} studies counted){tail_en}",
+                 f"{len(kept)} de {len(by_test)} pruebas de las otras siete familias pasan el filtro de tamaño al 5\u00a0% y 1\u00a0% {_measured(rows, 'es')} (se cuentan los {len(rows)} estudios){tail_es}"),
         _finding("F-OTHER-MC-EXCESS", "S4", "accepted", [mc["key"]], *mc_excess_title(ex)),
     ]
     if conservative:
         findings.append(_finding(
             "F-OTHER-CONSERVATIVE", "S4", "accepted", [r["key"] for r in conservative],
-            f"{len(conservative)} studies are conservative: their rate at 5% lies wholly below the level ({_names(conservative, 'en')}); a discrete or estimated null makes them under-reject, which costs power, not credibility",
-            f"{len(conservative)} estudios son conservadores: su tasa al 5% queda por completo bajo el nivel ({_names(conservative, 'es')}); una nula discreta o estimada los hace rechazar de menos, lo que cuesta potencia, no credibilidad"))
+            f"{len(conservative)} studies are conservative: their rate at 5\u00a0% lies wholly below the level ({_names(conservative, 'en')}); a discrete or estimated null makes them under-reject, which costs power, not credibility",
+            f"{len(conservative)} estudios son conservadores: su tasa al 5\u00a0% queda por completo bajo el nivel ({_names(conservative, 'es')}); una nula discreta o estimada los hace rechazar de menos, lo que cuesta potencia, no credibilidad"))
     values = {"other_tests_within_bound": float(len(kept)), "other_size_mc_convergence_1pct": ex["measured"]}
     return {"impact": impact, "findings": findings, "values": values}
 
@@ -658,14 +682,14 @@ def _other_families(book: Book) -> dict[str, Any]:
     median = float(np.median([power(p[3]) for p in pairs]))
     rises = sum(power(p[3]) > power(p[2]) for p in pairs)
     impact = {
-        "other_power_min": _impact(power(lo[3]), "probability", f"Weakest power at 5% against a stated alternative: {lo[3]['label']['en']}",
-                                   f"Menor potencia al 5% contra una alternativa declarada: {lo[3]['label']['es']}"),
-        "other_power_max": _impact(power(hi[3]), "probability", f"Strongest power at 5% against a stated alternative: {hi[3]['label']['en']}",
-                                   f"Mayor potencia al 5% contra una alternativa declarada: {hi[3]['label']['es']}"),
-        "other_power_median": _impact(median, "probability", f"Median power at 5% of the {len(pairs)} studies against their stated alternatives",
-                                      f"Potencia mediana al 5% de los {len(pairs)} estudios contra sus alternativas declaradas"),
-        "other_studies_above_80": _impact(len(above80), "studies", f"Studies whose power at 5% reaches 80% (of {len(pairs)})",
-                                          f"Estudios cuya potencia al 5% llega a 80% (de {len(pairs)})"),
+        "other_power_min": _impact(power(lo[3]), "probability", f"Weakest power at 5\u00a0% against a stated alternative: {lo[3]['label']['en']}",
+                                   f"Menor potencia al 5\u00a0% contra una alternativa declarada: {lo[3]['label']['es']}"),
+        "other_power_max": _impact(power(hi[3]), "probability", f"Strongest power at 5\u00a0% against a stated alternative: {hi[3]['label']['en']}",
+                                   f"Mayor potencia al 5\u00a0% contra una alternativa declarada: {hi[3]['label']['es']}"),
+        "other_power_median": _impact(median, "probability", f"Median power at 5\u00a0% of the {len(pairs)} studies against their stated alternatives",
+                                      f"Potencia mediana al 5\u00a0% de los {len(pairs)} estudios contra sus alternativas declaradas"),
+        "other_studies_above_80": _impact(len(above80), "studies", f"Studies whose power at 5\u00a0% reaches 80\u00a0% (of {len(pairs)})",
+                                          f"Estudios cuya potencia al 5\u00a0% llega a 80\u00a0% (de {len(pairs)})"),
     }
 
     def named(ps: list, lang: str) -> str:
@@ -673,14 +697,14 @@ def _other_families(book: Book) -> dict[str, Any]:
 
     findings = [
         _finding("F-OTHER-POWER", "S3", "accepted", [lo[3]["key"], hi[3]["key"]],
-                 f"Against its stated alternative a test's power at 5% runs from {_with(_pct(power(lo[3]), 0)['en'], lo[3]['label']['en'])} to {_with(_pct(power(hi[3]), 0)['en'], hi[3]['label']['en'])}; {len(above80)} of {len(pairs)} studies reach 80%. The alternatives are the engine's choices (one departure each), not the only defects a test faces",
-                 f"Contra su alternativa declarada la potencia de una prueba al 5% va de {_with(_pct(power(lo[3]), 0)['es'], lo[3]['label']['es'])} a {_with(_pct(power(hi[3]), 0)['es'], hi[3]['label']['es'])}; {len(above80)} de {len(pairs)} estudios llegan a 80%. Las alternativas son elección del motor (una desviación cada una), no los únicos defectos que una prueba enfrenta"),
+                 f"Against its stated alternative a test's power at 5\u00a0% runs from {_with(_pct(power(lo[3]), 0)['en'], lo[3]['label']['en'])} to {_with(_pct(power(hi[3]), 0)['en'], hi[3]['label']['en'])}; {len(above80)} of {len(pairs)} studies reach 80\u00a0%. The alternatives are the engine's choices (one departure each), not the only defects a test faces",
+                 f"Contra su alternativa declarada la potencia de una prueba al 5\u00a0% va de {_with(_pct(power(lo[3]), 0)['es'], lo[3]['label']['es'])} a {_with(_pct(power(hi[3]), 0)['es'], hi[3]['label']['es'])}; {len(above80)} de {len(pairs)} estudios llegan a 80\u00a0%. Las alternativas son elección del motor (una desviación cada una), no los únicos defectos que una prueba enfrenta"),
     ]
     if below50:
         findings.append(_finding(
             "F-OTHER-POWER-LOW", "S3", "accepted", [p[3]["key"] for p in below50],
-            f"{len(below50)} studies detect their stated alternative less than half of the time at 5%: {named(below50, 'en')}",
-            f"{len(below50)} estudios detectan su alternativa declarada menos de la mitad de las veces al 5%: {named(below50, 'es')}"))
+            f"{len(below50)} studies detect their stated alternative less than half of the time at 5\u00a0%: {named(below50, 'en')}",
+            f"{len(below50)} estudios detectan su alternativa declarada menos de la mitad de las veces al 5\u00a0%: {named(below50, 'es')}"))
     values = {name: power(next(p[3] for p in pairs if (p[0], p[1]) == k)) for k, name in POWER_VALUES.items()}
     values["other_studies_above_size"] = float(rises)
     return {"impact": impact, "findings": findings, "values": values, "specimen": [], "golden": [], "exact_curves": [],
@@ -691,18 +715,18 @@ MISCAL = (1.0, 1.1, 1.25, 1.5, 2.0, 3.0)
 
 
 #: the label of the Hosmer-Lemeshow power at k 1.25 (U16-R5 c28 m6: "every odds is")
-HL_POWER_LABEL = _t("Hosmer-Lemeshow power at 5% when all odds are 1.25 times too low",
-                    "Potencia de Hosmer-Lemeshow al 5% cuando todas las razones de chances son 1,25 veces muy bajas")
+HL_POWER_LABEL = _t("Hosmer-Lemeshow power at 5\u00a0% when all odds are 1.25 times too low",
+                    "Potencia de Hosmer-Lemeshow al 5\u00a0% cuando todas las razones de chances son 1,25 veces muy bajas")
 
 
 def miscalibration_scenarios(k: float) -> dict[str, dict[str, str]]:
     """The scenarios of the miscalibration rung k, each number in its language's form."""
     n = {lang: tx.number(5000, lang=lang) for lang in ("en", "es")}
     return {
-        "portfolio": _t(f"{n['en']} obligors, PD applied 2%, true {_num(2 * k, 'en')}%", f"{n['es']} deudores, PD aplicada 2%, verdadera {_num(2 * k, 'es')}%"),
+        "portfolio": _t(f"{n['en']} obligors, PD applied 2\u00a0%, true {tx.percent(2 * k / 100, None, lang='en')}", f"{n['es']} deudores, PD aplicada 2\u00a0%, verdadera {tx.percent(2 * k / 100, None, lang='es')}"),
         "grades": _t(f"seven grades, every true PD {_num(k, 'en')} times its grade PD", f"siete grados, cada PD verdadera {_num(k, 'es')} veces la del grado"),
         "obligors": _t(f"{n['en']} obligors, every model odds divided by {_num(k, 'en')}", f"{n['es']} deudores, cada razón de chances del modelo dividida por {_num(k, 'es')}"),
-        "years": _t(f"five years, PD applied 3%, true {_num(3 * k, 'en')}%", f"cinco años, PD aplicada 3%, verdadera {_num(3 * k, 'es')}%"),
+        "years": _t(f"five years, PD applied 3\u00a0%, true {tx.percent(3 * k / 100, None, lang='en')}", f"cinco años, PD aplicada 3\u00a0%, verdadera {tx.percent(3 * k / 100, None, lang='es')}"),
     }
 
 
@@ -745,12 +769,12 @@ def _miscalibration(book: Book) -> dict[str, Any]:
         lo, hi = (lo, mid) if jeffreys_power(mid) >= 0.8 else (mid, hi)
     k80 = hi
     impact = {
-        "jeffreys_k80": _impact(k80, "ratio", "True-to-applied PD the portfolio Jeffreys test detects with 80% power (5,000 obligors, PD 2%)",
-                                "PD verdadera sobre aplicada que la prueba de Jeffreys de cartera detecta con 80% de potencia (5.000 deudores, PD 2%)"),
+        "jeffreys_k80": _impact(k80, "ratio", "True-to-applied PD the portfolio Jeffreys test detects with 80\u00a0% power (5,000 obligors, PD 2\u00a0%)",
+                                "PD verdadera sobre aplicada que la prueba de Jeffreys de cartera detecta con 80\u00a0% de potencia (5.000 deudores, PD 2\u00a0%)"),
         "hl_power_k125": _impact(book.rate("pd.hosmer_lemeshow@k1.25"), "probability", HL_POWER_LABEL["en"], HL_POWER_LABEL["es"]),
         "profile_power_k3": _impact(book.rate("pd.default_profile@k3"), "probability",
-                                    "Default-profile test at 5% when every PD is 3 times too low (blind to the level)",
-                                    "Prueba del perfil al 5% cuando cada PD es 3 veces muy baja (ciega al nivel)"),
+                                    "Default-profile test at 5\u00a0% when every PD is 3 times too low (blind to the level)",
+                                    "Prueba del perfil al 5\u00a0% cuando cada PD es 3 veces muy baja (ciega al nivel)"),
     }
     findings = [
         _finding("F-PROFILE-BLIND", "S4", "accepted", ["pd.default_profile@k3", "pd.chi2_grades@k3"],
@@ -797,31 +821,31 @@ def _wp14_golden(book: Book, wp: dict[str, Any]) -> tuple[dict[str, Any], int]:
     return {"study": "bcbs-wp14", "title": _t("BCBS WP14 Tables 7 and 8: the normal and traffic-lights tests",
                                               "BCBS WP14 Tablas 7 y 8: las pruebas normal y de semáforo"),
             "runs_published": wp["runs"], "runs": wp["runs"], "cells": cells, "agree": agree, "total": len(cells),
-            "note": _t("Traffic lights with the upper tie rule. The cell that does not agree, Table 8 at 0.1% in the scenario of time dependence, varying asset correlations, larger and varying unconditional PDs (WP14 Table 3), prints 0.955; 200,000 runs give 0.9475 (SE 0.0005) and its neighbouring levels agree.",
-                       "Semáforo con la regla de empates superior. La celda que no concuerda, Tabla 8 al 0,1\u00a0% en el escenario de dependencia temporal, correlaciones de activos variables y PD incondicionales mayores y variables (tabla 3 de WP14), imprime 0,955; 200.000 corridas dan 0,9475 (EE 0,0005) y sus niveles vecinos concuerdan.")}, agree
+            "note": _t("Traffic lights with the upper tie rule. The cell that does not agree, Table 8 at 0.1\u00a0% in the scenario of time dependence, varying asset correlations, larger and varying unconditional PDs (WP14 Table 3), prints 0.955; 200,000 runs give 0.9475 (SE 0.0005) and its neighbouring levels agree.",
+                       "Semáforo con la regla de empates superior. La celda que no concuerda, Tabla 8 al 0,1 % en el escenario de dependencia temporal, correlaciones de activos variables y PD incondicionales mayores y variables (tabla 3 de WP14), imprime 0,955; 200.000 corridas dan 0,9475 (EE 0,0005) y sus niveles vecinos concuerdan.")}, agree
 
 
 def _clustering(book: Book, wp: dict[str, Any]) -> dict[str, Any]:
     """Right PDs, defaults correlated through one systematic factor (CT-302, CT-304)."""
     for i, r in enumerate(CLUSTER):
         port = DefaultCounts(1000, 0.01, rho=r)
-        scen_p = _t(f"1,000 obligors, PD 1% right, asset correlation {100 * r:g}%", f"1.000 deudores, PD 1% correcta, correlación de activos {100 * r:g}%")
+        scen_p = _t(f"1,000 obligors, PD 1\u00a0% right, asset correlation {tx.percent(r, None, lang='en')}", f"1.000 deudores, PD 1\u00a0% correcta, correlación de activos {tx.percent(r, None, lang='es')}")
         for tid, kw in (("pd.binomial", {}), ("pd.jeffreys", {}), ("pd.binomial_vasicek", {"rho": 0.12})):
             book.run(f"{tid}@rho{r:g}", tid, port, f"port-1000-rho{r:g}", panel="portfolio", severity=i, x=r, scenario=scen_p,
                      n_rep=N_POWER, feed=feed_cell(), test_kwargs=kw,
                      exact=_exact_counts(tid, 1000, 0.01, pd_true=0.01, rho_true=r, **kw))
         grades = DefaultCounts(GR_N, GR_PD, rho=r)
         book.run(f"pd.chi2_grades@rho{r:g}", "pd.chi2_grades", grades, f"grades-7-rho{r:g}", panel="grades", severity=i,
-                 x=r, scenario=_t(f"seven grades, one factor, correlation {100 * r:g}%", f"siete grados, un factor, correlación {100 * r:g}%"),
+                 x=r, scenario=_t(f"seven grades, one factor, correlation {tx.percent(r, None, lang='en')}", f"siete grados, un factor, correlación {tx.percent(r, None, lang='es')}"),
                  n_rep=N_POWER, feed=feed_grades())
         logit = LogisticPortfolio(n=5000, rho=r)
         for tid in ("pd.hosmer_lemeshow", "pd.spiegelhalter"):
             book.run(f"{tid}@rho{r:g}", tid, logit, f"logistic-5000-rho{r:g}", panel="obligors", severity=i, x=r,
-                     scenario=_t(f"5,000 obligors, one factor, correlation {100 * r:g}%", f"5.000 deudores, un factor, correlación {100 * r:g}%"),
+                     scenario=_t(f"5,000 obligors, one factor, correlation {tx.percent(r, None, lang='en')}", f"5.000 deudores, un factor, correlación {tx.percent(r, None, lang='es')}"),
                      n_rep=N_POWER)
         series = DefaultCounts.over_years([1000] * 5, [0.03] * 5, rho=r, theta=0.2 if r > 0 else 0.0)
-        scen_y = _t(f"five years, correlation {100 * r:g}% within a year, factor correlation 0.2 across",
-                    f"cinco años, correlación {100 * r:g}% en el año, correlación del factor 0,2 entre años")
+        scen_y = _t(f"five years, correlation {tx.percent(r, None, lang='en')} within a year, factor correlation 0.2 across",
+                    f"cinco años, correlación {tx.percent(r, None, lang='es')} en el año, correlación del factor 0,2 entre años")
         for tid in ("pd.normal_multiperiod", "pd.traffic_lights"):
             book.run(f"{tid}@rho{r:g}", tid, series, f"series-5y-rho{r:g}", panel="years", severity=i, x=r, scenario=scen_y,
                      n_rep=N_POWER, feed=feed_series())
@@ -839,15 +863,15 @@ def _clustering(book: Book, wp: dict[str, Any]) -> dict[str, Any]:
             approx_y.append(wp14_true_confidence(p, n, rho, 0.999))
         series.append({"id": f"exact-{n}", "label": _t(f"{n:,} obligors, exact", f"{n:,} deudores, exacta".replace(",", ".")), "y": exact_y})
         series.append({"id": f"approx-{n}", "label": _t(f"{n:,}, WP14 approximation", f"{n:,}, aproximación de WP14".replace(",", ".")), "y": approx_y})
-    curve = {"id": "wp14-figure9", "label": _t("True confidence of a 99.9% binomial test under the Basel corporate correlation (WP14 Figure 9)",
-                                               "Confianza verdadera de una prueba binomial al 99,9% con la correlación corporativa de Basilea (Figura 9 de WP14)"),
+    curve = {"id": "wp14-figure9", "label": _t("True confidence of a 99.9\u00a0% binomial test under the Basel corporate correlation (WP14 Figure 9)",
+                                               "Confianza verdadera de una prueba binomial al 99,9\u00a0% con la correlación corporativa de Basilea (Figura 9 de WP14)"),
              "x_label": _t("PD", "PD"), "y_label": _t("True confidence", "Confianza verdadera"), "x": pds, "series": series}
     size12 = rejection_probability("pd.binomial", 1000, 0.01, 0.05, rho_true=0.12)["probability"]
     impact = {
-        "binomial_size_rho12": _impact(size12, "probability", "Binomial test's true size at 5% when the asset correlation is 12% (1,000 obligors, PD 1%)",
-                                       "Tamaño verdadero de la prueba binomial al 5% con correlación de activos 12% (1.000 deudores, PD 1%)"),
-        "chi2_size_rho10": _impact(book.rate("pd.chi2_grades@rho0.1"), "probability", "Chi-square over grades: size at 5%, correlation 10%",
-                                   "Chi-cuadrado por grados: tamaño al 5%, correlación 10%"),
+        "binomial_size_rho12": _impact(size12, "probability", "Binomial test's true size at 5\u00a0% when the asset correlation is 12\u00a0% (1,000 obligors, PD 1\u00a0%)",
+                                       "Tamaño verdadero de la prueba binomial al 5\u00a0% con correlación de activos 12\u00a0% (1.000 deudores, PD 1\u00a0%)"),
+        "chi2_size_rho10": _impact(book.rate("pd.chi2_grades@rho0.1"), "probability", "Chi-square over grades: size at 5\u00a0%, correlation 10\u00a0%",
+                                   "Chi-cuadrado por grados: tamaño al 5\u00a0%, correlación 10\u00a0%"),
         "wp14_cells_reproduced": _impact(agree, "cells", "WP14 Tables 7 and 8 cells reproduced (of 144)",
                                          "Celdas de las Tablas 7 y 8 de WP14 reproducidas (de 144)"),
     }
@@ -906,6 +930,17 @@ def drift_scenarios(s: float) -> dict[str, dict[str, str]]:
     }
 
 
+def psi_bands_finding() -> dict[str, Any]:
+    """F-PSI-BANDS: the sentence compares the fixed 0.25 band, which misses a shift, with the chi-square benchmark, which catches it, so for each
+    of the two shifts it cites the band's rate then the benchmark's rate at 5 % (``rate:<row>#<rule>``, E29; the rules are the labels
+    ``Book.run`` records, the band's from ``_psi_rules`` and the benchmark's from ``LEVELS``)."""
+    band, bench = _psi_rules()[1].label, RULES[0]
+    evidence = [f"stability.psi@s{s:g}#{rule}" for s in (DRIFT[3], DRIFT[2]) for rule in (band, bench)]
+    return _finding("F-PSI-BANDS", "S2", "accepted", evidence,
+                    "With samples of 1,000 the 0.25 band misses shifts the chi-square benchmark catches: fixed bands lose power as samples grow",
+                    "Con muestras de 1.000 la banda 0,25 pierde desplazamientos que la referencia chi-cuadrado detecta: las bandas fijas pierden potencia al crecer las muestras")
+
+
 def _drift(book: Book, yn: dict[str, Any]) -> dict[str, Any]:
     """The current population shifted, the model still right (CT-302, CT-304)."""
     for i, s in enumerate(DRIFT):
@@ -924,20 +959,18 @@ def _drift(book: Book, yn: dict[str, Any]) -> dict[str, Any]:
         _log(f"drift shift={s:g}")
     golden, agree = _yn_golden(book, yn)
     impact = {
-        "psi_power_s01": _impact(book.rate("stability.psi@s0.1"), "probability", "PSI benchmark: power at 5% for a 0.1 SD shift (samples of 1,000)",
-                                 "Referencia del PSI: potencia al 5% para un desplazamiento de 0,1 DE (muestras de 1.000)"),
+        "psi_power_s01": _impact(book.rate("stability.psi@s0.1"), "probability", "PSI benchmark: power at 5\u00a0% for a 0.1 SD shift (samples of 1,000)",
+                                 "Referencia del PSI: potencia al 5\u00a0% para un desplazamiento de 0,1 DE (muestras de 1.000)"),
         "psi025_power_s02": _impact(book.rate("stability.psi@s0.2", "metric>0.25"), "probability",
                                     "PSI > 0.25 for a 0.2 SD shift (samples of 1,000)", "PSI > 0,25 para un desplazamiento de 0,2 DE (muestras de 1.000)"),
         "hl_size_s05": _impact(book.rate("pd.hosmer_lemeshow@s0.5"), "probability",
-                               "Hosmer-Lemeshow at 5% under a 0.5 SD covariate shift with a right model",
-                               "Hosmer-Lemeshow al 5% con un desplazamiento de covariables de 0,5 DE y modelo correcto"),
+                               "Hosmer-Lemeshow at 5\u00a0% under a 0.5 SD covariate shift with a right model",
+                               "Hosmer-Lemeshow al 5\u00a0% con un desplazamiento de covariables de 0,5 DE y modelo correcto"),
         "yn_cells_reproduced": _impact(agree, "cells", "Yurdakul-Naranjo Table 4 cells reproduced (of 54)",
                                        "Celdas de la Tabla 4 de Yurdakul y Naranjo reproducidas (de 54)"),
     }
     findings = [
-        _finding("F-PSI-BANDS", "S2", "accepted", ["stability.psi@s0.2", "stability.psi@s0.1"],
-                 "With samples of 1,000 the 0.25 band misses shifts the chi-square benchmark catches: fixed bands lose power as samples grow",
-                 "Con muestras de 1.000 la banda 0,25 pierde desplazamientos que la referencia chi-cuadrado detecta: las bandas fijas pierden potencia al crecer las muestras"),
+        psi_bands_finding(),
         _finding("F-DRIFT-NOT-MISCAL", "S4", "accepted", ["pd.hosmer_lemeshow@s0.5", "pd.spiegelhalter@s0.5"],
                  "Drift is not miscalibration: a right model stays calibrated under a covariate shift, so stability alarms and calibration tests answer different questions",
                  "La deriva no es descalibración: un modelo correcto sigue calibrado ante un desplazamiento de covariables; las alarmas de estabilidad y las pruebas de calibración responden preguntas distintas"),
@@ -997,13 +1030,13 @@ def _decay(book: Book) -> dict[str, Any]:
 
     ecb80, delong80 = drop80("disc.auc_vs_initial"), drop80("disc.delong")
     impact = {
-        "ecb_drop80": _impact(ecb80, "AUC", "AUC drop the ECB test catches with 80% power (150 defaulters)",
-                              "Caída de AUC que la prueba del BCE detecta con 80% de potencia (150 incumplidos)"),
-        "delong_drop80": _impact(delong80, "AUC", "AUC gap DeLong catches with 80% power (150 defaulters)",
-                                 "Brecha de AUC que DeLong detecta con 80% de potencia (150 incumplidos)"),
+        "ecb_drop80": _impact(ecb80, "AUC", "AUC drop the ECB test catches with 80\u00a0% power (150 defaulters)",
+                              "Caída de AUC que la prueba del BCE detecta con 80\u00a0% de potencia (150 incumplidos)"),
+        "delong_drop80": _impact(delong80, "AUC", "AUC gap DeLong catches with 80\u00a0% power (150 defaulters)",
+                                 "Brecha de AUC que DeLong detecta con 80\u00a0% de potencia (150 incumplidos)"),
         "ecb_size_c01_ratio": _impact(book.rate("disc.auc_vs_initial@m0.467"), "probability",
-                                      "ECB test's size at 5% with C01's calibration slice (0.467 times the holdout)",
-                                      "Tamaño de la prueba del BCE al 5% con el tramo de calibración de C01 (0,467 veces la reserva)"),
+                                      "ECB test's size at 5\u00a0% with C01's calibration slice (0.467 times the holdout)",
+                                      "Tamaño de la prueba del BCE al 5\u00a0% con el tramo de calibración de C01 (0,467 veces la reserva)"),
     }
     findings = [
         _finding("F-AUC-INIT-C01", "S2", "closed", ["disc.auc_vs_initial@m0.467", "disc.auc_vs_initial@m0.467-extended"],
@@ -1052,15 +1085,15 @@ def _leakage(book: Book) -> dict[str, Any]:
               "cells": [{"table": "section 2.3", "row": "DeLong, nested", "column": "0.05", "published": DEMLER["rate"],
                          "measured": nested.rates["p<0.05"].rate, "z": z, "agrees": bool(ok)}],
               "agree": int(ok), "total": 1,
-              "note": _t(f"Quoted: \"{DEMLER['quote']}\".", f"Cita: \"{DEMLER['quote']}\".")}
+              "note": DEMLER_NOTE}
     lam1 = BinormalScores(150, 4850, separation=1.0, leak=1.0).truth()
     impact = {
         "dev_auc_inflation_l1": _impact(lam1["auc_development"] - lam1["auc_current"], "AUC",
                                         "Development AUC inflation by a leak of 1 (exact)", "Inflación del AUC de desarrollo por una filtración de 1 (exacta)"),
-        "csi_power_l1": _impact(book.rate("stability.csi@l1"), "probability", "CSI of the leaked feature: power at 5%, leak 1",
-                                "CSI de la variable filtrada: potencia al 5%, filtración 1"),
-        "auc_power_l1": _impact(book.rate("disc.auc_vs_initial@l1"), "probability", "AUC against development: power at 5%, leak 1",
-                                "AUC contra desarrollo: potencia al 5%, filtración 1"),
+        "csi_power_l1": _impact(book.rate("stability.csi@l1"), "probability", "CSI of the leaked feature: power at 5\u00a0%, leak 1",
+                                "CSI de la variable filtrada: potencia al 5\u00a0%, filtración 1"),
+        "auc_power_l1": _impact(book.rate("disc.auc_vs_initial@l1"), "probability", "AUC against development: power at 5\u00a0%, leak 1",
+                                "AUC contra desarrollo: potencia al 5\u00a0%, filtración 1"),
     }
     findings = [
         _finding("F-LEAK-SIGNAL", "S2", "accepted", ["disc.auc_vs_initial@l1", "stability.csi@l1"],
@@ -1113,11 +1146,11 @@ def _monotonicity(book: Book) -> dict[str, Any]:
         _log(f"swap {s:g}")
     impact = {
         "migration_power_r2_n500": _impact(book.rate("rating.migration_ztests@r2-n500"), "probability",
-                                           "Migration z-tests: power at 5% for a cell twice its neighbour, 500 per grade",
-                                           "Pruebas z de migración: potencia al 5% para una celda del doble de su vecina, 500 por grado"),
+                                           "Migration z-tests: power at 5\u00a0% for a cell twice its neighbour, 500 per grade",
+                                           "Pruebas z de migración: potencia al 5\u00a0% para una celda del doble de su vecina, 500 por grado"),
         "profile_power_swap1": _impact(book.rate("pd.default_profile@swap1"), "probability",
-                                       "Default-profile test: power at 5% when grades 3 and 4 are inverted",
-                                       "Prueba del perfil: potencia al 5% cuando los grados 3 y 4 están invertidos"),
+                                       "Default-profile test: power at 5\u00a0% when grades 3 and 4 are inverted",
+                                       "Prueba del perfil: potencia al 5\u00a0% cuando los grados 3 y 4 están invertidos"),
     }
     findings = [
         {**_finding("F-MIGRATION-POWER", "S3", "accepted", ["rating.migration_ztests@r2-n500", "rating.migration_ztests@r1-n500"], "", ""),
@@ -1139,8 +1172,8 @@ def _concentration(book: Book) -> dict[str, Any]:
     """Mass moved into the modal grade (CT-302)."""
     for i, share in enumerate(CONC):
         g = GradeFrequencies(5000, concentrate(P10, share), P10, development_obligors=5000)
-        scen = _t(f"{100 * share:g}% of every grade's mass moved into the modal grade; 5,000 obligors per sample",
-                  f"{100 * share:g}% de la masa de cada grado movida al grado modal; 5.000 deudores por muestra")
+        scen = _t(f"{tx.percent(share, None, lang='en')} of every grade's mass moved into the modal grade; 5,000 obligors per sample",
+                  f"{tx.percent(share, None, lang='es')} de la masa de cada grado movida al grado modal; 5.000 deudores por muestra")
         book.run(f"rating.hhi@c{share:g}", "rating.hhi", g, f"grades-10-c{share:g}", panel="ecb", severity=i, x=share, scenario=scen,
                  n_rep=N_POWER)
         book.run(f"stability.chi2@c{share:g}", "stability.chi2", g, f"grades-10-c{share:g}", panel="counts", severity=i, x=share,
@@ -1155,23 +1188,23 @@ def _concentration(book: Book) -> dict[str, Any]:
     curve = {"id": "hhi-statistic", "label": _t("The ECB concentration statistic against the current CV (exact)",
                                                 "El estadístico de concentración del BCE según el CV actual (exacto)"),
              "x_label": _t("Current coefficient of variation", "Coeficiente de variación actual"),
-             "y_label": _t("Statistic (reject at 5% above 1.645)", "Estadístico (rechaza al 5% sobre 1,645)"), "x": cvs, "series": series}
+             "y_label": _t("Statistic (reject at 5\u00a0% above 1.645)", "Estadístico (rechaza al 5\u00a0% sobre 1,645)"), "x": cvs, "series": series}
     cv0 = concentration(P10)[0]
     from scipy import optimize
 
     smax = -optimize.minimize_scalar(lambda c: -3.0 * (c - cv0) / (c * math.sqrt(0.5 + c * c)), bounds=(cv0, 3.0), method="bounded").fun
     impact = {
-        "hhi_max_statistic": _impact(smax, "statistic", "Largest ECB statistic for these ten grades (the 5% critical value is 1.645)",
-                                     "Mayor estadístico del BCE para estos diez grados (el valor crítico al 5% es 1,645)"),
-        "hhi_power_c05": _impact(book.rate("rating.hhi@c0.5"), "probability", "ECB test: power at 5% with half the mass moved",
-                                 "Prueba del BCE: potencia al 5% con la mitad de la masa movida"),
-        "chi2_power_c005": _impact(book.rate("stability.chi2@c0.05"), "probability", "Chi-square on the counts: power at 5% with 5% moved",
-                                   "Chi-cuadrado de los conteos: potencia al 5% con 5% movido"),
+        "hhi_max_statistic": _impact(smax, "statistic", "Largest ECB statistic for these ten grades (the 5\u00a0% critical value is 1.645)",
+                                     "Mayor estadístico del BCE para estos diez grados (el valor crítico al 5\u00a0% es 1,645)"),
+        "hhi_power_c05": _impact(book.rate("rating.hhi@c0.5"), "probability", "ECB test: power at 5\u00a0% with half the mass moved",
+                                 "Prueba del BCE: potencia al 5\u00a0% con la mitad de la masa movida"),
+        "chi2_power_c005": _impact(book.rate("stability.chi2@c0.05"), "probability", "Chi-square on the counts: power at 5\u00a0% with 5\u00a0% moved",
+                                   "Chi-cuadrado de los conteos: potencia al 5\u00a0% con 5\u00a0% movido"),
     }
     findings = [
         _finding("F-HHI-BOUNDED", "S2", "open", ["rating.hhi@c0.5", "stability.chi2@c0.05"],
-                 "The ECB concentration statistic is bounded: with ten grades and an initial CV of 0.6 it cannot reject at 5%; test concentration on the counts",
-                 "El estadístico de concentración del BCE es acotado: con diez grados y un CV inicial de 0,6 no puede rechazar al 5%; pruébese la concentración en los conteos"),
+                 "The ECB concentration statistic is bounded: with ten grades and an initial CV of 0.6 it cannot reject at 5\u00a0%; test concentration on the counts",
+                 "El estadístico de concentración del BCE es acotado: con diez grados y un CV inicial de 0,6 no puede rechazar al 5\u00a0%; pruébese la concentración en los conteos"),
     ]
     values = {"hhi_power_c05": book.rate("rating.hhi@c0.5"), "chi2_power_c005": book.rate("stability.chi2@c0.05"),
               "hhi_max_statistic": smax}
@@ -1188,8 +1221,8 @@ VARIANTS: tuple[dict[str, Any], ...] = (
      "panels": ("calibration", "discrimination", "stability", "rating", "transitions", "settings", *cs.OTHER_PANELS),
      "title": _t("The null: the model is right", "La nula: el modelo es correcto"),
      "short": _t("Null", "Nula"),
-     "regime": _t("Every p-value test on data where its null hypothesis holds at the boundary: its size, at 5% and 1%.",
-                  "Cada prueba con valor p en datos donde su hipótesis nula se cumple en la frontera: su tamaño, al 5% y 1%.")},
+     "regime": _t("Every p-value test on data where its null hypothesis holds at the boundary: its size, at 5\u00a0% and 1\u00a0%.",
+                  "Cada prueba con valor p en datos donde su hipótesis nula se cumple en la frontera: su tamaño, al 5\u00a0% y 1\u00a0%.")},
     {"id": "miscalibration", "run": _miscalibration, "ladder": (MISCAL, _t("true PD / PD applied", "PD verdadera / PD aplicada")),
      "panels": ("portfolio", "grades", "obligors", "years"),
      "title": _t("Miscalibration: PDs too low", "Descalibración: PD subestimadas"), "short": _t("Miscalibration", "Descalibración"),
@@ -1198,8 +1231,8 @@ VARIANTS: tuple[dict[str, Any], ...] = (
      "panels": ("portfolio", "grades", "obligors", "years"),
      "title": _t("Clustering: correlated defaults", "Agrupamiento de incumplimientos"),
      "short": _t("Clustering", "Agrupamiento"),
-     "regime": _t("The PDs are right; defaults share one systematic factor, correlation from 0% to 20%.",
-                  "Las PD son correctas; los incumplimientos comparten un factor sistemático, correlación de 0% a 20%.")},
+     "regime": _t("The PDs are right; defaults share one systematic factor, correlation from 0\u00a0% to 20\u00a0%.",
+                  "Las PD son correctas; los incumplimientos comparten un factor sistemático, correlación de 0\u00a0% a 20\u00a0%.")},
     {"id": "drift", "run": _drift, "ladder": (DRIFT, _t("mean shift (standard deviations)", "desplazamiento de la media (desviaciones estándar)")),
      "panels": ("stability", "calibration"),
      "title": _t("Drift: the population moved", "Deriva: la población se movió"), "short": _t("Drift", "Deriva"),
@@ -1488,7 +1521,8 @@ class C22:
                       "checkpoint_sha256": None, "calibration": None, "parameters": {}} for ref, g in book.generators.items()]
             art = build_artifact(case_id=CASE_ID, variant_id=v["id"], model=model, outputs=outputs, tests=res["specimen"],
                                  impact=res["impact"], findings=res["findings"], lineage=lineage,
-                                 lane={"lane": "precompute", "reasons": []})
+                                 lane={"lane": "precompute", "reasons": []},
+                                 planted_defect=v["id"] not in ("null", "other-families"))
             rel = f"{CASE_ID}/{v['id']}.json"
             entry = write_artifact(paths.root, rel, art, exact=frozenset({"seed", "config", "truth", "critical_count"}),
                                    engines=ENGINES, run_ms=RUN_MS)

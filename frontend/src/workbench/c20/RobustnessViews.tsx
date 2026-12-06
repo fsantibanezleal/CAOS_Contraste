@@ -4,7 +4,7 @@
 // with its reason. Every view that can show SGCD carries the dataset card's sentence.
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang, type BiText } from '@fasl-work/caos-app-shell';
 import { UPlotChart } from '@fasl-work/caos-app-shell/chart';
-import { ChartOverTable } from '../c06/format';
+import { ChartOverTable, barTight } from '../c06/format';
 import { useCard, type Bi } from '../c03/U6Shared';
 import { Pending } from '../Pending';
 import { NotInVariant, SgcdNotice, rungTitle } from './C20Common';
@@ -302,7 +302,8 @@ export function LeakageView({ sel }: { sel: C20Sel | null }) {
         }}
       >
         <LabelledOverTable
-          chartMin={barMin(2)}
+          tight
+          chartMin={barTight(2)}
           chart={
             <BarChart
               title={{ en: 'AUC in development and at decision time', es: 'AUC en desarrollo y en el momento de la decisión' }}

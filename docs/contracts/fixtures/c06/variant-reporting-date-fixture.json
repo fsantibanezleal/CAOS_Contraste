@@ -1243,6 +1243,7 @@
       ]
     },
     "lifetime_backtest": {
+      "rung_id": "L1-dth",
       "rows": [
         {
           "origination_cohort": "all",

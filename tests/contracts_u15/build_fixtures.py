@@ -9,7 +9,8 @@ two reports (C07 and C18) and the appetite. They are labelled as fixtures (``fix
 This builder does not import ``semantics.py``: it writes the rules again in the small functions below, so that the checker verifies the
 fixtures against an independent implementation.
 
-Values that are conventions and not read from a document: the as-of date (the quarter end 2026-12-31, so that the fixture shows overdue rows),
+Values that are conventions and not read from a document: the as-of date (the first quarter end after the earliest due date the
+deadline table allows, so that the fixture shows overdue rows whatever release baked the cases; 2027-03-31 for the cases of 1.01.001),
 the deadline table (days by severity and tier), the frequency table (06 l.636-640), the appetite thresholds, the synthetic owner roles, the
 component roles and the lifecycle state. Each is labelled ``convention`` with its basis in the document. UNVERIFIED: that U15-P's inputs.json
 adopts the same deadline days, thresholds and role names (the contract fixes the shape and the rules, the values are the bake's named parameters).
@@ -29,10 +30,10 @@ ROOT = Path(__file__).resolve().parents[2]
 EXTRACT = ROOT / "tests" / "contracts_u15" / "snapshots" / "source-extract.json"
 OUT = ROOT / "docs" / "contracts" / "fixtures" / "governance"
 
-AS_OF = "2026-12-31"
+AS_OF = ""  # set by main() from the extract: as_of_of(ex)
 AS_OF_BASIS = {"label": "convention", "basis": {
-    "en": "a fixture date chosen after the due dates to exercise the overdue rule; not the date of publication",
-    "es": "una fecha de fixture elegida después de los vencimientos para ejercer la regla de vencimiento; no es la fecha de publicación"}}
+    "en": "a fixture date chosen after the due dates to exercise the overdue rule (the first quarter end after the earliest due date the deadline table allows); not the date of publication",
+    "es": "una fecha de fixture elegida después de los vencimientos para ejercer la regla de vencimiento (el primer cierre de trimestre posterior al vencimiento más temprano que permite la tabla de plazos); no es la fecha de publicación"}}
 CODE_VERSION = "%d.%02d.%03d" % (0, 15, 0)  # the Contraste release that carries governance (the one before it carries the notebooks)
 RV_VERSION = "0.9.0"                  # R1: the engine tag after v0.08.000; UNVERIFIED until the integrator cuts it
 GENERATORS = ["fixture:u15-s-contracts"]
@@ -453,6 +454,16 @@ def rwea_share_of_anchor(anchor: dict | None, rwea_total: float | None = None) -
                    "el ancla no se expresa como proporcion de RWEA ni como monto de RWEA, por lo que no aplica nivel RWEA")
 
 
+def as_of_of(ex: dict) -> str:
+    """The fixtures' as-of date: the first quarter end strictly after the earliest due date the deadline table allows (the earliest
+    raised date, the release that baked the oldest fixture case, plus the shortest deadline). A fixed date stops exercising the overdue
+    rule once a re-bake moves every raised date past it (1.02.000: every case raised on 2026-12-02, none due by 2026-12-31)."""
+    raised = min(date.fromisoformat(RELEASE[v["code_version"]]) for case, _ in ENTRIES for v in ex["cases"][case]["variants"])
+    earliest_due = raised + timedelta(days=min(min(r) for r in DEADLINES))
+    end = months(date(earliest_due.year, (earliest_due.month - 1) // 3 * 3 + 1, 1), 3) - timedelta(days=1)
+    return (end if end > earliest_due else months(end + timedelta(days=1), 3) - timedelta(days=1)).isoformat()
+
+
 def findings_rows_of(ex: dict, case: str, fit: str) -> list[dict]:
     tier = tier_block(case)["tier"]
     as_of = date.fromisoformat(AS_OF)
@@ -824,8 +835,12 @@ def main() -> None:
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     ex = json.loads(EXTRACT.read_text(encoding="utf-8"))
+    global AS_OF
+    AS_OF = as_of_of(ex)
     inv = build_inventory(ex)
     fnd = build_findings(ex)
+    open_rows = [r for r in fnd["rows"] if r["status"] in OPEN_STATES]
+    assert any(r["overdue"] for r in open_rows) and any(not r["overdue"] for r in open_rows), "the as-of date exercises both sides of the overdue rule"
     app = build_appetite(ex, inv, fnd)
     write("inventory-fixture.json", inv)
     write("findings-fixture.json", fnd)

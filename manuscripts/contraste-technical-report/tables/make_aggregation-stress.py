@@ -498,15 +498,20 @@ def build_gar() -> None:
         macro("GarRateHigh" + wk, f(c95["rate"], 2), s + ".coverage[-1].rate")
         macro("GarRateUpper" + wk, f(w["coverage"][3]["rate"], 2), s + ".coverage[3].rate")
         sk = w["skewed_t_at_first_origin"]
+        # the text reports both fits, the first at the bound of the degrees of freedom (the engine 1.5.1 no longer overflows there)
+        assert sk["status"] == "fitted", "the text reports the skewed t fit of both windows"
+        assert sk["nu"] <= 1000.0, "the degrees of freedom stay inside the engine's bound of 1000"
         if wk == "Gfc":
-            assert sk["status"] == "not-fitted", "the text says the skewed t fit fails in the first window"
+            assert sk["nu"] == 1000.0, "the text says the first fit sits at the upper bound of the degrees of freedom"
+            assert sk["distance"] > 10 * g["windows"][1]["skewed_t_at_first_origin"]["distance"], \
+                "the text says the first distance is more than ten times the second"
         else:
-            assert sk["status"] == "fitted", "the text reports the skewed t fit of the second window"
-            macro("SkewMu" + wk, f(sk["mu"], 2), s + ".skewed_t_at_first_origin.mu")
-            macro("SkewSigma" + wk, f(sk["sigma"], 2), s + ".skewed_t_at_first_origin.sigma")
-            macro("SkewAlpha" + wk, f(sk["alpha"], 2), s + ".skewed_t_at_first_origin.alpha")
-            macro("SkewNu" + wk, f(sk["nu"], 1), s + ".skewed_t_at_first_origin.nu")
-            macro("SkewDist" + wk, f(sk["distance"], 3), s + ".skewed_t_at_first_origin.distance")
+            assert sk["nu"] < 1000.0, "the text says the second fit is inside the bound"
+        macro("SkewMu" + wk, f(sk["mu"], 2), s + ".skewed_t_at_first_origin.mu")
+        macro("SkewSigma" + wk, f(sk["sigma"], 2), s + ".skewed_t_at_first_origin.sigma")
+        macro("SkewAlpha" + wk, f(sk["alpha"], 2), s + ".skewed_t_at_first_origin.alpha")
+        macro("SkewNu" + wk, f(sk["nu"], 1), s + ".skewed_t_at_first_origin.nu")
+        macro("SkewDist" + wk, f(sk["distance"], 3), s + ".skewed_t_at_first_origin.distance")
         coef = w["coefficients"][0]["terms"]
         macro("GarBetaGdp" + wk, f(coef[1]["estimate"], 2), s + ".coefficients[tau 0.05].terms[real_gdp_growth].estimate")
         macro("GarBetaSpread" + wk, f(coef[2]["estimate"], 2), s + ".coefficients[tau 0.05].terms[term_spread].estimate")

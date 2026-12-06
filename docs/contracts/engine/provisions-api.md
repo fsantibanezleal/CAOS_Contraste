@@ -1,4 +1,4 @@
-# Engine provisions API contract: `engine-provisions-api` 1.0.0
+# Engine provisions API contract: `engine-provisions-api` 1.1.1
 
 Owner: U5-S (unit sizing `plans/contraste/units/U5-sizing.md`, CAOS_MANAGE). Implemented by U5-E1 (term structure, staging,
 ECL, overlays, reconciliation, the IFRS 9 battery) and U5-E2 (CMF B-1, BdE Annex 9) in `riskvalidation.provisions` and
@@ -596,6 +596,26 @@ def total_allowance(model_ecl: float, overlays: Sequence[Overlay]) -> float: ...
 - Invariants: equals `portfolio_allowance(...).total` for the same inputs.
 - Golden: `total_allowance(75, [5]) = 80`.
 
+### `riskvalidation.provisions.overlays.check_unique`
+
+```python
+def check_unique(overlays: Sequence[Overlay]) -> None: ...
+```
+
+- Units: `overlays` a sequence of `Overlay` records (the record above); the result is `None`.
+- Invariants: the overlay ids are unique within a run; `ValueError("overlay ids must be unique within a run, 'a' repeats")` at the first repeated id. It is the guard that `sum_amounts`, `carried_by_stage` and `overlay_diagnostics` call before they read the amounts (`overlay_diagnostics` checks `scenario_direction` before it). Source: `provisions/overlays.py :: check_unique`.
+- Golden (recomputed by calling the engine): ids `a`, `b`, `c`, `d` return `None`; ids `a`, `a` raise `ValueError("overlay ids must be unique within a run, 'a' repeats")`.
+
+### `riskvalidation.provisions.overlays.sum_amounts`
+
+```python
+def sum_amounts(overlays: Sequence[Overlay]) -> float: ...
+```
+
+- Units: money in the overlays' currency (the function does not convert: the caller keeps one currency); signed amounts.
+- Invariants: the sum of the signed overlay amounts, exactly rounded (`math.fsum`, so `0.1 + 0.2 + 0.3` is `0.6`, not `0.6000000000000001`); an empty sequence gives `0.0`; `check_unique` runs first, so a repeated id raises `ValueError`. Source: `provisions/overlays.py :: sum_amounts`.
+- Golden (recomputed by calling the engine): overlays of `5.0` (stage2), `2.0` (portfolio level), `-1.0` (stage1) and `0.5` (poci) sum to `6.5`; `0.1`, `0.2`, `0.3` sum to `0.6` exactly.
+
 ## Module `riskvalidation/provisions/reconciliation.py`
 
 The IFRS 7 35H (allowance) and 35I (gross carrying amount) roll-forwards and their identities (dossier 02 I.1 items 9 and 10, I.2).
@@ -662,6 +682,16 @@ def check_identities(allowance: Sequence[RollForwardRow], gca: Sequence[RollForw
 - Golden: the C06 fixture `docs/contracts/fixtures/c06/variant-reporting-date-fixture.json` returns `[]` (its Stage 2 closing 1758.76 differs
   from its ECL 1758.7575 by 0.0025, inside the tolerance 1e-6 * 230000 = 0.23); moving one movement by 1.0 returns a non-empty list.
 
+### `riskvalidation.provisions.reconciliation.carried_by_stage`
+
+```python
+def carried_by_stage(overlays: Sequence[Overlay]) -> dict[str, float]: ...
+```
+
+- Units: money; the result maps each of `stage1`, `stage2`, `stage3` and `poci` to the overlay money carried in that stage's allowance closing, in that order.
+- Invariants: an overlay is carried in its `stage` and an overlay at portfolio level (`stage` is `None`) goes to `stage1` (`Overlay.carried_stage`); every stage is a key, with `0.0` when no overlay is carried there; the values add up to `sum_amounts(overlays)`; `check_unique` runs first (`ValueError` on a repeated id). Source: `provisions/reconciliation.py :: carried_by_stage`, `provisions/overlays.py :: Overlay`.
+- Golden (recomputed by calling the engine): overlays of `5.0` (stage2), `2.0` (portfolio level), `-1.0` (stage1) and `0.5` (poci) give `{"stage1": 1.0, "stage2": 5.0, "stage3": 0.0, "poci": 0.5}` (the portfolio overlay of `2.0` joins the stage1 `-1.0`); an empty sequence gives `0.0` in every stage.
+
 ## Module `riskvalidation/validation/ifrs9.py`
 
 The battery of dossier 02 I.2, each a `TestResult` row of `common/test-result` (`test_id` as named, `h0`, `alternative`,
@@ -676,7 +706,9 @@ returns `not_evaluated` with its reason in `notes`.
 def lifetime_pd_backtest(months: np.ndarray, predicted_cumulative: np.ndarray, observed_cumulative: np.ndarray,
                          n_at_risk: np.ndarray, n_events: np.ndarray, rho: float | None = None,
                          competing_prepayment: bool = False,
-                         model_id: str | None = None, segment: str | None = None) -> TestResult: ...
+                         model_id: str | None = None, segment: str | None = None, *,
+                         gap_amber: float = 0.25, gap_red: float = 0.50,
+                         alpha_amber: float = 0.05, alpha_red: float = 0.01) -> TestResult: ...
 ```
 
 - Units: arrays (H,) by horizon in months; predicted open (0, 1); observed cumulative default in [0, 1] (NaN where the horizon is not yet
@@ -689,14 +721,17 @@ def lifetime_pd_backtest(months: np.ndarray, predicted_cumulative: np.ndarray, o
 - Light: with `rho`, red if any observed horizon is outside the Vasicek band at `alpha_red` (0.01), amber if outside at `alpha_amber`
   (0.05), else green; without `rho`, the relative gap `|observed - predicted| / predicted` per observed horizon: green below `gap_amber`
   (0.25), amber below `gap_red` (0.50), red otherwise; the worst horizon decides.
-- Golden: `observed == predicted` gives `metric = 0.0` and `light = "green"`.
+- Thresholds: `gap_amber`, `gap_red`, `alpha_amber` and `alpha_red` are keyword-only with the defaults shown (`alpha_*` apply with `rho`, `gap_*` without); the engine does not validate them, and a value that differs from the packaged entry of `contraste-ifrs9-battery 1.0.0` makes `policy_version` the label with `+custom` (the result's `alpha_amber` and `alpha_red` are `None` without `rho`). Source: `validation/ifrs9.py :: lifetime_pd_backtest`.
+- Golden: `observed == predicted` gives `metric = 0.0` and `light = "green"`. Thresholds, recomputed by calling the engine: `months = (12, 24, 36)`, `predicted = (0.02, 0.04, 0.06)`, `observed = (0.024, 0.044, 0.075)`, `n_at_risk = (1000, 900, 800)`, `n_events = (24, 20, 15)`, no `rho`: `metric = 0.015` and the worst relative gap is `0.25`, so the default is `light = "amber"`; `gap_amber = 0.30` gives `"green"` with `policy_version = "contraste-ifrs9-battery 1.0.0+custom"`, and `gap_amber = 0.1`, `gap_red = 0.2` gives `"red"`.
 
 ### `riskvalidation.validation.ifrs9.sicr_effectiveness`
 
 ```python
 def sicr_effectiveness(stage_at_origination_view: np.ndarray, defaulted_within_k: np.ndarray, k_months: int,
                        months_in_stage2_before_default: np.ndarray, stage3_from_stage1: np.ndarray,
-                       backstop_only: np.ndarray, model_id: str | None = None) -> TestResult: ...
+                       backstop_only: np.ndarray, model_id: str | None = None, *,
+                       green_ratio: float = 2.0, amber_ratio: float = 1.0, direct_share_amber: float = 0.5,
+                       min_months: int = 1) -> TestResult: ...
 ```
 
 - Units: arrays (A,): stage in {1, 2} at the reference date, `defaulted_within_k` bool, months, booleans. `test_id =
@@ -706,7 +741,8 @@ def sicr_effectiveness(stage_at_origination_view: np.ndarray, defaulted_within_k
   `not_evaluated`.
 - Light: green when `metric >= 2.0` (Stage 2 defaults at least twice as often as Stage 1), amber when `1.0 <= metric < 2.0`, red below 1.0;
   amber at least when `share_stage3_direct_from_stage1 > 0.5`.
-- Golden: Stage 1: 1000 accounts, 10 defaults; Stage 2: 100 accounts, 30 defaults: `metric = 30.0`, green.
+- Thresholds: `green_ratio` (2.0), `amber_ratio` (1.0) and `direct_share_amber` (0.5) are the cut points of the Light line, and `min_months` (an integer, default 1) is the least number of months in Stage 2 before default that counts a defaulter in `hit_rate` (`hit_rate` is the share of defaulters with `months_in_stage2_before_default >= min_months`) and is written to `extras["min_months"]`. All four are keyword-only and the engine does not validate them. A cut point (`green_ratio`, `amber_ratio`, `direct_share_amber`) that differs from the packaged entry makes `policy_version` the label with `+custom`; `min_months` is recorded in `extras["min_months"]` only and does not mark the label. Source: `validation/ifrs9.py :: sicr_effectiveness`.
+- Golden: Stage 1: 1000 accounts, 10 defaults; Stage 2: 100 accounts, 30 defaults: `metric = 30.0`, green. Thresholds, recomputed by calling the engine on that population with `k_months = 12` and 3 months in Stage 2 for each of the 30 Stage 2 defaulters: `green_ratio = 40` gives `"amber"`; `amber_ratio = 40`, `green_ratio = 50` gives `"red"`; `hit_rate = 0.75` at `min_months = 1` and `0.0` at `min_months = 4`; with all 30 Stage 2 defaulters flagged `stage3_from_stage1` (`share_stage3_direct_from_stage1 = 0.75`) the default is `"amber"` and `direct_share_amber = 1.0` gives `"green"`.
 
 ### `riskvalidation.validation.ifrs9.sicr_threshold_stability`
 
@@ -726,20 +762,23 @@ def sicr_threshold_stability(implied_multiplier: np.ndarray, condition_index: np
 
 ```python
 def stage_migration_backtest(predicted_matrix: np.ndarray, observed_counts: np.ndarray,
-                             model_id: str | None = None) -> TestResult: ...
+                             model_id: str | None = None, *, alpha_amber: float = 0.05,
+                             alpha_red: float = 0.01) -> TestResult: ...
 ```
 
 - Units: `predicted_matrix` (3, 3) row-stochastic (rows sum to 1 within 1e-9); `observed_counts` (3, 3) non-negative integers.
   `test_id = "ifrs9.stage_migration_backtest"`; chi-square on the transition counts (EBA/Rep/2023/36 para 97).
 - Invariants: `statistic >= 0`, `p_value` in [0, 1], rows with no observations are skipped and counted in `extras`.
 - Light: green when `p_value >= alpha_amber` (0.05), amber when `alpha_red <= p_value < alpha_amber` (0.01), red below `alpha_red`.
-- Golden: counts exactly proportional to the predicted matrix give `statistic = 0.0`, `p_value = 1.0`, green.
+- Thresholds: `alpha_amber` (0.05) and `alpha_red` (0.01) are keyword-only; not validated; a value that differs from the packaged entry makes `policy_version` the label with `+custom`. Source: `validation/ifrs9.py :: stage_migration_backtest`.
+- Golden: counts exactly proportional to the predicted matrix give `statistic = 0.0`, `p_value = 1.0`, green. Thresholds, recomputed by calling the engine: `predicted_matrix = [[0.9, 0.08, 0.02], [0.1, 0.8, 0.1], [0.0, 0.1, 0.9]]` and `observed_counts = [[870, 110, 20], [100, 800, 100], [0, 100, 900]]` give `statistic = 12.25`, `p_value = 0.031518`: `"amber"` by default, `"green"` at `alpha_amber = 0.03`, `"red"` at `alpha_amber = 0.04` with `alpha_red = 0.035`.
 
 ### `riskvalidation.validation.ifrs9.ecl_backtest`
 
 ```python
 def ecl_backtest(realised_pv_losses: np.ndarray, ecl_horizon: np.ndarray, horizon_months: int,
-                 model_id: str | None = None) -> TestResult: ...
+                 model_id: str | None = None, *, r_green: tuple[float, float] = (0.8, 1.25),
+                 r_amber: tuple[float, float] = (0.5, 2.0)) -> TestResult: ...
 ```
 
 - Units: money (A,) of the same accounts: discounted realised losses within `horizon_months` and the model ECL for that horizon,
@@ -747,13 +786,14 @@ def ecl_backtest(realised_pv_losses: np.ndarray, ecl_horizon: np.ndarray, horizo
 - Invariants: `metric = R_H = sum(realised) / sum(ecl)`; zero ECL gives `not_evaluated`.
 - Light: green when `0.8 <= metric <= 1.25`, amber when `0.5 <= metric < 0.8` or `1.25 < metric <= 2.0`, red outside; the bounds are the
   parameters `r_green` and `r_amber`.
-- Golden: realised total 90 against ECL total 100 gives `metric = 0.9`, green.
+- Thresholds: `r_green` and `r_amber` are keyword-only `(low, high)` pairs, defaults `(0.8, 1.25)` and `(0.5, 2.0)`, both bounds inclusive; the engine does not validate them, and a pair that differs from the packaged entry makes `policy_version` the label with `+custom`. Source: `validation/ifrs9.py :: ecl_backtest`.
+- Golden: realised total 90 against ECL total 100 gives `metric = 0.9`, green. Thresholds, recomputed by calling the engine: `r_green = (0.95, 1.05)` gives amber, and with `r_amber = (0.92, 1.1)` as well gives red.
 
 ### `riskvalidation.validation.ifrs9.scenario_sensitivity`
 
 ```python
 def scenario_sensitivity(ecl_by_scenario: np.ndarray, weights: np.ndarray, ecl_at_mean_path: float,
-                         model_id: str | None = None) -> TestResult: ...
+                         model_id: str | None = None, *, nl_amber: float = 1.0, nl_red: float = 3.0) -> TestResult: ...
 ```
 
 - Units: `ecl_by_scenario` (S,) money; weights (S,); `test_id = "ifrs9.scenario_sensitivity"` (d350 para 36(a); GPPC 2.8.1.2).
@@ -764,25 +804,28 @@ def scenario_sensitivity(ecl_by_scenario: np.ndarray, weights: np.ndarray, ecl_a
 - Golden: `ecl_by_scenario = [0.4 * 0.005255059, 0.4 * 0.014287387, 0.4 * 0.073424082]`, `w = (0.25, 0.5, 0.25)`, `ecl_at_mean_path
   = 0.4 * 0.017997448`: `metric = 0.4898489` to 1e-6 (0.48985 rounded), green. The 100 per cent single-scenario ECLs in `extras` are
   sensitivities, never the IFRS 9 measure (5.5.17(a), B5.5.42).
+- Thresholds: `nl_amber` (1.0) and `nl_red` (3.0) are keyword-only; not validated; a value that differs from the packaged entry makes `policy_version` the label with `+custom`. Recomputed by calling the engine on the golden inputs: `nl_amber = 0.4` gives amber, and with `nl_red = 0.45` as well gives red. Source: `validation/ifrs9.py :: scenario_sensitivity`.
 
 ### `riskvalidation.validation.ifrs9.nonlinearity_test`
 
 ```python
 def nonlinearity_test(pd_ttc: float, rho: float, z: np.ndarray, weights: np.ndarray,
-                      model_id: str | None = None) -> TestResult: ...
+                      model_id: str | None = None, *, gh_tolerance: float = 1e-9) -> TestResult: ...
 ```
 
 - Units: as `weighted_pit_pd`; `test_id = "ifrs9.nonlinearity"`; the PD-level index with the Gauss-Hermite cross check.
 - Invariants: `metric = weighted / at_mean_z - 1`; `extras` carries `pd_weighted`, `pd_at_mean_z`, `gauss_hermite_error` (below 1e-9).
 - Light: green when `gauss_hermite_error <= 1e-9` and `metric >= 0`; red otherwise (a numerical failure, not a model finding).
+- Threshold: `gh_tolerance` (1e-9) is the keyword-only bound of the Gauss-Hermite error of the Light line (and is the `1e-9` written above); not validated; a value that differs from the packaged entry makes `policy_version` the label with `+custom`. Source: `validation/ifrs9.py :: nonlinearity_test`.
 - Golden: `pd_ttc = 0.02`, `rho = 0.12`, `z = (1, 0, -2)`, `w = (0.25, 0.5, 0.25)`: `pd_weighted = 0.026813479` (2.681%),
-  `pd_at_mean_z = 0.017997448` (1.800%) each to 1e-8, `metric = 0.4898489` to 1e-6, green.
+  `pd_at_mean_z = 0.017997448` (1.800%) each to 1e-8, `metric = 0.4898489` to 1e-6, green. Recomputed by calling the engine: `gauss_hermite_error = 3.5e-18`, so `gh_tolerance = 1e-30` gives red and `1e-3` green.
 
 ### `riskvalidation.validation.ifrs9.overlay_diagnostics`
 
 ```python
 def overlay_diagnostics(overlays: Sequence[Overlay], allowance_by_stage: Mapping[str, float],
-                        scenario_direction: int, model_id: str | None = None) -> TestResult: ...
+                        scenario_direction: int, model_id: str | None = None, *,
+                        share_amber: float = 0.10, share_red: float = 0.25) -> TestResult: ...
 ```
 
 - Units: money; `scenario_direction` is +1 when the scenarios worsened, -1 when they improved, 0 otherwise. `test_id =
@@ -791,7 +834,8 @@ def overlay_diagnostics(overlays: Sequence[Overlay], allowance_by_stage: Mapping
   parameter-level versus total-level split and a `direction_consistent` flag (a positive overlay in an improving scenario is flagged).
 - Light: green when `metric <= 0.10` (parameter `share_amber`) and `direction_consistent`; amber when `metric <= 0.25` (`share_red`) or the
   direction is inconsistent; red above 0.25.
-- Golden: overlays 5 against model ECL 75 gives `metric = 0.0625`, green.
+- Thresholds: `share_amber` (0.10) and `share_red` (0.25) are keyword-only; not validated (an inverted pair `share_amber = 0.5`, `share_red = 0.01` is accepted and any metric above `0.01` is red); a value that differs from the packaged entry makes `policy_version` the label with `+custom`. Source: `validation/ifrs9.py :: overlay_diagnostics`.
+- Golden: overlays 5 against model ECL 75 gives `metric = 0.0625`, green. Thresholds, recomputed by calling the engine (one overlay of 5, allowance by stage `{stage1: 50, stage2: 25}`, direction 0): `share_amber = 0.05` gives amber, and with `share_red = 0.06` as well gives red.
 
 ### `riskvalidation.validation.ifrs9.reconciliation_identities`
 

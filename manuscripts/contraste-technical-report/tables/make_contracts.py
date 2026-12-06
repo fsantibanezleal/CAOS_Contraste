@@ -333,6 +333,8 @@ INTERNAL = [
     (re.compile(r"\bthe dossier UNVERIFIED list"), "the list of unverified items"),
     (re.compile(r"\bthe verdict of the plan's hypothesis"), "the outcome of the hypothesis"),
     (re.compile(r"\bbeside the verdict\b"), "beside the outcome of the rule"),
+    # the case manifest's unit block (1.02.000): the schema and the catalog call what the gate records its verdict; the report says result
+    (re.compile(r"\bthe unit gate's verdict\b"), "the unit gate's result"),
 ]
 
 

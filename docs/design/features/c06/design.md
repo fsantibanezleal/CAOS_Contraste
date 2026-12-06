@@ -25,7 +25,7 @@ rungs, the staging and the ECL of R are bit-identical.
 
 The scenarios are the one place a 2026 file enters a 2006 model: the Federal Reserve publishes 13-quarter paths from a 2025 Q4
 jump-off, and the product transposes their shape (the change of each variable from that jump-off) onto the last value known at R,
-so a scenario is a stress design, not a forecast known at R. This is stated on the case page. The history values are the 2026
+so a scenario is a stress design, not a forecast known at R. The transposition and the reversion past the published horizon are the engine's (`riskvalidation.stress.paths`: `transpose_path` and `revert_to_baseline`, called by `scenario_paths` in `macro.py` with the product's `REVERSION_QUARTERS` passed explicitly, BL-079); the midpoint scenario, the policy weights and the floors stay in the product. The equality with the earlier in-product loop is held by `tests/c06/test_c06_scenario_paths_engine.py` (bit for bit on the real tables, every reporting date, scenario and horizon: the midpoint scenario is the midpoint of the two shapes, transposed as a path whose jump-off is zero, which is the arithmetic of the loop it replaced). The engine's `check_vintage` is not called: a transposed path is stamped with the reporting date as its vintage, so the call would compare a date with itself. This is stated on the case page. The history values are the 2026
 release (revised); real-time vintages are not in the files.
 
 ## The ladder (CT-506)

@@ -358,10 +358,10 @@ def verdicts(result: dict[str, Any]) -> list[dict[str, Any]]:
     b = ao["bias"]
     out.append({
         "id": "H1", "holds": bool(h1), "value": b["mean"], "lo": b["lo"], "hi": b["hi"], "rung": "accepted-only",
-        "statement": _t("Under the moderate private signal the accepted-only model under-states the default rate of the full population: the 95 % interval of its level bias lies below 0.",
-                        "Con la señal privada moderada, el modelo de solo aceptados subestima la tasa de incumplimiento de la población completa: el intervalo 95 % de su sesgo de nivel queda bajo 0."),
-        "outcome": _t(f"{'Holds' if h1 else 'Does not hold'}: the level bias is {_signed(b['mean'] * 100, 2, 'en')} points (95 % interval {_signed(b['lo'] * 100, 2, 'en')} to {_signed(b['hi'] * 100, 2, 'en')}).",
-                      f"{'Se cumple' if h1 else 'No se cumple'}: el sesgo de nivel es {_signed(b['mean'] * 100, 2, 'es')} puntos (intervalo 95 % de {_signed(b['lo'] * 100, 2, 'es')} a {_signed(b['hi'] * 100, 2, 'es')}).")})
+        "statement": _t("Under the moderate private signal the accepted-only model under-states the default rate of the full population: the 95\u00a0% interval of its level bias lies below 0.",
+                        "Con la señal privada moderada, el modelo de solo aceptados subestima la tasa de incumplimiento de la población completa: el intervalo 95\u00a0% de su sesgo de nivel queda bajo 0."),
+        "outcome": _t(f"{'Holds' if h1 else 'Does not hold'}: the level bias is {_signed(b['mean'] * 100, 2, 'en')} points (95\u00a0% interval {_signed(b['lo'] * 100, 2, 'en')} to {_signed(b['hi'] * 100, 2, 'en')}).",
+                      f"{'Se cumple' if h1 else 'No se cumple'}: el sesgo de nivel es {_signed(b['mean'] * 100, 2, 'es')} puntos (intervalo 95\u00a0% de {_signed(b['lo'] * 100, 2, 'es')} a {_signed(b['hi'] * 100, 2, 'es')}).")})
 
     if best is None:
         raise ValueError("verdicts need at least one reject-inference rung in the judged regime")
@@ -369,10 +369,10 @@ def verdicts(result: dict[str, Any]) -> list[dict[str, Any]]:
     h2 = r["value"] >= H2_REDUCTION and r["lo"] > 0
     out.append({
         "id": "H2", "holds": bool(h2), "value": r["value"], "lo": r["lo"], "hi": r["hi"], "rung": best["id"],
-        "statement": _t(f"At least one rung cuts the absolute level bias by {percent(H2_REDUCTION, 0, lang='en')} or more, with a 95 % interval above 0.",
-                        f"Al menos un peldaño reduce el sesgo de nivel absoluto en {percent(H2_REDUCTION, 0, lang='es')} o más, con intervalo 95 % sobre 0."),
-        "outcome": _t(f"{'Holds' if h2 else 'Does not hold'}: the best rung is {RUNG_TEXT.get(best['id'], {'short': _t(best['id'], best['id'])})['short']['en']}, {percent(r['value'], 1, lang='en')} (95 % interval {percent(r['lo'], 1, lang='en')} to {percent(r['hi'], 1, lang='en')}).",
-                      f"{'Se cumple' if h2 else 'No se cumple'}: el mejor peldaño es {RUNG_TEXT.get(best['id'], {'short': _t(best['id'], best['id'])})['short']['es']}, {percent(r['value'], 1, lang='es')} (intervalo 95 % de {percent(r['lo'], 1, lang='es')} a {percent(r['hi'], 1, lang='es')}).")})
+        "statement": _t(f"At least one rung cuts the absolute level bias by {percent(H2_REDUCTION, 0, lang='en')} or more, with a 95\u00a0% interval above 0.",
+                        f"Al menos un peldaño reduce el sesgo de nivel absoluto en {percent(H2_REDUCTION, 0, lang='es')} o más, con intervalo 95\u00a0% sobre 0."),
+        "outcome": _t(f"{'Holds' if h2 else 'Does not hold'}: the best rung is {RUNG_TEXT.get(best['id'], {'short': _t(best['id'], best['id'])})['short']['en']}, {percent(r['value'], 1, lang='en')} (95\u00a0% interval {percent(r['lo'], 1, lang='en')} to {percent(r['hi'], 1, lang='en')}).",
+                      f"{'Se cumple' if h2 else 'No se cumple'}: el mejor peldaño es {RUNG_TEXT.get(best['id'], {'short': _t(best['id'], best['id'])})['short']['es']}, {percent(r['value'], 1, lang='es')} (intervalo 95\u00a0% de {percent(r['lo'], 1, lang='es')} a {percent(r['hi'], 1, lang='es')}).")})
 
     g = top_gain["auc_vs_accepted_only"]
     h3 = g["mean"] <= H3_AUC_GAIN
@@ -380,6 +380,6 @@ def verdicts(result: dict[str, Any]) -> list[dict[str, Any]]:
         "id": "H3", "holds": bool(h3), "value": g["mean"], "lo": g["lo"], "hi": g["hi"], "rung": top_gain["id"],
         "statement": _t(f"No rung ranks the full population better than the accepted-only model by more than {number(H3_AUC_GAIN, 2, lang='en')} AUC (the literature finds little ranking gain).",
                         f"Ningún peldaño ordena a la población completa mejor que el modelo de solo aceptados en más de {number(H3_AUC_GAIN, 2, lang='es')} de AUC (la literatura halla poca ganancia de ordenamiento)."),
-        "outcome": _t(f"{'Holds' if h3 else 'Does not hold'}: the largest gain is {RUNG_TEXT.get(top_gain['id'], {'short': _t(top_gain['id'], top_gain['id'])})['short']['en']}, {_signed(g['mean'], 4, 'en')} AUC (95 % interval {_signed(g['lo'], 4, 'en')} to {_signed(g['hi'], 4, 'en')}).",
-                      f"{'Se cumple' if h3 else 'No se cumple'}: la mayor ganancia es {RUNG_TEXT.get(top_gain['id'], {'short': _t(top_gain['id'], top_gain['id'])})['short']['es']}, {_signed(g['mean'], 4, 'es')} de AUC (intervalo 95 % de {_signed(g['lo'], 4, 'es')} a {_signed(g['hi'], 4, 'es')}).")})
+        "outcome": _t(f"{'Holds' if h3 else 'Does not hold'}: the largest gain is {RUNG_TEXT.get(top_gain['id'], {'short': _t(top_gain['id'], top_gain['id'])})['short']['en']}, {_signed(g['mean'], 4, 'en')} AUC (95\u00a0% interval {_signed(g['lo'], 4, 'en')} to {_signed(g['hi'], 4, 'en')}).",
+                      f"{'Se cumple' if h3 else 'No se cumple'}: la mayor ganancia es {RUNG_TEXT.get(top_gain['id'], {'short': _t(top_gain['id'], top_gain['id'])})['short']['es']}, {_signed(g['mean'], 4, 'es')} de AUC (intervalo 95\u00a0% de {_signed(g['lo'], 4, 'es')} a {_signed(g['hi'], 4, 'es')}).")})
     return out

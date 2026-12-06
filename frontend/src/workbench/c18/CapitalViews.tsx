@@ -6,7 +6,7 @@
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang, type BiText } from '@fasl-work/caos-app-shell';
 import { UPlotChart } from '@fasl-work/caos-app-shell/chart';
 import { Fragment } from 'react';
-import { ChartOverTable, MaybeNumber } from '../c06/format';
+import { ChartOverTable, MaybeNumber, barTight } from '../c06/format';
 import { useCard } from '../c03/U6Shared';
 import { Pending } from '../Pending';
 import { Marked } from '../c21/Marked';
@@ -487,7 +487,8 @@ export function Annex3View({ sel }: { sel: C18Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin={`${bars.length * 2.2 + 3}rem`}
+          tight
+          chartMin={barTight(bars.length)}
           chart={
             <BarChart
               title={{ en: 'Capital needed by risk, legal requirement and internal measure', es: 'Capital necesario por riesgo, exigencia legal y medición interna' }}

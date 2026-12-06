@@ -9,7 +9,7 @@ import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang, type Bi
 import type { TestRow } from '../../lib/contract.types';
 import { LIGHT_TEXT } from '../../lib/policy';
 import { FindingsCard, FixtureNotice } from '../c06/C06Common';
-import { ChartOverTable } from '../c06/format';
+import { ChartOverTable, barTight } from '../c06/format';
 import { Pending } from '../Pending';
 import { noteText } from '../c08/notes';
 import { LiveReadout, referenceText, useCard, type Bi } from '../c03/U6Shared';
@@ -152,7 +152,8 @@ export function C12TestsView({ sel }: { sel: C12Sel | null }) {
           <p className="ct-note" data-state="unavailable">{pick({ en: 'This variant carries no test row.', es: 'Esta variante no trae filas de pruebas.' }, lang)}</p>
         ) : (
           <ChartOverTable
-            chartMin="clamp(9rem, 17rem - 12vw, 14rem)"
+            tight
+            chartMin={barTight(LIGHT_ORDER.length)}
             chart={
               <BarChart
                 title={{ en: 'Tests by light', es: 'Pruebas por luz' }}
@@ -230,7 +231,8 @@ export function C12VariantsTable({ peers, onPick, current }: { peers: Peers; onP
       }}
     >
       <ChartOverTable
-        chartMin="clamp(11rem, 20rem - 15vw, 17rem)"
+        tight
+        chartMin={barTight(rows.length)}
         chart={
           <BarChart
             title={{ en: 'EEPE by variant', es: 'EEPE por variante' }}

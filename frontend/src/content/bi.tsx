@@ -40,22 +40,19 @@ export function Ref({ children }: { children: ReactNode }) {
 }
 
 /** A note that quotes its source: each "..." passage is the source's own words, kept as written in the source's
- * language (translate="no", lang), the rest in the page's. */
-export function WithQuotes({ text, lang = 'en', pageLang }: { text: string; lang?: string; pageLang?: 'en' | 'es' }) {
+ * language (translate="no", lang), the rest in the page's. A note that quotes an English source in Spanish carries the
+ * rendering in its own Spanish text (E13-R-b, R4 P11), after the quotation: the page adds nothing. */
+export function WithQuotes({ text, lang = 'en' }: { text: string; lang?: string }) {
   const parts = text.split(/("[^"]+")/);
   return (
     <>
       {parts.map((part, i) => {
         if (!(i % 2)) return part;
-        // an English quotation on the Spanish page keeps its original, marked, and gives its Spanish rendering beside it (the ruling
-        // of 2026-10-27; R4 c28 B6: the C22 published-reproduction quotation)
-        const rendering = pageLang === 'es' && lang === 'en' ? QUOTE_ES[part.slice(1, -1)] : undefined;
         return (
           <Fragment key={i}>
             <span translate="no" lang={lang}>
               {part}
             </span>
-            {rendering ? ` (en español: «${rendering}»)` : null}
           </Fragment>
         );
       })}
@@ -76,12 +73,6 @@ export function QuoteEs({ en, es }: { en: string; es: string }) {
     </>
   );
 }
-
-/** The Spanish renderings of the English quotations the documents print, keyed by the quotation as the document writes it. */
-export const QUOTE_ES: Record<string, string> = {
-  'the significance level for the F-test is close to the nominal 0.05 level, whereas it is 0.001 for the DeLong test':
-    'el nivel de significación de la prueba F está cerca del nivel nominal de 0,05, mientras que para la prueba de DeLong es de 0,001',
-};
 
 /** The words of the display equations in Spanish (U16-F10p, R3 c25 B1: the Spanish page showed "at least one rejection", "net
  * outflows", K_reduced). A word or phrase set in \text{} or \mathrm{} reads in the page's language; the symbols stay. The key is the

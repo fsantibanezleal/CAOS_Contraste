@@ -104,5 +104,5 @@
   <text class="lb lg" x="102" y="406">Independent defaults</text>
   <line class="ls1" stroke-width="2" stroke-dasharray="7 4" x1="256" y1="402" x2="278" y2="402"/>
   <text class="lb lg" x="284" y="406">Correlated defaults (0.12)</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C05/ldp-sim-3.json, sha256 5f53a3f26c29</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C05/ldp-sim-3.json, sha256 1739b4f98ca6</text>
 </svg>

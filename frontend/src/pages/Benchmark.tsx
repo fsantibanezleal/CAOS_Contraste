@@ -443,8 +443,8 @@ export function Benchmark() {
       wide
       title={{ en: 'Benchmark', es: 'Benchmark' }}
       lede={t(
-        'Every rung against the champion on held-out data: discrimination with its interval and the paired test, calibration, the degradation under perturbed data, the provenance of every dataset, the comparison of a learned model with a classical one, and only the claims those tests support.',
-        'Cada peldaño contra el campeón en datos reservados: discriminación con su intervalo y la prueba pareada, calibración, la degradación con datos perturbados, la procedencia de cada conjunto de datos, la comparación de un modelo aprendido con uno clásico, y solo las afirmaciones que esas pruebas respaldan.',
+        'Every rung against the champion on held-out data: discrimination with its interval and the paired test, calibration, the degradation under perturbed data, the provenance of every dataset, the comparison of each learned model with the champion it challenges, and only the claims those tests support.',
+        'Cada peldaño contra el campeón en datos reservados: discriminación con su intervalo y la prueba pareada, calibración, la degradación con datos perturbados, la procedencia de cada conjunto de datos, la comparación de cada modelo aprendido con el campeón al que desafía, y solo las afirmaciones que esas pruebas respaldan.',
       )}
       floorWaivers={[
         {
