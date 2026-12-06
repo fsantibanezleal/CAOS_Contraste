@@ -240,9 +240,9 @@
     "sha256": "7de826b758ceb6317f4fe8baf144012ba2bb7aeb4fe12750b0a6e6bd0cbcbf04"
   },
   "engine-portfolio-api": {
-    "version": "1.1.0",
+    "version": "1.2.0",
     "schema": "docs/contracts/engine/portfolio-api.md",
-    "sha256": "0976ac1fc0eab98e09a62c93bfe3ade507a40df010e8a4d2b64d50ca6788e03f"
+    "sha256": "b6aaa3690118d1d9fb4921adb265e76dc85ffab1f75526b1a698adbab59207a8"
   },
   "c11-outputs": {
     "version": "3.0.0",

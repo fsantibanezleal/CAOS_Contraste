@@ -34,7 +34,7 @@ function inLang<T>(lang: 'en' | 'es', f: () => T): T {
 }
 const html = (lang: 'en' | 'es', node: JSX.Element) => inLang(lang, () => renderToStaticMarkup(<MemoryRouter>{node}</MemoryRouter>));
 const outputs = (d: CaseData) => (d.variant as VariantArtifact<C04AgencyOutputs>).outputs;
-const withPanel = (d: CaseData, panel: unknown): CaseData => ({ ...d, variant: { ...d.variant, outputs: { ...outputs(d), panel_correlation: panel } } as VariantArtifact });
+const withPanel = (d: CaseData, panel: unknown): CaseData => ({ ...d, variant: { ...d.variant, outputs: { ...outputs(d), panel_correlation: panel } } as unknown as VariantArtifact });
 
 function Section({ data, id, grade }: { data: CaseData; id: string; grade?: number }) {
   const inst = useInstrument(data, () => undefined);
