@@ -272,6 +272,7 @@
     "io/__init__": "a package marker with its docstring; it holds no executable constant",
     "io/bcch": "the Banco Central de Chile BDE client: its two float literals are a minimum interval and a timeout in seconds, and the series values pass through untouched",
     "io/fetch": "downloads a raw source into the data root; its only float literals are network timeouts and pauses in seconds, and it never touches a value of an observable",
+    "io/nfci": "reads the Chicago Fed weekly financial conditions file and averages it by the Friday that ends each week into complete quarters: dates, week counts and index values pass through, and it holds no float literal",
     "io/formats": "CSV in and compact JSON out: it moves records and writes numbers, it holds no constant and converts no unit",
     "io/polish": "the ARFF reader and the publisher's layout of the UCI Polish files: it reads text into records with no unit logic and no float constant",
     "io/sources": "the source registry with licences and redistribution classes: strings only, no quantity",
