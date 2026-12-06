@@ -68,3 +68,19 @@ from the committed arrays (the producer checks do). Every seed is the one in the
 hash of the series, the hyperparameters, the model and the engine commit. The French realised-loss series is withheld
 (derived-only); the exceedance days and the scores stand. The bake declares the expected range of the forecast days of each
 window and stops when a result leaves it.
+
+## The published e-backtests (CT-616 to CT-622)
+
+The bake runs the e-backtests of Wang, Wang and Ziegel (2022, arXiv 2209.00991) on every model, tail level and window, on the same rounded
+forecasts and loss every other test reads (`pipeline/cases/c11/ebacktests.py`, method M-39). The e-statistic of the value at risk is the
+exceedance indicator over the tail probability; that of the expected shortfall is the excess over the value at risk over the tail probability
+times the gap between the two forecasts (equations 1 and 3, with 0/0 = 1 and 1/0 = infinity). The bet is the equal mixture of the GREE and
+GREL growth rules (GREM), solved in closed form (taylor), capped at one half of the wealth, on all past days; the first day bets nothing. The
+wealth is an e-process, so reading it every day is valid (Ville) and the test is one-sided. The thresholds are the paper's 2, 5 and 10 and the
+engine's monitor level, 20, which lights the test row.
+
+`outputs.e_backtests` holds the method, the status of the daily paths, a summary per measure, tail level and threshold (the models evaluated, the
+models whose process reached it and the median first day, read by the methods-compared page) and one row per model, level and measure. A model
+with no expected shortfall, or an expected shortfall undefined on a day, has a not-evaluated expected shortfall row with its reason, because the
+e-process needs a forecast every day to keep the time order of its bets. A window that withholds its loss commits the readings and no path.
+Each row has its test row beside the classical ones (`sequential.e_backtest_var`, `sequential.e_backtest_es`). The contract is c11-outputs 4.0.0.

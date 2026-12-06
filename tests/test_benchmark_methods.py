@@ -152,8 +152,8 @@ def test_adversarial_bm003_the_standing_moves_with_the_ladder_and_a_missing_row_
     q = next(x for x in bm.QUESTIONS if x["id"] == "Q1")
     built = bm.build_question(q, bm.Corpus(), flipped)
     assert {r["standing"] for r in built["rows"] if r["ladder_id"] == "M-18"} == {"recent"}
-    with pytest.raises(bm.BenchmarkError, match="M-39"):
-        bm.standing_of(ladder, "M-39")
+    with pytest.raises(bm.BenchmarkError, match="M-99"):
+        bm.standing_of(ladder, "M-99")
     with pytest.raises(bm.BenchmarkError, match="measurement"):
         bm.standing_of(ladder, "BS-1")
 
@@ -803,8 +803,8 @@ def test_adversarial_bm017_a_point_decimal_or_an_english_category_planted_in_a_s
 
 # --- BL-113 run truth status (BM-018), the reader texts (BM-019) and the manuscript DOI (BM-020), contract 2.0.0 ----------------------------
 TRUTH_LIST = ("real-outcomes", "synthetic-known-truth", "synthetic-calibrated", "published-answer")
-#: The six runs whose cells cite manuscript result files only: the status each one declares (read against its experiment script).
-DECLARED_RUNS = {("Q2", "manuscript"): "synthetic-known-truth", ("Q2", "real-windows"): "real-outcomes", ("Q9", "planted"): "synthetic-known-truth",
+#: The five runs whose cells cite manuscript result files only (the real windows of Q2 read the C11 documents since M-39): the status each one declares (read against its experiment script).
+DECLARED_RUNS = {("Q2", "manuscript"): "synthetic-known-truth", ("Q9", "planted"): "synthetic-known-truth",
                  ("Q11", "coverage"): "synthetic-known-truth", ("Q11", "shift"): "synthetic-known-truth", ("Q11", "situation"): "synthetic-known-truth"}
 PROCESS_VOCABULARY = re.compile(r"\bBL-\d+|\bK-\d+|backlog|method ladder|escalera de m[eé]todos", re.I)
 CONCEPT_MACRO = re.compile(r"\\newcommand\{\\conceptdoi\}\{([^}]+)\}")
@@ -920,7 +920,7 @@ def test_bm018_a_run_citing_both_kinds_takes_the_case_status_and_stops_on_a_diff
         bm.truth_status_of("QX", _spec_run(truth=("synthetic-known-truth", "x")), files, bm.Corpus(tmp_path))
 
 
-def test_bm018_only_the_six_manuscript_runs_declare_a_status_in_the_specification():
+def test_bm018_only_the_five_manuscript_runs_declare_a_status_in_the_specification():
     declared = {(q["id"], r["id"]) for q in bm.QUESTIONS for r in q["runs"] if r.get("truth")}
     assert declared == set(DECLARED_RUNS)
     for q in bm.QUESTIONS:
@@ -963,7 +963,7 @@ def test_bm019_the_pointer_a_text_lost_is_the_structured_field_of_the_entry(doc)
     assert pointers["M-11"] == "BL-119 (K-9)" and pointers["M-31"] == "BL-119 (K-10)" and pointers["M-36"] is None and pointers["M-37"] is None
     q4 = next(q for q in doc["questions"] if q["id"] == "Q4")
     assert q4["absent"][0]["backlog"] == "BL-119 (K-4)"
-    assert next(q for q in doc["questions"] if q["id"] == "Q2")["absent"][0]["backlog"] == "BL-121"
+    assert next(q for q in doc["questions"] if q["id"] == "Q2")["absent"][0]["backlog"] is None  # the e-backtest is run by C11 since M-39
 
 
 def test_adversarial_bm019_each_process_word_planted_in_a_text_is_named(doc):

@@ -614,6 +614,7 @@ def col(cid: str, en: str, es: str, **extra: str) -> dict[str, str]:
 
 
 SOURCES: dict[str, dict[str, Any]] = {
+    "wang_wang_ziegel": {"text": "Wang, Wang and Ziegel (2022)", "url": "https://arxiv.org/abs/2209.00991", "year": 2022},
     "kupiec": {"text": "Kupiec (1995)", "url": "https://doi.org/10.3905/jod.1995.407942", "year": 1995},
     "christoffersen": {"text": "Christoffersen (1998)", "url": "https://doi.org/10.2307/2527341", "year": 1998},
     "pritsker": {"text": "Pritsker (2001)", "url": "https://www.federalreserve.gov/Pubs/feds/2001/200127/200127pap.pdf", "year": 2001},
@@ -792,6 +793,16 @@ def _q2_cells_hack(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return rows
 
 
+def _q2_e_backtest_rows() -> list[dict[str, Any]]:
+    """The published e-backtests of the value at risk and of the expected shortfall (M-39), read from the summary of each C11 window document, never from the manuscript file."""
+    rows = []
+    for measure, en, es in (("var", "E-backtest of the value at risk (Wang, Wang and Ziegel 2022)", "Prueba retrospectiva-e del valor en riesgo (Wang, Wang y Ziegel 2022)"),
+                            ("es", "E-backtest of the expected shortfall (Wang, Wang and Ziegel 2022)", "Prueba retrospectiva-e de la pérdida esperada en cola (Wang, Wang y Ziegel 2022)")):
+        rows.append(_row(f"e_wwz_{measure}", T(en, es), "M-39",
+                         {"real_median": (C11, f"outputs.e_backtests.summary[measure={measure},alpha=0.01,threshold=20].median_first_day")}, "wang_wang_ziegel"))
+    return rows
+
+
 Q2 = {
     "id": "Q2", "title": T("Monitoring calibration and back-tests over time", "Monitoreo de la calibración y pruebas retrospectivas en el tiempo"),
     "case_ids": ["C22", "C11", "C03"],
@@ -807,8 +818,7 @@ Q2 = {
          "truth": ("synthetic-known-truth", T("the manuscript experiment draws its streams from the engine generator of known truth", "el experimento del manuscrito extrae sus series del generador del motor de verdad conocida"))},
         {"id": "real-windows", "label": T("Real windows of the VaR ladder", "Ventanas reales de la escalera de VaR"),
          "protocol": T("Each rule reads every model's exceedance days of a C11 window; the median first-flag day over the models flagged.", "Cada regla lee los días de exceso de cada modelo de una ventana de C11; la mediana del primer día de alerta entre los modelos señalados."),
-         "seed": None, "columns": Q1_WINDOWS,
-         "truth": ("real-outcomes", T("the rules read the exceedance days of the committed real-market windows of C11", "las reglas leen los días de exceso de las ventanas de mercado real versionadas de C11"))},
+         "seed": None, "columns": Q1_WINDOWS},
         {"id": "vintages", "label": T("Real vintages of the SME book", "Cosechas reales de la cartera de pymes"),
          "protocol": T("The e-process on observed defaults against predicted PD, against the traffic light at the five-year mark, per vintage.", "El proceso e sobre los incumplimientos observados contra la PD predicha, contra el semáforo a los cinco años, por cosecha."),
          "seed": None, "columns": [col(str(y), f"Vintage {y}", f"Cosecha {y}", file=f, fy=str(y)) for f, y in Q2_C03]},
@@ -828,11 +838,8 @@ Q2 = {
            T("the e-process never rejects in this vintage", "el proceso e nunca rechaza en esta cosecha")),
         _m("c03_light", T("Traffic light at the five-year mark", "Semáforo a los cinco años"), "vintages", "none", T("light", "semáforo"), [str(y) for _, y in Q2_C03], "data/derived/C03/{file}.json"),
     ],
-    "rows": _q2_cells_hack(_q2_rows()),
+    "rows": _q2_cells_hack(_q2_rows()) + _q2_e_backtest_rows(),
     "absent": [
-        {"method": T("E-backtest of Wang, Wang and Ziegel (2022)", "Prueba retrospectiva-e de Wang, Wang y Ziegel (2022)"), "ladder": None, "backlog": "BL-121",
-         "reason": T("The published e-backtest is scored only in the manuscript result files and the product's list of methods does not include it yet, so it has no standing in this comparison and its cells are not shown.",
-                     "La prueba retrospectiva-e publicada se puntúa solo en los archivos de resultados del manuscrito y la lista de métodos del producto todavía no la incluye, así que no tiene un lugar en esta comparación y sus celdas no se muestran.")},
         {"method": T("Beta-mixture e-process, sequential probability ratio e-process, calibrated Kupiec and calibrated CUSUM", "Proceso e de mezcla beta, proceso e de razón de probabilidad secuencial, Kupiec calibrado y CUSUM calibrado"), "ladder": None, "backlog": None,
          "reason": T("The manuscript run also scores these rules; none is in the product's list of methods, so none has a standing here.",
                      "La corrida del manuscrito también puntúa estas reglas; ninguna figura en la lista de métodos del producto, así que ninguna tiene un lugar aquí.")},
