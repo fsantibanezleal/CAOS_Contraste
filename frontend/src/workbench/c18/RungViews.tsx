@@ -40,8 +40,9 @@ export interface VarDetails {
   acceptance: { leak_free: boolean; complete: boolean; met: boolean; var_wrong_signs: number; var_sign_checks: number; gar_wrong_signs: number; gar_sign_checks: number };
   var: { lags: number; windows: VarWindow[]; summary: Array<{ window_id: string; loan_types: number; var_closer: number; ols_closer: number; sign_checks_red: number }> };
 }
-export interface GarWindow {
+export interface GarCore {
   window_id: string;
+  variable: string;
   fit_end: string;
   train_origins: { first: string; last: string; n: number };
   coefficients: Array<{ tau: number; terms: Array<{ name: string; estimate: number; expected_sign: string }>; sign_check: SignCheck }>;
@@ -51,12 +52,32 @@ export interface GarWindow {
   pinball: Array<{ tau: number; conditional: number; unconditional: number; ratio: number }>;
   mean_pinball_ratio: number;
   crossing_origins: number;
-  skewed_t_at_first_origin: { status: string; mu?: number; sigma?: number; alpha?: number; nu?: number; distance?: number; reason?: string };
+  skewed_t_at_first_origin: { status: string; mu?: number; sigma?: number; alpha?: number; nu?: number; distance?: number; nu_at_upper_bound?: boolean; reason?: string };
   first_origin: { origin: string; realised: number; growth_at_risk_5: number; below_growth_at_risk: boolean };
+}
+/** A window of the rung: the run on the financial conditions index, with the run on the term spread that stood in for it beside it. */
+export interface GarWindow extends GarCore {
+  stand_in: GarCore;
+}
+export interface GarSeries {
+  source: string;
+  name: Bi;
+  retrieved: string;
+  aggregation: Bi;
+  vintage: Bi;
+  first_quarter: string;
+  last_quarter: string;
+  quarters: Array<{ quarter_end: string; value: number; weeks: number }>;
 }
 export interface GarDetails {
   tier: string;
-  growth_at_risk: { horizon_quarters: number; taus: number[]; windows: GarWindow[]; summary: Array<{ window_id: string; origins: number; mean_pinball_ratio: number; better_than_unconditional: boolean }> };
+  growth_at_risk: {
+    horizon_quarters: number;
+    taus: number[];
+    financial_conditions: GarSeries;
+    windows: GarWindow[];
+    summary: Array<{ window_id: string; origins: number; mean_pinball_ratio: number; better_than_unconditional: boolean; stand_in_mean_pinball_ratio: number }>;
+  };
 }
 
 interface ModelRecord { id: string; title: Bi; short_title: Bi; details?: unknown }
@@ -99,6 +120,7 @@ const VAR_TERM: Record<string, Bi> = {
 const GAR_TERM: Record<string, Bi> = {
   intercept: { en: 'Intercept', es: 'Constante' },
   real_gdp_growth: REGRESSOR_TEXT.real_gdp_growth ?? { en: 'Real GDP growth', es: 'Crecimiento del PIB real' },
+  financial_conditions: { en: 'Chicago Fed National Financial Conditions Index', es: 'Índice Nacional de Condiciones Financieras de la Fed de Chicago' },
   term_spread: { en: 'Term spread (10-year Treasury less prime)', es: 'Pendiente (Tesoro a 10 años menos tasa preferencial)' },
 };
 const NOT_THERE: BiText = {
@@ -274,8 +296,8 @@ export function GarRungView({ sel }: { sel: C18Sel | null }) {
         title={title}
         {...card}
         note={{
-          en: 'The average real GDP growth over the next four quarters, by quantile regression on the current growth and the term spread (the 10-year Treasury yield less the prime rate; the Chicago Fed financial conditions index of the original is not one of the case\'s agency series). The coefficients are fixed at the end of each fit span and every origin from there on is scored against what happened, beside the unconditional quantiles of the same span. Growth is annualised, in percent.',
-          es: 'El crecimiento promedio del PIB real en los cuatro trimestres siguientes, por regresión cuantílica sobre el crecimiento actual y la pendiente de la curva (el rendimiento del Tesoro a 10 años menos la tasa preferencial; el índice de condiciones financieras de la Fed de Chicago del original no es una de las series de agencia del caso). Los coeficientes se fijan al final de cada tramo de ajuste y cada origen desde ahí se evalúa contra lo ocurrido, junto a los cuantiles incondicionales del mismo tramo. El crecimiento está anualizado, en por ciento.',
+          en: `The average real GDP growth over the next four quarters, by quantile regression on the current growth and the ${pick(text(GAR_TERM, 'financial_conditions'), 'en')} (the weekly index averaged within each quarter by the Friday that ends each week, ${quarterText(g.financial_conditions.first_quarter, 'en')} to ${quarterText(g.financial_conditions.last_quarter, 'en')}; a current-vintage series retrieved ${g.financial_conditions.retrieved}, not a real-time one). The coefficients are fixed at the end of each fit span and every origin from there on is scored against what happened, beside the unconditional quantiles of the same span. The term spread that stood in for the index before it was registered is run beside it as a comparison. Growth is annualised, in percent. Source: Federal Reserve Bank of Chicago, Chicago Fed National Financial Conditions Index, quarterly averages by Contraste.`,
+          es: `El crecimiento promedio del PIB real en los cuatro trimestres siguientes, por regresión cuantílica sobre el crecimiento actual y el ${pick(text(GAR_TERM, 'financial_conditions'), 'es')} (el índice semanal promediado dentro de cada trimestre por el viernes que termina cada semana, ${quarterText(g.financial_conditions.first_quarter, 'es')} a ${quarterText(g.financial_conditions.last_quarter, 'es')}; una serie de la vintage vigente recuperada el ${g.financial_conditions.retrieved}, no en tiempo real). Los coeficientes se fijan al final de cada tramo de ajuste y cada origen desde ahí se evalúa contra lo ocurrido, junto a los cuantiles incondicionales del mismo tramo. El diferencial de tasas que reemplazaba al índice antes de registrarlo se corre al lado como comparación. El crecimiento está anualizado, en por ciento. Fuente: Federal Reserve Bank of Chicago, Chicago Fed National Financial Conditions Index, promedios trimestrales de Contraste.`,
         }}
       >
         <ChartOverTable
@@ -305,6 +327,7 @@ export function GarRungView({ sel }: { sel: C18Sel | null }) {
                   <th key={t}>{`${pick({ en: 'Below quantile', es: 'Bajo el cuantil' }, lang)} ${formatNumber(t, lang, { percent: true, decimals: 0 })}`}</th>
                 ))}
                 <th>{pick({ en: 'Pinball loss over the unconditional quantile', es: 'Pérdida pinball sobre el cuantil incondicional' }, lang)}</th>
+                <th>{pick({ en: 'The same with the term spread that stood in for the index', es: 'Lo mismo con el diferencial de tasas que reemplazaba al índice' }, lang)}</th>
               </tr>
             </thead>
             <tbody>
@@ -316,6 +339,7 @@ export function GarRungView({ sel }: { sel: C18Sel | null }) {
                     <td key={c.tau} data-tau={c.tau}>{`${formatNumber(c.hits, lang, { decimals: 0 })} ${pick({ en: 'of', es: 'de' }, lang)} ${formatNumber(c.n, lang, { decimals: 0 })}`}</td>
                   ))}
                   <td>{RATIO(w.mean_pinball_ratio, lang)}</td>
+                  <td data-stand-in-ratio={w.stand_in.mean_pinball_ratio}>{RATIO(w.stand_in.mean_pinball_ratio, lang)}</td>
                 </tr>
               ))}
             </tbody>
@@ -326,7 +350,7 @@ export function GarRungView({ sel }: { sel: C18Sel | null }) {
               <tr>
                 <th className="ct-text">{pick({ en: 'Episode', es: 'Episodio' }, lang)}</th>
                 <th>{pick({ en: 'Quantile', es: 'Cuantil' }, lang)}</th>
-                {['intercept', 'real_gdp_growth', 'term_spread'].map((t) => (
+                {['intercept', 'real_gdp_growth', 'financial_conditions'].map((t) => (
                   <th key={t}>{pick(text(GAR_TERM, t), lang)}</th>
                 ))}
                 <th className="ct-text">{pick({ en: 'Signs', es: 'Signos' }, lang)}</th>
@@ -354,8 +378,8 @@ export function GarRungView({ sel }: { sel: C18Sel | null }) {
                 <dd data-below={String(w.first_origin.below_growth_at_risk)}>
                   {pick(
                     {
-                      en: `At the first origin (${quarterText(w.first_origin.origin, 'en')}) the 5 percent quantile was ${GROWTH(w.first_origin.growth_at_risk_5, 'en')} and the realised four-quarter growth ${GROWTH(w.first_origin.realised, 'en')}: ${w.first_origin.below_growth_at_risk ? 'below it' : 'not below it'}. The skewed t fitted to the five quantiles ${w.skewed_t_at_first_origin.status === 'fitted' ? `has a degrees-of-freedom parameter of ${GROWTH(w.skewed_t_at_first_origin.nu, 'en')}` : 'was not fitted (the engine search did not converge on these quantiles)'}.`,
-                      es: `En el primer origen (${quarterText(w.first_origin.origin, 'es')}) el cuantil de 5 por ciento era ${GROWTH(w.first_origin.growth_at_risk_5, 'es')} y el crecimiento realizado a cuatro trimestres ${GROWTH(w.first_origin.realised, 'es')}: ${w.first_origin.below_growth_at_risk ? 'bajo él' : 'no bajo él'}. La t asimétrica ajustada a los cinco cuantiles ${w.skewed_t_at_first_origin.status === 'fitted' ? `tiene un parámetro de grados de libertad de ${GROWTH(w.skewed_t_at_first_origin.nu, 'es')}` : 'no se ajustó (la búsqueda del motor no convergió con estos cuantiles)'}.`,
+                      en: `At the first origin (${quarterText(w.first_origin.origin, 'en')}) the 5 percent quantile was ${GROWTH(w.first_origin.growth_at_risk_5, 'en')} and the realised four-quarter growth ${GROWTH(w.first_origin.realised, 'en')}: ${w.first_origin.below_growth_at_risk ? 'below it' : 'not below it'}. The skewed t fitted to the five quantiles ${w.skewed_t_at_first_origin.status === 'fitted' ? `has a degrees-of-freedom parameter of ${GROWTH(w.skewed_t_at_first_origin.nu, 'en')}${w.skewed_t_at_first_origin.nu_at_upper_bound ? ' (the search ended at the engine\'s upper bound: the quantiles are close to those of a normal)' : ''}` : 'was not fitted (the engine search did not converge on these quantiles)'}.`,
+                      es: `En el primer origen (${quarterText(w.first_origin.origin, 'es')}) el cuantil de 5 por ciento era ${GROWTH(w.first_origin.growth_at_risk_5, 'es')} y el crecimiento realizado a cuatro trimestres ${GROWTH(w.first_origin.realised, 'es')}: ${w.first_origin.below_growth_at_risk ? 'bajo él' : 'no bajo él'}. La t asimétrica ajustada a los cinco cuantiles ${w.skewed_t_at_first_origin.status === 'fitted' ? `tiene un parámetro de grados de libertad de ${GROWTH(w.skewed_t_at_first_origin.nu, 'es')}${w.skewed_t_at_first_origin.nu_at_upper_bound ? ' (la búsqueda terminó en el límite superior del motor: los cuantiles son cercanos a los de una normal)' : ''}` : 'no se ajustó (la búsqueda del motor no convergió con estos cuantiles)'}.`,
                     },
                     lang,
                   )}

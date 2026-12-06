@@ -16,6 +16,7 @@ const ES: Record<string, string> = {
   'pluto-tasche-2005': 'Estimating probabilities of default for low default portfolios (arXiv cond-mat/0411699v3), tablas 1 a 14',
   'fed-stress-tests': 'escenarios y datos de metodología de las pruebas de estrés supervisoras de la Reserva Federal (2025, 2026)',
   'fed-chargeoff': 'tasas de castigo y de mora de la Reserva Federal',
+  'chicago-fed-nfci': 'el Índice Nacional de Condiciones Financieras (NFCI) del Banco de la Reserva Federal de Chicago, serie semanal',
   'french-data-library': 'la biblioteca de datos de Kenneth R. French',
   'treasury-par-curve': 'la curva diaria de rendimientos a la par del Tesoro de Estados Unidos',
   'fred-public-domain': 'FRED, series de dominio público (H.15, H.8, H.10)',
