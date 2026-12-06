@@ -68,7 +68,7 @@ LIMITS = [
          "base de la calificación BA-CVA y de las filas de sensibilidad es el sintético plano 0,0125."),
     text("Dynamic initial margin is ORE's regression proxy, never ISDA SIMM; the Andersen, Pykhtin and Sokol margin-period timelines are "
          "not modelled.",
-         "El margen inicial dinámico es la aproximación por regresión de ORE, nunca ISDA SIMM; no se modelan las cronologías del periodo de "
+         "El margen inicial dinámico es la aproximación por regresión de ORE, nunca ISDA SIMM; no se modelan las cronologías del período de "
          "margen de Andersen, Pykhtin y Sokol."),
     text("The journal derivations of the Hull-White closed forms (Hull and White 1990 and 1994, Jamshidian 1989) were not read as "
          "papers; the engine's bond option and swaption are reconciled to QuantLib 1.44 numerically instead.",

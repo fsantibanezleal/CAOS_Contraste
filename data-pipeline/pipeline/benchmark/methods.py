@@ -727,13 +727,13 @@ Q1 = {
               "protocol": T("Rolling forecasts on the C11 windows, 1,000-day estimation window, one document per window.", "Pronósticos móviles en las ventanas del caso C11, ventana de estimación de 1.000 días, un documento por ventana."),
               "seed": (C11, "provenance.seed"), "columns": Q1_WINDOWS}],
     "metrics": [
-        _m("fz0_1", T("Mean FZ0 loss, 1% level", "Pérdida FZ0 media, nivel 1%"), "rolling", "lower", T("FZ0 loss", "pérdida FZ0"), [c["id"] for c in Q1_WINDOWS], C11, _FZ0_NULL),
-        _m("fz0_25", T("Mean FZ0 loss, 2.5% level", "Pérdida FZ0 media, nivel 2,5%"), "rolling", "lower", T("FZ0 loss", "pérdida FZ0"), [c["id"] for c in Q1_WINDOWS], C11, _FZ0_NULL),
-        _m("exceed_1", T("Exceedances, 1% level", "Excesos, nivel 1%"), "rolling", "nearer-metric:expected_1", T("days", "días"), [c["id"] for c in Q1_WINDOWS], C11),
-        _m("expected_1", T("Expected exceedances, 1% level", "Excesos esperados, nivel 1%"), "rolling", "none", T("days", "días"), [c["id"] for c in Q1_WINDOWS], C11),
-        _m("zone_1", T("Basel zone of the last 250 days, 1% level", "Zona de Basilea de los últimos 250 días, nivel 1%"), "rolling", "order:green,amber,red", T("zone", "zona"), [c["id"] for c in Q1_WINDOWS], C11),
-        _m("kupiec_1", T("Kupiec p-value, 1% level", "Valor p de Kupiec, nivel 1%"), "rolling", "none", T("p-value", "valor p"), [c["id"] for c in Q1_WINDOWS], C11, None, True),
-        _m("cc_1", T("Conditional-coverage p-value, 1% level", "Valor p de cobertura condicional, nivel 1%"), "rolling", "none", T("p-value", "valor p"), [c["id"] for c in Q1_WINDOWS], C11, None, True),
+        _m("fz0_1", T("Mean FZ0 loss, 1\u00a0% level", "Pérdida FZ0 media, nivel 1\u00a0%"), "rolling", "lower", T("FZ0 loss", "pérdida FZ0"), [c["id"] for c in Q1_WINDOWS], C11, _FZ0_NULL),
+        _m("fz0_25", T("Mean FZ0 loss, 2.5\u00a0% level", "Pérdida FZ0 media, nivel 2,5\u00a0%"), "rolling", "lower", T("FZ0 loss", "pérdida FZ0"), [c["id"] for c in Q1_WINDOWS], C11, _FZ0_NULL),
+        _m("exceed_1", T("Exceedances, 1\u00a0% level", "Excesos, nivel 1\u00a0%"), "rolling", "nearer-metric:expected_1", T("days", "días"), [c["id"] for c in Q1_WINDOWS], C11),
+        _m("expected_1", T("Expected exceedances, 1\u00a0% level", "Excesos esperados, nivel 1\u00a0%"), "rolling", "none", T("days", "días"), [c["id"] for c in Q1_WINDOWS], C11),
+        _m("zone_1", T("Basel zone of the last 250 days, 1\u00a0% level", "Zona de Basilea de los últimos 250 días, nivel 1\u00a0%"), "rolling", "order:green,amber,red", T("zone", "zona"), [c["id"] for c in Q1_WINDOWS], C11),
+        _m("kupiec_1", T("Kupiec p-value, 1\u00a0% level", "Valor p de Kupiec, nivel 1\u00a0%"), "rolling", "none", T("p-value", "valor p"), [c["id"] for c in Q1_WINDOWS], C11, None, True),
+        _m("cc_1", T("Conditional-coverage p-value, 1\u00a0% level", "Valor p de cobertura condicional, nivel 1\u00a0%"), "rolling", "none", T("p-value", "valor p"), [c["id"] for c in Q1_WINDOWS], C11, None, True),
     ],
     "rows": _q1_rows(),
     "absent": [],
@@ -799,7 +799,7 @@ Q2 = {
                   "Las corridas del generador son la comparación: un generador de series alimenta a cada regla, así que el tamaño de cada regla (tasa de excesos sin cambio) y su potencia (tasa multiplicada, excesos agrupados) se miden sobre las mismas series. Las ventanas y las cosechas reales no tienen verdad conocida: muestran cuándo dispara cada regla, no cuál acierta, y nunca se clasifican. El documento del caso (semilla 42) y la corrida del manuscrito (otra semilla) son dos corridas y nunca se mezclan en una celda."),
     "runs": [
         {"id": "generator", "label": T("Generator streams, case document", "Series del generador, documento del caso"),
-         "protocol": T("1,000 days, daily VaR level 1%, 2,000 streams per scenario, seed of the case document.", "1.000 días, nivel de VaR diario 1%, 2.000 series por escenario, semilla del documento del caso."),
+         "protocol": T("1,000 days, daily VaR level 1\u00a0%, 2,000 streams per scenario, seed of the case document.", "1.000 días, nivel de VaR diario 1\u00a0%, 2.000 series por escenario, semilla del documento del caso."),
          "seed": (Q2_GEN, "outputs.sequential.seed"), "columns": Q2_COLS},
         {"id": "manuscript", "label": T("Generator streams, manuscript run", "Series del generador, corrida del manuscrito"),
          "protocol": T("The same generator, 2,000 streams per scenario, the seed of the manuscript's experiment.", "El mismo generador, 2.000 series por escenario, la semilla del experimento del manuscrito."),
@@ -864,7 +864,7 @@ Q3 = {
     "rows": [
         _row("pla", T("Profit-and-loss attribution test of the Basel market-risk standard (Spearman and Kolmogorov-Smirnov, amber or red)", "Prueba de atribución de pérdidas y ganancias del estándar de riesgo de mercado de Basilea (Spearman y Kolmogorov-Smirnov, ámbar o rojo)"), "M-19",
              {"false_alarm": "outputs.detection.share_amber_or_red", "detection": "outputs.detection.share_amber_or_red"}),
-        _row("complement", T("Scale-and-level complement to the attribution test (family-wise size 1%)", "Complemento de escala y nivel a la prueba de atribución (tamaño conjunto 1%)"), "BS-13",
+        _row("complement", T("Scale-and-level complement to the attribution test (family-wise size 1\u00a0%)", "Complemento de escala y nivel a la prueba de atribución (tamaño conjunto 1\u00a0%)"), "BS-13",
              {"false_alarm": "outputs.pla_complement.flags.family.any.rate", "detection": "outputs.pla_complement.flags.family.any.rate"}),
         _row("complement-pla", T("Complement united with the attribution test zone", "Complemento unido a la zona de la prueba de atribución"), "BS-13",
              {"false_alarm": "outputs.pla_complement.flags.family_with_pla.rate", "detection": "outputs.pla_complement.flags.family_with_pla.rate"}),
@@ -880,7 +880,7 @@ Q3 = {
 # --- Q4: PD under informative rating withdrawals (C04) ----------------------------------------------------------------------------------
 
 Q4_COLS = [col("first_year", "First-year cohort", "Cohorte del primer año"), col("pooled", "Five cohorts pooled", "Cinco cohortes agrupadas"),
-           col("capture70", "Second source counts 70%", "Segunda fuente cuenta el 70%"), col("first_year_x10", "Ten times the cohort", "Diez veces la cohorte")]
+           col("capture70", "Second source counts 70\u00a0%", "Segunda fuente cuenta el 70\u00a0%"), col("first_year_x10", "Ten times the cohort", "Diez veces la cohorte")]
 Q4_F = "data/derived/C04/withdrawals.json"
 Q4_ALL = [c["id"] for c in Q4_COLS]
 
@@ -905,7 +905,7 @@ Q4 = {
               "protocol": T("200 repetitions per design; the verdict block of the same document repeats the experiment with more repetitions.", "200 repeticiones por diseño; el bloque de veredicto del mismo documento repite el experimento con más repeticiones."),
               "seed": (Q4_F, "provenance.seed"), "columns": Q4_COLS + [col("verdict", "Verdict of the document", "Veredicto del documento")]}],
     "metrics": [
-        _m("coverage", T("Coverage of the true grade-B PD, 95% interval", "Cobertura de la PD verdadera del grado B, intervalo del 95%"), "withdrawals", "higher", T("share of repetitions", "proporción de repeticiones"), Q4_ALL, Q4_F),
+        _m("coverage", T("Coverage of the true grade-B PD, 95\u00a0% interval", "Cobertura de la PD verdadera del grado B, intervalo del 95\u00a0%"), "withdrawals", "higher", T("share of repetitions", "proporción de repeticiones"), Q4_ALL, Q4_F),
         _m("width", T("Mean interval width", "Ancho medio del intervalo"), "withdrawals", "lower", T("PD", "PD"), Q4_ALL, Q4_F),
         _m("bias", T("Relative bias of the point value", "Sesgo relativo del valor puntual"), "withdrawals", "nearer:0", T("relative", "relativo"), Q4_ALL, Q4_F),
         _m("v_refuted", T("Document verdict: refuted", "Veredicto del documento: refutado"), "withdrawals", "none", T("verdict", "veredicto"), ["verdict"], Q4_F),
@@ -984,8 +984,8 @@ def _q5_metrics() -> list[dict[str, Any]]:
 
 Q5 = {
     "id": "Q5", "title": T("Default prediction on a retail book", "Predicción de incumplimiento en una cartera minorista"), "case_ids": ["C01"],
-    "protocol": T("A locked stratified holdout of 30%, with repeated stratified five-fold cross-validation inside the training part; every rung of one document is scored on the same held-out rows. The two documents hold different data and are never ranked together. The calibration slope is not in any committed document; the expected calibration error and the Spiegelhalter p-value are.",
-                  "Un holdout estratificado bloqueado del 30%, con validación cruzada estratificada repetida de cinco pliegues dentro de la parte de entrenamiento; cada peldaño de un documento se puntúa sobre las mismas filas retenidas. Los dos documentos tienen datos distintos y nunca se clasifican juntos. La pendiente de calibración no está en ningún documento versionado; el error de calibración esperado y el valor p de Spiegelhalter sí."),
+    "protocol": T("A locked stratified holdout of 30\u00a0%, with repeated stratified five-fold cross-validation inside the training part; every rung of one document is scored on the same held-out rows. The two documents hold different data and are never ranked together. The calibration slope is not in any committed document; the expected calibration error and the Spiegelhalter p-value are.",
+                  "Un holdout estratificado bloqueado del 30\u00a0%, con validación cruzada estratificada repetida de cinco pliegues dentro de la parte de entrenamiento; cada peldaño de un documento se puntúa sobre las mismas filas retenidas. Los dos documentos tienen datos distintos y nunca se clasifican juntos. La pendiente de calibración no está en ningún documento versionado; el error de calibración esperado y el valor p de Spiegelhalter sí."),
     "runs": [
         {"id": "taiwan", "label": T("Taiwan credit-card holdout", "Holdout de tarjetas de crédito de Taiwán"),
          "protocol": T("9,000 held-out rows.", "9.000 filas retenidas."), "seed": (Q5_TW, "provenance.seed"), "columns": [col("holdout", "Holdout", "Holdout")]},
@@ -1104,8 +1104,8 @@ def _q8_rows() -> list[dict[str, Any]]:
 
 Q8 = {
     "id": "Q8", "title": T("Operational-risk capital", "Capital por riesgo operacional"), "case_ids": ["C17"],
-    "protocol": T("One generator of known truth per tail index, a Poisson-Pareto whose 99.9% annual-loss quantile is computed by FFT and checked by Monte Carlo; every estimator is run on the same 1,000 independent simulated ten-year histories with a collection threshold of 10,000 euros. The capital over the truth should be near 1, the spread low and the share of histories that understate near one half.",
-                  "Un generador de verdad conocida por índice de cola, un Poisson-Pareto cuyo cuantil de pérdida anual al 99,9% se calcula por FFT y se verifica con Monte Carlo; cada estimador se ejecuta sobre las mismas 1.000 historias simuladas independientes de diez años con un umbral de recolección de 10.000 euros. El capital sobre la verdad debería estar cerca de 1, la dispersión baja y la proporción de historias que subestiman cerca de la mitad."),
+    "protocol": T("One generator of known truth per tail index, a Poisson-Pareto whose 99.9\u00a0% annual-loss quantile is computed by FFT and checked by Monte Carlo; every estimator is run on the same 1,000 independent simulated ten-year histories with a collection threshold of 10,000 euros. The capital over the truth should be near 1, the spread low and the share of histories that understate near one half.",
+                  "Un generador de verdad conocida por índice de cola, un Poisson-Pareto cuyo cuantil de pérdida anual al 99,9\u00a0% se calcula por FFT y se verifica con Monte Carlo; cada estimador se ejecuta sobre las mismas 1.000 historias simuladas independientes de diez años con un umbral de recolección de 10.000 euros. El capital sobre la verdad debería estar cerca de 1, la dispersión baja y la proporción de historias que subestiman cerca de la mitad."),
     "runs": [{"id": "histories", "label": T("Independent histories of known truth", "Historias independientes de verdad conocida"),
               "protocol": T("1,000 histories per tail index, cell of ten years and a 10,000-euro threshold.", "1.000 historias por índice de cola, celda de diez años y umbral de 10.000 euros."), "seed": None, "columns": Q8_COLS}],
     "metrics": [
@@ -1131,8 +1131,8 @@ _Q9_RULES = [
     ("fisher", "Fisher exact test on the flag counts", "Prueba exacta de Fisher sobre los conteos de alertas", None, True),
     ("mannwhitney", "Mann-Whitney U test on the parameter", "Prueba U de Mann-Whitney sobre el parámetro", None, True),
     ("welch", "Welch t test on the parameter", "Prueba t de Welch sobre el parámetro", None, True),
-    ("shift", "Break in level at an unknown date (conformal, 5%)", "Quiebre de nivel en una fecha desconocida (conformal, 5%)", None, True),
-    ("shift_at_breach", "Break in level restricted to breach dates (conformal, 5%)", "Quiebre de nivel restringido a fechas de brecha (conformal, 5%)", None, True),
+    ("shift", "Break in level at an unknown date (conformal, 5\u00a0%)", "Quiebre de nivel en una fecha desconocida (conformal, 5\u00a0%)", None, True),
+    ("shift_at_breach", "Break in level restricted to breach dates (conformal, 5\u00a0%)", "Quiebre de nivel restringido a fechas de brecha (conformal, 5\u00a0%)", None, True),
 ]
 
 
@@ -1146,8 +1146,8 @@ def _q9_rows() -> list[dict[str, Any]]:
 
 Q9 = {
     "id": "Q9", "title": T("A behavioural assumption changed at a limit breach", "Un supuesto de comportamiento que cambia en una brecha de límite"), "case_ids": ["C14"],
-    "protocol": T("Planted histories of 12 quarters in paired arms, 4,000 per arm: the same breach chain and the same unrelated changes in both arms, the parameter lengthening at a breach with probability one half in the second arm. The two shift tests are calibrated at 5% on separate null histories; every rule is scored on the same histories. The committed bank documents show that the test operates on one bank, not that the bank behaved as the test flags, so they are not scored here.",
-                  "Historias plantadas de 12 trimestres en brazos pareados, 4.000 por brazo: la misma cadena de brechas y los mismos cambios no relacionados en ambos brazos, con el parámetro alargándose en una brecha con probabilidad de un medio en el segundo brazo. Las dos pruebas de quiebre se calibran al 5% en historias nulas separadas; cada regla se puntúa sobre las mismas historias. Los documentos del banco versionados muestran que la prueba opera en un banco, no que el banco se comportó como la prueba señala, así que aquí no se puntúan."),
+    "protocol": T("Planted histories of 12 quarters in paired arms, 4,000 per arm: the same breach chain and the same unrelated changes in both arms, the parameter lengthening at a breach with probability one half in the second arm. The two shift tests are calibrated at 5\u00a0% on separate null histories; every rule is scored on the same histories. The committed bank documents show that the test operates on one bank, not that the bank behaved as the test flags, so they are not scored here.",
+                  "Historias plantadas de 12 trimestres en brazos pareados, 4.000 por brazo: la misma cadena de brechas y los mismos cambios no relacionados en ambos brazos, con el parámetro alargándose en una brecha con probabilidad de un medio en el segundo brazo. Las dos pruebas de quiebre se calibran al 5\u00a0% en historias nulas separadas; cada regla se puntúa sobre las mismas historias. Los documentos del banco versionados muestran que la prueba opera en un banco, no que el banco se comportó como la prueba señala, así que aquí no se puntúan."),
     "runs": [{"id": "planted", "label": T("Planted histories, paired arms", "Historias plantadas, brazos pareados"),
               "protocol": T("12 quarters, 4,000 histories per arm.", "12 trimestres, 4.000 historias por brazo."), "seed": (Q9_F, "seed"), "columns": Q9_COLS,
               "truth": ("synthetic-known-truth", T("the experiment plants the changes in simulated histories", "el experimento planta los cambios en historias simuladas"))}],
@@ -1159,8 +1159,8 @@ Q9 = {
     "rows": _q9_rows(), "absent": [],
     "negative_results": [
         {"rows": ["engine"], "manuscript": f"{MS_BS8}/main.tex",
-         "text": T("The breach test as the engine reads a stated parameter flags unrelated changes far above the nominal 5%, where the calibrated break-in-level tests stay near it; the table shows it losing on false flags.",
-                   "La prueba de brecha como el motor lee un parámetro declarado señala cambios no relacionados muy por encima del 5% nominal, donde las pruebas de quiebre calibradas se quedan cerca; la tabla la muestra perdiendo en falsas alertas.")},
+         "text": T("The breach test as the engine reads a stated parameter flags unrelated changes far above the nominal 5\u00a0%, where the calibrated break-in-level tests stay near it; the table shows it losing on false flags.",
+                   "La prueba de brecha como el motor lee un parámetro declarado señala cambios no relacionados muy por encima del 5\u00a0% nominal, donde las pruebas de quiebre calibradas se quedan cerca; la tabla la muestra perdiendo en falsas alertas.")},
     ],
 }
 
@@ -1196,7 +1196,7 @@ Q10 = {
         _m("share", T("Share of deposits lost in the two-day event horizon", "Proporción de depósitos perdidos en el horizonte de dos días"), "labelled-run", "nearer:0.85", T("share", "proporción"), ["run"], Q10_DIR + "/x.json"),
         _m("ratio", T("Ratio to the observed share", "Razón a la proporción observada"), "labelled-run", "nearer:1", T("ratio", "razón"), ["run"], Q10_DIR + "/x.json"),
         _m("light", T("Light against the observed run", "Semáforo contra la corrida observada"), "labelled-run", "order:green,amber,red", T("light", "semáforo"), ["run"], Q10_DIR + "/x.json"),
-        _m("survival", T("Survival period of the run-off ladder", "Periodo de supervivencia de la escalera de salidas"), "labelled-run", "none", T("days", "días"), ["run"], Q10_DIR + "/x.json"),
+        _m("survival", T("Survival period of the run-off ladder", "Período de supervivencia de la escalera de salidas"), "labelled-run", "none", T("days", "días"), ["run"], Q10_DIR + "/x.json"),
         _m("multiplier", T("Run-off multiplier at the 30-day target", "Multiplicador de salida a la meta de 30 días"), "labelled-run", "none", T("multiplier", "multiplicador"), Q10_BASES, Q10_DIR + "/reverse-stress.json",
            T("the base is refused: it falls below the 30-day target before any multiplier applies", "la base se rechaza: cae bajo la meta de 30 días antes de aplicar cualquier multiplicador")),
     ],

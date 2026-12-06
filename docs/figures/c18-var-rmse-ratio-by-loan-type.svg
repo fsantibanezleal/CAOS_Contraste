@@ -88,5 +88,5 @@
   <text class="lb lg" x="231.2" y="419">2020 to 2025</text>
   <line class="rf" x1="332.4" y1="415" x2="354.4" y2="415"/>
   <text class="lb lg" x="360.4" y="419">Equal error</text>
-  <text class="cp" x="74" y="456">Source: data/derived/C18/models-banco-andino.json, sha256 76b77e27b339</text>
+  <text class="cp" x="74" y="456">Source: data/derived/C18/models-banco-andino.json, sha256 bd58144f5962</text>
 </svg>

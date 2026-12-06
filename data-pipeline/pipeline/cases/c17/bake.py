@@ -2,7 +2,7 @@
 
 ``build`` makes every document in memory; ``bake_case`` writes them, the checksums and the manifest. The documents are the
 c17-models and c17-outputs contracts (docs/contracts/schemas/c17/). Per variant (tail index) four cells (5 or 10 years of data,
-collection threshold EUR 10,000 or 20,000) of independent replications; the truth of the variant is computed once. The cells are
+collection threshold 10,000 EUR or 20,000) of independent replications; the truth of the variant is computed once. The cells are
 cached by variant (``data_root/cache/C17``) keyed by the plan and a hash of the package source, so an interrupted bake resumes
 and an edited estimator never reuses a stale cell. The estimation of a replication is ``replicate.estimate``.
 """

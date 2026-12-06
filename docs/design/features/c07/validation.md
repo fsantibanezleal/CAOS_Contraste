@@ -17,3 +17,4 @@ One row per requirement of [`requirements.md`](requirements.md): what is planted
 | CT-711 | A scenario shock without a source or an assumption label is refused by the scenario validator. | `tests/c07/test_adversarial_c07.py::test_adversarial_a_shock_without_a_source_is_refused` |
 | CT-712 | A roll-forward with one movement moved by 1.0 fails the engine's reconciliation identities. | `tests/c07/test_adversarial_c07.py::test_adversarial_a_rollforward_with_a_moved_movement_fails` |
 | CT-713 | A notice that drops the word synthetic, and a text calling Banco Andino a real bank, are each found. | `tests/c07/test_adversarial_c07.py::test_adversarial_a_text_calling_banco_andino_real_is_found` |
+| CT-714 | The scroll box is taken out of the change card, so its table sits in the body with no box (local-only: needs node and the installed frontend packages). | `tests/adversarial/test_adv_web.py::test_ct714_a_scenario_card_table_outside_a_scroll_box_is_found` |

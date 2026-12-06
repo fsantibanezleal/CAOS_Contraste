@@ -223,14 +223,16 @@ describe('Benchmark and Experiments (R4 c28)', () => {
     expect(seen).toBeGreaterThan(0);
   });
 
-  it('B6: the English quotation of the C22 published reproduction carries its Spanish rendering on the Spanish page', () => {
+  it('B6: the English quotation of the C22 published reproduction carries its Spanish rendering once, from its own Spanish text (R4 P11)', () => {
     const doc = json<{ outputs: { golden: Array<{ note: { en: string; es: string } }> } }>('C22/leakage.json');
     const note = doc.outputs.golden[0].note;
-    const es = decode(renderToStaticMarkup(<WithQuotes text={note.es} pageLang="es" />));
+    const es = decode(renderToStaticMarkup(<WithQuotes text={note.es} />));
     expect(es).toMatch(/<span translate="no" lang="en">"the significance level/);
     expect(es).toContain('(en español: «el nivel de significación de la prueba F');
+    // once: the page adds no rendering of its own
+    expect(es.match(/en español/g)).toHaveLength(1);
     // the English page is unchanged
-    expect(decode(renderToStaticMarkup(<WithQuotes text={note.en} pageLang="en" />))).not.toMatch(/en español/);
+    expect(decode(renderToStaticMarkup(<WithQuotes text={note.en} />))).not.toMatch(/en español/);
   });
 
   it('B7: the cells of the papers read in Spanish on the Spanish page (table, scenario, column), the paper\'s scenario code kept', () => {

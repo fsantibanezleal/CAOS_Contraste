@@ -4,9 +4,10 @@ Copy to `docs/frameworks/<NN>_<tool>/<tool>.md` for **every** research-chosen en
 **binding**: each engine used by the pipeline gets a card here AND an exact pin in the matching requirements file
 (`data-pipeline/requirements.txt`, or an optional extra such as `requirements-tabpfn.txt`), with its licence in
 `data-pipeline/config/licences.json`. No toy substitute for an engine whose method the research prescribed.
-A card states the method its engine implements as display equations transcribed from the technical report (a `$$` block,
-each introduced by a sentence and followed by its symbols, with a pointer to the report section) and shows at least one
-figure written by `scripts/make_doc_figures.py` (`docs/figures/`).
+A card states the method its engine implements as display equations transcribed from the technical report (a fenced
+`math` block, each introduced by a sentence and followed by its symbols, with a pointer to the report section; inline
+mathematics in the backtick form, the two forms `scripts/check_docs_math.py` accepts) and shows at least one figure
+written by `scripts/make_doc_figures.py` (`docs/figures/`).
 
 ## What & why
 What it is; why it was chosen over the alternatives (cite the research).

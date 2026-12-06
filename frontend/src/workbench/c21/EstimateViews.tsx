@@ -10,11 +10,12 @@ import { useCard } from '../c03/U6Shared';
 import { C21TestsTable } from './Marked';
 import { Pending } from '../Pending';
 import { UnavailableCard } from '../c14/C14Common';
-import { LabelledOverTable, barMin, f2, f3, int, pc1, testsOf } from '../c20/U14Common';
+import { LabelledOverTable, f2, f3, int, pc1, testsOf } from '../c20/U14Common';
 import { LegalSentences, NoLegalClaim, legalOf } from './C21Common';
 import { CONTROL_TEXT, FIELD_TEXT, attributeFor, groupBi, outputsOf, text, type C21Sel } from './selection';
 import { es } from './localise';
 import { markRefs } from '../../lib/refs';
+import { barTight } from '../c06/format';
 
 const controls = (ids: string[], lang: 'en' | 'es') => ids.map((c) => pick(text(CONTROL_TEXT, c), lang)).join(', ');
 
@@ -257,6 +258,7 @@ export function SituationView({ sel }: { sel: C21Sel | null }) {
         }}
       >
         <LabelledOverTable
+          tight
           head={
             <>
               <NoLegalClaim legal={legalOf(sel)} />
@@ -265,7 +267,7 @@ export function SituationView({ sel }: { sel: C21Sel | null }) {
               </p>
             </>
           }
-          chartMin={barMin(3)}
+          chartMin={barTight(3)}
           chart={
             <BarChart
               title={{ en: 'Complainants, cases and significant cases', es: 'Denunciantes, casos y casos significativos' }}

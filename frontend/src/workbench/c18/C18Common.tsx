@@ -11,7 +11,7 @@ import { useMedia } from '../../lib/useMedia';
 import type { TestRow, VariantArtifact } from '../../lib/contract.types';
 import { LIGHT_TEXT } from '../../lib/policy';
 import { FindingsCard, FixtureNotice } from '../c06/C06Common';
-import { ChartOverTable, MaybeNumber } from '../c06/format';
+import { ChartOverTable, MaybeNumber, barTight } from '../c06/format';
 import { Pending } from '../Pending';
 import { LiveReadout, useCard, type Bi } from '../c03/U6Shared';
 import { UnavailableCard } from '../c14/C14Common';
@@ -191,7 +191,16 @@ export function C18VariantsTable({ variants, aggregation, reverse, onPick, curre
       }}
     >
       <ChartOverTable
-        chartMin={`${Math.max(variants.length, 2) * 2 + 3}rem`}
+        tight
+        chartMin={barTight(Math.max(variants.length, 2))}
+        // the note of the reverse stress is a part of the stack, with its own height, under the tables (U16-R5 c24 n4: inside their box it was cut at the card's edge)
+        foot={
+          reverse ? (
+            <p className="ct-note">
+              {pick({ en: 'For the reverse stress the CET1 column is the failure point: the legal minimum stack that the solved scenario takes the CET1 to.', es: 'En la tensión inversa la columna CET1 es el punto de falla: el mínimo legal apilado al que el escenario resuelto lleva el CET1.' }, lang)}
+            </p>
+          ) : null
+        }
         chart={
           <BarChart
             title={{ en: 'CET1 over RWA at the end of year 3, stress without mitigation', es: 'CET1 sobre APR al final del año 3, estrés sin mitigación' }}
@@ -238,7 +247,7 @@ export function C18VariantsTable({ variants, aggregation, reverse, onPick, curre
             {reverse ? (
               <tr data-variant={reverse.variant_id} className={reverse.variant_id === current ? 'ct-current' : undefined}>
                 <td className="ct-text">
-                  <button type="button" className="ct-linkbutton" onClick={() => onPick(reverse.variant_id)}>{pick(variantName('C18', reverse.variant_id) ?? { en: 'Reverse stress', es: 'Tensión inversa' }, lang)}</button>
+                  <button type="button" className="ct-linkbutton" onClick={() => onPick(reverse.variant_id)}>{pick(variantName('C18', reverse.variant_id) ?? { en: 'Reverse stress', es: 'Estrés inverso' }, lang)}</button>
                 </td>
                 {/* the reverse document carries the headline capital of the case, the simple sum (U16-R4 c22 M2: called not computed) */}
                 <td>{maybe(reverse.impact.capital_simple_sum.value, (x) => cell(x, lang), nope)}</td>
@@ -250,12 +259,6 @@ export function C18VariantsTable({ variants, aggregation, reverse, onPick, curre
           </tbody>
         </table>
       </ChartOverTable>
-      {/* under the box, not its last line: inside it the note was cut at the card's edge under a cue that counted a row (U16-R5 c24 n4) */}
-      {reverse ? (
-        <p className="ct-note">
-          {pick({ en: 'For the reverse stress the CET1 column is the failure point: the legal minimum stack that the solved scenario takes the CET1 to.', es: 'En la tensión inversa la columna CET1 es el punto de falla: el mínimo legal apilado al que el escenario resuelto lleva el CET1.' }, lang)}
-        </p>
-      ) : null}
     </PlotCard>
   );
 }

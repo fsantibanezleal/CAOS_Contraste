@@ -74,15 +74,15 @@ def named_parameters(anchors: Anchors, fx: Any, op_extras: dict[str, Any], mk_sc
                                   "RWA it gives, taken as the position value"),
         "market_horizon_scaling": {
             **named("market_horizon_scaling", mk_scaling["value"], "multiplier on C11's 99 percent one-day measure", "convention",
-                    "From C11's 99 percent one-day figures to 99.9 percent and one year: the normal quantile ratio z_0.999 / z_0.99 times the square root of 250, "
+                    "From C11's 99 percent one-day figures to 99.9 percent and one year: the ratio of the normal quantile at 99.9 percent to the one at 99 percent, times the square root of 250, "
                     "both named conventions",
-                    "Desde las cifras a un día al 99 por ciento de C11 hasta 99,9 por ciento y un año: la razón de cuantiles normales z_0,999 / z_0,99 por la raíz cuadrada de 250, "
+                    "Desde las cifras a un día al 99 por ciento de C11 hasta 99,9 por ciento y un año: el cociente del cuantil normal al 99,9 por ciento sobre el del 99 por ciento, por la raíz cuadrada de 250, "
                     "ambas convenciones nombradas"),
             "source_confidence_level": P.SOURCE_LEVEL, "source_horizon_days": 1, "trading_days_per_year": P.TRADING_DAYS,
-            "level_factor": named("market_level_factor", lf, "ratio of normal quantiles z_0.999 / z_0.99", "convention",
+            "level_factor": named("market_level_factor", lf, "ratio of the normal quantile at 99.9 percent to the one at 99 percent", "convention",
                                   "The normal quantile ratio that moves C11's 99 percent measure to 99.9 percent: a convention of the case",
                                   "La razón de cuantiles normales que lleva la medida de C11 de 99 por ciento a 99,9 por ciento: una convención del caso"),
-            "horizon_factor": named("market_horizon_factor", hf, "multiplier on a one-day measure, sqrt(250)", "convention",
+            "horizon_factor": named("market_horizon_factor", hf, "multiplier on a one-day measure, the square root of 250", "convention",
                                     "Square-root-of-time scaling from one day to one year with 250 trading days: a convention of the case")},
         "reverse_p2_cet1": named("reverse_p2_cet1", P.REVERSE_P2_CET1, "share of RWA", "case assumption",
                                  "The CET1 share of the Pillar 2 requirement in the legal minimum stack (03 G.4: at most 4 percent in total, composition set bank by bank)"),

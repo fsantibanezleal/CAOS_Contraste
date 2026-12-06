@@ -11,6 +11,9 @@ one function. ``tests/test_unit_gate.py`` asserts both.
 
 Violation classes (a violation is a dict, see below)
     non_finite_prediction            a prediction is NaN or infinite                                      blocking
+    non_finite_target                a value of the TARGET is NaN or infinite (of any kind but a          blocking
+                                     ``bound``): an absent target is a ``None`` the case writes on
+                                     purpose, never a NaN, which ``compact`` would write as null
     prediction_outside_observable    EVERY NONZERO prediction lies outside the target's widened range      blocking
                                      (a prediction partly inside passes; an exact 0 is the same number
                                      in every unit, so it carries no evidence about scale and is not
@@ -19,6 +22,12 @@ Violation classes (a violation is a dict, see below)
                                      definition: a probability, a share, a coverage, a count) has ANY
                                      prediction outside it, checked element by element (M15 T2b)
     degenerate_constant_prediction   two or more predictions, all equal, over a target that varies        advisory
+    method_without_prediction        a key at a ``<m>`` position of the document yields no prediction     advisory
+                                     leaf through any pair of its file (a method whose values moved one
+                                     level deeper, or were renamed, is reported by name instead of being
+                                     skipped in silence). A key whose value is null, or a map that holds a
+                                     ``reason`` text and no number, states its own absence (a rung that
+                                     did not run) and is not reported (E0-y F1)
     missing_prediction               a prediction is null (a method with no value there, stated by its    advisory
                                      document); counted, never range-checked, never blocking. In memory
                                      the bake meets NaN and infinity first, as non-finite; a null in a
@@ -26,7 +35,9 @@ Violation classes (a violation is a dict, see below)
                                      in a target is left out of its range; a target of nulls only is an
                                      error (main session ruling, 2026-11-15)
 
-Target kinds (``RANGE_SLACK = 1.0``: one full range on each side)
+Target kinds (``RANGE_SLACK = 1.0``: one full range on each side; a series or scalar pair may declare ``slack`` 1 <= k <= ``MAX_SLACK`` (10) with a
+``slack_reason`` when k > 1, and every widening below is multiplied by k: [lo - k span, hi + k span], [t - k|t|, t + k|t|], zero_scale k times.
+A binary or bound pair refuses the key. The gate stays loose and about units: ``slack`` is for a method whose miss is the case's own finding)
     series   an observed series: [lo - span, hi + span]. A span of 0 needs the pair's ``zero_scale`` (then [lo - zs, hi + zs]).
     binary   a 0/1 outcome reported as bin or cohort rates: the label domain [0, 1] widened by its span, so [-1, 2]. The
              target is optional (the default indicator is rarely published); a PD written in percent (22) still fails.
@@ -35,7 +46,13 @@ Target kinds (``RANGE_SLACK = 1.0``: one full range on each side)
     bound    a prediction that is not an estimate of its target: never compared with a target, only finite and inside the
              pair's ``domain`` ([lo, hi], ``null`` an open end). A ``reason`` (one sentence) is required.
 
-Specification (``data-pipeline/config/unit_pairs.json`` loaded as a dict, and passed in; this module reads no file)
+Where it is called (M15 T3, release 1.02.000)
+    ``stages/export.py::write_artifact`` judges every document AS THE CASE BUILT IT, before ``compact`` (which writes NaN and
+    infinity as null) and before a byte is written; the bake-only hooks (``cases/c13/measure.py``, ``cases/c20/fits.py``) and
+    the withheld windows of C11 (``cases/c11/documents.py``) judge their in-memory arrays with the same function; the case
+    manifest records the verdict in ``contract.units``. ``scripts/check_units.py`` judges the committed documents again.
+
+Specification (``data-pipeline/config/unit_pairs.json`` loaded as a dict, and passed in; ``load_spec`` reads it, once per path)
     {case: {"pairs": [pair, ...]}                         the pairs checked against the documents of the case
             | {"bake_only": {"hook", "reason"}}           predictions never reach an artifact with their target
             | {"withheld": [pair, ...]}                   checked in memory by the bake (the target may not be published)
@@ -54,8 +71,14 @@ Path expressions (dotted)
     ``<m>``      walks the keys of a map in sorted order and binds the key as the method id a violation names
     ``pd_*``     a segment with ``*`` or ``?`` walks the map keys it matches (``fnmatch``, sorted); when the path has no
                  ``<m>``, the matched key is the method id
-    A leaf may be a number or a list of numbers (nested lists flatten). A key missing in an element is skipped; a path that
+    A leaf may be a number or a list of numbers (nested lists flatten). A key missing in an element is skipped (a method key that
+    no pair of its file reads is reported as ``method_without_prediction``); a path that
     resolves to NO value at all is a specification error naming the pair and the path (``UnitGateError``), never a pass.
+    A container that is an explicit JSON null on the way to a value (``outputs.conformal: null`` in a partial bake, a rung that did not
+    run) is a stated absence, not a shape that moved: the walk yields a missing value there, the pair records ``missing_prediction``
+    for it and judges nothing, and a method key so null is not a method without a prediction. A KEY that is missing still resolves to
+    nothing and raises. On the target side a null container is a null target value: left out of its range, and a target of nulls only is
+    an error, for every kind.
     A boolean, a string or a JSON null where a number is expected is a ``UnitGateError`` too: the rule and the design do not
     class a null inside a prediction (an artifact writes NaN as null), so the gate refuses it loudly until they do.
 
@@ -67,6 +90,7 @@ Interface
     check_document(case, rel, doc, spec) -> Result        every pair of the case whose ``file`` glob matches ``rel``
     check_pair(case, rel, doc, pair)     -> list[dict]    one pair (violations and advisories together, sorted)
     validate_pair(pair), validate_spec(spec)              raise UnitGateError on a malformed specification
+    load_spec(path) -> dict                               the specification file, validated, read once per process and path
     blocking(violations) -> list[dict]                    the subset that must stop a bake
     Result(violations, advisories, pairs_checked, entry)  ``violations`` blocking, ``advisories`` not
     UnitGateError(ValueError)                             a malformed specification or a document that is not numeric
@@ -80,28 +104,43 @@ method, element and class, whatever the dict order of the input document.
 from __future__ import annotations
 
 import fnmatch
+import json
 import math
 import re
 from dataclasses import dataclass, field
 from typing import Any, Iterator
 
 RANGE_SLACK = 1.0
+MAX_SLACK = 10.0  # the widest range a pair may declare: one entry cannot switch the range rule off (E0-z G3)
 # a target "varies" and a prediction is "constant" at this fraction of their scale (Fragua's FLAT_SERIES_REL)
 FLAT_REL = 1e-6
 
 KINDS = ("series", "binary", "scalar", "bound")
 CLASS_NON_FINITE = "non_finite_prediction"
+CLASS_NON_FINITE_TARGET = "non_finite_target"
 CLASS_OUTSIDE = "prediction_outside_observable"
 CLASS_DOMAIN = "prediction_outside_domain"
 CLASS_CONSTANT = "degenerate_constant_prediction"
 CLASS_MISSING = "missing_prediction"
+CLASS_NO_PREDICTION = "method_without_prediction"
 ENTRY_KINDS = ("pairs", "bake_only", "withheld", "not_applicable")
-_PAIR_KEYS = {"id", "file", "prediction", "target", "kind", "unit", "group_by", "zero_scale", "domain", "domain_reason", "reason"}
+_PAIR_KEYS = {"id", "file", "prediction", "target", "kind", "unit", "group_by", "zero_scale", "domain", "domain_reason", "reason", "slack",
+              "slack_reason", "absent_ok", "absent_reason"}
+_NULL = object()  # what a walk yields where a container on the way to a value is an explicit JSON null: a stated absence
 _SEGMENT = re.compile(r"^(?P<name>[^\[\]]+)(?P<arrays>(?:\[\])*)$")
 
 
 class UnitGateError(ValueError):
-    """A malformed specification, a path that finds nothing, or a document value that is not a number."""
+    """A malformed specification, a path that finds nothing, or a document value that is not a number.
+
+    ``check_document`` raises it after judging every pair it can read: ``violations`` holds what those pairs found (blocking and advisory,
+    sorted) and ``errors`` the message of each pair it could not read, so a document both wrong for one pair and malformed for another
+    reports both (E0-x F11). Both are empty on an error raised elsewhere."""
+
+    def __init__(self, message: str = "", *, violations: list | None = None, errors: list | None = None):
+        super().__init__(message)
+        self.violations: list[dict] = list(violations or [])
+        self.errors: list[str] = list(errors or [])
 
 
 @dataclass
@@ -142,6 +181,11 @@ def validate_pair(pair: Any) -> None:
     unknown = sorted(set(pair) - _PAIR_KEYS)
     if unknown:
         raise bad(f"unknown field(s) {unknown}")
+    if "absent_ok" in pair or "absent_reason" in pair:
+        if pair.get("absent_ok") is not True:
+            raise bad("'absent_reason' needs 'absent_ok': true, and 'absent_ok' is true or not declared")
+        if not _text(pair.get("absent_reason")):
+            raise bad("'absent_ok' needs its 'absent_reason' (one sentence: when the document may state the whole prediction absent, and why)")
     kind = pair["kind"]
     if kind not in KINDS:
         raise bad(f"kind {kind!r} is none of {list(KINDS)}")
@@ -151,6 +195,18 @@ def validate_pair(pair: Any) -> None:
         raise bad("'target' is a path or null")
     if "zero_scale" in pair and not (_number(pair["zero_scale"]) and pair["zero_scale"] > 0):
         raise bad("'zero_scale' is a finite number above 0")
+    if "slack" in pair or "slack_reason" in pair:
+        if kind not in ("series", "scalar"):
+            raise bad(f"'slack' and 'slack_reason' belong to a series or scalar pair, not to kind {kind!r}")
+        if "slack" in pair and not (_number(pair["slack"]) and pair["slack"] >= 1):
+            raise bad("'slack' is a finite number of at least 1")
+        if "slack" in pair and pair["slack"] > MAX_SLACK:
+            raise bad(f"'slack' is at most {MAX_SLACK:g}: a wider range stops being a check of units (a count in percent is two orders away)")
+        wide = _number(pair.get("slack")) and pair["slack"] > 1
+        if wide and not _text(pair.get("slack_reason")):
+            raise bad("a 'slack' above 1 needs its 'slack_reason' (one sentence: why the size of the miss is not a unit error)")
+        if "slack_reason" in pair and not wide:
+            raise bad("'slack_reason' belongs to a 'slack' above 1 and is not used without one")
     if kind == "bound":
         if not _text(pair.get("reason")):
             raise bad("a bound pair needs its 'reason' (one sentence: why this prediction is not an estimate of a target)")
@@ -211,6 +267,24 @@ def validate_spec(spec: Any) -> None:
             raise UnitGateError(f"case {case}: {exc}") from None
 
 
+_LOADED: dict[str, dict] = {}
+
+
+def load_spec(path: Any) -> dict:
+    """The specification file at ``path`` as a dict, validated by ``validate_spec`` and read once per process and path: the bake
+    asks for it at every written artifact. The caller never changes the returned dict."""
+    key = str(path)
+    if key not in _LOADED:
+        try:
+            with open(path, encoding="utf-8") as fh:
+                spec = json.load(fh)
+        except (OSError, ValueError) as exc:
+            raise UnitGateError(f"the unit pairs specification {key} cannot be read: {exc}") from exc
+        validate_spec(spec)
+        _LOADED[key] = spec
+    return _LOADED[key]
+
+
 # ---- path expressions ---------------------------------------------------------------------------------------------
 
 @dataclass(frozen=True)
@@ -262,6 +336,9 @@ def _walk(node: Any, segments: list[_Segment], i: int, bind: _Bind) -> Iterator[
     else:
         children = [(node[k], (bind[0], k, bind[2])) for k in sorted(node, key=str) if fnmatch.fnmatchcase(str(k), seg.name)]
     for child, child_bind in children:
+        if child is None and (seg.depth > 0 or i + 1 < len(segments)):
+            yield child_bind, _NULL  # a container that is null on the way to the value: a stated absence, never a shape that moved
+            continue
         for element, element_bind in _arrays(child, seg.depth, child_bind):
             yield from _walk(element, segments, i + 1, element_bind)
 
@@ -286,13 +363,22 @@ def _numbers(value: Any, where: str) -> list[float | None]:
     return [float(value)]
 
 
-def _collect(node: Any, expr: str, pair_id: str, role: str, where: str, base: _Bind) -> dict[Any, list[float]]:
-    """Method id (or None) -> the numbers the path resolves to, in walk order; empty when it resolves to nothing."""
+def _collect(node: Any, expr: str, pair_id: str, role: str, where: str, base: _Bind, tally: dict | None = None) -> dict[Any, list[float]]:
+    """Method id (or None) -> the numbers the path resolves to, in walk order; empty when it resolves to nothing.
+
+    ``tally``, when given, counts the bindings that reached a null container (``null``) and the ones that reached a value (``valued``)."""
     out: dict[Any, list[float]] = {}
     for bind, leaf in _walk(node, _parse(expr, pair_id, role), 0, base):
+        if leaf is _NULL:
+            out.setdefault(_method(bind), []).append(None)  # the value is absent by the document's own statement: a missing value
+            if tally is not None:
+                tally["null"] += 1
+            continue
         values = _numbers(leaf, f"pair {pair_id!r}: the {role} path {expr!r}{where}")
         if values:
             out.setdefault(_method(bind), []).extend(values)
+            if tally is not None:
+                tally["valued"] += 1
     return out
 
 
@@ -309,7 +395,7 @@ def _fmt(r: list[float | None] | None) -> str:
 
 def _target_range(pair: dict, tvals: list[float] | None, where: str) -> tuple[list[float | None], bool]:
     """The widened range of the target and whether the target varies."""
-    kind, zs = pair["kind"], pair.get("zero_scale")
+    kind, zs, k = pair["kind"], pair.get("zero_scale"), float(pair.get("slack", RANGE_SLACK))
     if kind == "bound":
         return [pair["domain"][0], pair["domain"][1]], False
     if kind == "binary":
@@ -318,9 +404,7 @@ def _target_range(pair: dict, tvals: list[float] | None, where: str) -> tuple[li
             lo, hi = min(tvals), max(tvals)
             varies = hi - lo > FLAT_REL * max(abs(lo), abs(hi), 1e-12)
         return [0.0 - RANGE_SLACK, 1.0 + RANGE_SLACK], varies
-    assert tvals is not None
-    if any(not math.isfinite(t) for t in tvals):
-        raise UnitGateError(f"pair {pair['id']!r}: the target holds a value that is not finite{where}")
+    assert tvals is not None  # finite: _check_scope turns a non-finite target value into a violation before it asks for the range
     if kind == "scalar":
         if len(tvals) != 1:
             raise UnitGateError(f"pair {pair['id']!r}: a scalar target resolves to exactly one value, found {len(tvals)}"
@@ -329,15 +413,15 @@ def _target_range(pair: dict, tvals: list[float] | None, where: str) -> tuple[li
         if t == 0.0:
             if zs is None:
                 raise UnitGateError(f"pair {pair['id']!r}: the scalar target is 0 and the pair declares no zero_scale{where}")
-            return [-zs, zs], False
-        return [t - RANGE_SLACK * abs(t), t + RANGE_SLACK * abs(t)], False
+            return [-zs * k, zs * k], False
+        return [t - k * abs(t), t + k * abs(t)], False
     lo, hi = min(tvals), max(tvals)  # series
     span = hi - lo
     if span == 0.0:
         if zs is None:
             raise UnitGateError(f"pair {pair['id']!r}: the target series has span 0 and the pair declares no zero_scale{where}")
-        return [lo - zs, hi + zs], False
-    return [lo - RANGE_SLACK * span, hi + RANGE_SLACK * span], span > FLAT_REL * max(abs(lo), abs(hi), 1e-12)
+        return [lo - zs * k, hi + zs * k], False
+    return [lo - k * span, hi + k * span], span > FLAT_REL * max(abs(lo), abs(hi), 1e-12)
 
 
 def _judge(case: str, rel: str, pair: dict, method: Any, element: int | None, given: list[float | None],
@@ -405,10 +489,21 @@ def _empty(pair: dict, role: str, expr: str, rel: str, where: str) -> UnitGateEr
     return UnitGateError(f"pair {pair['id']!r}: the {role} path {expr!r} resolves to nothing in {rel}{where}{extra}")
 
 
+def _non_finite_target(case: str, rel: str, pair: dict, method: Any, element: int | None, given: list[float | None], n_bad: int,
+                       n_target: int, target_path: str | None, where: str) -> dict:
+    who = f"{pair['id']}" + (f" method {method}" if method is not None else "") + (f" element {element}" if element is not None else "")
+    preds = [p for p in given if p is not None]
+    return {"case": case, "file": rel, "pair": pair["id"], "method": method, "element": element, "kind": pair["kind"],
+            "unit": pair["unit"], "prediction_range": _range(preds) if preds else [None, None], "target_range": None,
+            "n_predictions": len(given), "class": CLASS_NON_FINITE_TARGET, "blocking": True,
+            "detail": f"{who}: {n_bad} of {n_target} values of the target path {target_path!r}{where} are not finite (an absent target is a "
+                      "None the case writes on purpose, never a NaN)"}
+
+
 def _check_scope(case: str, rel: str, scope: Any, pair: dict, element: int | None, base: _Bind,
-                 pred_path: str, target_path: str | None, where: str) -> list[dict]:
+                 pred_path: str, target_path: str | None, where: str, tally: dict) -> list[dict]:
     pid = pair["id"]
-    preds = _collect(scope, pred_path, pid, "prediction", where, base) if pred_path else {}
+    preds = _collect(scope, pred_path, pid, "prediction", where, base, tally) if pred_path else {}
     if not preds:
         raise _empty(pair, "prediction", pred_path, rel, where)
     targets: dict[Any, list[float]] = {}
@@ -430,8 +525,18 @@ def _check_scope(case: str, rel: str, scope: Any, pair: dict, element: int | Non
             tvals = [t for t in tvals if t is not None]  # a null in a target is left out of its range
             if not tvals:
                 raise UnitGateError(f"pair {pid!r}: the target path {target_path!r} resolves to nulls only{where}")
+            unfit = [t for t in tvals if not math.isfinite(t)]
+            if unfit:  # a NaN is a failed computation, not a stated gap: refused, never left out like the None
+                out.append(_non_finite_target(case, rel, pair, method, element, preds[method], len(unfit), len(tvals), target_path, where))
+                continue
         out.extend(_judge(case, rel, pair, method, element, preds[method], tvals, where))
     return out
+
+
+def _null_container(case: str, rel: str, pair: dict, where: str) -> dict:
+    return {"case": case, "file": rel, "pair": pair["id"], "method": None, "element": None, "kind": pair["kind"], "unit": pair["unit"],
+            "prediction_range": [None, None], "target_range": None, "n_predictions": 0, "class": CLASS_MISSING, "blocking": False,
+            "detail": f"{pair['id']}: the container {where!r} of {rel} is null (missing, not checked)"}
 
 
 def check_pair(case: str, rel: str, doc: Any, pair: dict) -> list[dict]:
@@ -439,25 +544,83 @@ def check_pair(case: str, rel: str, doc: Any, pair: dict) -> list[dict]:
     validate_pair(pair)
     pred_path, target_path = pair["prediction"], pair.get("target")
     group = pair.get("group_by")
+    tally = {"null": 0, "valued": 0}  # the bindings of the prediction that reached a null container, and the ones that reached a value
     if group is None:
-        out = _check_scope(case, rel, doc, pair, None, (None, None, ()), pred_path, target_path, "")
+        out = _check_scope(case, rel, doc, pair, None, (None, None, ()), pred_path, target_path, "", tally)
     else:
-        elements = list(_walk(doc, _parse(group, pair["id"], "group_by"), 0, (None, None, ())))
-        if not elements:
+        walked = list(_walk(doc, _parse(group, pair["id"], "group_by"), 0, (None, None, ())))
+        if not walked:
             raise _empty(pair, "group_by", group, rel, "")
+        elements = [(b, e) for b, e in walked if e is not _NULL]
         out = []
+        if len(elements) < len(walked):  # the group's container is null: nothing to judge there, recorded as a missing value
+            out.append(_null_container(case, rel, pair, group))
+            tally["null"] += len(walked) - len(elements)
         for bind, element in elements:
             index = bind[2][-1]
             cut = len(group)
             rest = lambda p: None if p is None else p[cut:].lstrip(".")  # noqa: E731
             where = f" (element {index} of {group!r})"
-            out.extend(_check_scope(case, rel, element, pair, index, bind, rest(pred_path), rest(target_path), where))
+            out.extend(_check_scope(case, rel, element, pair, index, bind, rest(pred_path), rest(target_path), where, tally))
+    if tally["null"] and not tally["valued"] and not pair.get("absent_ok"):
+        # every binding of the prediction is an explicit null container: the document states the whole prediction absent, which only a pair
+        # that declares it (``absent_ok``) accepts; elsewhere a defect that nulled every value would be written with advisories only (E0-z G2)
+        raise UnitGateError(f"pair {pair['id']!r}: the prediction path {pred_path!r} resolves to nothing in {rel}: every one of its "
+                            f"{tally['null']} binding(s) is a null container and the pair declares no 'absent_ok'")
     return sorted(out, key=_sort_key)
 
 
 def blocking(violations: list[dict]) -> list[dict]:
     """The subset that must stop a bake, as opposed to being recorded."""
     return [v for v in violations if v.get("blocking", True)]
+
+
+def _method_position(path: str) -> str | None:
+    """The path up to (not including) the ``<m>`` segment, or None when the path walks no method map."""
+    raw = path.split(".")
+    for i, seg in enumerate(raw):
+        if seg.startswith("<m>"):
+            return ".".join(raw[:i])
+    return None
+
+
+def _states_its_absence(value: Any) -> bool:
+    """A method value that says by itself that it holds no prediction: a null (a rung that did not run) or a map with a ``reason`` text."""
+    return value is None or (isinstance(value, dict) and _text(value.get("reason")))
+
+
+def _methods_without_prediction(case: str, rel: str, doc: Any, read: list[dict]) -> list[dict]:
+    """Advisories for the keys at a ``<m>`` position that no pair of the file binds (E0-y F1).
+
+    The pairs that walk the same prefix up to ``<m>`` form a group. The keys found at that position anywhere in the document are
+    compared with the methods the group's pairs bind to at least one value; a key the group never binds, and that does not state its
+    own absence in every place it appears, is reported once, naming the group's first pair."""
+    groups: dict[str, list[dict]] = {}
+    for pair in read:
+        prefix = _method_position(pair["prediction"])
+        if prefix is not None:
+            groups.setdefault(prefix, []).append(pair)
+    out: list[dict] = []
+    for prefix, pairs in sorted(groups.items()):
+        nodes = [doc] if prefix == "" else [n for _, n in _walk(doc, _parse(prefix, pairs[0]["id"], "prediction"), 0, (None, None, ()))]
+        keys: dict[str, bool] = {}  # key -> it states its absence wherever it appears
+        for node in nodes:
+            if isinstance(node, dict):
+                for k, v in node.items():
+                    keys[str(k)] = keys.get(str(k), True) and _states_its_absence(v)
+        bound = {str(m) for p in pairs for m in _collect(doc, p["prediction"], p["id"], "prediction", "", (None, None, ()))}
+        named = ", ".join(p["id"] for p in pairs)
+        for key in sorted(set(keys) - bound):
+            if keys[key]:
+                continue
+            first = pairs[0]
+            out.append({"case": case, "file": rel, "pair": first["id"], "method": key, "element": None, "kind": first["kind"],
+                        "unit": first["unit"], "prediction_range": [None, None], "target_range": None, "n_predictions": 0,
+                        "class": CLASS_NO_PREDICTION, "blocking": False,
+                        "detail": f"{first['id']} method {key}: the key sits at the method position under {prefix or 'the root'!r} of {rel} "
+                                  f"but none of the pairs {named} reads a prediction for it, and it states no reason for its absence "
+                                  "(its values moved, or the path of a pair no longer reaches them)"})
+    return out
 
 
 def check_document(case: str, rel: str, doc: Any, spec: dict) -> Result:
@@ -478,12 +641,23 @@ def check_document(case: str, rel: str, doc: Any, spec: dict) -> Result:
         return Result(entry=kind)
     result = Result(entry="pairs")
     found: list[dict] = []
+    unreadable: list[str] = []
+    read: list[dict] = []
     for pair in entry["pairs"]:
         validate_pair(pair)
         if fnmatch.fnmatchcase(rel, pair["file"]):
             result.pairs_checked += 1
-            found.extend(check_pair(case, rel, doc, pair))
+            try:
+                found.extend(check_pair(case, rel, doc, pair))
+                read.append(pair)
+            except UnitGateError as exc:  # keep judging: a refusal of a readable pair is not lost behind a pair this document cannot answer
+                unreadable.append(str(exc))
+    found.extend(_methods_without_prediction(case, rel, doc, read))
     found.sort(key=_sort_key)
+    if unreadable:
+        said = [f"{v['detail']} [class {v['class']}]" for v in blocking(found)]
+        head = f"{len(said)} blocking violation(s) of the pairs it can read ({'; '.join(said[:10])}); and " if said else ""
+        raise UnitGateError(head + "; ".join(unreadable), violations=found, errors=unreadable)
     result.violations = [v for v in found if v["blocking"]]
     result.advisories = [v for v in found if not v["blocking"]]
     return result

@@ -10,6 +10,7 @@ import { UnavailableCard } from '../c14/C14Common';
 import { Pending } from '../Pending';
 import { LiveReadout, useCard } from '../c03/U6Shared';
 import { LabelledOverTable, ParamTable, barMin, f3, int, type NamedParam } from './U14Common';
+import { barTight } from '../c06/format';
 import {
   DATASET_TEXT, KIND_TEXT, SCREEN_TEXT, asKind, blockRows, fitOf, kindOf, outputsOf, text,
   type C20Kind, type C20Outputs, type C20Sel,
@@ -170,7 +171,8 @@ export function C20VariantsTable({ variants, onPick, current }: { variants: Entr
       note={{ en: 'Each variant answers one question on a locked holdout with synthetic shifts applied to the evaluation set only. The chart compares the largest AUC loss; the seed sweep and the leak measure other things and have no bar. Pick one to load it.', es: 'Cada variante responde una pregunta en una muestra reservada, con cambios sintéticos aplicados solo al conjunto de evaluación. El gráfico compara la mayor pérdida de AUC; el barrido de semillas y la fuga miden otras cosas y no tienen barra. Elija una para cargarla.' }}
     >
       <LabelledOverTable
-        chartMin={barMin(Math.max(1, measured.length))}
+        tight
+        chartMin={barTight(Math.max(1, measured.length))}
         chart={
           measured.length === 0 ? (
             <p className="caos-pending" data-state="unavailable">{pick({ en: 'Not available: no loaded variant measures an AUC change.', es: 'No disponible: ninguna variante cargada mide un cambio del AUC.' }, lang)}</p>

@@ -1,17 +1,17 @@
-# Engine regulatory API contract: `engine-regulatory-api` 2.2.1
+# Engine regulatory API contract: `engine-regulatory-api` 2.4.1
 
 Owner: U9-S (unit sizing `plans/contraste/units/U9-sizing.md`, CAOS_MANAGE). Implemented by U9-E1 in `riskvalidation.regulatory`
-(`standardised.py`, `output_floor.py`, `sa_ccr.py`, `ba_cva.py`, `frtb.py`; repository CAOS_RiskValidation); called by the regulatory
+(`standardised.py`, `output_floor.py`, `sa_ccr.py`, `ba_cva.py`, `frtb.py`, and `irb.py` since 2.4.0; repository CAOS_RiskValidation); called by the regulatory
 parity bake (U9-P2), the C12 bake (U9-P1) and held by the live TypeScript ports (U9-W1, U9-W2). The tests of every function are written
 by U9-E1 against this file: a function exists with exactly the signature below, and each golden value or invariant is a test. Changing a
-signature, a unit or a golden value is a breaking change (a new major version of this contract). `regulatory/irb.py` and its contract
-are not part of it; SMA is `oprisk/sma.py`; LCR and NSFR are U11's (`regulatory/lcr_nsfr.py`, sizing decision D2).
+signature, a unit or a golden value is a breaking change (a new major version of this contract). The capital requirement of `regulatory/irb.py`
+that the cases call is part of it since 2.4.0, the rest of that module is not; SMA is `oprisk/sma.py`; LCR and NSFR are U11's (`regulatory/lcr_nsfr.py`, sizing decision D2).
 
 Version history: 1.0.0, the first contract; 1.1.0 and 2.0.0 after the U9-E1 review (the curvature gamma, see the catalog); 2.1.0 adds `entity_aggregate_terms`, `credit_addon_terms`, `equity_addon_terms` and `cross_bucket_charge_detail` (U9-E1 terms, engine 3d77e77), so the regulatory parity bake reads the CRE52.61 terms and the MAR21.4(5)(b) flag from the engine; the existing functions keep their signatures and results. 2.2.0 adds `credit_trade_effective_notional` and `commodity_trade_effective_notional` (CRE52.34, CRE52.52; engine cd958cb), so the bake no longer multiplies the trade effective notionals itself.
 Sources: dossier 01 (`wip/contraste/01-basel-pillar1-pillar2-framework-2026-10-04.md`, sections C, C.1, D.2, D.3, E.1, E.2, M.1, M.3),
 the U9 research addendum (`wip/contraste/u9-research-addendum-2026-10-17.md`, R7 and R8) and the unit sizing. The documents this contract
 feeds are `regulatory-calculators` (`docs/contracts/schemas/regulatory/calculators.schema.json`) and `c12-outputs` (`sa_ccr`, `ba_cva`,
-`girr`, `regulatory_comparison`). 2.2.1, a patch at the 0.13.000 release: the engine-repository files this page cites are named as `CAOS_RiskValidation/<path>`; no clause changes.
+`girr`, `regulatory_comparison`). 2.2.1, a patch at the 0.13.000 release: the engine-repository files this page cites are named as `CAOS_RiskValidation/<path>`; no clause changes. 2.3.0 states the floor of ten business days on the remaining maturity of the unmargined maturity factor, which the engine holds since riskvalidation 1.5.1; 2.4.0 adds the module `regulatory/irb.py` (`capital_requirement`), `supervisory_parameter` and the four SA-CCR records shown in their sections. The catalog holds every step.
 
 Where the mathematics is derived: the equations below are transcribed, with the report's own symbols, from the technical report of the
 product, file `manuscripts/contraste-technical-report/sections/12-ccr.tex`, chapter "Methods: counterparty credit risk, CVA and the
@@ -21,7 +21,8 @@ by the meaning of its symbols and the mapping from each symbol to a parameter or
 the report serves several functions it is shown in the parts each function implements. A function whose formula the report does not state as
 a numbered equation carries none, and the numbered equations of the standardised measurement approach and of the liquidity ratios are not
 implemented by any function of this contract; the list is in the last section of this page. The equations add to the contract and change
-none of its lines.
+none of its lines. The equation of `irb.capital_requirement` comes from `manuscripts/contraste-technical-report/sections/10-credit-capital.tex`, the subsection "The Vasicek
+loss distribution and the IRB capital requirement", subsubsection "The IRB capital requirement", cited in the same form.
 
 The engine computes; it states no compliance claim (dossier 01 M.4). Every constant and table is transcribed from the dossier line named;
 an item the dossiers mark UNVERIFIED is marked so here and is not silently decided (list at the end).
@@ -186,6 +187,63 @@ def lookup(exposure_class: str, key: str, **options) -> RegulatoryParameter: ...
 - Units: `exposure_class` one of `sovereign`, `eca`, `bank-ecra`, `bank-scra`, `corporate`, `retail`, `equity`, `residential-re`, `commercial-re`, `defaulted`, `ccf`, `currency-mismatch`; `key` the rating bucket, grade, kind or the LTV as a string of the number (an ECA score as a string of the integer; for `ccf` the kind; for `currency-mismatch` `multiplier` or `cap`); the options `short_term`, `cash_flow_dependent` and `counterparty_weight` are those of the functions above.
 - Invariants: dispatches to the functions above and returns exactly their `RegulatoryParameter`; every cell of the `cre20_grid` of `regulatory-calculators` is keyed as `lookup(exposure_class, key, short_term, cash_flow_dependent, counterparty_weight)` and equals it (the grid is generated by the engine, the document test and `check_regulatory` compare them); an unknown class or key raises `ValueError`.
 
+## Module `riskvalidation/regulatory/irb.py`
+
+The IRB capital requirement of one exposure under four regimes: `basel3` (Basel III final, CRE31 and CRE32, in force 2023-01-01), `crr3` (EU CRR3, Regulation (EU) 2024/1623, Article 153, applies from 2025-01-01), `basel2` (Basel II, CRE30.4 and CRE32, versions in force 2019-12-15, with the 1.06 scaling factor) and `cl_ran21_6` (the Chilean CMF RAN 21-6 internal methodologies, with a fixed LGD of 0.613 for the consumer retail class). The asset classes are `corporate`, `sovereign`, `bank`, `financial_institution`, `hvcre`, `residential_mortgage`, `qrre` and `other_retail` for the first three regimes, and `corporate`, `financial_institution`, `sme`, `hvcre`, `residential_mortgage`, `other_retail` and `retail_consumer` for `cl_ran21_6`; `residential_mortgage`, `qrre`, `other_retail` and `retail_consumer` are the retail classes (no maturity adjustment).
+
+### `riskvalidation.regulatory.irb.capital_requirement`
+
+```python
+@dataclass(frozen=True)
+class IRBResult:
+    asset_class: str
+    regime: str
+    pd_input: float
+    pd_applied: float
+    lgd: float
+    maturity: float | None
+    correlation: float | None
+    maturity_adjustment: float | None
+    k: float
+    risk_weight: float
+    rwa: float | None
+    defaulted: bool
+    references: dict[str, str]
+    notes: tuple[str, ...] = ()
+    lgd_floor_applied: LGDFloorApplied | None = None
+
+def capital_requirement(asset_class: str, pd: float, lgd: float | None = None, *, maturity: float = 2.5,
+                        sales_eur_m: float | None = None, large_fi: bool = False, ead: float | None = None,
+                        revolver: bool = False, defaulted: bool = False, el_best_estimate: float | None = None,
+                        regime: str = "basel3", lgd_floor: LGDFloorInput | None = None) -> IRBResult: ...
+```
+
+- Units: `pd` and `lgd` decimals (`lgd` in [0, 1]), `maturity` years, `sales_eur_m` the annual sales in millions of euro (the firm-size correlation adjustment of a corporate), `ead` money (the result `rwa` is `risk_weight * ead`, and is `None` without it), `K` and `risk_weight` decimals; `risk_weight = 12.5 K` times the regime's scaling factor (1.0, and 1.06 for `basel2`). `lgd_floor` an `LGDFloorInput` of `lgd_ead.floors` (default `None`, which changes nothing) that applies the regime's IRB LGD input floor (`basel3`: CRE32.16, CRE32.17, CRE32.58, CRE32.59; `crr3`: Articles 161(4) to (6) and 164(4) to (4a); another regime refuses it) to the own-estimate `lgd` that feeds the risk weight and the expected loss.
+- Invariants: for a non-defaulted exposure `K = LGD [ N((N^-1(PD) + sqrt(R) N^-1(0.999)) / sqrt(1 - R)) - PD ] MA` with `R` the asset correlation of the class and `MA = (1 + (M - 2.5) b) / (1 - 1.5 b)`, `b = (0.11852 - 0.05478 ln PD)^2`, applied to non-retail classes only (`M` clamped to 1 to 5 years, with a note); `K` is not negative. `pd` is floored at the regime's floor (`0.0005`; `0.0003` for `basel2`; a QRRE revolver, `revolver = True`, takes the higher QRRE floor `0.001` of CRE32.58), a sovereign is exempt: a `pd` of 0 takes the floor (the estimate of a grade that never defaulted) and is refused only where no floor applies. A defaulted exposure (`defaulted = True`) gets `K = max(0, LGD - el_best_estimate)` (CRE31.3), `pd_applied = 1.0` and no correlation or maturity. A regime that fixes the LGD of a class refuses a different `lgd`. A sovereign and a defaulted exposure get no LGD floor; with `lgd_floor` the result reports the input LGD, the floor and the LGD used in `lgd_floor_applied` and `lgd` is the LGD used (the field is absent from `to_dict()` and from the repr when the option was not given). `ValueError` for: `pd` outside (0, 1) for a non-defaulted exposure (`"pd must lie in (0, 1) for a non-defaulted exposure (0 only where the regime floors it)"`), a missing `lgd` (`"lgd is required for this asset class"`), `lgd` outside [0, 1], an unknown regime (`"unknown regime 'x'; known: ['basel2', 'basel3', 'cl_ran21_6', 'crr3']"`), an asset class the regime does not have, an `lgd` that differs from the regime's fixed one, and a defaulted exposure without `el_best_estimate`; `TypeError` when `lgd_floor` is not an `LGDFloorInput`. Source: `regulatory/irb.py :: capital_requirement`, `regulatory/irb.py :: IRBResult`.
+- Golden (recomputed by calling the engine): `capital_requirement("corporate", 0.01, 0.45, maturity=2.5, ead=100.0)` under `basel3`: `correlation = 0.1927837`, `maturity_adjustment = 1.2598095`, `k = 0.0738534`, `risk_weight = 0.9231680`, `rwa = 92.31680`, `pd_applied = 0.01`; the same call under `crr3` gives the same `k`; `("corporate", 0.0, 0.45)` gives `pd_applied = 0.0005`, `k = 0.0157209` and the note `PD floored at 0.05%`; `("corporate", 0.5, 0.45, defaulted=True, el_best_estimate=0.30, ead=100.0)` gives `k = 0.15`, `risk_weight = 1.875`, `rwa = 187.5`; `maturity=10.0` gives `maturity = 5.0` and the note `maturity clamped to 5 years`; `("qrre", 0.0001, 0.5, revolver=True)` gives `pd_applied = 0.001`; `("corporate", 0.01, 0.05, lgd_floor=LGDFloorInput())` gives `lgd = 0.25` with `lgd_floor_applied.binding = True` and `source = "CRE32.16"`; `("corporate", 0.01, 0.45, regime="x")` raises `ValueError`.
+
+Equation (technical report, `10-credit-capital.tex`, subsection "The Vasicek loss distribution and the IRB capital requirement", subsubsection "The IRB capital requirement"; the numbered equation of the capital requirement per unit of exposure and the numbered equation of the correlation of each class). For a corporate exposure the capital requirement per unit of exposure is
+
+```math
+\begin{aligned}
+K&=\left[\mathrm{LGD}\,\Phi\!\left(\frac{\Phi^{-1}(\mathrm{PD})}{\sqrt{1-R}}+\sqrt{\frac{R}{1-R}}\,\Phi^{-1}(0.999)\right)-\mathrm{PD}\cdot\mathrm{LGD}\right]
+\frac{1+(M - 2.5)\,b}{1-1.5\,b},
+\\ b&=\big(0.11852-0.05478\ln\mathrm{PD}\big)^2,
+\end{aligned}
+```
+
+and the correlation depends on the class, with $`w(\mathrm{PD})=(1-e^{-50\,\mathrm{PD}})/(1-e^{-50})`$ and $`w_{35}(\mathrm{PD})=(1-e^{-35\,\mathrm{PD}})/(1-e^{-35})`$:
+
+```math
+\begin{aligned}
+R_{\mathrm{corp}}&=0.12\,w+0.24\,(1-w),& R_{\mathrm{HVCRE}}&=0.12\,w+0.30\,(1-w),
+\\ R_{\mathrm{mort}}&=0.15,& R_{\mathrm{QRRE}}&=0.04,
+\\ R_{\mathrm{other}}&=0.03\,w_{35}+0.16\,(1-w_{35}),
+\end{aligned}
+```
+
+Here $`\Phi`$ is the standard normal distribution function, $`\Phi^{-1}`$ its quantile function, $`M`$ the effective maturity in years and $`R`$ the correlation of the class, for corporates, high-volatility commercial real estate, residential mortgages, qualifying revolving retail exposures and other retail; the retail classes carry no maturity adjustment, and the report gives the risk-weighted assets as $`\mathrm{RWA}=12.5\,K\cdot\mathrm{EAD}`$. The bracket is $`\mathrm{LGD}\,(\mathrm{VaR}_{0.999}-\mathrm{PD})`$ of the large homogeneous portfolio at the correlation $`R`$, times the maturity adjustment. Mapping to the signature and the record: $`\mathrm{PD}`$ is `pd_applied` (the argument `pd` floored at the regime's floor), $`\mathrm{LGD}`$ is `lgd` of the result (the argument, or the regime's fixed value, or the floored value when `lgd_floor` is given), $`M`$ is `maturity` of the result (the argument clamped to 1 to 5 years, a clamp the report does not write), $`R`$ is `correlation`, the quotient $`(1+(M - 2.5)\,b)/(1-1.5\,b)`$ is `maturity_adjustment` (`None` for a retail class), $`K`$ is `k` (the engine never lets it fall below 0), $`12.5\,K`$ is `risk_weight` (times the regime's scaling factor, 1.06 for `basel2` as the report states), $`\mathrm{EAD}`$ is `ead` and $`\mathrm{RWA}`$ is `rwa`, and the constant 0.999 is the engine's `Q_999`. The asset class selects the correlation: `corporate` is $`R_{\mathrm{corp}}`$, `hvcre` is $`R_{\mathrm{HVCRE}}`$, `residential_mortgage` is $`R_{\mathrm{mort}}`$, `qrre` is $`R_{\mathrm{QRRE}}`$ and `other_retail` is $`R_{\mathrm{other}}`$. What the report does not write is in `irb.correlation` and the Invariants line: `sovereign`, `bank` and `financial_institution` take the corporate curve (`financial_institution` always, and any of the other three classes of that curve with `large_fi`, times 1.25), a corporate with `sales_eur_m` below 50 takes the firm-size reduction, the regime `cl_ran21_6` has its own `sme` curve (0.08 to 0.20, which the report mentions) and a class `retail_consumer` on the other-retail curve with its loss given default fixed at 0.613, and a defaulted exposure has $`K=\max(0,\mathrm{LGD}-\mathrm{EL})`$. The golden `correlation = 0.1927837` is $`R_{\mathrm{corp}}`$ at $`\mathrm{PD}=0.01`$, `maturity_adjustment = 1.2598095` is the quotient at $`M=2.5`$ and $`\mathrm{PD}=0.01`$, and `k = 0.0738534` and `risk_weight = 0.9231680` are the first equation at the stated inputs (corporate, $`\mathrm{PD}=0.01`$, $`\mathrm{LGD}=0.45`$, $`M=2.5`$).
+
 ## Module `riskvalidation/regulatory/output_floor.py`
 
 ### `riskvalidation.regulatory.output_floor.phase_in_factor`
@@ -230,6 +288,16 @@ correlation 50 percent; credit index IG 0.38 and SG 1.06 percent with correlatio
 index 20 percent (80 percent); commodity electricity 40 percent (40 percent), oil and gas, metals, agricultural, other 18 percent (40
 percent)).
 
+### `riskvalidation.regulatory.sa_ccr.supervisory_parameter`
+
+```python
+def supervisory_parameter(key: str, parameter: str) -> RegulatoryParameter: ...
+```
+
+- Units: `key` a row of CRE52.72 Table 2 (`interest-rate`, `fx`, `credit-single-name-AAA` to `credit-single-name-CCC`, `credit-index-IG`, `credit-index-SG`, `equity-single-name`, `equity-index`, `commodity-electricity`, `commodity-oil-gas-metals-agricultural-other`), `parameter` one of `supervisory_factor`, `correlation` and `option_volatility`; the result a `RegulatoryParameter` (the value as a decimal with the paragraph `CRE52.72`, the table `CRE52.72 Table 2` and the in-force date `2023-01-01`).
+- Invariants: a cell lookup, nothing computed; `ValueError("key 'xx' is not a row of CRE52.72 Table 2 (CRE52.72)")` for an unknown row and `ValueError("parameter 'correlation' is not given for 'fx' in CRE52.72 Table 2 (CRE52.72)")` for a parameter the row does not give. Source: `regulatory/sa_ccr.py :: supervisory_parameter`, `regulatory/sa_ccr.py :: SUPERVISORY_PARAMETERS`.
+- Golden (recomputed by calling the engine): `("interest-rate", "supervisory_factor").value = 0.005`; `("credit-single-name-BBB", "correlation").value = 0.5`; `("equity-index", "supervisory_factor").value = 0.2`; `("fx", "option_volatility").value = 0.15`.
+
 ### `riskvalidation.regulatory.sa_ccr.supervisory_duration`
 
 ```python
@@ -273,7 +341,7 @@ def maturity_factor(maturity_years: float, mpor_business_days: int | None = None
 ```
 
 - Units: `maturity_years` in years; `mpor_business_days` the margin period of risk in business days (250 to the year), `None` for an unmargined netting set.
-- Golden: CRE52.48 unmargined `sqrt(min(M, 1))`: `M = 0.25` gives 0.5, `M = 5` gives 1. CRE52.52 margined `1.5 sqrt(MPOR / 250)`: 14 business days gives 0.354965 (the CRE99 netting set 5 value `1.5 sqrt(14/250)`), 10 gives 0.3. Invariants: monotone in `M` (unmargined) and in MPoR (margined); the MPoR floor of 10 business days (CRE52.50) is the caller's, the function does not raise it.
+- Golden: CRE52.48 unmargined `sqrt(min(max(M, 10/250), 1))`, the remaining maturity floored at ten business days: `M = 0.25` gives 0.5, `M = 5` gives 1, and `M = 0.01`, `M = 0` and `M = 10/250` give 0.2 (recomputed on riskvalidation 1.5.1; 1.5.0 and earlier returned `sqrt(M)` below the floor, 0.1 at `M = 0.01`). CRE52.52 margined `1.5 sqrt(MPOR / 250)`: 14 business days gives 0.354965 (the CRE99 netting set 5 value `1.5 sqrt(14/250)`), 10 gives 0.3. Invariants: non-decreasing in `M` (unmargined, constant below the floor and above one year) and increasing in MPoR (margined); the maturity floor applies to the unmargined factor only; the MPoR floor of 10 business days (CRE52.50) is the caller's, the function does not raise it.
 
 Equation (technical report, `12-ccr.tex`, subsubsection "The standardised approach to counterparty credit risk"; the second line of the numbered equation of
 the supervisory duration and the maturity factors). The maturity factors are
@@ -284,10 +352,9 @@ MF^{\mathrm{unmargined}}=\sqrt{\min\{\max\{M,\tfrac{10}{250}\},1\}},\qquad MF^{\
 
 with $`M`$ the residual maturity in years, floored at 10 business days (CRE52.48), and MPoR in business days. Mapping: $`M`$ is `maturity_years`, MPoR is
 `mpor_business_days`, and the return is $`MF^{\mathrm{margined}}`$ when `mpor_business_days` is given and $`MF^{\mathrm{unmargined}}`$ when it is `None`. The
-margined factor is the page's `1.5 sqrt(MPOR / 250)`. Known difference, the contract unchanged: the rule (CRE52.48) floors $`M`$ at ten business days, $`10/250=0.04`$ years;
-the engine at 1.1.0 computes `sqrt(min(M, 1))` without that floor, as the golden line of this function states; the two differ only below 0.04 years, and
-the goldens of this page and the committed documents lie above it. It is recorded as CAOS_RiskValidation issue 70; the golden line and the function follow
-when the product adopts the fixed engine.
+margined factor is the page's `1.5 sqrt(MPOR / 250)`. The engine holds the floor of the rule since riskvalidation 1.5.1 (CAOS_RiskValidation issue 70, closed): the floor
+is $`10/250=0.04`$ years, and before that release the function returned $`\sqrt{M}`$ below it. The goldens of this page above the floor and the committed
+documents did not move with it: the shortest committed trade has half a year left.
 
 ### `riskvalidation.regulatory.sa_ccr.maturity_bucket`
 
@@ -322,6 +389,14 @@ or $`|D^{B1}|+|D^{B2}|+|D^{B3}|`$ when no offset is recognised. Mapping: $`D^{B1
 ### `riskvalidation.regulatory.sa_ccr.ir_addon`
 
 ```python
+@dataclass(frozen=True)
+class IrTrade:
+    hedging_set: str   # the currency
+    start: float       # years
+    end: float         # years
+    notional: float
+    delta: float
+
 def ir_addon(trades: list[IrTrade], mpor_business_days: int | None = None, offset: bool = True) -> IrAddOn: ...
 ```
 
@@ -405,6 +480,12 @@ def entity_aggregate_terms(addons: list[float], rhos: list[float]) -> AddonTerms
 ### `riskvalidation.regulatory.sa_ccr.credit_addon`
 
 ```python
+@dataclass(frozen=True)
+class CreditEntity:
+    rating: str        # AAA to CCC for a single name, IG or SG for an index
+    is_index: bool
+    effective_notional: float
+
 def credit_addon(entities: list[CreditEntity]) -> float: ...
 ```
 
@@ -442,6 +523,12 @@ def equity_addon_terms(entities: list[EquityEntity]) -> AddonTerms: ...
 ### `riskvalidation.regulatory.sa_ccr.commodity_addon`
 
 ```python
+@dataclass(frozen=True)
+class CommodityEntity:
+    sf: float
+    rho: float
+    effective_notional: float
+
 def commodity_addon(hedging_sets: dict[str, list[CommodityEntity]]) -> float: ...
 ```
 
@@ -481,6 +568,14 @@ floor) AddOn)))` is this equation.
 ### `riskvalidation.regulatory.sa_ccr.netting_set_ead`
 
 ```python
+@dataclass(frozen=True)
+class AddOnByClass:
+    interest_rate: float = 0.0
+    fx: float = 0.0
+    credit: float = 0.0
+    equity: float = 0.0
+    commodity: float = 0.0
+
 def netting_set_ead(v: float, c: float, addon_by_class: AddOnByClass, margined: bool = False, th: float = 0.0, mta: float = 0.0, nica: float = 0.0, alpha: float = 1.4) -> SaCcrResult: ...
 ```
 
@@ -775,7 +870,7 @@ message, never an exception, on a document the schema would refuse.
 
 The report states these formulas in prose or not at all, so the page adds no display equation for them; their formulas stay in the code spans of their
 sections, unchanged: every function of `standardised.py` (tables of paragraphs; `apply_currency_mismatch` states `1.5 x weight, at most 1.5` only in
-the page), `supervisory_delta_option` and `supervisory_delta_tranche` (the report writes the option delta $`\Phi(d)`$ and the tranche delta inline),
+the page), `supervisory_parameter` (a cell of the table of supervisory factors, which the report calls module data), `supervisory_delta_option` and `supervisory_delta_tranche` (the report writes the option delta $`\Phi(d)`$ and the tranche delta inline),
 `maturity_bucket`, `fx_addon` (the sum of $`0.04\,|EN_{\text{pair}}|`$ over pairs is inline), `credit_trade_effective_notional`,
 `commodity_trade_effective_notional` (the effective notional of a trade is described in words), `replacement_cost` (the two forms of $`RC`$ are inline,
 and are cited under `netting_set_ead`), `materiality_threshold_applies`, `sector_risk_weight`, `discount_factor` (inline beside the equation under
@@ -789,5 +884,5 @@ the standardised measurement approach to operational risk ($`\mathrm{ORC}=\mathr
 its own, as the header says), and the equation of the liquidity coverage ratio and the net stable funding ratio, whose functions are U11's
 (`regulatory/lcr_nsfr.py`).
 
-One known difference between the rule and the engine at 1.1.0, with the contract unchanged: the unmargined maturity factor, under `maturity_factor` (the
-rule floors $`M`$ at ten business days, the engine does not; they differ only below 0.04 years; CAOS_RiskValidation issue 70).
+No known difference between the rule and the pinned engine remains on this page: the unmargined maturity factor, which did not floor $`M`$ at ten business
+days before riskvalidation 1.5.1, holds the floor since that release (under `maturity_factor`).

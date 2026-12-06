@@ -89,13 +89,62 @@ def test_c02_planted_run_records_the_declared_ranges_and_compares_none(tmp_path,
     assert manifest["expect"] == {k: [float(lo), float(hi)] for k, (lo, hi) in sorted(declared.items())}
 
 
-def test_c02_strict_run_checks_only_the_declared_ranges(monkeypatch):
+def test_c02_strict_run_checks_only_the_declared_ranges(tmp_path, monkeypatch):
+    """BL-122: the strict path of the C02 bake (the release bake, ``strict_expect=True``) is called, not ``expectations.check`` alone, and the
+    spy sees exactly the ranges the case declares for the results the bake produced (the planted numbers of a test may fall outside
+    them: the strict path then refuses, which is what it is for)."""
+    from c02_support import SEED, Paths, planted_root
+
     spy = _CheckSpy(monkeypatch)
-    values = {"event_rate_h1": 0.05, "auc_P1_h1": 0.8, "overfit_gap_P1_h1": 0.1}
-    declared = c02.expect_ranges(values)
-    assert expectations.check("C02", declared, values)
-    assert spy.only_declared(declared)
-    assert not spy.only_declared({k: (-1.0, 1.0) for k in values})
+    root, man = planted_root(tmp_path / "raw", rows=(320, 320, 320, 320, 320), shift=-0.55)
+    try:
+        c02.bake_case(SEED, Paths(tmp_path / "out"), root, manifest=man, check_counts=False, strict_expect=True)
+    except expectations.ExpectationError:
+        pass
+    assert len(spy.calls) == 1, "the strict path judges once, with the case's declared ranges"
+    seen = spy.calls[0]
+    declared = c02.expect_ranges({k: 0.0 for k in seen})
+    assert seen and spy.only_declared(declared)
+    assert not spy.only_declared({k: (-1.0, 1.0) for k in seen})
+
+
+#: the sample bakes of the tests: a fixture that replaces a case's declared ranges with its own is refused (BL-122, ruling 2026-11-19)
+SAMPLE_BAKE_FILES = ("c03/conftest.py", "c06/conftest.py", "c08/conftest.py", "c11/test_c11_documents.py")
+
+
+def _own_ranges(path: Path) -> list[str]:
+    """What in a test file gives a sample bake a range of its own: a patch of an ``EXPECT`` table, an ``expect=`` argument, a bound of the
+    magnitude of the old stand-in (1e18) or the names the old fixtures used for them."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    found = []
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Call) and any(isinstance(a, ast.Constant) and a.value == "EXPECT" for a in n.args):
+            found.append(f"{path.name}:{n.lineno} patches an EXPECT table")
+        elif isinstance(n, ast.keyword) and n.arg == "expect":
+            found.append(f"{path.name}:{n.value.lineno} passes expect=")
+        elif isinstance(n, ast.Constant) and isinstance(n.value, (int, float)) and not isinstance(n.value, bool) and abs(n.value) >= 1e17:
+            found.append(f"{path.name}:{n.lineno} writes the bound {n.value:g}")
+        elif isinstance(n, ast.Name) and n.id in ("BROAD", "sample_expect"):
+            found.append(f"{path.name}:{n.lineno} uses {n.id}")
+    return found
+
+
+def test_no_sample_bake_fixture_passes_a_range_of_its_own():
+    """BL-122: the four sample bakes record the declared ranges and compare none, as C02, C10 and C20 do."""
+    tests = Path(__file__).resolve().parent
+    assert not [f for rel in SAMPLE_BAKE_FILES for f in _own_ranges(tests / rel)]
+
+
+def test_each_sample_bake_fixture_replaces_the_check_by_the_recorder_of_the_declared_ranges():
+    """The one thing a sample bake does with the ranges: expectations.check is replaced by declared_only (it records the declared
+    ranges of the results produced and compares none), defined in the same file."""
+    tests = Path(__file__).resolve().parent
+    for rel in SAMPLE_BAKE_FILES:
+        tree = ast.parse((tests / rel).read_text(encoding="utf-8"))
+        defined = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "declared_only"]
+        patched = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "setattr"
+                   and [getattr(a, "value", None) for a in n.args[1:2]] == ["check"] and any(isinstance(a, ast.Name) and a.id == "declared_only" for a in n.args)]
+        assert len(defined) == 1 and len(patched) == 1, rel
 
 
 def test_c20_release_bake_checks_the_declared_ranges():

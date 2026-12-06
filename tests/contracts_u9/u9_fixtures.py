@@ -154,7 +154,7 @@ def curve_block() -> dict:
 def calibration_block(backtest: str, end: str, a: float = 0.08, sigma: float = 0.011) -> dict:
     return {
         "backtest_date": backtest, "model": "hw1f",
-        "estimator": "exact AR(1) OLS on the shortest Treasury zero rate (Brigo et al., arXiv 0812.4210, equations 55 to 57)",
+        "estimator": "exact AR(1) OLS on the 3-month Treasury zero rate, the proxy of the short rate (Brigo et al., arXiv 0812.4210, equations 55 to 57)",
         "proxy_tenor_years": 0.25, "sample_start": f"{int(backtest[:4]) - 3}-01-02", "sample_end": end, "n_obs": 750,
         "history_years": 3.0, "a": a, "sigma": sigma, "a_se": 0.02, "sigma_se": 0.0005,
         "fit_to_curve": "phi(t) = f(0,t) + sigma^2 (1 - exp(-a t))^2 / (2 a^2), the QuantLib 1.44 fitting parameter",
@@ -410,8 +410,8 @@ def models_doc() -> dict:
         "schema": "contraste.models/v1", "case_id": "C12", "fit_id": "fixture-hw1f-2018-2019",
         "model": [dict(model_summary("hw1f-exposure", "hw1f"), details={})],
         "fit": {
-            "estimator": label("exact AR(1) OLS on the shortest Treasury zero rate (Brigo et al., arXiv 0812.4210, equations 55 to 57)",
-                               "AR(1) exacto por MCO sobre la tasa cero más corta del Tesoro (Brigo et al., arXiv 0812.4210, ecuaciones "
+            "estimator": label("exact AR(1) OLS on the 3-month Treasury zero rate, the proxy of the short rate (Brigo et al., arXiv 0812.4210, equations 55 to 57)",
+                               "AR(1) exacto por MCO sobre la tasa cero a 3 meses del Tesoro, el sustituto de la tasa corta (Brigo et al., arXiv 0812.4210, ecuaciones "
                                "55 a 57)"),
             "calibrations": cals, "min_history_years": 3,
             "closed_forms_source": "QuantLib 1.44: hullwhite.hpp, hullwhite.cpp, jamshidianswaptionengine.cpp",

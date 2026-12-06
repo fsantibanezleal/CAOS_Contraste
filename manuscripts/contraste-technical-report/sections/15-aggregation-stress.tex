@@ -213,7 +213,7 @@ engine documentation reports about 1.6 s per level at eight marginals and $N=10^
 
 \paragraph{Implementation.}
 The band is the function \texttt{dependence\_band} of the module \texttt{riskvalidation.\allowbreak aggregation.\allowbreak band} of the engine
-\texttt{riskvalidation} 1.1.0, which calls \texttt{aggregation.simple} (the sum, the square-root rule and the correlation check),
+\texttt{riskvalidation} \enginerelease{}, which calls \texttt{aggregation.simple} (the sum, the square-root rule and the correlation check),
 \texttt{aggregation.\allowbreak copulas.\allowbreak copula\_\allowbreak aggregate} (the Gaussian and $t$ rows), \texttt{aggregation.\allowbreak bounds.\allowbreak worst\_\allowbreak var\_\allowbreak bounds} (the
 two bounds) and returns the whole band, never a scalar. The Euler contributions are \texttt{portfolio.\allowbreak euler.\allowbreak es\_\allowbreak contributions},
 the model risk measures are in \texttt{aggregation.model\_risk}, and the tests are in \texttt{validation.aggregation}; the
@@ -356,7 +356,7 @@ the case runs it.
 
 \paragraph{Implementation.}
 The satellites are \texttt{riskvalidation.stress.satellites} (\texttt{fit\_satellite}, \texttt{project\_scenario},
-\texttt{link} and \texttt{inverse\_link}) of the engine 1.1.0, the path handling is \texttt{stress.paths} (transposition,
+\texttt{link} and \texttt{inverse\_link}) of the engine \enginerelease{}, the path handling is \texttt{stress.paths} (transposition,
 annual to quarterly, reversion), the capital arithmetic is \texttt{stress.capital}, and the tests are in
 \texttt{validation.stress}; the interface is the contract \texttt{engine-stress-api}. The case reads the sources and builds the
 document in \texttt{data-pipeline/pipeline/cases/c18/satellites.py} and \texttt{scenarios.py}.
@@ -448,7 +448,7 @@ published have 200 loans each and the horizon has $Q=9$ quarters, so a portfolio
 Estimating the coefficients is out of scope, because they are published.
 
 \paragraph{Implementation.}
-The replication is not part of the engine \texttt{riskvalidation} 1.1.0: the engine documentation states that the supervisory
+The replication is not part of the engine \texttt{riskvalidation} \enginerelease{}: the engine documentation states that the supervisory
 replication of the Federal Reserve models is outside the package, the stress module holds the satellites, the capital engine, the
 reverse stress and the scenario models, and the pipeline of the product has no module for C19. No result of this method is
 therefore committed, and the case has no document under the derived data. Algorithm~\ref{alg:fed-loss} states the procedure of
@@ -550,7 +550,10 @@ coefficients fixed at the end of the training span hold on the later origins. Th
 and the spread of the ten-year Treasury yield over the prime rate, because the national financial conditions index of the
 original paper is not one of the series of agencies the case reads; it is a named substitution and not the paper's variable.
 The skewed $t$ fit has four free parameters for the quantiles it matches, so it is exact only when the target is a skewed $t$,
-and the fit reports a failure instead of filling a value when the search overflows near a normal shape.
+and a density near a normal one drives the degrees of freedom to their upper bound of 1000: the engine clips the search variable to
+its bounds before it is exponentiated (release 1.2.0 of the engine; the search overflowed there before and the fit was recorded as
+not fitted), so the fit at that bound is a value and the distance it reports is the evidence of how far the quantiles are from a skewed $t$.
+A fit that the engine refuses, for quantiles that decrease, is still reported as a failure instead of filling a value.
 
 \paragraph{Parameters.}
 The VAR has {\agstVarLags} lag, equal to the autoregressive order of the satellite, on three variables: real GDP growth, the
@@ -589,7 +592,7 @@ states the conditional forecast.
 
 \paragraph{Implementation.}
 The functions are \texttt{fit\_var}, \texttt{var\_\allowbreak conditional\_\allowbreak forecast}, \texttt{gar\_\allowbreak quantile\_\allowbreak regressions} and
-\texttt{fit\_\allowbreak skewed\_\allowbreak t\_\allowbreak to\_\allowbreak quantiles} of \texttt{riskvalidation.\allowbreak stress.\allowbreak scenario\_\allowbreak models} in the engine 1.1.0, scored with
+\texttt{fit\_\allowbreak skewed\_\allowbreak t\_\allowbreak to\_\allowbreak quantiles} of \texttt{riskvalidation.\allowbreak stress.\allowbreak scenario\_\allowbreak models} in the engine \enginerelease{}, scored with
 \texttt{validation.\allowbreak stress.\allowbreak satellite\_\allowbreak backcast} and \texttt{sensitivity\_\allowbreak monotonicity}; the quantile regressions read the optional
 dependency \texttt{statsmodels}. The case calls them in
 \texttt{data-pipeline/pipeline/cases/c18/stress\_\allowbreak rungs.\allowbreak py} and writes the two records of the models document,
@@ -741,9 +744,14 @@ the second window {\agstGarHitsLowPan} of {\agstGarOriginsPan} fall below the 5 
 show significance: the origins overlap, because consecutive origins share three of four target quarters, so the effective number
 of origins is smaller than the count, and five origins cannot distinguish the ratio of {\agstGarRatioGfc} from one. Crossing quantiles
 occur at {\agstGarCrossGfc} origin in the first window and {\agstGarCrossPan} in the second. The skewed $t$ density fitted to the five
-quantiles of the first origin fails in the first window, where the engine's search overflows near a normal shape and the fit
-reports the failure instead of a value; in the second window it gives the location {\agstSkewMuPan}, the scale {\agstSkewSigmaPan}, the skewness
-{\agstSkewAlphaPan} and {\agstSkewNuPan} degrees of freedom, at a quantile distance of {\agstSkewDistPan}.
+quantiles of the first origin is fitted in both windows. In the first window it gives the location {\agstSkewMuGfc}, the scale
+{\agstSkewSigmaGfc}, the skewness {\agstSkewAlphaGfc} and {\agstSkewNuGfc} degrees of freedom, the upper bound of the search, at a quantile
+distance of {\agstSkewDistGfc}; in the second window it gives the location {\agstSkewMuPan}, the scale {\agstSkewSigmaPan}, the skewness
+{\agstSkewAlphaPan} and {\agstSkewNuPan} degrees of freedom, at a quantile distance of {\agstSkewDistPan}. The degrees of freedom of the first
+fit sit at their bound and its distance is more than ten times that of the second. By the theory above, a density near a normal one drives the
+degrees of freedom to their bound, and the fit has four parameters for five quantiles and is exact only for a skewed $t$ target, so the first fit
+is read as an approximation that the distance qualifies and not as an exact match of the five quantiles. The engine release that clips the
+search variable is the one named in the assumptions above, and the bake of the artifacts is described in \cref{sec:reproducibility}.
 
 \begin{figure}[htbp]
 \centering

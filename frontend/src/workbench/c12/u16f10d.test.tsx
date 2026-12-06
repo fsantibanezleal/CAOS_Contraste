@@ -3,6 +3,7 @@
 // "regression proxy" once and leaves the bound to the document's limit (BL2), the collateral table comes before the long read-out
 // so its rows show at 1280 (m1, m14), the W² chart keeps the room its axis title needs at 1280 (MJ1) and says a rejection in words
 // (m12), and no Spanish string of the C12 views carries an English word of the 2026-10-27 ruling.
+import { barTight } from '../c06/format';
 import { readFileSync, readdirSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ModelsArtifact, VariantArtifact } from '../../lib/contract.types';
@@ -28,7 +29,9 @@ const peers: Peers = Object.fromEntries(
 const selOf = (name: string, m: ModelsArtifact = models): C12Sel =>
   defaultSel(fixtureData('C12', committed<VariantArtifact>('C12', `${name}.json`), m, title), peers) as C12Sel;
 /** The models document as the 2.0.0 producer writes it: the estimator bilingual (pipeline/cases/c12/calibration.py ESTIMATOR_TEXT). */
-const ESTIMATOR_ES = 'AR(1) exacto por MCO sobre la tasa cero más corta del Tesoro (Brigo et al., arXiv 0812.4210, ecuaciones 55 a 57)';
+// the sentence of the documents re-baked for 1.02.000 (c12-models 3.0.0: the 3-month Treasury zero rate, named as the proxy of the short
+// rate, where the document said "the shortest Treasury zero rate")
+const ESTIMATOR_ES = 'AR(1) exacto por MCO sobre la tasa cero a 3 meses del Tesoro, el sustituto de la tasa corta (Brigo et al., arXiv 0812.4210, ecuaciones 55 a 57)';
 const estimatorOf = (m: ModelsArtifact): unknown => (m as unknown as { fit: { estimator: unknown } }).fit.estimator;
 const withEstimator = (estimator: unknown): ModelsArtifact => {
   const m = structuredClone(models) as unknown as { fit: { estimator: unknown } };
@@ -49,7 +52,7 @@ describe('U16-F10d C12', () => {
     expect(es).toContain(ESTIMATOR_ES);
     expect(es).not.toContain('exact AR(1) OLS');
     const en = textOf(render(<C12ContextView sel={selOf('netting-set', rebaked())} />, 'en'));
-    expect(en).toContain('exact AR(1) OLS on the shortest Treasury zero rate');
+    expect(en).toContain('exact AR(1) OLS on the 3-month Treasury zero rate, the proxy of the short rate');
     // a document baked before c12-models 2.0.0 (the English sentence alone) still renders
     expect(estimatorOf(models)).toEqual({ en: expect.stringContaining('exact AR(1) OLS'), es: ESTIMATOR_ES });
     expect(textOf(render(<C12ContextView sel={selOf('netting-set', english())} />, 'en'))).toContain('exact AR(1) OLS');
@@ -78,9 +81,9 @@ describe('U16-F10d C12', () => {
       expect(render(<CollateralView sel={selOf('with-im')} />, lang)).toContain('data-series="5"');
     });
 
-    it(`MJ1, m12 (${lang}): the W² chart keeps 13.5rem at 1280 and a rejected horizon says so in its label`, () => {
+    it(`MJ1, m12 (${lang}): the W² chart takes what its six bars need (barTight) and a rejected horizon says so in its label`, () => {
       const markup = render(<ExceedanceView sel={selOf('netting-set')} />, lang);
-      expect(markup).toMatch(/class="ct-stack-chart" style="min-height:clamp\(13\.5rem/);
+      expect(markup).toContain(`class="ct-stack-chart" data-plot-floor="4rem" style="min-height:${barTight(6)}`);
       const rows = horizonsOf(outputsOf(selOf('netting-set')), 'book');
       const bars = w2Bars(rows, '10bd');
       expect(bars.map((b) => b.id)).toEqual(['10bd', '20bd', '1m', '3m', '6m', '12m']);

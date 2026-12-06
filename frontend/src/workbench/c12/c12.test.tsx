@@ -129,6 +129,12 @@ describe('the live SA-CCR port (CRE52, interest rate class)', () => {
     expect(supervisoryDuration(0, 10)).toBeCloseTo((1 - Math.exp(-0.5)) / 0.05, 12);
     expect(supervisoryDuration(2, 2)).toBe(0);
     expect(maturityFactor(0.25, null)).toBeCloseTo(0.5, 12);
+    // CRE52.48 floors the remaining maturity of an unmargined transaction at ten business days: below 0.04 years the factor is 0.2
+    expect(maturityFactor(0.01, null)).toBeCloseTo(0.2, 12);
+    expect(maturityFactor(0, null)).toBeCloseTo(0.2, 12);
+    expect(maturityFactor(10 / 250, null)).toBeCloseTo(0.2, 12);
+    expect(maturityFactor(0.05, null)).toBeCloseTo(Math.sqrt(0.05), 12);
+    expect(maturityFactor(0.01, 10)).toBeCloseTo(1.5 * Math.sqrt(10 / 250), 12); // the margined factor has no maturity floor
     expect(maturityFactor(7, null)).toBe(1);
     expect(maturityFactor(7, 14)).toBeCloseTo(1.5 * Math.sqrt(14 / 250), 12); // CRE99 netting set 5
     expect(maturityFactor(7, 10)).toBeCloseTo(1.5 * Math.sqrt(10 / 250), 12);

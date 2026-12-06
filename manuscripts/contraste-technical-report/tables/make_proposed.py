@@ -3,7 +3,7 @@
 Every table and every number macro is computed from the committed documents of ``data/derived`` (cases C01, C03, C04, C06, C07,
 C10, C11, C12, C13, C14, C15, C16, C17, C18, C22), from the committed number files and result files of the sixteen method
 manuscripts (``manuscripts/<slug>/tables/numbers.tex``, ``numbers.tex``, ``experiments/results.json``), and, for the sequential
-monitor on the C11 windows, from the installed engine ``riskvalidation`` 1.1.0 applied to the committed exceedance days. No value is
+monitor on the C11 windows, from the installed engine ``riskvalidation`` 1.5.1 applied to the committed exceedance days. No value is
 copied from the design document: the source of each macro (the file and the key it was read from) is written to
 ``tables/proposed-numbers-sources.csv``. Output: ``tables/proposed-*.tex`` and ``tables/proposed-numbers.tex``.
 
@@ -529,7 +529,7 @@ def build() -> dict:
     c11e = c11_eprocess(A)
     A["c11e"] = c11e
     use("data/derived/C11/{equity-2007-09,fx-2008,equity-2020,rates-2022,calm-2004-06,mixed-2023}.json",
-        "models[].by_level[].exceedance_days, read through var_hit_eprocess of riskvalidation 1.1.0 and the traffic light rule")
+        "models[].by_level[].exceedance_days, read through var_hit_eprocess of riskvalidation 1.5.1 and the traffic light rule")
     byw = {r["window"]: r for r in c11e}
     put("fifteenCeSevenFlag", byw["equity-2007-09"]["eproc"])
     put("fifteenCeSevenLight", byw["equity-2007-09"]["light"])

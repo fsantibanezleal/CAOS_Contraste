@@ -62,7 +62,7 @@ def test_the_deposit_mapping_basis_names_no_brief_and_states_the_band_in_both_la
     basis = assumptions.conventions()["deposit_category_mapping"]["basis"]
     assert basis["en"] == ("The call report carries no customer type: the mapping is an assumption of the case design, from dossier 05 E.5 "
                            "and 01 G.1; the band is the dossier's plausible classes. A convention, never a regulatory classification.")
-    assert basis["es"] == ("El reporte de llamada no trae tipo de cliente: el mapeo es un supuesto del diseño del caso, a partir del dossier "
+    assert basis["es"] == ("El Call Report (informe consolidado de situación y resultados) no trae tipo de cliente: el mapeo es un supuesto del diseño del caso, a partir del dossier "
                            "05 E.5 y 01 G.1; la banda son las clases plausibles del dossier. Una convención, nunca una clasificación "
                            "regulatoria.")
 

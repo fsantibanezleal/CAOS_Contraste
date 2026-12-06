@@ -7,7 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { COMMITTED } from '../lib/policy';
-import type { TestRow, VariantArtifact } from '../lib/contract.types';
+import { contractSources, type TestRow, type VariantArtifact } from '../lib/contract.types';
 import { committedData, render, textOf, variantIds, type Lang } from './c03/u16f2-kit';
 import { setLang } from './c03/u6-testkit';
 import { U6TestsTable } from './c03/U6Shared';
@@ -51,7 +51,7 @@ const C01 = variantIds('C01');
 function inputIds(v: string): string[] {
   const d = committedData('C01', v);
   const fit = d.models.fit as unknown as { features: Array<{ name: string }> };
-  const ignored = Object.values(d.manifest.contract).flatMap((c) => c.ignored_columns);
+  const ignored = Object.values(contractSources(d.manifest)).flatMap((c) => c.ignored_columns);
   return [...fit.features.map((f) => f.name), ...ignored];
 }
 // an id that is a code (LIMIT_BAL, checking_status); an id that is a plain English word (savings, purpose) is also the codebook's word

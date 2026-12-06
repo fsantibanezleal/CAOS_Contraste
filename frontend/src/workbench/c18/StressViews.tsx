@@ -5,7 +5,7 @@
 // says so. A realised charge-off rate can be negative (a net recovery): it is drawn and written as it is, never floored.
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang, type BiText, type ShellColorToken } from '@fasl-work/caos-app-shell';
 import { UPlotChart } from '@fasl-work/caos-app-shell/chart';
-import { ChartOverTable } from '../c06/format';
+import { ChartOverTable, barTight } from '../c06/format';
 import { useCard, type Bi } from '../c03/U6Shared';
 import { Pending } from '../Pending';
 import { Defs, NOT_SCENARIO, PCT, UnavailableCard, cell, digits } from './C18Common';
@@ -462,7 +462,8 @@ export function SeverityView({ sel }: { sel: C18Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin={`${bars.length * 2.3 + 4}rem`}
+          tight
+          chartMin={barTight(bars.length)}
           chart={
             <BarChart
               title={SEVERITY_TITLE}

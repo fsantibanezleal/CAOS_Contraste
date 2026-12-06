@@ -87,5 +87,5 @@
   </g>
   <line class="ls0" stroke-width="2" x1="74" y1="402" x2="96" y2="402"/>
   <text class="lb lg" x="102" y="406">Volatility of the short rate</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C12/models-hw1f-treasury-2000-2025.json, sha256 0e41894aa755</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C12/models-hw1f-treasury-2000-2025.json, sha256 58976b4f488c</text>
 </svg>

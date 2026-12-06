@@ -8,8 +8,8 @@ from pipeline.cases import c04_families, c04_transitions
 
 def test_m7_the_homogeneity_title_groups_its_numbers_in_both_languages() -> None:
     t = c04_transitions.homog_title("S&P", {"statistic": 12028.4, "dof": 1075, "p_value": 0.0})
-    assert "(chi-square 12,028 on 1,075 degrees of freedom, p < 1e-300)" in t["en"]
-    assert "(chi-cuadrado 12.028 con 1.075 grados de libertad, p < 1e-300)" in t["es"]
+    assert "(chi-square 12,028 on 1,075 degrees of freedom, p < 1E-300)" in t["en"]
+    assert "(chi-cuadrado 12.028 con 1.075 grados de libertad, p < 1E-300)" in t["es"]
     assert t["en"].startswith("S&P: the one-year matrix is not the same every year")
 
 

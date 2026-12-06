@@ -297,7 +297,7 @@ def bake_case(seed: int, paths: Any, data_root: Path | str | None, n_draws: int 
     titles = {
         P.SCENARIOS["baseline"]: ("Baseline (Fed 2026)", "Base (Fed 2026)"), P.SCENARIOS["eba"]: ("EBA 2025 adverse", "Adverso EBA 2025"),
         P.SCENARIOS["fed"]: ("Fed 2026 severely adverse", "Severamente adverso Fed 2026"), P.SCENARIOS["ngfs"]: ("NGFS delayed transition", "Transición tardía NGFS"),
-        P.FILE_NAMES["aggregation"]: ("t-copula aggregation", "Agregación con cópula t"), P.FILE_NAMES["reverse"]: ("Reverse stress", "Tensión inversa")}
+        P.FILE_NAMES["aggregation"]: ("t-copula aggregation", "Agregación con cópula t"), P.FILE_NAMES["reverse"]: ("Reverse stress", "Estrés inverso")}
     # the chip of the variant in the rail is one line of the rail's width, in the wide font too (ADR-0071): the Spanish title of the Fed
     # scenario is 28 characters and overran it by 25 px, so its short title is the shorter wording (the title stays whole)
     short_es = {P.SCENARIOS["fed"]: "Fed 2026 severo"}

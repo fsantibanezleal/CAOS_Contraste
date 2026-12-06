@@ -127,5 +127,5 @@
   <text class="lb lg" x="102" y="442">Red threshold</text>
   <line class="rf" style="stroke-dasharray: 9 3 2 3" x1="209.8" y1="438" x2="231.8" y2="438"/>
   <text class="lb lg" x="237.8" y="442">Red threshold (negative side)</text>
-  <text class="cp" x="74" y="479">Source: data/derived/C09/level-0.json, sha256 3bf13e4a0a6c</text>
+  <text class="cp" x="74" y="479">Source: data/derived/C09/level-0.json, sha256 032dd5fddba3</text>
 </svg>

@@ -95,5 +95,5 @@
   <text class="lb lg" x="211.4" y="406">Wrapped</text>
   <line class="rf" x1="279.6" y1="402" x2="301.6" y2="402"/>
   <text class="lb lg" x="307.6" y="406">Count equals expected</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C11/rates-2022.json, sha256 2873ac623780</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C11/rates-2022.json, sha256 9a3c72c1ec5c</text>
 </svg>

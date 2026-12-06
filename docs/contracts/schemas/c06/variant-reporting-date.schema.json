@@ -1101,6 +1101,10 @@
         "rows"
       ],
       "properties": {
+        "rung_id": {
+          "type": "string",
+          "description": "The rung of the ladder whose lifetime curve the rows back-test (C06 E13-R, R4 B46); absent in a document baked before 1.02.000."
+        },
         "rows": {
           "type": "array",
           "items": {

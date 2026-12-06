@@ -1,6 +1,8 @@
-// E13-F3 on the Methodology pages (the deferred minors of the fourth capture review; BL-100, BL-101): the size of the findings register in
-// the governance text is read from the governance document and never written as a literal (R4 P25, P26). Each test failed before its fix.
-import { readFileSync } from 'node:fs';
+// E13-F3 on the Methodology pages (the deferred minors of the fourth capture review; BL-100, BL-101): the governance text writes no count
+// of finding rows as a literal (R4 P25, P26), and since BL-152 it states none at all: read from the governance document, the count made
+// the sentence change when the document arrived, and the measured gate read the topic of the live site while it changed. Each test failed
+// before its fix.
+import { readFileSync, readdirSync } from 'node:fs';
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
@@ -11,8 +13,6 @@ import { setLang } from '../workbench/c03/u6-testkit';
 import * as governanceSection from './methodology/governance';
 import { C04WriteUp } from '../content/cases/C04';
 
-const doc = JSON.parse(readFileSync(new URL('../../../data/derived/governance/findings.json', import.meta.url), 'utf8')) as { counts: { total: number; by_case: unknown[] } };
-const { findingsSize } = governanceSection as unknown as { findingsSize: (c: { total: number; by_case: unknown[] } | null, lang: 'en' | 'es') => string };
 const page = (lang: 'en' | 'es') => {
   setLang(lang);
   return renderToStaticMarkup(
@@ -53,18 +53,30 @@ describe('E13-F3 a Spanish rendering of an English quotation keeps the original 
 
 });
 
-describe('E13-F3 the size of the findings register is read from its document (R4 P25, P26)', () => {
+/** A call of one of the app's hooks that read a committed document at run time, or a bare fetch. */
+const RUN_TIME_READ = /\b(useArtifact|useGovernance|useGovernanceDocs|useMethodsCompared|useReadiness|useVariants|useWindowDocs|useInstrument|useInstrumentModule|useInstrumentPublication)\s*[<(]|\bfetch\s*\(/;
+
+describe('E13-F3 and BL-152: the governance text states no count of finding rows and reads no document at run time (R4 P25, P26)', () => {
   afterEach(() => setLang('en'));
 
-  it('the sentence of the document is the committed count of rows and cases, in both languages', () => {
-    expect(doc.counts.total).toBeGreaterThan(0);
-    expect(findingsSize(doc.counts, 'en')).toBe(`${doc.counts.total} finding rows in ${doc.counts.by_case.length} cases`);
-    expect(findingsSize(doc.counts, 'es')).toBe(`${doc.counts.total} filas de hallazgos en ${doc.counts.by_case.length} casos`);
+  // the one topic that reads a document at run time, and why: the calculators of the Regulation topic compute on the regulatory
+  // document, inside cards with a loading and an unavailable state; its prose is written in the source and does not wait for it
+  const CALCULATORS = ['methodology/regulation.tsx'];
+
+  it('no topic of the Methodology writes its prose from a document read at run time: only the calculators of one topic read one', () => {
+    const dir = new URL('./methodology/', import.meta.url);
+    const sources = [...readdirSync(dir).filter((f) => f.endsWith('.tsx') && !f.includes('.test.')).map((f) => new URL(f, dir)), new URL('./MethodologyTransitions.tsx', import.meta.url), new URL('./MethodologyExtras.tsx', import.meta.url)];
+    expect(sources.length).toBeGreaterThan(10);
+    const found = sources.filter((u) => RUN_TIME_READ.test(readFileSync(u, 'utf8'))).map((u) => u.pathname.split('/pages/')[1]);
+    expect(found).toEqual(CALCULATORS);
   });
 
-  it('before the document is read, or when it is absent, no number is stated', () => {
-    expect(findingsSize(null, 'en')).toBe('the finding rows of every case');
-    expect(findingsSize(null, 'es')).toBe('las filas de hallazgos de cada caso');
+  it('adversarial: the detector of a run-time read sees the hook the governance topic used and a bare fetch', () => {
+    expect(RUN_TIME_READ.test('const register = useGovernance<GovFindings>(GOVERNANCE_FILES.findings);')).toBe(true);
+    expect(RUN_TIME_READ.test('const compared = useMethodsCompared();')).toBe(true);
+    expect(RUN_TIME_READ.test("const r = await fetch('/data/governance/findings.json');")).toBe(true);
+    expect(RUN_TIME_READ.test("import { RULE_OUTPUT_LABEL, TIER_RULE_TEX, tierOf } from '../../workbench/governance/model';")).toBe(false);
+    expect(RUN_TIME_READ.test('const t = useT(); const lang = useShellLang();')).toBe(false);
   });
 
   it('the source of the page holds no count of finding rows as a literal', () => {
@@ -72,7 +84,7 @@ describe('E13-F3 the size of the findings register is read from its document (R4
     expect(src).not.toMatch(/\d{2,} (finding rows|filas de hallazgos)/);
   });
 
-  it('the page, rendered before the document loads, states no count in either language', () => {
+  it('the page states no count in either language, and the sentence is the one a reader keeps', () => {
     for (const lang of ['en', 'es'] as const) {
       const t = page(lang);
       expect(t, lang).not.toMatch(/\d{3} (finding rows|filas de hallazgos)/);

@@ -57,9 +57,9 @@ def parameters() -> list[dict[str, Any]]:
     """The named parameters of the C02 documents: the overfit tolerance is the only one the case uses (the schema allows it alone).
     The unit and the basis are bilingual texts, since the Spanish Context prints them (U16-R3 c03 B2)."""
     return [{"name": "overfit_tolerance", "value": OVERFIT_TOLERANCE, "unit": t("AUC points", "puntos de AUC"), "label": "convention",
-             "basis": t("Train minus test AUC gap beyond which the overfit flag is raised (06 C.7 l.1016-1018 gives no value); about 1.5 to 3 "
+             "basis": t("Train minus test AUC gap beyond which the overfit flag is raised (dossier 06 C.7 l.1016-1018 gives no value); about 1.5 to 3 "
                         "standard errors of an AUC on the Polish holdouts (271 to 515 events per file), approved as a named convention",
-                        "Brecha entre el AUC de entrenamiento y el de prueba sobre la cual se levanta la alerta de sobreajuste (06 C.7 "
+                        "Brecha entre el AUC de entrenamiento y el de prueba sobre la cual se levanta la alerta de sobreajuste (dossier 06 C.7 "
                         "l.1016-1018 no da un valor); entre 1,5 y 3 errores estándar de un AUC en las muestras reservadas polacas (271 a 515 "
                         "eventos por archivo), aprobada como convención con nombre")}]
 
@@ -77,10 +77,10 @@ def event_definition(years: int, file: str) -> dict[str, str]:
 
 OVERLAP_CAVEAT = t(
     "The five files are stacked with a horizon indicator. The UCI page gives no firm identifier and no date, so whether a company appears "
-    "in several files is unknown (UNVERIFIED, 08 l.855-856). No feature vector is shared by two files, but a company's ratios change from "
+    "in several files is unknown (UNVERIFIED, dossier 08 l.855-856). No feature vector is shared by two files, but a company's ratios change from "
     "year to year, so that is not evidence that firms do not repeat. A pooled score may therefore be flattered by repeated firms.",
     "Los cinco archivos se apilan con un indicador de horizonte. La página de UCI no da identificador de empresa ni fecha, de modo que no "
-    "se sabe si una empresa aparece en varios archivos (SIN VERIFICAR, 08 l.855-856). Ningún vector de variables se repite entre dos "
+    "se sabe si una empresa aparece en varios archivos (SIN VERIFICAR, dossier 08 l.855-856). Ningún vector de variables se repite entre dos "
     "archivos, pero las razones de una empresa cambian de un año al siguiente, así que eso no es evidencia de que las empresas no se "
     "repitan. Un puntaje agrupado puede por tanto estar favorecido por empresas repetidas.")
 #: the pooled variant's title and short title, in the gender of the file it is ("el archivo agrupado"), as the By horizon table and the

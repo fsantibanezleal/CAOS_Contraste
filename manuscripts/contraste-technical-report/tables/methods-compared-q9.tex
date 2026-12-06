@@ -2,7 +2,7 @@
 \subsubsection{A behavioural assumption changed at a limit breach}
 \label{sec:results-methods-compared-q9}
 
-This question is answered on case C14. Planted histories of 12 quarters in paired arms, 4,000 per arm: the same breach chain and the same unrelated changes in both arms, the parameter lengthening at a breach with probability one half in the second arm. The two shift tests are calibrated at 5\% on separate null histories; every rule is scored on the same histories. The committed bank documents show that the test operates on one bank, not that the bank behaved as the test flags, so they are not scored here. The run ``Planted histories, paired arms'' reads as follows: 12 quarters, 4,000 histories per arm; its random seed is 7101. Table~\ref{tab:bm-q9-methods} lists the seven methods the document compares, one long-established, one proposed in this work and five reference, with the section of this report that describes each. Tables~\ref{tab:bm-q9-1}, \ref{tab:bm-q9-2}, \ref{tab:bm-q9-3} give the values, one table for each group of metrics that share a run and a layout.
+This question is answered on case C14. Planted histories of 12 quarters in paired arms, 4,000 per arm: the same breach chain and the same unrelated changes in both arms, the parameter lengthening at a breach with probability one half in the second arm. The two shift tests are calibrated at 5 \% on separate null histories; every rule is scored on the same histories. The committed bank documents show that the test operates on one bank, not that the bank behaved as the test flags, so they are not scored here. The run ``Planted histories, paired arms'' reads as follows: 12 quarters, 4,000 histories per arm; its random seed is 7101. Table~\ref{tab:bm-q9-methods} lists the seven methods the document compares, one long-established, one proposed in this work and five reference, with the section of this report that describes each. Tables~\ref{tab:bm-q9-1}, \ref{tab:bm-q9-2}, \ref{tab:bm-q9-3} give the values, one table for each group of metrics that share a run and a layout.
 
 {\footnotesize\setlength{\tabcolsep}{3pt}
 % bm-table-methods Q9
@@ -14,8 +14,8 @@ Any change of the parameter (the plain stability reading) & Long-established & -
 Breach test, as the engine reads a stated parameter & Proposed in this work & -- & \ref{sec:bs8} \\
 Fisher exact test on the flag counts & Reference & -- & -- \\
 Mann-Whitney U test on the parameter & Reference & -- & -- \\
-Break in level at an unknown date (conformal, 5\%) & Reference & -- & -- \\
-Break in level restricted to breach dates (conformal, 5\%) & Reference & -- & -- \\
+Break in level at an unknown date (conformal, 5 \%) & Reference & -- & -- \\
+Break in level restricted to breach dates (conformal, 5 \%) & Reference & -- & -- \\
 Welch t test on the parameter & Reference & -- & -- \\
 \bottomrule
 \end{longtable}
@@ -34,8 +34,8 @@ Breach test, as the engine reads a stated parameter & 0.170 & 0.348 & 0.664 \\ %
 \multicolumn{4}{l}{\emph{Reference}} \\
 Fisher exact test on the flag counts & \textbf{0.000} & \textbf{0.0013} & \textbf{0.0023} \\ % bm-row fisher
 Mann-Whitney U test on the parameter & 0.021 & 0.026 & 0.020 \\ % bm-row mannwhitney
-Break in level at an unknown date (conformal, 5\%) & 0.046 & 0.040 & 0.048 \\ % bm-row shift
-Break in level restricted to breach dates (conformal, 5\%) & 0.060 & 0.041 & 0.045 \\ % bm-row shift_at_breach
+Break in level at an unknown date (conformal, 5 \%) & 0.046 & 0.040 & 0.048 \\ % bm-row shift
+Break in level restricted to breach dates (conformal, 5 \%) & 0.060 & 0.041 & 0.045 \\ % bm-row shift_at_breach
 Welch t test on the parameter & \ensuremath{2.5\times10^{-4}} & 0.0033 & 0.013 \\ % bm-row welch
 \bottomrule
 \end{longtable}
@@ -54,8 +54,8 @@ Breach test, as the engine reads a stated parameter & \textbf{1.000} & \textbf{1
 \multicolumn{4}{l}{\emph{Reference}} \\
 Fisher exact test on the flag counts & 0.135 & 0.132 & 0.102 \\ % bm-row fisher
 Mann-Whitney U test on the parameter & 0.574 & 0.481 & 0.318 \\ % bm-row mannwhitney
-Break in level at an unknown date (conformal, 5\%) & 0.122 & 0.058 & 0.013 \\ % bm-row shift
-Break in level restricted to breach dates (conformal, 5\%) & 0.685 & 0.068 & 0.048 \\ % bm-row shift_at_breach
+Break in level at an unknown date (conformal, 5 \%) & 0.122 & 0.058 & 0.013 \\ % bm-row shift
+Break in level restricted to breach dates (conformal, 5 \%) & 0.685 & 0.068 & 0.048 \\ % bm-row shift_at_breach
 Welch t test on the parameter & 0.226 & 0.268 & 0.314 \\ % bm-row welch
 \bottomrule
 \end{longtable}
@@ -74,8 +74,8 @@ Breach test, as the engine reads a stated parameter & 0.953 & 0.908 & \textbf{0.
 \multicolumn{4}{l}{\emph{Reference}} \\
 Fisher exact test on the flag counts & \textbf{0.955} & \textbf{0.922} & 0.840 \\ % bm-row fisher
 Mann-Whitney U test on the parameter & 0.948 & 0.914 & 0.849 \\ % bm-row mannwhitney
-Break in level at an unknown date (conformal, 5\%) & 0.861 & 0.796 & 0.768 \\ % bm-row shift
-Break in level restricted to breach dates (conformal, 5\%) & 0.843 & 0.824 & 0.825 \\ % bm-row shift_at_breach
+Break in level at an unknown date (conformal, 5 \%) & 0.861 & 0.796 & 0.768 \\ % bm-row shift
+Break in level restricted to breach dates (conformal, 5 \%) & 0.843 & 0.824 & 0.825 \\ % bm-row shift_at_breach
 Welch t test on the parameter & 0.776 & 0.761 & 0.774 \\ % bm-row welch
 \bottomrule
 \end{longtable}
@@ -83,4 +83,4 @@ Welch t test on the parameter & 0.776 & 0.761 & 0.774 \\ % bm-row welch
 
 The document reads the tables of this question by the declared rule of each metric. Flag rate with unrelated changes only (false flags) (lower is better): best in Fisher exact test on the flag counts 3 of 3. Flag rate with a change at a breach (detection) (higher is better): best in Any change of the parameter (the plain stability reading) 3 of 3, Breach test, as the engine reads a stated parameter 3 of 3; ties count for each method tied. ROC area of the statistic (higher is better): best in Fisher exact test on the flag counts 2 of 3, Breach test, as the engine reads a stated parameter 1 of 3. Breach test, as the engine reads a stated parameter, proposed in this work, is best in 4 of 9 scored cells and not best in 5. A null cell is never ranked; each states why it is null.
 
-The breach test as the engine reads a stated parameter flags unrelated changes far above the nominal 5\%, where the calibrated break-in-level tests stay near it; the table shows it losing on false flags. The product's own manuscript on this method reports it~\citep{proposed:contraste-breach}.
+The breach test as the engine reads a stated parameter flags unrelated changes far above the nominal 5 \%, where the calibrated break-in-level tests stay near it; the table shows it losing on false flags. The product's own manuscript on this method reports it~\citep{proposed:contraste-breach}.

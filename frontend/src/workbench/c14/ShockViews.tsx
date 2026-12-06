@@ -4,7 +4,7 @@
 import { Fragment, type ReactNode } from 'react';
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang, type BiText } from '@fasl-work/caos-app-shell';
 import { UPlotChart, type UPlotChartProps } from '@fasl-work/caos-app-shell/chart';
-import { ChartOverTable, MaybeNumber } from '../c06/format';
+import { ChartOverTable, MaybeNumber, barTight } from '../c06/format';
 import { useCard } from '../c03/U6Shared';
 import { Pending } from '../Pending';
 import { signedRange } from '../barRange';
@@ -61,7 +61,8 @@ export function EveByShockView({ sel }: { sel: C14Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin="13rem"
+          tight
+          chartMin={barTight(s.shocks.length)}
           chart={
             <BarChart
               title={{ en: 'Delta EVE by prescribed shock', es: 'Delta EVE por choque prescrito' }}

@@ -179,6 +179,9 @@ export const C06_OUTPUTS: Kind = { object: {
     } } },
   } },
   lifetime_backtest: { object: {
+    // the rung whose lifetime curve the rows back-test (c06-outputs 3.1.0; optional in the schema, written by every document baked
+    // from 1.02.000)
+    rung_id: 'string',
     rows: { array: { object: {
       origination_cohort: 'string',
       months: 'integer',

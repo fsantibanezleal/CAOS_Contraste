@@ -64,13 +64,14 @@ describe('U16-F13e C18', () => {
     expect(textOf(html)).toContain('de tensión inversa tienen sus propias medidas');
   });
 
-  it('c24 n4: the reverse note sits under the Variants box, not as a cut line inside it', () => {
+  it('c24 n4: the reverse note sits under the Variants box, as a part of the stack, not as a cut line inside it', () => {
     const variants = SCENARIOS.map((id) => ({ id, title: { en: id, es: id }, v: doc(id) as never }));
     const html = render(<C18VariantsTable variants={variants} aggregation={null} reverse={doc('reverse-stress') as never} onPick={() => undefined} current="baseline" />, 'en');
     const box = /<div class="ct-stack-table">([\s\S]*?)<\/table><\/div>/.exec(html);
     expect(box).not.toBeNull();
     expect(box![1]).not.toContain('failure point');
-    expect(html).toMatch(/<\/table><\/div><\/div><p class="ct-note"[^>]*>For the reverse stress the CET1 column is the failure point/);
+    // a part of the stack, after the box of the tables: the stack closes right after it and then the card's body
+    expect(html).toMatch(/<\/table><\/div><p class="ct-note"[^>]*>For the reverse stress the CET1 column is the failure point[^<]*<\/p><\/div><\/div>/);
   });
 
   it('c24 n3: the severity chart says "deviation" as its table does', () => {

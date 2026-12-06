@@ -122,6 +122,6 @@
   <text class="lb lg" x="492.4" y="406">Other consumer, formula</text>
   <line class="ls3" stroke-width="2" stroke-dasharray="8 3 2 3" x1="74" y1="420" x2="96" y2="420"/>
   <text class="lb lg" x="102" y="424">Other consumer, recursion</text>
-  <text class="cp" x="74" y="461">Source: data/derived/C10/credit-cards.json, sha256 77a17e7c0baf</text>
-  <text class="cp" x="74" y="475">Source: data/derived/C10/other-consumer.json, sha256 fa95cf4f8fa4</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C10/credit-cards.json, sha256 0a98b11260de</text>
+  <text class="cp" x="74" y="475">Source: data/derived/C10/other-consumer.json, sha256 294f1e93e49d</text>
 </svg>

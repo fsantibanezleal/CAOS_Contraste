@@ -755,3 +755,57 @@ def test_deterministic_whatever_the_order():
     d = a4.agency_outputs("STPGB", years[::-1], [], spans[::-1])
     assert json.dumps(c, sort_keys=True) == json.dumps(d, sort_keys=True)
     assert [r["label"] for r in c[0]["lifetime"]] == ["2015-2017", "2016-2017", "2016-2018"]
+
+
+# ---- E0-y F3: a value a unit pair reads is None only where the case says it does not exist, never because a computation failed ---------------
+
+def test_strict_keeps_a_failed_computation_and_writes_none_only_under_its_mask():
+    nan, inf = float("nan"), float("inf")
+    masked = a4._strict([[nan, 0.1], [0.2, nan]], np.array([[True, False], [False, False]]))
+    assert masked[0] == [None, 0.1] and masked[1][0] == 0.2 and masked[1][1] != masked[1][1]  # the second NaN is not masked: kept
+    assert all(isinstance(v, float) for v in (masked[0][1], masked[1][0], masked[1][1]))
+    assert a4._strict([nan, inf, 0.5]) [2] == 0.5 and np.isnan(a4._strict([nan, inf, 0.5])[0]) and a4._strict([nan, inf, 0.5])[1] == inf
+    assert a4._strict([nan, inf, 0.5], True) == [None, None, 0.5]  # a call site that states every non-finite value is undefined by design
+    # the lenient helper stays for values no unit pair reads
+    assert a4._floats([nan, inf, 0.5]) == [None, None, 0.5]
+
+
+def test_the_rate_of_a_cell_without_ratings_is_none_and_a_nan_where_ratings_exist_is_kept(monkeypatch):
+    cohorts = _sp_annual()[:2]  # 2010 has every grade; 2011 has no AAA rating at all
+    honest = a4._definition(cohorts, "d4")
+    assert honest.absent.tolist()[1][0] is True and not honest.absent[0].any()
+    assert a4._strict(honest.rates, honest.absent)[1][0] is None  # no ratings: undefined by design
+    real = a4._matrix
+
+    def failing(c, treatment="exclude"):
+        m = real(c, treatment)
+        matrix = m["matrix"].copy()
+        if c.begin.year == 2010:
+            matrix[1, 7] = np.nan  # AA has ratings in 2010 and its default column failed
+        return {**m, "matrix": matrix}
+
+    monkeypatch.setattr(a4, "_matrix", failing)
+    broken = a4._definition(cohorts, "d4")
+    assert not broken.absent[0][1], "ratings exist: the NaN is a failure, not a stated gap"
+    shown = a4._strict(broken.rates, broken.absent)
+    assert np.isnan(shown[0][1]) and shown[1][0] is None
+
+
+def test_a_failed_matrix_exponential_reaches_the_output_as_a_non_finite_pd_not_as_a_null(monkeypatch):
+    out = a4.agency_outputs("STPGB", _sp_annual(), _sp_semesters())[0]
+    assert all(v is not None and np.isfinite(v) for v in out["generators"]["em"]["pd_1y"])
+    monkeypatch.setattr(a4, "expm", lambda m: np.full_like(np.asarray(m, dtype=float), np.nan))
+    bad = a4.agency_outputs("STPGB", _sp_annual(), _sp_semesters())[0]
+    for key in ("pd_1y", "pd_5y"):
+        assert all(isinstance(v, float) and np.isnan(v) for v in bad["generators"]["em"][key]), key
+    # Moody's has no default column: the PD vectors are None throughout, with or without the failed exponential
+    assert a4._pd_column(np.eye(9), False) == [None] * a4.K
+
+
+def test_a_chain_through_a_grade_without_ratings_keeps_none_in_the_lifetime_check():
+    # the lifetime columns are no pair's: a row that reaches a grade without ratings stays a stated gap there, as before
+    annual = _sp_annual()
+    out = a4.agency_outputs("STPGB", annual, [], [_window("STPGB", 2010, 2011, WINDOW)])[0]
+    life = out["lifetime"][0]
+    assert life["projected"]["chain_state"][0] is None and life["projected"]["chain_exclude"][0] is None  # 2011 has no AAA rating
+    assert all(v is not None for v in life["projected"]["chain_state"][2:])  # from A down no rating reaches AAA

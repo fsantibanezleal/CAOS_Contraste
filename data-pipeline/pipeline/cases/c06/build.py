@@ -34,7 +34,7 @@ SEGMENT_LABELS = {
 RUNG_TEXT = {
     "L0-km": (("Kaplan-Meier lifetime PD", "PD de vida completa de Kaplan-Meier"), ("L0 Kaplan-Meier", "L0 Kaplan-Meier")),
     "L1-dth": (("Discrete-time hazard with macro covariates", "Riesgo en tiempo discreto con covariables macro"),
-               ("L1 Hazard", "L1 Riesgo en tiempo discreto")),
+               ("L1 Discrete-time hazard", "L1 Riesgo en tiempo discreto")),
     "L2-cox": (("Cox proportional hazards", "Riesgos proporcionales de Cox"), ("L2 Cox", "L2 Cox")),
     "L3-pch": (("PC-Hazard neural discrete-time survival", "Supervivencia neuronal en tiempo discreto PC-Hazard"),
                ("L3 PC-Hazard", "L3 PC-Hazard")),

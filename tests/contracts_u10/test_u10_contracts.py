@@ -25,6 +25,7 @@ import pytest
 from jsonschema import Draft202012Validator
 
 import contract_schemas as cs
+import engine_pages
 import semantics as sm
 
 shape, post_rate, eve_of, dense, close = sm.shape_bp, sm.post_rate, sm.eve_of, sm.dense, sm.close
@@ -860,8 +861,11 @@ def test_the_rows_fragment_has_the_five_rows_in_the_catalog_columns() -> None:
         assert len(r) == len(header), r[0]
         d = dict(zip(header, r))
         # U16-F10d: c14-outputs 2.0.0, c14-models 2.0.0, c15-outputs 3.0.0 (the bilingual reader texts of R3 c15, c16)
-        # engine-irrbb-api 1.1.1 (1.01.001): the patch step that put the equations of the methods on the engine pages
-        assert d["version"] == {"engine-irrbb-api": "1.1.1", "c15-outputs": "3.0.0", "c14-outputs": "2.0.0", "c14-models": "2.0.0"}.get(d["id"], "1.0.0")
+        # engine-irrbb-api: its row agrees with its History, whose steps are the page's (1.1.1 at 1.01.001, the equations of the methods;
+        # 1.2.0 at 1.02.000, the antithetic keyword of ear_evar_mc_error), so a step of the page moves no number here
+        # every row agrees with its History (the form of the U6, U7 and U8 tests), and keeps at least the major of its last break
+        assert d["version"] == cs.latest_history_version(d["id"]), d["id"]
+        assert int(d["version"].split(".")[0]) >= {"c15-outputs": 3, "c14-outputs": 2, "c14-models": 2}.get(d["id"], 1), d["id"]
         # C14 and the engine are built (real at 0.11.000); C15 waits for the BCCh account on its fixture (active)
         assert d["status"] == "real"  # C15 is built since 0.12.000, so every U10 row is real
         assert d["provider"].startswith("fixture:")
@@ -1312,10 +1316,11 @@ def test_amend3_the_annex1_goldens_are_checked_at_the_printed_precision_of_hoja_
 
 
 def test_amend_the_engine_contract_is_version_1_1_0_and_its_row_says_so() -> None:
-    # the heading names 1.1.0, the last change of the interface; the row carries the patch step of 1.01.001 (the equations of the
-    # methods on the page, no signature, unit or golden value changed)
-    assert "1.1.0" in API.read_text(encoding="utf-8").split("\n", 1)[0]
+    # 1.1.0 is the interface change of the amendment, which the History keeps; the heading states the version of the catalog's row
+    # (tests/engine_pages.py), so a later step (the patch of 1.01.001, the antithetic keyword of 1.02.000) moves no number here
+    assert engine_pages.heading_version(API, "engine-irrbb-api") == engine_pages.catalog_version("engine-irrbb-api")
     rows = [ln for ln in catalog_rows(["engine-irrbb-api"]) if ln.startswith("| engine-irrbb-api")]
-    assert rows and rows[0].split(" | ")[1] == "1.1.1"
+    assert rows and rows[0].split(" | ")[1] == engine_pages.catalog_version("engine-irrbb-api")
+    assert engine_pages.catalog_version("engine-irrbb-api").startswith("1.")
     history = (ROOT / "docs" / "contracts" / "catalog.md").read_text(encoding="utf-8").split("## History", 1)[1]
     assert any(ln.startswith("| engine-irrbb-api | 1.1.0 |") for ln in history.splitlines())

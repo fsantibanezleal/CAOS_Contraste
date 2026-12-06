@@ -77,14 +77,116 @@ def money_grid(total_ead: float, lgd: float, pd: float, rho: float, vars_max: fl
     return pts
 
 
-def curve_from_cdf(grid: list[float], cdf_at, density_at, currency: str) -> dict[str, Any]:
-    """``{currency, loss, cdf, density}``: the cdf at the grid and a histogram density from the cdf at the cell edges."""
+def curve_from_cdf(grid: list[float], cdf_at, density_at, currency: str, exceedance: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    """``{currency, loss, cdf, density[, exceedance]}``: the cdf at the grid and a histogram density from the cdf at the cell edges."""
     g = np.asarray(grid)
     cdf = np.clip(cdf_at(g), 0.0, 1.0)
     cdf = np.maximum.accumulate(cdf)
     dens = density_at(g)
-    return {"currency": currency, "loss": [float(x) for x in g], "cdf": [float(x) for x in cdf],
-            "density": [float(max(x, 0.0)) for x in dens]}
+    out = {"currency": currency, "loss": [float(x) for x in g], "cdf": [float(x) for x in cdf],
+           "density": [float(max(x, 0.0)) for x in dens]}
+    if exceedance is not None:
+        out["exceedance"] = exceedance
+    return out
+
+
+# --- the loss at fixed exceedance probabilities, from the object each rung's VaR is read from (CT-1121 to CT-1123) ---------------
+# One function per source of a quantile. Each calls the engine function that builds the rung's VaR, at the levels of
+# ``params.EXCEEDANCE_LEVELS``, so the loss at 0.01 and 0.001 is the VaR at 0.99 and 0.999 and never a second estimate.
+
+
+def exceedance_entries(losses: list[float | None], counts: list[int] | None = None, leading: tuple[str, ...] = ()) -> list[dict[str, Any]] | None:
+    """The thirteen ``{probability, loss[, reason]}`` entries: leading nulls, then losses, then trailing nulls, never a null between two
+    losses (CT-1123). ``leading`` holds the reasons of the first entries, null because the method resolves no quantile there.
+    ``counts`` (a sampled rung) is the number of scenarios at or beyond each loss: below the floor the loss is null with the count in
+    its reason, and so is every later entry (a smaller probability never rests on more scenarios). A loss that decreases as the
+    probability falls is an error of the bake. ``None`` when no entry holds a loss: the rung then has no list."""
+    out: list[dict[str, Any]] = [{"probability": p, "loss": None, "reason": why}
+                                 for p, why in zip(P.EXCEEDANCE_PROBABILITIES, leading, strict=False)]
+    cut, last = False, -math.inf
+    for i in range(len(leading), len(P.EXCEEDANCE_PROBABILITIES)):
+        p, loss = P.EXCEEDANCE_PROBABILITIES[i], losses[i]
+        n = None if counts is None else counts[i]
+        if cut:
+            why = f"{n} scenarios lie at or beyond the loss at probability {p:g}; an earlier probability already has too few"
+        elif n is not None and n < P.EXCEEDANCE_MIN_SCENARIOS:
+            cut = True
+            why = (f"{n} scenarios lie at or beyond the loss at probability {p:g}, fewer than the {P.EXCEEDANCE_MIN_SCENARIOS} "
+                   "a quantile needs; the loss is not written")
+        else:
+            if loss is None or loss < last:
+                raise LadderError(f"the loss {loss} at probability {p:g} does not follow the loss {last} at the larger probability")
+            last = float(loss)
+            out.append({"probability": p, "loss": last})
+            continue
+        out.append({"probability": p, "loss": None, "reason": why})
+    return out if any(e["loss"] is not None for e in out) else None
+
+
+def require_tail_levels(entries: list[dict[str, Any]] | None, rung: str) -> list[dict[str, Any]]:
+    """The losses at 0.01 and 0.001 (the VaR levels) lie in the tail the rung resolves: a null there is an error of the bake."""
+    by = {e["probability"]: e["loss"] for e in entries or []}
+    for p in (round(1.0 - q, 12) for q in P.LEVELS):      # 0.01 and 0.001, the exceedance probabilities of the VaR levels
+        if by.get(p) is None:
+            raise LadderError(f"{rung}: no loss at probability {p:g}, so the list cannot show the VaR the rung's measures state")
+    return entries
+
+
+def exceedance_from_sample(losses: np.ndarray) -> list[dict[str, Any]]:
+    """A plain Monte Carlo rung: ``pf.var_from_sample``, the order statistic ``pf.measures_from_sample`` takes its VaR from."""
+    x = np.asarray(losses)
+    qs = [pf.var_from_sample(x, q) for q in P.EXCEEDANCE_LEVELS]
+    return exceedance_entries(qs, [int((x >= v).sum()) for v in qs])
+
+
+def exceedance_from_weighted(res: importance.ImportanceResult) -> list[dict[str, Any]]:
+    """The importance-sampled rung: ``importance.weighted_var_es``, the call its VaR is read from (the level is reached by cumulated
+    weight). The sampler places its weight in the tail: above the mass its weights carry the engine refuses a quantile, so those
+    entries are null from the result's own mass and the engine is not asked. The count behind a trailing null is the scenarios, not
+    the weights, at or beyond the loss."""
+    # the engine refuses a level when the weights of the whole sample, or of any of the batches its standard error is estimated on,
+    # carry less mass than the tail mass 1 - q: the same test, read from the result's own weights before the engine is called
+    w = np.asarray(res.weights, dtype=float)
+    whole = float(w.sum()) / w.size
+    per = w.size // importance.BATCHES
+    batches = [float(w[b * per:(b + 1) * per].sum()) / per for b in range(importance.BATCHES)] if per >= importance.MIN_PER_BATCH else []
+    mass = min([whole, *batches])
+    leading = tuple(f"the sampler places its weight in the tail: its weights carry {mass:.4f} of the scenario count in the thinnest "
+                    f"of {importance.BATCHES} batches (the whole sample {whole:.4f}) and resolve no quantile at probability {p:g}, "
+                    "above that mass" for p, q in zip(P.EXCEEDANCE_PROBABILITIES, P.EXCEEDANCE_LEVELS, strict=True) if mass < 1.0 - q)
+    asked = [importance.weighted_var_es(res, q)[0] for q in P.EXCEEDANCE_LEVELS[len(leading):]]
+    return require_tail_levels(exceedance_entries([None] * len(leading) + asked,
+                                                  [0] * len(leading) + [int((res.losses >= v).sum()) for v in asked], leading),
+                               "c6-is-gaussian")
+
+
+def exceedance_from_lattice(pmf: np.ndarray) -> list[dict[str, Any]]:
+    """CreditRisk+: ``creditrisk_plus.measures_from_pmf``, the first point of the lattice at which the distribution function reaches
+    the level. The expected loss is passed as zero: the engine refuses a VaR below the expected loss, which a median may be."""
+    ms = creditrisk_plus.measures_from_pmf(pmf, P.LOSS_UNIT, P.EXCEEDANCE_LEVELS, el=0.0)
+    return exceedance_entries([m.var for m in ms])
+
+
+def exceedance_from_granularity(total_ead: float, pd: float, rho: float, adjust) -> list[dict[str, Any]]:
+    """The granularity rung: its VaR is the large homogeneous portfolio's quantile plus the adjustment at the level, built the same
+    way at each level (``adjust(q)`` is the adjustment in money at the level ``q``). The adjustment is an expansion at tail levels:
+    where the adjusted loss is negative it is not defined, the entry is null with that fact, never a clamped value."""
+    ms = pf.lhp_measures(total_ead, P.LGD, pd, rho, P.EXCEEDANCE_LEVELS)
+    adj = [adjust(m.level) for m in ms]
+    vals = [m.var + a for m, a in zip(ms, adj, strict=True)]
+    k = 0
+    while k < len(vals) and vals[k] < 0.0:
+        k += 1
+    leading = tuple(f"the granularity adjustment is an expansion at tail levels: it is {adj[i]:,.0f} {P.CURRENCY} at probability "
+                    f"{P.EXCEEDANCE_PROBABILITIES[i]:g}, so the adjusted loss {vals[i]:,.0f} is negative there and is not defined"
+                    for i in range(k))
+    return require_tail_levels(exceedance_entries([None] * k + vals[k:], None, leading), "c5-granularity")
+
+
+def exceedance_from_lhp(total_ead: float, pd: float, rho: float) -> list[dict[str, Any]]:
+    """The large homogeneous portfolio: ``pf.lhp_measures``, the closed-form quantile times the exposure and the loss given default."""
+    ms = pf.lhp_measures(total_ead, P.LGD, pd, rho, P.EXCEEDANCE_LEVELS)
+    return exceedance_entries([m.var for m in ms])
 
 
 def histogram_density(cdf_at, grid: np.ndarray) -> np.ndarray:
@@ -272,12 +374,12 @@ def run_ladder(loan_type: dict[str, Any], pd: float, rho: float, groups: list[di
 
     def mcurve(sample):
         f = sample_cdf(sample.losses)
-        return curve_from_cdf(list(grid), f, lambda g: histogram_density(f, g), cur)
+        return curve_from_cdf(list(grid), f, lambda g: histogram_density(f, g), cur, exceedance_from_sample(sample.losses))
 
     r: list[dict[str, Any]] = []
     r.append(rung("c1-lhp", "C1", "lhp-vasicek", lbl["c1-lhp"], "analytic",
                   [named("pd", pd, "decimal"), named("rho", rho, "-"), named("lgd", P.LGD, "decimal")],
-                  [measure(m) for m in c1], curve_from_cdf(list(grid), cdf_of_lhp, pdf_of_lhp, cur)))
+                  [measure(m) for m in c1], curve_from_cdf(list(grid), cdf_of_lhp, pdf_of_lhp, cur, exceedance_from_lhp(total_ead, pd, rho))))
     r.append(rung("c2-gaussian-1f", "C2", "gaussian-copula-one-factor", lbl["c2-gaussian-1f"], "monte-carlo",
                   [named("rho", rho, "-"), named("lgd", P.LGD, "decimal")], [measure(m) for m in m1], mcurve(s1),
                   sim("c2-gaussian-1f", run.n_scenarios)))
@@ -290,17 +392,19 @@ def run_ladder(loan_type: dict[str, Any], pd: float, rho: float, groups: list[di
                   mcurve(st), sim("c3-student-t", run.n_scenarios)))
     r.append(rung("c4-creditrisk-plus", "C4", "creditrisk-plus", lbl["c4-creditrisk-plus"], "analytic",
                   [named("sigma2", sigma2, "-"), named("loss_unit", P.LOSS_UNIT, cur)], [measure(m) for m in m4],
-                  curve_from_cdf(list(grid), crp_cdf, lambda g: histogram_density(crp_cdf, g), cur),
+                  curve_from_cdf(list(grid), crp_cdf, lambda g: histogram_density(crp_cdf, g), cur, exceedance_from_lattice(pmf)),
                   diagnostics=[named("n_max", pmf.size - 1, "loss units"), named("tail_mass_left_out", 1.0 - float(pmf.sum()), "-"),
                                named("expected_loss", crp_el, cur), named("unit_rounding", unit_rounding, cur)]))
     r.append(rung("c5-granularity", "C5", "granularity-adjustment", lbl["c5-granularity"], "analytic",
                   [named("xi", P.XI, "-"), named("gamma", P.LGD_GAMMA, "-"), named("q", 0.999, "decimal")], c5,
-                  curve_from_cdf(list(grid), cdf_of_lhp, pdf_of_lhp, cur)))
+                  curve_from_cdf(list(grid), cdf_of_lhp, pdf_of_lhp, cur,
+                                 exceedance_from_granularity(total_ead, pd, rho, granularity_money(loan_type, groups, total_ead)))))
     if is_ms is not None:
         wf = weighted_cdf(is_res)
         r.append(rung("c6-is-gaussian", "C6", "importance-sampling", lbl["c6-is-gaussian"], "monte-carlo",
                       [named("threshold", threshold, cur), named("factor_shift", float(is_res.factor_shift[0]), "-")], is_ms,
-                      curve_from_cdf(list(grid), wf, lambda g: histogram_density(wf, g), cur), sim("c6-is-gaussian", run.n_is),
+                      curve_from_cdf(list(grid), wf, lambda g: histogram_density(wf, g), cur, exceedance_from_weighted(is_res)),
+                      sim("c6-is-gaussian", run.n_is),
                       diagnostics=[*ratios, named("effective_sample_share", ess, "share")]))
     else:
         r.append(rung("c6-is-gaussian", "C6", "importance-sampling", lbl["c6-is-gaussian"], "none",
@@ -394,13 +498,24 @@ def irb_k(loan_type: dict[str, Any], pd: float) -> irb.IRBResult:
     return res
 
 
-def granularity_block(loan_type: dict[str, Any], groups: list[dict[str, Any]], pd: float, rho: float, total_ead: float) -> dict[str, Any]:
+def granularity_inputs(loan_type: dict[str, Any], groups: list[dict[str, Any]], total_ead: float) -> tuple[np.ndarray, ...]:
+    """The exposure shares, the IRB capital per unit of EAD, the PDs and the expected LGDs of the names (the adjustment's inputs)."""
     n = sum(g["n_names"] for g in groups)
     share = np.concatenate([np.full(g["n_names"], g["ead_each"] / total_ead) for g in groups])
     pds = _expand(groups, "pd")
     k_group = {g["id"]: irb_k(loan_type, g["pd"]).k for g in groups}
     k = np.concatenate([np.full(g["n_names"], k_group[g["id"]]) for g in groups])
-    lgd = np.full(n, P.LGD)
+    return share, k, pds, np.full(n, P.LGD)
+
+
+def granularity_money(loan_type: dict[str, Any], groups: list[dict[str, Any]], total_ead: float):
+    """``adjust(q)``: the granularity adjustment of the portfolio at the level ``q``, in money (``ga`` times the total EAD)."""
+    share, k, pds, lgd = granularity_inputs(loan_type, groups, total_ead)
+    return lambda q: granularity.granularity_adjustment(share, k, pds, lgd, P.LGD_GAMMA, P.XI, q).ga * total_ead
+
+
+def granularity_block(loan_type: dict[str, Any], groups: list[dict[str, Any]], pd: float, rho: float, total_ead: float) -> dict[str, Any]:
+    share, k, pds, lgd = granularity_inputs(loan_type, groups, total_ead)
     levels = []
     k_star = None
     for q in P.LEVELS:

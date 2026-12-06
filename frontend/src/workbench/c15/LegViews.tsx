@@ -6,7 +6,7 @@
 import { Fragment } from 'react';
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang, type BiText } from '@fasl-work/caos-app-shell';
 import { UPlotChart } from '@fasl-work/caos-app-shell/chart';
-import { ChartOverTable } from '../c06/format';
+import { ChartOverTable, barTight } from '../c06/format';
 import { useCard, type Bi } from '../c03/U6Shared';
 import { Pending } from '../Pending';
 import { signedRange } from '../barRange';
@@ -66,7 +66,8 @@ export function EveByLegView({ sel }: { sel: C15Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin="11rem"
+          tight
+          chartMin={barTight(chartData.length)}
           chart={
             <BarChart
               title={{ en: 'Delta EVE of the legs and of the pair', es: 'Delta EVE de los tramos y del par' }}

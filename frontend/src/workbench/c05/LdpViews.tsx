@@ -189,13 +189,13 @@ function sizePowerRow(key: string, names: Record<string, BiText>, lang: 'en' | '
 
 /** The notes of the recomputed tables of Pluto and Tasche in Spanish, beside the English the document writes (R2b c06 M2). */
 const GOLDEN_NOTE_ES: Record<string, string> = {
-  "75%: the paper's 0.65% is the bound at 76.3%; the exact one is 0.638%, and Table 11 scales with the 0.65%":
-    '75 %: el 0,65 % del artículo es la cota al 76,3 %; la exacta es 0,638 %, y la Tabla 11 escala con el 0,65 %',
-  'every printed cell lies at or above the exact bound, within 0.0094 percentage points':
-    'cada celda impresa está en la cota exacta o sobre ella, dentro de 0,0094 puntos porcentuales',
-  'B at 99.9%: printed 9.54%, exact 9.44%': 'B al 99,9 %: impreso 9,54 %, exacto 9,44 %',
-  'Monte Carlo of the stated model, checked by a deterministic quadrature in riskvalidation; the print lies 1% to 5% above it at 99% and 99.9%':
-    'Monte Carlo del modelo declarado, verificado con una cuadratura determinista en riskvalidation; lo impreso queda entre 1 % y 5 % sobre él al 99 % y al 99,9 %',
+  "Table 4, 75 %: the paper's 0.65 % is the bound at 76.3 %; the exact one is 0.638 %, and Table 11 scales with the 0.65 %":
+    'Tabla 4, 75 %: el 0,65 % del artículo es la cota al 76,3 %; la exacta es 0,638 %, y la Tabla 11 escala con el 0,65 %',
+  'Table 8: every printed cell lies at or above the exact bound, within 0.0094 percentage points':
+    'Tabla 8: cada celda impresa está en la cota exacta o sobre ella, dentro de 0,0094 puntos porcentuales',
+  'Table 12, B at 99.9 %: printed 9.54 %, exact 9.44 %': 'Tabla 12, B al 99,9 %: impreso 9,54 %, exacto 9,44 %',
+  'Tables 13 and 14: Monte Carlo of the stated model, checked by a deterministic quadrature in riskvalidation; the print lies 1 % to 5 % above it at 99 % and 99.9 %':
+    'Tablas 13 y 14: Monte Carlo del modelo declarado, verificado con una cuadratura determinista en riskvalidation; lo impreso queda entre 1 % y 5 % sobre él al 99 % y al 99,9 %',
 };
 
 /** The battery on the expert model: Jeffreys per grade and for the portfolio, the binomial and the Vasicek binomial. */

@@ -3,7 +3,7 @@
 // the tests that evidence it, a contract-1 rule of the inputs, or a design limit.
 import { PlotCard, Verdict, ViewsRow, formatNumber, pick, useShellLang, useWorkbenchState } from '@fasl-work/caos-app-shell';
 import { UPlotChart } from '@fasl-work/caos-app-shell/chart';
-import type { Finding, TestRow } from '../lib/contract.types';
+import { contractSources, type Finding, type TestRow } from '../lib/contract.types';
 import { LIGHT_TEXT, relight } from '../lib/policy';
 import { useFindingsShares } from '../lib/useMedia';
 import { REPLAY, provenanceOf, type Selection } from './model';
@@ -32,7 +32,7 @@ function Evidence({ f, sel, number }: { f: Finding; sel: Selection; number: Map<
         if (e.startsWith('design:')) return <li key={e}>{evidenceText(e, ctx, lang)}</li>;
         if (e.startsWith('contract:')) {
           const rule = e.slice(9);
-          const n = Object.values(sel.data.manifest.contract).reduce((a, c) => a + (c.by_rule.flagged[rule] ?? 0), 0);
+          const n = Object.values(contractSources(sel.data.manifest)).reduce((a, c) => a + (c.by_rule.flagged[rule] ?? 0), 0);
           return (
             <li key={e}>
               {evidenceText(e, ctx, lang)}: {formatNumber(n, lang)} {pick({ en: 'records flagged', es: 'registros marcados' }, lang)}

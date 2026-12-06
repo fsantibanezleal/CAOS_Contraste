@@ -29,7 +29,7 @@ OTHER_FLOW_DAYS = 250      # relevant days in a year, over which the advances of
 INFLOW_CAP = 0.75
 VARIANT_LABEL = {
     "lcr-standard": ("LCR standard run-off", "LCR con salidas estándar", "The Basel LCR of the call-report balance sheet over the 30-day combined stress.",
-                     "El LCR de Basilea del balance del reporte de llamada bajo el estrés combinado a 30 días."),
+                     "El LCR de Basilea del balance del Call Report bajo el estrés combinado a 30 días."),
     "list-adverse": ("LiST adverse", "LiST adverso", "ECB LiST 2019 Adverse daily compounding over the six-month horizon.",
                      "Capitalización diaria LiST 2019 Adverso del BCE a seis meses."),
     "list-extreme": ("LiST extreme", "LiST extremo", "ECB LiST 2019 Extreme daily compounding over the six-month horizon.",
@@ -43,12 +43,12 @@ BANK = {"name": "Silicon Valley Bank (CERT 24735), failed 2023-03-10", "cert": 2
         "deposits": "synthetic",
         "notice": txt("Real FDIC call-report aggregates used as public aggregates only, with synthetic behaviour and synthetic deposits: "
                       "the case does not represent the bank and certifies no model.",
-                      "Agregados reales del reporte de llamada FDIC usados solo como agregados públicos, con comportamiento y depósitos "
+                      "Agregados reales del Call Report de la FDIC (informe consolidado de situación y resultados) usados solo como agregados públicos, con comportamiento y depósitos "
                       "sintéticos: el caso no representa al banco ni certifica ningún modelo.")}
 UNITS = {"money_scale": "thousands", "rate": "decimal-per-day", "horizon": "days", "dates": "ISO-8601"}
 LCR_STATEMENT = txt("A Basel LCR formula applied to FDIC call-report aggregates with stated assumptions and synthetic deposit behaviour: "
                     "not the bank's reported or regulatory LCR.",
-                    "Una fórmula LCR de Basilea aplicada a agregados del reporte de llamada FDIC con supuestos declarados y "
+                    "Una fórmula LCR de Basilea aplicada a agregados del Call Report de la FDIC con supuestos declarados y "
                     "comportamiento sintético de depósitos: no es el LCR informado ni regulatorio del banco.")
 
 #: the realised run the scoring reads: the run at the bank, never an apposition that makes the run the bank (R4 c20 n5)
@@ -429,7 +429,7 @@ def scoring_block(vid: str, conv: dict, deposits: dict[str, Any], segs: list[dic
     for did, label, d_amt, r_amt, r_share, m_share, src in (
             ("board-stated-share", txt("Board review: roughly 85 percent of the deposit base", "Revisión de la Junta: cerca de 85 por ciento de la base de depósitos"),
              None, None, anchors.BOARD_SHARE, chosen_share, anchors.REVIEW_SOURCE),
-            ("call-report-dep", txt("Over 40 plus 100 billion USD against the call report's DEP", "Más de 40 más 100 mil millones de USD contra el DEP del reporte de llamada"),
+            ("call-report-dep", txt("Over 40 plus 100 billion USD against the call report's DEP", "Más de 40 más 100 mil millones de USD contra el DEP del Call Report"),
              dep, anchors.EVENT_AMOUNT, anchors.EVENT_AMOUNT / dep, chosen_amount / dep,
              f"{anchors.REVIEW_SOURCE} (the amounts) and the FDIC call report of the valuation date (DEP)")):
         t = val.runoff_adequacy_back_test(m_share, r_share, green, amber, compared, did)
@@ -459,9 +459,9 @@ def scoring_block(vid: str, conv: dict, deposits: dict[str, Any], segs: list[dic
 def _impact_survival(sv: dict[str, Any] | None, h: int) -> dict[str, Any]:
     if sv is None:
         return {"value": None, "unit": "relevant days", "label": txt("The LCR formula gives no daily path, so no survival period.",
-                                                                     "La fórmula del LCR no da trayectoria diaria, así que no hay periodo de supervivencia.")}
+                                                                     "La fórmula del LCR no da trayectoria diaria, así que no hay período de supervivencia.")}
     if sv["kind"] == "survives-horizon":
         return {"value": None, "unit": "relevant days",
-                "label": txt(f"Survival period: survives the {h}-day horizon", f"Periodo de supervivencia: sobrevive el horizonte de {h} días")}
+                "label": txt(f"Survival period: survives the {h}-day horizon", f"Período de supervivencia: sobrevive el horizonte de {h} días")}
     return {"value": float(sv["day"]), "unit": "relevant days",
-            "label": txt("Survival period (first day the NLP is negative)", "Periodo de supervivencia (primer día con NLP negativo)")}
+            "label": txt("Survival period (first day the NLP is negative)", "Período de supervivencia (primer día con NLP negativo)")}

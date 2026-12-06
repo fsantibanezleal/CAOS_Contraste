@@ -2,7 +2,7 @@
 (plans/contraste/units/U12-sizing.md, "Decisions after U12-S"): one test per finding and per decision.
 
 B1 (F1) es_from_pmf refuses a grid that does not carry the tail; M1 (F2 and D5) the Shevchenko Table 2 indices; M3 (F4 and D5) the
-SLA of EUR 647.1 million reproduces; M4 (F5 and D4) the Pareto-Gamma credibility form with the unrestricted prior; M2 (F3) is the
+SLA of 647.1 EUR million reproduces; M4 (F5 and D4) the Pareto-Gamma credibility form with the unrestricted prior; M2 (F3) is the
 integrator's api bump (a report correction, no test); m1 to m9: the schema constraints (F6), the Monte Carlo reference (F7), the
 minimum years (F8), the ILDC note (F9), the LDA capital of the SMA response (F10) and Table 4's forward bound (F11).
 """
@@ -116,7 +116,7 @@ def test_m1_table_4_forward_bound_follows_the_table_rows() -> None:
     assert "5812" in text and "0.998999719" in text and "0.999000163" in text
 
 
-# --- M3 (F4, D5): the SLA of EUR 647.1 million is the dossier's; the engine goldens do not call it unverified -----------------------
+# --- M3 (F4, D5): the SLA of 647.1 EUR million is the dossier's; the engine goldens do not call it unverified -----------------------
 
 
 def test_m3_the_sla_section_states_the_reproduction() -> None:

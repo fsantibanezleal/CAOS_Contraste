@@ -128,8 +128,8 @@
   <text class="lb lg" x="277.4" y="442">True tail index 0.96</text>
   <line class="rf" x1="431.4" y1="438" x2="453.4" y2="438"/>
   <text class="lb lg" x="459.4" y="442">True tail index 1.1</text>
-  <text class="cp" x="74" y="479">Source: data/derived/C17/xi-0-6.json, sha256 7e20727eb001</text>
-  <text class="cp" x="74" y="493">Source: data/derived/C17/xi-0-8.json, sha256 6037b2e22b88</text>
-  <text class="cp" x="74" y="507">Source: data/derived/C17/xi-0-96.json, sha256 defb5faa01d4</text>
-  <text class="cp" x="74" y="521">Source: data/derived/C17/xi-1-1.json, sha256 9bb2e1ca3dda</text>
+  <text class="cp" x="74" y="479">Source: data/derived/C17/xi-0-6.json, sha256 d23112b39be3</text>
+  <text class="cp" x="74" y="493">Source: data/derived/C17/xi-0-8.json, sha256 4dd2793830c5</text>
+  <text class="cp" x="74" y="507">Source: data/derived/C17/xi-0-96.json, sha256 35433e4f17de</text>
+  <text class="cp" x="74" y="521">Source: data/derived/C17/xi-1-1.json, sha256 714728c3a192</text>
 </svg>

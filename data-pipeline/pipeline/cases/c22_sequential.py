@@ -357,11 +357,11 @@ def _both(f) -> dict[str, str]:
 
 def hit_label(sid: str, kw: dict[str, float]) -> dict[str, str]:
     if sid == "null":
-        return _t("The model is right: hits at the VaR's own 1 % rate", "El modelo es correcto: excepciones a la tasa propia del VaR, 1 %")
+        return _t("The model is right: hits at the VaR's own 1\u00a0% rate", "El modelo es correcto: excepciones a la tasa propia del VaR, 1\u00a0%")
     if "rate_factor" in kw:
         k = kw["rate_factor"]
-        return _both(lambda lang: (f"Hits {tx.number(k, 0, lang='en')} times too frequent ({tx.number(k, 0, lang='en')} % against 1 %)" if lang == "en"
-                                   else f"Excepciones {tx.number(k, 0, lang='es')} veces más frecuentes ({tx.number(k, 0, lang='es')} % contra 1 %)"))
+        return _both(lambda lang: (f"Hits {tx.number(k, 0, lang='en')} times too frequent ({tx.percent(k / 100, 0, lang='en')} against 1\u00a0%)" if lang == "en"
+                                   else f"Excepciones {tx.number(k, 0, lang='es')} veces más frecuentes ({tx.percent(k / 100, 0, lang='es')} contra 1\u00a0%)"))
     q = kw["cluster"]
     return _both(lambda lang: (f"Right rate, hits cluster: P(hit after a hit) = {tx.number(q, 1, lang='en')}" if lang == "en"
                                else f"Tasa correcta, excepciones agrupadas: P(excepción tras excepción) = {tx.number(q, 1, lang='es')}"))
@@ -381,11 +381,11 @@ def method_block(engine_version: str) -> dict[str, Any]:
         "label": _t("E-process sequential monitors", "Monitores secuenciales de procesos e"),
         "description": _t(
             "A betting e-process starts at 1 and has expected value at most 1 under the null at every stopping time; the monitor rejects "
-            "the first time it reaches 20 (Ville's inequality), so its size is at most 5 % however often it is read. The VaR monitors bet "
+            "the first time it reaches 20 (Ville's inequality), so its size is at most 5\u00a0% however often it is read. The VaR monitors bet "
             "on the hit rate and on hit clustering, the PD monitor on a multiplicative miscalibration of each grade, and the grades combine "
             "by product (independent grades) or by average (valid whatever the dependence).",
             "Un proceso e de apuesta parte en 1 y tiene valor esperado a lo más 1 bajo la nula en todo tiempo de parada; el monitor rechaza "
-            "la primera vez que llega a 20 (desigualdad de Ville), por lo que su tamaño es a lo más 5 % sin importar cuán seguido se lea. "
+            "la primera vez que llega a 20 (desigualdad de Ville), por lo que su tamaño es a lo más 5\u00a0% sin importar cuán seguido se lea. "
             "Los monitores de VaR apuestan por la tasa de excepciones y por su agrupamiento, el de PD por una descalibración multiplicativa "
             "de cada grado, y los grados se combinan por producto (grados independientes) o por promedio (válido con cualquier dependencia)."),
     }
@@ -415,9 +415,9 @@ def _h2_measured(d: dict[str, Any], rep: dict[str, Any] | None, lang: str) -> st
     def pooled(x: dict[str, Any]) -> str:
         lo, hi = x["pooled_median_ci"]
         if lang == "en":
-            return (f"a median detection day of {_day(x['pooled_median'], lang)} (95% interval {_day(lo, lang)} to {_day(hi, lang)}) against "
+            return (f"a median detection day of {_day(x['pooled_median'], lang)} (95\u00a0% interval {_day(lo, lang)} to {_day(hi, lang)}) against "
                     f"{_day(x['pooled_traffic_light_median'], lang)} for the traffic light, with {pc0(x['share_of_seeds_below_window'])} of the seeds below day 250")
-        return (f"una mediana del día de detección de {_day(x['pooled_median'], lang)} (intervalo de 95 % {_day(lo, lang)} a {_day(hi, lang)}) contra "
+        return (f"una mediana del día de detección de {_day(x['pooled_median'], lang)} (intervalo de 95\u00a0% {_day(lo, lang)} a {_day(hi, lang)}) contra "
                 f"{_day(x['pooled_traffic_light_median'], lang)} del semáforo, con {pc0(x['share_of_seeds_below_window'])} de las semillas bajo el día 250")
 
     if lang == "en":
@@ -473,9 +473,9 @@ def hypotheses(v: dict[str, Any], hits: dict[str, Any], replication: dict[str, A
                         {"id": f"{tag}_pooled_power_cost_se", "value": x["pooled_power_cost_se"]}]
     return [
         {"id": "H1", "holds": bool(h1["holds"]),
-         "rule": _t("Size: read every day over 1,000 days, the e-process rejects a correct VaR in at most 5 % plus three standard errors of "
+         "rule": _t("Size: read every day over 1,000 days, the e-process rejects a correct VaR in at most 5\u00a0% plus three standard errors of "
                     "the series, and Kupiec read every day rejects more.",
-                    "Tamaño: leído todos los días durante 1.000 días, el proceso e rechaza un VaR correcto en a lo más 5 % más tres errores "
+                    "Tamaño: leído todos los días durante 1.000 días, el proceso e rechaza un VaR correcto en a lo más 5\u00a0% más tres errores "
                     "estándar de las series, y Kupiec leído todos los días rechaza más."),
          "measured": _both(lambda lang: (
              f"E-process {p(h1['e_process_size'])[lang]}; Kupiec on the trailing 250 days {p(h1['kupiec_trailing_size'])[lang]}, on all days so far "
@@ -529,13 +529,13 @@ def verdict_block(v: dict[str, Any]) -> dict[str, Any]:
         text = _both(lambda lang: (
             f"The hypothesis does not hold as stated: {', '.join(failed)} failed ({', '.join(held) or 'none'} held). The delay and the power cost are "
             f"judged on the pooled replication of {tx.number(n, 0, lang='en')} seeds of {tx.number(r, 0, lang='en')} streams: at a hit rate 3 times too high "
-            f"the median detection day is {_day(x3['pooled_median'], 'en')} (95% interval {_day(lo, 'en')} to {_day(hi, 'en')}) against 250, and the "
+            f"the median detection day is {_day(x3['pooled_median'], 'en')} (95\u00a0% interval {_day(lo, 'en')} to {_day(hi, 'en')}) against 250, and the "
             f"e-process loses {_num(100 * x3['pooled_power_cost'])['en']} points of power at 250 days against one Kupiec reading. The single run of one "
             f"seed is kept as a reading: it judged H2 {state(s['H2'], 'en')} and H3 {state(s['H3'], 'en')}. Reported as measured; the monitors were not retuned."
             if lang == "en" else
             f"La hipótesis no se sostiene tal como se planteó: fallaron {', '.join(failed)} ({', '.join(held) or 'ninguna'} se sostuvo). El retardo y el "
             f"costo de potencia se juzgan en la réplica agrupada de {tx.number(n, 0, lang='es')} semillas de {tx.number(r, 0, lang='es')} series: con una "
-            f"tasa de excepciones 3 veces mayor la mediana del día de detección es {_day(x3['pooled_median'], 'es')} (intervalo de 95 % {_day(lo, 'es')} "
+            f"tasa de excepciones 3 veces mayor la mediana del día de detección es {_day(x3['pooled_median'], 'es')} (intervalo de 95\u00a0% {_day(lo, 'es')} "
             f"a {_day(hi, 'es')}) contra 250, y el proceso e pierde {_num(100 * x3['pooled_power_cost'])['es']} puntos de potencia a los 250 días frente "
             f"a una lectura de Kupiec. La corrida única de una semilla se conserva como lectura: juzgó H2 {state(s['H2'], 'es')} y H3 {state(s['H3'], 'es')}. "
             f"Se informa lo medido; los monitores no se reajustaron."))

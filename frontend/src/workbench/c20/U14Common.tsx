@@ -11,6 +11,7 @@ import { dropPlanTags } from '../c14/localise';
 import { modelName, testText, type NameContext } from '../names';
 import { es as c20Text } from './localise';
 import { markRefs } from '../../lib/refs';
+import { BAR_PLOT_FLOOR } from '../c06/format';
 
 export type Lang = 'en' | 'es';
 
@@ -166,13 +167,21 @@ export function Labelled({ label, reason, children }: { label: string; reason: B
  * A drawing over its tables inside one filling card, with an optional label first (exploratory, a convention, a notice):
  * the label takes its own height, the drawing the height the tables leave and the tables scroll under it, so the card
  * never overflows (ADR-0071 rule 8). `chartMin` is the drawing's least height: a horizontal bar chart needs about
- * 1.8 rem a row or its rows scroll inside the drawing.
+ * 1.8 rem a row or its rows scroll inside the drawing. `tight` is a bar chart that takes what its bars need and no more
+ * (`barTight` and `BAR_PLOT_FLOOR` of c06/format.tsx, the one home of the rule, shared by every case): its plot declares the floor
+ * of a bar chart, so in a card with no room to spare the drawing keeps that height and the tables get the rest, where the floor
+ * of a line plot left a table of four rows cut in a box of two (the live site of 1.01.001, 2026-12-03). In a card with room to
+ * spare the drawing still takes it.
  */
-export function LabelledOverTable({ head, chart, children, chartMin = '15rem' }: { head?: ReactNode; chart?: ReactNode; children?: ReactNode; chartMin?: string }) {
+export function LabelledOverTable({ head, chart, children, chartMin = '15rem', tight = false }: { head?: ReactNode; chart?: ReactNode; children?: ReactNode; chartMin?: string; tight?: boolean }) {
   return (
     <div className="ct-stack" data-caos-flow="">
       {head}
-      {chart ? <div className="ct-stack-chart" style={{ minHeight: chartMin, '--ct-chart-min': chartMin } as CSSProperties}>{chart}</div> : null}
+      {chart ? (
+        <div className="ct-stack-chart" data-plot-floor={tight ? BAR_PLOT_FLOOR : undefined} style={{ minHeight: chartMin, '--ct-chart-min': chartMin } as CSSProperties}>
+          {chart}
+        </div>
+      ) : null}
       {children ? <div className={chart ? 'ct-stack-table' : 'ct-stack-fill'}>{children}</div> : null}
     </div>
   );

@@ -100,5 +100,5 @@
   <text class="lb lg" x="257.6" y="424">CreditRisk+</text>
   <line class="rf" x1="352.2" y1="420" x2="374.2" y2="420"/>
   <text class="lb lg" x="380.2" y="424">99.9% level</text>
-  <text class="cp" x="74" y="461">Source: data/derived/C10/credit-cards.json, sha256 77a17e7c0baf</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C10/credit-cards.json, sha256 0a98b11260de</text>
 </svg>

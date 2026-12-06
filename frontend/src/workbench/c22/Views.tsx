@@ -16,7 +16,7 @@ import { testName } from '../c20/U14Common';
 import { REPLAY, provenanceOf } from '../model';
 import { evidenceText } from '../names';
 import { Pending } from '../Pending';
-import { COUNT_TESTS, curves, excessOf, isC22, rateOf, rowKeyOf, rule, seriesStyle, useLiveCurves, useLivePortfolio, type C22Sel, type C22Variant } from './selection';
+import { COUNT_TESTS, curves, excessOf, isC22, rateOf, rowKeyOf, rule, ruleWords, seriesStyle, splitRateId, useLiveCurves, useLivePortfolio, type C22Sel, type C22Variant } from './selection';
 import { CODE_BREAKS_STYLE, codeBreaks } from './codeBreaks';
 import { markRefs } from '../../lib/refs';
 import { TableBox } from '../TableBox';
@@ -792,10 +792,12 @@ export function C22FindingsView({ sel }: { sel: C22Sel | null }) {
   if (!sel || !v) return <Pending />;
   const order = ['S1', 'S2', 'S3', 'S4'];
   const findings: Finding[] = [...v.findings].sort((a, b) => order.indexOf(a.severity) - order.indexOf(b.severity));
-  const sim = (e: string) => v.outputs.simulations.find((s) => `rate:${s.key}` === e);
+  // a cited rate: the row, and the rule of its rates the id names (`rate:<key>#<rule>`, E29) or else the rail's level
+  const sim = (e: string) => v.outputs.simulations.find((s) => s.key === splitRateId(e)?.key);
+  const ruleOf = (e: string) => splitRateId(e)?.rule ?? r;
   const r = rule(sel.level);
   // every cited rate, numbered in reading order: the table's [k] and the chart's x
-  const points = findings.flatMap((f) => f.evidence.map((e) => ({ key: `${f.id}|${e}`, s: sim(e) }))).filter((x) => x.s);
+  const points = findings.flatMap((f) => f.evidence.map((e) => ({ key: `${f.id}|${e}`, s: sim(e), rule: ruleOf(e) }))).filter((x) => x.s);
   const number = new Map(points.map((x, i) => [x.key, i + 1]));
   // half a step of room on each side as the axis range, so the first and last points are not cut by the plot's edges
   const axis = citedAxis(points.length);
@@ -808,7 +810,7 @@ export function C22FindingsView({ sel }: { sel: C22Sel | null }) {
         lane={REPLAY}
         provenance={prov}
         dataKey={stateKey}
-        note={{ en: "Each finding cites the measured rates behind it, at the rail's level, with their Monte Carlo SE; the numbers are the chart's.", es: 'Cada hallazgo cita las tasas medidas que lo respaldan, al nivel del panel, con su EE de Monte Carlo; los números son los del gráfico.' }}
+        note={{ en: "Each finding cites the measured rates behind it, at the rail's level unless the finding names a rule, with their Monte Carlo SE; the numbers are the chart's.", es: 'Cada hallazgo cita las tasas medidas que lo respaldan, al nivel del panel salvo que el hallazgo nombre una regla, con su EE de Monte Carlo; los números son los del gráfico.' }}
       >
         <div className="ct-scroll" data-caos-flow="">
           <table className="caos-table" data-table="findings">
@@ -829,7 +831,8 @@ export function C22FindingsView({ sel }: { sel: C22Sel | null }) {
                       {f.evidence.map((e) => {
                         const s = sim(e);
                         const k = number.get(`${f.id}|${e}`);
-                        return <li key={e}>{s ? `[${k}] ${pick(s.label, lang)}, ${pick(s.scenario, lang)}: ${rateText(s, r, lang)}` : evidenceText(e, { caseId: 'C22', models: v.model }, lang)}</li>;
+                        const named = splitRateId(e)?.rule;
+                        return <li key={e}>{s ? `[${k}] ${pick(s.label, lang)}, ${pick(s.scenario, lang)}${named ? `, ${pick(ruleWords(named), lang)}` : ''}: ${rateText(s, ruleOf(e), lang)}` : evidenceText(e, { caseId: 'C22', models: v.model }, lang)}</li>;
                       })}
                     </ul>
                   </td>
@@ -851,12 +854,12 @@ export function C22FindingsView({ sel }: { sel: C22Sel | null }) {
         <UPlotChart
           height="fill"
           x={{ values: axis.values, range: axis.range, label: { en: 'Cited rate (the number in the table)', es: 'Tasa citada (el número de la tabla)' }, format: { decimals: 0 } }}
-          y={{ label: { en: 'Rejection rate', es: 'Tasa de rechazo' }, format: { percent: true, decimals: 0 }, range: [0, Math.min(1, Math.max(sel.level, ...points.map((x) => (x.s ? rateOf(x.s, r).hi : 0))) * 1.1)] }}
+          y={{ label: { en: 'Rejection rate', es: 'Tasa de rechazo' }, format: { percent: true, decimals: 0 }, range: [0, Math.min(1, Math.max(sel.level, ...points.map((x) => (x.s ? rateOf(x.s, x.rule).hi : 0))) * 1.1)] }}
           series={[
             // the interval ends are small dots drawn first; the rate is the larger accent dot drawn last, so the interval never covers it
-            { label: { en: 'Wilson 95%, low', es: 'Wilson 95 %, inferior' }, values: points.map((x) => (x.s ? rateOf(x.s, r).lo : null)), color: '--color-fg-subtle', mode: 'points', size: 5 },
-            { label: { en: 'Wilson 95%, high', es: 'Wilson 95 %, superior' }, values: points.map((x) => (x.s ? rateOf(x.s, r).hi : null)), color: '--color-fg-subtle', mode: 'points', size: 5 },
-            { label: { en: 'Rate', es: 'Tasa' }, values: points.map((x) => (x.s ? rateOf(x.s, r).rate : null)), color: '--color-accent', mode: 'points', size: 9 },
+            { label: { en: 'Wilson 95%, low', es: 'Wilson 95 %, inferior' }, values: points.map((x) => (x.s ? rateOf(x.s, x.rule).lo : null)), color: '--color-fg-subtle', mode: 'points', size: 5 },
+            { label: { en: 'Wilson 95%, high', es: 'Wilson 95 %, superior' }, values: points.map((x) => (x.s ? rateOf(x.s, x.rule).hi : null)), color: '--color-fg-subtle', mode: 'points', size: 5 },
+            { label: { en: 'Rate', es: 'Tasa' }, values: points.map((x) => (x.s ? rateOf(x.s, x.rule).rate : null)), color: '--color-accent', mode: 'points', size: 9 },
           ]}
           yMarks={[{ ...NOMINAL(sel.level), tone: 'warn' }]}
         />

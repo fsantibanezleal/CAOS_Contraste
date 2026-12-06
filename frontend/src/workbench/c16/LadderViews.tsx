@@ -6,7 +6,7 @@
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang, type BiText } from '@fasl-work/caos-app-shell';
 import { UPlotChart } from '@fasl-work/caos-app-shell/chart';
 import { LIGHT_TEXT } from '../../lib/policy';
-import { ChartOverTable, MaybeNumber } from '../c06/format';
+import { ChartOverTable, MaybeNumber, barTight } from '../c06/format';
 import { useCard } from '../c03/U6Shared';
 import { Pending } from '../Pending';
 import {
@@ -305,8 +305,9 @@ export function RunSpeedsView({ sel }: { sel: C16Sel | null }) {
         }}
       >
         <ChartOverTable
+          tight
           // nine bars at 1.5rem and 3rem of axis: the table keeps its room at 1280 (R5 c21 n2; 22rem left it one row)
-          chartMin="16.5rem"
+          chartMin={barTight(rows.length)}
           chart={
             <BarChart
               title={{ en: 'Deposit outflow share of each Table A.1 row', es: 'Parte de salida de depósitos de cada fila de la Tabla A.1' }}

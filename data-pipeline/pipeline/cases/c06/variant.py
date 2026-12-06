@@ -145,7 +145,7 @@ def bake_variant(loans: Loans, fed: FedTables, reporting_date: np.datetime64, se
         "stage_flows": {"from_date": str(run0.reporting_date), "to_date": iso, "currency": bd.CURRENCY, "flows": rf.flows},
         "stage_summary": stage_summary, "ecl_by_scenario": {"currency": bd.CURRENCY, "rows": ecl_rows}, "weight_grid": grid,
         "non_linearity": nl, "waterfall": waterfall, "overlays": bd.overlay_rows(overlays), "reconciliation": recon,
-        "lifetime_backtest": {"rows": life.rows}, "rung_comparison": life.rung_comparison,
+        "lifetime_backtest": {"rung_id": "L1-dth", "rows": life.rows}, "rung_comparison": life.rung_comparison,
         "decile_calibration": {"rung_id": "L1-dth", "rows": life.deciles},
     }
     document = {"model": md.model_summaries(run1), "outputs": outputs, "tests": tests, "impact": impact, "findings": finds}

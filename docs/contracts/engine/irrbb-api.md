@@ -1,4 +1,4 @@
-# Engine IRRBB API contract: `engine-irrbb-api` 1.1.0
+# Engine IRRBB API contract: `engine-irrbb-api` 1.2.3
 
 Owner: U10-S (unit sizing `plans/contraste/units/U10-sizing.md`, CAOS_MANAGE). Implemented by U10-E in `riskvalidation.irrbb` and
 `riskvalidation.validation.irrbb` (repository CAOS_RiskValidation); called by the C14 and C15 bakes (U10-P1, U10-P2). The tests of
@@ -892,10 +892,10 @@ def simulate_nii(balances: np.ndarray, sides: np.ndarray, rate0: np.ndarray, spr
 Mathematics (technical report, `13-alm.tex`, paragraph "Net interest income and the outlier test"). The dynamic projection prices every item month by month, so that basis risk, optionality and new business enter, which the earnings gap ignores:
 
 ```math
-\mathrm{NII}_m=\frac{1}{12}\sum_{i}s_i\,B_i\,(1+g)^{m/12}\,r_{i,m},\qquad r_{i,m}=\begin{cases}r^{0}_{i} & m\lt q_i,\\ \text{spread}_i+\beta_i\,r_{\lfloor m/\bar q_i\rfloor\bar q_i} & m\ge q_i,\end{cases}\qquad \bar q_i=\max(q_i,1)
+\mathrm{NII}_m=\frac{1}{12}\sum_{i}s_i\,B_i\,(1+g)^{m/12}\,r_{i,m},\qquad r_{i,m}=\begin{cases}\rho_{i} & m\lt q_i,\\ \text{spread}_i+\beta_i\,r_{\lfloor m/\bar q_i\rfloor\bar q_i} & m\ge q_i,\end{cases}\qquad \bar q_i=\max(q_i,1)
 ```
 
-where $`B_i`$ is the balance, $`g`$ the annual growth of the balance sheet ($`g=0`$ for the constant balance sheet), $`\beta_i`$ the pass-through of the market rate $`r`$ to the rate of the item, $`q_i`$ the number of months between its resets ($`q_i=0`$ is an item that resets every month) and $`r^{0}_{i}`$ the current rate of the item, kept until its first reset. Mapping to the signature: $`s_i`$ is `sides`, $`B_i`$ is `balances`, $`g`$ is `growth_annual`, $`r^{0}_{i}`$ is `rate0`, $`\text{spread}_i`$ is `spread`, $`\beta_i`$ is `beta`, $`q_i`$ is `reprice_months` (`0` in both items of the golden: no month keeps `rate0`), $`r`$ is `short_rate_path`, $`\mathrm{NII}_m`$ is `monthly_nii[m]` and the sum over the horizon is `total`. With `rate0 = spread + beta * short_rate_path[0]` the two branches agree at the first month, which is the premise of the flat-path invariant above.
+where $`B_i`$ is the balance, $`g`$ the annual growth of the balance sheet ($`g=0`$ for the constant balance sheet), $`\beta_i`$ the pass-through of the market rate $`r`$ to the rate of the item, $`q_i`$ the number of months between its resets ($`q_i=0`$ is an item that resets every month) $`\rho_{i}`$ the current rate of the item, kept until its first reset, and $`m=0,1,\dots`$ the month of the projection. Mapping to the signature: $`s_i`$ is `sides`, $`B_i`$ is `balances`, $`g`$ is `growth_annual`, $`\rho_{i}`$ is `rate0`, $`\text{spread}_i`$ is `spread`, $`\beta_i`$ is `beta`, $`q_i`$ is `reprice_months` (`0` in both items of the golden: no month keeps `rate0`), $`r`$ is `short_rate_path`, $`\mathrm{NII}_m`$ is `monthly_nii[m]` and the sum over the horizon is `total`. With `rate0 = spread + beta * short_rate_path[0]` the two branches agree at the first month, which is the premise of the flat-path invariant above.
 
 ### `riskvalidation.irrbb.simulation.hw1f_scenarios`
 
@@ -962,12 +962,18 @@ class EarEvarMcError:
     ear_se: float
     evar_se: float
 
-def ear_evar_mc_error(nii_paths: np.ndarray, eve_paths: np.ndarray, level: float = 0.99, n_batches: int = 20) -> EarEvarMcError: ...
+def ear_evar_mc_error(nii_paths: np.ndarray, eve_paths: np.ndarray, level: float = 0.99, n_batches: int = 20,
+                      antithetic: bool = False) -> EarEvarMcError: ...
 ```
 
 - Units: `nii_paths` (P,) and `eve_paths` (P,) money in the order the paths were simulated (the seeded order), `level` in (0, 1), `n_batches >= 2` with `P >= 2 n_batches`; the result is the Monte Carlo standard error, in money, of the `(1 - level)` quantile of each path set. The method is batch means: the first `n_batches * (P // n_batches)` paths are cut into `n_batches` contiguous batches, the `(1 - level)` quantile (linear interpolation, as `ear_evar`) is taken in each batch, and the standard error is `sd(batch quantiles, ddof=1) / sqrt(n_batches)`. The base NII and EVE are constants, so `ear_se = nii_quantile_se` and `evar_se = eve_quantile_se`. The C14 bake writes `ear_se` and `evar_se` of each level of `ear_evar.levels` from this function and `n_batches` and `mc_error_method = "batch-means"` beside them.
+- Antithetic batches (`antithetic=True`; default `False`, the contiguous cut above): for a path set simulated with
+  antithetic pairs, path `i + P // 2` mirrors path `i`. The first `n_batches * (P // 2 // n_batches)` pair indices are cut into `n_batches` contiguous groups and batch `j` holds
+  the paths `idx` and `idx + P // 2` of its pairs, so no pair is split and no pair is shared; the quantile and the standard error are then taken as above.
+  An odd `P` raises `ValueError("antithetic batches need an even number of paths, got P")`. Fewer than `2 n_batches` paths raise `ValueError("at least 2 n_batches paths are needed for n_batches batches, got P")` with or without `antithetic`, before the batches are cut, so an antithetic run always has at least `n_batches` pairs.
+  Source: `irrbb/simulation.py :: _batch_indices`, `irrbb/simulation.py :: ear_evar_mc_error`.
 - Invariants: deterministic; nonnegative; paths that are all equal give `0`; linear in the scale of the paths (multiplying the paths by `k > 0` multiplies every standard error by `k`) and unchanged by adding a constant; `P < 2 n_batches` or `n_batches < 2` raises `ValueError`; it consumes the same paths as `ear_evar` and no randomness.
-- Golden: exact, with `n_batches = 2` and `level = 0.5`: `nii_paths = [1, 2, ..., 20, 101, 102, ..., 120]` has batch medians `10.5` and `110.5`, so the standard error is `(100 / sqrt(2)) / sqrt(2) = 50.0`. Closed form, for the check of the estimator: for independent `N(0, sigma^2)` paths the asymptotic standard error of the empirical `p`-quantile is `sigma sqrt(p (1 - p) / P) / phi(z_p)`; for `sigma = 1`, `P = 10000` it is `0.037332` at `level = 0.99` (`p = 0.01`) and `0.021132` at `level = 0.95`. On a seeded `N(0, 1)` sample of `P = 100000` and 20 batches the batch estimate lies within 50 percent of the closed form (20 batches carry about 16 percent of relative noise).
+- Golden: exact, with `n_batches = 2` and `level = 0.5`: `nii_paths = [1, 2, ..., 20, 101, 102, ..., 120]` has batch medians `10.5` and `110.5`, so the standard error is `(100 / sqrt(2)) / sqrt(2) = 50.0`. Closed form, for the check of the estimator: for independent `N(0, sigma^2)` paths the asymptotic standard error of the empirical `p`-quantile is `sigma sqrt(p (1 - p) / P) / phi(z_p)`; for `sigma = 1`, `P = 10000` it is `0.037332` at `level = 0.99` (`p = 0.01`) and `0.021132` at `level = 0.95`. Antithetic, recomputed by calling the engine: `nii_paths = [1, ..., 20, -1, ..., -20]` (path `i + 20` mirrors path `i`), `n_batches = 2`, `level = 0.5`, `antithetic=True` gives `0.0` (each batch holds a path and its mirror, so both batch medians are `0`), while the contiguous cut of the same paths is a different estimate; `[1, ..., 20, 101, ..., 120]` with `antithetic=True` gives `5.0` against `50.0` contiguous. On a seeded `N(0, 1)` sample of `P = 100000` and 20 batches the batch estimate lies within 50 percent of the closed form (20 batches carry about 16 percent of relative noise).
 
 Mathematics (technical report, `13-alm.tex`, paragraph "Behavioural models and curves"). The Monte Carlo error of the quantile is the batch-means standard error:
 

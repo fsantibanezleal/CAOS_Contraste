@@ -2,7 +2,7 @@
   "comment": "The palette of the wiki figures (scripts/make_doc_figures.py): the token values of the shell's two themes, copied here so the generator runs without frontend/node_modules; tests/test_make_doc_figures.py compares them with the installed shell when it is present.",
   "shell": {
     "package": "@fasl-work/caos-app-shell",
-    "version": "0.26.3",
+    "version": "0.26.4",
     "file": "styles.css"
   },
   "fonts": {

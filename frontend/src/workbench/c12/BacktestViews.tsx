@@ -6,7 +6,7 @@
 // row (BCBS 185 paragraph 27). The only arithmetic is the binning of the document's PITs into ten equal classes.
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang, type BiText } from '@fasl-work/caos-app-shell';
 import { useMedia } from '../../lib/useMedia';
-import { ChartOverTable } from '../c06/format';
+import { ChartOverTable, barTight } from '../c06/format';
 import { useCard, type Bi } from '../c03/U6Shared';
 import { Pending } from '../Pending';
 import { NOT_SWAP, NumbersCard, TallTables, UnavailableCard, digits, DEFS_STYLE, Nw } from './C12Common';
@@ -134,7 +134,8 @@ export function ExceedanceView({ sel }: { sel: C12Sel | null }) {
       >
         <TallTables>
         <ChartOverTable
-          chartMin="clamp(13.5rem, 20rem - 15vw, 17rem)"
+          tight
+          chartMin={barTight(w2Bars(rows, sel.horizon).length)}
           chart={
             <BarChart
               title={{ en: 'W² by horizon', es: 'W² por horizonte' }}

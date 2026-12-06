@@ -2,7 +2,7 @@
 // the generator, and the distribution of the realised CCF with the values outside [0, 1] counted and flagged, never
 // clipped. Each draws what the c09-outputs document carries.
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang } from '@fasl-work/caos-app-shell';
-import { ChartOverTable } from '../c06/format';
+import { ChartOverTable, barTight } from '../c06/format';
 import { Flagged, U6TestsTable, p2, useCard } from '../c03/U6Shared';
 import { Pending } from '../Pending';
 import { withPortfolioScope } from '../c08/words';
@@ -185,7 +185,8 @@ export function DistributionView({ sel }: { sel: C09Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin={`${data.length * 1.5 + 3}rem`}
+          tight
+          chartMin={barTight(data.length)}
           chart={<BarChart title={{ en: 'Defaults by realised CCF', es: 'Incumplimientos por CCF realizado' }} height="fill" orientation="horizontal" data={data} axis={{ label: { en: 'Number of defaults', es: 'Número de incumplimientos' }, format: { decimals: 0 } }} />}
         />
       </PlotCard>

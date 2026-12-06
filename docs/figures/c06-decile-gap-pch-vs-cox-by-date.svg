@@ -92,10 +92,10 @@
   <text class="lb lg" x="102" y="406">PC-Hazard</text>
   <rect class="fs1" x="183.4" y="398" width="22" height="9"/>
   <text class="lb lg" x="211.4" y="406">Cox</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C06/models-rd-2006-12.json, sha256 6ee24868521c</text>
-  <text class="cp" x="74" y="457">Source: data/derived/C06/models-rd-2008-12.json, sha256 7023da26112e</text>
-  <text class="cp" x="74" y="471">Source: data/derived/C06/models-rd-2010-12.json, sha256 8496b38fb19d</text>
-  <text class="cp" x="74" y="485">Source: data/derived/C06/models-rd-2019-12.json, sha256 a9c4fa5c2b95</text>
-  <text class="cp" x="74" y="499">Source: data/derived/C06/models-rd-2020-06.json, sha256 f00f2c880d79</text>
-  <text class="cp" x="74" y="513">Source: data/derived/C06/models-rd-2023-06.json, sha256 a77e9cfc78dd</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C06/models-rd-2006-12.json, sha256 3758b83c62bc</text>
+  <text class="cp" x="74" y="457">Source: data/derived/C06/models-rd-2008-12.json, sha256 0e9c1f9d9944</text>
+  <text class="cp" x="74" y="471">Source: data/derived/C06/models-rd-2010-12.json, sha256 d680cbed0e48</text>
+  <text class="cp" x="74" y="485">Source: data/derived/C06/models-rd-2019-12.json, sha256 264d0b31c33e</text>
+  <text class="cp" x="74" y="499">Source: data/derived/C06/models-rd-2020-06.json, sha256 4233acc138eb</text>
+  <text class="cp" x="74" y="513">Source: data/derived/C06/models-rd-2023-06.json, sha256 dd0b7a0ac8d6</text>
 </svg>

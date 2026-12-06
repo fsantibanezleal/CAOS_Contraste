@@ -85,6 +85,6 @@
   <text class="lb lg" x="102" y="406">2010-12-31</text>
   <rect class="fs1" x="190" y="398" width="22" height="9"/>
   <text class="lb lg" x="218" y="406">2020-06-30</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C06/rd-2010-12.json, sha256 c8af56cf4b6a</text>
-  <text class="cp" x="74" y="457">Source: data/derived/C06/rd-2020-06.json, sha256 8e58882fd2e1</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C06/rd-2010-12.json, sha256 9da2f3ea2f5e</text>
+  <text class="cp" x="74" y="457">Source: data/derived/C06/rd-2020-06.json, sha256 a1b71d177225</text>
 </svg>

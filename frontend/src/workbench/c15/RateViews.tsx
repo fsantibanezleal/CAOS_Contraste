@@ -3,7 +3,7 @@
 // the absolute net UF position), and the indexation charge and the CPI-surprise scenario derived from the net UF position.
 // The charge is never folded into the rate result: the chart, the parts table and the sentence all show them apart.
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang } from '@fasl-work/caos-app-shell';
-import { ChartOverTable } from '../c06/format';
+import { ChartOverTable, barTight } from '../c06/format';
 import { useCard } from '../c03/U6Shared';
 import { Pending } from '../Pending';
 import { signedRange } from '../barRange';
@@ -44,7 +44,8 @@ export function NiiView({ sel }: { sel: C15Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin="11rem"
+          tight
+          chartMin={barTight(bars.length)}
           chart={
             <BarChart
               title={{ en: 'The parts of delta NII', es: 'Las partes del delta NII' }}
@@ -141,7 +142,8 @@ export function IndexationView({ sel }: { sel: C15Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin="11rem"
+          tight
+          chartMin={barTight(3)}
           chart={
             <BarChart
               title={{ en: 'Indexation charge, CPI effect and rate result', es: 'Cargo por reajustabilidad, efecto del IPC y resultado de tasa' }}

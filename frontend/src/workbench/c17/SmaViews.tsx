@@ -4,7 +4,7 @@
 // the c17-outputs document carries.
 import { BarChart, Callout, PlotCard, ViewsRow, formatNumber, pick, useShellLang } from '@fasl-work/caos-app-shell';
 import { UPlotChart } from '@fasl-work/caos-app-shell/chart';
-import { ChartOverTable, axisScale } from '../c06/format';
+import { ChartOverTable, axisScale, barTight } from '../c06/format';
 import { useCard, type Bi } from '../c03/U6Shared';
 import { Pending } from '../Pending';
 import type { VariantArtifact } from '../../lib/contract.types';
@@ -55,7 +55,8 @@ export function SmaView({ sel }: { sel: C17Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin={`${data.length * 2.5 + 3}rem`}
+          tight
+          chartMin={barTight(data.length)}
           chart={
             <BarChart
               title={{ en: `SMA capital against the LDA and the true quantile, ${label.en}`, es: `Capital SMA contra el LDA y el cuantil verdadero, ${label.es}` }}

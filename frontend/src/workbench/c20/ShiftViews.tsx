@@ -6,7 +6,8 @@
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang, type BiText } from '@fasl-work/caos-app-shell';
 import { useCard } from '../c03/U6Shared';
 import { Pending } from '../Pending';
-import { Labelled, LabelledOverTable, U14TestsTable, barMin, f3, f4, int, pc, pc1, sig, testsOf } from './U14Common';
+import { Labelled, LabelledOverTable, U14TestsTable, f3, f4, int, pc, pc1, sig, testsOf } from './U14Common';
+import { barTight } from '../c06/format';
 import { NotInVariant, SgcdNotice } from './C20Common';
 import { RULE_OF_THUMB } from './ShockViews';
 import { EVALUATION_SET_TEXT, PORTFOLIO_TEXT, asKind, cbpeNoteEn, evaluationSet, text, type C20Sel } from './selection';
@@ -154,7 +155,8 @@ export function SyntheticShiftView({ sel }: { sel: C20Sel | null }) {
       >
         <LabelledOverTable
           head={<Labelled label={s.label} reason={{ en: 'Synthetic shift with a Federal Reserve portfolio as its reference, on the UCI evaluation set.', es: 'Cambio sintético con una cartera de la Reserva Federal como referencia, en el conjunto de evaluación de UCI.' }} />}
-          chartMin={barMin(rows.length)}
+          tight
+          chartMin={barTight(rows.length)}
           chart={
             <BarChart
               title={{ en: 'AUC loss under each shift', es: 'Pérdida de AUC bajo cada cambio' }}
@@ -233,7 +235,8 @@ export function ConformalView({ sel }: { sel: C20Sel | null }) {
       >
         <LabelledOverTable
           head={<Labelled label={c.label} reason={{ en: 'Coverage is measured without labels being needed for the sets; the alpha is a convention.', es: 'La cobertura se mide sin necesitar etiquetas para los conjuntos; alfa es una convención.' }} />}
-          chartMin={barMin(rows.length)}
+          tight
+          chartMin={barTight(rows.length)}
           chart={
             <BarChart
               title={{ en: 'Coverage by window', es: 'Cobertura por ventana' }}
@@ -303,7 +306,8 @@ export function CbpeView({ sel }: { sel: C20Sel | null }) {
       >
         <LabelledOverTable
           head={<Labelled label={e.label} reason={{ en: 'An estimate with its assumptions, not a measured result.', es: 'Una estimación con sus supuestos, no un resultado medido.' }} />}
-          chartMin={barMin(rows.length)}
+          tight
+          chartMin={barTight(rows.length)}
           chart={
             <BarChart
               title={{ en: 'AUC measured and estimated', es: 'AUC medido y estimado' }}

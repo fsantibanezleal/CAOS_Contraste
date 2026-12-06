@@ -100,5 +100,5 @@
   <text class="lb lg" x="406.6" y="406">Mean-adjusted, Cramer-von Mises</text>
   <rect class="fs3" x="74" y="416" width="22" height="9"/>
   <text class="lb lg" x="102" y="424">Mean-adjusted, bias-robust</text>
-  <text class="cp" x="74" y="461">Source: data/derived/C17/xi-0-96.json, sha256 defb5faa01d4</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C17/xi-0-96.json, sha256 35433e4f17de</text>
 </svg>

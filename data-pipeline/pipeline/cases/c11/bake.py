@@ -166,7 +166,8 @@ def bake_all(output_root: Path, data_root: Path, cache_dir: Path, *, workers: in
     runs = fc.forecast_windows(jobs, hp, Path(cache_dir), ENGINE_PIN, model_ids, workers, _log, net)
     # BS-16: the three wrapped models in every window, when the bake has the whole ladder to compare with (a partial bake leaves the key out)
     wrapped = None
-    if len(windows) == len(WINDOWS) and (model_ids is None or all(m in model_ids for m in cf.WRAPPED)):
+    full = len(windows) == len(WINDOWS) and (model_ids is None or all(m in model_ids for m in cf.WRAPPED))
+    if full:
         wrapped = cf.wrap_windows({wid: (ports[wid].returns, pf.forecast_positions(ports[wid], limit)) for wid in ports}, hp, Path(cache_dir),
                                   ENGINE_PIN, cf.WRAPPED, workers, _log)
     lineage = _lineage(series, seed)
@@ -191,6 +192,11 @@ def bake_all(output_root: Path, data_root: Path, cache_dir: Path, *, workers: in
     built = {w.window_id: docs.build_window(ports[w.window_id], runs[w.window_id], hp, code_version=__version__, engine_version=ev, model_ids=model_ids,
                                             mc_draws=mc_draws, z2_draws=z2_draws, limit=limit, net=net,
                                             conformal=None if wrapped is None else wrapped[w.window_id]) for w in windows}
+    if full:  # the unit gate lets a window carry outputs.conformal null only for a partial bake (unit_pairs.json absent_ok); a full bake always builds it
+        bare = [wid for wid, d in built.items() if not d["outputs"].get("conformal")]
+        if bare:
+            raise RuntimeError(f"a full bake built window {bare[0]!r} without its conformal block (outputs.conformal is null"
+                               f"{f'; so are the windows {bare[1:]}' if len(bare) > 1 else ''}): the wrapped forecasts are missing, so nothing is written")
     if wrapped is not None:
         verdict = cf.hypothesis({wid: built[wid]["outputs"]["conformal"]["rows"] for wid in cf.STRESS_WINDOWS},
                                 {wid: built[wid]["outputs"]["window"]["n_forecast_days"] for wid in cf.STRESS_WINDOWS})

@@ -332,7 +332,7 @@
     "calibration_used": {
       "backtest_date": "2019-12-31",
       "model": "hw1f",
-      "estimator": "exact AR(1) OLS on the shortest Treasury zero rate (Brigo et al., arXiv 0812.4210, equations 55 to 57)",
+      "estimator": "exact AR(1) OLS on the 3-month Treasury zero rate, the proxy of the short rate (Brigo et al., arXiv 0812.4210, equations 55 to 57)",
       "proxy_tenor_years": 0.25,
       "sample_start": "2016-01-02",
       "sample_end": "2019-12-30",

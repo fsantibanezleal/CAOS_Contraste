@@ -1,14 +1,20 @@
-// S-4 (method tiers plan): the PC-Hazard tab of C06 on the committed documents of the six reporting dates, in both languages: the
+// S-4 (method tiers plan): the PC-Hazard sub-views of C06 (the comparison with Cox, the sensitivity of the rung and its deciles) on the
+// committed documents of the six reporting dates, in both languages: the
 // rung is named by its short title, never its id; the numbers on screen are the ones the models document holds; a date whose
 // follow-up has not reached a horizon says so; the Spanish view carries no English sentence of the tab.
+import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
-import { formatNumber } from '@fasl-work/caos-app-shell';
+import { formatNumber, pick } from '@fasl-work/caos-app-shell';
 import { committedData, render, textOf, variantIds } from '../c03/u16f2-kit';
-import { setLang } from '../c03/u6-testkit';
-import { PchView, bootstrapOf, pchRecords, sensitivityOf } from './PchView';
+import { cards, setLang } from '../c03/u6-testkit';
+import { useC06Instrument } from './instrument';
+import { PchDecilesView, PchSensitivityView, PchView, bootstrapOf, pchRecords, sensitivityOf } from './PchView';
 import { defaultSel, type C06Sel } from './selection';
 
 const sel = (id: string) => defaultSel(committedData('C06', id)) as C06Sel;
+/** The three sub-views of the rung one after the other: what the one view of before held. */
+const allThree = (s: C06Sel, lang: 'en' | 'es') => [PchView, PchSensitivityView, PchDecilesView].map((V) => render(<V sel={s} />, lang)).join('\n');
 
 describe('S-4 PC-Hazard view on the committed C06 documents', () => {
   afterEach(() => setLang('en'));
@@ -31,7 +37,7 @@ describe('S-4 PC-Hazard view on the committed C06 documents', () => {
         const text = textOf(markup);
         expect(text, `${id} ${lang}`).toContain('PC-Hazard');
         expect(text, `${id} ${lang}`).toContain('Aalen-Johansen');
-        expect(text, `${id} ${lang}`).not.toMatch(/L3-pch|L2-cox|aalen-johansen|kaplan-meier|NaN|undefined/);
+        expect(textOf(allThree(sel(id), lang)), `${id} ${lang}`).not.toMatch(/L3-pch|L2-cox|aalen-johansen|kaplan-meier|NaN|undefined/);
         expect(markup, `${id} ${lang}`).toContain('data-table="pch-summary"');
         expect(markup, `${id} ${lang}`).toContain(`data-verdict="${String(ev.holds_at_date)}"`);
         // the integrated Brier of both rungs is printed (five digits), whatever the language's decimal mark
@@ -44,7 +50,7 @@ describe('S-4 PC-Hazard view on the committed C06 documents', () => {
 
   it('the Spanish view carries no sentence of the English one', () => {
     for (const id of variantIds('C06')) {
-      const es = textOf(render(<PchView sel={sel(id)} />, 'es'));
+      const es = textOf(allThree(sel(id), 'es'));
       for (const phrase of ['Predicted minus observed', 'Concordance index', 'Integrated Brier score', 'Hypothesis', 'Accounts', 'Decile']) {
         expect(es, `${id} ${phrase}`).not.toContain(phrase);
       }
@@ -135,7 +141,7 @@ describe('S-4 PC-Hazard view on the committed C06 documents', () => {
       expect(d.holds_at_date, id).toBe(ev.holds_at_date);
       expect(d.integrated_brier.pch!, id).toBeCloseTo(ev.integrated_brier.pch!, 8);
       for (const lang of ['en', 'es'] as const) {
-        const markup = render(<PchView sel={sel(id)} />, lang);
+        const markup = render(<PchSensitivityView sel={sel(id)} />, lang);
         const text = textOf(markup);
         expect(markup, `${id} ${lang}`).toContain('data-table="pch-sensitivity"');
         for (const s of sweep!.settings) {
@@ -165,14 +171,98 @@ describe('S-4 PC-Hazard view on the committed C06 documents', () => {
     const models = base.data.models as unknown as { fit: object };
     const plant = (block: unknown) => ({ ...base, data: { ...base.data, models: { ...models, fit: { ...models.fit, pch_sensitivity: block } } } }) as unknown as C06Sel;
     for (const lang of ['en', 'es'] as const) {
-      const markup = render(<PchView sel={plant({ ...sweep, settings })} />, lang);
+      const markup = render(<PchSensitivityView sel={plant({ ...sweep, settings })} />, lang);
       expect(markup, lang).toContain('data-status="failed"');
       expect(markup, lang).toContain('data-status="not_converged"');
       expect(textOf(markup), lang).toContain(why[lang]);
       const none = plant({ ...sweep, evaluated: false, settings: [], reason: why });
-      const text = textOf(render(<PchView sel={none} />, lang));
+      const text = textOf(render(<PchSensitivityView sel={none} />, lang));
       expect(text, lang).toContain(why[lang]);
       expect(text, lang).not.toMatch(/NaN|undefined/);
+    }
+  });
+});
+
+describe('the PC-Hazard rung is three sub-views of the Validation group (BL-159: three boxes in the rows of one panel left the drawing 73 px at 1280 x 800)', () => {
+  afterEach(() => setLang('en'));
+
+  const count = (markup: string, needle: string) => markup.split(needle).length - 1;
+
+  it('the Validation group lists the three after the rungs, in this order, with the labels of the case in both languages', () => {
+    function Validation() {
+      const inst = useC06Instrument(committedData('C06', variantIds('C06')[0]), () => undefined);
+      return <div>{inst ? inst.groups.find((g) => g.id === 'validation')?.content : null}</div>;
+    }
+    for (const [lang, labels] of [
+      ['en', ['Rungs', 'PC-Hazard', 'PC-Hazard: sensitivity', 'PC-Hazard: deciles']],
+      ['es', ['Peldaños', 'PC-Hazard', 'PC-Hazard: sensibilidad', 'PC-Hazard: deciles']],
+    ] as const) {
+      setLang(lang);
+      const text = textOf(renderToStaticMarkup(<MemoryRouter><Validation /></MemoryRouter>));
+      let at = -1;
+      for (const label of labels) {
+        const next = text.indexOf(label, at + 1);
+        expect(next, `${lang} ${label}`).toBeGreaterThan(at);
+        at = next;
+      }
+    }
+  });
+
+  it('each sub-view holds what it holds and nothing of the others, and the three together hold what the one view held', () => {
+    for (const id of variantIds('C06')) {
+      for (const lang of ['en', 'es'] as const) {
+        const one = render(<PchView sel={sel(id)} />, lang);
+        const sweep = render(<PchSensitivityView sel={sel(id)} />, lang);
+        const deciles = render(<PchDecilesView sel={sel(id)} />, lang);
+        const who = `${id} ${lang}`;
+        // the first: the calibration drawing and the comparison table, side by side, two cards and no other
+        expect(count(one, 'data-table="pch-summary"'), who).toBe(1);
+        expect(count(one, 'data-table="pch-interval"'), who).toBe(1);
+        expect(cards(one).length, who).toBe(2);
+        expect(cards(sweep).length, who).toBe(1);
+        expect(cards(deciles).length, who).toBe(1);
+        expect(one, who).not.toContain('data-table="pch-sensitivity"');
+        expect(one, who).not.toContain('data-table="pch-deciles"');
+        // the second: the sweep alone
+        expect(sweep, who).toContain('data-block="pch-sensitivity"');
+        expect(sweep, who).not.toContain('data-table="pch-summary"');
+        expect(sweep, who).not.toContain('data-table="pch-deciles"');
+        // the third: the deciles alone, with the note of the hypothesis
+        expect(count(deciles, 'data-table="pch-deciles"'), who).toBe(1);
+        expect(count(deciles, 'data-decile='), who).toBe(30);
+        expect(deciles, who).not.toContain('data-table="pch-summary"');
+        expect(deciles, who).not.toContain('data-block="pch-sensitivity"');
+        expect(textOf(deciles), who).toContain(textOf(pick(pchRecords(sel(id)).pch!.details!.evaluation!.hypothesis, lang)));
+      }
+    }
+  });
+
+  it('a date whose document has no sweep says so in a card of the sub-view, in both languages, never an empty panel', () => {
+    const base = sel(variantIds('C06')[0]);
+    const models = base.data.models as unknown as { fit: Record<string, unknown> };
+    const { pch_sensitivity: _dropped, ...fit } = models.fit;
+    const none = { ...base, data: { ...base.data, models: { ...models, fit } } } as unknown as C06Sel;
+    expect(sensitivityOf(none)).toBeNull();
+    for (const lang of ['en', 'es'] as const) {
+      const markup = render(<PchSensitivityView sel={none} />, lang);
+      expect(markup, lang).toContain('data-reason="pch-sensitivity-absent"');
+      expect(textOf(markup), lang).toContain(lang === 'en' ? 'records no sensitivity sweep' : 'no registra un barrido de sensibilidad');
+    }
+  });
+
+  it('a date whose rung was not fitted shows the reason in each of the three sub-views, in both languages, never an empty panel', () => {
+    const base = sel(variantIds('C06')[0]);
+    const models = base.data.models as unknown as { model: Array<{ id: string; details?: object }> };
+    const planted = {
+      ...base,
+      data: { ...base.data, models: { ...models, model: models.model.map((m) => (m.id === 'L3-pch' ? { ...m, details: { evaluated: false } } : m)) } },
+    } as unknown as C06Sel;
+    for (const lang of ['en', 'es'] as const) {
+      for (const View of [PchView, PchSensitivityView, PchDecilesView]) {
+        const markup = render(<View sel={planted} />, lang);
+        expect(markup, `${View.name} ${lang}`).toContain('data-reason="pch"');
+        expect(textOf(markup), `${View.name} ${lang}`).toContain(lang === 'en' ? 'was not fitted at this reporting date' : 'no se ajustó en esta fecha de reporte');
+      }
     }
   });
 });

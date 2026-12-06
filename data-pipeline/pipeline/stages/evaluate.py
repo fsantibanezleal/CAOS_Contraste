@@ -135,27 +135,33 @@ def _decimate(x: np.ndarray, y: np.ndarray, n: int = 101) -> tuple[list[float], 
     return [round(float(v), 6) for v in x[idx]], [round(float(v), 6) for v in y[idx]]
 
 
-def roc_points(pd_eval: np.ndarray, y_eval: np.ndarray, n: int = 101) -> dict[str, list[float]]:
-    """The ROC decimated to about n points, from the ranking by PD (riskier first)."""
+def _rank_vertices(pd_eval: np.ndarray, y_eval: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The curve vertices of the ranking by PD (riskier first), one per distinct score: the false positive rate, the true
+    positive rate and the population share at the end of each group of tied scores, after the origin. Every threshold
+    between two distinct scores gives the same point, so tied rows are one step and the result does not depend on the
+    order of the rows; a constant score gives the two vertices (0, 0) and (1, 1)."""
     y = np.asarray(y_eval, dtype=int)
-    order = np.argsort(-np.asarray(pd_eval, dtype=float), kind="stable")
-    ys = y[order]
-    tpr = np.concatenate([[0], np.cumsum(ys)]) / max(1, y.sum())
-    fpr = np.concatenate([[0], np.cumsum(1 - ys)]) / max(1, len(y) - y.sum())
+    p = np.asarray(pd_eval, dtype=float)
+    order = np.argsort(-p, kind="stable")
+    ys, ps = y[order], p[order]
+    last = np.concatenate([np.flatnonzero(ps[1:] != ps[:-1]), [len(ps) - 1]])     # the last row of every group of ties
+    tp = np.concatenate([[0], np.cumsum(ys)[last]])
+    fp = np.concatenate([[0], np.cumsum(1 - ys)[last]])
+    pop = np.concatenate([[0], last + 1]) / len(ys)
+    return fp / max(1, len(y) - y.sum()), tp / max(1, y.sum()), pop
+
+
+def roc_points(pd_eval: np.ndarray, y_eval: np.ndarray, n: int = 101) -> dict[str, list[float]]:
+    """The ROC decimated to about n points, one vertex per distinct PD (riskier first; tied PDs are one threshold)."""
+    fpr, tpr, _ = _rank_vertices(pd_eval, y_eval)
     fx, ty = _decimate(fpr, tpr, n)
     return {"fpr": fx, "tpr": ty}
 
 
 def curves(pd_eval: np.ndarray, y_eval: np.ndarray) -> dict[str, Any]:
-    """ROC and CAP, decimated to about 101 points, from the ranking by PD (riskier first)."""
+    """ROC and CAP, decimated to about 101 points, one vertex per distinct PD (riskier first; tied PDs are one threshold)."""
     y = np.asarray(y_eval, dtype=int)
-    order = np.argsort(-np.asarray(pd_eval, dtype=float), kind="stable")
-    ys = y[order]
-    tp = np.concatenate([[0], np.cumsum(ys)])
-    fp = np.concatenate([[0], np.cumsum(1 - ys)])
-    tpr = tp / max(1, y.sum())
-    fpr = fp / max(1, len(y) - y.sum())
-    pop = np.arange(len(ys) + 1) / len(ys)
+    fpr, tpr, pop = _rank_vertices(pd_eval, y)
     roc_x, roc_y = _decimate(fpr, tpr)
     cap_x, cap_y = _decimate(pop, tpr)
     return {"roc": {"fpr": roc_x, "tpr": roc_y}, "cap": {"population": cap_x, "defaults": cap_y,

@@ -4,7 +4,7 @@
 // the twelve-month net interest and indexation margin), each drawn against its threshold as a line.
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang, type BiText } from '@fasl-work/caos-app-shell';
 import { UPlotChart, type UPlotChartProps } from '@fasl-work/caos-app-shell/chart';
-import { ChartOverTable } from '../c06/format';
+import { ChartOverTable, barTight } from '../c06/format';
 import { useCard, type Bi } from '../c03/U6Shared';
 import { Pending } from '../Pending';
 import { signedRange } from '../barRange';
@@ -48,7 +48,8 @@ export function FloorsView({ sel }: { sel: C15Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin={`${Math.min(Math.max(f.distances.length, 2), 24) * 1.5 + 3}rem`}
+          tight
+          chartMin={barTight(Math.min(Math.max(f.distances.length, 2), 24))}
           chart={
             <BarChart
               title={{ en: 'Distance of each leg and shock to its floor', es: 'Distancia de cada tramo y choque a su piso' }}

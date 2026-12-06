@@ -170,8 +170,8 @@
   <text class="lb lg" x="535.8" y="432">Tail index 1.1</text>
   <line class="rf" x1="74" y1="446" x2="96" y2="446"/>
   <text class="lb lg" x="102" y="450">True quantile (ratio 1)</text>
-  <text class="cp" x="74" y="487">Source: data/derived/C17/xi-0-6.json, sha256 7e20727eb001</text>
-  <text class="cp" x="74" y="501">Source: data/derived/C17/xi-0-8.json, sha256 6037b2e22b88</text>
-  <text class="cp" x="74" y="515">Source: data/derived/C17/xi-0-96.json, sha256 defb5faa01d4</text>
-  <text class="cp" x="74" y="529">Source: data/derived/C17/xi-1-1.json, sha256 9bb2e1ca3dda</text>
+  <text class="cp" x="74" y="487">Source: data/derived/C17/xi-0-6.json, sha256 d23112b39be3</text>
+  <text class="cp" x="74" y="501">Source: data/derived/C17/xi-0-8.json, sha256 4dd2793830c5</text>
+  <text class="cp" x="74" y="515">Source: data/derived/C17/xi-0-96.json, sha256 35433e4f17de</text>
+  <text class="cp" x="74" y="529">Source: data/derived/C17/xi-1-1.json, sha256 714728c3a192</text>
 </svg>

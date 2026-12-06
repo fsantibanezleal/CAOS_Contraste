@@ -344,6 +344,9 @@ peldano peldaño
 peldanos peldaños
 penalizacion penalización
 pequena pequeña
+# E13 ruling 14: "período" (the form of the Chilean regulatory texts the product cites), never "periodo"
+periodo período
+periodos períodos
 pequenas pequeñas
 pequeno pequeño
 pequenos pequeños

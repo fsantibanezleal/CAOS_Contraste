@@ -99,5 +99,5 @@ def rate_statement(name: str, regressor: str) -> dict[str, str]:
     return P.text(f"The NII of each year follows the variant's {kind} (the {rate_name_en(name)}): the C15 twelve-month margin less the engine's delta NII on "
                   "C15's book and curve, shifted in parallel by the mean change of that rate in the year from the jump-off, with C15's floors.",
                   f"El NII de cada año sigue la tasa de {'corto plazo' if regressor == 'prime_rate' else 'diez años'} de la variante (la {rate_name_es(name)}): "
-                  "el margen de doce meses de C15 menos el delta NII del motor sobre el libro y la curva de C15, desplazada en paralelo por el cambio medio de esa tasa "
+                  "el margen neto de intereses y reajustes de doce meses de C15 menos el delta NII del motor sobre el libro y la curva de C15, desplazada en paralelo por el cambio medio de esa tasa "
                   "en el año desde el punto de partida, con los pisos de C15.")

@@ -4,8 +4,7 @@
 // control). Every view names the deficiency the generator planted.
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang, type BiText } from '@fasl-work/caos-app-shell';
 import { UPlotChart } from '@fasl-work/caos-app-shell/chart';
-import { ChartOverTable } from '../c06/format';
-import { rowsMin } from '../c11/MarketCommon';
+import { ChartOverTable, barTight } from '../c06/format';
 import { Pending } from '../Pending';
 import { useCard } from '../c03/U6Shared';
 import { ViewFoot, deficiencyName } from './C13Common';
@@ -248,7 +247,8 @@ export function DetectionView({ sel }: { sel: C13Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin={rowsMin(bars.length)}
+          tight
+          chartMin={barTight(bars.length)}
           chart={
             <BarChart
               title={{ en: 'Replications flagged', es: 'Replicaciones marcadas' }}

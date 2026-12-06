@@ -2182,6 +2182,8 @@ export interface components {
         };
         /** @description Observed against predicted cumulative default by origination cohort and horizon (Aalen-Johansen when prepayment competes, Kaplan-Meier otherwise); a horizon not yet observed is null with its reason. */
         c06LifetimeBacktest: {
+            /** @description The rung of the ladder whose lifetime curve the rows back-test (C06 E13-R, R4 B46); absent in a document baked before 1.02.000. */
+            rung_id?: string;
             rows: {
                 /** @description The origination cohort of the row (for example `2018`), or `all` for the pooled originations. */
                 origination_cohort: string;
@@ -4034,6 +4036,21 @@ export interface components {
             /** @constant */
             n_years: 6;
         };
+        /** @description One entry of a rung's exceedance list. */
+        c10ExceedanceEntry: {
+            /** @description The exceedance probability, strictly between 0 and 1. */
+            probability: number;
+            /** @description The loss at that probability in the document's currency; null where the rung resolves no quantile (a leading null: the granularity adjustment is negative there, or the importance-sampling weights carry less mass than the probability) or where a sampled rung holds fewer than 30 scenarios at or beyond it (a trailing null, the count in the reason). */
+            loss: number | null;
+            /** @description Why the loss is null; required when the loss is null. */
+            reason?: string;
+        } & ({
+            /** @description Money in the `currency` of the enclosing block. */
+            loss?: number;
+        } | {
+            loss?: null;
+            reason: string;
+        });
         /** @description The two fits of the yearly series; n_years_used counts the fit-window years with a rate. */
         c10Fit: {
             n_years_used: number;
@@ -4234,7 +4251,7 @@ export interface components {
             irb_asset_class: "corporate" | "sovereign" | "bank" | "financial_institution" | "sme" | "hvcre" | "residential_mortgage" | "qrre" | "other_retail" | "retail_consumer";
             irb_reference: string;
         };
-        /** @description The loss distribution of a rung on a money grid; the three arrays have one length. */
+        /** @description The loss distribution of a rung on a money grid; the three arrays have one length. ``exceedance`` is optional (c10-outputs 2.1.0): the loss at thirteen fixed exceedance probabilities, read from the object the rung's VaR is read from, written by the bake that follows the minor step and required by the major step that follows the one re-bake of every case. */
         c10LossCurve: {
             /** @description ISO 4217 code of the money fields of this block. */
             currency: string;
@@ -4244,6 +4261,8 @@ export interface components {
             cdf: number[];
             /** @description The density (per unit of money) or the histogram density. */
             density: number[];
+            /** @description The loss at which the rung's distribution function reaches one minus each probability, for the thirteen probabilities 0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.002, 0.001, 0.0005, 0.0003, 0.0002, 0.0001 in that order; the losses at 0.01 and 0.001 are the VaR at 0.99 and 0.999 of the rung's measures. The entries are leading nulls, then losses, then trailing nulls, never a null between two losses (a producer check, JSON Schema cannot state it); a rung with no loss has no list. */
+            exceedance?: components["schemas"]["c10ExceedanceEntry"][];
         };
         /** @description EL, VaR, ES and EC at one level (dossier 04 H.1): EC = VaR - EL. VaR is not below EL and ES is not below VaR (a producer check, JSON Schema cannot compare fields). A rung that defines no ES (the granularity adjustment) has es null and the reason. */
         c10Measure: {
@@ -5348,7 +5367,7 @@ export interface components {
             /** @constant */
             model: "hw1f";
             /** @constant */
-            estimator: "exact AR(1) OLS on the shortest Treasury zero rate (Brigo et al., arXiv 0812.4210, equations 55 to 57)";
+            estimator: "exact AR(1) OLS on the 3-month Treasury zero rate, the proxy of the short rate (Brigo et al., arXiv 0812.4210, equations 55 to 57)";
             proxy_tenor_years: number;
             sample_start: string;
             sample_end: string;
@@ -5482,7 +5501,7 @@ export interface components {
         /** @description The HW1F calibration per backtest date with its sample window (which ends before the date), the counterparty curve, the GIRR parameters and the stated limits of the case. The calibration dates are unique and increasing. */
         c12Fit: {
             /** @description The estimator as the views print it, a bilingual text (c12-models 2.0.0); the English sentence alone in a document baked before 2.0.0. */
-            estimator: "exact AR(1) OLS on the shortest Treasury zero rate (Brigo et al., arXiv 0812.4210, equations 55 to 57)" | components["schemas"]["c12Label"];
+            estimator: "exact AR(1) OLS on the 3-month Treasury zero rate, the proxy of the short rate (Brigo et al., arXiv 0812.4210, equations 55 to 57)" | components["schemas"]["c12Label"];
             calibrations: components["schemas"]["c12Calibration"][];
             /** @constant */
             min_history_years: 3;
@@ -11169,11 +11188,11 @@ export interface components {
                 table: string;
             };
             /**
-             * @description The LDCE statistics are of losses of EUR 20,000 or more.
+             * @description The LDCE statistics are of losses of 20,000 EUR or more.
              * @constant
              */
             threshold_eur: 20000;
-            /** @description The median bank's frequency of losses of EUR 20,000 or more per year per EUR billion of consolidated assets. */
+            /** @description The median bank's frequency of losses of 20,000 EUR or more per year per EUR billion of consolidated assets. */
             frequency: {
                 /** @constant */
                 per_eur_bn_assets: 0.82;
@@ -11183,7 +11202,7 @@ export interface components {
                 iqr_high: 1.66;
                 statistic: string;
             };
-            /** @description Median across banks of each bank's percentile of the severity (losses of EUR 20,000 or more, Table ILD7), transcribed and locked: the four pairs, each once; the documents carry only the statistics the calibration uses, never a reproduction of the BCBS tables. */
+            /** @description Median across banks of each bank's percentile of the severity (losses of 20,000 EUR or more, Table ILD7), transcribed and locked: the four pairs, each once; the documents carry only the statistics the calibration uses, never a reproduction of the BCBS tables. */
             severity_percentiles: ({
                 p: number;
                 loss_eur: number;
@@ -11437,7 +11456,7 @@ export interface components {
              * @constant
              */
             currency: "EUR";
-            /** @description OPE25.7 Table 1, transcribed and locked: 12% to EUR 1bn, 15% from 1bn to 30bn, 18% above. */
+            /** @description OPE25.7 Table 1, transcribed and locked: 12% to 1bn EUR, 15% from 1bn to 30bn, 18% above. */
             buckets: components["schemas"]["c17BicBucket"][];
             /** @constant */
             loss_multiple: 15;
@@ -14581,7 +14600,7 @@ export interface components {
         };
         /**
          * Case manifest
-         * @description Catalog row case-manifest 2.0.0: one case (data/derived/manifests/<case>.json): its question, sources, artifacts, the contract-1 reports and what the case reads of other cases (depends_on).
+         * @description Catalog row case-manifest 2.2.0: one case (data/derived/manifests/<case>.json): its question, sources, artifacts, the contract-1 reports, the unit gate's verdict (contract.units, optional) and what the case reads of other cases (depends_on).
          */
         "common-case-manifest": {
             /** @constant */
@@ -14602,8 +14621,25 @@ export interface components {
             };
             default_variant: string;
             artifacts: components["schemas"]["common-artifact-entry"][];
-            /** @description The contract-1 report of each source the case read, keyed by source id. */
+            /** @description The contract-1 report of each source the case read, keyed by source id; the key units is the unit gate's verdict. */
             contract: {
+                /** @description The unit gate's verdict (CONTRACT 3, units-gate): the pairs of the written artifacts, and apart the verdicts of the windows whose target is withheld from publication and of the bake-only hooks, never a range, a minimum or a maximum of a series. Optional: a manifest baked before the gate has none. */
+                units?: {
+                    /** @description The artifacts with at least one pair judged by the unit gate (an artifact no pair matches is written, not checked). */
+                    files_checked: number;
+                    /** @description Every artifact the bake wrote through the gate's door, judged or not: a case judged through its hooks states files_checked 0 beside the files it wrote. */
+                    files_written: number;
+                    pairs_checked: number;
+                    /**
+                     * @description A blocking violation stops the bake before a byte is written, so a written artifact records none.
+                     * @constant
+                     */
+                    blocking: 0;
+                    advisories: components["schemas"]["unitAdvisory"][];
+                    withheld?: components["schemas"]["unitVerdict"];
+                    bake_only?: components["schemas"]["unitVerdict"];
+                };
+            } & {
                 [key: string]: components["schemas"]["common-contract-summary"];
             };
             /** @description The checked expectation of the case: [low, high] per named result. */
@@ -16178,6 +16214,19 @@ export interface components {
         text: {
             en: string;
             es: string;
+        };
+        unitAdvisory: {
+            /** @enum {unknown} */
+            class: "degenerate_constant_prediction" | "method_without_prediction" | "missing_prediction";
+            pair: string;
+            method: string | null;
+            file: string;
+        };
+        unitVerdict: {
+            pairs_checked: number;
+            /** @constant */
+            blocking: 0;
+            advisories: components["schemas"]["unitAdvisory"][];
         };
         /** @description The product version format X.XX.XXX. */
         version: string;

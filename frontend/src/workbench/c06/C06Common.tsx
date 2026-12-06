@@ -6,7 +6,7 @@ import { loadAllVariants, useArtifact } from '../../api/artifacts';
 import type { Finding, VariantArtifact } from '../../lib/contract.types';
 import { REPLAY, provenanceOf } from '../model';
 import { Pending } from '../Pending';
-import { ChartOverTable, axisScale, compactMoney, pct, segmentLabel } from './format';
+import { ChartOverTable, axisScale, compactMoney, pct, segmentLabel, barTight } from './format';
 import { columnScale } from './amounts';
 import { IdentitiesView, TestRowsCard } from './ValidationViews';
 import { truthStatusText } from '../c05/selection';
@@ -89,16 +89,21 @@ export function FindingsCard({ variant, head }: { variant: VariantArtifact; head
     >
       <FixtureNotice variant={variant} />
       {/* a notice the view must keep (a dataset card's sentence, a legal or synthetic label) sits in the card, so it counts as drawn view
-          and not as a band above the cards (gate G6, 60% on the App route) */}
-      {head}
+          and not as a band above the cards (gate G6, 60% on the App route); with findings it sits inside the stack, which fills the
+          card: beside it the stack lost its last lines under the card's edge */}
       {findings.length === 0 ? (
-        <p className="ct-note" data-state="unavailable">
-          {pick({ en: 'No finding is recorded in this variant.', es: 'Esta variante no registra hallazgos.' }, lang)}
-        </p>
+        <>
+          {head}
+          <p className="ct-note" data-state="unavailable">
+            {pick({ en: 'No finding is recorded in this variant.', es: 'Esta variante no registra hallazgos.' }, lang)}
+          </p>
+        </>
       ) : (
         <ChartOverTable
+          tight
+          head={head}
           // four severity bars need about 10 rem; the table of findings, the evidence a reader acts on, takes the rest (R3 c14 m1)
-          chartMin="10rem"
+          chartMin={barTight(order.length)}
           chart={
             // the findings by severity, so a short list still shows its weight at a glance (and the stage is drawn)
             <BarChart

@@ -1,4 +1,4 @@
-# Engine CCR API contract: `engine-ccr-api` 2.0.0
+# Engine CCR API contract: `engine-ccr-api` 2.1.3
 
 Owner: U9-S (unit sizing `plans/contraste/units/U9-sizing.md`, CAOS_MANAGE). Implemented by U9-E2 in `riskvalidation.ccr` (`hw1f.py`,
 `swaps.py`, `exposure.py`, `collateral.py`, `cva.py`) and `riskvalidation.validation.ccr` (repository CAOS_RiskValidation); called by the C12
@@ -224,6 +224,16 @@ a put on each coupon bond for a payer swaption and a call for a receiver swaptio
 in the invariant above), $`K_i`$ is the strike of each bond option, $`\mathrm{ZBO}`$ is `bond_option`, the root $`r^\ast`$ is found by Brent's method on
 $`[-10,10]`$ to $`10^{-12}`$, and the return is the Swaption in the money of the nominal.
 
+### `riskvalidation.ccr.hw1f.curve_functions`
+
+```python
+def curve_functions(zero_rates: np.ndarray, tenors: np.ndarray) -> tuple[Curve, Curve]: ...
+```
+
+- Units: `zero_rates` (K,) continuously compounded zero rates (decimals per year) at `tenors` (K,) in years (strictly increasing and positive); the result `(p0, forward)` is a pair of callables of a time `t` in years (an array or a scalar; the output has the shape of `t`): `p0(t) = P(0, t) = exp(-R(t) t)` the discount factor and `forward(t) = f(0, t) = R(t) + t R'(t)` the instantaneous forward rate.
+- Invariants: `R` is linear in the tenor with flat extrapolation beyond the first and last tenor (`irrbb.curves.zero_rates_at`), `f` is the forward of the same curve (`irrbb.simulation._forward_curve`), so `p0` and `forward` are those that `bond_price`, `swap_value` and `swaption_jamshidian` take as the initial curve. `ValueError("tenors must be strictly increasing and positive")` for tenors that do not increase or start at or below 0, and `ValueError` for `zero_rates` and `tenors` of different lengths. Source: `ccr/hw1f.py :: curve_functions`.
+- Golden (recomputed by calling the engine): `zero_rates = [0.02, 0.03]`, `tenors = [1, 5]`: `p0(1) = 0.9801987` (`exp(-0.02)`), `p0(3) = 0.9277435` (`R(3) = 0.025`), `p0(5) = 0.8607080` (`exp(-0.15)`), `p0(10) = 0.7408182` (flat extrapolation at 0.03); `forward(1) = 0.0225`, `forward(3) = 0.0325`, `forward(5) = 0.03`, `forward(10) = 0.03`; `p0(numpy.array([1.0, 3.0]))` is `[0.9801987, 0.9277435]`.
+
 ### `riskvalidation.ccr.hw1f.calibrate_ar1`
 
 ```python
@@ -323,6 +333,26 @@ def par_fixed_rate(maturity: float, frequency: int, p0: Callable, start: float =
 - Invariants: `(P(0, start) - P(0, maturity)) / (sum (1 / frequency) P(0, T_i))`; the value of a swap at that rate is 0.
 - Golden: flat continuous `0.03`, `start = 0`, `maturity = 1`, `frequency = 1` gives `(1 - e^{-0.03}) / e^{-0.03} = 0.030455` (recomputed).
 
+### `riskvalidation.ccr.swaps.reset_times`
+
+```python
+def reset_times(swap: Swap) -> np.ndarray: ...
+```
+
+- Units: the result (n,) the reset dates of the floating leg in years: the start and every fixed payment time but the last (`cash_flow_times(swap)[:-1]`), so a swap has as many resets as fixed payments.
+- Invariants: strictly increasing, the first is `swap.start`, all are before `swap.maturity`. Source: `ccr/swaps.py :: reset_times`.
+- Golden (recomputed by calling the engine): `start = 0`, `maturity = 2`, frequency 2 gives `[0.0, 0.5, 1.0, 1.5]` (payments `[0.5, 1.0, 1.5, 2.0]`); `start = 0.25`, `maturity = 1`, frequency 1 gives `[0.25]` (one payment, at 1.0).
+
+### `riskvalidation.ccr.swaps.simulation_grid`
+
+```python
+def simulation_grid(grid: np.ndarray, swaps: list[Swap]) -> np.ndarray: ...
+```
+
+- Units: `grid` (G,) exposure dates in years, nonnegative and strictly increasing; the result (G',) the union of `grid` and every reset date of every swap that is not after the last grid point (within `TIME_TOL = 1e-9`), sorted, with dates closer than `TIME_TOL` merged: the grid to simulate on, so that the fixing at the last reset is read from the same path that `swap_values_on_grid` values.
+- Invariants: contains every date of `grid` to within `TIME_TOL` (`1e-9` years: of two dates closer than that the merge keeps the first); strictly increasing; adds no date after `grid[-1]`; `ValueError("grid must be nonnegative and strictly increasing")` otherwise. Source: `ccr/swaps.py :: simulation_grid`.
+- Golden (recomputed by calling the engine): `grid = [0, 0.5, 1, 1.5, 2]` with the two swaps above gives `[0, 0.25, 0.5, 1, 1.5, 2]` (the reset `0.25` of the second swap is the only new date); `grid = [0, 1]` with the first swap gives `[0, 0.5, 1]`; `grid = [0.5, 0.5]` and `grid = [-0.1, 1]` raise `ValueError`.
+
 ### `riskvalidation.ccr.swaps.swap_values_on_grid`
 
 ```python
@@ -400,13 +430,14 @@ Equation (technical report, `12-ccr.tex`, subsubsection "Exposure measures"; the
 effective measures). The effective expected positive exposure is the time average of the running maximum over the first year:
 
 ```math
-\mathrm{EEPE}=\frac{\sum_{t_k\le\min(1,\,T_{\max})}\mathrm{EEE}_{t_k}\,\Delta t_k}{\sum_{t_k\le\min(1,\,T_{\max})}\Delta t_k}
+\mathrm{EEPE}=\frac{\sum_{t_k\le T_h}\mathrm{EEE}_{t_k}\,\Delta t_k}{\sum_{t_k\le T_h}\Delta t_k},\qquad \Delta t_k=t_k-t_{k-1},\ t_0=0
 ```
 
-with $`T_{\max}`$ the longest maturity; it is the weighted average of CRE53.13, whose denominator is the time the profile covers, and it equals the plain
-sum when the profile covers one year. Mapping: $`t_k`$ is `grid[k]`, $`\Delta t_k=t_k-t_{k-1}`$ with $`t_0=0`$, $`\mathrm{EEE}_{t_k}`$ is `eff_ee[k]`, the bound
-$`\min(1,T_{\max})`$ is the `horizon` (default 1) capped at the end of the profile, the denominator is the covered time of the invariant above, and the return
-is $`\mathrm{EEPE}`$.
+with $`T_h`$ the horizon of the average; it is the weighted average of CRE53.13, whose denominator is the time the profile covers, and it equals the plain
+sum when the profile covers one year. Mapping: $`t_k`$ is `grid[k]`, $`\mathrm{EEE}_{t_k}`$ is `eff_ee[k]`, $`T_h`$ is `horizon` (default 1), the
+denominator is the last grid point at or before the horizon (the covered time of the invariant above), and the return is $`\mathrm{EEPE}`$. The function
+has no cap at the longest maturity of the netting set: a grid that runs past the maturity of a set that matures within the horizon is averaged over the
+whole horizon, with the effective EE held at its running maximum.
 
 ### `riskvalidation.ccr.exposure.epe`
 
@@ -887,7 +918,7 @@ def pfe_exceedance_backtest(realised: np.ndarray, pfe_forecast: np.ndarray, quan
 - Light: green when `p_value` is at least 0.05, amber below 0.05, red below 0.01; `extras["thresholds"]`.
 - Golden: `N = 100`, `quantile = 0.95` and 5 exceedances give `statistic` 0 and green; 0 exceedances give a likelihood ratio of `-2 N ln(quantile)` = 10.2587 (recomputed) and red.
 
-Equation (technical report, `12-ccr.tex`, subsubsection "The exposure backtest"). The count of exceedances of the PFE forecast by the realised value is
+Equation (technical report, `12-ccr.tex`, subsection "Exposure and CVA by one-factor Hull-White simulation, with collateral, initial margin and wrong-way risk", subsubsection "The exposure backtest"). The count of exceedances of the PFE forecast by the realised value is
 tested by the Kupiec likelihood ratio of unconditional coverage, for $`N`$ dates, $`x`$ exceedances and expected rate $`p=1-q`$:
 
 ```math
@@ -909,7 +940,7 @@ def pit_exposure_backtest(realised: np.ndarray, simulated: np.ndarray, critical_
 - Light: when `critical_simulated` is `None` the function returns the `not_evaluated` light with the reason "no simulated critical values" in `notes` and `statistic`, `p_value` and `metric` all null (the iid table values are reported beside a simulated rule, never in its place, and no placeholder number stands in); otherwise: PIT of each realised value by `(i + 1) / (N_sim + 2)` with `1 / (N_sim + 2)` and `(N_sim + 1) / (N_sim + 2)` the tails (R5, Formenti et al. arXiv 1505.04593); `W^2 = -n - sum (2k - 1) / n [ln F(x_k) + ln(1 - F(x_{n+1-k}))]`; green below the simulated 5 percent critical value, amber between the 5 and 1 percent values, red above the 1 percent value; the critical values come from simulating the whole backtest under the model itself with the same dates and overlapping horizons (B5), the iid table values `1.248, 1.610, 1.933, 2.492, 3.880, 4.500, 6.000` (upper-tail probabilities 0.25, 0.15, 0.10, 0.05, 0.01, 0.005, 0.001) reported beside them; the effective sample size is stated.
 - Golden: PITs `(i + 1) / (n + 2)`-uniform give a small `W^2`; the iid table values above; the PITs of a realised path drawn from the model itself have the size of the nominal level, and a halved sigma has power (U9-E2 tests); with PITs `[0.25, 0.5, 0.75]`, `W^2 = 0.269431` (recomputed from the formula, tolerance 5e-7).
 
-Equation (technical report, `12-ccr.tex`, subsubsection "The exposure backtest"). For $`P`$ simulated values $`\hat r^{(1)}\lt \dots\lt \hat r^{(P)}`$ and a realised
+Equation (technical report, `12-ccr.tex`, subsection "Exposure and CVA by one-factor Hull-White simulation, with collateral, initial margin and wrong-way risk", subsubsection "The exposure backtest"). For $`P`$ simulated values $`\hat r^{(1)}\lt \dots\lt \hat r^{(P)}`$ and a realised
 value $`r`$, the probability integral transform and the Anderson-Darling distance of the $`n`$ transforms $`F(x_1),\dots,F(x_n)`$ ordered increasingly are
 
 ```math
@@ -922,6 +953,42 @@ is the `i`-th smallest simulated value of a row of `simulated`, $`r`$ is the ent
 and $`W^2`$ is `statistic`; the critical values compared with it come from `critical_simulated` (the simulated 5 and 1 percent values), and without them the
 function returns `not_evaluated`, as the `Light` line says. The page's `(i + 1) / (N_sim + 2)` with tails `1 / (N_sim + 2)` and `(N_sim + 1) / (N_sim + 2)`
 is the first expression, and its `W^2` the second.
+
+### `riskvalidation.validation.ccr.anderson_darling_w2`
+
+```python
+def anderson_darling_w2(pits: np.ndarray) -> float: ...
+```
+
+- Units: `pits` (N,) probability integral transforms strictly inside (0, 1); the result a dimensionless statistic.
+- Invariants: `W^2 = -n - sum_{k=1}^n (2k - 1) / n [ln F(x_k) + ln(1 - F(x_{n+1-k}))]` of the ordered PITs `x_k` (Anderson and Darling; Formenti et al., arXiv 1505.04593, equation 2) with `F(x) = x` the uniform CDF; the value does not depend on the order of the input; nonnegative. `ValueError("pits must lie strictly inside (0, 1)")` for a value at or outside 0 or 1. Source: `validation/ccr.py :: anderson_darling_w2`.
+- Golden (recomputed by calling the engine): `[0.1, 0.5, 0.9]` gives `0.2725528`; `[0.25, 0.5, 0.75]` gives `0.2694308`; the 100 PITs `k / 101`, `k = 1..100`, give `0.0292126`; `[0.0, 0.5]` raises `ValueError`.
+
+Equation (technical report, `12-ccr.tex`, subsection "Exposure and CVA by one-factor Hull-White simulation, with collateral, initial margin and wrong-way risk", subsubsection "The exposure backtest"; the second expression of the numbered equation of the probability integral transform and the Anderson-Darling distance, which this page shows in the part each function implements). The Anderson-Darling distance of the $`n`$ transforms $`F(x_1),\dots,F(x_n)`$ ordered increasingly is
+
+```math
+W^2=-n-\sum_{k=1}^{n}\frac{2k-1}{n}\Big[\ln F(x_k)+\ln\big(1-F(x_{n+1-k})\big)\Big]
+```
+
+If the model matches the realised values the transforms are uniform. Mapping: the entries of `pits` are the transforms $`F(x_k)`$ themselves (the Invariants line writes the ordered values as $`x_k`$ with $`F(x)=x`$), so $`F(x_k)`$ is the $`k`$-th smallest entry of `pits`, $`n`$ is `len(pits)` and $`W^2`$ is the return; a transform at 0 or 1 makes a logarithm undefined, which is the refusal "pits must lie strictly inside (0, 1)". The sum does not depend on the order of the input because the function sorts it. The golden for `[0.25, 0.5, 0.75]` is the equation at the stated inputs ($`n=3`$).
+
+### `riskvalidation.validation.ccr.pit_from_simulated`
+
+```python
+def pit_from_simulated(realised: np.ndarray, simulated: np.ndarray) -> np.ndarray: ...
+```
+
+- Units: `realised` (N,) money and `simulated` (N, P) the simulated sample of each realised value (one row per value); the result (N,) in (0, 1).
+- Invariants: `PIT = (i + 1) / (P + 2)` with `i` the number of simulated values strictly below the realised one, so `1 / (P + 2)` below the whole sample and `(P + 1) / (P + 2)` above it: never 0 or 1, so `anderson_darling_w2` accepts it (Formenti et al., arXiv 1505.04593; the page's addendum R5). `ValueError("simulated must have one row per realised value (N), got M")` for a row count that differs. Source: `validation/ccr.py :: pit_from_simulated`.
+- Golden (recomputed by calling the engine): four identical simulated rows `[1, 2, 3, 4]` (`P = 4`) and `realised = [0.5, 2.5, 4.5, 2.0]` give `[1/6, 1/2, 5/6, 1/3]`, that is `[0.1666667, 0.5, 0.8333333, 0.3333333]` (strictly-below counts `0, 2, 4, 1`); two realised values against four rows raise `ValueError`.
+
+Equation (technical report, `12-ccr.tex`, subsection "Exposure and CVA by one-factor Hull-White simulation, with collateral, initial margin and wrong-way risk", subsubsection "The exposure backtest"; the first expression of the numbered equation of the probability integral transform and the Anderson-Darling distance). For $`P`$ simulated values $`\hat r^{(1)}\lt \dots\lt \hat r^{(P)}`$ and a realised value $`r`$, the probability integral transform is
+
+```math
+F(r)=\begin{cases}\frac{1}{P+2},&r\lt \hat r^{(1)}\\[2pt]\frac{i+1}{P+2},&\hat r^{(i)}\lt r\lt \hat r^{(i+1)}\\[2pt]\frac{P+1}{P+2},&r\gt \hat r^{(P)}\end{cases}
+```
+
+Mapping: $`P`$ is the number of columns of `simulated`, $`\hat r^{(i)}`$ is the $`i`$-th smallest entry of a row of `simulated`, $`r`$ is the entry of `realised` for that row and $`F(r)`$ is the entry of the result; the engine counts the simulated values strictly below $`r`$ and writes the three cases as one, $`(i+1)/(P+2)`$ with $`i`$ that count, which is `PIT` of the Invariants line. The report states the three cases for $`r`$ strictly between order statistics; the fourth value of the golden, a realised value equal to the second simulated value, is the engine's strict count and is not one of the report's cases. The other three goldens, $`1/6`$, $`1/2`$ and $`5/6`$, are the cases below the sample, between two values and above the sample at the stated inputs ($`P=4`$).
 
 ### `riskvalidation.validation.ccr.CriticalValues`
 
@@ -954,7 +1021,7 @@ def effective_sample_size(pits: np.ndarray, max_lag: int | None = None) -> float
 - Invariants: with `z_i = Phi^{-1}(PIT_i)` and `rho_k` the sample autocorrelation of `z`, `ESS = n / (1 + 2 sum_{k=1}^{L} (1 - k / (L + 1)) rho_k)` (Bartlett weights, `L = max_lag`, default the integer part of `n ** (1/3)`), clipped to `[1, n]`; non-overlapping (uncorrelated) PITs give about `n`; fully overlapping horizons give less; the value is stated in the document (`effective_sample_size` of each horizon). A convention of this contract (UNVERIFIED as a backtesting standard).
 - Golden: `z = [1, 0, -1, 0]` has `rho_1 = 0` and with `max_lag = 1` gives `ESS = 4` (arithmetic).
 
-Equation (technical report, `12-ccr.tex`, subsubsection "The exposure backtest"). The effective sample size of the transforms is computed from
+Equation (technical report, `12-ccr.tex`, subsection "Exposure and CVA by one-factor Hull-White simulation, with collateral, initial margin and wrong-way risk", subsubsection "The exposure backtest"). The effective sample size of the transforms is computed from
 $`z_i=\Phi^{-1}(\mathrm{PIT}_i)`$ and its autocorrelations $`\rho_k`$ with Bartlett weights, a convention of the contract and not a backtesting standard:
 
 ```math

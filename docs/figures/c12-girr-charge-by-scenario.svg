@@ -84,6 +84,6 @@
   <text class="lb lg" x="251" y="406">Medium correlation</text>
   <rect class="fs2" x="391.8" y="398" width="22" height="9"/>
   <text class="lb lg" x="419.8" y="406">High correlation</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C12/single-swap.json, sha256 f5ef78440d67</text>
-  <text class="cp" x="74" y="457">Source: data/derived/C12/netting-set.json, sha256 1b6c5e4e50eb</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C12/single-swap.json, sha256 5e147020c068</text>
+  <text class="cp" x="74" y="457">Source: data/derived/C12/netting-set.json, sha256 f310d252f53f</text>
 </svg>

@@ -63,7 +63,7 @@ weights of evidence, imputation, scaling, rule extraction and every hyperparamet
 hyperparameters by repeated stratified five-fold cross-validation (two repeats) inside it, with seed 42. No resampling is applied
 before calibration is measured, because undersampling, oversampling and synthetic minority methods produced strongly
 miscalibrated risk models without a higher AUC \citep{credit-scoring:goorbergh2022}. For C03 the split is out of time by approval
-fiscal year. The tests that judge every method are those of the validation engine \texttt{riskvalidation} 1.1.0, called from the
+fiscal year. The tests that judge every method are those of the validation engine \texttt{riskvalidation} \enginerelease{}, called from the
 data pipeline of Contraste (release \docversion{}).
 
 % ---------------------------------------------------------------------------------------------------------------------
@@ -129,7 +129,7 @@ iterations costs $O(Nk^2)$ per iteration, with at most 100 iterations. Scoring a
 split lists. The implementation is the module \texttt{pipeline/model/scorecard.py} of the data pipeline (\texttt{fit\_scorecard},
 \texttt{Scorecard.points}, \texttt{table\_points}), on \texttt{optbinning} 1.0.0 and \texttt{statsmodels} 0.15.0, and the tests that
 judge it are the functions \texttt{disc\_auc}, \texttt{disc\_delong}, \texttt{disc\_ks}, \texttt{pd\_hosmer\_lemeshow},
-\texttt{pd\_spiegelhalter}, \texttt{pd\_brier}, \texttt{pd\_ece} and \texttt{stability\_psi} of \texttt{riskvalidation} 1.1.0.
+\texttt{pd\_spiegelhalter}, \texttt{pd\_brier}, \texttt{pd\_ece} and \texttt{stability\_psi} of \texttt{riskvalidation} \enginerelease{}.
 
 \input{tables/credit-scoring-fit}
 

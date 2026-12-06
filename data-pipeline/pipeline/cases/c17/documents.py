@@ -32,7 +32,7 @@ def es_num(x: float, spec: str) -> str:
     """A number in a Spanish sentence: the decimal comma (the gate's G11 and the Spanish UI write 0,96, not 0.96), and a percent with
     the no-break space before its sign (86,9\u00a0%, the shell's es-CL form; U16-F9c)."""
     out = format(x, spec).replace(".", ",")
-    return out[:-1] + "\u00a0%" if out.endswith("%") else out
+    return out[:-1] + " %" if out.endswith("%") else out
 
 
 def sig2(x: float, lang: str) -> str:
@@ -238,22 +238,22 @@ def _findings(v: Variant, cells: dict[str, dict[str, Any]], truth: float, orc_me
     out: list[dict[str, Any]] = []
     s5, s10 = cells["y5-h10000"]["lda_splice"], cells["y10-h20000"]["lda_splice"]
     out.append({"id": "F-1", "severity": "S2", "status": "open", "evidence": ev("lda-splice", "y5-h10000") or ["design:replications"],
-                "title": T(f"At tail index {v.tail_index:g} with 5 years of data and threshold EUR 10,000 the splice LDA capital has an interquartile range of "
-                           f"{s5['iqr_over_truth']:.0%} of the true 99.9 percent quantile (10 years, threshold EUR 20,000: {s10['iqr_over_truth']:.0%}).",
-                           f"Con índice de cola {es_num(v.tail_index, 'g')}, 5 años de datos y umbral de EUR 10.000 el capital LDA con empalme tiene un rango intercuartil de "
-                           f"{tx.percent(s5['iqr_over_truth'], 0, lang='es')} del cuantil 99,9 por ciento verdadero (10 años, umbral de EUR 20.000: "
+                "title": T(f"At tail index {v.tail_index:g} with 5 years of data and threshold 10,000 EUR the splice LDA capital has an interquartile range of "
+                           f"{tx.percent(s5['iqr_over_truth'], 0, lang='en')} of the true 99.9 percent quantile (10 years, threshold 20,000 EUR: {tx.percent(s10['iqr_over_truth'], 0, lang='en')}).",
+                           f"Con índice de cola {es_num(v.tail_index, 'g')}, 5 años de datos y umbral de 10.000 EUR el capital LDA con empalme tiene un rango intercuartil de "
+                           f"{tx.percent(s5['iqr_over_truth'], 0, lang='es')} del cuantil 99,9 por ciento verdadero (10 años, umbral de 20.000 EUR: "
                            f"{tx.percent(s10['iqr_over_truth'], 0, lang='es')}).")})
     a, b = cells["y10-h20000"]["lda_lognormal"], cells["y10-h20000"]["lda_lognormal_truncated"]
     out.append({"id": "F-2", "severity": "S3", "status": "open",
                 "evidence": ev("lda-lognormal", "y10-h20000") + ev("lda-lognormal-truncated", "y10-h20000") or ["design:replications"],
                 "title": T(f"Ignoring the collection threshold gives a median capital of {sig2(a['ratio_to_truth']['median'], 'en')} times the truth; "
-                           f"modelling the truncation gives {sig2(b['ratio_to_truth']['median'], 'en')} (10 years, threshold EUR 20,000).",
+                           f"modelling the truncation gives {sig2(b['ratio_to_truth']['median'], 'en')} (10 years, threshold 20,000 EUR).",
                            f"Ignorar el umbral de recolección da un capital mediano de {sig2(a['ratio_to_truth']['median'], 'es')} veces la verdad; "
-                           f"modelar el truncamiento da {sig2(b['ratio_to_truth']['median'], 'es')} (10 años, umbral de EUR 20.000).")})
+                           f"modelar el truncamiento da {sig2(b['ratio_to_truth']['median'], 'es')} (10 años, umbral de 20.000 EUR).")})
     out.append({"id": "F-3", "severity": "S3", "status": "open", "evidence": ["design:sma-not-calibrated-to-the-999-quantile"],
-                "title": T(f"The SMA operational risk capital is {orc_median / truth:.1%} of the true 99.9 percent quantile at tail index {v.tail_index:g}; "
+                "title": T(f"The SMA operational risk capital is {tx.percent(orc_median / truth, 1, lang='en')} of the true 99.9 percent quantile at tail index {v.tail_index:g}; "
                            "it depends on the losses only through the 10-year average and the BIC.",
-                           f"El capital por riesgo operacional del SMA es {es_num(orc_median / truth, '.1%')} del cuantil 99,9 por ciento verdadero con índice de cola "
+                           f"El capital por riesgo operacional del SMA es {tx.percent(orc_median / truth, 1, lang='es')} del cuantil 99,9 por ciento verdadero con índice de cola "
                            f"{es_num(v.tail_index, 'g')}; depende de las pérdidas solo por el promedio de 10 años y el BIC.")})
     caps = [{"lda_splice": c["lda_splice"], **{k: c[k]["summary"] for k, _ in S3_RUNGS}} for c in cells.values()]
     lines_en, lines_es, refs = [], [], []
@@ -342,7 +342,7 @@ def variant_document(v: Variant, truth: Truth, bank: dict[str, Any], cells: list
         "calibration": {"targets": P.LDCE_TARGETS,
                         "fit": {"tail_index": v.tail_index, "scale_eur": v.scale_eur, "fitted_quantiles_eur": list(v.fitted_quantiles_eur),
                                 "max_abs_log_error": v.max_abs_log_error,
-                                "method": "least squares on the log excess quantiles over EUR 20,000, scale only (the tail index is the variant's)"}},
+                                "method": "least squares on the log excess quantiles over 20,000 EUR, scale only (the tail index is the variant's)"}},
         "bank": bank_block(bank), "cells": out_cells, "exceedance": truth.exceedance_block, "sma_response": response["block"],
         "scenario_influence": scenario["block"],
     }

@@ -192,5 +192,5 @@
   <text class="lb lg" x="436.8" y="406">Flattener</text>
   <line class="ls4" stroke-width="2" stroke-dasharray="12 4" x1="518.2" y1="402" x2="540.2" y2="402"/>
   <text class="lb lg" x="546.2" y="406">Short down</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C14/vd-2022-q2.json, sha256 5c2b4f70d9b2</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C14/vd-2022-q2.json, sha256 8cdd632ffa05</text>
 </svg>

@@ -91,5 +91,5 @@
   <text class="lb lg" x="102" y="406">P1 Scorecard, deciles</text>
   <line class="rf" x1="262.6" y1="402" x2="284.6" y2="402"/>
   <text class="lb lg" x="290.6" y="406">Perfect calibration</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C03/fy2006-07.json, sha256 ff42238e5776</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C03/fy2006-07.json, sha256 472f717ad943</text>
 </svg>

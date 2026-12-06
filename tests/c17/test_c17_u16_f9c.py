@@ -2,6 +2,7 @@
 write a percent with the no-break space before the sign (ADR-0017, the shell's es-CL form)."""
 from __future__ import annotations
 
+import re
 from types import SimpleNamespace
 
 from pipeline.cases.c17.documents import _findings, s3_overall
@@ -31,13 +32,16 @@ def _titles() -> dict[str, dict[str, str]]:
 def test_the_threshold_names_its_currency() -> None:
     t = _titles()
     for fid in ("F-1", "F-2"):
-        assert "threshold EUR 20,000" in t[fid]["en"], t[fid]["en"]
-        assert "umbral de EUR 20.000" in t[fid]["es"], t[fid]["es"]
-        assert "threshold 20,000" not in t[fid]["en"]
+        # a money amount is the number then its currency code (1.02.000); a threshold without its currency is still a defect
+        assert "threshold 20,000 EUR" in t[fid]["en"], t[fid]["en"]
+        assert "umbral de 20.000 EUR" in t[fid]["es"], t[fid]["es"]
+        assert re.findall(r"threshold [0-9][0-9,]*(?![0-9,])(?! EUR)", t[fid]["en"]) == [], t[fid]["en"]
+        assert re.findall(r"umbral de [0-9][0-9.]*(?![0-9.])(?! EUR)", t[fid]["es"]) == [], t[fid]["es"]
 
 
 def test_a_spanish_percent_has_its_no_break_space() -> None:
     t = _titles()
     assert f"274{NBSP}%" in t["F-1"]["es"] and f"198{NBSP}%" in t["F-1"]["es"]
     assert f"86,9{NBSP}%" in t["F-3"]["es"]
-    assert "274%" in t["F-1"]["en"]
+    # and the English percent has it too: one form in both languages, the shell's (1.02.000)
+    assert f"274{NBSP}%" in t["F-1"]["en"] and "274%" not in t["F-1"]["en"]

@@ -5,8 +5,7 @@
 // desk at 5, 10, 20 and 40 days, and the hypothesis of the plan is shown with its measured number and its verdict, whichever it is.
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang } from '@fasl-work/caos-app-shell';
 import { UPlotChart } from '@fasl-work/caos-app-shell/chart';
-import { ChartOverTable } from '../c06/format';
-import { rowsMin } from '../c11/MarketCommon';
+import { ChartOverTable, barTight } from '../c06/format';
 import { Pending } from '../Pending';
 import { useCard, type Bi } from '../c03/U6Shared';
 import { ViewFoot, deficiencyName } from './C13Common';
@@ -89,7 +88,8 @@ export function ComplementView({ sel }: { sel: C13Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin={rowsMin(bars.length)}
+          tight
+          chartMin={barTight(bars.length)}
           chart={
             <BarChart
               title={{ en: 'Replications flagged', es: 'Replicaciones marcadas' }}
@@ -187,16 +187,19 @@ export function LagLadderView({ sel }: { sel: C13Sel | null }) {
     return (
       <ViewsRow>
         <PlotCard fill title={{ en: `Lag ladder, ${name.en}`, es: `Escalera de rezagos, ${name.es}` }} {...card}>
-          <p className="ct-note" data-state="unavailable">
-            {pick(
-              {
-                en: 'The lag ladder runs on the stale-volatility desk only: pick that variant to see how fast the complement and the regulatory PLA lose or gain power as the model lags the true volatility.',
-                es: 'La escalera de rezagos corre solo sobre la mesa con volatilidad desactualizada: elija esa variante para ver con qué rapidez el complemento y el PLA regulatorio ganan o pierden potencia a medida que el modelo rezaga la volatilidad verdadera.',
-              },
-              lang,
-            )}
-          </p>
-          <ViewFoot o={o} />
+          {/* a body that holds a data-caos-flow box grows with its content on a phone; two notes with no box were cut at the card's edge (the walk of 2026-12-03, 390 x 844 in Spanish) */}
+          <div className="ct-scroll" data-caos-flow="">
+            <p className="ct-note" data-state="unavailable">
+              {pick(
+                {
+                  en: 'The lag ladder runs on the stale-volatility desk only: pick that variant to see how fast the complement and the regulatory PLA lose or gain power as the model lags the true volatility.',
+                  es: 'La escalera de rezagos corre solo sobre la mesa con volatilidad desactualizada: elija esa variante para ver con qué rapidez el complemento y el PLA regulatorio ganan o pierden potencia a medida que el modelo rezaga la volatilidad verdadera.',
+                },
+                lang,
+              )}
+            </p>
+            <ViewFoot o={o} />
+          </div>
         </PlotCard>
       </ViewsRow>
     );

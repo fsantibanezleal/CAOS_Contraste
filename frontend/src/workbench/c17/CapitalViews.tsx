@@ -4,7 +4,7 @@
 // carries. A rung the bake did not evaluate shows its reason and no bar; the mean-corrected SLA keeps its UNVERIFIED label
 // wherever it is named.
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang, type BiText } from '@fasl-work/caos-app-shell';
-import { ChartOverTable, axisScale } from '../c06/format';
+import { ChartOverTable, axisScale, barTight } from '../c06/format';
 import { useCard } from '../c03/U6Shared';
 import { Pending } from '../Pending';
 import { KeyTable } from './KeyTable';
@@ -93,7 +93,8 @@ export function ByMethodView({ sel }: { sel: C17Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin={`${data.length * 2.5 + 3}rem`}
+          tight
+          chartMin={barTight(data.length)}
           chart={
             <BarChart
               title={{ en: `Median capital by method against the true quantile, ${label.en}`, es: `Capital mediano por método contra el cuantil verdadero, ${label.es}` }}
@@ -192,7 +193,8 @@ export function ByYearsView({ sel }: { sel: C17Sel | null }) {
       >
         <div className="ct-c17-tall">
         <ChartOverTable
-          chartMin={`${data.length * 1.4 + 5}rem`}
+          tight
+          chartMin={barTight(data.length)}
           chart={
             <BarChart
               title={{ en: `Median capital of ${inSentence(rung.en)} by cell, against the true quantile`, es: `Capital mediano de ${inSentence(rung.es)} por celda, contra el cuantil verdadero` }}
@@ -272,7 +274,8 @@ export function ScenarioView({ sel }: { sel: C17Sel | null }) {
         }}
       >
         <ChartOverTable
-          chartMin={`${data.length * 2.5 + 3}rem`}
+          tight
+          chartMin={barTight(data.length)}
           chart={<BarChart title={{ en: 'Influence of each scenario on the 99.9 percent capital', es: 'Influencia de cada escenario en el capital al 99,9 por ciento' }} height="fill" orientation="horizontal" data={data} axis={{ label: { en: 'Influence on the capital', es: 'Influencia en el capital' }, format: { percent: true, decimals: 0 } }} />}
         >
           <KeyTable

@@ -180,7 +180,8 @@ export function C11ContextView({ sel }: { sel: C11Sel | null }) {
           {h.others.map((x) => (
             <Fragment key={x.name}>
               <dt>{pick(text(HYPERPARAMETER_TEXT, x.name), lang)}</dt>
-              <dd>{`${formatNumber(x.value, lang, { digits: 4 })} ${pick(unitFor(x.unit, x.value), lang)}`}</dd>
+              {/* a dimensionless hyper-parameter (learning rate, weight decay) carries no unit text: "0.02", never "0.02 1" (capture pass 1.01.001) */}
+              <dd>{[formatNumber(x.value, lang, { digits: 4 }), x.unit === '' || x.unit === '1' ? '' : pick(unitFor(x.unit, x.value), lang)].filter(Boolean).join(' ')}</dd>
             </Fragment>
           ))}
         </dl>

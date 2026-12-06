@@ -14,10 +14,11 @@ import { LiveReadout, useCard } from '../c03/U6Shared';
 import { Marked } from './Marked';
 import { BreakingCode } from '../c22/codeBreaks';
 import { FindingsEvidenceCard } from './FindingsEvidence';
-import { LabelledOverTable, barMin, f3, int, pc, pc1 } from '../c20/U14Common';
+import { LabelledOverTable, f3, int, pc, pc1 } from '../c20/U14Common';
 import { BASIS_TEXT, CONTROL_TEXT, FIELD_TEXT, attributeFor, contrastFor, fitOf, groupBi, outputsOf, text, type C21Legal, type C21Outputs, type C21Sel } from './selection';
 import { es, treatmentName } from './localise';
 import { markRefs } from '../../lib/refs';
+import { barTight } from '../c06/format';
 
 /** The short label every C21 view says before its content. */
 
@@ -129,8 +130,9 @@ export function C21VariantsTable({ variants, onPick, current, field }: { variant
       }}
     >
       <LabelledOverTable
+        tight
         head={<NoLegalClaim legal={legal} />}
-        chartMin={barMin(Math.max(1, lowest.length))}
+        chartMin={barTight(Math.max(1, lowest.length))}
         chart={
           lowest.length === 0 ? (
             <p className="caos-pending" data-state="unavailable">{pick({ en: 'Not available: no year pair carries a group rate.', es: 'No disponible: ningún par de años trae una tasa de grupo.' }, lang)}</p>

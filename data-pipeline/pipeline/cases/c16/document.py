@@ -49,7 +49,7 @@ def sensitivities(vid: str, report: Report, conv: dict, fit: scenarios.FastRun) 
     of the conventions (05 E.5 rung 4); null with its reason where the variant has no daily path."""
     if vid == "lcr-standard":
         why = txt("The LCR defines a 30-day aggregate ratio and no daily path, so there is no survival period to put against this grid.",
-                  "El LCR define una razón agregada a 30 días sin trayectoria diaria: no hay periodo de supervivencia para esta grilla.")
+                  "El LCR define una razón agregada a 30 días sin trayectoria diaria: no hay período de supervivencia para esta grilla.")
         return {"uninsured_share": None, "uninsured_share_reason": why, "htm_loss": None, "htm_loss_reason": why}
     shares = conv["uninsured_share_grid"]["values"]
     mults = conv["htm_loss_multiple_grid"]["values"]
@@ -76,7 +76,7 @@ def time_point(vid: str, rep: Report, conv: dict, fit: scenarios.FastRun) -> dic
 def model_summary(ev: str, rung: str = "behavioural-ladder", details: bool = False) -> dict[str, Any]:
     m = {"id": "liquidity-ladder", "family": "liquidity", "rung": rung,
          "title": txt("Liquidity ladder: run-off curves, counterbalancing capacity, net liquidity position and survival period",
-                      "Escalera de liquidez: curvas de salida, capacidad de contrapeso, posición neta de liquidez y periodo de supervivencia"),
+                      "Escalera de liquidez: curvas de salida, capacidad de contrapeso, posición neta de liquidez y período de supervivencia"),
          "short_title": txt("Liquidity ladder", "Escalera de liquidez"), "engine": "riskvalidation", "engine_version": ev, "licence": "MIT",
          "calibration": None, "parameters": {}, "checkpoint_sha256": None}
     if details:
@@ -93,7 +93,7 @@ OTHER_FINDING_NAMES: dict[str, tuple[str, str]] = {
     "liq.list_compounding_golden": ("The LiST compounding example", "El ejemplo de composición de LiST"),
     "liq.cbc_haircut_rules": ("The CBC haircut rules", "Las reglas de recorte del CBC"),
     "liq.uninsured_share_sensitivity": ("The sensitivity to the uninsured share", "La sensibilidad a la parte no asegurada"),
-    "liq.survival_monotone_in_severity": ("The survival period against the severity", "El periodo de supervivencia frente a la severidad"),
+    "liq.survival_monotone_in_severity": ("The survival period against the severity", "El período de supervivencia frente a la severidad"),
     "liq.runoff_vs_generator_truth": ("The run-off against the generator truth", "La salida de depósitos contra la verdad del generador"),
 }
 
@@ -161,10 +161,10 @@ def scenario_document(vid: str, report: Report, earlier: list[Report], sh: Share
     data = {"call_reports": [{"report_date": vd, "source": FDIC_SOURCE.format(date=vd), "fields": DATA_FIELDS},
                              *({"report_date": r.report_date, "source": FDIC_SOURCE.format(date=r.report_date), "fields": TIME_FIELDS} for r in earlier)],
             "data_cutoff": vd, "read_up_to_valuation_date": True,
-            "rule": txt("No call report dated after the valuation date is read.", "No se lee ningún reporte de llamada posterior a la fecha de valoración.")}
+            "rule": txt("No call report dated after the valuation date is read.", "No se lee ningún Call Report (informe consolidado de situación y resultados) posterior a la fecha de valoración.")}
     reasons = {"path": txt("The LCR is a 30-day aggregate ratio: its formula gives no daily path, so no ladder, survival period or cliff is stated.",
                            "El LCR es una razón agregada a 30 días: su fórmula no da trayectoria diaria, así que no se declara escalera, "
-                           "periodo de supervivencia ni acantilado."),
+                           "período de supervivencia ni acantilado."),
                "lcr": txt("This variant runs the run-off ladder, not the LCR formula.", "Esta variante corre la escalera de salidas, no la fórmula del LCR."),
                "htm": txt("Only the HTM variant takes the held-to-maturity book at fair value.", "Solo la variante HTM toma el libro mantenido hasta el vencimiento a valor razonable.")}
     o = {"kind": "scenario", "valuation_date": vd, "currency": "USD", "units": UNITS, "bank": BANK,
@@ -214,7 +214,7 @@ def scenario_document(vid: str, report: Report, earlier: list[Report], sh: Share
             findings.append(finding(f"F-liq-{tid.split('.')[-1].replace('_', '-')}", "S2" if red else "S3", [tid],
                                     f"{name_en} is {'red' if red else 'amber'} in this variant",
                                     f"{name_es} está en {'rojo' if red else 'ámbar'} en esta variante"))
-    impact = {"lcr": {"value": lcr["ratio"], "unit": "ratio", "label": txt("LCR, a Basel formula on call-report aggregates", "LCR, una fórmula de Basilea sobre agregados del reporte de llamada")}
+    impact = {"lcr": {"value": lcr["ratio"], "unit": "ratio", "label": txt("LCR, a Basel formula on call-report aggregates", "LCR, una fórmula de Basilea sobre agregados del Call Report")}
               if lcr else {"value": None, "unit": "ratio", "label": txt("No LCR in this variant", "Sin LCR en esta variante")},
               "survival_days": _impact_survival(p.survival if p else None, h)}
     return {"outputs": o, "tests": tests, "impact": impact, "findings": findings, "path": p}

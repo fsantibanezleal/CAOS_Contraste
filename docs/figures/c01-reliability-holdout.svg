@@ -107,5 +107,5 @@
   <text class="lb lg" x="231.2" y="406">P3 EBM</text>
   <line class="rf" x1="292.8" y1="402" x2="314.8" y2="402"/>
   <text class="lb lg" x="320.8" y="406">Perfect calibration</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C01/holdout.json, sha256 605d721917b8</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C01/holdout.json, sha256 bc27ea2c75ba</text>
 </svg>

@@ -29,3 +29,4 @@ frontend/src/pages/Benchmark.tsx :: benchmark  # owned by U16-F12p: write "refer
 frontend/src/pages/Introduction.tsx :: benchmark  # owned by U16-F12p: write "referencia comparativa" (line 172)
 data-pipeline/pipeline/core/readiness.py :: benchmark  # owned by the integrator: the Spanish of T_NO_RUNG is mirrored by the catalog row c01-pd-rung (docs/contracts/catalog.md#missing-data-states, row c01-pd-rung, tests/test_readiness.py reads it), a shared row; write "responde el peldaño de referencia comparativa (P0)" in both in one change
 frontend/src/workbench/ModelViews.tsx :: Prior  # the TabPFN weights' licence as published, "Prior Labs License v1.1": a program's name
+data/derived/C22/leakage.json :: test  # the quotation of Demler, Pencina and D'Agostino kept in English inside the Spanish note of the golden value ("... for the DeLong test"), followed in the same note by its Spanish (R4 P11): a citation, right as written

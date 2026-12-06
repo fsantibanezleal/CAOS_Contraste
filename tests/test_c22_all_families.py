@@ -210,7 +210,9 @@ def test_the_power_of_each_study_is_above_its_size(variants):
 
 
 def test_findings_and_impact_of_the_new_variant_cite_their_rates(variants):
-    keys = {f"rate:{s['key']}" for s in variants["other-families"]["outputs"]["simulations"]}
+    from pipeline.core.manifest import _rate_keys
+
+    keys = _rate_keys(variants["other-families"]["outputs"])
     for f in variants["other-families"]["findings"]:
         assert f["evidence"] and all(e in keys for e in f["evidence"]), f["id"]
     assert all(k.startswith("other_") for k in variants["other-families"]["impact"])
