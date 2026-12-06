@@ -136,6 +136,8 @@ export const TEST_NAMES: Record<string, BiText> = {
   'rating.momentum': { en: 'Momentum hazard', es: 'Intensidad del impulso' },
   'rating.mwb': { en: 'ECB migration bandwidth', es: 'Ancho de banda de migración del BCE' },
   'rating.time_homogeneity': { en: 'Time homogeneity', es: 'Homogeneidad temporal' },
+  'sequential.e_backtest_es': { en: 'E-backtest of the ES (Wang, Wang and Ziegel)', es: 'Prueba retrospectiva-e de la ES (Wang, Wang y Ziegel)' },
+  'sequential.e_backtest_var': { en: 'E-backtest of the VaR (Wang, Wang and Ziegel)', es: 'Prueba retrospectiva-e del VaR (Wang, Wang y Ziegel)' },
   'stability.chi2': { en: 'Chi-square test of homogeneity', es: 'Prueba chi-cuadrado de homogeneidad' },
   'stability.csi': { en: 'CSI of each input', es: 'CSI de cada variable' },
   'stability.ks': { en: 'Two-sample Kolmogorov-Smirnov test', es: 'Prueba de Kolmogorov-Smirnov de dos muestras' },

@@ -1,5 +1,5 @@
 // The run-time descriptors of the C11 documents (outputs of a window variant, and the fit of the models artifact), one
-// key per key of the c11-outputs 3.0.0 and c11-models 1.0.0 schemas; contract.test.ts reads every committed document and the
+// key per key of the c11-outputs 4.0.0 and c11-models 1.0.0 schemas; contract.test.ts reads every committed document and the
 // schema files against them in both directions. `satisfies` ties the keys to the generated types, so a key added to a
 // schema and not here fails `tsc`. Kept beside the instrument that reads them; contract.types.ts composes the variant
 // and models descriptors from these (`variantKind`, `modelsKind`), the integrator's lines for the case.
@@ -121,6 +121,45 @@ const CONFORMAL: Kind = { object: {
   } },
 } };
 
+// M-39 (c11-outputs 4.0.0): the published e-backtests of the VaR and of the ES (Wang, Wang and Ziegel 2022) on every model, level and window.
+const EB_READING: Kind = { object: { e_value: nNum, log_e: nNum, kind: 'string' } };
+
+const EB_ROW: Kind = { object: {
+  model_id: 'string',
+  alpha: 'number',
+  measure: 'string',
+  status: 'string',
+  reason: { nullable: 'text' },
+  n_days: 'integer',
+  n_hits: { nullable: 'integer' },
+  bets_from_day: { nullable: 'integer' },
+  n_bet_days: { nullable: 'integer' },
+  final: { nullable: EB_READING },
+  maximum: { nullable: EB_READING },
+  maximum_day: { nullable: 'integer' },
+  anytime_p_value: nNum,
+  crossings: { array: { object: { threshold: 'integer', alpha_level: 'number', day: { nullable: 'integer' }, date: { nullable: 'string' }, reason: { nullable: 'text' } } } },
+  path: { nullable: { object: { log_e: { array: nNum }, n_infinite_days: 'integer' } } },
+} };
+
+const E_BACKTESTS: Kind = { object: {
+  method: { object: {
+    id: 'string',
+    title: 'text',
+    source: 'string',
+    engine_ids: { array: 'string' },
+    betting: { object: { method: 'string', solver: 'string', gamma: 'number', window: { nullable: 'integer' }, weights: 'string' } },
+    thresholds: { array: { object: { threshold: 'integer', alpha_level: 'number', label: 'text' } } },
+    decision_threshold: 'integer',
+    description: 'text',
+    conventions: 'text',
+    null: { object: { var: 'text', es: 'text' } },
+  } },
+  paths: { object: { status: 'string', reason: { nullable: 'text' } } },
+  summary: { array: { object: { measure: 'string', alpha: 'number', threshold: 'integer', n_models: 'integer', n_evaluated: 'integer', n_flagged: 'integer', median_first_day: nNum } } },
+  rows: { array: EB_ROW },
+} };
+
 export const C11_OUTPUTS: Kind = { object: {
   kind: 'string',
   window: 'json',
@@ -183,6 +222,7 @@ export const C11_OUTPUTS: Kind = { object: {
   } },
   es_backtests: { array: ES_NULL },
   conformal: { nullable: CONFORMAL },
+  e_backtests: E_BACKTESTS,
 } } satisfies { object: Record<keyof components['schemas']['c11Outputs'], Kind> };
 
 export const C11_FIT: Kind = { object: {

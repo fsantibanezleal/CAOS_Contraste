@@ -12,6 +12,7 @@ import { provenanceOf } from '../model';
 import { RailSelect } from '../c06/RailSelect';
 import { C11ContextView, C11FindingsView, C11VariantsView, LevelReadout, ModelReadout, TestReadout } from './C11Common';
 import { EsBacktestView, TestsView } from './BacktestViews';
+import { EBacktestView } from './EBacktestViews';
 import { ChampionView, DmView } from './ComparisonViews';
 import { ConformalVerdictView, ConformalView } from './ConformalViews';
 import { TimelineView, ZonesView } from './ExceedanceViews';
@@ -119,6 +120,7 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
     [
       { id: 'traditional', label: { en: 'Coverage and independence', es: 'Cobertura e independencia' }, content: <TestsView sel={sel} /> },
       { id: 'es', label: { en: 'Expected shortfall', es: 'Pérdida esperada' }, content: <EsBacktestView sel={sel} /> },
+      { id: 'e-backtest', label: { en: 'E-backtests', es: 'Pruebas-e' }, content: <EBacktestView sel={sel} /> },
     ],
     { en: 'Views of the back-tests', es: 'Vistas de las pruebas retrospectivas' },
     'c11-backtests',
