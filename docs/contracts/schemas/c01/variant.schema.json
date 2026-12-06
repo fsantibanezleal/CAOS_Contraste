@@ -75,8 +75,8 @@
         "by_regime",
         "revolvers_only",
         "six_month_full_payers",
-        "lgd_floor_basel3",
-        "lgd_floor_source",
+        "lgd_floors",
+        "rail_lgd_default",
         "transactor_source",
         "ead",
         "parity"
@@ -93,8 +93,17 @@
         },
         "revolvers_only": {"type": "boolean"},
         "six_month_full_payers": {"type": ["integer","null"]},
-        "lgd_floor_basel3": {"type": "number"},
-        "lgd_floor_source": {"type": "string"},
+        "lgd_floors": {
+          "description": "Per regime, the LGD input floor of the class as riskvalidation.lgd_ead.floors states it through regulatory.irb.capital_requirement (lgd_floor_applied), or the engine's reason where the regime has none (CT-216).",
+          "type": "object",
+          "additionalProperties": {"$ref": "#/$defs/c01LgdFloor"}
+        },
+        "rail_lgd_default": {
+          "description": "The rail's default LGD: the Basel III QRRE input floor, from the engine (CT-216).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
         "transactor_source": {"type": "string"},
         "ead": {"$ref": "../common/text.schema.json"},
         "parity": {
@@ -106,6 +115,19 @@
             {"type": "null"}
           ]
         }
+      }
+    },
+    "c01LgdFloor": {
+      "description": "One regime's LGD input floor for the class: the engine's lgd_floor_applied, or its reason when the regime has none.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["floor","source","portfolio","collateral","reason"],
+      "properties": {
+        "floor": {"type": ["number","null"], "minimum": 0, "maximum": 1, "description": "The floor as a fraction of the exposure; null where the regime has no LGD input floor."},
+        "source": {"type": ["string","null"], "description": "The paragraph the engine cites, as it gives it (CRE32.58, CRR3 Article 164(4)); null where there is no floor."},
+        "portfolio": {"type": ["string","null"], "description": "The engine's floor-table portfolio of the class."},
+        "collateral": {"type": ["string","null"], "description": "The engine's floor-table collateral cell of the class."},
+        "reason": {"type": ["string","null"], "description": "The engine's reason where the regime has no floor; null otherwise."}
       }
     },
     "c01RegimeFacts": {
@@ -140,10 +162,10 @@
       }
     },
     "c01RetailParityPoint": {
-      "description": "One point of the retail risk weight, from riskvalidation, for the live port (CT-215).",
+      "description": "One point of the retail risk weight, from riskvalidation, for the live port (CT-215): lgd is the input, floor the LGD input floor the engine applied (null: the call carried no lgd_floor) and lgd_used the LGD it computed at (CT-216).",
       "type": "object",
       "additionalProperties": false,
-      "required": ["regime","asset_class","revolver","pd","lgd","risk_weight"],
+      "required": ["regime","asset_class","revolver","pd","lgd","floor","lgd_used","risk_weight"],
       "properties": {
         "regime": {"type": "string"},
         "asset_class": {"type": "string"},
@@ -158,6 +180,8 @@
           "minimum": 0,
           "maximum": 1
         },
+        "floor": {"type": ["number","null"], "minimum": 0, "maximum": 1},
+        "lgd_used": {"type": "number", "minimum": 0, "maximum": 1},
         "risk_weight": {"type": "number"}
       }
     },

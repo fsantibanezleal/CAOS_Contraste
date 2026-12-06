@@ -363,11 +363,28 @@ export interface components {
             };
             revolvers_only: boolean;
             six_month_full_payers: number | null;
-            lgd_floor_basel3: number;
-            lgd_floor_source: string;
+            /** @description Per regime, the LGD input floor of the class as riskvalidation.lgd_ead.floors states it through regulatory.irb.capital_requirement (lgd_floor_applied), or the engine's reason where the regime has none (CT-216). */
+            lgd_floors: {
+                [key: string]: components["schemas"]["c01LgdFloor"];
+            };
+            /** @description The rail's default LGD: the Basel III QRRE input floor, from the engine (CT-216). */
+            rail_lgd_default: number;
             transactor_source: string;
             ead: components["schemas"]["common-text"];
             parity: components["schemas"]["c01RetailParityPoint"][] | null;
+        };
+        /** @description One regime's LGD input floor for the class: the engine's lgd_floor_applied, or its reason when the regime has none. */
+        c01LgdFloor: {
+            /** @description The floor as a fraction of the exposure; null where the regime has no LGD input floor. */
+            floor: number | null;
+            /** @description The paragraph the engine cites, as it gives it (CRE32.58, CRR3 Article 164(4)); null where there is no floor. */
+            source: string | null;
+            /** @description The engine's floor-table portfolio of the class. */
+            portfolio: string | null;
+            /** @description The engine's floor-table collateral cell of the class. */
+            collateral: string | null;
+            /** @description The engine's reason where the regime has no floor; null otherwise. */
+            reason: string | null;
         };
         c01ReasonStability: {
             bootstraps: number;
@@ -474,13 +491,15 @@ export interface components {
             lo: number;
             hi: number;
         };
-        /** @description One point of the retail risk weight, from riskvalidation, for the live port (CT-215). */
+        /** @description One point of the retail risk weight, from riskvalidation, for the live port (CT-215): lgd is the input, floor the LGD input floor the engine applied (null: the call carried no lgd_floor) and lgd_used the LGD it computed at (CT-216). */
         c01RetailParityPoint: {
             regime: string;
             asset_class: string;
             revolver: boolean;
             pd: number;
             lgd: number;
+            floor: number | null;
+            lgd_used: number;
             risk_weight: number;
         };
         c01RungOutputs: {

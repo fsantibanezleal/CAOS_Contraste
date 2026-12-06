@@ -124,6 +124,7 @@ export type RungOutputs = components['schemas']['c01RungOutputs'];
 
 /** One point of the retail risk weight, from riskvalidation, for the live port (CT-215). */
 export type RetailParityPoint = components['schemas']['c01RetailParityPoint'];
+export type LgdFloor = components['schemas']['c01LgdFloor'];
 
 export type RegimeFacts = components['schemas']['c01RegimeFacts'];
 
@@ -379,14 +380,24 @@ export const C01_IRB = {
   },
   revolvers_only: 'boolean',
   six_month_full_payers: nInt,
-  lgd_floor_basel3: num,
-  lgd_floor_source: 'string',
+  lgd_floors: {
+    map: {
+      object: {
+        floor: nNum,
+        source: nStr,
+        portfolio: nStr,
+        collateral: nStr,
+        reason: nStr,
+      } satisfies Record<keyof LgdFloor, Kind>,
+    },
+  },
+  rail_lgd_default: num,
   transactor_source: 'string',
   ead: 'text',
   parity: {
     nullable: {
       array: {
-        object: { regime: 'string', asset_class: 'string', revolver: 'boolean', pd: num, lgd: num, risk_weight: num } satisfies Record<
+        object: { regime: 'string', asset_class: 'string', revolver: 'boolean', pd: num, lgd: num, floor: nNum, lgd_used: num, risk_weight: num } satisfies Record<
           keyof RetailParityPoint,
           Kind
         >,
