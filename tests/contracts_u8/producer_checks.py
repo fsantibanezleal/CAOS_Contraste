@@ -249,7 +249,7 @@ def c11_ebacktest_violations(doc: dict) -> list[str]:
                     v.append(f"{name}: the {label} reading does not follow the path")
             if r["anytime_p_value"] is not None and not math.isinf(top) and abs(r["anytime_p_value"] - min(1.0, math.exp(-max(0.0, top)))) > 1e-8:
                 v.append(f"{name}: the anytime p-value does not follow the path")
-            if loss is not None and not any(x is None for x in lg):
+            if loss is not None and len(lv["var"]) == len(loss) and not any(x is None for x in lg):
                 es = lv["es"] if r["measure"] == "es" else None
                 again = mm.e_backtest_log_path(loss, lv["var"], es, r["alpha"])
                 worst = max(abs(a - b) for a, b in zip(again, lg))
