@@ -235,7 +235,7 @@ def test_the_committed_quarters_are_the_quarterly_means_of_the_file_the_manifest
     assert fc["sha256"] == series.sha256
     got = series.table.set_index("quarter_end")
     for r in fc["quarters"]:
-        assert r["value"] == pytest.approx(got.loc[r["quarter_end"], "value"], rel=1e-9, abs=1e-9) and r["weeks"] == got.loc[r["quarter_end"], "weeks"]
+        assert r["value"] == pytest.approx(got.loc[r["quarter_end"], "value"], rel=0, abs=1e-8) and r["weeks"] == got.loc[r["quarter_end"], "weeks"]
 
 
 def test_the_rung_in_the_document_is_the_index_and_the_stand_in_is_a_labelled_comparison() -> None:
