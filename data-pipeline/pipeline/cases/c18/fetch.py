@@ -20,7 +20,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from ...io import bcch
+from ...io import bcch, nfci
+from ...io import fetch as manifest_fetch
 from ...io import sba as fed_sba
 from ..c10 import fed as chargeoff
 from . import params as P
@@ -51,6 +52,7 @@ FX_DIR = "bcch-f072-eur"
 FED_HIST_DIR = fed_sba.FED_FOLDER
 CHARGEOFF_DIR = "fed-chargeoff"
 CHARGEOFF_NAME = "chgallsa.htm"
+NFCI_DIR = nfci.FOLDER
 
 
 def sha256_of(path: Path) -> str:
@@ -139,13 +141,22 @@ def record_existing(data_root: str | Path) -> dict[str, list[dict[str, Any]]]:
     rows = [_row(folder, CHARGEOFF_NAME, chargeoff.URL, dt.date.fromtimestamp(path.stat().st_mtime).isoformat())]
     _write_sidecar(folder, rows)
     out[CHARGEOFF_DIR] = rows
+    folder = root / NFCI_DIR
+    path = folder / nfci.NAME
+    if path.exists():
+        # fetched by data-pipeline/fetch.py, whose licence manifest pins the hash and the retrieval date: the sidecar repeats that row, and only that one
+        pinned = {f["name"]: f for f in manifest_fetch.load_manifest()["sources"].get(nfci.SOURCE_ID, {}).get("files", [])}.get(nfci.NAME)
+        when = pinned["retrieved"] if pinned and pinned["sha256"] == sha256_of(path) else dt.date.fromtimestamp(path.stat().st_mtime).isoformat()
+        rows = [_row(folder, nfci.NAME, nfci.URL, when)]
+        _write_sidecar(folder, rows)
+        out[NFCI_DIR] = rows
     return out
 
 
 def load_provenance(data_root: str | Path, folders: tuple[str, ...] | None = None) -> dict[str, list[dict[str, Any]]]:
     """The sidecars, with every file's size and hash recomputed: a file that differs from its record is refused."""
     root = Path(data_root) / "raw"
-    want = folders or (FED_HIST_DIR, CHARGEOFF_DIR, EBA_DIR, NGFS_DIR, FX_DIR)
+    want = folders or (FED_HIST_DIR, CHARGEOFF_DIR, NFCI_DIR, EBA_DIR, NGFS_DIR, FX_DIR)
     out: dict[str, list[dict[str, Any]]] = {}
     for folder in want:
         side = root / folder / PROVENANCE

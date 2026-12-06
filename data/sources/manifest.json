@@ -3629,6 +3629,24 @@
           "retrieved": "2026-10-20"
         }
       ]
+    },
+    "chicago-fed-nfci": {
+      "name": "Chicago Fed National Financial Conditions Index (NFCI), weekly series",
+      "publisher": "Federal Reserve Bank of Chicago",
+      "landing": "https://www.chicagofed.org/research/data/nfci/current-data",
+      "class": "derived-only",
+      "licence": "Most materials created by the Federal Reserve Bank of Chicago, whether they contain a copyright notice or not, are protected from unauthorized use by copyright law ... The Federal Reserve Bank of Chicago hereby grants permission to reproduce written materials in which the Federal Reserve Bank of Chicago owns the copyright, provided that reproduction is not for the purpose of private and/or commercial gain and the materials are appropriately credited (legal notice, read 2026-12-06); FRED, series NFCI, copyright status 'Copyrighted: Citation required' (read 2026-12-06)",
+      "attribution": "Federal Reserve Bank of Chicago, Chicago Fed National Financial Conditions Index (NFCI), https://www.chicagofed.org/research/data/nfci/current-data; quarterly averages by Contraste",
+      "access": "http",
+      "files": [
+        {
+          "name": "nfci-data-series-csv.csv",
+          "url": "https://www.chicagofed.org/-/media/publications/nfci/nfci-data-series-csv.csv",
+          "sha256": "f55f3b1bb92626e13f02308b278cee15b03dbeb97037d91b0e308a1d6d2e479c",
+          "bytes": 147619,
+          "retrieved": "2026-12-06"
+        }
+      ]
     }
   }
 }
