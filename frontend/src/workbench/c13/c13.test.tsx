@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { components } from '../../lib/contract.gen';
 import { conform, type ModelsArtifact, type VariantArtifact } from '../../lib/contract.types';
 import { cards, escapeHtml, fixtureData, html, setLang } from '../c03/u6-testkit';
-import { C13_FIT, C13_OUTPUTS } from './descriptor';
+import { C13_FIT, C13_OUTPUTS, C13_TEST_FIELDS } from './descriptor';
 import { C13ContextView, C13FindingsView, C13VariantsTable, LevelReadout, StatisticReadout } from './C13Common';
 import { DeskView } from './DeskViews';
 import { DetectionView, EcdfView, RanksView, ZonesView } from './PlaViews';
@@ -66,6 +66,29 @@ describe('the C13 documents against their descriptors', () => {
   it('the outputs and the fit conform to the run-time descriptors, in both directions', () => {
     expect(conform(variant.outputs, C13_OUTPUTS)).toEqual([]);
     expect(conform((models as unknown as { fit: unknown }).fit, C13_FIT)).toEqual([]);
+  });
+});
+
+// CT-1326: the fields of the `tests` rows that the two Tests sub-views read, on the six committed variants
+const COMMITTED = ['missing-basis', 'none', 'omitted-factor', 'stale-volatility', 'time-misalignment', 'wrong-correlation'];
+const FIELDS = Object.keys((C13_TEST_FIELDS as { object: Record<string, unknown> }).object);
+const readFields = (row: Record<string, unknown>) => Object.fromEntries(FIELDS.map((k) => [k, row[k]]));
+const committedTests = (id: string) => JSON.parse(readFileSync(new URL(`../../../../data/derived/C13/${id}.json`, import.meta.url), 'utf8')).tests as Array<Record<string, unknown>>;
+
+describe('the tests rows of the C13 documents against the fields the Tests sub-views read', () => {
+  it('every row of each committed variant carries each field in its kind', () => {
+    for (const id of COMMITTED) {
+      const rows = committedTests(id).filter((t) => t.test_id === 'market.pla_test' || t.test_id === 'market.desk_backtest');
+      expect(rows.length, `${id}: one pla_test row and two desk_backtest rows`).toBe(3);
+      for (const row of rows) expect(conform(readFields(row), C13_TEST_FIELDS), `${id} ${String(row.test_id)} ${String(row.segment)}`).toEqual([]);
+    }
+  });
+
+  it('a field renamed in a copy of a row is named by the conformance', () => {
+    const row = { ...committedTests('missing-basis')[0] } as Record<string, unknown>;
+    row.statistics = row.statistic;
+    delete row.statistic;
+    expect(conform(readFields(row), C13_TEST_FIELDS).join(' ')).toContain('$.statistic');
   });
 });
 

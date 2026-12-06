@@ -11,6 +11,7 @@ import { C13ContextView, C13FindingsView, C13VariantsView, LevelReadout, Statist
 import { ComplementView, LagLadderView } from './ComplementViews';
 import { DeskView } from './DeskViews';
 import { DetectionView, EcdfView, RanksView, ZonesView } from './PlaViews';
+import { DeskTestsView, PlaTestsView } from './TestsViews';
 import { STATISTIC_TEXT, defaultSel, levelLabel, levelShort, outputsOf, type C13Alpha, type C13Sel, type C13Statistic } from './selection';
 
 export interface C13Instrument {
@@ -91,6 +92,17 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
         // BS-13, beyond the state of the art: the complement beside the regulatory zone, and the lag ladder of the stale-volatility desk
         { id: 'complement', label: pick({ en: 'Complement', es: 'Complemento' }, lang), content: <ComplementView sel={sel} /> },
         { id: 'lag-ladder', label: pick({ en: 'Lag ladder', es: 'Escalera de rezagos' }, lang), content: <LagLadderView sel={sel} /> },
+        { id: 'tests', label: pick({ en: 'Tests', es: 'Pruebas' }, lang), content: <PlaTestsView sel={sel} /> },
+      ]}
+    />
+  );
+  const desk = (
+    <SubTabs
+      key="c13-desk"
+      ariaLabel={pick({ en: 'Views of the desk back-test', es: 'Vistas de la prueba retrospectiva de la mesa' }, lang)}
+      tabs={[
+        { id: 'backtest', label: pick({ en: 'Back-test', es: 'Prueba retrospectiva' }, lang), content: <DeskView sel={sel} /> },
+        { id: 'tests', label: pick({ en: 'Tests', es: 'Pruebas' }, lang), content: <DeskTestsView sel={sel} /> },
       ]}
     />
   );
@@ -99,7 +111,7 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
     rail: [levelSection, statisticSection],
     groups: [
       { id: 'pla', label: { en: 'PLA', es: 'PLA' }, lane: 'replay', provenance: prov, content: pla },
-      { id: 'desk', label: { en: 'Desk back-test', es: 'Prueba retrospectiva' }, lane: 'replay', provenance: prov, content: <DeskView sel={sel} /> },
+      { id: 'desk', label: { en: 'Desk back-test', es: 'Prueba retrospectiva' }, lane: 'replay', provenance: prov, content: desk },
       { id: 'findings', label: { en: 'Findings', es: 'Hallazgos' }, lane: 'replay', provenance: prov, content: <C13FindingsView sel={sel} /> },
     ],
     compare: { label: { en: 'Variants', es: 'Variantes' }, lane: 'replay', provenance: prov, content: <C13VariantsView sel={sel} onPick={onPick} /> },

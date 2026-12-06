@@ -163,3 +163,20 @@ export const C13_FIT: Kind = { object: {
   desk_limits: { array: 'json' },
   replication_plan: { object: { n_replications: 'integer', seed_base: 'integer', seed_rule: 'string' } },
 } } satisfies { object: Record<keyof components['schemas']['c13Fit'], Kind> };
+
+/**
+ * The fields of a `tests` row that the two Tests sub-views read (TestsViews.tsx): the test and its segment, the statistic and the
+ * p-value (null when the test did not run or has no p by definition), the light, the reference, the notes and the sample size. The
+ * variant's `tests` node is open in contract.types.ts (every case's rows are the shared TEST_ROW); this says what C13's views need
+ * of each row, and the conformance test of the descriptors reads it on the six committed variants.
+ */
+export const C13_TEST_FIELDS: Kind = { object: {
+  test_id: 'string',
+  segment: { nullable: 'string' },
+  statistic: { nullable: 'number' },
+  p_value: { nullable: 'number' },
+  light: 'string',
+  reference: 'string',
+  notes: 'string',
+  n: { nullable: 'integer' },
+} };

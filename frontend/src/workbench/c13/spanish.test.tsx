@@ -5,7 +5,9 @@ import { setLang } from '../c03/u6-testkit';
 import { committedData, view } from '../c08/spanish-testkit';
 import { C13ContextView, FINDINGS_MIN_HEIGHT, C13FindingsView } from './C13Common';
 import { DeskView } from './DeskViews';
-import { defaultSel } from './selection';
+import { html } from '../c03/u6-testkit';
+import { DeskTestsView, PlaTestsView } from './TestsViews';
+import { defaultSel, type C13Alpha, type C13Sel } from './selection';
 
 const title = { en: 'Trading desk P&L attribution', es: 'Atribución de P&L de la mesa' };
 const data = committedData('C13', 'omitted-factor.json', 'models-generator.json', title);
@@ -31,5 +33,31 @@ describe('the Spanish views of C13', () => {
     expect(view(<C13FindingsView sel={defaultSel(data)} />)).not.toBe('');
     // the Findings view keeps the synthetic label in its card and no known-deficiency banner (the rail names the variant)
     expect(view(<C13FindingsView sel={defaultSel(data)} />)).toContain('Datos sintéticos');
+  });
+
+  // CT-1328: the two Tests sub-views hold no English word outside a source name (Spearman, KS, BCBS, MAR paragraph ids), and both languages state the same
+  it('the two Tests sub-views are in Spanish and state what the English ones state', () => {
+    const sel = { ...(defaultSel(data) as C13Sel), alpha: 0.01 as C13Alpha };
+    const ENGLISH_WORDS = [/the/i, /whole portfolio/i, /desk/i, /% tail/, /Reference/, /Test/, /Light/, /Statistic/, /Reason/, /replication/i, /exception count/i, /Aggregate/, /level in the rail/, /amber|green|red/, /to MAR/, /Model/];
+    const cells = (lang: 'en' | 'es', V: typeof PlaTestsView) => {
+      setLang(lang);
+      const markup = html(<V sel={sel} />);
+      return {
+        rows: [...markup.matchAll(/<tr data-test="([^"]+)" data-light="([^"]+)"( data-focus="true")?>/g)].map((m) => m.slice(1)),
+        numbers: [...markup.matchAll(/<td class="ct-num"[^>]*>([^<]*)</g)].map((m) => (/^-?[\d.,]+$/.test(m[1]) ? m[1].replace(',', '.') : 'na')),
+        text: view(<span dangerouslySetInnerHTML={{ __html: markup }} />),
+      };
+    };
+    for (const V of [PlaTestsView, DeskTestsView]) {
+      const en = cells('en', V);
+      const es = cells('es', V);
+      expect(en.rows.length).toBeGreaterThan(0);
+      expect(es.rows, `${V.name}: the same rows, lights and focus`).toEqual(en.rows);
+      expect(es.numbers, `${V.name}: the same numbers`).toEqual(en.numbers);
+      for (const re of ENGLISH_WORDS) expect(es.text, `${V.name} ${re}`).not.toMatch(re);
+      expect(es.text, V.name).toMatch(/Referencia: BCBS MAR32\.\d+ a MAR32\.\d+/);
+    }
+    expect(cells('es', DeskTestsView).text).toContain('nivel elegido');
+    expect(cells('es', PlaTestsView).text).toContain('semilla');
   });
 });
