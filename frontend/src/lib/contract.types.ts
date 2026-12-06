@@ -1268,6 +1268,53 @@ export type C04Definition = 'd2' | 'd3' | 'd4' | 'keep';
 
 export type C04AgencyOutputs = components['schemas']['c04AgencyOutputs'];
 
+/** CT-417: the default correlation of each grade estimated from the agency's own panel of yearly default counts
+ * (riskvalidation panel_fit), with the intervals at it. `status` other than fitted carries the reason in `error` and no
+ * number. The asset correlation is the latent factor's own parameter, never the one equation (3.4) takes. */
+export type C04PanelCorrelation = components['schemas']['c04PanelCorrelation'];
+export type C04PanelGrade = components['schemas']['c04PanelGrade'];
+export type C04PanelInterval = components['schemas']['c04PanelInterval'];
+const C04_PANEL_BOUNDS = { object: { lower: nNum, upper: nNum } } as const;
+const C04_PANEL_CORRELATION = {
+  object: {
+    definition: 'string',
+    basis: 'text',
+    status: 'string',
+    error: { nullable: 'string' },
+    engine: 'string',
+    levels: nums,
+    flags: { array: 'string' },
+    converged: 'boolean',
+    cohorts: 'integer',
+    n_years: { nullable: 'integer' },
+    n_cells: { nullable: 'integer' },
+    n_missing: { nullable: 'integer' },
+    n_small_cohort: { nullable: 'integer' },
+    quadrature: { nullable: { object: { rule: 'string', nodes: 'integer', diff: nNum } } },
+    asset_correlation: { nullable: { object: { estimate: nNum, loading: nNum, level: num, lower: nNum, upper: nNum, log_likelihood: nNum } } },
+    by_grade: {
+      nullable: {
+        array: {
+          object: {
+            grade: 'integer',
+            defaults: 'integer',
+            n: 'integer',
+            status: 'string',
+            reason: { nullable: 'string' },
+            pd_fit: nNum,
+            default_correlation: nNum,
+            default_correlation_moments: nNum,
+            moments_status: { nullable: 'string' },
+            intervals: {
+              nullable: { array: { object: { level: num, n_effective: nNum, wald: C04_PANEL_BOUNDS, agresti_coull: C04_PANEL_BOUNDS } } },
+            },
+          } satisfies Record<keyof C04PanelGrade, Kind>,
+        },
+      },
+    },
+  } satisfies Record<keyof C04PanelCorrelation, Kind>,
+} as const;
+
 /** BS-14 on the real cohorts (riskvalidation 1.1.0 transitions.withdrawals): per grade, the anchored k of each annual
  * cohort and of the pooled cohorts (the default page as the anchor of the transition page), its stability and the
  * tipping k of the master-scale boundary; null for an agency whose transition page has no default category. */
@@ -1380,6 +1427,7 @@ export const C04_AGENCY_OUTPUTS = {
     object: { regime: 'string', asset_class: 'string', lgd: num, maturity: num, pd_floor: num, references: { map: 'string' } } satisfies Record<keyof C04Irb, Kind>,
   },
   withdrawal_bounds: { nullable: C04_ANCHOR_STUDY },
+  panel_correlation: C04_PANEL_CORRELATION,
 } satisfies Record<keyof C04AgencyOutputs, Kind>;
 
 /** A harness rate: rejections (or hits) over n repetitions with its Monte Carlo SE and Wilson interval. */

@@ -17,7 +17,7 @@ import {
   type PortfolioRiskWeight,
   type Projection,
 } from '../../engine/transitions';
-import type { C04AgencyOutputs, C04FamilyOutputs, C04PublishedOutputs, VariantArtifact } from '../../lib/contract.types';
+import type { C04AgencyOutputs, C04FamilyOutputs, C04PanelCorrelation, C04PublishedOutputs, VariantArtifact } from '../../lib/contract.types';
 import type { MapScale } from './MatrixMap';
 
 export type AgencyVariant = VariantArtifact<C04AgencyOutputs>;
@@ -153,8 +153,12 @@ export interface C04Sel {
   /** the live projection: its starting portfolio and horizon in years */
   start: StartPortfolio;
   horizon: number;
-  /** the live intervals: the default correlation and the level */
+  /** the live intervals: the default correlation and the level. With `rhoByGrade` set (the rail's "estimated from this agency's
+   * panel" position) `rho` is the chosen grade's own estimate and every grade's intervals use its own. */
   rho: number;
+  /** each grade's default correlation estimated from the agency's panel (CT-417), null where a grade has none; null itself while
+   * the reader's free setting is the rail's position */
+  rhoByGrade: (number | null)[] | null;
   level: number;
   /** the live capital: the LGD */
   lgd: number;
@@ -177,6 +181,7 @@ export function makeSel(data: CaseData, over: Partial<C04Sel> = {}): C04Sel {
     start: 'origination',
     horizon: 20,
     rho: 0,
+    rhoByGrade: null,
     level: 0.95,
     lgd: 0.45,
     act: NOOP,
@@ -352,11 +357,14 @@ export function useIntervals(sel: C04Sel | null): GradeIntervals[] {
     for (let g = 0; g < N_GRADES; g++) {
       const c = gradeCounts(v, sel.definition, g);
       if (!c) continue;
-      const opts = { level: sel.level, rho: sel.rho };
+      // the estimated position: a grade whose correlation is not identified has no interval at it, never one at a stand-in value
+      const rho = sel.rhoByGrade ? sel.rhoByGrade[g] : sel.rho;
+      if (rho === null || rho === undefined) continue;
+      const opts = { level: sel.level, rho };
       out.push({
         grade: g,
         ...c,
-        nEffective: effectiveN(c.n, sel.rho),
+        nEffective: effectiveN(c.n, rho),
         wald: pdWald(c.defaults, c.n, opts),
         agrestiCoull: pdAgrestiCoull(c.defaults, c.n, opts),
         jeffreys: pdJeffreys(c.defaults, c.n, { level: sel.level }),
@@ -418,3 +426,18 @@ export function useCapital(sel: C04Sel | null): CapitalRow[] {
     });
   }, [sel]);
 }
+
+/** The agency's panel estimate of the default correlation (CT-417): the block of its artifact, null for any other variant. */
+export function panelOf(v: VariantArtifact<unknown> | undefined | null): C04PanelCorrelation | null {
+  return v && isAgency(v) ? (v.outputs.panel_correlation ?? null) : null;
+}
+
+/** Each grade's likelihood estimate of the DEFAULT correlation, null where the grade has none; null where the fit has no numbers
+ * (failed, not converged, unavailable). The asset correlation is never read here. */
+export function panelRho(p: C04PanelCorrelation | null): (number | null)[] | null {
+  if (!p || p.status !== 'fitted' || !p.by_grade) return null;
+  return GRADES.map((_, g) => p.by_grade?.find((r) => r.grade === g)?.default_correlation ?? null);
+}
+
+/** The rail's own range for the default correlation (0 to 5%): an estimate above it is shown as it is, never stretched into the rail. */
+export const RHO_RAIL_MAX = 0.05;
