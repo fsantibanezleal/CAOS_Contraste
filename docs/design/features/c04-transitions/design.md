@@ -107,6 +107,40 @@ families side by side), Context (sources, definitions, caveats). Generator varia
 ladder), Validation (estimators against the truth, test rejection rates by rung, coverage), Impact (the same live
 tools), Findings. The published variant: one Papers view in Validation.
 
+## The default correlation from the agency's panel (CT-417 to CT-420, BL-058)
+
+The intervals of Schuermann and Hanson (2004) replace the number of obligors by an effective number at a DEFAULT correlation
+(3.4). The case offered it at a correlation the reader typed because the engine had no estimator; riskvalidation 1.2.0 has
+one (`portfolio.panel_fit`) and the case now uses it, in `pipeline/cases/c04_correlation.py`, called by `agency_outputs`.
+
+- **What is estimated.** The default correlation of each rating grade, from one panel per agency: the annual cohorts (26
+  calendar years for S&P and Moody's, 24 for Fitch) by the seven grades, each cell the grade's distinct defaulted ratings
+  of the year over the cohort tab 2 takes its rate over. This is the default-rate page's own definition, d2: the one the
+  intervals open on, the one every agency's pages give (Moody's transition page has no default category, so d4 and Keep do
+  not exist for it), and the count whose cohort is the number of ratings the default rate is a rate of. A grade-year
+  without ratings is a missing cell, never filled. Gordy and Heitfield's (2002) maximum likelihood with one factor and one
+  common loading gives the asset correlation w squared with its profile-likelihood interval and each grade's PD and default
+  correlation; Frey and McNeil's (2003) moment estimate of each grade sits beside it as the cross-check.
+- **Which correlation.** Equation (3.4) takes the default correlation of two obligors of the grade, which the engine
+  derives from the asset correlation and the grade's PD (`default_correlation(pd, asset_correlation)`). The asset
+  correlation is the latent factor's own parameter: the document and the Correlation view name it as such and apart; it is
+  never fed to (3.4) and never shown in a column of default correlations.
+- **What the document carries.** The definition and why, the status of the fit, the engine's flags verbatim, the years and
+  cells, the asset correlation with its interval, and by grade: the pooled counts, the likelihood and moment estimates, and
+  the Wald and Agresti-Coull intervals of the pooled counts with N-dagger at that grade's own default correlation, at 90%,
+  95% and 99% (the levels the rail offers). The intervals are `transitions.intervals` called by the bake; the web's live
+  recompute at the rail stays the TypeScript port, held to the engine on the parity points and, at the estimated position,
+  to these baked bounds (`PanelCorrelation.test.tsx`).
+- **What happens when it fails.** Nothing is tuned. A `PanelFitError` (fewer than three usable years, no grade with a
+  default, malformed counts), a fit the engine does not call converged, or an agency without tab 2 gives a document with
+  the engine's message or flags and no number; the rail's estimated position is then disabled and says so, and the free
+  setting is the only correlation. A grade with no default in any usable year is dropped by the engine: no number, no
+  interval, with the engine's reason. A short panel (under 20 usable years) is flagged beside the number it shows.
+- **What the view shows.** The interval rail keeps its free knob (0 to 5%) and gains a position "Panel estimate": each
+  grade's intervals at its own default correlation, the chosen grade's value by likelihood and by moments and the
+  engine's flags in a note. An estimate above 5% (S&P's CCC-C) is used as estimated and said so; the rail's range is not
+  stretched. A Correlation view in Validation tabulates the estimate by grade with the intervals at it.
+
 ## Live parts
 
 Ports in `frontend/src/engine/transitions.ts`: Engelmann's projection and TTC portfolio (power iteration at unit

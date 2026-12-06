@@ -83,7 +83,25 @@ them (only periods with data; the windows feed the lifetime check):
                              "cumulative_d2": [7] | null},                   # tab 2: rated defaulters / tab 2's cohort
                 "projected": {"chain_state": [7], "chain_state_withdrawn": [7],   # the window's annual matrices, the
                               "chain_exclude": [7],                          # withdrawals a state or removed
-                              "pooled_power": [7], "em": [7] | null}}]       # pooled matrix ^ years; exp(years Q_EM)
+                              "pooled_power": [7], "em": [7] | null}}],      # pooled matrix ^ years; exp(years Q_EM)
+  "panel_correlation": {                                                         # CT-417 to CT-419, module c04_correlation.py
+      "definition": "d2", "basis": {"en", "es"},                                 # the panel: d2 over tab 2's cohort, and why
+      "status": "fitted" | "failed" | "not_converged" | "unavailable",           # the last three: `error` and no number
+      "error": str | null,                                                       # PanelFitError's message, or the flags
+      "engine": "riskvalidation.portfolio.panel_fit.fit_panel_asrf",
+      "levels": [0.9, 0.95, 0.99], "flags": [str], "converged": bool,            # the engine's flags, verbatim
+      "cohorts": int, "n_years": int | null, "n_cells": int | null, "n_missing": int | null, "n_small_cohort": int | null,
+      "quadrature": {"rule", "nodes", "diff"} | null,
+      "asset_correlation": {"estimate", "loading", "level", "lower", "upper", "log_likelihood"} | null,
+                                                                                 # w squared: the latent factor's, never fed to (3.4)
+      "by_grade": [{"grade": 0..6, "defaults", "n",                              # the pooled d2 counts
+                    "status": "estimated" | "not_identified", "reason": str | null,   # the engine's drop reason
+                    "pd_fit": float | null,
+                    "default_correlation": float | null,                         # Gordy and Heitfield's likelihood
+                    "default_correlation_moments": float | null, "moments_status": str | null,   # Frey and McNeil's
+                    "intervals": [{"level", "n_effective", "wald": {"lower", "upper"},
+                                   "agresti_coull": {"lower", "upper"}}] | null}] | null   # (3.4) at that default correlation
+  }
 }
 ```
 
