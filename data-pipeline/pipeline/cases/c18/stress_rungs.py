@@ -16,10 +16,12 @@ classical and the state-of-the-art rung on one split.
   ``full_conditioning_gap_to_ols`` records it, and that form would add no model.) Expected signs of the rate equation are declared here
   before the fit.
 * Growth-at-risk (Adrian, Boyarchenko and Giannone 2019): quantile regressions of the average real GDP growth over the next four quarters
-  on a constant, the current growth and the term spread. The Chicago Fed NFCI of the original is not one of the registered agency series
-  of the case, so the spread of the 10-year Treasury yield over the prime rate stands in for the financial conditions; it is a named
-  substitution, not the paper's variable. The check is a rolling origin one: the coefficients are fixed at the end of the train span and
-  every origin from there on is scored against the realised four-quarter growth, beside the unconditional quantile of the train span.
+  on a constant, the current growth and the financial conditions of the paper, the Chicago Fed National Financial Conditions Index (source
+  ``chicago-fed-nfci``, ``io/nfci.py``), averaged within each quarter by the Friday that ends each week (the paper's aggregation). The
+  spread of the 10-year Treasury yield over the prime rate, which stood in for the index before it was registered, is kept as a labelled
+  comparison (``stand_in`` of each window), never as the rung. The check is a rolling origin one: the coefficients are fixed at the end of
+  the train span and every origin from there on is scored against the realised four-quarter growth, beside the unconditional quantile of
+  the train span. The index is a current-vintage series (the publisher revises its history), not a real-time one.
 """
 from __future__ import annotations
 
@@ -33,6 +35,7 @@ from riskvalidation.stress import scenario_models as rv_sm
 from riskvalidation.validation import stress as rv_vs
 
 from ...core import text as ct
+from ...io import nfci
 from . import params as P
 from . import satellites as sat
 
@@ -42,13 +45,17 @@ GAR_MODEL_ID = "c18-growth-at-risk"
 VAR_LAGS = 1
 GAR_HORIZON = 4
 GAR_TAUS = (0.05, 0.25, 0.5, 0.75, 0.95)
-GAR_REGRESSORS = ("real_gdp_growth", "term_spread")
+GAR_REGRESSORS = ("real_gdp_growth", "financial_conditions")
+GAR_STAND_IN_REGRESSORS = ("real_gdp_growth", "term_spread")
+#: the engine clips the degrees of freedom of the skewed t to [0.5, 1000] (the distance is flat above the bound on near-normal quantiles)
+NU_UPPER_BOUND = 1000.0
 #: the sign each coefficient of the VAR rate equation is expected to carry, declared before the fit: the loss rate persists, a lower
 #: growth and a higher unemployment last quarter raise it (the lagged terms only; the same-quarter effect runs through the covariance)
 VAR_EXPECTED_SIGN = {"intercept": "none", "ar_1": "positive", "real_gdp_growth_lag1": "negative", "unemployment_rate_lag1": "positive"}
 #: the sign each coefficient of the growth-at-risk quantile regression is expected to carry at every quantile, declared before the fit:
-#: growth persists and a steeper curve (a higher spread) goes with higher growth ahead
-GAR_EXPECTED_SIGN = {"intercept": "none", "real_gdp_growth": "positive", "term_spread": "positive"}
+#: growth persists, tighter financial conditions (a higher index) go with lower growth ahead, and a steeper curve (a higher spread, the
+#: stand-in's variable) with higher growth ahead
+GAR_EXPECTED_SIGN = {"intercept": "none", "real_gdp_growth": "positive", "financial_conditions": "negative", "term_spread": "positive"}
 
 
 @dataclass(frozen=True)
@@ -148,14 +155,40 @@ def _pinball(y: np.ndarray, q: np.ndarray, tau: float) -> float:
     return float(np.mean(np.where(d >= 0.0, tau * d, (tau - 1.0) * d)))
 
 
-def gar_window(history: pd.DataFrame, win: Window, taus: tuple[float, ...] = GAR_TAUS, horizon: int = GAR_HORIZON) -> dict[str, Any]:
-    """The quantile regressions on the train span of the window, and the rolling origins of the episode scored beside the unconditional quantiles."""
+def with_financial_conditions(history: pd.DataFrame, quarterly: pd.DataFrame) -> pd.DataFrame:
+    """The history with the quarterly index beside it; a quarter of the history without the index is refused, never filled."""
+    have = dict(zip(quarterly["quarter_end"], quarterly["value"], strict=True))
+    absent = [q for q in history["quarter_end"] if q not in have]
+    if absent:
+        raise ValueError(f"the financial conditions index has no complete quarter for {absent[0]} ({len(absent)} quarters of the history): a missing quarter is never filled")
+    out = history.copy()
+    out["financial_conditions"] = [float(have[q]) for q in out["quarter_end"]]
+    return out
+
+
+def skewed_t_record(quantiles: np.ndarray, taus: tuple[float, ...]) -> dict[str, Any]:
+    """The skewed t fitted to the conditional quantiles of the first origin with the engine's fit; a fit the engine cannot make stays ``not-fitted``
+    with its reason, and a degrees-of-freedom search that ends at the engine's upper bound (a near-normal shape) says so."""
+    try:
+        st = rv_sm.fit_skewed_t_to_quantiles(quantiles, taus)
+    except (ValueError, OverflowError) as exc:
+        return {"status": "not-fitted", "reason": f"{type(exc).__name__}: {exc}"}
+    return {"status": "fitted", "mu": float(st.mu), "sigma": float(st.sigma), "alpha": float(st.alpha), "nu": float(st.nu), "distance": float(st.distance),
+            "nu_at_upper_bound": bool(st.nu >= NU_UPPER_BOUND * (1.0 - 1e-6))}
+
+
+def gar_window(history: pd.DataFrame, win: Window, taus: tuple[float, ...] = GAR_TAUS, horizon: int = GAR_HORIZON, variable: str = "financial_conditions") -> dict[str, Any]:
+    """The quantile regressions on the train span of the window, and the rolling origins of the episode scored beside the unconditional quantiles.
+    ``variable`` is the financial-conditions regressor: the index of the paper (``financial_conditions``, the history's column of that name) or the
+    term spread that stood in for it (``term_spread``, the 10-year yield less the prime rate)."""
+    if variable not in ("financial_conditions", "term_spread"):
+        raise ValueError(f"unknown growth-at-risk variable {variable!r}")
     h = history.reset_index(drop=True)
     qs = list(h["quarter_end"])
     i_fit, _i0, i1 = _check_window(qs, win)
     growth = h["real_gdp_growth"].to_numpy(dtype=float)
-    spread = (h["treasury_10y"] - h["prime_rate"]).to_numpy(dtype=float)
-    x_all = np.column_stack([np.ones(len(qs)), growth, spread])
+    cond = h["financial_conditions"].to_numpy(dtype=float) if variable == "financial_conditions" else (h["treasury_10y"] - h["prime_rate"]).to_numpy(dtype=float)
+    x_all = np.column_stack([np.ones(len(qs)), growth, cond])
 
     def realised(t: int) -> float:
         return float(np.mean(growth[t + 1: t + horizon + 1]))
@@ -163,7 +196,7 @@ def gar_window(history: pd.DataFrame, win: Window, taus: tuple[float, ...] = GAR
     train = np.arange(0, i_fit - horizon + 1)            # the target of the last train origin ends at the fit end, never after it
     y_tr = np.array([realised(int(t)) for t in train])
     beta = rv_sm.gar_quantile_regressions(y_tr, x_all[train], taus)
-    names = ["intercept", *GAR_REGRESSORS]
+    names = ["intercept", "real_gdp_growth", variable]
     coefs = []
     for tau, b in zip(taus, beta, strict=True):
         sign = rv_vs.sensitivity_monotonicity(list(b), [GAR_EXPECTED_SIGN[n] for n in names], model_id=GAR_MODEL_ID, segment=f"tau-{tau:g}")
@@ -186,18 +219,43 @@ def gar_window(history: pd.DataFrame, win: Window, taus: tuple[float, ...] = GAR
         cov.append({"tau": float(tau), "hits": hits, "n": len(rows), "rate": hits / len(rows)})
         c, u = _pinball(y_o, q_o[:, k], tau), _pinball(y_o, np.full(len(rows), uncond[k]), tau)
         pin.append({"tau": float(tau), "conditional": c, "unconditional": u, "ratio": c / u})
-    first = np.array(rows[0]["quantiles"])
-    try:
-        st = rv_sm.fit_skewed_t_to_quantiles(first, taus)
-        skew: dict[str, Any] = {"status": "fitted", "mu": float(st.mu), "sigma": float(st.sigma), "alpha": float(st.alpha), "nu": float(st.nu), "distance": float(st.distance)}
-    except (ValueError, OverflowError) as exc:
-        # the engine's search overflows when the quantiles are close to a normal's (the degrees of freedom run off): reported, never filled
-        skew = {"status": "not-fitted", "reason": f"{type(exc).__name__}: {exc}"}
-    return {"window_id": win.window_id, "fit_end": win.fit_end, "train_origins": {"first": qs[int(train[0])], "last": qs[int(train[-1])], "n": int(train.size)},
+    skew = skewed_t_record(np.array(rows[0]["quantiles"]), taus)
+    return {"window_id": win.window_id, "variable": variable, "fit_end": win.fit_end,
+            "train_origins": {"first": qs[int(train[0])], "last": qs[int(train[-1])], "n": int(train.size)},
             "coefficients": coefs, "unconditional_quantiles": [float(v) for v in uncond], "origins": rows, "coverage": cov, "pinball": pin,
             "mean_pinball_ratio": float(np.mean([p["ratio"] for p in pin])), "crossing_origins": crossed, "skewed_t_at_first_origin": skew,
             "first_origin": {"origin": rows[0]["origin"], "realised": rows[0]["realised"], "growth_at_risk_5": rows[0]["quantiles"][0],
                              "below_growth_at_risk": bool(rows[0]["realised"] < rows[0]["quantiles"][0])}}
+
+
+FC_NAME = T("Chicago Fed National Financial Conditions Index", "Índice Nacional de Condiciones Financieras de la Fed de Chicago")
+FC_AGGREGATION = T(
+    "The weekly index is averaged within each quarter, each week counted in the quarter of the Friday that ends it (the aggregation of Adrian, Boyarchenko and "
+    "Giannone, 2019, which follows the convention of the Federal Reserve Economic Data service); a quarter is used only when the file holds every Friday of it "
+    "(12 to 14 weeks), so a quarter never reads a week after its own end and the quarters at the two ends of the file that it does not cover are left out, never "
+    "averaged over the weeks that are there.",
+    "El índice semanal se promedia dentro de cada trimestre, y cada semana cuenta en el trimestre del viernes que la termina (la agregación de Adrian, Boyarchenko "
+    "y Giannone, 2019, que sigue la convención del servicio Federal Reserve Economic Data); un trimestre se usa solo cuando el archivo trae todos sus viernes "
+    "(de 12 a 14 semanas), de modo que un trimestre nunca lee una semana posterior a su propio fin y los trimestres de los dos extremos del archivo que este no "
+    "cubre se dejan fuera, nunca promediados sobre las semanas que hay.")
+FC_VINTAGE = T(
+    "A current-vintage series, not a real-time one: the publisher revises the history of the index from week to week by small amounts, so the file is pinned by its "
+    "retrieval date and its SHA-256, and a later retrieval can differ in the last digits.",
+    "Una serie de la vintage vigente, no en tiempo real: el publicador revisa el historial del índice de una semana a otra en montos pequeños, de modo que el archivo "
+    "queda fijado por su fecha de recuperación y su SHA-256, y una recuperación posterior puede diferir en los últimos dígitos.")
+
+
+def financial_conditions_block(history: pd.DataFrame, series: nfci.Quarterly, retrieved: str) -> dict[str, Any]:
+    """The quarterly averages the rung reads, committed with the licence class's limits: quarterly aggregates and no weekly row (derived-only)."""
+    table = series.table.set_index("quarter_end")
+    qs = list(history["quarter_end"])
+    absent = [q for q in qs if q not in table.index]
+    if absent:
+        raise ValueError(f"the financial conditions index has no complete quarter for {absent[0]}: a missing quarter is never filled")
+    return {"source": nfci.SOURCE_ID, "source_class": "derived-only", "name": FC_NAME, "retrieved": retrieved, "sha256": series.sha256, "bytes": series.bytes,
+            "aggregation": FC_AGGREGATION, "vintage": FC_VINTAGE,
+            "first_quarter": qs[0], "last_quarter": qs[-1], "incomplete_quarters_dropped": [dict(d) for d in series.dropped],
+            "quarters": [{"quarter_end": q, "value": float(table.loc[q, "value"]), "weeks": int(table.loc[q, "weeks"])} for q in qs]}
 
 
 # ------------------------------------------------------------------------------------------------ the details of the two model records
@@ -207,14 +265,17 @@ def _signs_text(var_rows: list[dict[str, Any]], gar: list[dict[str, Any]]) -> tu
     return sum(r["sign_check"]["wrong_signs"] for r in var_rows), sum(c["sign_check"]["wrong_signs"] for g in gar for c in g["coefficients"])
 
 
-def build(sats: dict[str, sat.Satellite], history: pd.DataFrame) -> dict[str, Any]:
-    """Everything both rungs add to the models document: the per window and loan type VAR back-cast, the growth-at-risk rolling origins, the
-    verdicts as counts of the measured values, and the acceptance criterion of the plan stated against them."""
+def build(sats: dict[str, sat.Satellite], history: pd.DataFrame, series: nfci.Quarterly, retrieved: str) -> dict[str, Any]:
+    """Everything both rungs add to the models document: the per window and loan type VAR back-cast, the growth-at-risk rolling origins on the
+    financial conditions index (the term spread's run beside it, labelled), the verdicts as counts of the measured values, and the acceptance
+    criterion of the plan stated against them. ``series`` is the quarterly index read from the data root and ``retrieved`` the date of its file."""
+    fc = financial_conditions_block(history, series, retrieved)
+    history = with_financial_conditions(history, series.table)
     var_windows, gar_windows = [], []
     for win in WINDOWS:
         rows = [var_backcast(s, win) for s in sats.values()]
         var_windows.append({"window_id": win.window_id, "label": win.label, "fit_end": win.fit_end, "start": win.start, "end": win.end, "per_loan_type": rows})
-        gar_windows.append(gar_window(history, win))
+        gar_windows.append({**gar_window(history, win), "stand_in": gar_window(history, win, variable="term_spread")})
     summary = []
     for w in var_windows:
         n = len(w["per_loan_type"])
@@ -222,7 +283,8 @@ def build(sats: dict[str, sat.Satellite], history: pd.DataFrame) -> dict[str, An
         summary.append({"window_id": w["window_id"], "loan_types": n, "var_closer": wins, "ols_closer": n - wins,
                         "sign_checks_red": sum(1 for r in w["per_loan_type"] if r["sign_check"]["light"] != "green")})
     gar_summary = [{"window_id": g["window_id"], "origins": len(g["origins"]), "mean_pinball_ratio": g["mean_pinball_ratio"],
-                    "better_than_unconditional": bool(g["mean_pinball_ratio"] < 1.0), "first_origin_realised_below_5": g["first_origin"]["below_growth_at_risk"]}
+                    "better_than_unconditional": bool(g["mean_pinball_ratio"] < 1.0), "first_origin_realised_below_5": g["first_origin"]["below_growth_at_risk"],
+                    "stand_in_mean_pinball_ratio": g["stand_in"]["mean_pinball_ratio"]}
                    for g in gar_windows]
     leak_free = all(r["metrics"][k]["light"] != "error" for w in var_windows for r in w["per_loan_type"] for k in ("var", "ols"))
     complete = all(len(w["per_loan_type"]) == len(P.FED_TYPES) for w in var_windows) and len(gar_windows) == len(WINDOWS)
@@ -231,11 +293,42 @@ def build(sats: dict[str, sat.Satellite], history: pd.DataFrame) -> dict[str, An
     n_gar = sum(len(g["coefficients"]) for g in gar_windows)
     return {
         "tier": "sota", "var": {"lags": VAR_LAGS, "variables": ["real_gdp_growth", "unemployment_rate", "linked_loss_rate"], "windows": var_windows, "summary": summary},
-        "growth_at_risk": {"horizon_quarters": GAR_HORIZON, "taus": [float(t) for t in GAR_TAUS], "regressors": list(GAR_REGRESSORS), "windows": gar_windows, "summary": gar_summary},
+        "growth_at_risk": {"horizon_quarters": GAR_HORIZON, "taus": [float(t) for t in GAR_TAUS], "regressors": list(GAR_REGRESSORS),
+                           "stand_in_regressors": list(GAR_STAND_IN_REGRESSORS), "financial_conditions": fc, "windows": gar_windows, "summary": gar_summary},
         "acceptance": {"leak_free": leak_free, "complete": complete, "sign_checks_reported": True, "var_wrong_signs": wrong_var, "var_sign_checks": n_var,
                        "gar_wrong_signs": wrong_gar, "gar_sign_checks": n_gar,
                        "met": bool(leak_free and complete)},
     }
+
+
+def gar_finding(block: dict[str, Any]) -> dict[str, str]:
+    """The finding on growth at risk in words, from the measured numbers of the block (``block["growth_at_risk"]``): the pinball ratio of the rung on the
+    financial conditions index and of the term spread that stood in for it, per window, with the first origin's verdict and the skewed t's status."""
+    g = block["growth_at_risk"]
+    out = {}
+    for lang in ("en", "es"):
+        parts = []
+        for w, s in zip(g["windows"], g["summary"], strict=True):
+            win = next(x for x in WINDOWS if x.window_id == w["window_id"])
+            r, r0 = ct.number(s["mean_pinball_ratio"], 2, lang=lang), ct.number(s["stand_in_mean_pinball_ratio"], 2, lang=lang)
+            first = w["first_origin"]
+            st = w["skewed_t_at_first_origin"]
+            if lang == "en":
+                verdict = "below" if s["better_than_unconditional"] else "not below"
+                below = "below" if first["below_growth_at_risk"] else "not below"
+                skew = "not fitted" if st["status"] != "fitted" else "fitted, its degrees of freedom at the engine's upper bound" if st["nu_at_upper_bound"] else "fitted"
+                parts.append(f"{win.label['en']}: the growth-at-risk quantiles on the Chicago Fed National Financial Conditions Index score {r} of the unconditional quantiles' pinball loss "
+                             f"over {s['origins']} origins ({verdict} 1), against {r0} with the term spread that stood in for it; the growth realised after the first origin "
+                             f"is {below} its 5 percent quantile, and the skewed t of that origin is {skew}")
+            else:
+                verdict = "bajo" if s["better_than_unconditional"] else "no bajo"
+                below = "bajo" if first["below_growth_at_risk"] else "no bajo"
+                skew = "no ajustada" if st["status"] != "fitted" else "ajustada, con sus grados de libertad en el límite superior del motor" if st["nu_at_upper_bound"] else "ajustada"
+                parts.append(f"{win.label['es']}: los cuantiles de crecimiento en riesgo sobre el Índice Nacional de Condiciones Financieras de la Fed de Chicago puntúan {r} de la pérdida "
+                             f"pinball de los cuantiles incondicionales en {s['origins']} orígenes ({verdict} 1), frente a {r0} con el diferencial de tasas que lo reemplazaba; el crecimiento "
+                             f"realizado tras el primer origen está {below} su cuantil de 5 por ciento, y la t asimétrica de ese origen está {skew}")
+        out[lang] = "; ".join(parts)
+    return out
 
 
 def statement(block: dict[str, Any]) -> dict[str, str]:
@@ -249,15 +342,7 @@ def statement(block: dict[str, Any]) -> dict[str, str]:
                 parts.append(f"{win.label['en']}: the VAR is closer to the realised rates than the OLS satellite for {s['var_closer']} of {s['loan_types']} loan types")
             else:
                 parts.append(f"{win.label['es']}: el VAR queda más cerca de las tasas realizadas que el satélite MCO en {s['var_closer']} de {s['loan_types']} tipos de préstamo")
-        for g in block["growth_at_risk"]["summary"]:
-            win = next(w for w in WINDOWS if w.window_id == g["window_id"])
-            r = ct.number(g["mean_pinball_ratio"], 2, lang=lang)
-            if lang == "en":
-                verdict = "below" if g["better_than_unconditional"] else "not below"
-                parts.append(f"{win.label['en']}: the growth-at-risk quantiles score {r} of the unconditional quantiles' pinball loss over {g['origins']} origins ({verdict} 1)")
-            else:
-                verdict = "bajo" if g["better_than_unconditional"] else "no bajo"
-                parts.append(f"{win.label['es']}: los cuantiles de crecimiento en riesgo puntúan {r} de la pérdida pinball de los cuantiles incondicionales en {g['origins']} orígenes ({verdict} 1)")
+        parts.append(gar_finding(block)[lang])
         out[lang] = "; ".join(parts) + "."
     return out
 
@@ -274,7 +359,7 @@ def records(engine_version: str, block: dict[str, Any]) -> list[dict[str, Any]]:
             "Pronóstico condicional VAR de las tasas de castigo netas, retroproyectado por 2008 a 2009 y 2020", "VAR conditional forecast", "Pronóstico condicional VAR",
             {"lags": (float(VAR_LAGS), "lags")},
             {"var": block["var"], "acceptance": block["acceptance"], "statement": statement(block)}),
-        rec(GAR_MODEL_ID, "growth-at-risk-quantile", "Growth-at-risk quantile satellite of the four-quarter real GDP growth, scored on rolling origins through 2008 to 2009 and 2020",
-            "Satélite de cuantiles de crecimiento en riesgo del crecimiento del PIB real a cuatro trimestres, evaluado en orígenes móviles por 2008 a 2009 y 2020",
+        rec(GAR_MODEL_ID, "growth-at-risk-quantile", "Growth-at-risk quantile satellite of the four-quarter real GDP growth on the Chicago Fed National Financial Conditions Index, scored on rolling origins through 2008 to 2009 and 2020",
+            "Satélite de cuantiles de crecimiento en riesgo del crecimiento del PIB real a cuatro trimestres sobre el Índice Nacional de Condiciones Financieras de la Fed de Chicago, evaluado en orígenes móviles por 2008 a 2009 y 2020",
             "Growth-at-risk quantiles", "Cuantiles de crecimiento en riesgo", {"horizon": (float(GAR_HORIZON), "quarters")}, {"growth_at_risk": block["growth_at_risk"]}),
     ]

@@ -17,7 +17,7 @@ SMALL_DRAWS = 20_000
 SMALL_PATHS = 2_000
 DERIVED = ROOT / "data" / "derived"
 C18 = DERIVED / "C18"
-NEEDED = ("fed-scenarios", "fed-chargeoff", "bcch-f072-eur")
+NEEDED = ("fed-scenarios", "fed-chargeoff", "bcch-f072-eur", "chicago-fed-nfci")
 
 
 def _find_data_root() -> Path | None:

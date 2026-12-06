@@ -59,17 +59,22 @@ def rungs_lines(models: dict[str, Any]) -> list[str]:
     out.append(f"Sign checks: {acc['var_wrong_signs']} of {acc['var_sign_checks']} VAR fits and {acc['gar_wrong_signs']} of {acc['gar_sign_checks']} growth-at-risk quantile fits carry a "
                "coefficient of the wrong sign; the expected signs were declared before the fits.")
     out.append("")
-    out.append("Growth-at-risk: quantile regressions of the average real GDP growth over the next four quarters on the current growth and the term spread (10-year Treasury yield "
-               "less the prime rate, standing in for the Chicago Fed financial conditions index, which is not one of the case's agency series), scored on rolling origins "
-               "beside the unconditional quantiles of the same fit span.")
+    fc = g["financial_conditions"]
+    out.append("Growth-at-risk: quantile regressions of the average real GDP growth over the next four quarters on the current growth and the Chicago Fed National Financial Conditions "
+               f"Index (the weekly index averaged within each quarter by the Friday that ends each week, {fc['first_quarter']} to {fc['last_quarter']}, file retrieved {fc['retrieved']}, "
+               "a current-vintage series and not a real-time one), scored on rolling origins beside the unconditional quantiles of the same fit span. The 10-year Treasury yield "
+               "less the prime rate, which stood in for the index before it was registered, is run beside it as a comparison.")
     out.append("")
-    out.append("| Window | Origins | Mean pinball loss over the unconditional | Below the 5 percent quantile | Below the median | Below the 95 percent quantile | First origin: 5 percent quantile | Realised | Below it |")
-    out.append("|---|---:|---:|---:|---:|---:|---:|---:|---|")
+    out.append("| Window | Origins | Mean pinball loss over the unconditional | With the term spread | Below the 5 percent quantile | Below the median | Below the 95 percent quantile | First origin: 5 percent quantile | Realised | Below it | Skewed t at the first origin |")
+    out.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|")
     for w in g["windows"]:
         cv = {c["tau"]: c for c in w["coverage"]}
         fo = w["first_origin"]
-        out.append(f"| {w['window_id']} | {len(w['origins'])} | {w['mean_pinball_ratio']:.2f} | {cv[0.05]['hits']} of {cv[0.05]['n']} | {cv[0.5]['hits']} of {cv[0.5]['n']} | "
-                   f"{cv[0.95]['hits']} of {cv[0.95]['n']} | {fo['growth_at_risk_5']:.2f} | {fo['realised']:.2f} | {'yes' if fo['below_growth_at_risk'] else 'no'} |")
+        st = w["skewed_t_at_first_origin"]
+        skew = "not fitted" if st["status"] != "fitted" else ("fitted, degrees of freedom at the engine's upper bound" if st["nu_at_upper_bound"] else "fitted")
+        out.append(f"| {w['window_id']} | {len(w['origins'])} | {w['mean_pinball_ratio']:.2f} | {w['stand_in']['mean_pinball_ratio']:.2f} | {cv[0.05]['hits']} of {cv[0.05]['n']} | "
+                   f"{cv[0.5]['hits']} of {cv[0.5]['n']} | {cv[0.95]['hits']} of {cv[0.95]['n']} | {fo['growth_at_risk_5']:.2f} | {fo['realised']:.2f} | "
+                   f"{'yes' if fo['below_growth_at_risk'] else 'no'} | {skew} |")
     out.append("")
     return out
 

@@ -14,11 +14,12 @@ import pandas as pd
 import pytest
 from c18_support import C18, ROOT, data_root, requires_raw
 
-from pipeline.cases.c18 import fed
+from pipeline.cases.c18 import fed, fetch
 from pipeline.cases.c18 import params as P
 from pipeline.cases.c18 import satellites as sat
 from pipeline.cases.c18 import stress_rungs as sr
 from pipeline.core.schemas import validate_document
+from pipeline.io import nfci
 
 GFC, COVID = sr.WINDOWS
 EM_DASH = chr(0x2014)
@@ -110,12 +111,13 @@ def synthetic_history(seed: int = 3) -> pd.DataFrame:
     g = np.zeros(n)
     for t in range(1, n):
         g[t] = 1.0 + 0.9 * spread[t - 1] + rng.normal(0, 1.0)
-    return pd.DataFrame({"quarter_end": qs, "real_gdp_growth": g, "unemployment_rate": 6.0, "prime_rate": 8.0, "treasury_10y": 8.0 + spread})
+    return pd.DataFrame({"quarter_end": qs, "real_gdp_growth": g, "unemployment_rate": 6.0, "prime_rate": 8.0, "treasury_10y": 8.0 + spread,
+                         "financial_conditions": -spread + np.random.default_rng(seed + 1).normal(0, 0.1, n)})
 
 
 def test_growth_at_risk_quantiles_are_ordered_signed_and_scored_beside_the_unconditional_ones() -> None:
     h = synthetic_history()
-    g = sr.gar_window(h, GFC)
+    g = sr.gar_window(h, GFC, variable="term_spread")
     taus = [c["tau"] for c in g["coefficients"]]
     assert taus == list(sr.GAR_TAUS)
     median = next(c for c in g["coefficients"] if c["tau"] == 0.5)
@@ -135,16 +137,16 @@ def test_growth_at_risk_quantiles_are_ordered_signed_and_scored_beside_the_uncon
 
 def test_growth_at_risk_reads_the_train_span_only() -> None:
     h = synthetic_history()
-    a = sr.gar_window(h, GFC)
+    a = sr.gar_window(h, GFC, variable="term_spread")
     h2 = h.copy()
     i = list(h2["quarter_end"]).index("2007-12-31") + 1
     h2.loc[i:, "real_gdp_growth"] += 5.0
     h2.loc[i:, "treasury_10y"] += 2.0
-    b = sr.gar_window(h2, GFC)
+    b = sr.gar_window(h2, GFC, variable="term_spread")
     assert a["coefficients"] == b["coefficients"] and a["unconditional_quantiles"] == b["unconditional_quantiles"]
     assert a["origins"][1]["quantiles"] != b["origins"][1]["quantiles"]
     with pytest.raises(ValueError, match="not before the episode"):
-        sr.gar_window(h, sr.Window("overlap", "2008-03-31", "2008-03-31", "2009-12-31", {"en": "x", "es": "x"}))
+        sr.gar_window(h, sr.Window("overlap", "2008-03-31", "2008-03-31", "2009-12-31", {"en": "x", "es": "x"}), variable="term_spread")
 
 
 # ------------------------------------------------------------------------------------------------ the committed documents
@@ -260,8 +262,10 @@ def assert_close(a, b, where: str) -> None:
 def test_the_committed_details_are_what_the_producer_computes_on_the_case_data_and_it_is_deterministic() -> None:
     f = fed.read_inputs(data_root())
     sats = sat.fit_all(fed.read_chargeoffs(data_root()), f)
-    a = sr.build(sats, f.history)
-    b = sr.build(sats, f.history)
+    series = nfci.read(data_root())
+    retrieved = fetch.load_provenance(data_root(), (fetch.NFCI_DIR,))[fetch.NFCI_DIR][0]["retrieved"]
+    a = sr.build(sats, f.history, series, retrieved)
+    b = sr.build(sats, f.history, series, retrieved)
     assert a == b
     doc = committed()
     got = json.loads(json.dumps(a))

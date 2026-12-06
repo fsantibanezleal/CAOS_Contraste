@@ -29,6 +29,7 @@ from ...core import lineage as lin
 from ...core.manifest import build_artifact, build_case_manifest, build_models_artifact
 from ...core.schemas import validate_document
 from ...io import contract as c1
+from ...io import nfci as nfci_io
 from ...io import sources as registry
 from ...io.formats import write_json
 from ...registry import CATEGORIES
@@ -50,7 +51,7 @@ CASE_ID = P.CASE_ID
 ENGINES = {"numpy", "scipy", "riskvalidation"}
 RUN_MS = 600_000.0
 EXACT = frozenset({"outputs", "fit", "tests"})
-SOURCES = ("fed-stress-tests", "fed-chargeoff", "eba-esrb-stress-2025", "ngfs-phase-v", "bcch-bde")
+SOURCES = ("fed-stress-tests", "fed-chargeoff", "chicago-fed-nfci", "eba-esrb-stress-2025", "ngfs-phase-v", "bcch-bde")
 #: what a reader should see, declared before the bake and wide on purpose (a result outside is a finding to read, not to tune away)
 EXPECT: dict[str, tuple[float, float]] = {
     "headline_capital_over_rwa": (0.02, 0.30),
@@ -90,7 +91,7 @@ def engine_version() -> str:
 
 def _provenance(data_root: Path | str) -> tuple[dict[str, list[dict[str, Any]]], dict[str, str]]:
     """The sidecars of the files that stop C18 whole, and the reason for each optional folder that is not there."""
-    prov = fetch.load_provenance(data_root, (fetch.FED_HIST_DIR, fetch.CHARGEOFF_DIR, fetch.FX_DIR))
+    prov = fetch.load_provenance(data_root, (fetch.FED_HIST_DIR, fetch.CHARGEOFF_DIR, fetch.NFCI_DIR, fetch.FX_DIR))
     skipped: dict[str, str] = {}
     for key, folder, url in (("eba", fetch.EBA_DIR, fetch.EBA_URL), ("ngfs", fetch.NGFS_DIR, fetch.NGFS_BASE)):
         try:
@@ -154,7 +155,7 @@ def build(seed: int, data_root: Path | str | None, *, n_draws: int | None = None
     backcasts = {lt: sat.backcast(s) for lt, s in sats.items()}
     flat = [r for rows in prov.values() for r in rows]
     by_folder = {fetch.FED_HIST_DIR: "fed-stress-tests", fetch.CHARGEOFF_DIR: "fed-chargeoff", fetch.EBA_DIR: "eba-esrb-stress-2025",
-                 fetch.NGFS_DIR: "ngfs-phase-v", fetch.FX_DIR: "bcch-bde"}
+                 fetch.NGFS_DIR: "ngfs-phase-v", fetch.FX_DIR: "bcch-bde", fetch.NFCI_DIR: "chicago-fed-nfci"}
     manifest_in = {"sources": {by_folder[f]: {"files": [{"name": r["name"], "sha256": r["sha256"]} for r in rows]} for f, rows in prov.items()}}
     used = [by_folder[f] for f in prov]
     lineage = lin.build(CASE_ID, sources=used, truth_status="synthetic-calibrated", seed=seed, code_version=__version__, riskvalidation_version=ev,
@@ -211,13 +212,13 @@ def build(seed: int, data_root: Path | str | None, *, n_draws: int | None = None
         out[P.FILE_NAMES["reverse"]] = build_artifact(case_id=CASE_ID, variant_id=P.FILE_NAMES["reverse"], model=docs.envelope_models(core), outputs=rv["outputs"],
                                                       tests=rv["tests"], impact=rv["impact"], findings=rv["findings"], lineage=lineage, lane=lane)
     # the state-of-the-art stress rungs sit beside the OLS satellites in the models document only: the variants' own model list is unchanged
-    rungs = stress_rungs.build(sats, fed.history)
+    rungs = stress_rungs.build(sats, fed.history, nfci_io.read(data_root), prov[fetch.NFCI_DIR][0]["retrieved"])
     models_doc = build_models_artifact(case_id=CASE_ID, fit_id=P.FIT_ID, model=[*recs, *stress_rungs.records(ev, rungs)], fit=fit, lineage=lineage, lane=lane)
     reg = registry.load()
     raw_sources = {"schema": "contraste.sources-manifest-rows/v1",
                    "note": "The rows of data/sources/manifest.json for the raw inputs of C18, in that file's format. The raw files stay in the device data root "
                            "(outside the repository); each file record is the one written when it was fetched, and the bake refuses a file whose bytes differ from it. "
-                           "The Federal Reserve files were fetched by other cases; their retrieval date is the file's last write.",
+                           "The Federal Reserve files were fetched by other cases; their retrieval date is the file's last write. The Chicago Fed index file was fetched by data-pipeline/fetch.py: its date and hash are the licence manifest's.",
                    "sources": {by_folder[f]: {"name": reg[by_folder[f]].name, "publisher": reg[by_folder[f]].publisher, "landing": reg[by_folder[f]].landing,
                                               "class": reg[by_folder[f]].klass, "licence": reg[by_folder[f]].licence, "attribution": reg[by_folder[f]].attribution,
                                               "access": reg[by_folder[f]].access, "files": rows} for f, rows in prov.items()}}
