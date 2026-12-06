@@ -34,11 +34,9 @@ FENCE = "`" * 3
 NL = "\n"
 
 # Packages of the engine that no contract page governs (backlog BL-154); the unit that writes their pages empties the tuple.
-FIRST_WAVE_PACKAGES: tuple[str, ...] = (
-    "riskvalidation.core", "riskvalidation.generators", "riskvalidation.harness", "riskvalidation.validation.sequential",
-)
+FIRST_WAVE_PACKAGES: tuple[str, ...] = ()
 # Functions and classes the pipeline uses from those packages (counted by the guard: the figure falls as the pages are written).
-FIRST_WAVE_USED_COUNT = 40
+FIRST_WAVE_USED_COUNT = 0
 # Private engine names the pipeline calls (the unit that moves the pipeline to a public name empties the list).
 PRIVATE_NAMES_USED: tuple[str, ...] = ("riskvalidation.validation.market._z_statistic",)
 # Names the pipeline uses that no page shows today, by dotted name as used (the units that write the sections empty the list).
