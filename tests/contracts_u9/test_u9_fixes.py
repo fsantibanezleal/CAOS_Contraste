@@ -485,7 +485,8 @@ def test_m10_the_regulatory_document_carries_the_blocks_the_regulation_page_draw
     assert {r["year"]: r["factor"] for r in doc["output_floor_phase_in"]} == {2023: 0.50, 2024: 0.55, 2025: 0.60, 2026: 0.65, 2027: 0.70, 2028: 0.725}
     assert all(r["paragraph"] == "RBC90.1" and r["in_force_date"] == "2023-01-01" for r in doc["output_floor_phase_in"])
     tables = {t["id"]: t for t in doc["parameter_tables"]}
-    assert set(tables) == {"cre52-72-table-2", "mar50-16-table-1", "mar33-12-table-2", "mar33-4-table-1"}
+    assert set(tables) == {"cre52-72-table-2", "mar50-16-table-1", "mar33-12-table-2", "mar33-4-table-1", "mar50-56-table-3", "mar50-56-table-4",
+                           "mar22-12-lgd", "mar22-15-maturity-weight", "mar22-19-seniority", "mar22-24-table-2", "mar23-8-risk-weights"}
     for t in tables.values():
         assert re.match(r"^(CRE|MAR)\d+\.\d+$", t["paragraph"]) and t["in_force_date"] == "2023-01-01" and t["rows"]
     rows50 = {(r["key"], r["parameter"]): r["value"] for r in tables["mar50-16-table-1"]["rows"]}

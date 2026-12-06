@@ -85,7 +85,83 @@ MAR33_12 = {
 PHASE_IN = {2023: 0.50, 2024: 0.55, 2025: 0.60, 2026: 0.65, 2027: 0.70, 2028: 0.725}
 #: the chapters of the regulatory document and the in-force date of the version each is read at (dossier 01 C, C.1, D, E)
 IN_FORCE = {"CRE20": "2023-01-01", "CRE52": "2023-01-01", "CRE53": "2023-01-01", "CRE99": "2023-01-01", "MAR21": "2023-01-01",
-            "MAR33": "2023-01-01", "MAR50": "2023-01-01", "RBC20": "2023-01-01", "RBC90": "2023-01-01"}
+            "MAR33": "2023-01-01", "MAR50": "2023-01-01", "RBC20": "2023-01-01", "RBC90": "2023-01-01", "MAR22": "2023-01-01",
+            "MAR23": "2023-01-01"}
+
+
+#: MAR50.56 Table 3 (the M14 transcription of the BIS page): the SA-CVA interest rate delta risk weights, specified currencies, decimals
+SA_CVA_IR_TENORS = ["1y", "2y", "5y", "10y", "30y", "inflation"]
+SA_CVA_IR_RW = {"1y": 0.0111, "2y": 0.0093, "5y": 0.0074, "10y": 0.0074, "30y": 0.0074, "inflation": 0.0111}
+#: MAR50.56 Table 4, the upper triangle in percent, rows and columns in the order of SA_CVA_IR_TENORS
+SA_CVA_IR_CORR_PERCENT = [[91, 72, 55, 31, 40], [87, 72, 45, 40], [91, 68, 40], [83, 40], [40]]
+SA_CVA_IR_CORR = {f"{SA_CVA_IR_TENORS[i]}|{SA_CVA_IR_TENORS[i + 1 + j]}": v / 100.0 for i, row in enumerate(SA_CVA_IR_CORR_PERCENT) for j, v in enumerate(row)}
+SA_CVA_R, SA_CVA_M, SA_CVA_GAMMA_IR, SA_CVA_RWA = 0.01, 1.0, 0.5, 12.5  # MAR50.53, MAR50.41, MAR50.55, MAR50.1
+#: MAR22.12, MAR22.19 (the engine's ladder, the most junior first), MAR22.24 Table 2 (percent printed, decimals here), MAR23.8
+DRC_LGD = {"equity_or_non_senior": 1.0, "senior": 0.75, "covered_bond": 0.25}
+DRC_MATURITY = {"horizon_years": 1.0, "floor_years": 0.25}
+DRC_SENIORITY = {"equity": 0.0, "non_senior_debt": 1.0, "senior_debt": 2.0, "covered_bond": 3.0}
+DRC_RW = {"AAA": 0.005, "AA": 0.02, "A": 0.03, "BBB": 0.06, "BB": 0.15, "B": 0.30, "CCC": 0.50, "unrated": 0.15, "defaulted": 1.0}
+RRAO_RW = {"exotic-underlying": 0.01, "other-residual-risks": 0.001}
+
+
+def sa_cva_bucket_k(ws_cva: list[float], ws_hdg: list[float], rho_flat: list[float] | None, r: float = SA_CVA_R) -> float:
+    """MAR50.53 (1): K_b = sqrt(max(0, sum WS^2 + sum_{k != l} rho_kl WS_k WS_l + R sum (WS^Hdg)^2)), WS = WS^CVA - WS^Hdg."""
+    ws = [a - b for a, b in zip(ws_cva, ws_hdg)]
+    n = len(ws)
+    total = sum(x * x for x in ws) + r * sum(h * h for h in ws_hdg)
+    if n > 1:
+        total += sum(rho_flat[k * n + l] * ws[k] * ws[l] for k in range(n) for l in range(n) if k != l)
+    return math.sqrt(max(0.0, total))
+
+
+def sa_cva_bucket_s(ws: list[float], k_b: float) -> float:
+    """MAR50.53 (3): S_b = max(-K_b, min(sum WS, K_b)), always capped and floored."""
+    return max(-k_b, min(sum(ws), k_b))
+
+
+def sa_cva_class_k(k_b: list[float], s_b: list[float], gamma: float, m_cva: float = SA_CVA_M) -> float:
+    """MAR50.53 (2): K = m_CVA sqrt(max(0, sum K_b^2 + sum_{b != c} gamma S_b S_c)), one gamma for every pair of buckets."""
+    n = len(k_b)
+    total = sum(k * k for k in k_b) + sum(gamma * s_b[b] * s_b[c] for b in range(n) for c in range(n) if b != c)
+    return m_cva * math.sqrt(max(0.0, total))
+
+
+def drc_bucket_charge(long_by_rating: dict[str, float], short_by_rating: dict[str, float]) -> tuple[float, float]:
+    """MAR22.23 and MAR22.25: (HBR, max(sum RW net long - HBR sum RW |net short|, 0))."""
+    long_sum, short_sum = sum(long_by_rating.values()), sum(abs(v) for v in short_by_rating.values())
+    hbr = long_sum / (long_sum + short_sum) if long_sum + short_sum > 0 else 0.0
+    weighted_long = sum(DRC_RW[k] * v for k, v in long_by_rating.items())
+    weighted_short = sum(DRC_RW[k] * abs(v) for k, v in short_by_rating.items())
+    return hbr, max(weighted_long - hbr * weighted_short, 0.0)
+
+
+def drc_gross_jtd(direction: str, notional: float, pnl: float, lgd: float, maturity_years: float) -> float:
+    """MAR22.11 to MAR22.18: max(LGD N + P&L, 0) for a long, min(., 0) for a short, times min(1, max(0.25, maturity))."""
+    raw = lgd * notional + pnl
+    return (max(raw, 0.0) if direction == "long" else min(raw, 0.0)) * min(1.0, max(0.25, maturity_years))
+
+
+def drc_net(long_rank: float, long_jtd: float, short_rank: float, short_jtd: float) -> tuple[float, float]:
+    """MAR22.19 for one long and one short of one obligor: the short offsets the long only when the long is at least as senior."""
+    if long_rank >= short_rank:
+        take = min(-short_jtd, long_jtd)
+        return long_jtd - take, short_jtd + take
+    return long_jtd, short_jtd
+
+
+def rrao_charge(exotic: list[float], other: list[float]) -> tuple[float, float, float]:
+    """MAR23.8: 1.0 percent of the simple sum of the exotic gross notionals plus 0.1 percent of the others, no offsetting."""
+    e, o = RRAO_RW["exotic-underlying"] * sum(exotic), RRAO_RW["other-residual-risks"] * sum(other)
+    return e, o, e + o
+
+
+def rrao_category(exotic: bool, other: bool, back_to_back: bool, listed: bool) -> str:
+    """MAR23.7: a back-to-back transaction is excluded; a listed instrument is excluded from the other risks and included when exotic."""
+    if back_to_back:
+        return "excluded"
+    if exotic:
+        return "exotic"
+    return "other" if other and not listed else "excluded"
 
 
 # CRE20 (dossier 01 C): the lookup the grid of the document is checked against, keyed as the engine's `standardised.lookup`
@@ -864,6 +940,7 @@ def check_regulatory(doc: dict) -> list[str]:
                 msgs.append(f"{e['id']}: the published {p['name']} differs from the output")
 
     _check_invariants(iv, msgs)
+    _check_e8a(ex, iv, msgs)
 
     ph = {r["year"]: r["factor"] for r in doc["output_floor_phase_in"]}
     if ph != PHASE_IN:
@@ -888,14 +965,181 @@ def check_regulatory(doc: dict) -> list[str]:
     return msgs
 
 
+def _vals_of(e: dict, group: str) -> dict:
+    return {v["name"]: v["value"] for v in e[group]}
+
+
+def _check_e8a(ex: dict, iv: dict, msgs: list[str]) -> None:
+    """The SA-CVA, the DRC and the RRAO cases (engine 1.3.0): every output recomputed here from the paragraph, with the tables typed above."""
+    def need(case: str, kind: dict) -> tuple[dict, dict] | None:
+        e = kind.get(case)
+        if e is None:
+            msgs.append(f"missing case {case}")
+            return None
+        return _vals_of(e, "inputs"), _vals_of(e, "outputs")
+
+    def same(case: str, name: str, got: float, want: float) -> None:
+        if not close(got, want):
+            msgs.append(f"{case}: {name} is {got!r}, the paragraph gives {want!r}")
+
+    got = need("sa-cva-single-factor", iv)
+    if got:
+        i, o = got
+        k = sa_cva_bucket_k(i["ws_cva"], i["ws_hdg"], None, i["r"])
+        same("sa-cva-single-factor", "k_b", o["k_b"], k)
+        same("sa-cva-single-factor", "s_b", o["s_b"], sa_cva_bucket_s(i["ws_cva"], k))
+        same("sa-cva-single-factor", "k", o["k"], sa_cva_class_k([k], [o["s_b"]], 0.0, i["m_cva"]))
+    got = need("sa-cva-perfect-hedge", iv)
+    if got:
+        i, o = got
+        k = sa_cva_bucket_k(i["ws_cva"], i["ws_hdg"], None, i["r"])
+        same("sa-cva-perfect-hedge", "k_b", o["k_b"], k)
+        same("sa-cva-perfect-hedge", "s_b", o["s_b"], sa_cva_bucket_s([a - b for a, b in zip(i["ws_cva"], i["ws_hdg"])], k))
+        if [x for x in o["ws"]] != [a - b for a, b in zip(i["ws_cva"], i["ws_hdg"])]:
+            msgs.append("sa-cva-perfect-hedge: ws is not WS^CVA - WS^Hdg")
+    got = need("sa-cva-correlated-factors", iv)
+    if got:
+        i, o = got
+        same("sa-cva-correlated-factors", "k_b_unhedged", o["k_b_unhedged"], sa_cva_bucket_k(i["ws_cva"], [0.0] * len(i["ws_cva"]), i["rho"], i["r"]))
+        same("sa-cva-correlated-factors", "k_b_hedged", o["k_b_hedged"], sa_cva_bucket_k(i["ws_cva"], i["ws_hdg"], i["rho"], i["r"]))
+        same("sa-cva-correlated-factors", "rho", i["rho"][1], SA_CVA_IR_CORR["1y|2y"])
+    got = need("sa-cva-from-sensitivities", iv)
+    if got:
+        i, o = got
+        c = "sa-cva-from-sensitivities"
+        for n, f in enumerate((i["factor_1"], i["factor_2"])):
+            same(c, f"rw[{n}]", i["rw"][n], SA_CVA_IR_RW[f])
+        same(c, "rho", i["rho"][1], SA_CVA_IR_CORR[f"{i['factor_1']}|{i['factor_2']}"])
+        ws = [w * (a - b) for w, a, b in zip(i["rw"], i["s_cva"], i["s_hdg"])]
+        ws_hdg = [w * h for w, h in zip(i["rw"], i["s_hdg"])]
+        k = sa_cva_bucket_k([w * a for w, a in zip(i["rw"], i["s_cva"])], ws_hdg, i["rho"], i["r"])
+        same(c, "k_b", o["k_b"], k)
+        same(c, "s_b", o["s_b"], sa_cva_bucket_s(ws, k))
+        same(c, "k_delta", o["k_delta"], k)
+        same(c, "capital", o["capital"], k)
+        same(c, "rwa", o["rwa"], i["rwa_factor"] * k)
+        if len(o["ws_cva"]) != 2 or not all(close(a, w * x) for a, w, x in zip(o["ws_cva"], i["rw"], i["s_cva"])):
+            msgs.append(f"{c}: ws_cva is not RW times the CVA sensitivity")
+    got = need("sa-cva-cross-bucket", iv)
+    if got:
+        i, o = got
+        same("sa-cva-cross-bucket", "k", o["k"], sa_cva_class_k(i["k_b"], i["s_b"], i["gamma"], i["m_cva"]))
+        same("sa-cva-cross-bucket", "gamma", i["gamma"], SA_CVA_GAMMA_IR)
+    got = need("sa-cva-cap-and-floor", iv)
+    if got:
+        i, o = got
+        c = "sa-cva-cap-and-floor"
+        ks, ss = [], []
+        for b in (1, 2):
+            k = sa_cva_bucket_k(i[f"ws_cva_{b}"], i[f"ws_hdg_{b}"], i["rho"], i["r"])
+            s = sa_cva_bucket_s([x - y for x, y in zip(i[f"ws_cva_{b}"], i[f"ws_hdg_{b}"])], k)
+            same(c, f"k_b_{b}", o[f"k_b_{b}"], k)
+            same(c, f"s_b_{b}", o[f"s_b_{b}"], s)
+            ks.append(k)
+            ss.append(s)
+        same(c, "k", o["k"], sa_cva_class_k(ks, ss, i["gamma"], i["m_cva"]))
+        if not (sum(i["ws_cva_1"]) > ks[0] and sum(i["ws_cva_2"]) < -ks[1]):
+            msgs.append(f"{c}: the case must exercise the cap and the floor of S_b")
+
+    faq = ex.get("drc-basel-faq-mar22-15")
+    if faq is None:
+        msgs.append("missing official example drc-basel-faq-mar22-15")
+    else:
+        i, o, c = _vals_of(faq, "inputs"), _vals_of(faq, "outputs"), "drc-basel-faq-mar22-15"
+        same(c, "lgd_equity", i["lgd_equity"], DRC_LGD["equity_or_non_senior"])
+        jf = drc_gross_jtd("short", i["notional_future"], i["pnl"], i["lgd_equity"], i["maturity_future_years"])
+        je = drc_gross_jtd("long", i["notional_equity"], i["pnl"], i["lgd_equity"], i["maturity_equity_years"])
+        rank = DRC_SENIORITY[i["seniority"]]
+        nl, ns = drc_net(rank, je, rank, jf)
+        for n, want in (("jtd_future", jf), ("jtd_equity", je), ("net_long", nl), ("net_short", ns), ("net_jtd", nl + ns)):
+            same(c, n, o[n], want)
+        if {p["name"] for p in faq["published"]} != {"jtd_equity", "jtd_future", "net_jtd"}:
+            msgs.append(f"{c}: the FAQ prints the two weighted positions and the net JTD")
+        for p in faq["published"]:
+            if p["name"] not in o or not close(p["value"], o[p["name"]]):
+                msgs.append(f"{c}: the published {p['name']} differs from the output")
+        if faq["paragraph"] != "MAR22.15" or "FAQ" not in faq["source"]:
+            msgs.append(f"{c}: the official example must cite MAR22.15 and name the FAQ")
+    got = need("drc-seniority-and-maturity", iv)
+    if got:
+        i, o = got
+        c = "drc-seniority-and-maturity"
+        same(c, "lgd_senior", i["lgd_senior"], DRC_LGD["senior"])
+        same(c, "lgd_equity", i["lgd_equity"], DRC_LGD["equity_or_non_senior"])
+        n, p, ls, le = i["notional_senior"], i["pnl"], i["lgd_senior"], i["lgd_equity"]
+        one = drc_gross_jtd("long", n, p, ls, i["maturity_one_year"])
+        same(c, "jtd_senior_one_year", o["jtd_senior_one_year"], one)
+        same(c, "jtd_senior_half_year", o["jtd_senior_half_year"], drc_gross_jtd("long", n, p, ls, i["maturity_half_year"]))
+        a = drc_net(DRC_SENIORITY["senior_debt"], one, DRC_SENIORITY["equity"], drc_gross_jtd("short", -n, p, le, i["maturity_one_year"]))
+        b = drc_net(DRC_SENIORITY["equity"], drc_gross_jtd("long", n, p, le, i["maturity_one_year"]), DRC_SENIORITY["senior_debt"],
+                    drc_gross_jtd("short", -n, p, ls, i["maturity_one_year"]))
+        for name, want in (("net_long_equity_short", a[0]), ("net_short_equity_short", a[1]), ("net_long_senior_short", b[0]), ("net_short_senior_short", b[1])):
+            same(c, name, o[name], want)
+    for case, long_name, short_name in (("drc-bucket-hedge-benefit", "net_long_bbb", "net_short_bb"), ("drc-floor-at-zero", "net_long_aaa", "net_short_ccc")):
+        got = need(case, iv)
+        if got:
+            i, o = got
+            lr, sr = long_name.split("_")[-1].upper(), short_name.split("_")[-1].upper()
+            for rating in (lr, sr):
+                same(case, f"rw_{rating.lower()}", i[f"rw_{rating.lower()}"], DRC_RW[rating])
+            hbr, charge = drc_bucket_charge({lr: i[long_name]}, {sr: i[short_name]})
+            same(case, "hedge_benefit_ratio", o["hedge_benefit_ratio"], hbr)
+            same(case, "drc_bucket", o["drc_bucket"], charge)
+    got = need("drc-three-buckets-plain-sum", iv)
+    if got:
+        i, o = got
+        c = "drc-three-buckets-plain-sum"
+        _, one = drc_bucket_charge({"BBB": i["net_long_bbb"]}, {"BB": i["net_short_bb"]})
+        for name in ("drc_corporates", "drc_sovereigns", "drc_local_governments"):
+            same(c, name, o[name], one)
+        same(c, "drc", o["drc"], 3 * one)
+
+    got = need("rrao-simple-sum", iv)
+    if got:
+        i, o = got
+        e, other, total = rrao_charge(i["exotic_gross_notionals"], i["other_gross_notionals"])
+        same("rrao-simple-sum", "exotic_charge", o["exotic_charge"], e)
+        same("rrao-simple-sum", "other_charge", o["other_charge"], other)
+        same("rrao-simple-sum", "charge", o["charge"], total)
+        same("rrao-simple-sum", "rw_exotic", i["rw_exotic"], RRAO_RW["exotic-underlying"])
+        same("rrao-simple-sum", "rw_other", i["rw_other"], RRAO_RW["other-residual-risks"])
+    got = need("rrao-exclusions", iv)
+    if got:
+        i, o = got
+        for key, name in (("flags_back_to_back", "category_back_to_back"), ("flags_listed_other", "category_listed_other"),
+                          ("flags_listed_exotic", "category_listed_exotic"), ("flags_other", "category_other")):
+            want = rrao_category(*(bool(x) for x in i[key]))
+            if o[name] != want:
+                msgs.append(f"rrao-exclusions: {name} is {o[name]!r}, MAR23.7 gives {want!r}")
+    got = need("rrao-no-offsetting", iv)
+    if got:
+        i, o = got
+        _, _, total = rrao_charge(i["exotic_gross_notionals"], [])
+        same("rrao-no-offsetting", "exotic_notional", o["exotic_notional"], sum(i["exotic_gross_notionals"]))
+        same("rrao-no-offsetting", "charge", o["charge"], total)
+        if not isinstance(o["refusal_negative_notional"], str) or not o["refusal_negative_notional"]:
+            msgs.append("rrao-no-offsetting: the engine's refusal of a negative notional must be recorded as its message")
+        if i["negative_notional"] >= 0:
+            msgs.append("rrao-no-offsetting: the refused notional must be negative")
+
+
 def _check_tables(tables: list[dict], msgs: list[str]) -> None:
     want = {
         "cre52-72-table-2": {(k, name): v for k, row in CRE52_72.items() for name, v in zip(("supervisory_factor", "correlation", "option_volatility"), row) if v is not None},
         "mar50-16-table-1": {(k, name): v for k, row in BA_CVA_RW.items() for name, v in zip(("risk_weight_investment_grade", "risk_weight_high_yield_or_not_rated"), row)},
         "mar33-12-table-2": {(k, "liquidity_horizon_days"): v for k, v in MAR33_12.items()},
         "mar33-4-table-1": {(k, "liquidity_horizon_days"): v for k, v in MAR33_4.items()},
+        "mar50-56-table-3": {(k, "risk_weight"): v for k, v in SA_CVA_IR_RW.items()},
+        "mar50-56-table-4": {(k, "correlation"): v for k, v in SA_CVA_IR_CORR.items()},
+        "mar22-12-lgd": {(k, "lgd"): v for k, v in DRC_LGD.items()},
+        "mar22-15-maturity-weight": {(k, "years"): v for k, v in DRC_MATURITY.items()},
+        "mar22-19-seniority": {(k, "rank"): v for k, v in DRC_SENIORITY.items()},
+        "mar22-24-table-2": {(k, "risk_weight"): v for k, v in DRC_RW.items()},
+        "mar23-8-risk-weights": {(k, "risk_weight"): v for k, v in RRAO_RW.items()},
     }
-    chapters = {"cre52-72-table-2": "CRE52", "mar50-16-table-1": "MAR50", "mar33-12-table-2": "MAR33", "mar33-4-table-1": "MAR33"}
+    chapters = {"cre52-72-table-2": "CRE52", "mar50-16-table-1": "MAR50", "mar33-12-table-2": "MAR33", "mar33-4-table-1": "MAR33",
+                "mar50-56-table-3": "MAR50", "mar50-56-table-4": "MAR50", "mar22-12-lgd": "MAR22", "mar22-15-maturity-weight": "MAR22", "mar22-19-seniority": "MAR22",
+                "mar22-24-table-2": "MAR22", "mar23-8-risk-weights": "MAR23"}
     seen = {t["id"] for t in tables}
     for tid in want:
         if tid not in seen:
@@ -905,7 +1149,7 @@ def _check_tables(tables: list[dict], msgs: list[str]) -> None:
             msgs.append(f"parameter table {t['id']} is not one the document may carry")
             continue
         got = {(r["key"], r["parameter"]): r["value"] for r in t["rows"]}
-        if got != want[t["id"]] or len(got) != len(t["rows"]):
+        if set(got) != set(want[t["id"]]) or len(got) != len(t["rows"]) or not all(math.isclose(got[k], want[t["id"]][k], rel_tol=1e-12, abs_tol=0.0) for k in got):
             msgs.append(f"parameter table {t['id']} differs from the transcribed table")
         if _chapter(t["paragraph"]) != chapters[t["id"]] or t["in_force_date"] != IN_FORCE[chapters[t["id"]]]:
             msgs.append(f"parameter table {t['id']}: paragraph or in-force date")

@@ -395,9 +395,9 @@
     "sha256": "4d1dd0b2815ca0799dea4140dd54f92ff513677a24a9cf8a02a6c34b4e5c8726"
   },
   "regulatory-calculators": {
-    "version": "1.0.0",
+    "version": "2.0.0",
     "schema": "docs/contracts/schemas/regulatory/calculators.schema.json",
-    "sha256": "97b6f7bf06ae540821aa57d91fadbbd820e385ea32524f0bbb081319c0f5a749"
+    "sha256": "0fcc8ae7ad0bd653d5c9d8c1f2a11ea5e50f06c5e1bf6fce19c80fcae3f2d83b"
   },
   "engine-regulatory-api": {
     "version": "2.4.1",

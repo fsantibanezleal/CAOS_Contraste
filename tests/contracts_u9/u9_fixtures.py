@@ -606,6 +606,9 @@ def regulatory_doc() -> dict:
                  [V("rwa_floored", "RWA_floor", 95, "index points", "RBC90.2")], [P("rwa_floored", 95, "index points", "none", "RBC90.2")]),
     ]
     inv = invariants(u)
+    faq, derived = e8a_entries()
+    ex.append(faq)
+    inv += derived
     return {
         "schema": "contraste.regulatory/v1", "case_id": "REGULATORY", "document_id": "fixture-regulatory-calculators",
         "engine": {"name": "riskvalidation", "version": "fixture"},
@@ -674,6 +677,90 @@ def invariants(u: str) -> list[dict]:
     return out
 
 
+def _e8a_inputs() -> dict:
+    """The inputs, titles and statements of the E8A cases: the bake's inputs file holds them and no output; the outputs are written below."""
+    return json.loads((ROOT / "data-pipeline" / "pipeline" / "regulatory" / "inputs.json").read_text(encoding="utf-8"))
+
+
+def _e8a_outputs(eid: str, i: dict) -> dict:
+    """The outputs of the E8A cases from the formulas of semantics.py (typed there from the paragraphs), never from the engine."""
+    k_ws = lambda cva, hdg, rho: sm.sa_cva_bucket_k(cva, hdg, rho, i.get("r", sm.SA_CVA_R))  # noqa: E731
+    if eid == "sa-cva-single-factor":
+        k = k_ws(i["ws_cva"], i["ws_hdg"], None)
+        s = sm.sa_cva_bucket_s(i["ws_cva"], k)
+        return {"k_b": k, "s_b": s, "k": sm.sa_cva_class_k([k], [s], 0.0, i["m_cva"])}
+    if eid == "sa-cva-perfect-hedge":
+        ws = [a - b for a, b in zip(i["ws_cva"], i["ws_hdg"])]
+        k = k_ws(i["ws_cva"], i["ws_hdg"], None)
+        return {"ws": ws, "k_b": k, "s_b": sm.sa_cva_bucket_s(ws, k)}
+    if eid == "sa-cva-correlated-factors":
+        return {"k_b_unhedged": k_ws(i["ws_cva"], [0.0] * len(i["ws_cva"]), i["rho"]), "k_b_hedged": k_ws(i["ws_cva"], i["ws_hdg"], i["rho"])}
+    if eid == "sa-cva-from-sensitivities":
+        cva = [w * a for w, a in zip(i["rw"], i["s_cva"])]
+        hdg = [w * h for w, h in zip(i["rw"], i["s_hdg"])]
+        k = k_ws(cva, hdg, i["rho"])
+        s = sm.sa_cva_bucket_s([a - b for a, b in zip(cva, hdg)], k)
+        return {"ws_cva": cva, "k_b": k, "s_b": s, "k_delta": k, "capital": k, "rwa": i["rwa_factor"] * k}
+    if eid == "sa-cva-cross-bucket":
+        return {"k": sm.sa_cva_class_k(i["k_b"], i["s_b"], i["gamma"], i["m_cva"])}
+    if eid == "sa-cva-cap-and-floor":
+        ks = [k_ws(i[f"ws_cva_{b}"], i[f"ws_hdg_{b}"], i["rho"]) for b in (1, 2)]
+        ss = [sm.sa_cva_bucket_s([x - y for x, y in zip(i[f"ws_cva_{b}"], i[f"ws_hdg_{b}"])], ks[b - 1]) for b in (1, 2)]
+        return {"k_b_1": ks[0], "s_b_1": ss[0], "k_b_2": ks[1], "s_b_2": ss[1], "k": sm.sa_cva_class_k(ks, ss, i["gamma"], i["m_cva"])}
+    if eid == "drc-basel-faq-mar22-15":
+        jf = sm.drc_gross_jtd("short", i["notional_future"], i["pnl"], i["lgd_equity"], i["maturity_future_years"])
+        je = sm.drc_gross_jtd("long", i["notional_equity"], i["pnl"], i["lgd_equity"], i["maturity_equity_years"])
+        nl, ns = sm.drc_net(sm.DRC_SENIORITY[i["seniority"]], je, sm.DRC_SENIORITY[i["seniority"]], jf)
+        return {"jtd_future": jf, "jtd_equity": je, "net_long": nl + 0.0, "net_short": ns + 0.0, "net_jtd": nl + ns + 0.0}
+    if eid == "drc-seniority-and-maturity":
+        n, p, ls, le = i["notional_senior"], i["pnl"], i["lgd_senior"], i["lgd_equity"]
+        one = sm.drc_gross_jtd("long", n, p, ls, i["maturity_one_year"])
+        a = sm.drc_net(sm.DRC_SENIORITY["senior_debt"], one, sm.DRC_SENIORITY["equity"], sm.drc_gross_jtd("short", -n, p, le, i["maturity_one_year"]))
+        b = sm.drc_net(sm.DRC_SENIORITY["equity"], sm.drc_gross_jtd("long", n, p, le, i["maturity_one_year"]), sm.DRC_SENIORITY["senior_debt"],
+                       sm.drc_gross_jtd("short", -n, p, ls, i["maturity_one_year"]))
+        return {"jtd_senior_one_year": one, "jtd_senior_half_year": sm.drc_gross_jtd("long", n, p, ls, i["maturity_half_year"]),
+                "net_long_equity_short": a[0] + 0.0, "net_short_equity_short": a[1] + 0.0, "net_long_senior_short": b[0] + 0.0, "net_short_senior_short": b[1] + 0.0}
+    if eid in ("drc-bucket-hedge-benefit", "drc-floor-at-zero"):
+        long_name = "net_long_bbb" if "net_long_bbb" in i else "net_long_aaa"
+        short_name = "net_short_bb" if "net_short_bb" in i else "net_short_ccc"
+        hbr, charge = sm.drc_bucket_charge({long_name.split("_")[-1].upper(): i[long_name]}, {short_name.split("_")[-1].upper(): i[short_name]})
+        return {"hedge_benefit_ratio": hbr, "drc_bucket": charge}
+    if eid == "drc-three-buckets-plain-sum":
+        _, one = sm.drc_bucket_charge({"BBB": i["net_long_bbb"]}, {"BB": i["net_short_bb"]})
+        return {"drc_corporates": one, "drc_sovereigns": one, "drc_local_governments": one, "drc": 3 * one}
+    if eid == "rrao-simple-sum":
+        e, o, t = sm.rrao_charge(i["exotic_gross_notionals"], i["other_gross_notionals"])
+        return {"exotic_charge": e, "other_charge": o, "charge": t}
+    if eid == "rrao-exclusions":
+        return {n: sm.rrao_category(*(bool(x) for x in i[k])) for k, n in (
+            ("flags_back_to_back", "category_back_to_back"), ("flags_listed_other", "category_listed_other"),
+            ("flags_listed_exotic", "category_listed_exotic"), ("flags_other", "category_other"))}
+    if eid == "rrao-no-offsetting":
+        _, _, t = sm.rrao_charge(i["exotic_gross_notionals"], [])
+        return {"exotic_notional": float(sum(i["exotic_gross_notionals"])), "charge": t,
+                "refusal_negative_notional": f"exotic_gross_notionals must be at least 0, got {i['negative_notional']}"}
+    raise ValueError(eid)
+
+
+def e8a_entries() -> tuple[dict, list[dict]]:
+    """The DRC official example (the Basel FAQ) and the derived cases of the SA-CVA, the DRC and the RRAO, as the document carries them."""
+    data = _e8a_inputs()
+    ids = {e["id"]: e for e in data["official_examples"] + data["invariant_cases"]}
+    new = ["drc-basel-faq-mar22-15", "sa-cva-single-factor", "sa-cva-perfect-hedge", "sa-cva-correlated-factors", "sa-cva-from-sensitivities",
+           "sa-cva-cross-bucket", "sa-cva-cap-and-floor", "drc-seniority-and-maturity", "drc-bucket-hedge-benefit", "drc-floor-at-zero",
+           "drc-three-buckets-plain-sum", "rrao-simple-sum", "rrao-exclusions", "rrao-no-offsetting"]
+    built = {}
+    for eid in new:
+        e = ids[eid]
+        got = _e8a_outputs(eid, {v["name"]: v["value"] for v in e["inputs"]})
+        outs = [{**spec, "value": got[spec["name"]]} for spec in e["output_specs"]]
+        built[eid] = {"id": eid, "calculator": e["calculator"], "title": e["title"], "kind": e["kind"], "paragraph": e["paragraph"],
+                      "paragraph_range": e["paragraph_range"], "in_force_date": e["in_force_date"], "published_date": e["published_date"],
+                      "source": e["source"], "trades": [], "inputs": e["inputs"], "outputs": outs, "published": e["published"],
+                      "statement": e["statement"], "holds": True if e["kind"] == "invariant" else None, "tolerance_relative": 1e-9}
+    return built[new[0]], [built[i] for i in new[1:]]
+
+
 def sbm_case(eid, title, ws1, rho1, ws2, rho2, gamma, u, en, es) -> dict:
     c = "constructed"
     ws, rhos = [ws1, ws2], [rho1, rho2]
@@ -707,6 +794,22 @@ def parameter_tables() -> list[dict]:
            for k, row in sm.BA_CVA_RW.items() for n, v in zip(("risk_weight_investment_grade", "risk_weight_high_yield_or_not_rated"), row)]
     t33_12 = [{"key": k, "parameter": "liquidity_horizon_days", "value": v, "unit": "days"} for k, v in sm.MAR33_12.items()]
     t33_4 = [{"key": k, "parameter": "liquidity_horizon_days", "value": v, "unit": "days"} for k, v in sm.MAR33_4.items()]
+    heads = {h["id"]: h for h in _e8a_inputs()["parameter_tables"]}
+
+    def e8a(tid: str, table: str, paragraph: str, rows: list[tuple[str, str, float, str]]) -> dict:
+        h = heads[tid]
+        return {"id": tid, "title": h["title"], "calculator": h["calculator"], "table": table, "paragraph": paragraph, "in_force_date": u,
+                "source": h["source"], "rows": [{"key": k, "parameter": n, "value": v, "unit": unit} for k, n, v, unit in rows]}
+
+    new = [
+        e8a("mar50-56-table-3", "MAR50.56 Table 3", "MAR50.56", [(k, "risk_weight", v, "decimal") for k, v in sm.SA_CVA_IR_RW.items()]),
+        e8a("mar50-56-table-4", "MAR50.56 Table 4", "MAR50.56", [(k, "correlation", v, "decimal") for k, v in sm.SA_CVA_IR_CORR.items()]),
+        e8a("mar22-12-lgd", "MAR22.12", "MAR22.12", [(k, "lgd", v, "decimal") for k, v in sm.DRC_LGD.items()]),
+        e8a("mar22-15-maturity-weight", heads["mar22-15-maturity-weight"]["table"], "MAR22.15", [(k, "years", v, "years") for k, v in sm.DRC_MATURITY.items()]),
+        e8a("mar22-19-seniority", heads["mar22-19-seniority"]["table"], "MAR22.19", [(k, "rank", v, "rank") for k, v in sm.DRC_SENIORITY.items()]),
+        e8a("mar22-24-table-2", "MAR22.24 Table 2", "MAR22.24", [(k, "risk_weight", v, "decimal") for k, v in sm.DRC_RW.items()]),
+        e8a("mar23-8-risk-weights", "MAR23.8", "MAR23.8", [(k, "risk_weight", v, "decimal") for k, v in sm.RRAO_RW.items()]),
+    ]
     return [
         {"id": "cre52-72-table-2", "title": txt("SA-CCR supervisory parameters", "Parametros supervisores SA-CCR"), "calculator": "sa-ccr",
          "table": "CRE52.72 Table 2", "paragraph": "CRE52.72", "in_force_date": u, "source": "dossier 01 E.2", "rows": t52},
@@ -718,6 +821,7 @@ def parameter_tables() -> list[dict]:
         {"id": "mar33-4-table-1", "title": txt("Liquidity horizons of the cascade", "Horizontes de liquidez de la cascada"),
          "calculator": "frtb-liquidity-cascade", "table": "MAR33.4 Table 1", "paragraph": "MAR33.4", "in_force_date": u,
          "source": "dossier 01 D.3", "rows": t33_4},
+        *new,
     ]
 
 

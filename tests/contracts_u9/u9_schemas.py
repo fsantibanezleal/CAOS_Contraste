@@ -411,7 +411,7 @@ def c12_models() -> dict:
 
 # ------------------------------------------------------------------------------------------------------------ regulatory
 
-CALCULATORS = ["standardised-credit-risk-weights", "output-floor", "sa-ccr", "ba-cva", "frtb-sbm", "frtb-liquidity-cascade"]
+CALCULATORS = ["standardised-credit-risk-weights", "output-floor", "sa-ccr", "ba-cva", "frtb-sbm", "frtb-liquidity-cascade", "sa-cva", "drc", "rrao"]
 PARA = r"^(CRE|RBC|MAR)\d+(\.\d+)?$"
 EXPOSURE_CLASSES = ["sovereign", "eca", "bank-ecra", "bank-scra", "corporate", "retail", "equity", "residential-re", "commercial-re",
                     "defaulted", "ccf", "currency-mismatch"]
@@ -423,7 +423,8 @@ CRE20_KEYS = ["AAA to AA-", "A+ to A-", "BBB+ to BBB-", "BB+ to B-", "below B-",
               "provision-below-20pct", "provision-at-least-20pct", "residential-non-cash-flow-dependent", "multiplier", "cap",
               *sm.CCF]
 CHAPTERS = sorted(sm.IN_FORCE)
-TABLE_IDS = ["cre52-72-table-2", "mar50-16-table-1", "mar33-12-table-2", "mar33-4-table-1"]
+TABLE_IDS = ["cre52-72-table-2", "mar50-16-table-1", "mar33-12-table-2", "mar33-4-table-1", "mar50-56-table-3", "mar50-56-table-4", "mar22-12-lgd",
+             "mar22-15-maturity-weight", "mar22-19-seniority", "mar22-24-table-2", "mar23-8-risk-weights"]
 
 
 def regulatory_defs() -> dict:
@@ -481,8 +482,9 @@ def regulatory_defs() -> dict:
     d[p + "ParameterTable"] = Ob({
         "id": E(*TABLE_IDS), "title": TXT, "calculator": E(*CALCULATORS), "table": S(minLength=1), "paragraph": S(pattern=PARA),
         "in_force_date": DATE, "source": S(minLength=1), "rows": A(R(p + "ParameterRow"), 1),
-    }, "A parameter table the live ports display (CRE52.72 Table 2, MAR50.16 Table 1, MAR33.4 Table 1, MAR33.12 Table 2), with its "
-       "paragraph and the in-force date of the chapter.")
+    }, "A parameter table the live ports read and display (CRE52.72 Table 2, MAR50.16 Table 1, MAR33.4 Table 1, MAR33.12 Table 2, "
+       "the SA-CVA interest rate delta Tables 3 and 4 of MAR50.56, the DRC tables of MAR22.12, MAR22.15, MAR22.19 and MAR22.24 and the RRAO "
+       "weights of MAR23.8), with its paragraph and the in-force date of the chapter.")
     d[p + "Engine"] = Ob({"name": C("riskvalidation"), "version": S(minLength=1)}, "The engine release that produced the outputs.")
     d[p + "Units"] = Ob({"money": C("as stated per value (USD thousands for CRE99, index points for RBC20.13)"),
                          "rate": C("decimal"), "dates": C("ISO-8601")}, "Units of every number, per value.")
@@ -495,20 +497,21 @@ def regulatory_doc() -> dict:
     root = Ob({
         "schema": C("contraste.regulatory/v1"), "case_id": C("REGULATORY"), "document_id": S(minLength=1),
         "engine": R(p + "Engine"), "units": R(p + "Units"),
-        "official_examples": A(R(p + "Entry"), 7),
-        "invariant_cases": A(R(p + "Entry"), 7), "output_floor_phase_in": A(R(p + "PhaseIn"), 6, 6),
-        "parameter_tables": A(R(p + "ParameterTable"), 4, 4), "cre20_grid": A(R(p + "GridRow"), 1),
+        "official_examples": A(R(p + "Entry"), 8),
+        "invariant_cases": A(R(p + "Entry"), 20), "output_floor_phase_in": A(R(p + "PhaseIn"), 6, 6),
+        "parameter_tables": A(R(p + "ParameterTable"), 11, 11), "cre20_grid": A(R(p + "GridRow"), 1),
         "provenance": {"$ref": "../common/provenance.schema.json"}, "lane": {"$ref": "../common/lane-block.schema.json"},
     }, "The regulatory-calculators document.")
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": f"{BASE}regulatory/calculators.schema.json",
         "title": "Regulatory calculators",
-        "description": "The official worked examples (the five CRE99 SA-CCR netting sets from their trades, the RBC20.13 output floor) "
-                       "and the invariant cases (BA-CVA, the FRTB SBM aggregation with its cross-bucket fallback, the liquidity-"
-                       "horizon cascade) of the regulatory calculators run through the engine, the output-floor phase-in, the "
-                       "parameter tables and a CRE20 lookup grid, each with its paragraph and in-force date. The live ports of the "
-                       "regulation page are held to this document at 1e-9 relative.",
+        "description": "The official worked examples (the five CRE99 SA-CCR netting sets from their trades, the RBC20.13 output floor, "
+                       "the Basel FAQ of the default risk charge under MAR22.15 and MAR22.16) and the invariant cases (BA-CVA, the FRTB SBM "
+                       "aggregation with its cross-bucket fallback, the liquidity-horizon cascade, and the derived cases of the standardised "
+                       "approach to CVA risk, the default risk charge and the residual risk add-on) of the regulatory calculators run through "
+                       "the engine, the output-floor phase-in, the parameter tables and a CRE20 lookup grid, each with its paragraph and "
+                       "in-force date. The live ports of the regulation page are held to this document at 1e-9 relative.",
         **{k: v for k, v in root.items() if k != "description"},
         "$defs": reachable_of(root, d),
     }
