@@ -244,6 +244,11 @@
     "schema": "docs/contracts/engine/portfolio-api.md",
     "sha256": "b6aaa3690118d1d9fb4921adb265e76dc85ffab1f75526b1a698adbab59207a8"
   },
+  "engine-pd-validation-api": {
+    "version": "1.0.0",
+    "schema": "docs/contracts/engine/pd-validation-api.md",
+    "sha256": "dc963607c62463464dabdac050b382405dde605faed222720776c72dccee130a"
+  },
   "c11-outputs": {
     "version": "3.0.0",
     "schema": "docs/contracts/schemas/c11/variant-window.schema.json",
