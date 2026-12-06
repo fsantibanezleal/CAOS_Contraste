@@ -75,6 +75,7 @@
     "cases/c11/_case",
     "cases/c11/bake",
     "cases/c11/conformal",
+    "cases/c11/ebacktests",
     "cases/c11/documents",
     "cases/c11/forecast",
     "cases/c11/page",

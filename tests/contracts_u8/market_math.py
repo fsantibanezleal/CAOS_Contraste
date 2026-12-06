@@ -291,3 +291,53 @@ def brw_example(shift: int = 0) -> list[float]:
     for pct, age in ((-3.3, 3), (-2.9, 2), (-2.7, 65), (-2.5, 45), (-2.4, 5), (-2.3, 30)):
         r[100 - age - shift] = pct / 100
     return r
+
+
+# --- the e-backtests of Wang, Wang and Ziegel (2022), arXiv 2209.00991 (independent of the engine) ----------------------
+
+
+def _e_stat(x: float, v: float, r: float | None, alpha: float) -> float:
+    """Equation (1) when `r` is None, equation (3) with 0/0 = 1 and 1/0 = infinity otherwise; losses positive, a hit is x > v."""
+    if r is None:
+        return (1.0 / alpha) if x > v else 0.0
+    num, den = max(x - v, 0.0), alpha * (r - v)
+    if den == 0.0:
+        return 1.0 if num == 0.0 else math.inf
+    return num / den
+
+
+def _bet(sample: list[float], gamma: float) -> float:
+    """Equation (15): the closed-form bet of a sample of e-statistics, 0 v (sum (e-1) / sum (e-1)^2) ^ gamma; the cap when a sample value is infinite."""
+    if not sample:
+        return 0.0
+    if any(math.isinf(e) for e in sample):
+        return gamma
+    s1, s2 = sum(e - 1.0 for e in sample), sum((e - 1.0) ** 2 for e in sample)
+    return min(max(s1 / s2, 0.0), gamma) if s2 > 0.0 else 0.0
+
+
+def e_backtest_log_path(loss: list[float], var: list[float], es: list[float] | None, alpha: float, gamma: float = 0.5) -> list[float]:
+    """log M_t of the paper's e-process (equation (7)) with the GREM betting process (Section 5.1: the equal mixture of the wealth of GREE, equation
+    (13), and GREL, equation (14)), the closed-form solver (15), the cap `gamma` and all past days; the first day bets nothing. Written from the
+    paper's equations with loops, not from the engine."""
+    n = len(loss)
+    r = es if es is not None else [None] * n
+    e = [_e_stat(loss[t], var[t], r[t], alpha) for t in range(n)]
+    path = {"gree": [], "grel": []}
+    for name in path:
+        total = 0.0
+        for t in range(n):
+            if name == "gree":
+                sample = e[:t]
+            else:
+                sample = [_e_stat(loss[s], var[t], r[t], alpha) for s in range(t)]
+            lam = _bet(sample, gamma)
+            total += math.log1p(lam * (e[t] - 1.0)) if lam > 0.0 else 0.0
+            path[name].append(total)
+
+    def mix(a: float, b: float) -> float:   # log((e^a + e^b) / 2)
+        if math.isinf(a) or math.isinf(b):
+            return math.inf
+        return max(a, b) + math.log1p(math.exp(-abs(a - b))) - math.log(2.0)
+
+    return [mix(a, b) for a, b in zip(path["gree"], path["grel"])]

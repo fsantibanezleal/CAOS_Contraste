@@ -8,6 +8,7 @@ green on their committed documents as an acceptance check.
 """
 from __future__ import annotations
 
+import math
 from datetime import date
 
 import market_math as mm
@@ -151,6 +152,124 @@ def c11_variant_violations(doc: dict) -> list[str]:
     for key in rows:
         if key not in listed and key[1] is not None:
             v.append(f"test row {key} is listed by no level result")
+    return v + c11_ebacktest_violations(doc)
+
+
+EB_THRESHOLDS = (2, 5, 10, 20)
+EB_DECISION = 20
+EB_LOG_TOLERANCE = 1e-7   # the path is stored to nine significant digits; the loops of market_math agree with the engine far below this
+
+
+def _eb_reading_violations(name: str, rd: dict | None) -> list[str]:
+    if rd is None:
+        return []
+    kind, e, le = rd["kind"], rd["e_value"], rd["log_e"]
+    if kind == "finite" and (e is None or le is None or (e > 0 and abs(math.log(e) - le) > 1e-6 * max(1.0, abs(le)))):
+        return [f"{name}: a finite reading whose value and logarithm disagree"]
+    if kind == "beyond-double" and (e is not None or le is None or le <= 700.0):
+        return [f"{name}: a reading beyond a double must keep its logarithm above 700 and no value"]
+    if kind == "infinite" and (e is not None or le is not None):
+        return [f"{name}: an infinite e-value is written with a number"]
+    return []
+
+
+def c11_ebacktest_violations(doc: dict) -> list[str]:
+    """The published e-backtests of a window document (M-39): the rows are exactly the models, levels and measures; a model with no ES has no ES
+    e-backtest and says why; a withheld window carries no daily path; the readings, the crossings, the summary and the test rows follow from the
+    path; and, where the window publishes its realised loss, the path equals the paper's e-process recomputed by the loops of market_math from
+    the document's own forecasts (independent of the engine)."""
+    o = doc["outputs"]
+    eb = o.get("e_backtests")
+    if eb is None:
+        return ["the window document has no e_backtests block"]
+    v: list[str] = []
+    grid = o["grid"]
+    n = len(grid["dates"])
+    loss = grid["realised_loss"]["loss"]
+    withheld = grid["realised_loss"]["status"] == "withheld-derived-only"
+    if (eb["paths"]["status"] == "withheld-derived-only") != withheld:
+        v.append("the e-backtest paths are not withheld exactly when the realised loss is withheld")
+    levels = {(m["model_id"], lv["alpha"]): lv for m in o["models"] for lv in m["by_level"]}
+    keys = [(r["model_id"], r["alpha"], r["measure"]) for r in eb["rows"]]
+    want = [(mid, a, meas) for (mid, a) in levels for meas in ("var", "es")]
+    if sorted(keys) != sorted(want) or len(set(keys)) != len(keys):
+        v.append("the e-backtest rows are not one per model, tail level and measure")
+    tests = {(t["test_id"], t["model_id"], t["segment"]): t for t in doc["tests"]}
+    for r in eb["rows"]:
+        name = f"e-backtest {r['model_id']}@{r['alpha']} {r['measure']}"
+        lv = levels.get((r["model_id"], r["alpha"]))
+        if lv is None:
+            continue
+        forecasts = lv["es_status"] == "forecast"
+        should_run = r["measure"] == "var" or forecasts
+        if n and (r["status"] == "evaluated") != should_run:
+            v.append(f"{name}: " + ("an expected shortfall e-backtest of a model with no complete ES forecast" if not should_run
+                                   else "the e-backtest was not run though its forecasts exist"))
+        if r["status"] == "not-evaluated" and not r["reason"]:
+            v.append(f"{name}: not evaluated without a reason")
+        t = tests.get((f"sequential.e_backtest_{r['measure']}", r["model_id"], f"alpha={r['alpha']}"))
+        if t is None:
+            v.append(f"{name}: no test row beside the classical back-tests")
+        elif f"sequential.e_backtest_{r['measure']}" not in lv["test_ids"]:
+            v.append(f"{name}: the level result does not list its test row")
+        if r["status"] != "evaluated":
+            if t is not None and t["light"] != "not_evaluated":
+                v.append(f"{name}: a test row that ran for an e-backtest that did not")
+            continue
+        v += _eb_reading_violations(name + " final", r["final"]) + _eb_reading_violations(name + " maximum", r["maximum"])
+        if r["n_days"] != n or r["n_hits"] != lv["n_exceedances"]:
+            v.append(f"{name}: the days or the hits do not match the level result")
+        if withheld and r["path"] is not None:
+            v.append(f"{name}: a window with a withheld realised loss carries a daily path")
+        if not withheld and r["path"] is None:
+            v.append(f"{name}: a window with a published realised loss carries no daily path")
+        if [c["threshold"] for c in r["crossings"]] != list(EB_THRESHOLDS):
+            v.append(f"{name}: the crossings are not the thresholds {EB_THRESHOLDS}")
+        for c in r["crossings"]:
+            if (c["day"] is None) != (c["date"] is None) or (c["day"] is None) != (c["reason"] is not None):
+                v.append(f"{name}: a crossing of {c['threshold']} states a day without its date or a missing day without its reason")
+            elif c["day"] is not None and (not 1 <= c["day"] <= n or c["date"] != grid["dates"][c["day"] - 1]):
+                v.append(f"{name}: the crossing day {c['day']} is not a day of the window or its date is wrong")
+        p = r["path"]
+        if p is not None:
+            lg = p["log_e"]
+            if len(lg) != n or p["n_infinite_days"] != sum(1 for x in lg if x is None):
+                v.append(f"{name}: the path is not as long as the window or miscounts its infinite days")
+                continue
+            vals = [math.inf if x is None else x for x in lg]
+            for c in r["crossings"]:
+                first = next((i + 1 for i, x in enumerate(vals) if x >= math.log(c["threshold"])), None)
+                if first != c["day"]:
+                    v.append(f"{name}: the first day at {c['threshold']} is {first} on the path and {c['day']} in the row")
+            if r["maximum_day"] != vals.index(max(vals)) + 1:
+                v.append(f"{name}: the day of the maximum does not follow the path")
+            top, last = max(vals), vals[-1]
+            for label, rd, val in (("maximum", r["maximum"], top), ("final", r["final"], last)):
+                if (rd["kind"] == "infinite") != math.isinf(val) or (rd["log_e"] is not None and abs(rd["log_e"] - val) > 1e-6 * max(1.0, abs(val))):
+                    v.append(f"{name}: the {label} reading does not follow the path")
+            if r["anytime_p_value"] is not None and not math.isinf(top) and abs(r["anytime_p_value"] - min(1.0, math.exp(-max(0.0, top)))) > 1e-8:
+                v.append(f"{name}: the anytime p-value does not follow the path")
+            if loss is not None and not any(x is None for x in lg):
+                es = lv["es"] if r["measure"] == "es" else None
+                again = mm.e_backtest_log_path(loss, lv["var"], es, r["alpha"])
+                worst = max(abs(a - b) for a, b in zip(again, lg))
+                if worst > EB_LOG_TOLERANCE:
+                    v.append(f"{name}: the path differs from the paper's e-process recomputed from the forecasts by {worst:.3g}")
+        if t is not None and t["light"] in ("green", "red") and r["maximum"]["kind"] == "finite":
+            flagged = any(c["day"] is not None for c in r["crossings"] if c["threshold"] == EB_DECISION)
+            if (t["light"] == "red") != flagged:
+                v.append(f"{name}: the light of the test row contradicts the crossing of {EB_DECISION}")
+            if t["statistic"] is None or abs(t["statistic"] - r["maximum"]["e_value"]) > 1e-6 * max(1.0, r["maximum"]["e_value"]):
+                v.append(f"{name}: the statistic of the test row is not the largest e-value")
+    for meas in ("var", "es"):
+        for a in sorted({r["alpha"] for r in eb["rows"]}):
+            ev = [r for r in eb["rows"] if r["measure"] == meas and r["alpha"] == a and r["status"] == "evaluated"]
+            for k in EB_THRESHOLDS:
+                days = sorted(c["day"] for r in ev for c in r["crossings"] if c["threshold"] == k and c["day"] is not None)
+                s = [x for x in eb["summary"] if (x["measure"], x["alpha"], x["threshold"]) == (meas, a, k)]
+                med = None if not days else (days[len(days) // 2] if len(days) % 2 else (days[len(days) // 2 - 1] + days[len(days) // 2]) / 2)
+                if len(s) != 1 or (s[0]["n_evaluated"], s[0]["n_flagged"]) != (len(ev), len(days)) or s[0]["median_first_day"] != med:
+                    v.append(f"the e-backtest summary of {meas}@{a} at {k} does not follow the rows")
     return v
 
 

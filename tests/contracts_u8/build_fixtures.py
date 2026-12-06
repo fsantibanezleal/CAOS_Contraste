@@ -17,6 +17,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import market_math as mm  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "data-pipeline"))
+import numpy as np  # noqa: E402
+from pipeline.cases.c11 import ebacktests as ebt  # noqa: E402  (the rows of the published e-backtests; the producer check recomputes them with market_math)
+
 ROOT = Path(__file__).resolve().parents[2]
 FIX = ROOT / "docs" / "contracts" / "fixtures"
 NE = "fixture: the test did not run, no number stands in for it"
@@ -146,6 +150,8 @@ def build_c11_variant() -> tuple[dict, dict]:
             results[mid][a] = dict(var=var, es=es, exc=exc, fz=fz, tick=tick, state=state, undef=undef)
 
     tests: list[dict] = []
+    ebt_rows: list[dict] = []
+    grid_strs = [x.isoformat() for x in grid]
     zscore: dict[tuple[str, float], dict] = {}
     for mid, rung, *_ in MODELS:
         for a in LEVELS:
@@ -217,6 +223,13 @@ def build_c11_variant() -> tuple[dict, dict]:
                     tests.append(not_evaluated("market.acerbi_szekely", mid, a, why, "the ES forecast is correct",
                                                "the ES is underestimated", zr))
                 ids.append("market.acerbi_szekely")
+            for measure in ebt.MEASURES:   # the published e-backtests (M-39) beside the classical rows
+                e_row, e_test = ebt.evaluate(mid, a, measure, np.asarray(loss, dtype=float), np.asarray(res["var"], dtype=float),
+                                             np.asarray([float("nan") if v is None else v for v in res["es"]], dtype=float), grid_strs,
+                                             forecasts_es=res["state"] != "not-forecast", with_path=True)
+                ebt_rows.append(e_row)
+                tests.append(e_test)
+                ids.append(e_test["test_id"])
             res["test_ids"] = ids
 
     gates = ("market.kupiec_pof", "market.christoffersen_conditional_coverage", "market.acerbi_szekely")
@@ -325,6 +338,7 @@ def build_c11_variant() -> tuple[dict, dict]:
         "models": models_out,
         "comparison": {"significance": 0.05, "hac_kernel": "bartlett", "hac_lags": 0, "champions": champions, "dm": dm_rows, "mcs": mcs},
         "es_backtests": [zscore[k] for k in sorted(zscore)],
+        "e_backtests": ebt.block(ebt_rows, True),
         "conformal": build_c11_conformal(loss, sigma, n, results, eligible),
     }
     doc = {

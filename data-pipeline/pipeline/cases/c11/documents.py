@@ -31,7 +31,7 @@ from ...stages import export as unit_export
 from . import portfolio as pf
 from .constants import (BASEL_DAYS, LEVELS, MC_DRAWS, MCS_BLOCK, MCS_BOOTSTRAP, MCS_CONFIDENCE, MCS_STATISTIC, SIGNIFICANCE, SPAN,
                         WINDOWS, Z2_DRAWS)
-from . import quantile_net as qn
+from . import ebacktests as ebt, quantile_net as qn
 from .forecast import CHALLENGER, LADDER, SPEC_BY_ID, Hyper, ModelRun, Spec, look_back
 
 GATES = ("market.kupiec_pof", "market.christoffersen_conditional_coverage", "market.acerbi_szekely")
@@ -328,12 +328,20 @@ def build_window(p: pf.Portfolio, runs: dict[str, ModelRun], hp: Hyper, *, code_
     nulls: list[dict] = []
     models, eligible = [], {}
     by_level_all: dict[str, list[dict]] = {}
+    dates = p.dates[pos]
+    date_strs = [str(d) for d in dates]
+    ebt_rows: list[dict] = []
     for s in specs:
         arrays[s.model_id] = _levels_for(s, runs[s.model_id], loss, hp)
         by_level, failed = [], set()
         for a in LEVELS:
             ar = arrays[s.model_id][a]
             rows, null = window_tests(s, a, loss, ar["var"], ar["es"], hp, mc_draws, z2_draws)
+            for measure in ebt.MEASURES:   # the published e-backtests beside the classical rows (M-39); the path only where the loss is published
+                e_row, e_test = ebt.evaluate(s.model_id, a, measure, loss, ar["var"], ar["es"], date_strs, forecasts_es=s.forecasts_es,
+                                             with_path=not p.derived_only)
+                ebt_rows.append(e_row)
+                rows.append(e_test)
             tests += rows
             if null:
                 nulls.append(null)
@@ -343,7 +351,6 @@ def build_window(p: pf.Portfolio, runs: dict[str, ModelRun], hp: Hyper, *, code_
         models.append({"model_id": s.model_id, "rung": s.rung, "eligible": not failed, "failed_gates": sorted(failed), "by_level": by_level})
         by_level_all[s.model_id] = by_level
     cmp = comparison(specs, loss, arrays, eligible, hp)
-    dates = p.dates[pos]
     lookback = hp.estimation_window_days
     est_end = [str(p.dates[i - 1]) for i in pos]
     est_start = [str(p.dates[i - min(lookback, int(i))]) for i in pos]
@@ -370,10 +377,11 @@ def build_window(p: pf.Portfolio, runs: dict[str, ModelRun], hp: Hyper, *, code_
         "sign_convention": sign_convention(), "levels": [{"alpha": a} for a in LEVELS], "portfolio": portfolio_block(p),
         "data_status": {"first_observation": first_obs, "last_observation": str(dates[-1]), "n_observed_days": n_obs,
                         "missing_days": {"count": len(in_range), "dates": in_range, "treatment": "skipped-not-filled"}},
-        "grid": {"scheme": "rolling", "estimation_window_days": lookback, "dates": [str(d) for d in dates],
+        "grid": {"scheme": "rolling", "estimation_window_days": lookback, "dates": date_strs,
                  "estimation_start": est_start, "estimation_end": est_end, "realised_loss": rl},
         "hyperparameters": hyper_block(hp, mc_draws, z2_draws, any(s.kind == "nn" for s in specs), net), "models": models, "comparison": cmp,
         "es_backtests": sorted(nulls, key=lambda x: (x["model_id"], x["alpha"])),
+        "e_backtests": ebt.block(ebt_rows, not derived),
     }
     outputs["conformal"] = None
     if conformal:

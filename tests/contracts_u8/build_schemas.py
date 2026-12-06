@@ -344,7 +344,7 @@ def build_c11() -> None:
             "fz0_reason": nullable(S()),
             "tick_loss_mean": N(minimum=0, desc="Average tick loss of the VaR over the n_scored days."),
             "traffic_light": nullable(R("c11TrafficLight"), "At alpha 0.01 only; null at 0.025."),
-            "test_ids": A(S(pattern=r"^market\."), 1, "The test rows of this model and level (segment alpha=<alpha>)."),
+            "test_ids": A(S(pattern=r"^(market|sequential)\."), 1, "The test rows of this model and level (segment alpha=<alpha>)."),
         }, "One model at one tail level: its forecasts, exceedances, scores and traffic light."),
         [{"es_status": C("forecast"), "es_undefined_days": A(Int(0), maximum=0)},
          {"es_status": C("undefined-on-days"), "es_undefined_days": A(Int(0), 1)},
@@ -454,6 +454,66 @@ def build_c11() -> None:
     d["c11Conformal"] = Ob({
         "method": R("c11ConformalMethod"), "rows": A(R("c11ConformalRow"), 1, maximum=6), "hypothesis": R("c11ConformalHypothesis"),
     }, "BS-16, the beyond tier: the engine's adaptive conformal wrapper around HS-250, GARCH-t and FHS, wrapped against unwrapped in this window.")
+    # --- M-39 (c11-outputs 4.0.0): the published e-backtests of VaR and ES of Wang, Wang and Ziegel (2022), run by the bake on every model, level and window
+    d["c11EBReading"] = Ob({
+        "e_value": nullable(N(minimum=0), "The e-value when a double holds it; null beyond that and for an infinite one."),
+        "log_e": nullable(N(), "The natural logarithm of the e-value; null for an infinite one."),
+        "kind": E("finite", "beyond-double", "infinite"),
+    }, "An e-value as a reading: the paper's convention 1/0 = infinity makes an e-value infinite, which is written as the kind infinite with no number, never as a clipped double.")
+    d["c11EBReading"]["allOf"] = [
+        {"if": {"properties": {"kind": C("finite")}, "required": ["kind"]},
+         "then": {"properties": {"e_value": N(minimum=0), "log_e": N()}}},
+        {"if": {"properties": {"kind": C("beyond-double")}, "required": ["kind"]},
+         "then": {"properties": {"e_value": NULL, "log_e": N()}}},
+        {"if": {"properties": {"kind": C("infinite")}, "required": ["kind"]},
+         "then": {"properties": {"e_value": NULL, "log_e": NULL}}},
+    ]
+    d["c11EBCrossing"] = Ob({
+        "threshold": Int(1), "alpha_level": N(exclusiveMinimum=0, exclusiveMaximum=1),
+        "day": nullable(Int(1), "The first forecast day (1-based) the process reached the threshold; null when it never did."),
+        "date": nullable(DATE), "reason": nullable(TXT),
+    }, "The first day the e-process reached one alert threshold, or null with its reason: never the last day.")
+    d["c11EBCrossing"]["allOf"] = [
+        {"if": {"properties": {"day": NULL}, "required": ["day"]}, "then": {"properties": {"date": NULL, "reason": TXT}}},
+        {"if": {"properties": {"day": Int(1)}, "required": ["day"]}, "then": {"properties": {"date": DATE, "reason": NULL}}},
+    ]
+    d["c11EBPath"] = Ob({
+        "log_e": A(nullable(N()), 1, "The natural logarithm of the e-process on each forecast day; null on a day whose value is infinite."),
+        "n_infinite_days": Int(0),
+    }, "The daily path of an e-process; present only in a window that publishes its realised loss.")
+    d["c11EBRow"] = Ob({
+        "model_id": S(), "alpha": ALPHA, "measure": E("var", "es"), "status": E("evaluated", "not-evaluated"), "reason": nullable(TXT),
+        "n_days": Int(0), "n_hits": nullable(Int(0)),
+        "bets_from_day": nullable(Int(1), "The first forecast day the process bet a positive share; null when it never did."),
+        "n_bet_days": nullable(Int(0)),
+        "final": nullable(R("c11EBReading")), "maximum": nullable(R("c11EBReading")), "maximum_day": nullable(Int(1)),
+        "anytime_p_value": nullable(PROB, "min(1, 1 over the largest e-value), valid at any stopping time (Ville)."),
+        "crossings": A(R("c11EBCrossing")), "path": nullable(R("c11EBPath")),
+    }, "One model, tail level and measure: the e-backtest as the paper reports it, or why it was not run.")
+    d["c11EBRow"]["allOf"] = [
+        {"if": {"properties": {"status": C("evaluated")}, "required": ["status"]},
+         "then": {"properties": {"reason": NULL, "final": R("c11EBReading"), "maximum": R("c11EBReading"), "maximum_day": Int(1),
+                                 "anytime_p_value": PROB, "n_hits": Int(0), "n_bet_days": Int(0), "crossings": A(R("c11EBCrossing"), 1)}}},
+        {"if": {"properties": {"status": C("not-evaluated")}, "required": ["status"]},
+         "then": {"properties": {"reason": TXT, "final": NULL, "maximum": NULL, "maximum_day": NULL, "anytime_p_value": NULL, "n_hits": NULL,
+                                 "bets_from_day": NULL, "n_bet_days": NULL, "crossings": A(R("c11EBCrossing"), maximum=0), "path": NULL}}},
+    ]
+    d["c11EBMethod"] = Ob({
+        "id": C("e-backtest-wang-wang-ziegel-2022"), "title": TXT, "source": S(), "engine_ids": A(S(), 2, maximum=2),
+        "betting": Ob({"method": E("GREE", "GREL", "GREM"), "solver": E("taylor", "exact"), "gamma": N(exclusiveMinimum=0, exclusiveMaximum=1),
+                       "window": nullable(Int(1), "The trailing days the bet reads; null for all past days."), "weights": C("equal")}),
+        "thresholds": A(Ob({"threshold": Int(1), "alpha_level": N(exclusiveMinimum=0, exclusiveMaximum=1), "label": TXT}), 1),
+        "decision_threshold": Int(1), "description": TXT, "conventions": TXT, "null": Ob({"var": TXT, "es": TXT}),
+    }, "The method as the document states it: the source, the betting rule with its options and the alert thresholds.")
+    d["c11EBSummary"] = Ob({
+        "measure": E("var", "es"), "alpha": ALPHA, "threshold": Int(1), "n_models": Int(0), "n_evaluated": Int(0), "n_flagged": Int(0),
+        "median_first_day": nullable(N(minimum=1), "The median first day over the models whose process reached the threshold; null when none did."),
+    }, "Per measure, tail level and threshold: the models evaluated, those flagged and the median first day among them.")
+    d["c11EBacktests"] = Ob({
+        "method": R("c11EBMethod"),
+        "paths": Ob({"status": E("included", "withheld-derived-only"), "reason": nullable(TXT)}),
+        "summary": A(R("c11EBSummary"), 1), "rows": A(R("c11EBRow"), 1),
+    }, "The published e-backtests of the value at risk and of the expected shortfall (Wang, Wang and Ziegel 2022) on every model and tail level of the window.")
     d["c11Outputs"] = Ob({
         "kind": C("window"),
         "window": R("c11Window"),
@@ -467,6 +527,7 @@ def build_c11() -> None:
         "comparison": R("c11Comparison"),
         "es_backtests": A(R("c11EsNull")),
         "conformal": nullable(R("c11Conformal"), "BS-16, the beyond tier; null in a partial bake that leaves the ladder without the three wrapped models."),
+        "e_backtests": R("c11EBacktests"),
     }, "The C11 window document: market VaR and ES forecasts of the ladder, strictly rolling, and their back-tests.")
 
     # --- models
@@ -545,10 +606,21 @@ def build_c11() -> None:
         "else": {"properties": {"models": {"items": {"properties": {"by_level": {"items": {
             "if": {"properties": {"alpha": C(0.01)}, "required": ["alpha"]},
             "then": {"properties": {"traffic_light": {"properties": {"final_zone": E("green", "amber", "red")}}}}}}}}}}},
+    }, {
+        # the licence rule of the e-backtests: a window that withholds its realised loss commits no daily path (the bets and the e-statistics are
+        # functions of the loss), and a window that publishes it carries the path of every row that was evaluated
+        "if": {"properties": {"grid": {"properties": {"realised_loss": {"properties": {"status": C("withheld-derived-only")}, "required": ["status"]}},
+                                       "required": ["realised_loss"]}}, "required": ["grid"]},
+        "then": {"properties": {"e_backtests": {"properties": {"paths": {"properties": {"status": C("withheld-derived-only"), "reason": TXT}},
+                                                              "rows": {"items": {"properties": {"path": NULL}}}}}}},
+        "else": {"properties": {"e_backtests": {"properties": {
+            "paths": {"properties": {"status": C("included"), "reason": NULL}},
+            "rows": {"items": {"if": {"properties": {"status": C("evaluated")}, "required": ["status"]},
+                               "then": {"properties": {"path": R("c11EBPath")}}}}}}}},
     }]
 
     variant_schema("C11", "variant-window", "window", "C11 window variant",
-                   "Catalog row c11-outputs 3.0.0: one window of the market VaR and ES back-testing case (outputs.kind window), "
+                   "Catalog row c11-outputs 4.0.0: one window of the market VaR and ES back-testing case (outputs.kind window), "
                    "strictly rolling, on public daily series.", "c11Outputs", d)
     models_schema("C11", "C11 models",
                   "Catalog row c11-models 1.0.0: the C11 models artifact (windows and spans, the ladder with its fitted "
