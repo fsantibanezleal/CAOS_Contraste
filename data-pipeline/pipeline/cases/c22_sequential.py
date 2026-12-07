@@ -34,13 +34,19 @@ import math
 from typing import Any
 
 import numpy as np
-from scipy import special, stats
+from scipy import stats
 
 from ..core import text as tx
 from .c22_studies import derive_seed
+from .hit_monitors import basel_first_non_green, first_true, independence_reject, kupiec_lr, kupiec_reject  # noqa: F401  (the comparators live there)
 
 ALPHA, HORIZON, WINDOW, LEVEL = 0.01, 1000, 250, 0.05
 N_REPS = 2000
+#: the growing-window Kupiec test is read from day 50 (the engine evaluation's convention), and a rule calibrated by simulation
+#: takes its constant critical value from this many null streams
+FIRST_LOOK = 50
+N_CALIBRATION = 20000
+CALIBRATION_CHUNK = 4000
 #: the e-process rejects when it reaches 1 / LEVEL (Ville's inequality)
 THRESHOLD = 1.0 / LEVEL
 PD_BOOK = (0.005, 0.01, 0.02, 0.05, 0.10)
@@ -75,12 +81,56 @@ def _t(en: str, es: str) -> dict[str, str]:
 # ---------------------------------------------------------------------------------------------------------------------
 # comparators and summaries (vectorised over the series)
 
-def first_true(mask: np.ndarray, start: int = 0) -> np.ndarray:
-    """The 1-based first column (day) at or after ``start`` where the row is true; infinity when it never is."""
-    m = mask[:, start:]
-    any_ = m.any(axis=1)
-    idx = np.argmax(m, axis=1) + start + 1
-    return np.where(any_, idx, INF).astype(float)
+def sidak_level(looks: int, level: float = LEVEL) -> float:
+    """The per-look level of ``looks`` tests whose family-wise size is ``level`` when the looks are independent."""
+    return 1.0 - (1.0 - level) ** (1.0 / looks)
+
+
+def kupiec_statistic_paths(h: np.ndarray, alpha: float, first_look: int = FIRST_LOOK) -> np.ndarray:
+    """Kupiec's likelihood ratio on all days so far, per series and day; zero before day ``first_look``."""
+    c = np.cumsum(h, axis=1).astype(float)
+    lr = kupiec_lr(c, np.broadcast_to(np.arange(1, h.shape[1] + 1, dtype=float), c.shape), alpha)
+    lr[:, : first_look - 1] = 0.0
+    return lr
+
+
+def critical_value(peaks: np.ndarray, level: float = LEVEL) -> float:
+    """The constant critical value that gives a size of ``level`` over the horizon of the null streams the peaks come from: a rule rejects
+    when its statistic is strictly above it, so its size on those streams is at most ``level`` (the discreteness of the counts makes it
+    conservative)."""
+    return float(np.quantile(peaks, 1.0 - level, method="higher"))
+
+
+def null_peaks(seed: int, reps: int = N_CALIBRATION, horizon: int = HORIZON, alpha: float = ALPHA) -> dict[str, Any]:
+    """The largest growing-window Kupiec statistic of ``reps`` null streams of the engine's generator ``VarHits`` (a stream of its own,
+    ``derive_seed``, apart from every scenario's)."""
+    from riskvalidation.generators import VarHits
+
+    gen = VarHits(t=horizon, alpha=alpha, with_var=False)
+    rng = np.random.default_rng(derive_seed(seed, "sequential:hits:calibration"))
+    peaks = []
+    for start in range(0, reps, CALIBRATION_CHUNK):
+        h = np.array([gen.draw(rng)["hits"] for _ in range(min(CALIBRATION_CHUNK, reps - start))])
+        peaks.append(kupiec_statistic_paths(h, alpha).max(axis=1))
+    return {"peaks": np.concatenate(peaks)}
+
+
+def e_backtest_paths(h: np.ndarray, alpha: float) -> np.ndarray:
+    """``log M_t`` of the published e-backtest of the VaR (Wang, Wang and Ziegel 2022), the engine's ``e_backtest_var`` with its default
+    betting rule, on each hit stream: its e-statistic is the hit indicator over alpha, so a stream of hits is run as the losses 2 and 0 against
+    a VaR of 1."""
+    from riskvalidation.validation.sequential import e_backtest_var
+
+    ones = np.ones(h.shape[1])
+    return np.array([e_backtest_var(2.0 * x, ones, alpha).log_e for x in h])
+
+
+def one_alternative_paths(h: np.ndarray, alpha: float, multiplier: float = 3.0) -> np.ndarray:
+    """``log E_t`` of the engine's rate e-process with one alternative, a hit rate ``multiplier`` times alpha (a sequential probability ratio)."""
+    from riskvalidation.validation.sequential import var_hit_eprocess
+
+    return np.array([var_hit_eprocess(x, alpha, multipliers=[multiplier]).log_e for x in h])
+
 
 
 def summarise(days: np.ndarray, by: int) -> dict[str, Any]:
@@ -92,53 +142,16 @@ def summarise(days: np.ndarray, by: int) -> dict[str, Any]:
             "median_day_among_detected": float(np.median(days[fin])) if fin.any() else None}
 
 
-def kupiec_reject(k: np.ndarray, t: np.ndarray, p: float, level: float = LEVEL) -> np.ndarray:
-    """Kupiec's proportion-of-failures test: ``k`` exceptions in ``t`` days against the rate ``p``, true where p-value < level."""
-    pi = np.where(t > 0, k / t, 0.0)
-    lr = -2.0 * (special.xlogy(t - k, 1 - p) + special.xlogy(k, p) - special.xlogy(t - k, 1 - pi) - special.xlogy(k, pi))
-    return stats.chi2.sf(np.maximum(lr, 0.0), 1) < level
-
-
-def independence_reject(h: np.ndarray, window: int, level: float = LEVEL) -> np.ndarray:
-    """Christoffersen's independence LR on the trailing ``window`` days, read every day from day ``window``."""
-    a, b = h[:, :-1].astype(float), h[:, 1:].astype(float)
-    pairs = {"00": (1 - a) * (1 - b), "01": (1 - a) * b, "10": a * (1 - b), "11": a * b}
-    n_rows, n_cols = h.shape
-    cs = {k: np.concatenate([np.zeros((n_rows, 1)), np.cumsum(v, axis=1)], axis=1) for k, v in pairs.items()}
-    out = np.zeros((n_rows, n_cols), dtype=bool)
-    w = window - 1
-    with np.errstate(divide="ignore", invalid="ignore"):
-        for t in range(window, n_cols + 1):
-            n00, n01, n10, n11 = (cs[k][:, t - 1] - cs[k][:, t - 1 - w] for k in ("00", "01", "10", "11"))
-            pi = (n01 + n11) / (n00 + n01 + n10 + n11)
-            d0, d1 = n00 + n01, n10 + n11
-            pi01 = np.divide(n01, d0, out=np.zeros_like(n01), where=d0 > 0)
-            pi11 = np.divide(n11, d1, out=np.zeros_like(n11), where=d1 > 0)
-            null = special.xlogy(n00 + n10, 1 - pi) + special.xlogy(n01 + n11, pi)
-            alt = special.xlogy(n00, 1 - pi01) + special.xlogy(n01, pi01) + special.xlogy(n10, 1 - pi11) + special.xlogy(n11, pi11)
-            lr = np.maximum(-2.0 * (null - alt), 0.0)
-            out[:, t - 1] = (stats.chi2.sf(lr, 1) < level) & (lr > 0)
-    return out
-
-
-def basel_first_non_green(h: np.ndarray, window: int = WINDOW, coverage: float = 0.99) -> tuple[np.ndarray, int]:
-    """The first day on which the trailing ``window``-day count of exceptions is outside the green zone (MAR32.9 at 99 %), per series,
-    and the smallest non-green count; infinity when the series never leaves green. The engine's own zone function sets the count."""
-    from riskvalidation.market import frtb
-
-    k_min = next(k for k in range(window + 1) if frtb.traffic_light_zone(k, window, coverage) != "green")
-    c = np.concatenate([np.zeros((h.shape[0], 1)), np.cumsum(h, axis=1)], axis=1)
-    out = np.zeros(h.shape, dtype=bool)
-    for t in range(window, h.shape[1] + 1):
-        out[:, t - 1] = (c[:, t] - c[:, t - window]) >= k_min
-    return first_true(out, window - 1), int(k_min)
-
-
 # ---------------------------------------------------------------------------------------------------------------------
 # the experiments
 
-def run_hits(seed: int, reps: int = N_REPS, horizon: int = HORIZON) -> dict[str, Any]:
-    """The VaR-hit experiment: ``reps`` series of ``horizon`` days per scenario, from the engine's generator ``VarHits``."""
+def run_hits(seed: int, reps: int = N_REPS, horizon: int = HORIZON, calibration_reps: int = N_CALIBRATION) -> dict[str, Any]:
+    """The VaR-hit experiment: ``reps`` series of ``horizon`` days per scenario, from the engine's generator ``VarHits``.
+
+    Beside the monitors and the fixed-window comparators it reads four rules added in release 1.03.000 (unit E10): the published e-backtest of
+    the VaR (the engine's ``e_backtest_var``), the one-alternative monitor (the engine's rate e-process at a hit rate three times alpha), the
+    Kupiec test on all days so far at the Sidak per-look level of the horizon's looks, and the same test with a constant critical value
+    calibrated to a size of 5 percent over the horizon on ``calibration_reps`` null streams of a seed of their own."""
     from riskvalidation.generators import VarHits
     from riskvalidation.validation.sequential import eprocess_battery, var_hit_clustering_eprocess, var_hit_eprocess
 
@@ -146,6 +159,10 @@ def run_hits(seed: int, reps: int = N_REPS, horizon: int = HORIZON) -> dict[str,
                            "generator": "VarHits", "scenarios": []}
     days = np.arange(1, horizon + 1, dtype=float)
     cross = -math.log(LEVEL)
+    looks = horizon - FIRST_LOOK + 1
+    cv = critical_value(null_peaks(seed, calibration_reps, horizon)["peaks"], LEVEL)
+    out["calibration"] = {"generator": "VarHits", "n_null": int(calibration_reps), "size": LEVEL, "first_look": FIRST_LOOK, "looks": int(looks),
+                          "horizon": int(horizon), "seed": int(seed), "critical_values": {"kupiec_cumulative": cv}}
     for sid, kind, kw in HIT_SCENARIOS:
         gen = VarHits(t=horizon, alpha=ALPHA, with_var=False, **kw)
         rng = np.random.default_rng(derive_seed(seed, f"sequential:hits:{sid}"))
@@ -174,6 +191,10 @@ def run_hits(seed: int, reps: int = N_REPS, horizon: int = HORIZON) -> dict[str,
             "traffic_light": summarise(tl_days, WINDOW),
             "independence_trailing": summarise(first_true(independence_reject(h, WINDOW)), WINDOW),
             "kupiec_one_shot_power": float(one_shot.mean()),
+            "e_wwz": summarise(first_true(e_backtest_paths(h, ALPHA) >= cross), WINDOW),
+            "e_sprt3": summarise(first_true(one_alternative_paths(h, ALPHA) >= cross), WINDOW),
+            "kupiec_sidak": summarise(first_true(kupiec_reject(c, np.broadcast_to(days, c.shape), ALPHA, sidak_level(looks)), FIRST_LOOK - 1), WINDOW),
+            "kupiec_calibrated": summarise(first_true(kupiec_statistic_paths(h, ALPHA) > cv, FIRST_LOOK - 1), WINDOW),
         })
     out["traffic_light_exceptions"] = k_min
     return out
@@ -377,7 +398,7 @@ def pd_label(factor: float) -> dict[str, str]:
 def method_block(engine_version: str) -> dict[str, Any]:
     return {
         "engine": ENGINE, "engine_version": engine_version, "alpha_level": LEVEL, "threshold": THRESHOLD,
-        "monitors": ["sequential.var_hits", "sequential.var_hit_clustering", "sequential.battery", "sequential.pd_grades"],
+        "monitors": ["sequential.var_hits", "sequential.var_hit_clustering", "sequential.battery", "sequential.pd_grades", "sequential.e_backtest_var"],
         "label": _t("E-process sequential monitors", "Monitores secuenciales de procesos e"),
         "description": _t(
             "A betting e-process starts at 1 and has expected value at most 1 under the null at every stopping time; the monitor rejects "
