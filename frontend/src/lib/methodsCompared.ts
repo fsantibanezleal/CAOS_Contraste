@@ -127,6 +127,9 @@ export const QUESTION_HOME: Readonly<Record<string, string>> = {
   Q10: 'C16',
   Q11: 'C20',
   Q12: 'C01',
+  // 6bca07dd: the cells K-1 to K-12 added the questions of the stress satellites and of the credit conversion factor
+  Q15: 'C18',
+  Q16: 'C09',
 };
 
 const qn = (id: string) => Number(id.slice(1));
