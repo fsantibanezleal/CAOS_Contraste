@@ -175,8 +175,11 @@ describe('Benchmark and Experiments (R4 c28)', () => {
     const vs = variants(m);
     for (const lang of LANGS) {
       const tables = batch3ExperimentTables(m, vs, lang);
-      // the headline table and one table of groups per year pair
-      expect(tables.length, lang).toBe(vs.length + 1);
+      // the headline table and one table of groups per year pair; the situation-testing cut (K-12) has its own workbench view
+      const pairs = vs.filter((v) => (v.outputs as { kind?: string }).kind === 'year-pair');
+      expect(pairs.length, lang).toBe(6);
+      expect(tables.length, lang).toBe(pairs.length + 1);
+      expect(tables[0].rows.length, lang).toBe(pairs.length);
       // the longest cell left is the four-fifths flags of the five attributes, the citation once; a cell of eighteen groups ran past 1,500 characters
       for (const t of tables) for (const r of t.rows) for (const c of r) expect(cellText(c).length, `${lang} ${cellText(c).slice(0, 60)}`).toBeLessThan(360);
       const groups = tables.slice(1);
