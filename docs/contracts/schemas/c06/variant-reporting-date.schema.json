@@ -1249,6 +1249,89 @@
               "type": "null"
             }
           ]
+        },
+        "decile_gap": {
+          "description": "K-7: the decile calibration gap of the rung on the accounts of the lifetime backtest (a full 36-month life): per predicted-risk decile the absolute gap between the mean predicted and the observed cumulative PD, averaged over the ten deciles at each horizon and then over the horizons observed, against Aalen-Johansen (prepayment competes) and against Kaplan-Meier (prepayment censors). Null for a rung that was not evaluated. Optional: a document baked before 1.03.000 has none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/c06DecileGap"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "c06DecileGap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "months",
+        "aalen_johansen",
+        "kaplan_meier",
+        "reason"
+      ],
+      "properties": {
+        "months": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "aalen_johansen": {
+          "$ref": "#/$defs/c06DecileGapEstimate"
+        },
+        "kaplan_meier": {
+          "$ref": "#/$defs/c06DecileGapEstimate"
+        },
+        "reason": {
+          "description": "Why a horizon has no gap (beyond the follow-up of the file, or a decile thinner than the accounts a cohort test needs); null when every horizon has one.",
+          "anyOf": [
+            {
+              "$ref": "../common/text.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "c06DecileGapEstimate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "per_horizon",
+        "mean"
+      ],
+      "properties": {
+        "per_horizon": {
+          "description": "The mean absolute decile gap at each horizon of `months` (a probability difference); null where the horizon has no usable decile.",
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "mean": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       }
     },

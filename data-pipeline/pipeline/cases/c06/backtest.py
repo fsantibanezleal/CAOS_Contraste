@@ -271,6 +271,34 @@ def _mean_abs_gap(rows: list[dict[str, Any]], key: str) -> tuple[list[float | No
     return per, (float(np.mean(seen)) if seen else None)
 
 
+def _gap_block(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """The decile gap of one rung from its ``decile_calibration_rows``: the mean absolute gap over the deciles at each horizon, then
+    over the horizons observed, against Aalen-Johansen and against Kaplan-Meier. A horizon with no usable decile is null; the
+    ``reason`` is the one of the first cell that gave none (None when every horizon has a number)."""
+    out: dict[str, Any] = {"months": list(DECILE_HORIZONS)}
+    for name, key in (("aalen_johansen", "gap_aalen_johansen"), ("kaplan_meier", "gap_kaplan_meier")):
+        per, mean = _mean_abs_gap(rows, key)
+        out[name] = {"per_horizon": per, "mean": mean}
+    missing = [r["reason"] for r in rows if r["gap_aalen_johansen"] is None and r["reason"] is not None]
+    undefined = any(v is None for v in out["aalen_johansen"]["per_horizon"])
+    out["reason"] = (missing[0] if missing else {"en": "no decile of the rung could be scored", "es": "ningún decil del peldaño pudo puntuarse"})         if undefined else None
+    return out
+
+
+def attach_decile_gaps(rung_comparison: list[dict[str, Any]], run: DateRun, follow: FollowUp) -> list[dict[str, Any]]:
+    """K-7: each row of the rung comparison gains ``decile_gap``, the decile calibration gap of its rung on the accounts of the lifetime
+    backtest (those with a full 36-month life): the same deciles the S-4 evaluation reads for Cox and PC-Hazard, now for every rung.
+    A rung that was not evaluated has ``decile_gap`` null (its row already says why). The rows are copied, never changed in place."""
+    status = {"L0-km": run.ladder.km.status, "L1-dth": run.ladder.dth.status, "L2-cox": run.ladder.cox.status,
+              "L3-pch": run.ladder.pch.status}
+    out = []
+    for row in rung_comparison:
+        rid = row["rung_id"]
+        gap = _gap_block(decile_calibration_rows(rid, run, follow)) if status[rid].evaluated else None
+        out.append({**row, "decile_gap": gap})
+    return out
+
+
 @dataclass
 class S4Evaluation:
     """The S-4 evaluation of one reporting date: the deciles of the Cox and PC-Hazard rungs and the PC-Hazard summary."""

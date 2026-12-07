@@ -85,6 +85,7 @@ def bake_variant(loans: Loans, fed: FedTables, reporting_date: np.datetime64, se
     rf = build_rollforward(loans, run0, run1, overlays, bd.CURRENCY)
     follow = bt.follow_up(loans, run1)
     life = bt.lifetime_results(loans, run1, follow)
+    life.rung_comparison = bt.attach_decile_gaps(life.rung_comparison, run1, follow)
     s4 = bt.s4_evaluation(run1, follow, life)
     s4_interval = s4b.s4_bootstrap(run1, follow, s4, seed=seed)
     sweep = pchs.sensitivity(loans, run1, follow, s4)
