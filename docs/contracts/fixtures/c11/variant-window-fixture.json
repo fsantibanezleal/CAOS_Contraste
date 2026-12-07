@@ -10136,6 +10136,676 @@
     }
    ]
   },
+  "sequential": {
+   "method": {
+    "id": "e-process-monitors",
+    "engine": "riskvalidation.validation.sequential",
+    "alpha_level": 0.05,
+    "threshold": 20.0,
+    "first_look": 50,
+    "window": 250,
+    "rules": [
+     {
+      "id": "e_rate",
+      "kind": "monitor",
+      "label": {
+       "en": "Rate e-process",
+       "es": "Proceso e de tasa"
+      }
+     },
+     {
+      "id": "e_cluster",
+      "kind": "monitor",
+      "label": {
+       "en": "Clustering e-process",
+       "es": "Proceso e de agrupamiento"
+      }
+     },
+     {
+      "id": "e_battery",
+      "kind": "monitor",
+      "label": {
+       "en": "Battery e-process",
+       "es": "Proceso e de batería"
+      }
+     },
+     {
+      "id": "kupiec_cumulative",
+      "kind": "comparator",
+      "label": {
+       "en": "Kupiec POF on all days so far",
+       "es": "Kupiec POF sobre todos los días hasta la fecha"
+      }
+     },
+     {
+      "id": "kupiec_trailing",
+      "kind": "comparator",
+      "label": {
+       "en": "Kupiec POF on the trailing 250 days",
+       "es": "Kupiec POF sobre los últimos 250 días"
+      }
+     },
+     {
+      "id": "traffic_light",
+      "kind": "comparator",
+      "label": {
+       "en": "Basel traffic light (5 exceptions)",
+       "es": "Semáforo de Basilea (5 excepciones)"
+      }
+     },
+     {
+      "id": "independence_trailing",
+      "kind": "comparator",
+      "label": {
+       "en": "Christoffersen independence test on the trailing 250 days",
+       "es": "Prueba de independencia de Christoffersen sobre los últimos 250 días"
+      }
+     }
+    ],
+    "description": {
+     "en": "Each model's exceedance days are read as a stream, one day at a time. The three e-processes start at 1 and fire the first time they reach 20, so their size is at most 5 % however often they are read; the four comparators are the fixed-window tests a desk reads every day. A window has no known truth: the table says on which day each rule fires, never which one is right.",
+     "es": "Los días de exceso de cada modelo se leen como una serie, un día a la vez. Los tres procesos e parten en 1 y señalan la primera vez que llegan a 20, por lo que su tamaño es a lo más 5 % sin importar cuán seguido se lean; los cuatro comparadores son las pruebas de ventana fija que una mesa lee todos los días. Una ventana no tiene verdad conocida: la tabla dice en qué día señala cada regla, nunca cuál acierta."
+    }
+   },
+   "rows": [
+    {
+     "model_id": "hs-250",
+     "alpha": 0.01,
+     "n_days": 255,
+     "n_exceedances": 14,
+     "readings": [
+      {
+       "rule": "e_rate",
+       "status": "evaluated",
+       "first_day": 144,
+       "date": "2022-07-27",
+       "reason": null
+      },
+      {
+       "rule": "e_cluster",
+       "status": "evaluated",
+       "first_day": 151,
+       "date": "2022-08-05",
+       "reason": null
+      },
+      {
+       "rule": "e_battery",
+       "status": "evaluated",
+       "first_day": 145,
+       "date": "2022-07-28",
+       "reason": null
+      },
+      {
+       "rule": "kupiec_cumulative",
+       "status": "evaluated",
+       "first_day": 114,
+       "date": "2022-06-14",
+       "reason": null
+      },
+      {
+       "rule": "kupiec_trailing",
+       "status": "evaluated",
+       "first_day": 250,
+       "date": "2022-12-23",
+       "reason": null
+      },
+      {
+       "rule": "traffic_light",
+       "status": "evaluated",
+       "first_day": 250,
+       "date": "2022-12-23",
+       "reason": null
+      },
+      {
+       "rule": "independence_trailing",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      }
+     ]
+    },
+    {
+     "model_id": "hs-250",
+     "alpha": 0.025,
+     "n_days": 255,
+     "n_exceedances": 19,
+     "readings": [
+      {
+       "rule": "e_rate",
+       "status": "evaluated",
+       "first_day": 145,
+       "date": "2022-07-28",
+       "reason": null
+      },
+      {
+       "rule": "e_cluster",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "e_battery",
+       "status": "evaluated",
+       "first_day": 145,
+       "date": "2022-07-28",
+       "reason": null
+      },
+      {
+       "rule": "kupiec_cumulative",
+       "status": "evaluated",
+       "first_day": 122,
+       "date": "2022-06-24",
+       "reason": null
+      },
+      {
+       "rule": "kupiec_trailing",
+       "status": "evaluated",
+       "first_day": 250,
+       "date": "2022-12-23",
+       "reason": null
+      },
+      {
+       "rule": "traffic_light",
+       "status": "not-run",
+       "first_day": null,
+       "date": null,
+       "reason": {
+        "en": "The Basel traffic light is a rule of the 99 percent VaR; this level is not 99 percent.",
+        "es": "El semáforo de Basilea es una regla del VaR al 99 por ciento; este nivel no es 99 por ciento."
+       }
+      },
+      {
+       "rule": "independence_trailing",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      }
+     ]
+    },
+    {
+     "model_id": "ewma-094",
+     "alpha": 0.01,
+     "n_days": 255,
+     "n_exceedances": 2,
+     "readings": [
+      {
+       "rule": "e_rate",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "e_cluster",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "e_battery",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "kupiec_cumulative",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "kupiec_trailing",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "traffic_light",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "independence_trailing",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      }
+     ]
+    },
+    {
+     "model_id": "ewma-094",
+     "alpha": 0.025,
+     "n_days": 255,
+     "n_exceedances": 3,
+     "readings": [
+      {
+       "rule": "e_rate",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "e_cluster",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "e_battery",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "kupiec_cumulative",
+       "status": "evaluated",
+       "first_day": 76,
+       "date": "2022-04-20",
+       "reason": null
+      },
+      {
+       "rule": "kupiec_trailing",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "traffic_light",
+       "status": "not-run",
+       "first_day": null,
+       "date": null,
+       "reason": {
+        "en": "The Basel traffic light is a rule of the 99 percent VaR; this level is not 99 percent.",
+        "es": "El semáforo de Basilea es una regla del VaR al 99 por ciento; este nivel no es 99 por ciento."
+       }
+      },
+      {
+       "rule": "independence_trailing",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      }
+     ]
+    },
+    {
+     "model_id": "evt-mf",
+     "alpha": 0.01,
+     "n_days": 255,
+     "n_exceedances": 1,
+     "readings": [
+      {
+       "rule": "e_rate",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "e_cluster",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "e_battery",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "kupiec_cumulative",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "kupiec_trailing",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "traffic_light",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "independence_trailing",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      }
+     ]
+    },
+    {
+     "model_id": "evt-mf",
+     "alpha": 0.025,
+     "n_days": 255,
+     "n_exceedances": 2,
+     "readings": [
+      {
+       "rule": "e_rate",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "e_cluster",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "e_battery",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "kupiec_cumulative",
+       "status": "evaluated",
+       "first_day": 76,
+       "date": "2022-04-20",
+       "reason": null
+      },
+      {
+       "rule": "kupiec_trailing",
+       "status": "evaluated",
+       "first_day": 250,
+       "date": "2022-12-23",
+       "reason": null
+      },
+      {
+       "rule": "traffic_light",
+       "status": "not-run",
+       "first_day": null,
+       "date": null,
+       "reason": {
+        "en": "The Basel traffic light is a rule of the 99 percent VaR; this level is not 99 percent.",
+        "es": "El semáforo de Basilea es una regla del VaR al 99 por ciento; este nivel no es 99 por ciento."
+       }
+      },
+      {
+       "rule": "independence_trailing",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      }
+     ]
+    },
+    {
+     "model_id": "caviar-sav",
+     "alpha": 0.01,
+     "n_days": 255,
+     "n_exceedances": 2,
+     "readings": [
+      {
+       "rule": "e_rate",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "e_cluster",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "e_battery",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "kupiec_cumulative",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "kupiec_trailing",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "traffic_light",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "independence_trailing",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      }
+     ]
+    },
+    {
+     "model_id": "caviar-sav",
+     "alpha": 0.025,
+     "n_days": 255,
+     "n_exceedances": 4,
+     "readings": [
+      {
+       "rule": "e_rate",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "e_cluster",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "e_battery",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "kupiec_cumulative",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "kupiec_trailing",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      },
+      {
+       "rule": "traffic_light",
+       "status": "not-run",
+       "first_day": null,
+       "date": null,
+       "reason": {
+        "en": "The Basel traffic light is a rule of the 99 percent VaR; this level is not 99 percent.",
+        "es": "El semáforo de Basilea es una regla del VaR al 99 por ciento; este nivel no es 99 por ciento."
+       }
+      },
+      {
+       "rule": "independence_trailing",
+       "status": "evaluated",
+       "first_day": null,
+       "date": null,
+       "reason": null
+      }
+     ]
+    }
+   ],
+   "summary": [
+    {
+     "alpha": 0.01,
+     "rule": "e_rate",
+     "n_models": 4,
+     "n_evaluated": 4,
+     "n_flagged": 1,
+     "median_first_day": 144.0,
+     "first_day_min": 144
+    },
+    {
+     "alpha": 0.01,
+     "rule": "e_cluster",
+     "n_models": 4,
+     "n_evaluated": 4,
+     "n_flagged": 1,
+     "median_first_day": 151.0,
+     "first_day_min": 151
+    },
+    {
+     "alpha": 0.01,
+     "rule": "e_battery",
+     "n_models": 4,
+     "n_evaluated": 4,
+     "n_flagged": 1,
+     "median_first_day": 145.0,
+     "first_day_min": 145
+    },
+    {
+     "alpha": 0.01,
+     "rule": "kupiec_cumulative",
+     "n_models": 4,
+     "n_evaluated": 4,
+     "n_flagged": 1,
+     "median_first_day": 114.0,
+     "first_day_min": 114
+    },
+    {
+     "alpha": 0.01,
+     "rule": "kupiec_trailing",
+     "n_models": 4,
+     "n_evaluated": 4,
+     "n_flagged": 1,
+     "median_first_day": 250.0,
+     "first_day_min": 250
+    },
+    {
+     "alpha": 0.01,
+     "rule": "traffic_light",
+     "n_models": 4,
+     "n_evaluated": 4,
+     "n_flagged": 1,
+     "median_first_day": 250.0,
+     "first_day_min": 250
+    },
+    {
+     "alpha": 0.01,
+     "rule": "independence_trailing",
+     "n_models": 4,
+     "n_evaluated": 4,
+     "n_flagged": 0,
+     "median_first_day": null,
+     "first_day_min": null
+    },
+    {
+     "alpha": 0.025,
+     "rule": "e_rate",
+     "n_models": 4,
+     "n_evaluated": 4,
+     "n_flagged": 1,
+     "median_first_day": 145.0,
+     "first_day_min": 145
+    },
+    {
+     "alpha": 0.025,
+     "rule": "e_cluster",
+     "n_models": 4,
+     "n_evaluated": 4,
+     "n_flagged": 0,
+     "median_first_day": null,
+     "first_day_min": null
+    },
+    {
+     "alpha": 0.025,
+     "rule": "e_battery",
+     "n_models": 4,
+     "n_evaluated": 4,
+     "n_flagged": 1,
+     "median_first_day": 145.0,
+     "first_day_min": 145
+    },
+    {
+     "alpha": 0.025,
+     "rule": "kupiec_cumulative",
+     "n_models": 4,
+     "n_evaluated": 4,
+     "n_flagged": 3,
+     "median_first_day": 76.0,
+     "first_day_min": 76
+    },
+    {
+     "alpha": 0.025,
+     "rule": "kupiec_trailing",
+     "n_models": 4,
+     "n_evaluated": 4,
+     "n_flagged": 2,
+     "median_first_day": 250.0,
+     "first_day_min": 250
+    },
+    {
+     "alpha": 0.025,
+     "rule": "traffic_light",
+     "n_models": 4,
+     "n_evaluated": 0,
+     "n_flagged": 0,
+     "median_first_day": null,
+     "first_day_min": null
+    },
+    {
+     "alpha": 0.025,
+     "rule": "independence_trailing",
+     "n_models": 4,
+     "n_evaluated": 4,
+     "n_flagged": 0,
+     "median_first_day": null,
+     "first_day_min": null
+    }
+   ]
+  },
   "conformal": {
    "method": {
     "id": "BS-16",
@@ -10152,6 +10822,7 @@
     "wrapped_models": [
      "hs-250"
     ],
+    "extended_models": [],
     "description": {
      "en": "The working level starts at the target and moves by gamma times the target minus the hit (fixture).",
      "es": "El nivel de trabajo parte del objetivo y se mueve en gamma por el objetivo menos la excedencia (ejemplo)."
@@ -10161,6 +10832,7 @@
     {
      "model_id": "hs-250",
      "rung": "R1",
+     "role": "hypothesis",
      "alpha": 0.01,
      "n_days": 255,
      "unwrapped": {
@@ -10991,6 +11663,7 @@
     {
      "model_id": "hs-250",
      "rung": "R1",
+     "role": "hypothesis",
      "alpha": 0.025,
      "n_days": 255,
      "unwrapped": {

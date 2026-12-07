@@ -31,7 +31,7 @@ from ...stages import export as unit_export
 from . import portfolio as pf
 from .constants import (BASEL_DAYS, LEVELS, MC_DRAWS, MCS_BLOCK, MCS_BOOTSTRAP, MCS_CONFIDENCE, MCS_STATISTIC, SIGNIFICANCE, SPAN,
                         WINDOWS, Z2_DRAWS)
-from . import ebacktests as ebt, quantile_net as qn
+from . import ebacktests as ebt, quantile_net as qn, sequential as seqm
 from .forecast import CHALLENGER, LADDER, SPEC_BY_ID, Hyper, ModelRun, Spec, look_back
 
 GATES = ("market.kupiec_pof", "market.christoffersen_conditional_coverage", "market.acerbi_szekely")
@@ -382,12 +382,13 @@ def build_window(p: pf.Portfolio, runs: dict[str, ModelRun], hp: Hyper, *, code_
         "hyperparameters": hyper_block(hp, mc_draws, z2_draws, any(s.kind == "nn" for s in specs), net), "models": models, "comparison": cmp,
         "es_backtests": sorted(nulls, key=lambda x: (x["model_id"], x["alpha"])),
         "e_backtests": ebt.block(ebt_rows, not derived),
+        "sequential": seqm.block(models, n, date_strs),
     }
     outputs["conformal"] = None
     if conformal:
         from . import conformal as cf
 
-        rows = [r for m in cf.WRAPPED for r in cf.build_rows(SPEC_BY_ID[m], loss, conformal[m], models, hp, z2_draws)]
+        rows = [r for m in cf.ALL if m in conformal for r in cf.build_rows(SPEC_BY_ID[m], loss, conformal[m], models, hp, z2_draws)]
         outputs["conformal"] = cf.block(rows, None)
     doc = {"schema": "contraste.case/v1", "case_id": "C11", "variant_id": w.window_id,
            "model": [model_summary(s, hp, engine_version, net) for s in specs], "outputs": outputs, "tests": tests, "impact": impact,
