@@ -817,7 +817,7 @@ def unit_c04() -> None:
         mac("Pc" + key + "Low", f(pc["asset_correlation"]["lower"], 3), f"{src}/{a}.json outputs.panel_correlation.asset_correlation.lower")
         mac("Pc" + key + "High", f(pc["asset_correlation"]["upper"], 3), f"{src}/{a}.json outputs.panel_correlation.asset_correlation.upper")
         mac("Pc" + key + "Load", f(pc["asset_correlation"]["loading"], 3), f"{src}/{a}.json outputs.panel_correlation.asset_correlation.loading")
-        mac("Pc" + key + "Flags", ", ".join(pc["flags"]) if pc["flags"] else "none", f"{src}/{a}.json outputs.panel_correlation.flags")
+        mac("Pc" + key + "Flags", ", ".join(f.replace("_", r"\_") for f in pc["flags"]) if pc["flags"] else "none", f"{src}/{a}.json outputs.panel_correlation.flags")
         assert abs(pc["asset_correlation"]["loading"] ** 2 - pc["asset_correlation"]["estimate"]) < 1e-6, "asset correlation is the square of the loading"
     # grade rows
     rows = []
@@ -1227,18 +1227,17 @@ def unit_bench() -> None:
     for s in q15["standings"]:
         if s["metric"] == "rmse":
             uniq[s["column"]] = s["best"][0]
-    listed = sum(1 for s in q15["standings"] if s["metric"] == "rmse")
-    mac("BmFifteenListed", str(listed), f"{srcb} Q15 standings rmse (columns listed, a column of the generator repeated)")
-    mac("BmFifteenCols", str(len(uniq)), f"{srcb} Q15 standings rmse (distinct columns)")
+    assert sum(1 for s in q15["standings"] if s["metric"] == "rmse") == len(uniq), "Q15 lists a column twice"
+    mac("BmFifteenCols", str(len(uniq)), f"{srcb} Q15 standings rmse (columns)")
     for key, rid in (("Ols", "ols"), ("Bvar", "bvar"), ("Var", "var")):
         mac(f"BmFifteen{key}", str(sum(1 for v in uniq.values() if v == rid)), f"{srcb} Q15 standings rmse (distinct columns led by {rid})")
     r15 = {r["id"]: r for r in q15["rows"]}
-    assert uniq["gfc-c"] == "ols" and uniq["pan-c"] == "var"
-    mac("BmFifteenGfcOls", f(cellv(r15["ols"], "rmse", "gfc-c"), 3), f"{srcb} Q15 rmse/gfc-c of the linear satellites")
-    mac("BmFifteenGfcBvar", f(cellv(r15["bvar"], "rmse", "gfc-c"), 3), f"{srcb} Q15 rmse/gfc-c of the Minnesota BVAR")
-    mac("BmFifteenPanOls", f(cellv(r15["ols"], "rmse", "pan-c"), 3), f"{srcb} Q15 rmse/pan-c of the linear satellites")
-    mac("BmFifteenPanBvar", f(cellv(r15["bvar"], "rmse", "pan-c"), 3), f"{srcb} Q15 rmse/pan-c of the Minnesota BVAR")
-    mac("BmFifteenPanVar", f(cellv(r15["var"], "rmse", "pan-c"), 3), f"{srcb} Q15 rmse/pan-c of the conditional-forecast VAR")
+    assert uniq["gfc-commercial-industrial"] == "ols" and uniq["pan-commercial-industrial"] == "var"
+    mac("BmFifteenGfcOls", f(cellv(r15["ols"], "rmse", "gfc-commercial-industrial"), 3), f"{srcb} Q15 rmse/gfc-commercial-industrial of the linear satellites")
+    mac("BmFifteenGfcBvar", f(cellv(r15["bvar"], "rmse", "gfc-commercial-industrial"), 3), f"{srcb} Q15 rmse/gfc-commercial-industrial of the Minnesota BVAR")
+    mac("BmFifteenPanOls", f(cellv(r15["ols"], "rmse", "pan-commercial-industrial"), 3), f"{srcb} Q15 rmse/pan-commercial-industrial of the linear satellites")
+    mac("BmFifteenPanBvar", f(cellv(r15["bvar"], "rmse", "pan-commercial-industrial"), 3), f"{srcb} Q15 rmse/pan-commercial-industrial of the Minnesota BVAR")
+    mac("BmFifteenPanVar", f(cellv(r15["var"], "rmse", "pan-commercial-industrial"), 3), f"{srcb} Q15 rmse/pan-commercial-industrial of the conditional-forecast VAR")
     gar = next(r for r in q15["rows"] if r["id"] not in ("ols", "bvar", "var"))
     mac("BmFifteenPinGfc", f(cellv(gar, "pinball", "gar-gfc"), 2), f"{srcb} Q15 pinball/gar-gfc")
     mac("BmFifteenPinPan", f(cellv(gar, "pinball", "gar-pan"), 2), f"{srcb} Q15 pinball/gar-pan")
