@@ -1,0 +1,22 @@
+\begin{table*}[htbp]
+\centering
+\small
+\caption{The Minnesota Bayesian vector autoregression back-cast beside the OLS regression satellite and the OLS vector autoregression on the five loan types of case C18 in the two episodes: the ratio of the root mean squared error of the Bayesian model to that of each of the others (below one when it is closer), the ratio of its predicted peak to the realised peak, the timing error of the peak in quarters, the traffic light of the peak, and which of the three is closest.}
+\label{tab:r103-bvar}
+\begin{tabular}{llrrrrll}
+\toprule
+Window & Loan type & RMSE ratio to OLS & RMSE ratio to VAR & Peak ratio & Peak timing (quarters) & Peak light & Closest of three \\
+\midrule
+2008 to 2009 & Commercial and industrial & 1.26 & 1.23 & 0.53 & 0 & amber & OLS \\
+2008 to 2009 & Commercial real estate & 1.57 & 1.01 & 0.17 & -2 & red & OLS \\
+2008 to 2009 & Residential real estate & 1.01 & 0.98 & 0.15 & -7 & red & OLS \\
+2008 to 2009 & Credit cards & 1.72 & 0.91 & 0.60 & -2 & amber & OLS \\
+2008 to 2009 & Other consumer & 0.66 & 0.70 & 0.65 & 0 & green & BVAR \\
+2020 to 2025 & Commercial and industrial & 0.93 & 1.03 & 2.22 & +20 & red & VAR \\
+2020 to 2025 & Commercial real estate & 0.37 & 0.96 & 3.42 & -14 & red & BVAR \\
+2020 to 2025 & Residential real estate & 0.64 & 0.96 & 66.96 & +10 & red & BVAR \\
+2020 to 2025 & Credit cards & 0.42 & 1.05 & 1.29 & -17 & amber & VAR \\
+2020 to 2025 & Other consumer & 1.05 & 1.12 & 1.33 & -1 & green & VAR \\
+\bottomrule
+\end{tabular}
+\end{table*}
