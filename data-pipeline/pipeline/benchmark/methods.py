@@ -980,7 +980,7 @@ Q4 = {
     "protocol": T("One generator of known truth, fitted on a rating agency's pooled annual counts, with withdrawals that are informative: the odds of withdrawal before default are nine times those of staying (the grade-B PD is read). Every treatment is scored on the same 200 repetitions per design, against the true PD; the estimators of the transition matrix read the same observed paths and counts, withdrawals censored or removed.",
                   "Un generador de verdad conocida, ajustado a los conteos anuales agrupados de una agencia calificadora, con retiros informativos: las probabilidades de retiro antes del incumplimiento son nueve veces las de permanecer (se lee la PD del grado B). Cada tratamiento se puntúa sobre las mismas 200 repeticiones por diseño, contra la PD verdadera; los estimadores de la matriz de transición leen las mismas trayectorias y conteos observados, con los retiros censurados o eliminados."),
     "runs": [{"id": "withdrawals", "label": T("Withdrawal generator, odds ratio nine", "Generador de retiros, razón de probabilidades nueve"),
-              "protocol": T("200 repetitions per design; the interval of the duration estimator is a bootstrap on the first 100 of them (the first 20 of the ten-fold cohort); the verdict block of the same document repeats the experiment with more repetitions.", "200 repeticiones por diseño; el intervalo del estimador de duración es un bootstrap sobre las primeras 100 (las primeras 20 de la cohorte diez veces mayor); el bloque de veredicto del mismo documento repite el experimento con más repeticiones."),
+              "protocol": T("200 repetitions per design; the interval of the duration estimator is a bootstrap on the first 100 of them (the first 20 of the ten-fold cohort); the verdict block of the same document repeats the experiment with more repetitions.", "200 repeticiones por diseño; el intervalo del estimador de duración es un remuestreo sobre las primeras 100 (las primeras 20 de la cohorte diez veces mayor); el bloque de veredicto del mismo documento repite el experimento con más repeticiones."),
               "seed": (Q4_F, "provenance.seed"), "columns": Q4_COLS + [col("verdict", "Verdict of the document", "Veredicto del documento")]}],
     "metrics": [
         _m("coverage", T("Coverage of the true grade-B PD, 95\u00a0% interval", "Cobertura de la PD verdadera del grado B, intervalo del 95\u00a0%"), "withdrawals", "higher", T("share of repetitions", "proporción de repeticiones"), Q4_ALL, Q4_F),
@@ -1399,7 +1399,8 @@ Q15_F = "data/derived/C18/models-banco-andino.json"
 _Q15_WINDOWS = [("gfc-2008-09", "2008 to 2009", "2008 a 2009"), ("pandemic-2020", "2020", "2020")]
 _Q15_TYPES = [("commercial-industrial", "commercial and industrial", "comercial e industrial"), ("commercial-real-estate", "commercial real estate", "inmobiliario comercial"),
               ("residential", "residential", "residencial"), ("credit-cards", "credit cards", "tarjetas de crédito"), ("other-consumer", "other consumer", "otro consumo")]
-Q15_COLS = [col(f"{w[:3]}-{t[0][:3]}", f"{we}, {te}", f"{ws}, {ts}", w=w, t=t) for w, we, ws in _Q15_WINDOWS for t, te, ts in _Q15_TYPES]
+Q15_COLS = [col(f"{w[:3]}-{t}",  # the whole loan type: its first letter repeated the id of three of the five types
+             f"{we}, {te}", f"{ws}, {ts}", w=w, t=t) for w, we, ws in _Q15_WINDOWS for t, te, ts in _Q15_TYPES]
 Q15_GAR_COLS = [col(f"gar-{w[:3]}", f"{we}", f"{ws}", w=w) for w, we, ws in _Q15_WINDOWS]
 _Q15_VAR = "model[id=c18-var-conditional-forecast].details.var.windows[window_id={w}].per_loan_type[fed_loan_type={t}].metrics"
 _Q15_BVAR = "model[id=c18-bvar-minnesota].details.bvar.windows[window_id={w}].per_loan_type[fed_loan_type={t}].metrics"
@@ -1416,7 +1417,7 @@ Q15 = {
     "rows": [
         _row("ols", T("Linear and probit satellites on macroeconomic regressors", "Satélites lineales y probit sobre regresores macroeconómicos"), "M-26", {"rmse": f"{_Q15_VAR}.ols.rmse"}, None, True, None, Q15_F),
         _row("var", T("Vector autoregression, conditional forecast", "Vector autorregresivo, pronóstico condicional"), "M-31", {"rmse": f"{_Q15_VAR}.var.rmse"}, None, True, None, Q15_F),
-        _row("bvar", T("Bayesian vector autoregression with a Minnesota prior", "Vector autorregresivo bayesiano con prior de Minnesota"), "M-31", {"rmse": f"{_Q15_BVAR}.bvar.rmse"}, None, True, None, Q15_F),
+        _row("bvar", T("Bayesian vector autoregression with a Minnesota prior", "Vector autorregresivo bayesiano con distribución a priori de Minnesota"), "M-31", {"rmse": f"{_Q15_BVAR}.bvar.rmse"}, None, True, None, Q15_F),
         _row("gar", T("Growth-at-risk quantile regression on financial conditions", "Regresión cuantílica de crecimiento en riesgo sobre condiciones financieras"), "M-31",
              {"pinball": "model[id=c18-growth-at-risk].details.growth_at_risk.windows[window_id={w}].mean_pinball_ratio"}, None, False,
              T("the quantile regression predicts a growth quantile, not a loss rate: it is scored by its own loss and not ranked against the loss-rate satellites", "la regresión cuantílica predice un cuantil de crecimiento, no una tasa de pérdida: se puntúa por su propia pérdida y no se clasifica contra los satélites de tasa de pérdida"), Q15_F),

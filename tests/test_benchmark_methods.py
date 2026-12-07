@@ -262,6 +262,14 @@ def test_k10_q15_places_the_ols_var_bvar_and_growth_at_risk_satellites_with_ever
     assert next(r for r in q15["rows"] if r["id"] == "gar")["ranked"] is False
 
 
+def test_every_run_names_each_of_its_columns_once(built):
+    # Q15 gave five loan types ids from their first letter, so three of its ten back-cast columns shared an id (found writing the report of 1.03.000)
+    for q in built["questions"]:
+        for run in q["runs"]:
+            ids = [c["id"] for c in run["columns"]]
+            assert len(ids) == len(set(ids)), (q["id"], run["id"], ids)
+
+
 def test_k11_q9_cites_the_c14_document_the_bake_writes_and_no_manuscript_file(built):
     q9 = _q(built, "Q9")
     assert _files(q9) == {"data/derived/C14/planted-histories.json"}
