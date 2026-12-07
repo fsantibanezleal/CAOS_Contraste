@@ -797,7 +797,7 @@ def unit_c01() -> None:
 
 
 GRADES = ["AAA", "AA", "A", "BBB", "BB", "B", "CCC-C"]
-AGENCIES = [("sp", "S&P"), ("moodys", "Moody's"), ("fitch", "Fitch")]
+AGENCIES = [("sp", r"S\&P"), ("moodys", "Moody's"), ("fitch", "Fitch")]
 
 
 def unit_c04() -> None:
