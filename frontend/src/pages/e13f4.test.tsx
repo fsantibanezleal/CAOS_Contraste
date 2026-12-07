@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { CitationsProvider } from '@fasl-work/caos-app-shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CITATIONS } from '../content/citations';
+import { MemoryRouter as MemoryRouterShim } from "react-router";
 import { html, setLang } from '../workbench/c03/u6-testkit';
 
 type TabDef = { id: string; label: ReactNode; content: ReactNode };
@@ -84,4 +85,87 @@ describe('E13-F4 item 4: the cascade drawing of the regulation page', () => {
       titles.forEach((t, i) => expect(t.length * 6.4 + 20, `${t}`).toBeLessThanOrEqual(rects[i].w));
     });
   }
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// items 6 and 7: read on the rendered pages and on the text the table builders return, never on the source files
+
+const { readFileSync } = await import('node:fs');
+const { renderToStaticMarkup } = await import('react-dom/server');
+const { Coverage } = await import('./Experiments');
+const { batch3BenchmarkTables, batch3ExperimentTables, B3_CASES } = await import('./Batch3Sections');
+const { wave2BenchmarkTables, wave2ExperimentTables, W2_CASES } = await import('./Wave2Sections');
+const { C04WriteUp } = await import('../content/cases/C04');
+type CaseManifest = import('../lib/contract.types').CaseManifest;
+type VariantArtifact = import('../lib/contract.types').VariantArtifact;
+
+const root = new URL('../../../data/derived/', import.meta.url);
+const json = <T,>(rel: string): T => JSON.parse(readFileSync(new URL(rel, root), 'utf8')) as T;
+const manifestOf = (id: string) => json<CaseManifest>(`manifests/${id}.json`);
+const variantsOf = (m: CaseManifest) => m.artifacts.filter((a) => a.role === 'variant').map((a) => json<VariantArtifact<unknown>>(a.path));
+const cellsOf = (tables: Array<{ head: string[]; rows: unknown[][]; note?: string }>) =>
+  tables.flatMap((t) => [...t.head, t.note ?? '', ...t.rows.flat().map((c) => (typeof c === 'string' ? c : ''))]).join(' | ');
+
+/** The text a reader sees, the source quotations (a span marked translate="no") set aside: what a quoted source writes stays as published. */
+const readerText = (markup: string): string => {
+  let m = markup;
+  for (let prev = ''; prev !== m; ) { prev = m; m = m.replace(/<span[^>]*translate="no"[^>]*>[^<]*<\/span>/g, ' '); }
+  return m.replace(/<[^>]*>/g, ' ').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+};
+/** Every Spanish word for tension used as stress: the word is "estrés" ("pruebas de estrés"), written whole, never as part of another word. */
+const TENSION = /(?<![\p{L}])tensi[oó]n(?:es)?(?![\p{L}])/giu;
+const around = (text: string, re: RegExp): string[] => [...text.matchAll(re)].map((x) => text.slice(Math.max(0, (x.index ?? 0) - 40), (x.index ?? 0) + 40));
+
+const wave2 = (id: string, lang: Lang) => { const m = manifestOf(id); const vs = variantsOf(m); return cellsOf(wave2ExperimentTables(m, vs, lang)) + ' | ' + cellsOf(wave2BenchmarkTables(m, vs, lang)); };
+const batch3 = (id: string, lang: Lang) => { const m = manifestOf(id); const vs = variantsOf(m); return cellsOf(batch3ExperimentTables(m, vs, lang)) + ' | ' + cellsOf(batch3BenchmarkTables(m, vs, lang)); };
+const tablesText = (lang: Lang) => [...[...W2_CASES].map((id) => wave2(id, lang)), ...[...B3_CASES].map((id) => batch3(id, lang))].join(' | ');
+
+describe('E13-F4 item 6: one Spanish word for stress', () => {
+  afterEach(() => setLang('en'));
+
+  it('the Spanish Methodology page writes "estrés", never "tensión", outside a marked source name', () => {
+    expect(around(readerText(pages.es), TENSION)).toEqual([]);
+  });
+
+  it('the Spanish coverage listing and the C04 write-up write "estrés"', () => {
+    setLang('es');
+    const coverage = renderToStaticMarkup(<Coverage built={new Set(['C01'])} />);
+    expect(coverage.includes('Capital y pruebas de estrés'), 'the category of C18 and C19').toBe(true);
+    expect(around(readerText(coverage), TENSION)).toEqual([]);
+    const writeUp = renderToStaticMarkup(<MemoryRouterShim><CitationsProvider items={CITATIONS}><C04WriteUp /></CitationsProvider></MemoryRouterShim>);
+    expect(around(readerText(writeUp), TENSION)).toEqual([]);
+    expect(readerText(writeUp).includes('pruebas de estrés'), 'the C04 write-up').toBe(true);
+  });
+
+  it('the Spanish Experiments and Benchmark tables of the wave 2 and batch 3 cases write "estrés"', () => {
+    expect(around(tablesText('es'), TENSION)).toEqual([]);
+  });
+
+  it('the English pages are unchanged by it: no Spanish word, and "stress" stays', () => {
+    expect(/estrés/.test(readerText(pages.en))).toBe(false);
+    expect(/stress/.test(readerText(pages.en))).toBe(true);
+  });
+});
+
+describe('E13-F4 item 7: an amount is the number and then its currency code, in both languages', () => {
+  afterEach(() => setLang('en'));
+  // a code before a digit is an amount written code first (a label of a list of basis points names a currency and then a comma)
+  const CODE_FIRST = /\b(?:USD|EUR|CLP|GBP|JPY|PLN|TWD|CHF|MXN|COP|PEN|BRL|CAD|AUD|CNY) \d/g;
+
+  for (const lang of LANGS) {
+    it(`${lang}: no methodology page writes a currency code before a number outside a marked quotation`, () => {
+      expect(around(readerText(pages[lang]), CODE_FIRST)).toEqual([]);
+    });
+
+    it(`${lang}: the Experiments and Benchmark tables of the wave 2 and batch 3 cases write the number first`, () => {
+      expect(around(tablesText(lang), CODE_FIRST)).toEqual([]);
+    });
+  }
+
+  it('the amounts read in both languages with the group separator of the language, the code after the number', () => {
+    expect(/20,000 EUR/.test(readerText(pages.en)), 'en 20,000 EUR').toBe(true);
+    expect(readerText(pages.es)).toMatch(/20\.000 EUR/);
+    expect(/50 billion EUR/.test(readerText(pages.en)), 'en 50 billion EUR').toBe(true);
+    expect(/50 mil millones EUR/.test(readerText(pages.es)), 'es 50 mil millones EUR').toBe(true);
+  });
 });

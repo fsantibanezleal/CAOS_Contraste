@@ -227,6 +227,9 @@ export function axisOf(values: ReadonlyArray<number | null | undefined>, currenc
   return { div: s.div / 1e6, unit: s.unit };
 }
 
+/** The rows whose Spanish name is the CMF's own wording and stays as published ('pruebas de tensión': the site writes 'estrés', a published name is not reworded), marked on the view. */
+export const ANNEX3_AS_PUBLISHED: ReadonlySet<string> = new Set(['10.1', '10.2']);
+
 /** The Spanish names of the rows of the summary table of Annex 3, with their accents (the CMF's own labels are written without them). */
 export const ANNEX3_ES: Record<string, string> = {
   '1': 'Ratios de capital', '1.1': 'PE / APR', '1.2': 'T1 / APR', '1.3': 'CET1 / APR', '2': 'Patrimonio efectivo', '2.T2': 'T2', '2.AT1': 'AT1', '2.CET1': 'CET1',

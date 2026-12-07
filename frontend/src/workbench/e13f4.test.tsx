@@ -133,3 +133,52 @@ describe('E13-F4 item 5: the simulator table of the C10 Variants keeps its rows 
     });
   }
 });
+
+// item 6 on the views: the Spanish views of C04, C11 and C18 write "estrés", never "tensión", outside a marked source name and outside the
+// text the committed documents themselves carry (a producer text is not the view's: the one re-bake of the documents rewrites it)
+describe('E13-F4 item 6: one Spanish word for stress on the views', () => {
+  afterEach(() => setLang('en'));
+  const readerText = (markup: string): string => {
+    let m = markup;
+    for (let prev = ''; prev !== m; ) { prev = m; m = m.replace(/<span[^>]*translate="no"[^>]*>[^<]*<\/span>/g, ' '); }
+    return m.replace(/<[^>]*>/g, ' ').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+  };
+  const TENSION = /(?<![\p{L}])tensi[oó]n(?:es)?(?![\p{L}])/giu;
+  /** The hits that the committed documents of the case do not carry themselves (a window of 24 characters either side). */
+  const own = (text: string, producer: string): string[] =>
+    [...text.matchAll(TENSION)].map((x) => text.slice(Math.max(0, (x.index ?? 0) - 24), (x.index ?? 0) + 24)).filter((w) => !producer.includes(w));
+  const dir = (rel: string) => new URL(`../../../docs/contracts/fixtures/${rel}`, import.meta.url);
+  const raw = (rel: string) => readFileSync(dir(rel), 'utf8');
+  const fx = <T,>(rel: string): T => JSON.parse(raw(rel)) as T;
+
+  it('C18: every view of the scenario, aggregation and reverse documents', async () => {
+    const [{ defaultSel }, common, capital, stress, agg, rev] = await Promise.all([
+      import('./c18/selection'), import('./c18/C18Common'), import('./c18/CapitalViews'), import('./c18/StressViews'), import('./c18/AggregationViews'), import('./c18/ReverseViews'),
+    ]);
+    const title = { en: 'ICAAP and IAPE capital aggregation under macro scenarios', es: 'Agregación de capital ICAAP e IAPE bajo escenarios macro' };
+    const models = fx<ModelsArtifact>('c18/models-fixture.json');
+    const docs = ['variant-scenario-fed-2026-severely-adverse', 'variant-aggregation', 'variant-reverse'].map((n) => fx<VariantArtifact>(`c18/${n}-fixture.json`));
+    const views = [capital.FanView, capital.StackView, capital.Annex3View, stress.PathsView, stress.SatellitesView, stress.BackcastView, stress.SeverityView, stress.LossesView, agg.BandView, agg.EulerView, agg.MarginalsView, agg.SensitivityView, common.C18TestsView, common.C18FindingsView, common.C18ContextView, rev.ReverseSearchView, rev.ReverseSolutionView];
+    setLang('es');
+    const producer = raw('c18/variant-reverse-fixture.json') + raw('c18/variant-aggregation-fixture.json') + raw('c18/variant-scenario-fed-2026-severely-adverse-fixture.json');
+    const seen: string[] = [];
+    for (const v of docs) {
+      const sel = defaultSel(fixtureData('C18', v, models, title)) as never;
+      for (const View of views) seen.push(...own(readerText(html(<View sel={sel} />)), producer));
+    }
+    // the reverse stress card names its variant: the word is the site's, the fixture says nothing
+    const { C18VariantsTable } = common;
+    const scen = [docs[0]].map((v) => ({ id: v.variant_id, title: { en: v.variant_id, es: v.variant_id }, v }));
+    seen.push(...own(readerText(html(<C18VariantsTable variants={scen as never} aggregation={docs[1] as never} reverse={docs[2] as never} onPick={() => undefined} current={docs[0].variant_id} />)), producer));
+    expect(seen).toEqual([]);
+  });
+
+  it('C11: the card of the test windows', async () => {
+    const { C11VariantsTable } = await import('./c11/C11Common');
+    const v = fx<VariantArtifact>('c11/variant-window-fixture.json');
+    setLang('es');
+    const m = html(<C11VariantsTable variants={[{ id: v.variant_id, title: { en: 'w', es: 'w' }, v: v as never }]} onPick={() => undefined} current={v.variant_id} />);
+    expect(own(readerText(m), raw('c11/variant-window-fixture.json'))).toEqual([]);
+    expect(/período de estrés o calma/.test(readerText(m)), 'the window note').toBe(true);
+  });
+});

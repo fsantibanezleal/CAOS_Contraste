@@ -302,7 +302,7 @@ function c18Row(name: string, v: Variant, lang: Lang): Cell[] {
   // (R5 c30 B2: its row said "this variant runs the aggregation only", which its document and its next cell contradict)
   const noPath =
     o.kind === 'reverse'
-      ? na(lang, t('the reverse stress solves for a scenario; it runs no capital path', 'la tensión inversa resuelve un escenario; no corre una trayectoria de capital'))
+      ? na(lang, t('the reverse stress solves for a scenario; it runs no capital path', 'el estrés inverso resuelve un escenario; no corre una trayectoria de capital'))
       : na(lang, t('this variant runs the aggregation only', 'esta variante corre solo la agregación'));
   const notReverse = na(lang, t('this variant is not a reverse stress', 'esta variante no es un estrés inverso'));
   const rows = isScenario ? (o as C18Outputs).headline_cet1.rows : [];

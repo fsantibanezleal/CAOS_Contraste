@@ -140,7 +140,7 @@ describe('Benchmark and Experiments (R5 c30)', () => {
       const rev = rowOf('reverse');
       for (const c of [rev[1], rev[2]]) {
         expect(c, lang).not.toMatch(/aggregation only|solo la agregación/);
-        expect(c, lang).toMatch(lang === 'es' ? /la tensión inversa resuelve un escenario/ : /the reverse stress solves for a scenario/);
+        expect(c, lang).toMatch(lang === 'es' ? /el estrés inverso resuelve un escenario/ : /the reverse stress solves for a scenario/);
       }
       const agg = rowOf('aggregation');
       expect(agg[1], lang).toMatch(lang === 'es' ? /solo la agregación/ : /aggregation only/);
