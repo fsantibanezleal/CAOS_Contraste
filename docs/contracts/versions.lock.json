@@ -390,9 +390,9 @@
     "sha256": "1bf5345767ae9123135da184e9757aa9c410e2acdb123e9984851d3e9a69978b"
   },
   "engine-stress-api": {
-    "version": "2.0.2",
+    "version": "2.1.0",
     "schema": "docs/contracts/engine/stress-api.md",
-    "sha256": "0a1cb623ef5e3454a6683422eba376eca18c643e9407d317164cdbb1c66b589d"
+    "sha256": "b0c6d1622798e837e3519377033fd5b0d82c3ff9e60bd3923672d7b97efcae83"
   },
   "c12-outputs": {
     "version": "3.0.0",

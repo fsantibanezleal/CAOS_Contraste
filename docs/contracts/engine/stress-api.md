@@ -1,4 +1,4 @@
-# Engine stress API contract: `engine-stress-api` 2.0.2
+# Engine stress API contract: `engine-stress-api` 2.1.0
 
 Owner: U13-S (unit sizing `plans/contraste/units/U13-sizing.md`, CAOS_MANAGE). Implemented by U13-E2 in `riskvalidation.stress` and
 `riskvalidation.validation.stress` (repository CAOS_RiskValidation, released with the one engine tag of batch 3, R1 of the sizing); called
@@ -19,7 +19,7 @@ supervisory replication test, and BL-081 revisits it. The engine computes; it st
 reverse stress and the P2G proxy are Contraste's, not regulatory text. Every constant and golden value is transcribed from the source on its
 line or computed from a formula stated on its line and labelled as computed; an item a source marks UNVERIFIED is marked UNVERIFIED here.
 
-Version history: 1.0.0, the first contract; 2.0.0 after the U13-E2 review and fix round (U13 decisions Z6 to Z9): `InternalTarget` carries `p2r` and the Annex 3 rows 7, 7.2 and 8 read it; `annex3_summary` refuses an RWA that differs from the plan's; the `not_evaluated` rows carry `model_id` and `segment`; the goldens of `satellite_backcast` and `bottom_up_vs_top_down` corrected to agree with their own light rules (a changed golden is breaking by this contract's rule); AT1 and T2 constant in every case of `capital_plan`.
+Version history: 1.0.0, the first contract; 2.0.0 after the U13-E2 review and fix round (U13 decisions Z6 to Z9): `InternalTarget` carries `p2r` and the Annex 3 rows 7, 7.2 and 8 read it; `annex3_summary` refuses an RWA that differs from the plan's; the `not_evaluated` rows carry `model_id` and `segment`; the goldens of `satellite_backcast` and `bottom_up_vs_top_down` corrected to agree with their own light rules (a changed golden is breaking by this contract's rule); AT1 and T2 constant in every case of `capital_plan`. 2.1.0 (E1-c4, 2026-12-06) adds the sections of the Minnesota Bayesian vector autoregression the C18 stress rungs call, `scenario_models.bvar_posterior` and its record `BvarPosterior`, with signature, units, invariants with every refusal, a golden recomputed through the pinned engine (riskvalidation 1.5.1) and its equation with its source; no existing section changes.
 
 ## Conventions (all functions)
 
@@ -433,7 +433,7 @@ def plausibility(distance: float, df: int) -> float: ...
 
 ## Module `riskvalidation/stress/scenario_models.py`
 
-Rungs 2 and 3 of the macro stress ladder (05 H.2, l.388, l.390), optional extra `stress` (`statsmodels`): engine functions with their own acceptance tests that no C18 variant bakes (decision Q13). The Minnesota BVAR and the panel quantile satellite are backlog item BL-078.
+Rungs 2 and 3 of the macro stress ladder (05 H.2, l.388, l.390), optional extra `stress` (`statsmodels`): engine functions with their own acceptance tests that no C18 variant bakes (decision Q13). The Minnesota BVAR has its section since 2.1.0 (`bvar_posterior` and its record `BvarPosterior`, which the C18 stress rungs call); the panel quantile satellite is backlog item BL-078.
 
 ### `riskvalidation.stress.scenario_models.VarFit`
 
@@ -487,6 +487,65 @@ y_{f,t}=\hat y_{f,t}+\Sigma_{fc}\,\Sigma_{cc}^{-1}\,u_{c,t}
 ```
 
 where $`\Sigma_{fc}`$ and $`\Sigma_{cc}`$ are the blocks of $`\Sigma`$ for the free and the conditioned variables; with a diagonal $`\Sigma`$ the free variables follow their own equations with the conditioned path substituted. Mapping to the signature: $`\mathrm{path}_t`$ is `path[t - 1]`, the subscript $`c`$ (the conditioned set) is `conditioned`; the intercept $`c`$ of $`\hat y_t`$ is `fit.intercept`; $`A_l`$ and $`\Sigma`$ are `fit.coefficients` and `fit.sigma`; the last $`p`$ observations are `y_history`, and $`y_t`$ is the row `t - 1` of the result; the columns of `conditioned` equal `path` exactly, as the first equation states. The period-by-period form is a conditional mean and states no forecast density. The golden above is the diagonal case: the second variable follows $`0.2\cdot y_{1,t-1}+0.8\cdot y_{2,t-1}`$ with the conditioned first variable substituted.
+
+### `riskvalidation.stress.scenario_models.BvarPosterior`
+
+```python
+@dataclass(frozen=True, eq=False)
+class BvarPosterior:
+    lags: int
+    n_vars: int
+    n_rows: int              # T - p regression rows
+    n_dummy: int             # T_d dummy rows
+    lam: float
+    eps: float
+    sum_coef_tau: float | None
+    sigma_scale: np.ndarray  # (n,)
+    delta: np.ndarray        # (n,)
+    mu: np.ndarray | None    # (n,) the sample means, set with sum_coef_tau
+    b_mean: np.ndarray       # (k, n), rows (A_1', ..., A_p', c')
+    xtx_inv: np.ndarray      # (k, k)
+    scale: np.ndarray        # (n, n) Sigma_tilde
+    dof: float
+```
+
+- Units: the units of the variables for `sigma_scale`, `mu`, `b_mean`'s intercept row and `scale` (squared); `lam`, `eps`, `sum_coef_tau` and `delta` dimensionless; `k = n p + 1`. The posterior is B given Psi matricvariate normal with mean `b_mean`, row covariance `xtx_inv` and column covariance Psi, and Psi inverse Wishart with scale `scale` and `dof` degrees of freedom in the convention of `scipy.stats.invwishart` (density proportional to `|Psi|^(-(v + n + 1)/2) exp(-tr(S Psi^-1)/2)`, mean `S / (v - n - 1)`). The record is frozen and compares by identity (`eq=False`, it holds arrays).
+- Method `var_fit() -> VarFit`: the point fit, the coefficients the posterior mean (`coefficients[l - 1]` is `b_mean[(l - 1) n : l n].T`, `intercept` is `b_mean[-1]`) and `sigma = scale / (dof - n - 1)` symmetrised as `0.5 (sigma + sigma')`, the mean of Psi; it feeds `var_conditional_forecast` unchanged.
+- Invariants: `dof = n_rows + n_dummy + 2 - k` with `n_dummy = n p + n + 1`, plus `n` when `sum_coef_tau` is set; `scale` symmetric positive semi-definite; `xtx_inv` symmetric; `mu` is None unless `sum_coef_tau` is set.
+- Golden (computed): the posterior of the call of `bvar_posterior` below gives `var_fit().sigma[0, 0] = 0.008599` (`0.343965 / 40`); the point fit at `lam = 1e9` has `coefficients[0][0, 0] = 0.699282`, the OLS value of `fit_var` on the same data, and at `lam = 1e-6` with `delta = [0.3, 0.9]` it has `0.300000`, the prior mean of the first own lag.
+
+### `riskvalidation.stress.scenario_models.bvar_posterior`
+
+```python
+def bvar_posterior(y: np.ndarray, lags: int, lam: float, delta: Sequence[float] | None = None, sum_coef_tau: float | None = None,
+                   eps: float = 1e-6, sigma_scale: Sequence[float] | None = None) -> BvarPosterior: ...
+```
+
+- Units: `y` (T, n) finite, in the units of the variables; `lags` the order `p`, an integer of at least 1; `lam` the overall tightness of the Minnesota prior, finite and above 0 (0 would give the prior, infinity the OLS fit); `delta` (n,) the prior mean of the first own lag per variable (ones, a random walk, by default; 0 for a mean-reverting variable); `sum_coef_tau` the tightness of the sum-of-coefficients dummies, finite and above 0, or None for none (Banbura, Giannone and Reichlin use 10 `lam`); `eps` the near-uninformative prior on the intercept, finite and above 0; `sigma_scale` (n,) the scales of the variables, positive, by default the residual standard deviation of a univariate autoregression of order `p` with an intercept per variable, `sqrt(RSS / (T - p - (p + 1)))` (`RSS / (T - p)` when no degree of freedom is left). The cross-variable tightness is fixed at 1, which this form needs: a single tightness for all coefficients, so the equation-by-equation variant and a cross-variable tightness other than 1 are not available. Returns a `BvarPosterior`. No random number is drawn.
+- Invariants: `ValueError` `y must be a finite (T, n) array, got shape (40,)` for a vector and `y must be a finite (T, n) array, got shape (40, 2)` for a NaN or an infinity (the text carries the shape); `lags must be an integer of at least 1, got 0`; `y has T = 2 observations, fewer than lags + 2 = 3`; `lam must be a finite number above 0, got 0.0` and `lam must be a finite number above 0, got nan`; `delta must be a finite vector of length 2, got [1.0]` for a `delta` of the wrong length or a non-finite entry; `sum_coef_tau must be a finite number above 0, got 0.0`; `eps must be a finite number above 0, got 0.0`; `sigma_scale must be a finite positive vector of length 2, got [1.0, 0.0]`; and, for the default scales, `sigma_scale: the univariate AR(p) residual scale of a variable is zero (too few observations or a constant variable); pass sigma_scale`. The input is never mutated; the same inputs give the same posterior. As `lam` grows the point fit tends to the OLS fit of `fit_var` (the coefficients and the intercept), as it falls the first own lag tends to `delta` and the other coefficients to 0.
+- Golden (computed): `y` of 40 rows of the two-variable system `y_t = A y_(t-1) + u_t` with `A = [[0.5, 0], [0.2, 0.8]]`, `u_t` normal with standard deviation 0.1, from `y_0 = 0` (`numpy.random.default_rng(5)`), `lags = 1`, `lam = 0.2`: `n_rows = 39.000000`, `n_dummy = 5.000000`, `dof = 43.000000`, `sigma_scale[0] = 0.094071`, `b_mean[0, 0] = 0.780015`, `b_mean[1, 1] = 0.778872`, `b_mean[2, 0] = -0.016171`, `scale[0, 0] = 0.343965`. With `delta = [0.0, 1.0]` and `sum_coef_tau = 2.0` the posterior has `n_dummy = 7.000000`, `dof = 45.000000`, `b_mean[0, 0] = 0.494458` and `mu[0] = -0.008227`; with `lags = 2` and `lam = 0.5` it has `dof = 42.000000`. The contract test also solves the stacked system of the data and the dummy rows written from the paper with `numpy.linalg.lstsq` and recovers `b_mean`, `scale` and `xtx_inv`.
+
+Mathematics. The technical report has no equation for the Minnesota prior. The prior in its dummy-observation form, the posterior and the sum-of-coefficients rows are Banbura, Giannone and Reichlin (2008, equations (5) to (7) and (9)); the degrees of freedom and the proper-prior comparison are Karlsson (2012, "Forecasting with Bayesian Vector Autoregression", Handbook of Economic Forecasting, volume 2B); the prior is that of Litterman (1986). The dummy observations stand for the prior on the coefficients, on the covariance and on the intercept, with $`J_p=\operatorname{diag}(1,\dots,p)`$:
+
+```math
+Y_d=\begin{bmatrix}\operatorname{diag}(\delta_i\sigma_i)/\lambda\\ 0_{n(p-1)\times n}\\ \operatorname{diag}(\sigma_i)\\ 0_{1\times n}\end{bmatrix},\qquad
+X_d=\begin{bmatrix}J_p\otimes\operatorname{diag}(\sigma_i)/\lambda&0\\ 0&0\\ 0&\epsilon\end{bmatrix},\qquad
+T_d=np+n+1
+```
+
+```math
+Y_d^{\mathrm{sc}}=\operatorname{diag}(\delta_i\mu_i)/\tau,\qquad
+X_d^{\mathrm{sc}}=\bigl[\,\mathbf 1_p^{\top}\otimes\operatorname{diag}(\delta_i\mu_i)/\tau\;\;0\,\bigr]
+```
+
+```math
+\tilde B=(X_*^{\top}X_*)^{-1}X_*^{\top}Y_*,\qquad
+\tilde\Sigma=(Y_*-X_*\tilde B)^{\top}(Y_*-X_*\tilde B),\qquad
+\Psi\mid Y\sim\mathrm{iW}\bigl(\tilde\Sigma,\;T-p+T_d+2-k\bigr),\qquad
+\mathbb E[\Psi\mid Y]=\frac{\tilde\Sigma}{\nu-n-1}
+```
+
+where $`Y_*`$ and $`X_*`$ stack the dummy rows under the $`T-p`$ regression rows, $`k=np+1`$ and $`\nu`$ is the degrees of freedom. Mapping to the signature: $`\lambda`$ is `lam`, $`\delta_i`$ is `delta`, $`\sigma_i`$ is `sigma_scale`, $`\epsilon`$ is `eps`, $`\tau`$ is `sum_coef_tau`, $`\mu_i`$ is `mu` (the sample means of `y`), $`T_d`$ is `n_dummy`, $`\tilde B`$ is `b_mean`, $`\tilde\Sigma`$ is `scale`, $`(X_*^{\top}X_*)^{-1}`$ is `xtx_inv`, $`\nu`$ is `dof` and $`\mathbb E[\Psi\mid Y]`$ is the `sigma` of `var_fit()`. The improper prior $`|\Psi|^{-(n+3)/2}`$ added for the mean to exist makes the degrees of freedom two more than the proper-prior form of Karlsson (2012); the coefficients are the same in both.
 
 ### `riskvalidation.stress.scenario_models.skewed_t_pdf`
 
@@ -654,5 +713,6 @@ def reverse_solution_check(loss_at_x: float, threshold: float, distance: float, 
 | `outputs.satellites`, `fit.satellites` | `satellites.fit_satellite`, `satellites.project_scenario`, `satellites.link`, reused `engines.vasicek.conditional_pd` |
 | `outputs.headline_cet1`, `capital_plan`, `internal_capital_target`, `p2g_proxy`, `annex3` | `capital.cet1_path_loss_only`, `ppnr_row`, `capital_plan`, `internal_capital_target`, `chilean_cet1_stack`, `p2g_proxy`, `annex3_summary`, `eba_static_balance_sheet` |
 | `outputs.backcast` | `validation.stress.satellite_backcast` |
+| the Minnesota BVAR rung of the C18 stress rungs (2.1.0) | `scenario_models.bvar_posterior` (its `BvarPosterior.var_fit()` feeds `scenario_models.var_conditional_forecast`) |
 | the reverse variant | `reverse.reverse_stress_linear`, `reverse.reverse_stress`, `reverse.plausibility`, `validation.stress.reverse_solution_check` |
 | `tests` | the six functions of `riskvalidation/validation/stress.py` |
