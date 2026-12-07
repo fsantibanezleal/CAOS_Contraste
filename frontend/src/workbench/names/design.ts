@@ -77,6 +77,7 @@ export const OUTPUT_BLOCKS: Record<string, BiText> = {
   'cohorts.counts': { en: "the transition page's counts by year, its default column (Validation group)", es: 'los conteos de la página de transiciones por año, su columna de incumplimiento (grupo Validación)' },
   embedding: { en: "the embedding diagnostics: Israel et al.'s Theorem 3 and stochastic monotonicity (Model group)", es: 'los diagnósticos de inclusión: el Teorema 3 de Israel et al. y la monotonía estocástica (grupo Modelo)' },
   generators: { en: "the generators' L1 distances to the pooled matrix (Model group)", es: 'las distancias L1 de los generadores a la matriz agrupada (grupo Modelo)' },
+  panel_correlation: { en: "each grade's default correlation estimated from the agency's own panel of yearly default counts (Validation group, Correlation)", es: 'la correlación de incumplimiento de cada grado estimada con el panel propio de conteos anuales de la agencia (grupo Validación, Correlación)' },
   lra: { en: 'the long-run averages and their Jeffreys intervals (Validation group)', es: 'los promedios de largo plazo y sus intervalos de Jeffreys (grupo Validación)' },
   pd: { en: 'the one-year PDs by cohort and grade (Validation group)', es: 'las PD anuales por cohorte y grado (grupo Validación)' },
   lifetime: { en: 'the five-year windows: observed against the chained one-year matrices (Validation group)', es: 'las ventanas de cinco años: lo observado contra las matrices anuales encadenadas (grupo Validación)' },

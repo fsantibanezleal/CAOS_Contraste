@@ -26,6 +26,7 @@ vi.mock('@fasl-work/caos-app-shell/chart', async (importOriginal) => {
 const TITLE = { en: 'Market VaR and ES back-testing', es: 'Pruebas retrospectivas de VaR y ES de mercado' };
 const WINDOWS = ['calm-2004-06', 'equity-2007-09', 'equity-2020', 'fx-2008', 'mixed-2023', 'rates-2022'];
 const WRAPPED = ['hs-250', 'garch-t', 'fhs'];
+const EXTENDED = ['hs-500', 'awhs', 'dn-rolling', 'ewma', 'gjr-t', 'egarch-t', 'evt-mf'];
 const selOf = (w: string) => defaultSel(committedData('C11', `${w}.json`, 'models-ladder.json', TITLE)) as C11Sel;
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/'/g, '&#x27;');
 const h = (sel: C11Sel) => (outputsOf(sel) as Outputs).conformal!.hypothesis;
@@ -79,12 +80,18 @@ describe('BS-16, the conformal views on the fixture', () => {
 describe('BS-16, the committed windows', () => {
   afterEach(() => setLang('en'));
 
-  it('every committed window carries three wrapped models at two levels and the same verdict', () => {
+  it('every committed window carries the three wrapped models of the hypothesis and the seven of its extension, each at two levels, and the same verdict', () => {
     const verdicts = new Set<string>();
     for (const w of WINDOWS) {
       const conf = (outputsOf(selOf(w)) as Outputs).conformal;
       expect(conf, w).not.toBeNull();
-      expect(conf!.rows.map((r) => `${r.model_id}@${r.alpha}`).sort(), w).toEqual(WRAPPED.flatMap((m) => [`${m}@0.01`, `${m}@0.025`]).sort());
+      // 3bef5c60 (K-2): the rows cover the three models of the hypothesis and seven extensions, each row marked by its role; the
+      // hypothesis is judged on its three alone
+      expect(conf!.method.wrapped_models, w).toEqual(WRAPPED);
+      expect(conf!.method.extended_models, w).toEqual(EXTENDED);
+      expect(conf!.rows.map((r) => `${r.model_id}@${r.alpha}`).sort(), w).toEqual([...WRAPPED, ...EXTENDED].flatMap((m) => [`${m}@0.01`, `${m}@0.025`]).sort());
+      expect(conf!.rows.filter((r) => (r as { role?: string }).role === 'hypothesis').map((r) => r.model_id).sort(), w).toEqual(WRAPPED.flatMap((m) => [m, m]).sort());
+      expect([...new Set(conf!.hypothesis.cells.map((c) => c.model_id))].sort(), w).toEqual([...WRAPPED].sort());
       verdicts.add(JSON.stringify(conf!.hypothesis));
     }
     expect(verdicts.size).toBe(1);

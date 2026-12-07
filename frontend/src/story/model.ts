@@ -204,7 +204,7 @@ export type Element = 'conceptual' | 'monitoring' | 'outcomes';
 const ELEMENT_OF_NAMESPACE: Readonly<Record<string, Element>> = {
   design: 'conceptual', contract: 'conceptual', rate: 'conceptual', rating: 'conceptual', disc: 'conceptual', portfolio: 'conceptual', aggregation: 'conceptual',
   stability: 'monitoring', oprisk: 'monitoring', ml: 'monitoring',
-  pd: 'outcomes', lgd_ead: 'outcomes', ccr: 'outcomes', market: 'outcomes', liq: 'outcomes', ifrs9: 'outcomes', stress: 'outcomes', fair: 'outcomes', irrbb: 'outcomes',
+  pd: 'outcomes', sequential: 'outcomes', lgd_ead: 'outcomes', ccr: 'outcomes', market: 'outcomes', liq: 'outcomes', ifrs9: 'outcomes', stress: 'outcomes', fair: 'outcomes', irrbb: 'outcomes',
 };
 /** The element of an evidence id (`pd.jeffreys@P4`, `design:single-snapshot`, `rate:disc.auc_vs_initial`), or null when its
  * namespace is not placed. */

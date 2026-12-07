@@ -587,6 +587,10 @@
    }
   },
   "C14": {
+   "irrbb-behavioural-breach-test": {
+    "en": "Breach test",
+    "es": "Prueba de brecha"
+   },
    "irrbb-dynamic-nii": {
     "en": "Dynamic NII with deposit betas",
     "es": "NII dinámico con betas de depósitos"
@@ -683,9 +687,21 @@
     "en": "Aggregation ladder",
     "es": "Escalera de agregación"
    },
+   "c18-bvar-minnesota": {
+    "en": "Minnesota BVAR",
+    "es": "BVAR de Minnesota"
+   },
    "c18-capital-engine": {
     "en": "Capital engine on a static balance sheet",
     "es": "Motor de capital sobre balance estático"
+   },
+   "c18-chile-panel-quantile": {
+    "en": "Panel quantile satellite",
+    "es": "Satélite de cuantiles de panel"
+   },
+   "c18-chile-satellites-ols": {
+    "en": "Chilean OLS satellites",
+    "es": "Satélites chilenos MCO"
    },
    "c18-growth-at-risk": {
     "en": "Growth-at-risk quantiles",
@@ -792,6 +808,14 @@
    "P4-xgboost-taiwan": {
     "en": "P4 XGBoost",
     "es": "P4 XGBoost"
+   },
+   "ml-conformal-coverage-test": {
+    "en": "Split-conformal coverage test",
+    "es": "Prueba de cobertura conformal dividida"
+   },
+   "ml-shift-development-reference": {
+    "en": "Worst-subsample resilience light",
+    "es": "Semáforo de resiliencia del peor subconjunto"
    }
   },
   "C21": {
@@ -3179,6 +3203,10 @@
    }
   },
   "C14": {
+   "planted-histories": {
+    "en": "Planted histories of a behavioural assumption",
+    "es": "Historias plantadas de un supuesto de comportamiento"
+   },
    "vd-2021-q4": {
     "en": "Valuation date 2021-12-31 (2021-Q4)",
     "es": "Fecha de valoración 2021-12-31 (2021-T4)"
@@ -3267,6 +3295,10 @@
     "en": "Baseline (Fed 2026)",
     "es": "Base (Fed 2026)"
    },
+   "chile-satellites": {
+    "en": "Chilean satellites",
+    "es": "Satélites chilenos"
+   },
    "eba-2025-adverse": {
     "en": "EBA 2025 adverse",
     "es": "Adverso EBA 2025"
@@ -3289,6 +3321,10 @@
    }
   },
   "C20": {
+   "corrections": {
+    "en": "Error rates of two corrected validation tests",
+    "es": "Tasas de error de dos pruebas de validación corregidas"
+   },
    "fed-shift": {
     "en": "Fed corporate shift probes",
     "es": "Sondas de desplazamiento corporativas de la Fed"
@@ -3338,6 +3374,10 @@
    "pair-2023-24": {
     "en": "Fitted on 2023, confirmed on 2024",
     "es": "Ajustado en 2023, confirmado en 2024"
+   },
+   "situation-cut": {
+    "en": "Error rates of the situation-testing light",
+    "es": "Tasas de error del semáforo de la prueba de situación"
    }
   },
   "C22": {
@@ -3383,6 +3423,7 @@
   "bcbs-wp14": "Studies on the Validation of Internal Rating Systems (revised), Working Paper 14, Tables 5 to 8 (the simulation of the normal and traffic-lights tests)",
   "bcch-bde": "Banco Central de Chile BDE and API",
   "chicago-fed-nfci": "Chicago Fed National Financial Conditions Index (NFCI), weekly series",
+  "cmf-web": "CMF Chile website data",
   "eba-esrb-stress-2025": "EBA / ESRB 2025 EU-wide stress test scenario",
   "engelmann-2024": "Spurious default probability projections in credit risk stress testing models (arXiv 2401.08892v1), section 4",
   "esma-cerep": "ESMA CEREP",
