@@ -1,0 +1,1 @@
+- The name of a test in a tests table keeps a column of at least 11 rem at a phone (the shared table of C03, C08, C09 and C13, and the C12 table): a name wrapped over six lines in a column of about 90 px and a row stood 170 px tall (BL-142). The numbers of a row stay whole and the table scrolls sideways in its box.

@@ -212,7 +212,7 @@ export function U6TestsTable({ variant, modelLabel, only, scope }: { variant: Va
         <table className="caos-table ct-wrap-head" data-table="tests">
           <thead>
             <tr>
-              <th className="ct-text">{pick({ en: 'Test', es: 'Prueba' }, lang)}</th>
+              <th className="ct-text ct-test-name">{pick({ en: 'Test', es: 'Prueba' }, lang)}</th>
               <th className="ct-text ct-wide-only">{pick({ en: 'Model', es: 'Modelo' }, lang)}</th>
               <th>{pick({ en: 'Statistic', es: 'Estadístico' }, lang)}</th>
               <th>p</th>
@@ -225,7 +225,7 @@ export function U6TestsTable({ variant, modelLabel, only, scope }: { variant: Va
               const ran = t.light !== 'not_evaluated' && t.light !== 'error';
               return (
                 <tr key={`${t.test_id}-${t.model_id}-${t.segment}-${i}`} data-test={t.test_id} data-light={t.light} data-focus={scope?.focus?.(t) ? 'true' : undefined}>
-                  <td className="ct-text" title={t.test_id}>
+                  <td className="ct-text ct-test-name" title={t.test_id}>
                     {markRefs(pick(TEST_TEXT[t.test_id] ?? testText(t.test_id), lang), lang)}
                     {segments[i] ? <span className="ct-row-detail" data-segment={t.segment ?? 'none'}>{pick(segments[i]!, lang)}</span> : null}
                   </td>
