@@ -1,6 +1,6 @@
 # Requirements: M15, the units gates (CONTRACT 3 and CONTRACT 3b)
 
-Status: planned
+Status: live
 
 EARS (Mavin et al., RE'09, doi:10.1109/RE.2009.9). Every requirement names the gate that fails when it is violated.
 Design: [`design.md`](design.md). Tasks: [`tasks.md`](tasks.md). Validation: [`validation.md`](validation.md).
