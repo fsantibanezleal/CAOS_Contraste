@@ -225,9 +225,9 @@
     "sha256": "bb6a0779ed5c916afbeab664ec26c71fea4040a6b043bac4eec78a00fe9aff22"
   },
   "c10-outputs": {
-    "version": "2.1.1",
+    "version": "3.0.0",
     "schema": "docs/contracts/schemas/c10/variant-loan-type.schema.json",
-    "sha256": "a155cf68da98e38b02d4b9ef97060b45cb7acaa459f2b17980290c95c5b0def0"
+    "sha256": "770eb654ea06e59fb6bcd295bfc9bd53703bc2360623095ee721b96a9c19b186"
   },
   "c10-outputs-grid": {
     "version": "2.0.0",

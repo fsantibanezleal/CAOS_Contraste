@@ -1324,7 +1324,8 @@
         "currency",
         "loss",
         "cdf",
-        "density"
+        "density",
+        "exceedance"
       ],
       "properties": {
         "currency": {
@@ -1372,7 +1373,7 @@
           "maxItems": 13
         }
       },
-      "description": "The loss distribution of a rung on a money grid; the three arrays have one length. ``exceedance`` is optional (c10-outputs 2.1.0): the loss at thirteen fixed exceedance probabilities, read from the object the rung's VaR is read from, written by the bake that follows the minor step and required by the major step that follows the one re-bake of every case."
+      "description": "The loss distribution of a rung on a money grid; the three arrays have one length. ``exceedance`` is required (c10-outputs 3.0.0, optional in 2.1.0): the loss at thirteen fixed exceedance probabilities, read from the object the rung's VaR is read from; a rung that ran carries it, a rung that did not run has no distribution."
     },
     "c10Rung": {
       "type": "object",

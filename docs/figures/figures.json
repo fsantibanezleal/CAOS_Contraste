@@ -208,6 +208,26 @@
       ]
     },
     {
+      "id": "c10-exceedance-commercial-industrial",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C10: exceedance curve of the loss by model, commercial and industrial",
+      "alt": "Probability that the one-year loss of the illustrative commercial-and-industrial portfolio of C10 exceeds each amount, on a logarithmic axis, against the loss in million USD, for five rungs: the large homogeneous portfolio, two Gaussian copulas, the Student-t copula and CreditRisk+, each through the thirteen losses its list holds, with dashed lines at 1 and 0.1 percent. The value at risk is where a curve crosses the line at one minus the level. At 0.1 percent the four rungs other than the Student-t copula lie between 2.30 and 3.18 million USD; the Student-t copula lies at 13.10 million, to the right of the other four at every probability of 10 percent and below.",
+      "x": {"label": "Loss of the portfolio (USD million)", "tick_factor": 1e-06},
+      "y": {"label": "Probability that the loss exceeds x (log scale)", "scale": "log"},
+      "refs": [
+        {"axis": "y", "value": {"document": "data/derived/C10/commercial-industrial.json", "pointer": "/outputs/rungs/0/distribution/exceedance/5/probability"}, "label": "1% (99% level)"},
+        {"axis": "y", "value": {"document": "data/derived/C10/commercial-industrial.json", "pointer": "/outputs/rungs/0/distribution/exceedance/8/probability"}, "label": "0.1% (99.9% level)"}
+      ],
+      "series": [
+        {"label": "LHP", "document": "data/derived/C10/commercial-industrial.json", "x": "/outputs/rungs/0/distribution/exceedance/*/loss", "y": "/outputs/rungs/0/distribution/exceedance/*/probability"},
+        {"label": "Gaussian copula, 1 factor", "document": "data/derived/C10/commercial-industrial.json", "x": "/outputs/rungs/1/distribution/exceedance/*/loss", "y": "/outputs/rungs/1/distribution/exceedance/*/probability"},
+        {"label": "Gaussian copula, 2 factors", "document": "data/derived/C10/commercial-industrial.json", "x": "/outputs/rungs/2/distribution/exceedance/*/loss", "y": "/outputs/rungs/2/distribution/exceedance/*/probability"},
+        {"label": "Student-t copula", "document": "data/derived/C10/commercial-industrial.json", "x": "/outputs/rungs/3/distribution/exceedance/*/loss", "y": "/outputs/rungs/3/distribution/exceedance/*/probability"},
+        {"label": "CreditRisk+", "document": "data/derived/C10/commercial-industrial.json", "x": "/outputs/rungs/4/distribution/exceedance/*/loss", "y": "/outputs/rungs/4/distribution/exceedance/*/probability"}
+      ]
+    },
+    {
       "id": "c10-granularity-by-names",
       "kind": "chart",
       "chart": "line",
