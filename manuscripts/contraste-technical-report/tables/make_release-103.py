@@ -315,7 +315,187 @@ def unit_c18() -> None:
     mac("ChXFirst", qtr(cc_[0]["first_quarter"]), f"{src}/chile-satellites.json outputs.cross_check[0].first_quarter")
 
 
-UNITS = [unit_c18]
+# ================================================================ C11 and C13: market (section 11)
+
+
+WINDOWS = [("equity-2007-09", "Equity 2007 to 2009"), ("fx-2008", "Foreign exchange 2008"), ("equity-2020", "Equity 2020"),
+           ("rates-2022", "Rates 2022"), ("calm-2004-06", "Calm 2004 to 2006"), ("mixed-2023", "Mixed 2023")]
+
+
+def unit_c11() -> None:
+    """Section 11: the e-backtests of the window documents, the sequential monitors on the real windows, the conformal wrapper on ten
+    models and the false-alarm rate of the scale-and-level complement on desks unlike the calibration desk."""
+    src = "data/derived/C11"
+    docs = {w: D(f"C11/{w}.json")["outputs"] for w, _ in WINDOWS}
+    # ---- e-backtests
+    eb0 = docs["equity-2007-09"]["e_backtests"]["method"]
+    mac("EbGamma", f(eb0["betting"]["gamma"], 1), f"{src}/equity-2007-09.json outputs.e_backtests.method.betting.gamma")
+    mac("EbThreshold", str(eb0["decision_threshold"]), f"{src}/equity-2007-09.json outputs.e_backtests.method.decision_threshold")
+    mac("EbSolver", eb0["betting"]["solver"], f"{src}/equity-2007-09.json outputs.e_backtests.method.betting.solver")
+    mac("EbMethod", eb0["betting"]["method"], f"{src}/equity-2007-09.json outputs.e_backtests.method.betting.method")
+    thr = [t["threshold"] for t in eb0["thresholds"]]
+    mac("EbThresholds", ", ".join(str(t) for t in thr), f"{src}/equity-2007-09.json outputs.e_backtests.method.thresholds")
+    mac("EbAlphaLevels", ", ".join(f(t["alpha_level"], 2) for t in eb0["thresholds"]), f"{src}/equity-2007-09.json outputs.e_backtests.method.thresholds[*].alpha_level")
+    rows = []
+    n_inf = n_noes = n_rows = n_withheld = 0
+    for w, label in WINDOWS:
+        e = docs[w]["e_backtests"]
+        n_rows += len(e["rows"])
+        n_inf += sum(1 for r in e["rows"] if r["final"] and r["final"]["kind"] == "infinite")
+        n_noes += sum(1 for r in e["rows"] if r["status"] != "evaluated")
+        n_withheld += int(e["paths"]["status"] != "included")
+        cells = []
+        for meas in ("var", "es"):
+            for a in (0.01, 0.025):
+                s = next(x for x in e["summary"] if x["measure"] == meas and abs(x["alpha"] - a) < 1e-12 and x["threshold"] == eb0["decision_threshold"])
+                med = "--" if s["median_first_day"] is None else f(s["median_first_day"], 1)
+                cells.append(f"{s['n_flagged']} of {s['n_evaluated']} ({med})")
+        rows.append([label] + cells)
+    tab("ebt", ["Window", "VaR 1\\%", "VaR 2.5\\%", "ES 1\\%", "ES 2.5\\%"], rows,
+        caption="The published e-backtest of Wang, Wang and Ziegel on every model of the six windows of case C11, from the window documents: for each measure and tail level, "
+                "the models whose e-process reached the decision threshold out of the models evaluated, and in parentheses the median first day of those that reached it. A model with no "
+                "expected shortfall forecast has no expected shortfall e-backtest and is not counted as evaluated.",
+        label="tab:r103-ebt", align="lrrrr")
+    def cell(w, meas, a):
+        sm = next(x for x in docs[w]["e_backtests"]["summary"] if x["measure"] == meas and abs(x["alpha"] - a) < 1e-12 and x["threshold"] == eb0["decision_threshold"])
+        return sm
+    for key, (w, meas, a) in {"EqVarOne": ("equity-2007-09", "var", 0.01), "EqVarTwo": ("equity-2007-09", "var", 0.025), "EqEsOne": ("equity-2007-09", "es", 0.01),
+                              "EqEsTwo": ("equity-2007-09", "es", 0.025), "RatesVarOne": ("rates-2022", "var", 0.01), "RatesVarTwo": ("rates-2022", "var", 0.025),
+                              "CalmVarOne": ("calm-2004-06", "var", 0.01), "MixedVarOne": ("mixed-2023", "var", 0.01)}.items():
+        sm = cell(w, meas, a)
+        mac("Eb" + key, f"{sm['n_flagged']} of {sm['n_evaluated']}", f"{src}/{w}.json outputs.e_backtests.summary[{meas}, {a}, threshold {eb0['decision_threshold']}]")
+        if key in ("EqVarOne", "EqVarTwo"):
+            mac("Eb" + key + "Day", f(sm["median_first_day"], 1), f"{src}/{w}.json outputs.e_backtests.summary[{meas}, {a}].median_first_day")
+    mac("EbDecisionLevel", pct(1 / eb0["decision_threshold"], 0), f"{src}/equity-2007-09.json outputs.e_backtests.method.decision_threshold (reciprocal)")
+    worst_p = 0.0
+    for w, _ in WINDOWS:
+        for r_ in docs[w]["e_backtests"]["rows"]:
+            if r_["status"] == "evaluated" and r_["maximum"]["kind"] == "finite":
+                worst_p = max(worst_p, abs(r_["anytime_p_value"] - min(1.0, 1.0 / r_["maximum"]["e_value"])) / max(r_["anytime_p_value"], 1e-12))
+    assert worst_p < 5e-3, "the text says the anytime-valid p-value is the reciprocal of the largest e-value"
+    mac("EbRows", thou(n_rows), f"{src}/*.json outputs.e_backtests.rows")
+    mac("EbInfinite", str(n_inf), f"{src}/*.json outputs.e_backtests.rows[*].final.kind == infinite")
+    mac("EbNotEvaluated", str(n_noes), f"{src}/*.json outputs.e_backtests.rows[*].status != evaluated")
+    mac("EbWithheld", str(n_withheld), f"{src}/*.json outputs.e_backtests.paths.status != included")
+    mac("EbWindows", str(len(WINDOWS)), f"{src}/*.json")
+    r0 = next(r for r in docs["equity-2007-09"]["e_backtests"]["rows"] if r["model_id"] == "hs-250" and r["measure"] == "var" and abs(r["alpha"] - 0.01) < 1e-12)
+    mac("EbHsFinal", f(r0["final"]["e_value"], 1), f"{src}/equity-2007-09.json outputs.e_backtests.rows[hs-250, var, 0.01].final.e_value")
+    mac("EbHsMax", f(r0["maximum"]["e_value"], 1), f"{src}/equity-2007-09.json ...maximum.e_value")
+    mac("EbHsMaxDay", str(r0["maximum_day"]), f"{src}/equity-2007-09.json ...maximum_day")
+    mac("EbHsP", sci(r0["anytime_p_value"], 1), f"{src}/equity-2007-09.json ...anytime_p_value")
+    mac("EbHsHits", str(r0["n_hits"]), f"{src}/equity-2007-09.json ...n_hits")
+    mac("EbHsDays", str(r0["n_days"]), f"{src}/equity-2007-09.json ...n_days")
+    mac("EbHsBetFrom", str(r0["bets_from_day"]), f"{src}/equity-2007-09.json ...bets_from_day")
+    # ---- sequential monitors on the real windows
+    sq0 = docs["equity-2007-09"]["sequential"]["method"]
+    mac("SqAlpha", pct(sq0["alpha_level"], 0), f"{src}/equity-2007-09.json outputs.sequential.method.alpha_level")
+    mac("SqThreshold", f(sq0["threshold"], 0), f"{src}/equity-2007-09.json outputs.sequential.method.threshold")
+    mac("SqFirstLook", str(sq0["first_look"]), f"{src}/equity-2007-09.json outputs.sequential.method.first_look")
+    mac("SqWindow", str(sq0["window"]), f"{src}/equity-2007-09.json outputs.sequential.method.window")
+    rules = sq0["rules"]
+    rows = []
+    for r in rules:
+        cells = []
+        for w, _ in WINDOWS:
+            s = next(x for x in docs[w]["sequential"]["summary"] if x["rule"] == r["id"] and abs(x["alpha"] - 0.01) < 1e-12)
+            if s["n_evaluated"] == 0:
+                cells.append("n/a")
+            else:
+                med = "--" if s["median_first_day"] is None else f(s["median_first_day"], 0)
+                cells.append(f"{s['n_flagged']} of {s['n_evaluated']} ({med})")
+        rows.append([r["label"]["en"]] + cells)
+    tab("seq-real", ["Rule"] + [lab for _, lab in WINDOWS], rows,
+        caption="The monitors of the product and the fixed-sample comparators on the exceedance days of every model of the six real windows of case C11 at the 1 percent level: "
+                "the models each rule flags at the 5 percent level out of the models it applies to, and in parentheses the median first day it fires. A rule that does not "
+                "apply to a window, because the window is shorter than the trailing sample, reads n/a.",
+        label="tab:r103-seq-real", align="lrrrrrr", wide=True)
+    n_rules = len(rules)
+    mac("SqRules", str(n_rules), f"{src}/equity-2007-09.json outputs.sequential.method.rules")
+    mac("SqMonitors", str(sum(1 for r in rules if r["kind"] == "monitor")), f"{src}/equity-2007-09.json outputs.sequential.method.rules[kind=monitor]")
+    na = [w for w, _ in WINDOWS if next(x for x in docs[w]["sequential"]["summary"] if x["rule"] == "kupiec_trailing" and abs(x["alpha"] - 0.01) < 1e-12)["n_evaluated"] == 0]
+    mac("SqNaWindows", str(len(na)), f"{src}/*.json outputs.sequential.summary[kupiec_trailing].n_evaluated == 0")
+    eq = docs["equity-2007-09"]["sequential"]["summary"]
+    g = lambda rule, a=0.01: next(x for x in eq if x["rule"] == rule and abs(x["alpha"] - a) < 1e-12)
+    mac("SqEqRate", f"{g('e_rate')['n_flagged']} of {g('e_rate')['n_evaluated']}", f"{src}/equity-2007-09.json outputs.sequential.summary[e_rate, 0.01]")
+    mac("SqEqRateDay", f(g("e_rate")["median_first_day"], 0), f"{src}/equity-2007-09.json outputs.sequential.summary[e_rate, 0.01].median_first_day")
+    mac("SqEqKupiecDay", f(g("kupiec_cumulative")["median_first_day"], 0), f"{src}/equity-2007-09.json outputs.sequential.summary[kupiec_cumulative, 0.01].median_first_day")
+    mac("SqEqLightDay", f(g("traffic_light")["median_first_day"], 0), f"{src}/equity-2007-09.json outputs.sequential.summary[traffic_light, 0.01].median_first_day")
+    mac("SqEqCluster", f"{g('e_cluster')['n_flagged']} of {g('e_cluster')['n_evaluated']}", f"{src}/equity-2007-09.json outputs.sequential.summary[e_cluster, 0.01]")
+    mixed = docs["mixed-2023"]["sequential"]["summary"]
+    mac("SqMixedFlagged", str(sum(x["n_flagged"] for x in mixed)), f"{src}/mixed-2023.json outputs.sequential.summary[*].n_flagged")
+    # ---- the conformal wrapper on ten models
+    stress = ("equity-2007-09", "equity-2020", "rates-2022")
+    MODEL = {"hs-250": "HS-250", "garch-t": "GARCH-t", "fhs": "FHS", "hs-500": "HS-500", "awhs": "AWHS", "dn-rolling": "Dowd-Nelson", "ewma": "EWMA",
+             "gjr-t": "GJR-t", "egarch-t": "EGARCH-t", "evt-mf": "EVT"}
+    cm = docs["equity-2007-09"]["conformal"]["method"]
+    mac("CfGamma", f(cm["gamma"], 3), f"{src}/equity-2007-09.json outputs.conformal.method.gamma")
+    mac("CfLevelMin", f(cm["level_min"], 3), f"{src}/equity-2007-09.json outputs.conformal.method.level_min")
+    mac("CfLevelMax", f(cm["level_max"], 2), f"{src}/equity-2007-09.json outputs.conformal.method.level_max")
+    mac("CfNHyp", str(len(cm["wrapped_models"])), f"{src}/equity-2007-09.json outputs.conformal.method.wrapped_models")
+    mac("CfNExt", str(len(cm["extended_models"])), f"{src}/equity-2007-09.json outputs.conformal.method.extended_models")
+    rows = []
+    tot_u = tot_w = tot_cells = 0
+    fallback = 0
+    for mid in list(cm["wrapped_models"]) + list(cm["extended_models"]):
+        role = "hypothesis" if mid in cm["wrapped_models"] else "extension"
+        cells = []
+        for a in (0.01, 0.025):
+            u = w_ = 0
+            for w in stress:
+                r = next(x for x in docs[w]["conformal"]["rows"] if x["model_id"] == mid and abs(x["alpha"] - a) < 1e-12)
+                u += int(r["unwrapped"]["passes_coverage"])
+                w_ += int(r["wrapped"]["passes_coverage"])
+                fallback += r["n_fallback_days"]
+            cells.append(f"{u} to {w_}")
+            tot_u += u
+            tot_w += w_
+            tot_cells += len(stress)
+        rows.append([MODEL[mid], role] + cells)
+    tab("conformal-ext", ["Model", "Role", "Windows passed, 1\\% level", "Windows passed, 2.5\\% level"], rows,
+        caption="The adaptive conformal wrapper on the ten models of case C11: for each model and tail level, the number of the three stress windows in which Kupiec and conditional coverage "
+                "both pass at 5 percent, without the wrapper and with it (written as without to with). The first three models are the cells of the plan's criterion and the other seven "
+                "are an extension that the plan's verdict does not read.",
+        label="tab:r103-conformal-ext", align="llrr")
+    mac("CfCells", str(tot_cells), f"{src}/{{stress windows}}.json outputs.conformal.rows (model x level x window)")
+    mac("CfPassU", str(tot_u), f"{src}/{{stress windows}}.json outputs.conformal.rows[*].unwrapped.passes_coverage")
+    mac("CfPassW", str(tot_w), f"{src}/{{stress windows}}.json outputs.conformal.rows[*].wrapped.passes_coverage")
+    mac("CfFallback", str(fallback), f"{src}/{{stress windows}}.json outputs.conformal.rows[*].n_fallback_days")
+    hyp = docs["equity-2007-09"]["conformal"]["hypothesis"]
+    mac("CfHypHolds", f"{hyp['n_cells_hold']} of {hyp['n_cells']}", f"{src}/equity-2007-09.json outputs.conformal.hypothesis.n_cells_hold")
+    # ---- C13: the false-alarm rate on desks unlike the calibration desk
+    st = D("C13/models-generator.json")["fit"]["size_transfer"]
+    mac("StDesks", str(len(st["desks"])), "data/derived/C13/models-generator.json fit.size_transfer.desks")
+    mac("StReps", thou(st["n_replications"]), "data/derived/C13/models-generator.json fit.size_transfer.n_replications")
+    mac("StSize", pct(st["size"], 0), "data/derived/C13/models-generator.json fit.size_transfer.size")
+    mac("StWindow", str(st["window_days"]), "data/derived/C13/models-generator.json fit.size_transfer.window_days")
+    mac("StCorrection", st["correction"].capitalize(), "data/derived/C13/models-generator.json fit.size_transfer.correction")
+    th = st["thresholds_family"]
+    mac("StThrAbs", f(th["spearman_abs"], 3), "data/derived/C13/models-generator.json fit.size_transfer.thresholds_family.spearman_abs")
+    mac("StThrRoll", f(th["spearman_roll"], 3), "data/derived/C13/models-generator.json fit.size_transfer.thresholds_family.spearman_roll")
+    mac("StThrWald", f(th["wald"], 2), "data/derived/C13/models-generator.json fit.size_transfer.thresholds_family.wald")
+    rates = [d["flags"]["family"]["any"]["rate"] for d in st["desks"]]
+    mac("StMin", pct(min(rates), 1), "data/derived/C13/models-generator.json fit.size_transfer.desks[*].flags.family.any.rate (min)")
+    mac("StMax", pct(max(rates), 1), "data/derived/C13/models-generator.json fit.size_transfer.desks[*].flags.family.any.rate (max)")
+    big = max(st["desks"], key=lambda d_: d_["flags"]["family"]["any"]["rate"])
+    mac("StLargestValue", f(big["value"], 2), "data/derived/C13/models-generator.json fit.size_transfer.desks[largest].value")
+    mac("StLargestCalib", f(big["calibration_value"], 2), "data/derived/C13/models-generator.json fit.size_transfer.desks[largest].calibration_value")
+    mac("StPlaMax", pct(max(d_["flags"]["pla_amber_or_red"]["rate"] for d_ in st["desks"]), 1), "data/derived/C13/models-generator.json fit.size_transfer.desks[*].flags.pla_amber_or_red.rate (max)")
+    mac("StLargest", st["largest"]["desk_id"].replace("-", " "), "data/derived/C13/models-generator.json fit.size_transfer.largest.desk_id")
+    mac("StNAbove", str(sum(1 for r_ in rates if r_ > st["size"])), "data/derived/C13/models-generator.json fit.size_transfer.desks[*] with a rate above the size")
+    rows = []
+    for d_ in st["desks"]:
+        fm = d_["flags"]["family"]["any"]
+        pp = d_["flags"]["pla_amber_or_red"]
+        rows.append([d_["label"]["en"], f(d_["value"], 3 if d_["value"] < 0.01 or d_["value"] in (0.995,) else 2), f(d_["calibration_value"], 2),
+                     f"{pct(fm['rate'], 1)} [{pct(fm['ci_low'], 1)}, {pct(fm['ci_high'], 1)}]", pct(pp["rate"], 1)])
+    tab("size-transfer", ["Desk", "Value", "Calibration value", "Complement flags (\\%)", "Attribution test amber or red (\\%)"], rows,
+        caption="The false-alarm rate of the scale-and-level complement on six exact-model desks that differ from the calibration desk in one parameter, with the thresholds "
+                "calibrated on the committed null: the parameter and its value against the value of the calibration desk, the share of replications on which any statistic of "
+                "the family exceeds its threshold with its 95 percent Wilson interval, and the share on which the regulatory attribution test is amber or red.",
+        label="tab:r103-size-transfer", align="lrrrr")
+
+
+UNITS = [unit_c18, unit_c11]
 
 
 def main() -> None:

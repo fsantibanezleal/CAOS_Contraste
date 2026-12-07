@@ -547,7 +547,7 @@ On the real exceedances of case C11 at the 99\,\% level the e-backtest flags \px
 \pxPpFifteenWwzFxMed{}, and \pxPpFifteenWwzCalm{} model in the calm window of 2004 to 2006 (median day \pxPpFifteenWwzCalmMed{}). No truth is known in
 those windows, so the counts are counts and not a power. The size and the delay of the test of \citet{proposed:wang2022} are properties of the
 betting process; the monitors of \cref{sec:bs15} do not replace the e-statistic of that paper but compare with it, and the extension of the
-construction to expected shortfall is a stated next step of the monitors manuscript.
+construction to expected shortfall is a stated next step of the monitors manuscript; the window documents of case C11 run the published statistic for both measures on every model, and \cref{sec:market-window-documents} reads them.
 
 \subsubsection{Comparison, eligibility and the champion}
 The comparative evidence is the average FZ0 loss of equation~\eqref{eq:mk-fz0} over the forecast days, a lower value meaning a better forecast of the pair.
@@ -920,3 +920,75 @@ the percentage.}
 \Cref{fig:market-detection} puts the three statistics side by side. No statistic dominates: the Spearman statistic is the only one that catches a one-day misalignment, the distance is the only one of the two attribution statistics that catches an overstated correlation, and the desk back-test catches the
 overstated correlation and part of the missing basis (\mkDeskFlagMissingBasis{} percent) but almost none of the omitted factor (\mkDeskFlagOmittedFactor{} percent) or of the stale volatility (\mkDeskFlagStaleVolatility{} percent). The joint attribution zone flags four of the five deficiencies in at least \mkAmbOmittedFactor{} percent of
 replications, the lowest of the four being the omitted factor, and the fifth, the stale volatility, in none of them; the desk back-test adds almost nothing for that one. The reading is conditional on the strengths that the generator plants, which are choices of the case and not estimates from any bank.
+
+\subsubsection{The e-backtests, the sequential monitors and the conformal wrapper in the window documents}
+\label{sec:market-window-documents}
+\input{tables/r103-numbers}
+The subsubsection on the published e-backtests (\cref{sec:m39}) states the statistic and measures it on a generator of known truth. The window documents of case C11
+run it on every model of the six real windows, for the value at risk and for the expected shortfall, and the same documents carry the product's own monitors beside
+the fixed-sample rules and the conformal wrapper on ten models; this subsubsection reads what the documents state, and nothing in them is a measurement of power, because no truth is known in
+a real window.
+
+\paragraph{The e-backtest and its data contract.}
+For a model that forecasts a value at risk and an expected shortfall at the tail probability $\alpha$, the document computes the two e-processes of
+\cref{eq:mk-ebt,eq:mk-ebt-es} with the betting rule recorded in \texttt{outputs.e\_backtests.method.betting}: the method \rrEbMethod{}, the solver \texttt{\rrEbSolver{}}, equal weights, all past days
+(no window), and the cap $\gamma=\rrEbGamma$ of \cref{eq:mk-ebt}. A hit is a loss strictly above the forecast value at risk, a day with no bet contributes a factor of one, and the first day bets nothing.
+The anytime-valid p-value of a path is the reciprocal of its largest e-value, by Ville's inequality,
+\begin{equation}
+p^{\mathrm{any}}_t=\min\Bigl\{1,\ \Bigl(\max_{s\le t}M_s\Bigr)^{-1}\Bigr\},\qquad
+t^{\ast}_c=\min\{t:\ M_t\ge c\},\quad c\in\{\rrEbThresholds\},
+\label{eq:r103-anytime}
+\end{equation}
+where $M_t$ is the e-process of \cref{eq:mk-ebt}, $c$ a threshold, which corresponds to the level $1/c\in\{\rrEbAlphaLevels\}$, and $t^{\ast}_c$ the first day on which the process reaches it. The
+document names the threshold of \rrEbThreshold{} as the decision threshold (a level of \rrEbDecisionLevel{} percent) and the other thresholds as grades of evidence. The reading is the one-sided null of
+\cref{eq:mk-ebt-null}: a model that forecasts too low a risk is the alternative, and a model that is too conservative is never rejected. The block \texttt{outputs.e\_backtests} of
+every window document has four members. \texttt{method} states the betting rule, the conventions, the null of each measure in both languages, the source, the thresholds with their levels and the engine
+test identifiers \texttt{sequential.e\_backtest\_var} and \texttt{sequential.e\_backtest\_es}. \texttt{paths} states whether the daily path is included or, for the windows whose realised loss is withheld because the source
+is derived-only, written as \texttt{withheld-derived-only} with its reason: the bets and the e-statistics are functions of the loss, so a window that withholds the loss commits the readings and no path
+(\rrEbWithheld{} of the \rrEbWindows{} windows). \texttt{rows} holds one entry per model, measure and tail level (\rrEbRows{} entries in all) with the number of days, of bet days and of hits, the day
+from which the model bets, the final and the largest e-value and the day of the largest, the anytime-valid p-value, the first day each threshold was crossed with its date, and the status. An infinite e-value
+is written as the kind \texttt{infinite} and never as a number (\rrEbInfinite{} rows), and a model with no expected shortfall forecast has no expected shortfall e-backtest and says so (\rrEbNotEvaluated{} rows).
+\texttt{summary} counts, for each measure, level and threshold, the models evaluated, the models that reached the threshold and the median first day. The contract is \texttt{c11-outputs} 4.0.0, where the block is required,
+and the two test rows sit beside the classical back-tests in \texttt{outputs.tests}.
+
+\input{tables/r103-ebt}
+
+\Cref{tab:r103-ebt} reads the decision threshold on the six windows. In the equity crisis of 2007 to 2009 the models of the ladder that reach it are \rrEbEqVarOne{} for the value at risk at the 1 percent level
+(median day \rrEbEqVarOneDay{}) and \rrEbEqVarTwo{} at 2.5 percent (median day \rrEbEqVarTwoDay{}), and \rrEbEqEsOne{} and \rrEbEqEsTwo{} for the expected shortfall of the models that forecast one; the foreign exchange window of 2008 and
+the equity window of 2020 flag a minority, the rates window of 2022 flags \rrEbRatesVarOne{} at the 1 percent level and \rrEbRatesVarTwo{} at 2.5 percent, the calm window flags \rrEbCalmVarOne{} for the value at risk at 1 percent, and
+the mixed window of 2023 \rrEbMixedVarOne{}. As an example, the historical simulation on 250 days at the 1 percent level of the first window has {\rrEbHsHits} hits in {\rrEbHsDays} days, bets from day {\rrEbHsBetFrom}, ends at an e-value of
+{\rrEbHsFinal} after a largest value of {\rrEbHsMax} on day {\rrEbHsMaxDay}, and has an anytime-valid p-value of {\rrEbHsP}, the reciprocal of the largest value.
+The counts are the product of a window's severity and of its models' errors, and they are not a power: in the calm window they show how rarely a model that is mostly adequate is rejected, and in the crisis how many are not. The
+e-backtest rejects late where the exceedances are few, because the bet is learned from the hits, which is the cost the construction states.
+
+\paragraph{The sequential monitors beside the fixed-sample rules.}
+The same windows are read day by day, at the level of {\rrSqAlpha} percent, by \rrSqRules{} rules: the \rrSqMonitors{} monitors of the product, the rate, the clustering and the battery e-processes of \cref{sec:bs15} with the threshold
+\rrSqThreshold{} and a first look at day \rrSqFirstLook{}, and four comparators that a desk already runs: the Kupiec test on all days so far, the Kupiec test on the trailing \rrSqWindow{} days, the Basel traffic light and the Christoffersen
+independence test on the trailing sample. The block \texttt{outputs.sequential} carries \texttt{method} (the rules with their kind, label and source), \texttt{rows} (per model and level, the days, the exceedances and one reading per rule with
+its status, the first day it fires, the date and, where it does not apply, the reason) and \texttt{summary} (per level and rule, the models flagged and the median first day). A rule that does not apply to a window is stated with its reason and
+counts no model: the trailing rules need \rrSqWindow{} days, so they do not apply to \rrSqNaWindows{} of the six windows.
+
+\input{tables/r103-seq-real}
+
+\Cref{tab:r103-seq-real} gives the summary at the 1 percent level. In the equity crisis of 2007 to 2009 the rate e-process flags \rrSqEqRate{} models at a median day of \rrSqEqRateDay{}, the cumulative Kupiec test at day \rrSqEqKupiecDay{} and the traffic
+light at day \rrSqEqLightDay{}, because the trailing rules cannot fire before their sample is full, and the clustering e-process flags \rrSqEqCluster{}, so that in that window the rate monitor and not the clustering monitor carries the signal. In the mixed window of 2023 no rule flags any model (\rrSqMixedFlagged{} flags in all). The table shows when each rule fires and not whether the firing is right, because the window has no known truth; the generator
+runs of the case C22, where the truth is planted, are the place where the delay and the power of the same rules are measured (\cref{sec:results-methods-compared}).
+
+\paragraph{The conformal wrapper on ten models.}
+The adaptive conformal recalibration of \cref{sec:bs16} wraps the three models of the plan and, since this release, seven further ones that answer a value at risk and an expected shortfall at any level (the 500-day historical
+simulation, the age-weighted simulation, Dowd and Nelson, the exponentially weighted average, GJR-$t$, EGARCH-$t$ and the extreme value model), each row marked \texttt{hypothesis} or \texttt{extension}; the plan's criterion is judged on its three
+models alone (\rrCfHypHolds{} cells hold). The step is $\gamma=\rrCfGamma$, the working level is clipped to $[\rrCfLevelMin,\rrCfLevelMax]$, and a forecast that is not finite at a deep working level holds the previous day's and is counted
+(\rrCfFallback{} fallback days in the stress windows). \Cref{tab:r103-conformal-ext} counts the stress windows in which coverage passes before and after the wrapper: over the \rrCfCells{} model, level and window cells the unwrapped forecasts pass in
+\rrCfPassU{} and the wrapped ones in \rrCfPassW{}. The wrapper therefore raises the number of cells that pass for the extension models as it does for the three of the plan. The table does not say that the
+wrapped forecasts are good: the back-tests of the wrapped runs accept too easily, which is the finding of \cref{sec:bs16}, and a pass is then weaker evidence than for an unwrapped model.
+
+\input{tables/r103-conformal-ext}
+
+\paragraph{The scale-and-level complement on desks unlike the calibration desk.}
+The thresholds of the complement to the attribution test of case C13 are calibrated on the committed null at the size of \rrStSize{} percent, with the family correction \rrStCorrection{} over the three statistics (the mean Spearman correlation of the absolute and
+of the rolling series, thresholds \rrStThrAbs{} and \rrStThrRoll{}, and the Wald statistic, threshold \rrStThrWald{}, over a window of \rrStWindow{} days). The document block \texttt{fit.size\_transfer} of the models document runs the complement on \rrStDesks{} desks that satisfy the
+null exactly but differ from the calibration desk in one parameter (volatility persistence, volatility dispersion or the pricing noise), with \rrStReps{} replications each. \Cref{tab:r103-size-transfer} gives the false-alarm rate: it runs from \rrStMin{} to \rrStMax{} percent
+against the size of \rrStSize{}, and it is above the size on \rrStNAbove{} of the six desks, the highest being the desk with \rrStLargest{}. The size does not transfer across desks: the thresholds are calibrated on one desk, and the false-alarm rate on another is above the size on \rrStNAbove{} of the six, reaching \rrStMax{} percent for the desk whose pricing noise is \rrStLargestValue{}
+against \rrStLargestCalib{} at the calibration desk. The attribution test of the standard never exceeds \rrStPlaMax{} percent on these desks. The generator takes the three parameters for the exact-model variant only, and its default path is unchanged.
+
+\input{tables/r103-size-transfer}
