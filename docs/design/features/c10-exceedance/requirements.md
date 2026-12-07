@@ -1,6 +1,6 @@
 # Requirements: the exceedance curve of case C10 (units E13-C10a and E13-C10b of the 1.02.000 line)
 
-Status: planned
+Status: live
 
 EARS (Mavin et al., RE'09, doi:10.1109/RE.2009.9). Every requirement names the gate that fails when it is violated.
 Design: [`design.md`](design.md). Tasks: [`tasks.md`](tasks.md). Validation: [`validation.md`](validation.md). The case is
