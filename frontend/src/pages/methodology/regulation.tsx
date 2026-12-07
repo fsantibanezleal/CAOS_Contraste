@@ -1207,12 +1207,13 @@ function SbmFigure() {
 function CascadeFigure() {
   const lang = useShellLang();
   const t = useT();
+  // each box lies inside the one before with a margin of 10 units on every side (the bottoms differ too), and every title carries its unit
   const boxes = [
-    { j: 1, lh: 10, x: 20, y: 8, w: 440, h: 244, w1: null as number | null },
-    { j: 2, lh: 20, x: 60, y: 52, w: 360, h: 200, w1: 1 },
-    { j: 3, lh: 40, x: 100, y: 96, w: 280, h: 156, w1: 2 },
-    { j: 4, lh: 60, x: 140, y: 140, w: 200, h: 112, w1: 2 },
-    { j: 5, lh: 120, x: 180, y: 184, w: 120, h: 68, w1: 6 },
+    { j: 1, lh: 10, x: 10, y: 4, w: 460, h: 254, w1: null as number | null },
+    { j: 2, lh: 20, x: 36, y: 46, w: 408, h: 202, w1: 1 },
+    { j: 3, lh: 40, x: 62, y: 88, w: 356, h: 150, w1: 2 },
+    { j: 4, lh: 60, x: 88, y: 130, w: 304, h: 98, w1: 2 },
+    { j: 5, lh: 120, x: 114, y: 172, w: 252, h: 46, w1: 6 },
   ];
   return (
     <svg className="ct-docfig" viewBox={`0 0 ${FW} ${FH}`} role="img" aria-label={t('Five nested boxes: all risk factors with a liquidity horizon of at least 10 days, then the subsets with at least 20, 40, 60 and 120 days, each inside the one before; the subsets after the first enter the expected shortfall with the weights square root of 1, 2, 2 and 6 for a base horizon of 10 days', 'Cinco cajas anidadas: todos los factores de riesgo con horizonte de liquidez de al menos 10 días, luego los subconjuntos con al menos 20, 40, 60 y 120 días, cada uno dentro del anterior; los subconjuntos posteriores al primero entran al déficit esperado con los pesos raíz de 1, 2, 2 y 6 para un horizonte base de 10 días')}>
@@ -1220,7 +1221,7 @@ function CascadeFigure() {
         <g key={b.j}>
           <rect className={b.j === 1 ? 'dg-box' : 'dg-box accent'} x={b.x} y={b.y} width={b.w} height={b.h} rx={8} />
           <text className="dg-box-title" x={b.x + 10} y={b.y + 17}>
-            {b.j === 1 ? t('P: every factor, LH at least 10 days', 'P: todo factor, LH de al menos 10 días') : `Q${b.j}: LH ≥ ${b.lh}${b.w >= 200 ? ` ${t('days', 'días')}` : ''}`}
+            {b.j === 1 ? t('P: every factor, LH at least 10 days', 'P: todo factor, LH de al menos 10 días') : `Q${b.j}: LH ≥ ${b.lh} ${t('days', 'días')}`}
           </text>
           <text className="dg-box-sub" x={b.x + 10} y={b.y + 33}>
             ES
