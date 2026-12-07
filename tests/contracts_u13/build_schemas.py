@@ -385,6 +385,76 @@ def common_defs() -> dict:
                                       "(decision Q12). The comonotonic total equals the simple sum under the EC basis and is not a seventh row.")
     band["allOf"] = [{"contains": {"properties": {"method": {"const": m}}, "required": ["method"]}} for m in BAND_METHODS]
     d["c18Band"] = band
+    d["c18ExtJointSample"] = Ob({"statement": TXT, "n_obs": Int(2)}, "The joint sample of the four marginals' losses a vine was fitted to: where it comes from and its number of rows.")
+    d["c18VineEdge"] = Ob({
+        "conditioned": A(Int(1), 2, 2, "The two variables the pair copula links, numbered from 1 in the order of the marginals."),
+        "conditioning": A(Int(1), desc="The variables the pair is conditioned on; empty in the first tree."),
+        "family": S("The pair-copula family the engine selected (smallest AIC).", minLength=1),
+        "rotation": Int(0, 270),
+        "parameters": A(N()),
+        "tau": N("Kendall's tau of the pair copula."),
+    }, "One pair copula of a tree of the vine.")
+    d["c18VineStructure"] = Ob({
+        "dim": Int(2),
+        "structure": E("selected", "d_vine", "c_vine", "given"),
+        "order": A(Int(1), desc="The variable order of the vine matrix."),
+        "trunc_lvl": Int(1),
+        "n_obs": Int(2),
+        "loglik": N(),
+        "aic": N(),
+        "n_params": N(minimum=0),
+        "trees": A(A(R("c18VineEdge"), 1), 1, desc="The trees of the vine, each with its pair copulas."),
+    }, "The structure of the fitted vine: the trees, and per edge the pair, the family, the rotation and the parameters.")
+    d["c18ExtClayton"] = Ob({
+        "method": C("clayton-copula"),
+        "status": INFO,
+        "label": TXT,
+        "computed": C("computed"),
+        "reason": {"type": "null"},
+        "capital_clp_m": MONEY0,
+        "diversification_factor": N(minimum=0),
+        "mc_se_clp_m": nullable(N(minimum=0)),
+        "horizon_years": HORIZON,
+        "confidence_level": LEVEL,
+        "copula": Ob({
+            "family": C("clayton"),
+            "survival": C(True, "The draws are one minus the Clayton uniforms: the dependence sits in the large-loss tail, never in the small-loss one."),
+            "method": E("marshall_olkin"),
+            "theta": N(exclusiveMinimum=0),
+            "kendall_tau": N("The Kendall tau the parameter matches: the average pairwise tau of the Gaussian row's correlation.", exclusiveMinimum=0, exclusiveMaximum=1),
+            "tau_basis": TXT,
+            "upper_tail_dependence": N("The coefficient of the dependence in the large-loss tail of the survival copula, 2^(-1 / theta).", exclusiveMinimum=0, exclusiveMaximum=1),
+            "tail_statement": TXT,
+            "n_draws": Int(1),
+            "seed": Int(0),
+        }),
+    }, "The Clayton row on the survival copula (the losses), information and never capital.")
+    d["c18ExtVine"] = when(Ob({
+        "method": C("vine-copula"),
+        "status": INFO,
+        "label": TXT,
+        "computed": E("computed", "not-computed"),
+        "reason": nullable(TXT, "Why the row is not computed; null exactly when it is."),
+        "capital_clp_m": nullable(MONEY0),
+        "diversification_factor": nullable(N(minimum=0)),
+        "mc_se_clp_m": nullable(N(minimum=0)),
+        "horizon_years": HORIZON,
+        "confidence_level": LEVEL,
+        "pyvinecopulib_version": nullable(S(minLength=1), "The installed pyvinecopulib; null where the extra is not installed."),
+        "joint_sample": nullable(R("c18ExtJointSample")),
+        "structure": nullable(R("c18VineStructure")),
+    }, "The vine row: a regular vine fitted to the pseudo-observations of a joint sample of the four marginals, information and never capital. Not computed, with its reason, "
+       "where no joint sample exists or the engine's `vine` extra is not installed."),
+        "computed", "computed", {"reason": {"type": "null"}, "capital_clp_m": MONEY0, "diversification_factor": N(minimum=0), "pyvinecopulib_version": S(minLength=1),
+                                 "joint_sample": R("c18ExtJointSample"), "structure": R("c18VineStructure")},
+        {"reason": TXT, "capital_clp_m": {"type": "null"}, "diversification_factor": {"type": "null"}, "mc_se_clp_m": {"type": "null"}, "structure": {"type": "null"}})
+    d["c18BandExtension"] = Ob({
+        "status": INFO,
+        "label": TXT,
+        "reference": R("c18Ref"),
+        "clayton": R("c18ExtClayton"),
+        "vine": R("c18ExtVine"),
+    }, "The rows beside the band: a Clayton copula on the losses and a vine, information for the validator; neither is in the band, the headline or the model risk measures.")
     d["c18ModelRisk"] = Ob({
         "status": INFO,
         "label": TXT,
@@ -439,6 +509,7 @@ def common_defs() -> dict:
             "label": TXT,
         }),
         "band": R("c18Band"),
+        "band_extension": R("c18BandExtension"),
         "model_risk": R("c18ModelRisk"),
         "euler": R("c18Euler"),
         "diversification": R("c18Diversification"),

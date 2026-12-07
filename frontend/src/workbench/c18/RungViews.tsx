@@ -18,6 +18,7 @@ type Bi = { en: string; es: string };
 
 export const VAR_MODEL_ID = 'c18-var-conditional-forecast';
 export const GAR_MODEL_ID = 'c18-growth-at-risk';
+export const BVAR_MODEL_ID = 'c18-bvar-minnesota';
 
 interface SignCheck { wrong_signs: number; offending: string[]; light: string }
 interface Peak { rmse: number; peak_predicted: number; peak_predicted_quarter: string; peak_realised: number; peak_realised_quarter: string; peak_timing_error_quarters: number; light: string }
@@ -80,6 +81,26 @@ export interface GarDetails {
   };
 }
 
+export interface BvarRow {
+  fed_loan_type: string;
+  status: 'fitted' | 'not-fitted';
+  reason: string | null;
+  posterior: { degrees_of_freedom: number; n_rows: number; n_dummy: number; mean_degrees_of_freedom: number; proper: boolean } | null;
+  quarters: Array<{ quarter_end: string; bvar: number; realised: number }>;
+  metrics: { bvar: Peak; rmse_ratio_bvar_over_var: number; rmse_ratio_bvar_over_ols: number } | null;
+  closer: 'bvar' | 'var' | 'ols' | 'tie' | null;
+}
+interface BvarConvention { label: string; basis: Bi; value?: number; tau?: number; values?: number[]; statement?: Bi }
+export interface BvarDetails {
+  tier: string;
+  statement: Bi;
+  bvar: {
+    conventions: { lambda: BvarConvention; cross_variable_tightness: BvarConvention; sum_of_coefficients: BvarConvention; delta: BvarConvention; degrees_of_freedom: BvarConvention };
+    windows: Array<{ window_id: string; label: Bi; per_loan_type: BvarRow[] }>;
+    summary: Array<{ window_id: string; loan_types: number; fitted: number; bvar_closer_than_var: number; bvar_closer_than_ols: number; sign_checks_red: number }>;
+  };
+}
+
 interface ModelRecord { id: string; title: Bi; short_title: Bi; details?: unknown }
 
 /** The details of a model record of the models artifact, or null when the artifact carries none (an older document). */
@@ -110,6 +131,7 @@ const CLOSER_TEXT: Record<string, Bi> = {
   var: { en: 'VAR', es: 'VAR' },
   ols: { en: 'OLS satellite', es: 'Satélite MCO' },
   tie: { en: 'Tie', es: 'Empate' },
+  bvar: { en: 'Minnesota BVAR', es: 'BVAR de Minnesota' },
 };
 const VAR_TERM: Record<string, Bi> = {
   intercept: { en: 'Intercept', es: 'Constante' },
@@ -153,6 +175,9 @@ export function VarRungView({ sel }: { sel: C18Sel | null }) {
   const rows = windows.map((w) => w.per_loan_type.find((r) => r.fed_loan_type === sel.loan));
   if (rows.some((r) => !r)) return <UnavailableCard sel={sel} title={title} reason={{ en: 'Not available: the record has no back-cast for this loan type.', es: 'No disponible: el registro no trae prueba retrospectiva para este tipo de préstamo.' }} />;
   const per = rows as VarRow[];
+  const bvarFound = detailsOf<BvarDetails>(sel, BVAR_MODEL_ID);
+  const bvarRows = windows.map((w) => bvarFound?.details.bvar.windows.find((x) => x.window_id === w.window_id)?.per_loan_type.find((r) => r.fed_loan_type === sel.loan));
+  const bvar = bvarFound && bvarRows.every((r) => r && r.status === 'fitted') ? (bvarRows as BvarRow[]) : null;
   const loanName = text(LOAN_TEXT, sel.loan);
   const n = per.map((r) => r.quarters.length);
   const markAt = (i: number) => 1 + n.slice(0, i).reduce((a, b) => a + b + 1, 0);
@@ -178,6 +203,7 @@ export function VarRungView({ sel }: { sel: C18Sel | null }) {
               series={[
                 { label: { en: 'OLS satellite', es: 'Satélite MCO' }, values: joinWindows(per.map((r) => r.quarters.map((q) => q.ols))), color: '--color-accent', width: 2.2 },
                 { label: { en: 'VAR conditional forecast', es: 'Pronóstico condicional VAR' }, values: joinWindows(per.map((r) => r.quarters.map((q) => q.var))), color: '--color-good', width: 2.6 },
+                ...(bvar ? [{ label: { en: 'Minnesota BVAR conditional forecast', es: 'Pronóstico condicional del BVAR de Minnesota' }, values: joinWindows(bvar.map((r) => r.quarters.map((q) => q.bvar))), color: '--color-warn' as const, width: 2.4 }] : []),
                 { label: { en: 'Realised', es: 'Realizada' }, values: joinWindows(per.map((r) => r.quarters.map((q) => q.realised))), color: '--color-bad', width: 2.2, dash: [5, 3] },
               ]}
               yMarks={[{ y: 0, label: { en: 'Zero: below it a net recovery', es: 'Cero: bajo él, una recuperación neta' }, tone: 'neutral' }]}
@@ -233,6 +259,51 @@ export function VarRungView({ sel }: { sel: C18Sel | null }) {
               ))}
             </tbody>
           </table>
+          {bvar && bvarFound ? (
+            <>
+              <h3 className="ct-sub">{pick({ en: 'The Minnesota BVAR beside the VAR', es: 'El BVAR de Minnesota junto al VAR' }, lang)}</h3>
+              <table className="caos-table ct-wrap-head" data-table="c18-bvar-windows" data-loan={sel.loan}>
+                <thead>
+                  <tr>
+                    <th className="ct-text">{pick({ en: 'Episode', es: 'Episodio' }, lang)}</th>
+                    <th>{pick({ en: 'Error of the VAR', es: 'Error del VAR' }, lang)}</th>
+                    <th>{pick({ en: 'Error of the BVAR', es: 'Error del BVAR' }, lang)}</th>
+                    <th>{pick({ en: 'BVAR over VAR', es: 'BVAR sobre VAR' }, lang)}</th>
+                    <th>{pick({ en: 'BVAR over OLS', es: 'BVAR sobre MCO' }, lang)}</th>
+                    <th className="ct-text">{pick({ en: 'Closest of the three', es: 'La más cercana de las tres' }, lang)}</th>
+                    <th>{pick({ en: 'Posterior degrees of freedom', es: 'Grados de libertad del posterior' }, lang)}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {windows.map((w, i) => (
+                    <tr key={w.window_id} data-bvar-window={w.window_id} data-bvar-closest={bvar[i].closer ?? undefined}>
+                      <td className="ct-text">{pick(w.label, lang)}</td>
+                      <td>{RATE(per[i].metrics.var.rmse, lang)}</td>
+                      <td>{RATE(bvar[i].metrics?.bvar.rmse, lang)}</td>
+                      <td>{RATIO(bvar[i].metrics?.rmse_ratio_bvar_over_var, lang)}</td>
+                      <td>{RATIO(bvar[i].metrics?.rmse_ratio_bvar_over_ols, lang)}</td>
+                      <td className="ct-text">{pick(text(CLOSER_TEXT, bvar[i].closer ?? 'tie'), lang)}</td>
+                      <td>{formatNumber(bvar[i].posterior?.degrees_of_freedom, lang, { decimals: 0 })}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <Defs data-table="c18-bvar-conventions">
+                <dt>{pick({ en: 'Overall tightness, lambda', es: 'Estrechez global, lambda' }, lang)}</dt>
+                <dd data-convention="lambda">{`${formatNumber(bvarFound.details.bvar.conventions.lambda.value, lang, { digits: 3 })}. ${pick(bvarFound.details.bvar.conventions.lambda.basis, lang)}`}</dd>
+                <dt>{pick({ en: 'Cross-variable tightness, theta', es: 'Estrechez entre variables, theta' }, lang)}</dt>
+                <dd data-convention="theta">{`${formatNumber(bvarFound.details.bvar.conventions.cross_variable_tightness.value, lang, { digits: 3 })}. ${pick(bvarFound.details.bvar.conventions.cross_variable_tightness.basis, lang)}`}</dd>
+                <dt>{pick({ en: 'Sum of coefficients', es: 'Suma de coeficientes' }, lang)}</dt>
+                <dd data-convention="sum-of-coefficients">{`${formatNumber(bvarFound.details.bvar.conventions.sum_of_coefficients.tau, lang, { digits: 3 })}. ${pick(bvarFound.details.bvar.conventions.sum_of_coefficients.basis, lang)}`}</dd>
+                <dt>{pick({ en: 'Prior mean of the first own lag', es: 'Media a priori del primer rezago propio' }, lang)}</dt>
+                <dd data-convention="delta">{`${(bvarFound.details.bvar.conventions.delta.values ?? []).map((v) => formatNumber(v, lang, { decimals: 0 })).join(', ')}. ${pick(bvarFound.details.bvar.conventions.delta.basis, lang)}`}</dd>
+                <dt>{pick({ en: 'Posterior degrees of freedom', es: 'Grados de libertad del posterior' }, lang)}</dt>
+                <dd data-convention="degrees-of-freedom">{pick(bvarFound.details.bvar.conventions.degrees_of_freedom.basis, lang)}</dd>
+                <dt>{pick({ en: 'Reading', es: 'Lectura' }, lang)}</dt>
+                <dd>{pick(bvarFound.details.statement, lang)}</dd>
+              </Defs>
+            </>
+          ) : null}
           <h3 className="ct-sub">{pick({ en: 'The rate equation of the VAR and its expected signs', es: 'La ecuación de la tasa del VAR y sus signos esperados' }, lang)}</h3>
           <table className="caos-table ct-wrap-head" data-table="c18-var-coefficients" data-loan={sel.loan}>
             <thead>

@@ -471,6 +471,27 @@ def varcov(ec: list[float], r: list[list[float]]) -> float:
     return math.sqrt(sum(ec[i] * r[i][j] * ec[j] for i in range(4) for j in range(4)))
 
 
+def band_extension_block(corr: list[list[float]], total: float) -> dict:
+    """The rows beside the band: the Clayton row at the matched tau of the correlation and a vine that is not computed (no joint sample of the marginals)."""
+    taus = [2.0 / math.pi * math.asin(corr[i][j]) for i in range(4) for j in range(i + 1, 4)]
+    tau = sum(taus) / len(taus)
+    theta = 2.0 * tau / (1.0 - tau)
+    info = txt("Information, not capital: a figure under a dependence structure that is not Gaussian or t, shown for the validator")
+    cap = r6(0.91 * total)
+    return {
+        "status": "information-not-capital", "label": info, "reference": {"method": "gaussian-copula", "nu": None},
+        "clayton": {"method": "clayton-copula", "status": "information-not-capital", "label": info, "computed": "computed", "reason": None, "capital_clp_m": cap,
+                    "diversification_factor": r10(cap / total), "mc_se_clp_m": round(cap * 0.02, 2), "horizon_years": 1, "confidence_level": 0.999,
+                    "copula": {"family": "clayton", "survival": True, "method": "marshall_olkin", "theta": theta, "kendall_tau": tau,
+                               "tau_basis": txt("The average of the six pairwise Kendall taus of the Gaussian row's correlation"),
+                               "upper_tail_dependence": 2.0 ** (-1.0 / theta), "tail_statement": txt("The draws are the survival copula: the dependence sits in the large-loss tail"),
+                               "n_draws": 1000000, "seed": 18}},
+        "vine": {"method": "vine-copula", "status": "information-not-capital", "label": info, "computed": "not-computed", "capital_clp_m": None, "diversification_factor": None,
+                 "mc_se_clp_m": None, "horizon_years": 1, "confidence_level": 0.999, "pyvinecopulib_version": "1.0.1", "joint_sample": None, "structure": None,
+                 "reason": txt("The four marginals are simulated apart, so no joint sample of the four exists; the row is not computed")},
+    }
+
+
 def aggregation_block(key: str, corr: list[list[float]], corr_named: dict, lift: float = 1.0, op_infinite: bool = False) -> dict:
     marg = marginals(key, op_infinite)
     ec = [m["ec_clp_m"] for m in marg]
@@ -508,6 +529,7 @@ def aggregation_block(key: str, corr: list[list[float]], corr_named: dict, lift:
         "headline": {"method": "simple-sum", "capital_clp_m": total,
                      "label": txt("The headline capital of C18 is the simple sum: the IAPE adds up the capital needed for each risk and the ECB does not recognise inter-risk diversification in the SREP")},
         "band": band,
+        "band_extension": band_extension_block(corr, total),
         "model_risk": {
             "status": "information-not-capital",
             "label": txt("Information, not capital: model risk measures are sensitivity information for the validator"),

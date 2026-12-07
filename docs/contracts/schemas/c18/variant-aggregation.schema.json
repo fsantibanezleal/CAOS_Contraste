@@ -1321,6 +1321,484 @@
         }
       ]
     },
+    "c18ExtJointSample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statement",
+        "n_obs"
+      ],
+      "properties": {
+        "statement": {
+          "$ref": "../common/text.schema.json"
+        },
+        "n_obs": {
+          "type": "integer",
+          "minimum": 2
+        }
+      },
+      "description": "The joint sample of the four marginals' losses a vine was fitted to: where it comes from and its number of rows."
+    },
+    "c18VineEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conditioned",
+        "conditioning",
+        "family",
+        "rotation",
+        "parameters",
+        "tau"
+      ],
+      "properties": {
+        "conditioned": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "The two variables the pair copula links, numbered from 1 in the order of the marginals."
+        },
+        "conditioning": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "The variables the pair is conditioned on; empty in the first tree."
+        },
+        "family": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The pair-copula family the engine selected (smallest AIC)."
+        },
+        "rotation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 270
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "tau": {
+          "type": "number",
+          "description": "Kendall's tau of the pair copula."
+        }
+      },
+      "description": "One pair copula of a tree of the vine."
+    },
+    "c18VineStructure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dim",
+        "structure",
+        "order",
+        "trunc_lvl",
+        "n_obs",
+        "loglik",
+        "aic",
+        "n_params",
+        "trees"
+      ],
+      "properties": {
+        "dim": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "structure": {
+          "type": "string",
+          "enum": [
+            "selected",
+            "d_vine",
+            "c_vine",
+            "given"
+          ]
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "The variable order of the vine matrix."
+        },
+        "trunc_lvl": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "n_obs": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "loglik": {
+          "type": "number"
+        },
+        "aic": {
+          "type": "number"
+        },
+        "n_params": {
+          "type": "number",
+          "minimum": 0
+        },
+        "trees": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/c18VineEdge"
+            },
+            "minItems": 1
+          },
+          "minItems": 1,
+          "description": "The trees of the vine, each with its pair copulas."
+        }
+      },
+      "description": "The structure of the fitted vine: the trees, and per edge the pair, the family, the rotation and the parameters."
+    },
+    "c18ExtClayton": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "status",
+        "label",
+        "computed",
+        "reason",
+        "capital_clp_m",
+        "diversification_factor",
+        "mc_se_clp_m",
+        "horizon_years",
+        "confidence_level",
+        "copula"
+      ],
+      "properties": {
+        "method": {
+          "const": "clayton-copula"
+        },
+        "status": {
+          "const": "information-not-capital",
+          "description": "A diversified or allocated figure is information for the validator and never a capital claim (dossier 05 l.519)."
+        },
+        "label": {
+          "$ref": "../common/text.schema.json"
+        },
+        "computed": {
+          "const": "computed"
+        },
+        "reason": {
+          "type": "null"
+        },
+        "capital_clp_m": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Money in CLP millions, not below zero."
+        },
+        "diversification_factor": {
+          "type": "number",
+          "minimum": 0
+        },
+        "mc_se_clp_m": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "horizon_years": {
+          "const": 1,
+          "description": "One horizon for every marginal: one year (decision Q5)."
+        },
+        "confidence_level": {
+          "const": 0.999,
+          "description": "One confidence level for every marginal: 99.9 percent, as a decimal (decision Q5)."
+        },
+        "copula": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "family",
+            "survival",
+            "method",
+            "theta",
+            "kendall_tau",
+            "tau_basis",
+            "upper_tail_dependence",
+            "tail_statement",
+            "n_draws",
+            "seed"
+          ],
+          "properties": {
+            "family": {
+              "const": "clayton"
+            },
+            "survival": {
+              "const": true,
+              "description": "The draws are one minus the Clayton uniforms: the dependence sits in the large-loss tail, never in the small-loss one."
+            },
+            "method": {
+              "type": "string",
+              "enum": [
+                "marshall_olkin"
+              ]
+            },
+            "theta": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "kendall_tau": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 1,
+              "description": "The Kendall tau the parameter matches: the average pairwise tau of the Gaussian row's correlation."
+            },
+            "tau_basis": {
+              "$ref": "../common/text.schema.json"
+            },
+            "upper_tail_dependence": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 1,
+              "description": "The coefficient of the dependence in the large-loss tail of the survival copula, 2^(-1 / theta)."
+            },
+            "tail_statement": {
+              "$ref": "../common/text.schema.json"
+            },
+            "n_draws": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "seed": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "description": "The Clayton row on the survival copula (the losses), information and never capital."
+    },
+    "c18ExtVine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "status",
+        "label",
+        "computed",
+        "reason",
+        "capital_clp_m",
+        "diversification_factor",
+        "mc_se_clp_m",
+        "horizon_years",
+        "confidence_level",
+        "pyvinecopulib_version",
+        "joint_sample",
+        "structure"
+      ],
+      "properties": {
+        "method": {
+          "const": "vine-copula"
+        },
+        "status": {
+          "const": "information-not-capital",
+          "description": "A diversified or allocated figure is information for the validator and never a capital claim (dossier 05 l.519)."
+        },
+        "label": {
+          "$ref": "../common/text.schema.json"
+        },
+        "computed": {
+          "type": "string",
+          "enum": [
+            "computed",
+            "not-computed"
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "$ref": "../common/text.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Why the row is not computed; null exactly when it is."
+        },
+        "capital_clp_m": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "description": "Money in CLP millions, not below zero."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "diversification_factor": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mc_se_clp_m": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "horizon_years": {
+          "const": 1,
+          "description": "One horizon for every marginal: one year (decision Q5)."
+        },
+        "confidence_level": {
+          "const": 0.999,
+          "description": "One confidence level for every marginal: 99.9 percent, as a decimal (decision Q5)."
+        },
+        "pyvinecopulib_version": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The installed pyvinecopulib; null where the extra is not installed."
+        },
+        "joint_sample": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/c18ExtJointSample"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "structure": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/c18VineStructure"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "description": "The vine row: a regular vine fitted to the pseudo-observations of a joint sample of the four marginals, information and never capital. Not computed, with its reason, where no joint sample exists or the engine's `vine` extra is not installed.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "computed": {
+                "const": "computed"
+              }
+            },
+            "required": [
+              "computed"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "type": "null"
+              },
+              "capital_clp_m": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Money in CLP millions, not below zero."
+              },
+              "diversification_factor": {
+                "type": "number",
+                "minimum": 0
+              },
+              "pyvinecopulib_version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "joint_sample": {
+                "$ref": "#/$defs/c18ExtJointSample"
+              },
+              "structure": {
+                "$ref": "#/$defs/c18VineStructure"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "reason": {
+                "$ref": "../common/text.schema.json"
+              },
+              "capital_clp_m": {
+                "type": "null"
+              },
+              "diversification_factor": {
+                "type": "null"
+              },
+              "mc_se_clp_m": {
+                "type": "null"
+              },
+              "structure": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "c18BandExtension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "label",
+        "reference",
+        "clayton",
+        "vine"
+      ],
+      "properties": {
+        "status": {
+          "const": "information-not-capital",
+          "description": "A diversified or allocated figure is information for the validator and never a capital claim (dossier 05 l.519)."
+        },
+        "label": {
+          "$ref": "../common/text.schema.json"
+        },
+        "reference": {
+          "$ref": "#/$defs/c18Ref"
+        },
+        "clayton": {
+          "$ref": "#/$defs/c18ExtClayton"
+        },
+        "vine": {
+          "$ref": "#/$defs/c18ExtVine"
+        }
+      },
+      "description": "The rows beside the band: a Clayton copula on the losses and a vine, information for the validator; neither is in the band, the headline or the model risk measures."
+    },
     "c18ModelRisk": {
       "type": "object",
       "additionalProperties": false,
@@ -1726,6 +2204,7 @@
         "marginals",
         "headline",
         "band",
+        "band_extension",
         "model_risk",
         "euler",
         "diversification"
@@ -1833,6 +2312,9 @@
         },
         "band": {
           "$ref": "#/$defs/c18Band"
+        },
+        "band_extension": {
+          "$ref": "#/$defs/c18BandExtension"
         },
         "model_risk": {
           "$ref": "#/$defs/c18ModelRisk"

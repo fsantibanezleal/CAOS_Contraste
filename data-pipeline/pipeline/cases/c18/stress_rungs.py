@@ -43,6 +43,16 @@ T = P.text
 VAR_MODEL_ID = "c18-var-conditional-forecast"
 GAR_MODEL_ID = "c18-growth-at-risk"
 VAR_LAGS = 1
+BVAR_MODEL_ID = "c18-bvar-minnesota"
+#: the Minnesota BVAR's named conventions: the overall tightness (0.2, the value Karlsson 2012 reports for Litterman's defaults), the multiple of it
+#: that sets the sum-of-coefficients dummies (10 lambda, Banbura, Giannone and Reichlin 2008, a loose prior), and the prior mean of the first own lag
+#: per variable of the system [real GDP growth, unemployment rate, the linked loss rate]: a white-noise prior for the growth rate and a random walk
+#: for the two persistent series. The cross-variable tightness theta is the engine's fixed 1 (its dummy-observation form admits no other), so it is
+#: stated, not chosen.
+BVAR_LAMBDA = 0.2
+BVAR_SUM_COEF_MULTIPLE = 10.0
+BVAR_DELTA = (0.0, 1.0, 1.0)
+BVAR_THETA = 1.0
 GAR_HORIZON = 4
 GAR_TAUS = (0.05, 0.25, 0.5, 0.75, 0.95)
 GAR_REGRESSORS = ("real_gdp_growth", "financial_conditions")
@@ -148,6 +158,104 @@ def var_backcast(s: sat.Satellite, win: Window) -> dict[str, Any]:
                          for q, a, b, c, d, e in zip(quarters, pred, ols, real, out[:, 1], s.x[i0: i1 + 1, 1], strict=True)],
             "metrics": {"var": m_var, "ols": m_ols, "rmse_ratio_var_over_ols": float(ratio)},
             "closer": "var" if ratio < 1.0 else "ols" if ratio > 1.0 else "tie"}
+
+
+def bvar_conventions() -> dict[str, Any]:
+    """The conventions of the Minnesota BVAR, each with its label and basis, and the posterior degrees-of-freedom convention the engine states."""
+    def conv(en: str, es: str, **extra: Any) -> dict[str, Any]:
+        return {**extra, "label": "convention", "basis": T(en, es)}
+
+    return {
+        "lambda": conv("The overall tightness of the Minnesota prior: 0.2, the value reported for Litterman's defaults (Karlsson 2012). A smaller value pulls the "
+                       "coefficients toward the prior mean, a larger one toward the OLS fit.",
+                       "La estrechez global de la distribución a priori de Minnesota: 0,2, el valor que se reporta para los valores por defecto de Litterman (Karlsson 2012). Un valor menor lleva "
+                       "los coeficientes hacia la media a priori, uno mayor hacia el ajuste MCO.", value=BVAR_LAMBDA),
+        "cross_variable_tightness": conv("The tightness of the other variables' lags relative to a variable's own, theta: fixed at 1 by the engine's dummy-observation form "
+                                         "(a single tightness for every coefficient), so the equation-by-equation variant of Litterman is not available.",
+                                         "La estrechez de los rezagos de las otras variables respecto de los propios, theta: fijada en 1 por la forma de observaciones ficticias del motor "
+                                         "(una sola estrechez para todos los coeficientes), de modo que la variante ecuación por ecuación de Litterman no está disponible.",
+                                         value=BVAR_THETA),
+        "sum_of_coefficients": conv("The sum-of-coefficients dummy observations (Banbura, Giannone and Reichlin 2008) with a tightness of 10 lambda, a loose prior that the sum of "
+                                    "each variable's own-lag coefficients is near the prior mean; the sample means of the train span enter the dummies.",
+                                    "Las observaciones ficticias de suma de coeficientes (Banbura, Giannone y Reichlin 2008) con una estrechez de 10 lambda, una condición a priori laxa de que la suma "
+                                    "de los coeficientes de los rezagos propios de cada variable queda cerca de la media a priori; las medias muestrales del tramo de ajuste entran en las observaciones.",
+                                    tau=BVAR_SUM_COEF_MULTIPLE * BVAR_LAMBDA, multiple_of_lambda=BVAR_SUM_COEF_MULTIPLE),
+        "delta": conv("The prior mean of the first own lag per variable, in the order real GDP growth, unemployment rate, linked loss rate: 0 (white noise) for the growth rate, "
+                      "1 (a random walk) for the two persistent series.",
+                      "La media a priori del primer rezago propio por variable, en el orden crecimiento del PIB real, tasa de desempleo, tasa de pérdida transformada: 0 "
+                      "(ruido blanco) para el crecimiento, 1 (un paseo aleatorio) para las dos series persistentes.", values=[float(v) for v in BVAR_DELTA]),
+        "degrees_of_freedom": conv(
+            "The posterior of the residual covariance is inverse Wishart with T + T_d + 2 - k degrees of freedom (T the rows of the train span, T_d the dummy rows, k the "
+            "regressors of an equation) under the convention of SciPy's invwishart, so its mean, the covariance the conditional forecast uses, is the scale over that figure less "
+            "n + 1 (n the variables). Karlsson's proper-prior form has 2 degrees of freedom fewer; the coefficients are the same in both.",
+            "El posterior de la covarianza residual es Wishart inversa con T + T_d + 2 - k grados de libertad (T las filas del tramo de ajuste, T_d las filas ficticias, k los "
+            "regresores de una ecuación) bajo la convención de invwishart de SciPy, de modo que su media, la covarianza que usa el pronóstico condicional, es la escala dividida por esa "
+            "cifra menos n + 1 (n las variables). La forma a priori propia de Karlsson tiene 2 grados de libertad menos; los coeficientes son los mismos en ambas.",
+            statement=T("degrees of freedom T + T_d + 2 - k; mean degrees of freedom T + T_d + 2 - k - n - 1",
+                        "grados de libertad T + T_d + 2 - k; grados de libertad de la media T + T_d + 2 - k - n - 1")),
+    }
+
+
+def bvar_backcast(s: sat.Satellite, win: Window, var_row: dict[str, Any], lam: float = BVAR_LAMBDA,
+                  sum_coef_multiple: float | None = BVAR_SUM_COEF_MULTIPLE) -> dict[str, Any]:
+    """The Minnesota BVAR of the same system on the same train span as the VAR (``var_row``), and its conditional forecast of the same episode given the
+    realised real GDP growth path. A posterior the engine refuses is reported ``not-fitted`` with the engine's message, never filled."""
+    qs = list(s.quarters)
+    i_fit, i0, i1 = _check_window(qs, win)
+    link_name = P.FED_TYPES[s.loan_type][1]
+    i_first = qs.index(P.FED_TYPES[s.loan_type][2])
+    y = np.column_stack([s.x[i_first: i_fit + 1, 0], s.x[i_first: i_fit + 1, 1], rv_sat.link(link_name, s.rates[i_first: i_fit + 1])])
+    base = {"fed_loan_type": s.loan_type, "series_id": s.series_id, "link": link_name, "fit_window": dict(var_row["fit_window"]), "n_obs": int(var_row["n_obs"])}
+    tau = None if sum_coef_multiple is None else sum_coef_multiple * lam
+    try:
+        post = rv_sm.bvar_posterior(y, VAR_LAGS, lam, delta=list(BVAR_DELTA), sum_coef_tau=tau)
+        fit = post.var_fit()
+    except (ValueError, np.linalg.LinAlgError) as exc:
+        return {**base, "status": "not-fitted", "reason": f"{type(exc).__name__}: {exc}", "posterior": None, "coefficients": [], "sign_check": None, "quarters": [],
+                "metrics": None, "closer": None}
+    n_vars = y.shape[1]
+    out = rv_sm.var_conditional_forecast(fit, y[-VAR_LAGS:], s.x[i0: i1 + 1, :1], [0])
+    pred = np.asarray(rv_sat.inverse_link(link_name, out[:, 2]), dtype=float)
+    real = s.rates[i0: i1 + 1]
+    quarters = qs[i0: i1 + 1]
+    m_bvar = _peak_metrics(pred, real, quarters, win.fit_end, BVAR_MODEL_ID, s.loan_type)
+    names = ["intercept", "ar_1", "real_gdp_growth_lag1", "unemployment_rate_lag1"]
+    est = [float(fit.intercept[2]), float(fit.coefficients[0][2, 2]), float(fit.coefficients[0][2, 0]), float(fit.coefficients[0][2, 1])]
+    sign = rv_vs.sensitivity_monotonicity(est, [VAR_EXPECTED_SIGN[n] for n in names], model_id=BVAR_MODEL_ID, segment=s.loan_type)
+    rmse = {"bvar": m_bvar["rmse"], "var": var_row["metrics"]["var"]["rmse"], "ols": var_row["metrics"]["ols"]["rmse"]}
+    ordered = sorted(rmse.items(), key=lambda kv: kv[1])
+    closer = ordered[0][0] if ordered[0][1] < ordered[1][1] else "tie"
+    dof = float(post.dof)
+    return {**base, "status": "fitted", "reason": None,
+            "posterior": {"degrees_of_freedom": dof, "n_rows": int(post.n_rows), "n_dummy": int(post.n_dummy), "mean_degrees_of_freedom": dof - n_vars - 1.0, "proper": bool(dof - n_vars - 1.0 > 0.0)},
+            "coefficients": [{"name": n, "estimate": e, "expected_sign": VAR_EXPECTED_SIGN[n]} for n, e in zip(names, est, strict=True)],
+            "sign_check": {"wrong_signs": int(sign.statistic), "offending": [names[i] for i in sign.extras["offending_indices"]], "light": sign.light.value},
+            "quarters": [{"quarter_end": q, "bvar": float(a), "realised": float(b)} for q, a, b in zip(quarters, pred, real, strict=True)],
+            "metrics": {"bvar": m_bvar, "rmse_ratio_bvar_over_var": float(rmse["bvar"] / rmse["var"]), "rmse_ratio_bvar_over_ols": float(rmse["bvar"] / rmse["ols"])},
+            "closer": closer}
+
+
+def build_bvar(sats: dict[str, sat.Satellite], var_by_window: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """The BVAR back-cast of every window and loan type, each beside the VAR row of the same window and loan type (``var_by_window``: for the
+    synthetic tests one row per window; for the bake the per window list of rows is read by loan type)."""
+    windows = []
+    for win in WINDOWS:
+        rows = []
+        for s in sats.values():
+            src = var_by_window[win.window_id]
+            var_row = src if isinstance(src, dict) else next(r for r in src if r["fed_loan_type"] == s.loan_type)
+            rows.append(bvar_backcast(s, win, var_row))
+        windows.append({"window_id": win.window_id, "label": win.label, "fit_end": win.fit_end, "start": win.start, "end": win.end, "per_loan_type": rows})
+    summary = []
+    for w in windows:
+        fitted = [r for r in w["per_loan_type"] if r["status"] == "fitted"]
+        summary.append({"window_id": w["window_id"], "loan_types": len(w["per_loan_type"]), "fitted": len(fitted),
+                        "bvar_closer_than_var": sum(1 for r in fitted if r["metrics"]["rmse_ratio_bvar_over_var"] < 1.0),
+                        "bvar_closer_than_ols": sum(1 for r in fitted if r["metrics"]["rmse_ratio_bvar_over_ols"] < 1.0),
+                        "sign_checks_red": sum(1 for r in fitted if r["sign_check"]["light"] != "green")})
+    return {"lags": VAR_LAGS, "variables": ["real_gdp_growth", "unemployment_rate", "linked_loss_rate"], "conditions_on": ["real_gdp_growth"],
+            "conventions": bvar_conventions(), "windows": windows, "summary": summary}
+
 
 
 def _pinball(y: np.ndarray, q: np.ndarray, tau: float) -> float:
@@ -291,8 +399,9 @@ def build(sats: dict[str, sat.Satellite], history: pd.DataFrame, series: nfci.Qu
     wrong_var, wrong_gar = _signs_text([r for w in var_windows for r in w["per_loan_type"]], gar_windows)
     n_var = sum(len(w["per_loan_type"]) for w in var_windows)
     n_gar = sum(len(g["coefficients"]) for g in gar_windows)
+    bvar = build_bvar(sats, {w["window_id"]: w["per_loan_type"] for w in var_windows})
     return {
-        "tier": "sota", "var": {"lags": VAR_LAGS, "variables": ["real_gdp_growth", "unemployment_rate", "linked_loss_rate"], "windows": var_windows, "summary": summary},
+        "tier": "sota", "bvar": bvar, "var": {"lags": VAR_LAGS, "variables": ["real_gdp_growth", "unemployment_rate", "linked_loss_rate"], "windows": var_windows, "summary": summary},
         "growth_at_risk": {"horizon_quarters": GAR_HORIZON, "taus": [float(t) for t in GAR_TAUS], "regressors": list(GAR_REGRESSORS),
                            "stand_in_regressors": list(GAR_STAND_IN_REGRESSORS), "financial_conditions": fc, "windows": gar_windows, "summary": gar_summary},
         "acceptance": {"leak_free": leak_free, "complete": complete, "sign_checks_reported": True, "var_wrong_signs": wrong_var, "var_sign_checks": n_var,
@@ -363,3 +472,33 @@ def records(engine_version: str, block: dict[str, Any]) -> list[dict[str, Any]]:
             "Satélite de cuantiles de crecimiento en riesgo del crecimiento del PIB real a cuatro trimestres sobre el Índice Nacional de Condiciones Financieras de la Fed de Chicago, evaluado en orígenes móviles por 2008 a 2009 y 2020",
             "Growth-at-risk quantiles", "Cuantiles de crecimiento en riesgo", {"horizon": (float(GAR_HORIZON), "quarters")}, {"growth_at_risk": block["growth_at_risk"]}),
     ]
+
+
+def bvar_statement(block: dict[str, Any]) -> dict[str, str]:
+    """The finding on the Minnesota BVAR in words, from the measured counts of the block (``block["bvar"]``), per window, in both languages."""
+    out = {}
+    for lang in ("en", "es"):
+        parts = []
+        for s in block["bvar"]["summary"]:
+            win = next(w for w in WINDOWS if w.window_id == s["window_id"])
+            if lang == "en":
+                parts.append(f"{win.label['en']}: the Minnesota BVAR is closer to the realised rates than the OLS VAR for {s['bvar_closer_than_var']} of {s['loan_types']} loan types "
+                             f"and closer than the OLS satellite for {s['bvar_closer_than_ols']}")
+            else:
+                parts.append(f"{win.label['es']}: el BVAR de Minnesota queda más cerca de las tasas realizadas que el VAR MCO en {s['bvar_closer_than_var']} de {s['loan_types']} tipos de préstamo "
+                             f"y más cerca que el satélite MCO en {s['bvar_closer_than_ols']}")
+        out[lang] = "; ".join(parts) + "."
+    return out
+
+
+def bvar_records(engine_version: str, block: dict[str, Any]) -> list[dict[str, Any]]:
+    """The model record of the Minnesota BVAR, added to the models document after the VAR and the growth-at-risk records: the conventions, the posterior
+    degrees of freedom and the back-cast of every window and loan type, beside the VAR's."""
+    params = {"lambda": {"value": BVAR_LAMBDA, "unit": "overall tightness"}, "cross_variable_tightness": {"value": BVAR_THETA, "unit": "ratio"},
+              "sum_of_coefficients_tau": {"value": BVAR_SUM_COEF_MULTIPLE * BVAR_LAMBDA, "unit": "tightness"}, "lags": {"value": float(VAR_LAGS), "unit": "lags"}}
+    return [{"id": BVAR_MODEL_ID, "family": "stress", "rung": "bvar-minnesota",
+             "title": T("Minnesota Bayesian VAR conditional forecast of the net charge-off rates, back-cast through 2008 to 2009 and 2020, beside the OLS VAR",
+                        "Pronóstico condicional del VAR bayesiano de Minnesota de las tasas de castigo netas, retroproyectado por 2008 a 2009 y 2020, junto al VAR MCO"),
+             "short_title": T("Minnesota BVAR", "BVAR de Minnesota"), "engine": "riskvalidation", "engine_version": engine_version, "licence": "MIT", "calibration": None,
+             "parameters": params, "checkpoint_sha256": None,
+             "details": {"engine_commit": engine_version, "tier": block["tier"], "bvar": block["bvar"], "statement": bvar_statement(block)}}]

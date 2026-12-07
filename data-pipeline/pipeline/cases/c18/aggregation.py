@@ -10,11 +10,15 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+import importlib.metadata as md
+import math
+
 import numpy as np
 from riskvalidation.aggregation import band as rv_band
 from riskvalidation.aggregation import copulas as rv_cop
 from riskvalidation.aggregation import model_risk as rv_mr
 from riskvalidation.aggregation import simple as rv_simple
+from riskvalidation.aggregation import vines as rv_vines
 from riskvalidation.portfolio import euler as rv_euler
 from riskvalidation.portfolio import portfolio as rv_port
 from riskvalidation.validation import aggregation as rv_va
@@ -28,6 +32,11 @@ T = P.text
 INFO = T("Information, not capital: a diversified or bound figure shown for the validator")
 HEADLINE = T("Headline capital: the simple sum of the four marginals")
 MODEL_ID = "c18-aggregation-ladder"
+#: the two rows beside the band: a Clayton copula on the losses and a vine fitted to a joint sample of the four marginals; information, never capital
+EXTENSION_METHODS = ("clayton-copula", "vine-copula")
+EXTENSION_INFO = T("Information, not capital: a figure under a dependence structure that is not Gaussian or t, shown for the validator",
+                   "Información, no capital: una cifra bajo una estructura de dependencia que no es gaussiana ni t, mostrada para el validador")
+CLAYTON_METHOD = "marshall_olkin"
 
 
 @dataclass(frozen=True)
@@ -122,7 +131,8 @@ def aggregation_block(marginals: list[Marginal], named: dict[str, dict[str, Any]
              "headline": {"method": "simple-sum", "capital_clp_m": band.headline,
                           "label": T("The headline capital of C18 is the simple sum: the IAPE adds up the capital needed for each risk and the ECB does not "
                                      "recognise inter-risk diversification in the SREP")},
-             "band": band_rows(band), "model_risk": model_risk, "euler": euler, "diversification": div}
+             "band": band_rows(band), "band_extension": extension_block(marginals, np.array(corr), band.headline, n_draws, seed),
+             "model_risk": model_risk, "euler": euler, "diversification": div}
     gauss = _row(band, "gaussian-copula")
     return AggregationResult(block, band, [add], ec, gauss.capital, es_total)
 
@@ -174,3 +184,103 @@ def copula_sensitivity(base: rv_band.Band) -> list[dict[str, Any]]:
     gauss = _row(base, "gaussian-copula").capital
     return [{"nu": r.nu, "gaussian_capital_clp_m": gauss, "t_capital_clp_m": r.capital, "relative_difference": r.capital / gauss - 1.0}
             for r in base.rows if r.method == "t-copula"]
+
+
+# ------------------------------------------------------------------------------------------------ the extension of the band: the Clayton copula and a vine
+
+
+def kendall_tau_matrix(corr: np.ndarray) -> np.ndarray:
+    """Kendall's tau of every pair of a Gaussian copula with the correlation matrix ``corr``, (2 / pi) arcsin(rho): the identity of the elliptical
+    copulas that the engine states for the pairs it draws (``copulas.simulate_copula_uniforms``)."""
+    return 2.0 / math.pi * np.arcsin(np.asarray(corr, dtype=float))
+
+
+def matched_tau(corr: np.ndarray) -> float:
+    """The Kendall tau a one-parameter exchangeable copula can match to a correlation matrix: the average of the pairwise taus of the Gaussian row."""
+    taus = kendall_tau_matrix(corr)
+    return float(taus[np.triu_indices(taus.shape[0], 1)].mean())
+
+
+def _el(marginals: list[Marginal]) -> float:
+    return float(sum(m.el_for_aggregate for m in marginals))
+
+
+def clayton_row(marginals: list[Marginal], corr: np.ndarray, n_draws: int, seed: int, total: float) -> dict[str, Any]:
+    """The Clayton row on the survival copula: the draws are ``1 - U`` of the Clayton uniforms, so the dependence sits in the joint large-loss tail (the
+    Clayton copula itself is lower-tail dependent and on losses the tail that matters is the upper one). Theta is the engine's inverse of Kendall's tau
+    at the average pairwise tau of the Gaussian row's correlation; the aggregate is the engine's ``clayton_aggregate`` over the same marginals."""
+    tau = matched_tau(corr)
+    theta = rv_cop.clayton_theta_from_tau(tau)
+    agg = rv_cop.clayton_aggregate([m.ppf for m in marginals], theta, _el(marginals), P.LEVEL, n_draws, seed, min(P.CHUNK, n_draws), CLAYTON_METHOD, True)
+    return {"method": "clayton-copula", "status": "information-not-capital", "label": EXTENSION_INFO, "computed": "computed", "reason": None,
+            "capital_clp_m": agg.ec, "diversification_factor": agg.ec / total, "mc_se_clp_m": agg.var_se, "horizon_years": P.HORIZON_YEARS, "confidence_level": P.LEVEL,
+            "copula": {"family": "clayton", "survival": True, "method": CLAYTON_METHOD, "theta": theta, "kendall_tau": tau,
+                       "tau_basis": T("The average of the six pairwise Kendall taus of the Gaussian row's correlation, (2 / pi) arcsin(rho): an exchangeable copula has one parameter, so it "
+                                      "can match one number, and the average is the one chosen.",
+                                      "El promedio de las seis tau de Kendall por pares de la correlación de la fila gaussiana, (2 / pi) arcsin(rho): una cópula intercambiable tiene un "
+                                      "parámetro, de modo que puede igualar un solo número, y se elige el promedio."),
+                       "upper_tail_dependence": rv_cop.clayton_lower_tail_dependence(theta),
+                       "tail_statement": T("The Clayton copula is lower-tail dependent; the draws are taken as one minus the uniforms, the survival copula, so the pairs of losses move "
+                                           "together in the large-loss tail, with the coefficient shown.",
+                                           "La cópula de Clayton tiene dependencia en la cola inferior; las simulaciones se toman como uno menos los uniformes, la cópula de supervivencia, de modo "
+                                           "que los pares de pérdidas se mueven juntos en la cola de grandes pérdidas, con el coeficiente indicado."),
+                       "n_draws": int(n_draws), "seed": int(seed)}}
+
+
+def pyvinecopulib_version() -> str | None:
+    """The installed pyvinecopulib the engine's `vine` extra brings, or None where the engine cannot import it (the bake records it in the document)."""
+    try:
+        rv_vines._pv()
+        return md.version("pyvinecopulib")
+    except (ImportError, md.PackageNotFoundError):
+        return None
+
+
+NO_JOINT = T("The four marginals are simulated apart (the credit grouped copula, C11's scaled VaR and ES, the Hull-White paths of C15 and the C17 compound Poisson), so no draw of one is "
+             "paired with a draw of another and no joint sample of the four exists. A vine needs the pseudo-observations of a joint sample; fitting it to a pairing the models did not produce, "
+             "or to draws of the Gaussian row's own copula, would restate an assumption as if it were data, so the row is not computed.",
+             "Las cuatro marginales se simulan por separado (la cópula agrupada de crédito, el VaR y el ES escalados de C11, las trayectorias de Hull-White de C15 y el Poisson compuesto "
+             "de C17), de modo que ninguna simulación de una se aparea con una de otra y no existe una muestra conjunta de las cuatro. Una viña necesita las pseudo-observaciones de una "
+             "muestra conjunta; ajustarla a un apareamiento que los modelos no produjeron, o a simulaciones de la cópula de la propia fila gaussiana, presentaría un supuesto como si "
+             "fuera un dato, por lo que la fila no se calcula.")
+NO_EXTRA = T("The engine's `vine` extra (pyvinecopulib 1.0.1 or later, MIT, Python 3.11 or later) is not installed in the bake environment, so the vine is not fitted: install it with "
+             "`pip install riskvalidation[vine]` and bake again.",
+             "El extra `vine` del motor (pyvinecopulib 1.0.1 o posterior, MIT, Python 3.11 o posterior) no está instalado en el entorno de la bake, por lo que la viña no se ajusta: "
+             "instálelo con `pip install riskvalidation[vine]` y vuelva a hornear.")
+
+
+def _vine_not_computed(reason: dict[str, str], basis: dict[str, Any] | None) -> dict[str, Any]:
+    return {"method": "vine-copula", "status": "information-not-capital", "label": EXTENSION_INFO, "computed": "not-computed", "reason": reason, "capital_clp_m": None,
+            "diversification_factor": None, "mc_se_clp_m": None, "horizon_years": P.HORIZON_YEARS, "confidence_level": P.LEVEL, "pyvinecopulib_version": pyvinecopulib_version(),
+            "joint_sample": basis, "structure": None}
+
+
+def vine_row(marginals: list[Marginal], joint_losses: np.ndarray | None, n_draws: int, seed: int, total: float, basis: dict[str, Any] | None = None) -> dict[str, Any]:
+    """The vine row: a regular vine fitted by the engine (``vines.fit_vine``, one thread, a fixed seed) to the pseudo-observations (ranks over n + 1) of a
+    joint sample of the four marginals' losses, and the aggregate of its draws through the same marginals. Without a joint sample, or without the engine's
+    `vine` extra, the row is written as not computed with its reason and nothing is simulated to stand in for it."""
+    if joint_losses is None:
+        return _vine_not_computed(NO_JOINT, None)
+    from scipy import stats
+
+    joint = np.asarray(joint_losses, dtype=float)
+    u = stats.rankdata(joint, axis=0) / (joint.shape[0] + 1.0)
+    try:
+        fit = rv_vines.fit_vine(u, seed=seed)
+    except ImportError:
+        return _vine_not_computed(NO_EXTRA, basis)
+    agg = rv_vines.vine_aggregate([m.ppf for m in marginals], fit, _el(marginals), P.LEVEL, n_draws, seed)
+    desc = fit.description
+    structure = {"dim": desc["dim"], "structure": desc["structure"], "order": desc["order"], "trunc_lvl": desc["trunc_lvl"], "n_obs": int(fit.n_obs), "loglik": float(fit.loglik),
+                 "aic": float(fit.aic), "n_params": float(fit.n_params), "trees": desc["trees"]}
+    return {"method": "vine-copula", "status": "information-not-capital", "label": EXTENSION_INFO, "computed": "computed", "reason": None, "capital_clp_m": agg.ec,
+            "diversification_factor": agg.ec / total, "mc_se_clp_m": agg.var_se, "horizon_years": P.HORIZON_YEARS, "confidence_level": P.LEVEL,
+            "pyvinecopulib_version": pyvinecopulib_version(), "joint_sample": basis, "structure": structure}
+
+
+def extension_block(marginals: list[Marginal], corr: np.ndarray, total: float, n_draws: int, seed: int, joint_losses: np.ndarray | None = None,
+                    joint_basis: dict[str, Any] | None = None) -> dict[str, Any]:
+    """The rows beside the band: the Clayton row and the vine row, both information (CT-1811), neither in the band, the headline or the model risk measures."""
+    return {"status": "information-not-capital", "label": EXTENSION_INFO, "reference": {"method": "gaussian-copula", "nu": None},
+            "clayton": clayton_row(marginals, np.asarray(corr, dtype=float), n_draws, seed, total),
+            "vine": vine_row(marginals, joint_losses, n_draws, seed, total, joint_basis)}

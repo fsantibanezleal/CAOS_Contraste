@@ -3339,6 +3339,71 @@
           "mc_se_clp_m": null
         }
       ],
+      "band_extension": {
+        "status": "information-not-capital",
+        "label": {
+          "en": "Information, not capital: a figure under a dependence structure that is not Gaussian or t, shown for the validator",
+          "es": "Information, not capital: a figure under a dependence structure that is not Gaussian or t, shown for the validator (es)"
+        },
+        "reference": {
+          "method": "gaussian-copula",
+          "nu": null
+        },
+        "clayton": {
+          "method": "clayton-copula",
+          "status": "information-not-capital",
+          "label": {
+            "en": "Information, not capital: a figure under a dependence structure that is not Gaussian or t, shown for the validator",
+            "es": "Information, not capital: a figure under a dependence structure that is not Gaussian or t, shown for the validator (es)"
+          },
+          "computed": "computed",
+          "reason": null,
+          "capital_clp_m": 1839565.0,
+          "diversification_factor": 0.91,
+          "mc_se_clp_m": 36791.3,
+          "horizon_years": 1,
+          "confidence_level": 0.999,
+          "copula": {
+            "family": "clayton",
+            "survival": true,
+            "method": "marshall_olkin",
+            "theta": 0.5999717865890245,
+            "kendall_tau": 0.2307608835156416,
+            "tau_basis": {
+              "en": "The average of the six pairwise Kendall taus of the Gaussian row's correlation",
+              "es": "The average of the six pairwise Kendall taus of the Gaussian row's correlation (es)"
+            },
+            "upper_tail_dependence": 0.31496315166558286,
+            "tail_statement": {
+              "en": "The draws are the survival copula: the dependence sits in the large-loss tail",
+              "es": "The draws are the survival copula: the dependence sits in the large-loss tail (es)"
+            },
+            "n_draws": 1000000,
+            "seed": 18
+          }
+        },
+        "vine": {
+          "method": "vine-copula",
+          "status": "information-not-capital",
+          "label": {
+            "en": "Information, not capital: a figure under a dependence structure that is not Gaussian or t, shown for the validator",
+            "es": "Information, not capital: a figure under a dependence structure that is not Gaussian or t, shown for the validator (es)"
+          },
+          "computed": "not-computed",
+          "capital_clp_m": null,
+          "diversification_factor": null,
+          "mc_se_clp_m": null,
+          "horizon_years": 1,
+          "confidence_level": 0.999,
+          "pyvinecopulib_version": "1.0.1",
+          "joint_sample": null,
+          "structure": null,
+          "reason": {
+            "en": "The four marginals are simulated apart, so no joint sample of the four exists; the row is not computed",
+            "es": "The four marginals are simulated apart, so no joint sample of the four exists; the row is not computed (es)"
+          }
+        }
+      },
       "model_risk": {
         "status": "information-not-capital",
         "label": {

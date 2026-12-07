@@ -1128,6 +1128,18 @@
         "unit": "average real GDP growth over the next four quarters (percent, annualised)",
         "group_by": "model[].details.growth_at_risk.windows[]",
         "reason": "The conditional quantiles of the growth-at-risk rung (financial conditions index) predict the realised four-quarter growth of the same origins; the run on the term spread (stand_in) is a comparison and is not a pair. The records that carry no growth_at_risk block yield no walk."
+      },
+      {
+        "id": "c18-bvar-minnesota",
+        "file": "models-banco-andino.json",
+        "prediction": "model[].details.bvar.windows[].per_loan_type[].quarters[].bvar",
+        "target": "model[].details.bvar.windows[].per_loan_type[].quarters[].realised",
+        "kind": "series",
+        "unit": "quarterly loss rate (decimal)",
+        "group_by": "model[].details.bvar.windows[].per_loan_type[]",
+        "slack": 10,
+        "slack_reason": "The size of the miss is the case's own finding: for the pandemic window the realised residential net charge-off rate stays within a few hundredths of a percentage point of zero, while a forecast that is given only the GDP growth path and responds through the system predicts up to about 0.7 percent; the same miss is in the OLS VAR beside it. With a slack of 10 the range reaches ten spans on each side, and a rate written in percent (a hundred times larger) is two orders away.",
+        "reason": "The conditional forecast of the Minnesota BVAR, mapped back through the satellite's link, predicts the realised net charge-off rate of the same quarters; the VAR and the OLS satellite of the same quarters sit in their own records and are not a pair here. Records that carry no bvar block are skipped."
       }
     ]
   },

@@ -155,6 +155,7 @@ const AGGREGATION: Kind = { object: {
   model_risk: MODEL_RISK,
   euler: EULER,
   diversification: DIVERSIFICATION,
+  band_extension: 'json',
 } };
 
 export const C18_OUTPUTS = { object: {

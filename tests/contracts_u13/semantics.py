@@ -223,6 +223,41 @@ def ref_row(band: list[dict], ref: dict) -> dict | None:
     return None
 
 
+def extension_violations(agg: dict, where: str, total: float, matrix: list[list[float]], lower: list[dict], worst: list[dict]) -> list[str]:
+    """The rows beside the band (the Clayton copula and the vine): information, theta the inverse of the matched tau, the capital the diversification over the simple
+    sum, and a figure between the bounds of the band; a vine that is computed has its structure, its sample and its package version, and one that is not has its reason."""
+    out: list[str] = []
+    ext = agg["band_extension"]
+    if ext["reference"] != {"method": "gaussian-copula", "nu": None}:
+        out.append(f"{where}: the extension is not referenced to the Gaussian row")
+    c, v = ext["clayton"], ext["vine"]
+    n = len(matrix)
+    taus = [2.0 / math.pi * math.asin(matrix[i][j]) for i in range(n) for j in range(i + 1, n)]
+    tau = sum(taus) / len(taus)
+    cp = c["copula"]
+    if not close(cp["kendall_tau"], tau, 1e-9, 1e-12):
+        out.append(f"{where}: the Clayton matched tau {cp['kendall_tau']} is not the average pairwise tau {tau} of the correlation")
+    if not close(cp["theta"], 2.0 * cp["kendall_tau"] / (1.0 - cp["kendall_tau"]), 1e-9, 1e-12):
+        out.append(f"{where}: the Clayton theta {cp['theta']} is not 2 tau / (1 - tau) at its tau {cp['kendall_tau']}")
+    if not close(cp["upper_tail_dependence"], 2.0 ** (-1.0 / cp["theta"]), 1e-9, 1e-12):
+        out.append(f"{where}: the Clayton tail dependence {cp['upper_tail_dependence']} is not 2^(-1 / theta)")
+    rows = [("clayton", c)] + ([("vine", v)] if v["computed"] == "computed" else [])
+    for name, r in rows:
+        if total > 0 and not close(r["diversification_factor"], r["capital_clp_m"] / total):
+            out.append(f"{where}: the {name} row's diversification_factor {r['diversification_factor']} is not capital / simple sum")
+        if lower and r["capital_clp_m"] < lower[0]["capital_clp_m"] - 1e-6:
+            out.append(f"{where}: the {name} row is below the lower bound of the band")
+        if worst and r["capital_clp_m"] > worst[0]["capital_clp_m"] + 1e-6:
+            out.append(f"{where}: the {name} row is above the worst case of the band")
+    if v["computed"] == "computed":
+        st = v["structure"]
+        if st["dim"] != len(RISKS) or [len(t) for t in st["trees"]] != list(range(st["dim"] - 1, 0, -1)):
+            out.append(f"{where}: the vine has {st['dim']} variables and trees of sizes {[len(t) for t in st['trees']]}, not one tree per level of the four marginals")
+        if st["n_obs"] != v["joint_sample"]["n_obs"]:
+            out.append(f"{where}: the vine was fitted to {st['n_obs']} rows, its joint sample has {v['joint_sample']['n_obs']}")
+    return out
+
+
 def aggregation_violations(agg: dict, where: str) -> list[str]:
     out: list[str] = []
     marg = agg["marginals"]
@@ -275,6 +310,7 @@ def aggregation_violations(agg: dict, where: str) -> list[str]:
         out.append(f"{where}: the worst case is below another row of the band")
     if lower and worst and lower[0]["capital_clp_m"] > worst[0]["capital_clp_m"] + 1e-6:
         out.append(f"{where}: the lower bound is above the worst case")
+    out += extension_violations(agg, where, total, corr["matrix"], lower, worst)
     # model risk (06 l.692-698)
     mr = agg["model_risk"]
     x0 = ref_row(band, mr["reference_model"])

@@ -13,7 +13,7 @@ import { stackBars } from './Waterfall';
 import { Defs, NOT_AGGREGATION, NOT_AGG_VARIANT, PCT, UnavailableCard, cell, digits, producerText } from './C18Common';
 import {
   MONEY_UNIT, NOT_CAPITAL, RISK_ORDER, RISK_TEXT, aggDocOf, aggOf, axisOf, methodShort, methodText, text,
-  type C18Sel,
+  type C18Aggregation, type C18Sel,
 } from './selection';
 
 const MATRIX_TEXT: Record<string, Bi> = {
@@ -88,6 +88,7 @@ export function BandView({ sel }: { sel: C18Sel | null }) {
               ))}
             </tbody>
           </table>
+          <ExtensionRows a={a} />
           <h3 className="ct-sub">{pick({ en: 'Inter-risk correlation', es: 'Correlación entre riesgos' }, lang)}</h3>
           <p className="ct-note">{`${pick(text(MATRIX_TEXT, a.correlation.name), lang)}. ${pick(a.correlation.basis, lang)}`}</p>
           <table className="caos-table ct-wrap-head" data-table="c18-correlation" data-matrix={a.correlation.name}>
@@ -128,6 +129,72 @@ export function BandView({ sel }: { sel: C18Sel | null }) {
         </ChartOverTable>
       </PlotCard>
     </ViewsRow>
+  );
+}
+
+const FAMILY_TEXT: Record<string, Bi> = {
+  indep: { en: 'independence', es: 'independencia' }, gaussian: { en: 'Gaussian', es: 'gaussiana' }, student: { en: 'Student t', es: 't de Student' },
+  clayton: { en: 'Clayton', es: 'Clayton' }, gumbel: { en: 'Gumbel', es: 'Gumbel' }, frank: { en: 'Frank', es: 'Frank' }, joe: { en: 'Joe', es: 'Joe' },
+  bb1: { en: 'BB1', es: 'BB1' }, bb6: { en: 'BB6', es: 'BB6' }, bb7: { en: 'BB7', es: 'BB7' }, bb8: { en: 'BB8', es: 'BB8' },
+};
+const EXTENSION_TEXT: Record<string, Bi> = {
+  'clayton-copula': { en: 'Clayton copula on the losses (survival copula)', es: 'Cópula de Clayton sobre las pérdidas (cópula de supervivencia)' },
+  'vine-copula': { en: 'Vine copula fitted to a joint sample of the four marginals', es: 'Cópula de viña ajustada a una muestra conjunta de las cuatro marginales' },
+};
+
+/** The two rows beside the band: a Clayton copula on the survival copula and a vine, each information and never capital, the vine with the reason when it is not computed. */
+function ExtensionRows({ a }: { a: C18Aggregation }) {
+  const lang = useShellLang();
+  const ext = a.band_extension;
+  if (!ext) return null;
+  const rows = [ext.clayton, ext.vine];
+  const c = ext.clayton.copula;
+  const v = ext.vine;
+  const familiesOf = (edges: Array<{ family: string; rotation: number }>) =>
+    edges.map((e) => `${pick(text(FAMILY_TEXT, e.family), lang)}${e.rotation ? ` ${e.rotation}°` : ''}`).join(', ');
+  return (
+    <>
+      <h3 className="ct-sub">{pick({ en: 'Two more dependence structures, beside the band', es: 'Dos estructuras de dependencia más, junto a la banda' }, lang)}</h3>
+      <p className="ct-note" data-status={ext.status}>{sentence(withoutNotCapital(pick(ext.label, lang)))}</p>
+      <table className="caos-table ct-wrap-head" data-table="c18-band-extension" data-matrix={a.correlation.name}>
+        <thead>
+          <tr>
+            <th className="ct-text">{pick({ en: 'Method', es: 'Método' }, lang)}</th>
+            <th>{pick({ en: `Capital (${pick(MONEY_UNIT, 'en')})`, es: `Capital (${pick(MONEY_UNIT, 'es')})` }, lang)}</th>
+            <th>{pick({ en: 'Over the simple sum', es: 'Sobre la suma simple' }, lang)}</th>
+            <th className="ct-wide-only">{pick({ en: 'Monte Carlo error', es: 'Error de Monte Carlo' }, lang)}</th>
+            <th className="ct-text">{pick({ en: 'Status', es: 'Estado' }, lang)}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.method} data-band={r.method} data-computed={r.computed} data-band-status={r.status} data-status={r.status}>
+              <td className="ct-text" title={pick(text(EXTENSION_TEXT, r.method), lang)}>{pick(text(EXTENSION_TEXT, r.method), lang)}</td>
+              <td data-na={r.capital_clp_m === null ? 'true' : undefined}>{cell(r.capital_clp_m, lang)}</td>
+              <td data-na={r.diversification_factor === null ? 'true' : undefined}>{PCT(r.diversification_factor, lang)}</td>
+              <td className="ct-wide-only" data-na={r.mc_se_clp_m === null ? 'true' : undefined}>{cell(r.mc_se_clp_m, lang)}</td>
+              <td className="ct-text">{r.computed === 'computed' ? pick({ en: 'information, not capital', es: 'información, no capital' }, lang) : pick({ en: 'not computed', es: 'no calculada' }, lang)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <Defs data-table="c18-extension-details">
+        <dt>{pick({ en: 'Clayton: matched Kendall tau and parameter', es: 'Clayton: tau de Kendall igualada y parámetro' }, lang)}</dt>
+        <dd data-measure="clayton-theta">{`τ ${formatNumber(c.kendall_tau, lang, { digits: 4 })}, θ ${formatNumber(c.theta, lang, { digits: 4 })}; ${pick({ en: 'tail dependence in the large-loss tail', es: 'dependencia en la cola de grandes pérdidas' }, lang)} ${formatNumber(c.upper_tail_dependence, lang, { digits: 4 })}`}</dd>
+        <dt>{pick({ en: 'Why this tau', es: 'Por qué esta tau' }, lang)}</dt>
+        <dd>{pick(c.tau_basis, lang)}</dd>
+        <dt>{pick({ en: 'Which tail', es: 'Qué cola' }, lang)}</dt>
+        <dd data-survival={String(c.survival)}>{pick(c.tail_statement, lang)}</dd>
+        <dt>{pick({ en: 'Vine', es: 'Viña' }, lang)}</dt>
+        <dd data-computed={v.computed}>
+          {v.computed === 'computed' && v.structure
+            ? `${v.structure.trees.length} ${pick({ en: 'trees; first tree', es: 'árboles; primer árbol' }, lang)}: ${familiesOf(v.structure.trees[0])}; ${pick({ en: 'fitted to', es: 'ajustada a' }, lang)} ${formatNumber(v.structure.n_obs, lang, { decimals: 0 })} ${pick({ en: 'rows', es: 'filas' }, lang)}; pyvinecopulib ${v.pyvinecopulib_version ?? ''}${v.joint_sample ? `. ${pick(v.joint_sample.statement, lang)}` : ''}`
+            : v.reason
+              ? pick(v.reason, lang)
+              : ''}
+        </dd>
+      </Defs>
+    </>
   );
 }
 

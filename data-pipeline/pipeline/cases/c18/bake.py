@@ -213,7 +213,7 @@ def build(seed: int, data_root: Path | str | None, *, n_draws: int | None = None
                                                       tests=rv["tests"], impact=rv["impact"], findings=rv["findings"], lineage=lineage, lane=lane)
     # the state-of-the-art stress rungs sit beside the OLS satellites in the models document only: the variants' own model list is unchanged
     rungs = stress_rungs.build(sats, fed.history, nfci_io.read(data_root), prov[fetch.NFCI_DIR][0]["retrieved"])
-    models_doc = build_models_artifact(case_id=CASE_ID, fit_id=P.FIT_ID, model=[*recs, *stress_rungs.records(ev, rungs)], fit=fit, lineage=lineage, lane=lane)
+    models_doc = build_models_artifact(case_id=CASE_ID, fit_id=P.FIT_ID, model=[*recs, *stress_rungs.records(ev, rungs), *stress_rungs.bvar_records(ev, rungs)], fit=fit, lineage=lineage, lane=lane)
     reg = registry.load()
     raw_sources = {"schema": "contraste.sources-manifest-rows/v1",
                    "note": "The rows of data/sources/manifest.json for the raw inputs of C18, in that file's format. The raw files stay in the device data root "

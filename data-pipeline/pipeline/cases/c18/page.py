@@ -79,6 +79,56 @@ def rungs_lines(models: dict[str, Any]) -> list[str]:
     return out
 
 
+def bvar_lines(models: dict[str, Any]) -> list[str]:
+    """The Minnesota BVAR beside the OLS VAR and the OLS satellite (BL-078): every figure is read from the details of its model record."""
+    rec = _record(models, "c18-bvar-minnesota")
+    if rec is None:
+        return []
+    b = rec["details"]["bvar"]
+    c = b["conventions"]
+    out = ["### The Minnesota BVAR beside the OLS VAR and the OLS satellite", ""]
+    out.append(f"{rec['details']['statement']['en']} Conventions, each labelled as a convention: lambda {c['lambda']['value']:g}, cross-variable tightness {c['cross_variable_tightness']['value']:g}, "
+               f"sum-of-coefficients weight {c['sum_of_coefficients']['tau']:g}. {c['degrees_of_freedom']['statement']['en']}")
+    out.append("")
+    out.append("| Window | Fed loan type | RMSE BVAR | BVAR over VAR | BVAR over OLS | Closest | Posterior degrees of freedom | Wrong BVAR signs |")
+    out.append("|---|---|---:|---:|---:|---|---:|---:|")
+    for w in b["windows"]:
+        for r in w["per_loan_type"]:
+            if r["status"] != "fitted":
+                out.append(f"| {w['window_id']} | {r['fed_loan_type']} | not fitted | | | | | |")
+                continue
+            mt = r["metrics"]
+            out.append(f"| {w['window_id']} | {r['fed_loan_type']} | {pct(mt['bvar']['rmse'], 3)} | {mt['rmse_ratio_bvar_over_var']:.2f} | {mt['rmse_ratio_bvar_over_ols']:.2f} | "
+                       f"{r['closer']} | {r['posterior']['degrees_of_freedom']:.0f} | {r['sign_check']['wrong_signs']} of {len(r['coefficients'])} |")
+    out.append("")
+    return out
+
+
+def extension_lines(a: dict[str, Any]) -> list[str]:
+    """The two information-only rows beside the dependence band (Clayton survival copula and vine), read from the aggregation block."""
+    e = a["aggregation"].get("band_extension")
+    if e is None:
+        return []
+    cl, vi = e["clayton"], e["vine"]
+    c = cl["copula"]
+    out = ["Beside the band, two rows that are information and never capital:", ""]
+    out.append("| Method | Capital | Share of the simple sum | Status |")
+    out.append("|---|---:|---:|---|")
+    out.append(f"| {cl['method']} | {m(cl['capital_clp_m'])} | {pct(cl['diversification_factor'], 1)} percent | {cl['status']} |")
+    if vi["computed"] == "computed":
+        out.append(f"| {vi['method']} | {m(vi['capital_clp_m'])} | {pct(vi['diversification_factor'], 1)} percent | {vi['status']} |")
+    else:
+        out.append(f"| {vi['method']} | not computed | | {vi['status']} |")
+    out.append("")
+    out.append(f"The Clayton copula is the survival copula (dependence in the large-loss tail), matched to the mean pairwise Kendall tau {c['kendall_tau']:.4f} "
+               f"(theta {c['theta']:.4f}). {c['tail_statement']['en']}")
+    if vi["computed"] != "computed":
+        out.append("")
+        out.append(f"The vine row is not computed: {vi['reason']['en']}")
+    out.append("")
+    return out
+
+
 def results_block(variants: dict[str, dict[str, Any]], models: dict[str, Any]) -> str:
     lines: list[str] = []
     w = lines.append
@@ -107,6 +157,8 @@ def results_block(variants: dict[str, dict[str, Any]], models: dict[str, Any]) -
             nu = "" if r["nu"] is None else f"{r['nu']:g}"
             w(f"| {r['method']} | {nu} | {m(r['capital_clp_m'])} | {pct(r['diversification_factor'], 1)} percent | {r['status']} |")
         w("")
+        for line in extension_lines(a):
+            w(line)
         s = a["correlation_stress"]["aggregation"]
         g0 = next(r for r in a["aggregation"]["band"] if r["method"] == "gaussian-copula")["capital_clp_m"]
         g1 = next(r for r in s["band"] if r["method"] == "gaussian-copula")["capital_clp_m"]
@@ -158,6 +210,8 @@ def results_block(variants: dict[str, dict[str, Any]], models: dict[str, Any]) -
           f"{b['peak_timing_error_quarters']} |")
     w("")
     for line in rungs_lines(models):
+        w(line)
+    for line in bvar_lines(models):
         w(line)
     w("### Reverse stress")
     w("")
