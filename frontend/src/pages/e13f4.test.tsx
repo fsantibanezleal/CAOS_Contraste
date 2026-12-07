@@ -97,7 +97,7 @@ const { batch3BenchmarkTables, batch3ExperimentTables, B3_CASES } = await import
 const { wave2BenchmarkTables, wave2ExperimentTables, W2_CASES } = await import('./Wave2Sections');
 const { C04WriteUp } = await import('../content/cases/C04');
 type CaseManifest = import('../lib/contract.types').CaseManifest;
-type VariantArtifact = import('../lib/contract.types').VariantArtifact;
+type VariantArtifact<T = unknown> = import('../lib/contract.types').VariantArtifact<T>;
 
 const root = new URL('../../../data/derived/', import.meta.url);
 const json = <T,>(rel: string): T => JSON.parse(readFileSync(new URL(rel, root), 'utf8')) as T;
