@@ -6,6 +6,8 @@
 import type { components } from '../../lib/contract.gen';
 import type { Kind } from '../../lib/contract.types';
 
+const GAP_ESTIMATE: Kind = { object: { per_horizon: { array: { nullable: 'number' } }, mean: { nullable: 'number' } } };
+
 export const C06_OUTPUTS: Kind = { object: {
   kind: 'string',
   reporting_date: 'string',
@@ -199,7 +201,14 @@ export const C06_OUTPUTS: Kind = { object: {
     integrated_brier: { nullable: 'number' },
     calibration_gap_12m: { nullable: 'number' },
     reason: { nullable: 'text' },
-  } } },
+    // K-7 (BL-119): the decile calibration gap of the rung against Aalen-Johansen and Kaplan-Meier
+    decile_gap: { nullable: { object: {
+      months: { array: 'integer' },
+      aalen_johansen: GAP_ESTIMATE,
+      kaplan_meier: GAP_ESTIMATE,
+      reason: { nullable: 'text' },
+    } } },
+  }, optional: ['decile_gap'] } },
   decile_calibration: { object: {
     rung_id: 'string',
     rows: { array: { object: {
@@ -213,7 +222,17 @@ export const C06_OUTPUTS: Kind = { object: {
       reason: { nullable: 'string' },
     } } },
   } },
-} } satisfies { object: Record<keyof components['schemas']['c06Outputs'], Kind> };
+  // K-9 (BL-119): the incurred-loss allowance (IAS 39) beside the expected-credit-loss lines
+  incurred_loss: { object: {
+    rule: { object: { id: 'string', label: 'text', paragraphs: { array: 'string' }, summary: 'text' } },
+    emergence: { object: { base_months: 'integer', sensitivity_months: 'integer', declared: 'boolean' } },
+    macro: 'text',
+    currency: 'string',
+    lines: { array: { object: { role: 'string', emergence_months: 'integer', accounts: 'integer', allowance: 'number', coverage: { nullable: 'number' } } } },
+    defaulted: { object: { accounts: 'integer', amount: 'number', from_date: 'string', to_date: 'string', basis: 'text' } },
+    comparison: { object: { ecl_12_month: 'number', ecl_lifetime: 'number', ecl_staged: 'number', incurred_to_12_month: { nullable: 'number' }, incurred_to_lifetime: { nullable: 'number' }, incurred_to_staged: { nullable: 'number' } } },
+  } },
+}, optional: ['incurred_loss'] } satisfies { object: Record<keyof components['schemas']['c06Outputs'], Kind>; optional: readonly string[] };
 
 export const C06_FIT: Kind = { object: {
   currency: 'string',

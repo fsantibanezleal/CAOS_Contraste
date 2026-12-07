@@ -263,6 +263,7 @@ const SA_CVA_CONV_LIST: Kind = { object: { value: NUMS, unit: 'string', paragrap
 
 const SA_CVA_MONEY_RWA: Kind = { object: { paragraph: 'string', capital: MONEY, rwa: MONEY } };
 
+const SA_CVA_BUCKET: Kind = { object: { bucket: 'string', k_b: 'number', s_b: 'number' } };
 const SA_CVA: Kind = { object: {
   paragraph: 'string',
   in_force_date: 'string',
@@ -293,13 +294,14 @@ const SA_CVA: Kind = { object: {
     weighted_sensitivity: 'number',
   } } },
   factors_not_applicable: { array: { object: { risk_class: 'string', kind: 'string', factor: 'string', reason: 'text' } } },
+  // a computed class carries K and its buckets; a class the book lacks carries the reason and no number (the schema's if/then/else)
   risk_classes: { array: { object: {
     risk_class: 'string',
     kind: 'string',
     status: 'string',
     k: { nullable: 'number' },
     reason: { nullable: 'text' },
-    buckets: { array: { object: { bucket: 'string', k_b: 'number', s_b: 'number' } } },
+    buckets: { array: SA_CVA_BUCKET },
   } } },
   k_delta: 'number',
   k_vega: 'number',

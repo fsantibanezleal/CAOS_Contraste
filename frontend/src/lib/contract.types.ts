@@ -365,6 +365,8 @@ export const RUNG_OUTPUTS = {
   reliability_raw: { nullable: RELIABILITY },
   brier: num,
   brier_raw: nNum,
+  // K-5 (BL-119): the logistic recalibration of the held-out outcome on the logit of the rung's PD
+  calibration_slope: { object: { slope: nNum, slope_se: nNum, intercept: nNum, intercept_se: nNum, n: 'integer', reason: { nullable: 'text' } } },
 } satisfies Record<keyof RungOutputs, Kind>;
 
 export const C01_IRB = {
@@ -1183,7 +1185,7 @@ export const MODELS_C22 = {
             rule: 'string',
             null_generator: 'string',
             alternative_generator: 'string',
-            pipeline: { nullable: 'string' },
+            pipeline: nStr,
             test_kwargs: 'json',
             engine_n_rep: 'integer',
             engine_power_n_rep: nInt,
@@ -1487,7 +1489,22 @@ const C04_BOUNDS_DESIGN = {
       array: { object: { id: 'string', coverage: { array: C04_RATE }, mean_width: nNums, relative_bias: nNums } satisfies Record<keyof C04BoundsTreatment, Kind> },
     },
     anchored_k: { object: { median: nNums, q05: nNums, q95: nNums, share_infinite: nums } },
+    // K-4 (BL-119): the transition-matrix estimators of ladder row M-9 as treatments of the same design
+    transition_estimators: {
+      array: {
+        object: {
+          id: 'string',
+          interval: nStr,
+          coverage: { nullable: { array: C04_RATE } },
+          mean_width: { nullable: nNums },
+          relative_bias: nNums,
+          undefined: { array: 'integer' },
+          reason: { nullable: 'text' },
+        } satisfies Record<keyof components['schemas']['c04TransitionEstimator'], Kind>,
+      },
+    },
   } satisfies Record<keyof C04BoundsDesign, Kind>,
+  optional: ['transition_estimators'],
 } as const;
 const C04_WITHDRAWAL_BOUNDS = {
   object: { level: num, truth: nNums, designs: { array: C04_BOUNDS_DESIGN } } satisfies Record<keyof C04WithdrawalBounds, Kind>,
@@ -1933,7 +1950,7 @@ const GOV_INV_ATTR: Record<string, Kind> = { "value": 'json', "status": 'string'
 const GOV_INV_ATTRIBUTES: Record<string, Kind> = { ...Object.fromEntries(ATTRIBUTE_IDS.map((id) => [id, { object: GOV_INV_ATTR }])) };
 const GOV_INV_VARIANT: Record<string, Kind> = { "variant_id": 'string', "basis": 'string' };
 const GOV_TAG: Kind = 'string';
-const GOV_INV_COMPONENT: Record<string, Kind> = { "key": 'string', "model_id": 'string', "role": 'string', "role_tag": GOV_TAG, "role_basis": 'string', "family": { nullable: 'string' }, "rung": { nullable: 'string' }, "title": { nullable: 'text' } };
+const GOV_INV_COMPONENT: Record<string, Kind> = { "key": 'string', "model_id": 'string', "role": 'string', "role_tag": GOV_TAG, "role_basis": 'string', "family": nStr, "rung": { nullable: 'string' }, "title": { nullable: 'text' } };
 const GOV_INV_SCOPE_ANSWERS: Record<string, Kind> = { "applies_theory": 'boolean', "output_is_estimate": 'boolean', "deterministic": 'boolean', "generative_or_agentic": 'boolean' };
 const GOV_INV_SCOPE_PROFILE: Record<string, Kind> = { "profile": 'string', "in_scope": 'boolean', "rationale": 'text' };
 const GOV_INV_SCOPE: Record<string, Kind> = { "answers": { object: GOV_INV_SCOPE_ANSWERS }, "profiles": { array: { object: GOV_INV_SCOPE_PROFILE } }, "basis": 'string' };
@@ -1956,15 +1973,15 @@ const GOV_INV_MAP: Record<string, Kind> = { "generation": 'integer', "x": 'numbe
 const GOV_INV_ENTRY: Record<string, Kind> = { "key": 'string', "case_id": 'string', "fit_id": 'string', "title": 'text', "attributes": { object: GOV_INV_ATTRIBUTES }, "variants": { array: { object: GOV_INV_VARIANT } }, "components": { array: { object: GOV_INV_COMPONENT } }, "scope": { object: GOV_INV_SCOPE }, "tier_block": { object: GOV_INV_TIER }, "lifecycle": { object: GOV_INV_LIFECYCLE }, "schedule": { object: GOV_INV_SCHEDULE }, "graph": { object: GOV_INV_GRAPH }, "map": { object: GOV_INV_MAP } };
 const GOV_INV_EDGE: Record<string, Kind> = { "upstream": 'string', "downstream": 'string', "kind": 'string', "stated_source": 'string' };
 const GOV_INV_RELATED: Record<string, Kind> = { "a": 'string', "b": 'string', "kind": 'string', "source": 'string' };
-const GOV_INV_EXCLUDED: Record<string, Kind> = { "case_id": 'string', "variant_id": { nullable: 'string' }, "reason": 'text' };
+const GOV_INV_EXCLUDED: Record<string, Kind> = { "case_id": 'string', "variant_id": nStr, "reason": 'text' };
 const GOV_INV_ATTR_COUNT: Record<string, Kind> = { "present": 'integer', "derivable": 'integer', "convention": 'integer', "not_applicable": 'integer', "missing": 'integer' };
 const GOV_INV_COMPLETENESS: Record<string, Kind> = { "entries": 'integer', "attributes": { object: { ...Object.fromEntries(ATTRIBUTE_IDS.map((id) => [id, { object: GOV_INV_ATTR_COUNT }])) } } };
 const GOV_INV_TIER_COUNTS: Record<string, Kind> = { "reading": 'string', "counts": { array: 'integer' } };
 const GOV_SEVERITY: Kind = 'string';
 const GOV_ECB_F: Kind = 'string';
 const GOV_GOV_FINDING: Record<string, Kind> = { "id": 'string', "severity": GOV_SEVERITY, "ecb_f": GOV_ECB_F, "status": 'string', "title": 'text', "description": 'text', "basis": 'string' };
-const GOV_FND_CONVENTIONS: Record<string, Kind> = { "deadline_days": { object: { "label": 'string', "basis": 'string', "rows": { array: { object: { "severity": GOV_SEVERITY, "days": { array: 'integer' } } } } } }, "severity_scale": { object: { "label": 'string', "basis": 'string', "rows": { array: { object: { "severity": GOV_SEVERITY, "ecb_f": GOV_ECB_F } } } } }, "status_map": { object: { "label": 'string', "basis": 'string', "rows": { array: { object: { "product": 'string', "register": 'string' } } } } } };
-const GOV_FND_ANCHOR: Record<string, Kind> = { "metric": 'string', "test_id": 'string', "model_id": 'string', "segment": { nullable: 'string' }, "value": 'number', "unit": 'string', "basis": 'string' };
+const GOV_FND_CONVENTIONS: Record<string, Kind> = { "deadline_days": { object: { "label": 'string', "basis": 'string', "rows": { array: { object: { "severity": GOV_SEVERITY, "days": { array: 'integer' } } } } } }, "severity_scale": { object: { "label": 'string', "basis": 'string', "rows": { array: { object: { "severity": GOV_SEVERITY, "ecb_f": GOV_ECB_F } } } } }, "status_map": { object: { "label": 'string', "basis": 'string', "rows": { array: { object: { "product": 'string', "register": 'string' } } } } }, "watch_rows": { object: { "label": 'string', "text": 'text' } } };
+const GOV_FND_ANCHOR: Record<string, Kind> = { "metric": 'string', "test_id": 'string', "model_id": 'string', "segment": nStr, "value": 'number', "unit": 'string', "basis": 'string' };
 const GOV_FND_RISK: Record<string, Kind> = { "approver": 'string', "approver_reason": 'text', "expiry": { nullable: 'json' }, "expiry_reason": 'text' };
 const GOV_FND_ROW: Record<string, Kind> = { "key": 'string', "case_id": 'string', "variant_id": 'string', "id": 'string', "entry_key": 'string', "title": 'text', "severity": GOV_SEVERITY, "ecb_f": GOV_ECB_F, "product_status": 'string', "status": 'string', "evidence": { array: 'string' }, "anchor": { nullable: { object: GOV_FND_ANCHOR } }, "anchor_reason": { nullable: 'text' }, "rwea_share": { nullable: 'number' }, "rwea_share_reason": { nullable: 'text' }, "owner_role": 'string', "tier": GOV_TIER, "raised": GOV_DATE, "deadline_days": 'integer', "due": GOV_DATE, "ageing_days": 'integer', "overdue": 'boolean', "remediation": { nullable: 'text' }, "remediation_reason": { nullable: 'text' }, "risk_acceptance": { nullable: { object: GOV_FND_RISK } } };
 const GOV_FND_BY_SEVERITY: Record<string, Kind> = { "S1": 'integer', "S2": 'integer', "S3": 'integer', "S4": 'integer' };
@@ -1973,8 +1990,8 @@ const GOV_FND_CASE_COUNT: Record<string, Kind> = { "case_id": 'string', "total":
 const GOV_FND_COUNTS: Record<string, Kind> = { "total": 'integer', "by_severity": { object: GOV_FND_BY_SEVERITY }, "by_status": { object: GOV_FND_BY_STATUS }, "overdue": 'integer', "by_case": { array: { object: GOV_FND_CASE_COUNT } } };
 const GOV_REP_COUNTS: Record<string, Kind> = { "green": 'integer', "amber": 'integer', "red": 'integer', "not_evaluated": 'integer', "error": 'integer' };
 const GOV_REP_INPUT: Record<string, Kind> = { "ref": 'string', "kind": 'string' };
-const GOV_REP_POLICY: Record<string, Kind> = { "label": 'string', "kind": { nullable: 'string' }, "kind_reason": { nullable: 'string' }, "direction": { nullable: 'string' }, "direction_reason": { nullable: 'string' }, "alpha_amber": { nullable: 'number' }, "alpha_red": { nullable: 'number' }, "parameters": { map: { anyOf: ['number', 'string'] } }, "version": { nullable: 'string' }, "source": 'string', "reason": { nullable: 'string' } };
-const GOV_REP_OUTCOME_ROW: Record<string, Kind> = { "test_id": 'string', "model_id": { nullable: 'string' }, "segment": { nullable: 'string' }, "family": 'string', "statistic": { nullable: 'number' }, "p_value": { nullable: 'number' }, "metric": { nullable: 'number' }, "light": 'string', "h0": 'string', "reference": 'string', "policy": { object: GOV_REP_POLICY } };
+const GOV_REP_POLICY: Record<string, Kind> = { "label": 'string', "kind": nStr, "kind_reason": { nullable: 'string' }, "direction": { nullable: 'string' }, "direction_reason": { nullable: 'string' }, "alpha_amber": { nullable: 'number' }, "alpha_red": { nullable: 'number' }, "parameters": { map: { anyOf: ['number', 'string'] } }, "version": { nullable: 'string' }, "source": 'string', "reason": { nullable: 'string' } };
+const GOV_REP_OUTCOME_ROW: Record<string, Kind> = { "test_id": 'string', "model_id": nStr, "segment": { nullable: 'string' }, "family": 'string', "statistic": { nullable: 'number' }, "p_value": { nullable: 'number' }, "metric": { nullable: 'number' }, "light": 'string', "h0": 'string', "reference": 'string', "policy": { object: GOV_REP_POLICY } };
 const GOV_REP_BLOCK: Kind = { anyOf: [{ object: { "kind": 'string', "text": 'text' } }, { object: { "kind": 'string', "items": { array: 'text' } } }, { object: { "kind": 'string', "caption": 'text', "columns": { array: 'text' }, "rows": { array: { array: { nullable: { anyOf: ['string', 'number', 'boolean'] } } } } } }, { object: { "kind": 'string', "variant_id": 'string', "rows": { array: { object: GOV_REP_OUTCOME_ROW } } } }] };
 const GOV_REP_MISSING: Record<string, Kind> = { "element": 'text', "reason": 'text' };
 /** Sections 2 to 10 and 12 share one shape; 1 adds the opinion level and 11 the opinion. */
@@ -2012,7 +2029,7 @@ export const GOVERNANCE_FINDINGS = {
   "as_of": GOV_DATE,
   "as_of_basis": { object: GOV_AS_OF_BASIS },
   "provenance": { object: GOV_PROVENANCE },
-  "conventions": { object: GOV_FND_CONVENTIONS },
+  "conventions": { object: GOV_FND_CONVENTIONS, optional: ['watch_rows'] },
   "rows": { array: { object: GOV_FND_ROW } },
   "counts": { object: GOV_FND_COUNTS },
 } satisfies Record<keyof components['schemas']['governance-governance-findings'], Kind>;

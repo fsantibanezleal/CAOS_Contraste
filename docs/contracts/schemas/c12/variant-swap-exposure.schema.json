@@ -1776,50 +1776,55 @@
         }
       },
       "description": "The capital K of one risk class and kind with its buckets (MAR50.53), or the statement that the book has no such risk with the reason; a risk class the book lacks never carries a number.",
-      "oneOf": [
-        {
-          "properties": {
-            "status": {
-              "const": "computed"
-            },
-            "k": {
-              "type": "number",
-              "minimum": 0
-            },
-            "reason": {
-              "type": "null"
-            },
-            "buckets": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/c12SaCvaBucket"
-              },
-              "minItems": 1
-            }
-          }
-        },
-        {
-          "properties": {
-            "status": {
-              "const": "not-applicable"
-            },
-            "k": {
-              "type": "null"
-            },
-            "reason": {
-              "$ref": "#/$defs/c12Label"
-            },
-            "buckets": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/c12SaCvaBucket"
-              },
-              "minItems": 0,
-              "maxItems": 0
-            }
+      "if": {
+        "properties": {
+          "status": {
+            "const": "computed"
           }
         }
-      ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "computed"
+          },
+          "k": {
+            "type": "number",
+            "minimum": 0
+          },
+          "reason": {
+            "type": "null"
+          },
+          "buckets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/c12SaCvaBucket"
+            },
+            "minItems": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "status": {
+            "const": "not-applicable"
+          },
+          "k": {
+            "type": "null"
+          },
+          "reason": {
+            "$ref": "#/$defs/c12Label"
+          },
+          "buckets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/c12SaCvaBucket"
+            },
+            "minItems": 0,
+            "maxItems": 0
+          }
+        }
+      }
     },
     "c12SaCvaApproval": {
       "type": "object",
