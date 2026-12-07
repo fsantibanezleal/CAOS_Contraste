@@ -1073,7 +1073,248 @@ def unit_c10() -> None:
         f"{src}/*.json outputs.rungs[*].distribution.exceedance (most null entries of one list)")
 
 
-UNITS = [unit_c18, unit_c11, unit_c12, unit_c01, unit_c04, unit_c06, unit_c10]
+# ================================================================ the benchmark document (section 19) and the cases behind its cells
+
+
+def unit_bench() -> None:
+    """Section 19: the readings of the methods-compared subsection that release 1.03.000 changes (Q1, Q4, Q5, Q6, Q10, Q15, Q16)
+    and the case documents that now hold the cells of Q9, Q10, Q11 (reverse stress, planted histories, corrections, situation cut)."""
+    bm = D("benchmark/methods-compared.json")
+    Q = {q["id"]: q for q in bm["questions"]}
+    srcb = "data/derived/benchmark/methods-compared.json"
+
+    def cellv(r: dict, m: str, c: str):
+        return next((x["value"] for x in r["cells"] if x["metric"] == m and x["column"] == c), None)
+
+    def vals(r: dict, m: str) -> dict:
+        return {x["column"]: x["value"] for x in r["cells"] if x["metric"] == m}
+
+    # ---- Q1: the rules and the wrapped rules in the six windows
+    q1 = Q["Q1"]
+    rules = [r for r in q1["rows"] if r["standing"] != "reference"]
+    unw = [r for r in rules if r["standing"] != "proposed"]
+    wr = [r for r in rules if r["standing"] == "proposed"]
+    ex = next(r for r in q1["rows"] if r["standing"] == "reference")
+    cols1 = q1["metrics"][0]["columns"]
+    mac("BmOneUnw", str(len(unw)), f"{srcb} Q1 rows (standing established or recent)")
+    mac("BmOneWr", str(len(wr)), f"{srcb} Q1 rows (standing proposed)")
+    names = {"calm-2004-06": "Calm", "equity-2007-09": "EqA", "equity-2020": "EqB", "rates-2022": "Rates", "fx-2008": "Fx", "mixed-2023": "Mixed"}
+    for c in cols1:
+        n = names[c]
+        eu = [cellv(r, "exceed_1", c) for r in unw]
+        ew = [cellv(r, "exceed_1", c) for r in wr]
+        ku = [cellv(r, "kupiec_1", c) for r in unw]
+        kw = [cellv(r, "kupiec_1", c) for r in wr]
+        mac(f"BmOneRejUnw{n}", str(sum(1 for v in ku if v is not None and v < 0.05)), f"{srcb} Q1 kupiec_1/{c} (p below 0.05, rules of the ladder)")
+        mac(f"BmOneRejWr{n}", str(sum(1 for v in kw if v is not None and v < 0.05)), f"{srcb} Q1 kupiec_1/{c} (p below 0.05, wrapped rules)")
+        if c == "equity-2007-09":
+            mac("BmOneEqExp", f(cellv(ex, "expected_1", c), 2), f"{srcb} Q1 expected_1/{c}")
+            mac("BmOneEqUnwMin", str(min(eu)), f"{srcb} Q1 exceed_1/{c} (minimum over the rules of the ladder)")
+            mac("BmOneEqWrMin", str(min(ew)), f"{srcb} Q1 exceed_1/{c} (minimum over the wrapped rules)")
+            mac("BmOneEqWrMax", str(max(ew)), f"{srcb} Q1 exceed_1/{c} (maximum over the wrapped rules)")
+            assert min(eu) > cellv(ex, "expected_1", c)
+
+    # ---- Q4: the estimators of the transition matrix beside the interval estimators, on the withdrawals document
+    q4 = Q["Q4"]
+    r4 = {r["id"]: r for r in q4["rows"]}
+    dcols = q4["metrics"][0]["columns"]
+    wd = {s["column"]: s["best"] for s in q4["standings"] if s["metric"] == "width"}
+    assert all(v == ["duration"] for v in wd.values()), wd
+    cov = vals(r4["duration"], "coverage")
+    assert len(cov) == 4 and all(v is not None for v in cov.values())
+    for key, c in zip(("A", "B", "C", "D"), dcols):
+        mac(f"BmFourDurCov{key}", pct(cov[c], 0), f"{srcb} Q4 coverage/{c} of the duration estimator")
+        mac(f"BmFourAncBias{key}", signed(vals(r4["anchored"], "bias")[c], 3), f"{srcb} Q4 bias/{c} of the anchored interval")
+        mac(f"BmFourJltBias{key}", signed(vals(r4["jlt"], "bias")[c], 3), f"{srcb} Q4 bias/{c} of the Jarrow, Lando and Turnbull approximation")
+    nulls = [k for k in ("diagonal", "em", "jlt", "weighted") if all(v is None for v in vals(r4[k], "coverage").values())]
+    assert nulls == ["diagonal", "em", "jlt", "weighted"]
+    mac("BmFourNoInterval", str(len(nulls)), f"{srcb} Q4 coverage (the estimators of the matrix with no interval)")
+    bb = {s["column"]: s["best"] for s in q4["standings"] if s["metric"] == "bias"}
+    assert bb[dcols[2]] == ["jlt"] and bb[dcols[0]] == ["anchored"]
+    mac("BmFourBiasBestAnc", str(sum(1 for v in bb.values() if v == ["anchored"])), f"{srcb} Q4 standings bias (columns where the anchored interval is nearest zero)")
+    mac("BmFourRows", str(len(q4["rows"])), f"{srcb} Q4 rows")
+
+    # ---- Q5: the calibration slope
+    q5 = Q["Q5"]
+    sl = {s["metric"]: s for s in q5["standings"]}
+    r5 = {r["id"]: r for r in q5["rows"]}
+    lad = [r for r in q5["rows"] if r["standing"] in ("established", "recent")]
+    twv = [v for r in lad for v in [cellv(r, "tw_slope", "holdout")] if v is not None]
+    dev = {r["id"]: cellv(r, "de_slope", "german-twin") for r in lad if cellv(r, "de_slope", "german-twin") is not None}
+    assert sl["tw_slope"]["best"] == ["P2b-pltr"] and sl["de_slope"]["best"] == ["P1-scorecard"]
+    mac("BmFiveTwBest", f(sl["tw_slope"]["value"], 3), f"{srcb} Q5 standings tw_slope")
+    mac("BmFiveTwMin", f(min(twv), 3), f"{srcb} Q5 tw_slope (minimum over the rungs)")
+    mac("BmFiveTwMax", f(max(twv), 3), f"{srcb} Q5 tw_slope (maximum over the rungs)")
+    mac("BmFiveDeBest", f(sl["de_slope"]["value"], 3), f"{srcb} Q5 standings de_slope")
+    deg = {k: v for k, v in dev.items() if v < 0.5}
+    assert set(deg) == {"P3-ebm", "P4-lightgbm", "P5-tabpfn"}, deg
+    mac("BmFiveDeLow", str(len(deg)), f"{srcb} Q5 de_slope (rungs with a slope below one half)")
+    mac("BmFiveDeLowMin", f(min(deg.values()), 3), f"{srcb} Q5 de_slope (lowest)")
+    mac("BmFiveDeLowMax", f(max(deg.values()), 3), f"{srcb} Q5 de_slope (highest of the three)")
+    mac("BmFiveDeLinMin", f(min(v for k, v in dev.items() if k not in deg), 3), f"{srcb} Q5 de_slope (lowest of the other rungs)")
+    mac("BmFiveDeLinMax", f(max(v for k, v in dev.items() if k not in deg), 3), f"{srcb} Q5 de_slope (highest of the other rungs)")
+
+    # ---- Q6: the decile gap
+    q6 = Q["Q6"]
+    r6 = {r["id"]: r for r in q6["rows"]}
+    dcol = q6["metrics"][0]["columns"]
+    bestd = {s["column"]: s["best"][0] for s in q6["standings"] if s["metric"] == "dec_aj"}
+    nd = sum(1 for v in bestd.values() if v == "L1-dth")
+    npc = sum(1 for v in bestd.values() if v == "L3-pch")
+    assert nd + npc == len(dcol)
+    mac("BmSixDecDth", str(nd), f"{srcb} Q6 standings dec_aj (dates led by the discrete-time hazard)")
+    mac("BmSixDecPch", str(npc), f"{srcb} Q6 standings dec_aj (dates led by the neural survival network)")
+    worst = [c for c in dcol if max(r6, key=lambda k: cellv(r6[k], "dec_aj", c)) == "L1-dth"]
+    assert worst == ["2010-12", "2020-06"], worst
+    ibs = {s_["column"]: s_["best"][0] for s_ in q6["standings"] if s_["metric"] == "ibs"}
+    assert all(ibs[c] == "L3-pch" for c in worst), ibs
+    mac("BmSixWorstN", str(len(worst)), f"{srcb} Q6 dec_aj (dates where the discrete-time hazard has the largest gap)")
+    mac("BmSixWorstA", f(cellv(r6["L1-dth"], "dec_aj", worst[0]), 3), f"{srcb} Q6 dec_aj/{worst[0]} of the discrete-time hazard")
+    mac("BmSixWorstB", f(cellv(r6["L1-dth"], "dec_aj", worst[1]), 3), f"{srcb} Q6 dec_aj/{worst[1]} of the discrete-time hazard")
+    mac("BmSixWorstDateA", worst[0], f"{srcb} Q6 reporting date")
+    mac("BmSixWorstDateB", worst[1], f"{srcb} Q6 reporting date")
+    mac("BmSixNDates", str(len(dcol)), f"{srcb} Q6 reporting dates")
+
+    # ---- Q10: the labelled run is a solved threshold
+    rs = D("C16/reverse-stress.json")["outputs"]["labelled_run"]
+    srcc = "data/derived/C16/reverse-stress.json outputs.labelled_run"
+    sv = rs["solved"]
+    assert sv["status"] == "solved" and rs["base_id"] == "fast-run"
+    mac("BmTenObs", pct(rs["observed_share"], 0), f"{srcc}.observed_share")
+    mac("BmTenHorizon", str(rs["event_horizon_days"]), f"{srcc}.event_horizon_days")
+    mac("BmTenMult", f(sv["multiplier"], 2), f"{srcc}.solved.multiplier")
+    mac("BmTenModelled", pct(rs["modelled_share_at_base"], 1), f"{srcc}.modelled_share_at_base")
+    mac("BmTenCap", f(rs["max_multiplier"], 2), f"{srcc}.max_multiplier")
+    mac("BmTenSurvMult", f(rs["survival_threshold"]["multiplier"], 2), f"{srcc}.survival_threshold.multiplier")
+    mac("BmTenRatio", f(rs["ratio_to_survival_threshold"], 2), f"{srcc}.ratio_to_survival_threshold")
+    mac("BmTenSurvDay", str(sv["survival_at_multiplier"]["day"]), f"{srcc}.solved.survival_at_multiplier.day")
+    mac("BmTenSurvHor", str(sv["survival_at_multiplier"]["horizon_days"]), f"{srcc}.solved.survival_at_multiplier.horizon_days")
+    mac("BmTenRoundTrip", sci(abs(sv["round_trip_error"]), 1), f"{srcc}.solved.round_trip_error (absolute)")
+    mac("BmTenShareAt", f(sv["share_at_multiplier"], 4), f"{srcc}.solved.share_at_multiplier")
+
+    # ---- Q9: the planted histories of C14
+    ph = D("C14/planted-histories.json")["outputs"]
+    dz = ph["design"]
+    srcp = "data/derived/C14/planted-histories.json outputs"
+    mac("BmNinePerArm", thou(dz["histories_per_arm"], 0), f"{srcp}.design.histories_per_arm")
+    mac("BmNineQuarters", str(dz["quarters"]), f"{srcp}.design.quarters")
+    mac("BmNineCalib", thou(dz["calibration_histories"], 0), f"{srcp}.design.calibration_histories")
+    mac("BmNineBlocks", str(dz["blocks"]), f"{srcp}.design.blocks")
+    mac("BmNineCells", str(len(ph["cells"])), f"{srcp}.cells")
+    mac("BmNineRules", str(len(ph["rules"])), f"{srcp}.rules")
+    mac("BmNineAlpha", f(dz["alpha"], 2), f"{srcp}.design.alpha")
+    mac("BmNinePersist", f(dz["breach_persistence"], 1), f"{srcp}.design.breach_persistence")
+
+    # ---- Q11: the corrections of C20 and the situation cut of C21
+    co = D("C20/corrections.json")["outputs"]
+    sc = D("C21/situation-cut.json")["outputs"]
+    srcq = "data/derived/C20/corrections.json outputs"
+    mac("BmElevCovReps", thou(co["coverage"]["design"]["replications"], 0), f"{srcq}.coverage.design.replications")
+    mac("BmElevCovCells", str(len(co["coverage"]["cells"])), f"{srcq}.coverage.cells")
+    mac("BmElevCovRatios", str(len(co["coverage"]["design"]["size_ratios"])), f"{srcq}.coverage.design.size_ratios")
+    mac("BmElevShiftReps", str(co["shift"]["design"]["replications"]), f"{srcq}.shift.design.replications")
+    mac("BmElevShiftCells", str(len(co["shift"]["cells"])), f"{srcq}.shift.cells")
+    mac("BmElevPerm", str(co["shift"]["design"]["permutation_draws"]), f"{srcq}.shift.design.permutation_draws")
+    sdz = sc["design"]
+    mac("BmElevSitReps", thou(sdz["replications_no_gap"], 0), "data/derived/C21/situation-cut.json outputs.design.replications_no_gap")
+    mac("BmElevSitRepsGap", str(sdz["replications_gap"]), "data/derived/C21/situation-cut.json outputs.design.replications_gap")
+    mac("BmElevSitNeigh", str(sdz["neighbours"]), "data/derived/C21/situation-cut.json outputs.design.neighbours")
+    mac("BmElevSitCuts", str(len(sdz["cuts"])), "data/derived/C21/situation-cut.json outputs.design.cuts")
+
+    # ---- Q15: the satellites back-cast
+    q15 = Q["Q15"]
+    uniq: dict[str, str] = {}
+    for s in q15["standings"]:
+        if s["metric"] == "rmse":
+            uniq[s["column"]] = s["best"][0]
+    listed = sum(1 for s in q15["standings"] if s["metric"] == "rmse")
+    mac("BmFifteenListed", str(listed), f"{srcb} Q15 standings rmse (columns listed, a column of the generator repeated)")
+    mac("BmFifteenCols", str(len(uniq)), f"{srcb} Q15 standings rmse (distinct columns)")
+    for key, rid in (("Ols", "ols"), ("Bvar", "bvar"), ("Var", "var")):
+        mac(f"BmFifteen{key}", str(sum(1 for v in uniq.values() if v == rid)), f"{srcb} Q15 standings rmse (distinct columns led by {rid})")
+    r15 = {r["id"]: r for r in q15["rows"]}
+    assert uniq["gfc-c"] == "ols" and uniq["pan-c"] == "var"
+    mac("BmFifteenGfcOls", f(cellv(r15["ols"], "rmse", "gfc-c"), 3), f"{srcb} Q15 rmse/gfc-c of the linear satellites")
+    mac("BmFifteenGfcBvar", f(cellv(r15["bvar"], "rmse", "gfc-c"), 3), f"{srcb} Q15 rmse/gfc-c of the Minnesota BVAR")
+    mac("BmFifteenPanOls", f(cellv(r15["ols"], "rmse", "pan-c"), 3), f"{srcb} Q15 rmse/pan-c of the linear satellites")
+    mac("BmFifteenPanBvar", f(cellv(r15["bvar"], "rmse", "pan-c"), 3), f"{srcb} Q15 rmse/pan-c of the Minnesota BVAR")
+    mac("BmFifteenPanVar", f(cellv(r15["var"], "rmse", "pan-c"), 3), f"{srcb} Q15 rmse/pan-c of the conditional-forecast VAR")
+    gar = next(r for r in q15["rows"] if r["id"] not in ("ols", "bvar", "var"))
+    mac("BmFifteenPinGfc", f(cellv(gar, "pinball", "gar-gfc"), 2), f"{srcb} Q15 pinball/gar-gfc")
+    mac("BmFifteenPinPan", f(cellv(gar, "pinball", "gar-pan"), 2), f"{srcb} Q15 pinball/gar-pan")
+    assert cellv(gar, "pinball", "gar-gfc") < 1 < cellv(gar, "pinball", "gar-pan")
+
+    # ---- Q16: the conversion factor on lines of known truth
+    q16 = Q["Q16"]
+    r16 = q16["rows"]
+    mac("BmSixteenRows", str(len(r16)), f"{srcb} Q16 rows (design, treatment and estimator)")
+    mac("BmSixteenLevels", str(len(q16["metrics"][0]["columns"])), f"{srcb} Q16 columns (levels of the drawing rate)")
+    bbest = [s["best"] for s in q16["standings"] if s["metric"] == "bias"]
+    assert all(b == ["fixed-horizon-none-mean"] for b in bbest)
+    mac("BmSixteenBiasBest", str(len(bbest)), f"{srcb} Q16 standings bias (levels led by the fixed horizon design without treatment, mean of the ratios)")
+    ebest = [s["best"][0] for s in q16["standings"] if s["metric"] == "rmse"]
+    mac("BmSixteenRmseNone", str(ebest.count("fixed-horizon-none-mean")), f"{srcb} Q16 standings rmse (levels led by the same rule)")
+    mac("BmSixteenRmseBounded", str(ebest.count("fixed-horizon-bounded-scale-mean")), f"{srcb} Q16 standings rmse (levels led by the bounded scale rule)")
+    assert set(ebest) == {"fixed-horizon-none-mean", "fixed-horizon-bounded-scale-mean"}
+    by = {}
+    for des in ("cohort", "fixed-horizon", "variable-horizon"):
+        rs_ = [r for r in r16 if r["id"].startswith(des)]
+        b = [v for r in rs_ for v in vals(r, "bias").values()]
+        e = [v for r in rs_ for v in vals(r, "rmse").values()]
+        k = {"cohort": "Cohort", "fixed-horizon": "Fixed", "variable-horizon": "Variable"}[des]
+        mac(f"BmSixteen{k}BiasMin", signed(min(b), 3), f"{srcb} Q16 bias (minimum over the combinations and levels of the {des} design)")
+        mac(f"BmSixteen{k}BiasMax", signed(max(b), 3), f"{srcb} Q16 bias (maximum over the combinations and levels of the {des} design)")
+        mac(f"BmSixteen{k}RmseMin", f(min(e), 3), f"{srcb} Q16 rmse (minimum over the combinations and levels of the {des} design)")
+        mac(f"BmSixteen{k}RmseMax", f(max(e), 3), f"{srcb} Q16 rmse (maximum over the combinations and levels of the {des} design)")
+        by[k] = (min(b), max(b))
+    assert by["Fixed"][1] < 0 and by["Cohort"][1] > 0 and by["Variable"][1] > 0
+    vn = next(r for r in r16 if r["id"] == "variable-horizon-none-mean")
+    mac("BmSixteenVarNoneMax", f(max(vals(vn, "bias").values()), 3), f"{srcb} Q16 bias of the variable horizon design, no treatment, mean of the ratios (maximum over the levels)")
+    assert max(vals(vn, "bias").values()) == by["Variable"][1]
+
+
+# ================================================================ the governance documents (section 19, test lights)
+
+
+def unit_gov() -> None:
+    """Section 19, test lights: what the validation reports name and how the findings register treats an amber row."""
+    root = HERE.parents[2]
+    gov = root / "data" / "derived" / "governance"
+    reps = sorted((gov / "reports").glob("*.json"))
+    n = len(reps)
+    named = 0
+    srcl = 0
+    counts = 0
+    amber = 0
+    for p in reps:
+        r = json.loads(p.read_text(encoding="utf-8"))
+        blob = p.read_text(encoding="utf-8")
+        if "the fit " in blob:
+            named += 1
+        if "Sources: " in blob:
+            srcl += 1
+        ms = next(s for s in r["sections"] if s["key"] == "model_description")
+        txt = ms["blocks"][0]["text"]["en"] if "text" in ms["blocks"][0] else ""
+        if re.search(r"\d+ model records? in the fit ", txt):
+            counts += 1
+        amber += r["test_counts"]["amber"]
+    assert n == named == srcl == counts, (n, named, srcl, counts)
+    fd = D("governance/findings.json")
+    wr = fd["conventions"]["watch_rows"]
+    assert "watch item" in wr["text"]["en"] and "opens no finding" in wr["text"]["en"], wr
+    assert wr["text"]["es"]
+    names = json.loads((root / "data-pipeline" / "pipeline" / "governance" / "names.json").read_text(encoding="utf-8"))
+    src = "data/derived/governance"
+    mac("GovReports", str(n), f"{src}/reports/*.json (count)")
+    mac("GovNamedFit", str(named), f"{src}/reports/*.json (reports whose text names the fit)")
+    mac("GovSourceLine", str(srcl), f"{src}/reports/*.json (reports with a Sources line)")
+    mac("GovCountSentence", str(counts), f"{src}/reports/*.json sections[model_description] (reports whose first sentence counts the model records of the fit)")
+    mac("GovFitNames", str(len(names["fits"])), "data-pipeline/pipeline/governance/names.json fits")
+    mac("GovAmber", thou(amber, 0), f"{src}/reports/*.json test_counts.amber (sum)")
+    mac("GovFindTotal", thou(fd["counts"]["total"], 0), f"{src}/findings.json counts.total")
+
+
+UNITS = [unit_c18, unit_c11, unit_c12, unit_c01, unit_c04, unit_c06, unit_c10, unit_bench, unit_gov]
 
 
 def main() -> None:
