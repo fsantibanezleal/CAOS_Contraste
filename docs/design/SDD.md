@@ -882,7 +882,7 @@ no claim is stated before its demonstration exists. Each claim is stated only as
   Beyond: toolkits ship the estimators and leave the reconciliation to the user; the persisted research (dossier 05) lists ORE and
   QuantLib as reference engines whose numbers Contraste must not claim as validated beyond the reconciliations actually run.
   Demonstrated by: `notebooks/en/03-ratings-and-calibration/11-the-reconciliations-against-printed-answers.ipynb` and
-  `notebooks/en/08-counterparty-and-regulatory-calculators/08-exposure-reconciled-to-a-reference-engine.ipynb`, with their
+  `notebooks/en/08-counterparty-and-regulatory-calculators/09-exposure-reconciled-to-a-reference-engine.ipynb`, with their
   Spanish counterparts.
   Outcome (the reconciliation manuscript, `manuscripts/reconciliation-against-reference-engines/`, sections 7 and 12; its six hypotheses
   quote this item and restate evidence committed before the experiments were designed, so they test whether committed claims reproduce
