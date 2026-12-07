@@ -99,12 +99,12 @@ describe('the C13 instrument', () => {
   });
 
   it('answers for C13 only, with the groups in the validator order and no more than six peers', () => {
-    expect(html(<Names />)).toContain('PLA|Desk back-test|Findings|Variants');
+    expect(html(<Names />)).toContain('PLA|Complement|Desk back-test|Findings|Variants');
     function Count() {
       const inst = useC13Instrument(data, () => undefined);
       return <p>{inst ? inst.groups.length + 2 : 0}</p>;
     }
-    expect(html(<Count />)).toContain('<p>5</p>');
+    expect(html(<Count />)).toContain('<p>6</p>');
     expect(html(<Other />)).toContain('null');
     expect(outputsOf(sel)?.kind).toBe('deficiency');
   });

@@ -52,9 +52,9 @@ describe('every row of sub-tabs holds at most six peers (ADR-0071 rule 5, gate G
     });
   }
 
-  it('the C04 agency keeps all its views: Markov tests sit with the model, the six PD views stay in Validation', () => {
+  it('the C04 agency keeps all its views: Markov tests and Correlation sit with the model, the six PD views stay in Validation', () => {
     const groups = peersOf('C04', 'sp', 'en');
-    expect(groups.model).toEqual(['Matrix', 'Generators', 'Mobility', 'Markov tests']);
+    expect(groups.model).toEqual(['Matrix', 'Generators', 'Mobility', 'Markov tests', 'Correlation']);
     expect(groups.validation).toEqual(['PD by grade', 'By year', 'Definitions', 'Lifetime', 'Anchored k', 'Semesters']);
   });
 

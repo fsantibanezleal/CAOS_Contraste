@@ -158,7 +158,7 @@ describe('E13-C13: the tests views of C13', () => {
     expect(row.text).not.toContain(formatNumber(0.7107, 'en', { decimals: 4 }));
   });
 
-  it('the groups of the instrument offer the sub-views: the PLA group a seventh, Tests, last; the Desk group two', () => {
+  it('the groups of the instrument offer the sub-views: the PLA group five with Tests last, the Complement group two, the Desk group two', () => {
     const labels = (groupIndex: number, lang: 'en' | 'es') => {
       setLang(lang);
       function G() {
@@ -167,11 +167,13 @@ describe('E13-C13: the tests views of C13', () => {
       }
       return [...html(<G />).matchAll(/role="tab"[^>]*>([^<]*)</g)].map((m) => m[1]);
     };
-    expect(labels(0, 'en')).toEqual(['Ranks', 'ECDFs', 'Zones', 'Detection', 'Complement', 'Lag ladder', 'Tests']);
+    // the Complement and the lag ladder moved to a group of their own so the PLA row holds five peers (ADR-0071 rule 5)
+    expect(labels(0, 'en')).toEqual(['Ranks', 'ECDFs', 'Zones', 'Detection', 'Tests']);
     expect(labels(0, 'es').at(-1)).toBe('Pruebas');
-    expect(labels(0, 'es').length).toBe(7);
-    expect(labels(1, 'en')).toEqual(['Back-test', 'Tests']);
-    expect(labels(1, 'es')).toEqual(['Prueba retrospectiva', 'Pruebas']);
+    expect(labels(0, 'es').length).toBe(5);
+    expect(labels(1, 'en')).toEqual(['Complement', 'Lag ladder']);
+    expect(labels(2, 'en')).toEqual(['Back-test', 'Tests']);
+    expect(labels(2, 'es')).toEqual(['Prueba retrospectiva', 'Pruebas']);
   });
 
   it('the shared table keeps its rows and its labels for every other case: no new prop, no new attribute', () => {

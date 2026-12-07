@@ -89,10 +89,19 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
         { id: 'ecdf', label: pick({ en: 'ECDFs', es: 'ECDF' }, lang), content: <EcdfView sel={sel} /> },
         { id: 'zones', label: pick({ en: 'Zones', es: 'Zonas' }, lang), content: <ZonesView sel={sel} /> },
         { id: 'detection', label: pick({ en: 'Detection', es: 'Detección' }, lang), content: <DetectionView sel={sel} /> },
-        // BS-13, beyond the state of the art: the complement beside the regulatory zone, and the lag ladder of the stale-volatility desk
+        { id: 'tests', label: pick({ en: 'Tests', es: 'Pruebas' }, lang), content: <PlaTestsView sel={sel} /> },
+      ]}
+    />
+  );
+  // BS-13: the complement beside the regulatory zone, and the lag ladder of the stale-volatility desk; a group of their own, so the PLA row holds
+  // five peers and not seven (ADR-0071 rule 5)
+  const complement = (
+    <SubTabs
+      key="c13-complement"
+      ariaLabel={pick({ en: 'Views of the complement to the zone', es: 'Vistas del complemento de la zona' }, lang)}
+      tabs={[
         { id: 'complement', label: pick({ en: 'Complement', es: 'Complemento' }, lang), content: <ComplementView sel={sel} /> },
         { id: 'lag-ladder', label: pick({ en: 'Lag ladder', es: 'Escalera de rezagos' }, lang), content: <LagLadderView sel={sel} /> },
-        { id: 'tests', label: pick({ en: 'Tests', es: 'Pruebas' }, lang), content: <PlaTestsView sel={sel} /> },
       ]}
     />
   );
@@ -111,6 +120,7 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
     rail: [levelSection, statisticSection],
     groups: [
       { id: 'pla', label: { en: 'PLA', es: 'PLA' }, lane: 'replay', provenance: prov, content: pla },
+      { id: 'complement', label: { en: 'Complement', es: 'Complemento' }, lane: 'replay', provenance: prov, content: complement },
       { id: 'desk', label: { en: 'Desk back-test', es: 'Prueba retrospectiva' }, lane: 'replay', provenance: prov, content: desk },
       { id: 'findings', label: { en: 'Findings', es: 'Hallazgos' }, lane: 'replay', provenance: prov, content: <C13FindingsView sel={sel} /> },
     ],

@@ -275,6 +275,8 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
         { id: 'mobility', label: { en: 'Mobility', es: 'Movilidad' }, content: <MobilityView sel={sel} /> },
         // the Markov tests check the matrix's own assumptions, so they sit with the matrix views (ADR-0071 rule 5: six peers at most in Validation)
         { id: 'tests', label: { en: 'Markov tests', es: 'Pruebas de Markov' }, content: <TestsView sel={sel} /> },
+        // the panel estimate of each grade's default correlation is a model of the agency's panel, so it sits with the model views too (ADR-0071 rule 5)
+        { id: 'correlation', label: { en: 'Correlation', es: 'Correlación' }, content: <PanelCorrelationView sel={sel} /> },
       ],
       { en: "Views of the agency's matrices", es: 'Vistas de las matrices de la agencia' },
       'model-agency',
@@ -284,7 +286,6 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
         { id: 'pd-by-grade', label: { en: 'PD by grade', es: 'PD por grado' }, content: <PdByGradeView sel={sel} /> },
         { id: 'by-year', label: { en: 'By year', es: 'Por año' }, content: <ByYearView sel={sel} /> },
         { id: 'definitions', label: { en: 'Definitions', es: 'Definiciones' }, content: <DefinitionsView sel={sel} /> },
-        { id: 'correlation', label: { en: 'Correlation', es: 'Correlación' }, content: <PanelCorrelationView sel={sel} /> },
         { id: 'lifetime', label: { en: 'Lifetime', es: 'Vida' }, content: <LifetimeView sel={sel} /> },
         ...(agency.outputs.withdrawal_bounds ? [{ id: 'anchored-k', label: { en: 'Anchored k', es: 'k anclada' }, content: <AnchoredKView sel={sel} /> }] : []),
         { id: 'semesters', label: { en: 'Semesters', es: 'Semestres' }, content: <SemestersView sel={sel} /> },
