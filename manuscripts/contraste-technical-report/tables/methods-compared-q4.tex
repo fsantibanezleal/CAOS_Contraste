@@ -2,7 +2,7 @@
 \subsubsection{PD under informative rating withdrawals}
 \label{sec:results-methods-compared-q4}
 
-This question is answered on case C04. One generator of known truth, fitted on a rating agency's pooled annual counts, with withdrawals that are informative: the odds of withdrawal before default are nine times those of staying (the grade-B PD is read). Every treatment is scored on the same 200 repetitions per design, against the true PD. The run ``Withdrawal generator, odds ratio nine'' reads as follows: 200 repetitions per design; the block of the same document that holds the outcome of the rule repeats the experiment with more repetitions; its random seed is 42. Table~\ref{tab:bm-q4-methods} lists the five methods the document compares, two long-established, one proposed in this work and two reference, with the section of this report that describes each. Tables~\ref{tab:bm-q4-1}, \ref{tab:bm-q4-2}, \ref{tab:bm-q4-3}, \ref{tab:bm-q4-4} give the values, one table for each group of metrics that share a run and a layout.
+This question is answered on case C04. One generator of known truth, fitted on a rating agency's pooled annual counts, with withdrawals that are informative: the odds of withdrawal before default are nine times those of staying (the grade-B PD is read). Every treatment is scored on the same 200 repetitions per design, against the true PD; the estimators of the transition matrix read the same observed paths and counts, withdrawals censored or removed. The run ``Withdrawal generator, odds ratio nine'' reads as follows: 200 repetitions per design; the interval of the duration estimator is a bootstrap on the first 100 of them (the first 20 of the ten-fold cohort); the block of the same document that holds the outcome of the rule repeats the experiment with more repetitions; its random seed is 42. Table~\ref{tab:bm-q4-methods} lists the ten methods the document compares, two long-established, five recent published, one proposed in this work and two reference, with the section of this report that describes each. Tables~\ref{tab:bm-q4-1}, \ref{tab:bm-q4-2}, \ref{tab:bm-q4-3}, \ref{tab:bm-q4-4} give the values, one table for each group of metrics that share a run and a layout.
 
 {\footnotesize\setlength{\tabcolsep}{3pt}
 % bm-table-methods Q4
@@ -12,6 +12,11 @@ This question is answered on case C04. One generator of known truth, fitted on a
 \toprule Method & Standing & Source & Section \\ \midrule \endhead
 Cohort estimator with the ratings that left the cohort removed & Long-established & -- & \ref{sec:m7} \\
 Cohort estimator with the ratings that left the cohort kept & Long-established & -- & \ref{sec:m7} \\
+Diagonal adjustment of the log series & Recent published & Israel, Rosenthal and Wei (2001)~\citep{ratings:israel2001} & \ref{sec:m9} \\
+Duration estimator of the generator from the observed paths, withdrawals censored & Recent published & Lando and Skodeberg (2002)~\citep{ratings:landoskodeberg2002} & \ref{sec:m9} \\
+EM generator of the annual counts & Recent published & Smith and dos Reis (2018) & \ref{sec:m9} \\
+Jarrow, Lando and Turnbull approximation of the generator & Recent published & Israel, Rosenthal and Wei (2001)~\citep{ratings:israel2001} & \ref{sec:m9} \\
+Weighted adjustment of the log series & Recent published & Israel, Rosenthal and Wei (2001)~\citep{ratings:israel2001} & \ref{sec:m9} \\
 Anchored tipping-point PD & Proposed in this work & -- & \ref{sec:bs14} \\
 Ratings that left the cohort, followed to their outcome & Reference & -- & -- \\
 Identified band (Manski) & Reference & Manski (1989)~\citep{proposed:manski1989} & -- \\
@@ -30,6 +35,12 @@ The document adds a note on one of these methods. Ratings that left the cohort, 
 \multicolumn{5}{l}{\emph{Long-established}} \\
 Cohort estimator with the ratings that left the cohort removed & 0.865 & 0.135 & 0.865 & 0.185 \\ % bm-row industry
 Cohort estimator with the ratings that left the cohort kept & 0.865 & 0.055 & 0.865 & 0.030 \\ % bm-row unfollowed
+\multicolumn{5}{l}{\emph{Recent published}} \\
+Diagonal adjustment of the log series & -- & -- & -- & -- \\ % bm-row diagonal
+Duration estimator of the generator from the observed paths, withdrawals censored & 0.760 & 0.020 & 0.760 & 0.000 \\ % bm-row duration
+EM generator of the annual counts & -- & -- & -- & -- \\ % bm-row em
+Jarrow, Lando and Turnbull approximation of the generator & -- & -- & -- & -- \\ % bm-row jlt
+Weighted adjustment of the log series & -- & -- & -- & -- \\ % bm-row weighted
 \multicolumn{5}{l}{\emph{Proposed in this work}} \\
 Anchored tipping-point PD & \textbf{1.000} & \textbf{1.000} & \textbf{1.000} & \textbf{1.000} \\ % bm-row anchored
 \multicolumn{5}{l}{\emph{Reference}} \\
@@ -39,6 +50,8 @@ Identified band (Manski) & \textbf{1.000} & \textbf{1.000} & \textbf{1.000} & \t
 \end{longtable}
 }
 
+A dash in Table~\ref{tab:bm-q4-1} is a cell the product does not compute, for the stated reason: the estimator is a point value: the engine states no interval for it, so no coverage or width is measured (Diagonal adjustment of the log series, EM generator of the annual counts, Jarrow, Lando and Turnbull approximation of the generator and Weighted adjustment of the log series).
+
 {\footnotesize\setlength{\tabcolsep}{3pt}
 % bm-table Q4 normal cols=width/first_year;width/pooled;width/capture70;width/first_year_x10
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedleft\arraybackslash}p{0.14\textwidth}>{\raggedleft\arraybackslash}p{0.14\textwidth}>{\raggedleft\arraybackslash}p{0.14\textwidth}>{\raggedleft\arraybackslash}p{0.14\textwidth}}
@@ -47,7 +60,13 @@ Identified band (Manski) & \textbf{1.000} & \textbf{1.000} & \textbf{1.000} & \t
 \toprule Method & First-year cohort & Five cohorts pooled & Second source counts 70 \% & Ten times the cohort \\ \midrule \endhead
 \multicolumn{5}{l}{\emph{Long-established}} \\
 Cohort estimator with the ratings that left the cohort removed & 0.010 & 0.0046 & 0.010 & 0.0033 \\ % bm-row industry
-Cohort estimator with the ratings that left the cohort kept & \textbf{0.0097} & \textbf{0.0044} & \textbf{0.0097} & \textbf{0.0031} \\ % bm-row unfollowed
+Cohort estimator with the ratings that left the cohort kept & 0.0097 & 0.0044 & 0.0097 & 0.0031 \\ % bm-row unfollowed
+\multicolumn{5}{l}{\emph{Recent published}} \\
+Diagonal adjustment of the log series & -- & -- & -- & -- \\ % bm-row diagonal
+Duration estimator of the generator from the observed paths, withdrawals censored & \textbf{0.0086} & \textbf{0.0038} & \textbf{0.0086} & \textbf{0.0028} \\ % bm-row duration
+EM generator of the annual counts & -- & -- & -- & -- \\ % bm-row em
+Jarrow, Lando and Turnbull approximation of the generator & -- & -- & -- & -- \\ % bm-row jlt
+Weighted adjustment of the log series & -- & -- & -- & -- \\ % bm-row weighted
 \multicolumn{5}{l}{\emph{Proposed in this work}} \\
 Anchored tipping-point PD & 0.022 & 0.010 & 0.017 & 0.0072 \\ % bm-row anchored
 \multicolumn{5}{l}{\emph{Reference}} \\
@@ -56,6 +75,8 @@ Identified band (Manski) & 0.081 & 0.072 & 0.081 & 0.066 \\ % bm-row identified
 \bottomrule
 \end{longtable}
 }
+
+A dash in Table~\ref{tab:bm-q4-2} is a cell the product does not compute, for the stated reason: the estimator is a point value: the engine states no interval for it, so no coverage or width is measured (Diagonal adjustment of the log series, EM generator of the annual counts, Jarrow, Lando and Turnbull approximation of the generator and Weighted adjustment of the log series).
 
 {\footnotesize\setlength{\tabcolsep}{3pt}
 % bm-table Q4 normal cols=bias/first_year;bias/pooled;bias/capture70;bias/first_year_x10
@@ -66,8 +87,14 @@ Identified band (Manski) & 0.081 & 0.072 & 0.081 & 0.066 \\ % bm-row identified
 \multicolumn{5}{l}{\emph{Long-established}} \\
 Cohort estimator with the ratings that left the cohort removed & $-$0.224 & $-$0.350 & $-$0.224 & $-$0.215 \\ % bm-row industry
 Cohort estimator with the ratings that left the cohort kept & $-$0.273 & $-$0.391 & $-$0.273 & $-$0.262 \\ % bm-row unfollowed
+\multicolumn{5}{l}{\emph{Recent published}} \\
+Diagonal adjustment of the log series & $-$0.224 & $-$0.350 & $-$0.224 & $-$0.215 \\ % bm-row diagonal
+Duration estimator of the generator from the observed paths, withdrawals censored & $-$0.229 & $-$0.369 & $-$0.229 & $-$0.221 \\ % bm-row duration
+EM generator of the annual counts & $-$0.225 & $-$0.350 & $-$0.225 & $-$0.215 \\ % bm-row em
+Jarrow, Lando and Turnbull approximation of the generator & $-$0.019 & $-$0.187 & \textbf{$-$0.019} & $-$0.0091 \\ % bm-row jlt
+Weighted adjustment of the log series & $-$0.227 & $-$0.351 & $-$0.227 & $-$0.216 \\ % bm-row weighted
 \multicolumn{5}{l}{\emph{Proposed in this work}} \\
-Anchored tipping-point PD & \textbf{0.0014} & \textbf{$-$0.159} & \textbf{$-$0.215} & \textbf{\ensuremath{7.0\times10^{-4}}} \\ % bm-row anchored
+Anchored tipping-point PD & \textbf{0.0014} & \textbf{$-$0.159} & $-$0.215 & \textbf{\ensuremath{7.0\times10^{-4}}} \\ % bm-row anchored
 \multicolumn{5}{l}{\emph{Reference}} \\
 Ratings that left the cohort, followed to their outcome & 0.0014 & $-$0.159 & 0.0014 & \ensuremath{7.0\times10^{-4}} \\ % bm-row followed
 Identified band (Manski) & $-$0.224 & $-$0.350 & $-$0.224 & $-$0.215 \\ % bm-row identified
@@ -87,8 +114,6 @@ Anchored tipping-point PD & yes & no & no \\ % bm-row anchored
 \end{longtable}
 }
 
-The document reads the tables of this question by the declared rule of each metric. Coverage of the true grade-B PD, 95 \% interval (higher is better): best in Anchored tipping-point PD 4 of 4, Identified band (Manski) 4 of 4; ties count for each method tied. Mean interval width (lower is better): best in Cohort estimator with the ratings that left the cohort kept 4 of 4. Relative bias of the point value (nearer 0 is better): best in Anchored tipping-point PD 4 of 4. Anchored tipping-point PD, proposed in this work, is best in 8 of 12 scored cells and not best in 4. A null cell is never ranked; each states why it is null.
-
-The document leaves out of this question Duration estimators of the transition matrix: The duration estimators are not run on the withdrawal generator, so there is no cell to compare; a later computation adds the treatment.
+The document reads the tables of this question by the declared rule of each metric. Coverage of the true grade-B PD, 95 \% interval (higher is better): best in Anchored tipping-point PD 4 of 4, Identified band (Manski) 4 of 4; ties count for each method tied. Mean interval width (lower is better): best in Duration estimator of the generator from the observed paths, withdrawals censored 4 of 4. Relative bias of the point value (nearer 0 is better): best in Anchored tipping-point PD 3 of 4, Jarrow, Lando and Turnbull approximation of the generator 1 of 4. Anchored tipping-point PD, proposed in this work, is best in 7 of 12 scored cells and not best in 5. A null cell is never ranked; each states why it is null.
 
 The committed outcome of the rule is refuted on both clauses: the anchored interval does not cover better than Manski's band, which covers as often with a wider interval, and the anchored parameter is not stable across years. The product's own manuscript on this method reports it~\citep{proposed:contraste-anchored}.
