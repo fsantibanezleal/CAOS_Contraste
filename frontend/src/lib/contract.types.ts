@@ -14,14 +14,14 @@ import { C10_FIT, C10_OUTPUTS_GRID, C10_OUTPUTS_LOAN_TYPE } from '../workbench/c
 import { C11_FIT, C11_OUTPUTS } from '../workbench/c11/descriptor';
 import { C12_FIT, C12_OUTPUTS } from '../workbench/c12/descriptor';
 import { C13_FIT, C13_OUTPUTS } from '../workbench/c13/descriptor';
-import { C14_FIT, C14_OUTPUTS } from '../workbench/c14/descriptor';
+import { C14_FIT, C14_OUTPUTS, C14_OUTPUTS_PLANTED } from '../workbench/c14/descriptor';
 import { C15_FIT, C15_OUTPUTS } from '../workbench/c15/descriptor';
 import { C16_FIT, C16_OUTPUTS, C16_OUTPUTS_REVERSE } from '../workbench/c16/descriptor';
 import { C17_FIT, C17_OUTPUTS } from '../workbench/c17/descriptor';
-import { C18_FIT, C18_OUTPUTS, C18_OUTPUTS_AGGREGATION, C18_OUTPUTS_REVERSE } from '../workbench/c18/descriptor';
+import { C18_FIT, C18_OUTPUTS, C18_OUTPUTS_AGGREGATION, C18_OUTPUTS_CHILE, C18_OUTPUTS_REVERSE } from '../workbench/c18/descriptor';
 import { C02_FIT, C02_OUTPUTS } from '../workbench/c02/descriptor';
-import { C20_FIT, C20_OUTPUTS, C20_OUTPUTS_LEAKAGE, C20_OUTPUTS_PERTURBATION, C20_OUTPUTS_SEEDS, C20_OUTPUTS_SHIFT } from '../workbench/c20/descriptor';
-import { C21_FIT, C21_OUTPUTS } from '../workbench/c21/descriptor';
+import { C20_FIT, C20_OUTPUTS, C20_OUTPUTS_CORRECTIONS, C20_OUTPUTS_LEAKAGE, C20_OUTPUTS_PERTURBATION, C20_OUTPUTS_SEEDS, C20_OUTPUTS_SHIFT } from '../workbench/c20/descriptor';
+import { C21_FIT, C21_OUTPUTS, C21_OUTPUTS_SITUATION } from '../workbench/c21/descriptor';
 
 /** Every reader-facing string is bilingual at the source. */
 export type Text = components['schemas']['common-text'];
@@ -1813,6 +1813,7 @@ export const VARIANT_C11 = { ...VARIANT, outputs: C11_OUTPUTS, tests: 'json' as 
 export const VARIANT_C12 = { ...VARIANT, outputs: C12_OUTPUTS, tests: 'json' as Kind } satisfies Record<keyof VariantArtifact, Kind>;
 export const VARIANT_C13 = { ...VARIANT, outputs: C13_OUTPUTS, tests: 'json' as Kind } satisfies Record<keyof VariantArtifact, Kind>;
 export const VARIANT_C14 = { ...VARIANT, outputs: C14_OUTPUTS, tests: 'json' as Kind } satisfies Record<keyof VariantArtifact, Kind>;
+export const VARIANT_C14_PLANTED = { ...VARIANT, outputs: C14_OUTPUTS_PLANTED, tests: 'json' as Kind } satisfies Record<keyof VariantArtifact, Kind>;
 export const VARIANT_C15 = { ...VARIANT, outputs: C15_OUTPUTS, tests: 'json' as Kind } satisfies Record<keyof VariantArtifact, Kind>;
 export const VARIANT_C16_SCENARIO = { ...VARIANT, outputs: C16_OUTPUTS, tests: 'json' as Kind } satisfies Record<keyof VariantArtifact, Kind>;
 export const VARIANT_C16_REVERSE = { ...VARIANT, outputs: C16_OUTPUTS_REVERSE, tests: 'json' as Kind } satisfies Record<keyof VariantArtifact, Kind>;
@@ -1821,6 +1822,7 @@ export const VARIANT_C17 = { ...VARIANT, outputs: C17_OUTPUTS, tests: 'json' as 
 export const VARIANT_C18_SCENARIO = { ...VARIANT, outputs: C18_OUTPUTS, tests: 'json' as Kind, provenance: { object: PROVENANCE } } satisfies Record<keyof VariantArtifact, Kind>;
 export const VARIANT_C18_AGGREGATION = { ...VARIANT, outputs: C18_OUTPUTS_AGGREGATION, tests: 'json' as Kind, provenance: { object: PROVENANCE } } satisfies Record<keyof VariantArtifact, Kind>;
 export const VARIANT_C18_REVERSE = { ...VARIANT, outputs: C18_OUTPUTS_REVERSE, tests: 'json' as Kind, provenance: { object: PROVENANCE } } satisfies Record<keyof VariantArtifact, Kind>;
+export const VARIANT_C18_CHILE = { ...VARIANT, outputs: C18_OUTPUTS_CHILE, tests: 'json' as Kind, provenance: { object: PROVENANCE } } satisfies Record<keyof VariantArtifact, Kind>;
 export const MODELS_C10 = { ...MODELS, fit: C10_FIT, provenance: { object: PROVENANCE } } satisfies Record<keyof ModelsArtifact, Kind>;
 export const MODELS_C11 = { ...MODELS, fit: C11_FIT } satisfies Record<keyof ModelsArtifact, Kind>;
 export const MODELS_C12 = { ...MODELS, fit: C12_FIT } satisfies Record<keyof ModelsArtifact, Kind>;
@@ -1836,7 +1838,9 @@ export const VARIANT_C20_SHIFT = { ...VARIANT, outputs: C20_OUTPUTS_SHIFT, tests
 export const VARIANT_C20_SEEDS = { ...VARIANT, outputs: C20_OUTPUTS_SEEDS, tests: 'json' as Kind } satisfies Record<keyof VariantArtifact, Kind>;
 export const VARIANT_C20_PERTURBATION = { ...VARIANT, outputs: C20_OUTPUTS_PERTURBATION, tests: 'json' as Kind } satisfies Record<keyof VariantArtifact, Kind>;
 export const VARIANT_C20_LEAKAGE = { ...VARIANT, outputs: C20_OUTPUTS_LEAKAGE, tests: 'json' as Kind } satisfies Record<keyof VariantArtifact, Kind>;
+export const VARIANT_C20_CORRECTIONS = { ...VARIANT, outputs: C20_OUTPUTS_CORRECTIONS, tests: 'json' as Kind } satisfies Record<keyof VariantArtifact, Kind>;
 export const VARIANT_C21 = { ...VARIANT, outputs: C21_OUTPUTS, tests: 'json' as Kind } satisfies Record<keyof VariantArtifact, Kind>;
+export const VARIANT_C21_SITUATION = { ...VARIANT, outputs: C21_OUTPUTS_SITUATION, tests: 'json' as Kind } satisfies Record<keyof VariantArtifact, Kind>;
 export const MODELS_C02 = { ...MODELS, fit: C02_FIT } satisfies Record<keyof ModelsArtifact, Kind>;
 export const MODELS_C20 = { ...MODELS, fit: C20_FIT } satisfies Record<keyof ModelsArtifact, Kind>;
 export const MODELS_C21 = { ...MODELS, fit: C21_FIT } satisfies Record<keyof ModelsArtifact, Kind>;
@@ -1864,6 +1868,7 @@ export function variantKind(doc: {
   | typeof VARIANT_C12
   | typeof VARIANT_C13
   | typeof VARIANT_C14
+  | typeof VARIANT_C14_PLANTED
   | typeof VARIANT_C15
   | typeof VARIANT_C16_SCENARIO
   | typeof VARIANT_C16_REVERSE
@@ -1871,16 +1876,19 @@ export function variantKind(doc: {
   | typeof VARIANT_C18_SCENARIO
   | typeof VARIANT_C18_AGGREGATION
   | typeof VARIANT_C18_REVERSE
+  | typeof VARIANT_C18_CHILE
   | typeof VARIANT_C02
   | typeof VARIANT_C20_SHOCK
   | typeof VARIANT_C20_SHIFT
   | typeof VARIANT_C20_SEEDS
   | typeof VARIANT_C20_PERTURBATION
   | typeof VARIANT_C20_LEAKAGE
+  | typeof VARIANT_C20_CORRECTIONS
   | typeof VARIANT_C21
+  | typeof VARIANT_C21_SITUATION
   | typeof VARIANT_C22 {
   const kind = doc.outputs?.kind;
-  if (doc.case_id === 'C18') return kind === 'aggregation' ? VARIANT_C18_AGGREGATION : kind === 'reverse' ? VARIANT_C18_REVERSE : VARIANT_C18_SCENARIO;
+  if (doc.case_id === 'C18') return kind === 'aggregation' ? VARIANT_C18_AGGREGATION : kind === 'reverse' ? VARIANT_C18_REVERSE : kind === 'chile' ? VARIANT_C18_CHILE : VARIANT_C18_SCENARIO;
   if (kind === 'agency') return VARIANT_C04_AGENCY;
   if (kind === 'generator') return VARIANT_C04_FAMILY;
   if (kind === 'published') return VARIANT_C04_PUBLISHED;
@@ -1895,6 +1903,7 @@ export function variantKind(doc: {
   if (kind === 'swap-exposure') return VARIANT_C12;
   if (kind === 'deficiency') return VARIANT_C13;
   if (kind === 'valuation-date') return VARIANT_C14;
+  if (kind === 'planted-histories') return VARIANT_C14_PLANTED;
   if (kind === 'annex1-variant') return VARIANT_C15;
   if (kind === 'scenario') return VARIANT_C16_SCENARIO;
   if (kind === 'reverse-stress') return VARIANT_C16_REVERSE;
@@ -1905,7 +1914,9 @@ export function variantKind(doc: {
   if (kind === 'seeds') return VARIANT_C20_SEEDS;
   if (kind === 'perturbation') return VARIANT_C20_PERTURBATION;
   if (kind === 'leakage') return VARIANT_C20_LEAKAGE;
+  if (kind === 'corrections') return VARIANT_C20_CORRECTIONS;
   if (kind === 'year-pair') return VARIANT_C21;
+  if (kind === 'situation-cut') return VARIANT_C21_SITUATION;
   return kind === 'sp-calibration' ? VARIANT_C05_SP : kind === 'ldp' ? VARIANT_C05_LDP : kind === 'validator' ? VARIANT_C22 : VARIANT;
 }
 
