@@ -169,3 +169,17 @@ describe('E13-F4 item 7: an amount is the number and then its currency code, in 
     expect(/50 mil millones EUR/.test(readerText(pages.es)), 'es 50 mil millones EUR').toBe(true);
   });
 });
+
+describe('E13-F4 integration: the C14 Experiments table reads the valuation dates only', () => {
+  it('the planted-histories variant (85f68e2f) is a variant of another kind, read in its own view, so it adds no row and breaks no cell', () => {
+    const m = manifestOf('C14');
+    const vs = variantsOf(m);
+    const dates = vs.filter((v) => (v.outputs as { kind?: string }).kind === 'valuation-date');
+    expect(dates.length).toBeLessThan(vs.length);
+    for (const lang of ['en', 'es'] as const) {
+      const [table] = wave2ExperimentTables(m, vs, lang);
+      expect(table.rows.length, lang).toBe(dates.length);
+      expect(cellsOf([table]), lang).not.toMatch(/the document holds no such scenario|el documento no contiene este escenario/);
+    }
+  });
+});

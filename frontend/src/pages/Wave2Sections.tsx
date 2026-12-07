@@ -270,7 +270,7 @@ export function wave2ExperimentTables(manifest: CaseManifest, vs: Variant[], lan
       });
     return out;
   }
-  const one = (head: string[], row: (n: string, v: Variant, l: Lang) => Cell[], note: string, wide = 1): W2Table[] => [{ key: id, head, rows: vs.map((v) => row(nameOf(v), v, lang)), note, wide }];
+  const one = (head: string[], row: (n: string, v: Variant, l: Lang) => Cell[], note: string, wide = 1, list: Variant[] = vs): W2Table[] => [{ key: id, head, rows: list.map((v) => row(nameOf(v), v, lang)), note, wide }];
   if (id === 'C11')
     return one(
       [t('Window', 'Ventana'), t('Champion of each level', 'Campeón de cada nivel'), t('Traffic-light zone of the champion', 'Zona del semáforo del campeón'), t('Average FZ0 score of the champion', 'Puntaje FZ0 promedio del campeón'), t('Models in the confidence set (FZ0)', 'Modelos en el conjunto de confianza (FZ0)')],
@@ -292,6 +292,7 @@ export function wave2ExperimentTables(manifest: CaseManifest, vs: Variant[], lan
       2,
     );
   if (id === 'C14')
+    // the valuation dates only: the planted-histories variant (85f68e2f) is of another kind, read in its own view of the workbench
     return one(
       [t('Valuation date', 'Fecha de valoración'), t('Largest delta EVE, behavioural NMD', 'Mayor delta EVE, NMD conductual'), t('Largest delta EVE, contractual NMD', 'Mayor delta EVE, NMD contractual'), t('Outlier test, behavioural NMD', 'Prueba de valor atípico, NMD conductual'), t('Outlier test, contractual NMD', 'Prueba de valor atípico, NMD contractual')],
       c14Row,
@@ -300,6 +301,7 @@ export function wave2ExperimentTables(manifest: CaseManifest, vs: Variant[], lan
         'El mayor de los seis choques prescritos de la calibración 2024, con el choque que lo da; la prueba de valor atípico lo compara con 15 % del capital de nivel 1. Un delta positivo es una pérdida; contractual pone todo depósito sin vencimiento en el tramo a la vista.',
       ),
       5,
+      vs.filter((v) => kindOf(v) === 'valuation-date'),
     );
   if (id === 'C15')
     return one(
