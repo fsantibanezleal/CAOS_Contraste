@@ -159,3 +159,74 @@ export const C20_FIT = { object: {
   sgcd: { object: { commit: 'string', seed: 'integer', notice: SGCD_NOTICE } },
   parameters: PARAMS,
 } } satisfies { object: Record<keyof components['schemas']['c20Fit'], Kind> };
+
+// --- the corrections variant (c20-outputs-corrections 1.0.0, E10-W) ---
+const CORR_RATE: Kind = { object: { rate: 'number', se: 'number', reps: 'integer' } satisfies Record<keyof components['schemas']['c20CorrRate'], Kind> };
+const COVERAGE_RULES = ['bb', 'bin', 'bb_eqtail', 'z_inflated', 'bb_n_half', 'bb_n_double', 'bin_oracle'] as const;
+const SHIFT_RULES = ['fixed_0.05', 'fixed_0.10', 'z_rule', 'perm_19', 'perm_39', 'perm_99', 'perm_199'] as const;
+const byRule = (rules: readonly string[], k: Kind): Kind => ({ object: Object.fromEntries(rules.map((r) => [r, k])) });
+
+const COVERAGE_CELL: Kind = { object: {
+  n: 'integer',
+  m: 'integer',
+  b: 'number',
+  ratio: 'number',
+  k: 'integer',
+  reps: 'integer',
+  mean_coverage: 'number',
+  engine_mismatches: 'integer',
+  oracle_threshold: 'number',
+  rates: byRule(COVERAGE_RULES, CORR_RATE),
+  // the exact size is not defined where the shape b is above 1 (the law is then not the null law)
+  exact: { nullable: byRule(COVERAGE_RULES, 'number') },
+  normal_approx_binomial: { nullable: 'number' },
+} satisfies Record<keyof components['schemas']['c20CorrCoverageCell'], Kind> };
+
+const SHIFT_CELL: Kind = { object: {
+  n_eval: 'integer',
+  n_dev: 'integer',
+  shift: 'number',
+  n: 'integer',
+  skipped: 'integer',
+  undefined_draws: 'integer',
+  mean_drop: 'number',
+  sd_drop: 'number',
+  q95_drop: 'number',
+  mean_null_mean: 'number',
+  rules: byRule(SHIFT_RULES, CORR_RATE),
+} satisfies Record<keyof components['schemas']['c20CorrShiftCell'], Kind> };
+
+export const C20_OUTPUTS_CORRECTIONS = { object: {
+  kind: 'string',
+  statement: 'text',
+  coverage: { object: {
+    design: { object: {
+      seed: 'integer',
+      level: 'number',
+      conformal_alpha: 'number',
+      replications: 'integer',
+      calibration_sizes: { array: 'integer' },
+      size_ratios: { array: 'number' },
+      power_pairs: { array: { array: 'integer' } },
+      shapes: { array: 'number' },
+      rules: { array: 'string' },
+    } satisfies Record<keyof components['schemas']['c20CorrCoverageDesign'], Kind> },
+    cells: { array: COVERAGE_CELL },
+  } },
+  shift: { object: {
+    design: { object: {
+      seed: 'integer',
+      level: 'number',
+      replications: 'integer',
+      evaluation_size: 'integer',
+      development_size_ratio: 'integer',
+      worst_share: 'number',
+      permutation_draws: 'integer',
+      draw_grid: { array: 'integer' },
+      fixed_cuts: { array: 'number' },
+      shifts: { array: 'number' },
+      rules: { array: 'string' },
+    } satisfies Record<keyof components['schemas']['c20CorrShiftDesign'], Kind> },
+    cells: { array: SHIFT_CELL },
+  } },
+} } satisfies { object: Record<keyof components['schemas']['c20CorrOutputs'], Kind> };
