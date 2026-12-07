@@ -138,7 +138,7 @@
   ],
   "BS-2": [
    "03-ratings-and-calibration/11-the-reconciliations-against-printed-answers.ipynb",
-   "08-counterparty-and-regulatory-calculators/09-exposure-reconciled-to-a-reference-engine.ipynb"
+   "08-counterparty-and-regulatory-calculators/12-exposure-reconciled-to-a-reference-engine.ipynb"
   ],
   "BS-3": [
    "02-credit-scoring/07-the-leakage-safe-protocol-per-case-with-gates.ipynb"
@@ -377,7 +377,10 @@
    "08-counterparty-and-regulatory-calculators/06-validating-an-exposure-engine.ipynb",
    "08-counterparty-and-regulatory-calculators/07-the-reference-engine-ore-quantlib.ipynb",
    "08-counterparty-and-regulatory-calculators/08-the-standardised-approach-to-cva-risk-from-sensitivities-to-capital.ipynb",
-   "08-counterparty-and-regulatory-calculators/09-exposure-reconciled-to-a-reference-engine.ipynb",
+   "08-counterparty-and-regulatory-calculators/09-the-cva-sensitivities-of-a-swap-book-by-bumping-and-the-sa-cva-beside-the-ba-cva.ipynb",
+   "08-counterparty-and-regulatory-calculators/10-the-default-risk-charge-for-non-securitisations.ipynb",
+   "08-counterparty-and-regulatory-calculators/11-the-residual-risk-add-on.ipynb",
+   "08-counterparty-and-regulatory-calculators/12-exposure-reconciled-to-a-reference-engine.ipynb",
    "09-irrbb/01-a-balance-sheet-in-19-time-bands.ipynb",
    "09-irrbb/02-the-six-bcbs-shocks-step-by-step.ipynb",
    "09-irrbb/03-eve-with-behavioural-assumptions.ipynb",
@@ -714,7 +717,8 @@
    "08-counterparty-and-regulatory-calculators/05-the-other-regulatory-calculators.ipynb",
    "08-counterparty-and-regulatory-calculators/06-validating-an-exposure-engine.ipynb",
    "08-counterparty-and-regulatory-calculators/07-the-reference-engine-ore-quantlib.ipynb",
-   "08-counterparty-and-regulatory-calculators/09-exposure-reconciled-to-a-reference-engine.ipynb"
+   "08-counterparty-and-regulatory-calculators/09-the-cva-sensitivities-of-a-swap-book-by-bumping-and-the-sa-cva-beside-the-ba-cva.ipynb",
+   "08-counterparty-and-regulatory-calculators/12-exposure-reconciled-to-a-reference-engine.ipynb"
   ],
   "c12-models": [
    "08-counterparty-and-regulatory-calculators/06-validating-an-exposure-engine.ipynb"
@@ -722,7 +726,9 @@
   "regulatory-calculators": [
    "08-counterparty-and-regulatory-calculators/04-sa-ccr-on-the-five-official-netting-sets.ipynb",
    "08-counterparty-and-regulatory-calculators/05-the-other-regulatory-calculators.ipynb",
-   "08-counterparty-and-regulatory-calculators/08-the-standardised-approach-to-cva-risk-from-sensitivities-to-capital.ipynb"
+   "08-counterparty-and-regulatory-calculators/08-the-standardised-approach-to-cva-risk-from-sensitivities-to-capital.ipynb",
+   "08-counterparty-and-regulatory-calculators/10-the-default-risk-charge-for-non-securitisations.ipynb",
+   "08-counterparty-and-regulatory-calculators/11-the-residual-risk-add-on.ipynb"
   ],
   "engine-regulatory-api": [
    "08-counterparty-and-regulatory-calculators/02-collateral-the-margin-period-of-risk-and-initial-margin.ipynb",
@@ -730,7 +736,7 @@
    "08-counterparty-and-regulatory-calculators/04-sa-ccr-on-the-five-official-netting-sets.ipynb",
    "08-counterparty-and-regulatory-calculators/05-the-other-regulatory-calculators.ipynb",
    "08-counterparty-and-regulatory-calculators/06-validating-an-exposure-engine.ipynb",
-   "08-counterparty-and-regulatory-calculators/09-exposure-reconciled-to-a-reference-engine.ipynb"
+   "08-counterparty-and-regulatory-calculators/12-exposure-reconciled-to-a-reference-engine.ipynb"
   ],
   "engine-ccr-api": [
    "08-counterparty-and-regulatory-calculators/02-collateral-the-margin-period-of-risk-and-initial-margin.ipynb",
@@ -738,7 +744,7 @@
    "08-counterparty-and-regulatory-calculators/04-sa-ccr-on-the-five-official-netting-sets.ipynb",
    "08-counterparty-and-regulatory-calculators/05-the-other-regulatory-calculators.ipynb",
    "08-counterparty-and-regulatory-calculators/06-validating-an-exposure-engine.ipynb",
-   "08-counterparty-and-regulatory-calculators/09-exposure-reconciled-to-a-reference-engine.ipynb"
+   "08-counterparty-and-regulatory-calculators/12-exposure-reconciled-to-a-reference-engine.ipynb"
   ],
   "governance-inventory": [
    "14-validating-the-validator/07-from-test-results-to-risk-classes-deadlines-opinions-and-appetite.ipynb"
@@ -848,7 +854,10 @@
    "08-counterparty-and-regulatory-calculators/06-validating-an-exposure-engine.ipynb",
    "08-counterparty-and-regulatory-calculators/07-the-reference-engine-ore-quantlib.ipynb",
    "08-counterparty-and-regulatory-calculators/08-the-standardised-approach-to-cva-risk-from-sensitivities-to-capital.ipynb",
-   "08-counterparty-and-regulatory-calculators/09-exposure-reconciled-to-a-reference-engine.ipynb",
+   "08-counterparty-and-regulatory-calculators/09-the-cva-sensitivities-of-a-swap-book-by-bumping-and-the-sa-cva-beside-the-ba-cva.ipynb",
+   "08-counterparty-and-regulatory-calculators/10-the-default-risk-charge-for-non-securitisations.ipynb",
+   "08-counterparty-and-regulatory-calculators/11-the-residual-risk-add-on.ipynb",
+   "08-counterparty-and-regulatory-calculators/12-exposure-reconciled-to-a-reference-engine.ipynb",
    "09-irrbb/01-a-balance-sheet-in-19-time-bands.ipynb",
    "09-irrbb/02-the-six-bcbs-shocks-step-by-step.ipynb",
    "09-irrbb/03-eve-with-behavioural-assumptions.ipynb",
