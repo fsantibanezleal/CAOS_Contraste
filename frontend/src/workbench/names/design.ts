@@ -99,6 +99,10 @@ export const OUTPUT_BLOCKS: Record<string, BiText> = {
   engelmann: { en: "Engelmann's TTC portfolio and projections, printed against recomputed (Validation group)", es: 'la cartera TTC y las proyecciones de Engelmann, impresas contra recalculadas (grupo Validación)' },
   // C18 (data-pipeline/pipeline/cases/c18/): the capital plan and the CET1 path of the scenario
   'outputs.capital_plan': { en: "the scenario's capital plan: the PE ratio against the internal target (Capital group)", es: 'el plan de capital del escenario: la razón de PE contra la meta interna (grupo Capital)' },
+  // C18 Chilean satellites (data-pipeline/pipeline/cases/c18/chile_document.py, 1.03.000): the blocks its findings are computed from
+  'outputs.projection': { en: 'the provisions expense of the Chilean banking system on the base and stress paths, by portfolio (Chilean satellites, Projection view)', es: 'el gasto en provisiones del sistema bancario chileno en las trayectorias base y de estrés, por cartera (satélites chilenos, vista de proyección)' },
+  'outputs.equations': { en: 'the nine satellite equations and their one-step hold-out against no change (Chilean satellites, Equations view)', es: 'las nueve ecuaciones satélite y su prueba fuera de muestra a un paso contra el no cambio (satélites chilenos, vista de ecuaciones)' },
+  'outputs.panel_quantile': { en: 'the panel quantile satellite by portfolio, with its bootstrap intervals (Chilean satellites, Banks view)', es: 'el satélite de cuantiles en panel por cartera, con sus intervalos de remuestreo (satélites chilenos, vista Bancos)' },
   // C15 (U16-F12d, R4 c18 n2): the floors block a finding cites since the re-bake
   'floors.distances': { en: 'the distance of each leg and shock to its post-shock floor (Floors view)', es: 'la distancia de cada tramo y choque a su piso posterior al choque (vista de pisos)' },
   'outputs.headline_cet1': { en: "the scenario's CET1 path on losses only (Capital group)", es: 'la trayectoria del CET1 del escenario solo con pérdidas (grupo Capital)' },

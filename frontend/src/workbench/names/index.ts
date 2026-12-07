@@ -7,13 +7,20 @@ import type { Bi as BiText } from '../c03/U6Shared';
 import { HORIZON_LONG, SUBJECT_TEXT } from '../c12/selection';
 import { DESIGN_TEXT, ESTIMATOR_TEXT, TREATMENT_TEXT } from '../c09/selection';
 import { ESTIMATOR_TEXT as C10_ESTIMATOR_TEXT } from '../c10/selection';
-import { LOAN_TEXT } from '../c18/selection';
+import { LOAN_TEXT, PORTFOLIO_TEXT } from '../c18/selection';
 import { SHOCK_TEXT } from '../c20/selection';
 import { FIELD_TEXT, GROUP_TEXT } from '../c21/selection';
 import { DESIGN_LIMITS, OUTPUT_BLOCKS } from './design';
 import MODELS from './models.gen.json';
 import { TEST_NAMES } from './tests';
 import { ruleWords, splitRateId } from './ruleWords';
+
+/** The variables of the Chilean satellite equations, as the C18 Equations view writes them. */
+const CHILE_VARIABLE_TEXT: Record<string, BiText> = {
+  prov: { en: 'Net provisions rate', es: 'Tasa neta de provisiones' },
+  wo: { en: 'Write-off rate', es: 'Tasa de castigos' },
+  loans: { en: 'Loan growth', es: 'Crecimiento de colocaciones' },
+};
 
 export { DESIGN_LIMITS, OUTPUT_BLOCKS, TEST_NAMES };
 
@@ -353,6 +360,15 @@ export function segmentName(seg: string, ctx: Pick<NameContext, 'caseId'>): BiTe
   if (SEGMENT_FIXED[seg]) return SEGMENT_FIXED[seg];
   // a C18 loan class (the segment of a satellite's back-cast row), as the C18 views name it; the generic red-row findings cite it
   if (ctx.caseId === 'C18' && LOAN_TEXT[seg]) return LOAN_TEXT[seg];
+  // a Chilean satellite equation (`<variable>-<portfolio>`, C18 chile-satellites since 1.03.000), as the Equations view names it
+  if (ctx.caseId === 'C18') {
+    const eq = /^(loans|prov|wo)-(commercial|consumer|housing)$/.exec(seg);
+    if (eq) {
+      const v = CHILE_VARIABLE_TEXT[eq[1]];
+      const port = PORTFOLIO_TEXT[eq[2]];
+      return bi(`${v.en}, ${port.en.toLowerCase()} portfolio`, `${v.es}, cartera ${port.es.toLowerCase()}`);
+    }
+  }
   let m: RegExpExecArray | null;
   // the input of a CSI row by the name its codebook gives (C02: the UCI file's Attr27; a `_missing` column is its missing-value
   // indicator); a column no codebook names is said to be an input

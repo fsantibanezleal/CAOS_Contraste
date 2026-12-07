@@ -294,7 +294,7 @@ def findings_of(proj: dict[str, Any], eqs: list[dict[str, Any]], pq: list[dict[s
     crossing = sum(1 for p in pq if p["projection"]["crossings"] > 0)
     heur = [p["portfolio"] for p in pq if p["wide_panel"]]
     out = [
-        {"id": "chile-stress-expense", "severity": "S3", "status": "open", "evidence": ["design:docs/design/features/c18/design.md"],
+        {"id": "chile-stress-expense", "severity": "S3", "status": "open", "evidence": ["design:outputs.projection"],
          "title": bi(lambda L: (f"Under the stress path the provisions expense of the Chilean banking system over eight quarters is CLP {num(tot['stress_clp_m'] / 1e6, 2, L)} trillion against "
                                 f"{num(tot['base_clp_m'] / 1e6, 2, L)} on the base path, {pct(ratio - 1.0, 1, L)} more; the commercial portfolio rises "
                                 f"{pct(com['stress_over_base'] - 1.0, 1, L)} and the consumer portfolio moves {pct(con['stress_over_base'] - 1.0, 1, L)}.") if L == "en" else
@@ -306,12 +306,12 @@ def findings_of(proj: dict[str, Any], eqs: list[dict[str, Any]], pq: list[dict[s
                                 "sign pushes its portfolio's stress figure the wrong way, and the case reports it instead of tuning it away.") if L == "en" else
                     (f"{n_wrong} de los signos de coeficiente declarados no se cumplen en las nueve ecuaciones ({', '.join(f'{a}: {b}' for a, b in wrong) if wrong else 'ninguno'}); un coeficiente con "
                      "el signo equivocado empuja la cifra de estrés de su cartera en el sentido contrario, y el caso lo informa en lugar de ajustarlo."))},
-        {"id": "chile-holdout", "severity": "S4", "status": "open", "evidence": ["design:docs/design/features/c18/design.md"],
+        {"id": "chile-holdout", "severity": "S4", "status": "open", "evidence": ["design:outputs.equations"],
          "title": bi(lambda L: (f"On the last eight quarters, one step ahead, the equation beats the no-change prediction in {closer} of {len(eqs)} equations; the fit is a satellite for a "
                                 "scenario, not a forecast.") if L == "en" else
                     (f"En los últimos ocho trimestres, un paso adelante, la ecuación supera a la predicción de no cambio en {closer} de {len(eqs)} ecuaciones; el ajuste es un satélite "
                      "para un escenario, no un pronóstico."))},
-        {"id": "chile-panel-quantile", "severity": "S4", "status": "open", "evidence": ["design:docs/design/features/c18/design.md"],
+        {"id": "chile-panel-quantile", "severity": "S4", "status": "open", "evidence": ["design:outputs.panel_quantile"],
          "title": bi(lambda L: (f"The panel quantile satellite fits {len(pq)} portfolios across {', '.join(str(p['n_banks']) for p in pq)} banks; its intervals are the bootstrap's"
                                 f"{', heuristic for ' + ', '.join(heur) if heur else ' (no panel is wide)'}, never analytic standard errors; {crossing} portfolios' quantiles crossed before the rearrangement.") if L == "en" else
                     (f"El satélite de cuantiles de panel ajusta {len(pq)} carteras sobre {', '.join(str(p['n_banks']) for p in pq)} bancos; sus intervalos son los del remuestreo"
