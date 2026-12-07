@@ -563,7 +563,10 @@ def _planted_ids():
 NEEDS_MORE_THAN_PERCENT = {"c05-bound-scaled-central": 1000.0,
                            # a dynamic initial margin profile decays towards 0 at the end of the trade: at x100 and x1000 the tail values
                            # stay inside the widened range and "a prediction partly inside passes", so only x1e6 moves every nonzero value out
-                           "c12-dim": 1e6}
+                           "c12-dim": 1e6,
+                           # the conditional growth quantiles cross zero: at x100 the ones within about 0.2 points of zero stay inside the
+                           # widened realised range ([-8.05, 4.25] plus one span each side), so x1000 is the first factor that moves all out
+                           "c18-growth-at-risk": 1000.0}
 ALL_NULL = {"c04-moodys-generators"}  # moodys.json ships null estimator vectors: nothing to plant, the pair stays for the day it ships values
 
 
@@ -1440,6 +1443,7 @@ def test_each_regulatory_example_names_its_outputs_without_a_published_value():
     unpublished = {e["id"]: sorted({o["name"] for o in e["outputs"]} - {q["name"] for q in e["published"]}) for e in doc["official_examples"]}
     assert unpublished == {"cre99-netting-set-1": ["addon_eur", "addon_usd", "pfe"], "cre99-netting-set-2": ["pfe"],
                            "cre99-netting-set-3": ["pfe"], "cre99-netting-set-4": ["pfe"], "cre99-netting-set-5": ["maturity_factor", "pfe"],
+                           "drc-basel-faq-mar22-15": ["net_long", "net_short"],
                            "rbc20-13-output-floor": [], "rbc20-13-output-floor-capped": []}
     assert all({q["name"] for q in e["published"]} <= {o["name"] for o in e["outputs"]} for e in doc["official_examples"])
 
@@ -1770,7 +1774,7 @@ def test_the_committed_tree_keeps_its_three_by_design_advisories_and_no_blocking
 
 # ---- E0-z G3, G4, G5: the bound on the slack, the C03 count domain, the one C18 pair ---------------------------------------------------------
 
-SLACKS = {"c03-sequential-defaults": 9, "c18-rosenberg-schuermann": 2}
+SLACKS = {"c03-sequential-defaults": 9, "c18-bvar-minnesota": 10, "c18-rosenberg-schuermann": 2}
 
 
 def test_a_slack_above_ten_does_not_load():
