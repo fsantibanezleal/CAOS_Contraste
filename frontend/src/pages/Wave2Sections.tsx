@@ -315,8 +315,8 @@ export function wave2ExperimentTables(manifest: CaseManifest, vs: Variant[], lan
     [t('Variant', 'Variante'), t('Tail index', 'Índice de cola'), t('True 99.9% quantile', 'Cuantil verdadero al 99,9 %'), t('LDA capital over the true quantile (median)', 'Capital LDA sobre el cuantil verdadero (mediana)'), t('Its dispersion (IQR over the true quantile)', 'Su dispersión (rango intercuartil sobre el cuantil verdadero)'), t('SMA capital', 'Capital SMA')],
     c17Row,
     t(
-      `The LDA capital is the spliced lognormal and GPD rung over ${C17_YEARS} years of losses collected above EUR 20,000, across the independent histories of the cell; a ratio of 1 is the true quantile. The SMA capital is the standardised measure of the synthetic bank with no added loss.`,
-      `El capital LDA es el peldaño de empalme lognormal y GPD sobre ${C17_YEARS} años de pérdidas recolectadas sobre EUR 20.000, entre las historias independientes de la celda; una razón de 1 es el cuantil verdadero. El capital SMA es la medida estandarizada del banco sintético sin pérdida agregada.`,
+      `The LDA capital is the spliced lognormal and GPD rung over ${C17_YEARS} years of losses collected above 20,000 EUR, across the independent histories of the cell; a ratio of 1 is the true quantile. The SMA capital is the standardised measure of the synthetic bank with no added loss.`,
+      `El capital LDA es el peldaño de empalme lognormal y GPD sobre ${C17_YEARS} años de pérdidas recolectadas sobre 20.000 EUR, entre las historias independientes de la celda; una razón de 1 es el cuantil verdadero. El capital SMA es la medida estandarizada del banco sintético sin pérdida agregada.`,
     ),
     1,
   );
