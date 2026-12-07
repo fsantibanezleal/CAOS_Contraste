@@ -697,7 +697,383 @@ def unit_c12() -> None:
         mac(mn, f(v, 3), f"{rsrc} {cid}.outputs.{name}")
 
 
-UNITS = [unit_c18, unit_c11, unit_c12]
+# ================================================================ the credit cases: C01, C04, C06 and C10 (sections 06, 07, 08, 10)
+
+C01_VARIANTS = [("holdout", "Taiwan holdout"), ("drift-moderate", "Drift, moderate"), ("drift-severe", "Drift, severe"), ("prior-shift", "Prior shift"),
+                ("label-noise", "Label noise"), ("small-sample", "Small sample"), ("german-twin", "German twin")]
+C01_RUNGS = [("P0-constant", "Constant PD"), ("P0-single", "Single variable"), ("P1-scorecard", "WoE scorecard"), ("P2a-l1", "L1 logistic"),
+             ("P2b-pltr", "PLTR"), ("P3-ebm", "EBM"), ("P4-lightgbm", "LightGBM"), ("P4-xgboost", "XGBoost"), ("P5-tabpfn", "TabPFN")]
+REGIME_NAME = {"basel3": "Basel III final", "crr3": "CRR3", "basel2": "Basel II"}
+CLASS_NAME = {"qrre": "Qualifying revolving retail", "other_retail": "Other retail"}
+
+
+def unit_c01() -> None:
+    src = "data/derived/C01"
+    ho = D("C01/holdout.json")["outputs"]
+    irb = ho["irb"]
+    fl = irb["lgd_floors"]
+    mac("LfRailLgd", f(irb["rail_lgd_default"], 2), f"{src}/holdout.json outputs.irb.rail_lgd_default")
+    mac("LfNRegimes", str(len(fl)), f"{src}/holdout.json outputs.irb.lgd_floors")
+    mac("LfNWith", str(sum(1 for v in fl.values() if v["floor"] is not None)), f"{src}/holdout.json outputs.irb.lgd_floors[floor != null]")
+    mac("LfNWithout", str(sum(1 for v in fl.values() if v["floor"] is None)), f"{src}/holdout.json outputs.irb.lgd_floors[floor == null]")
+    mac("LfQrre", f(fl["basel3"]["floor"], 2), f"{src}/holdout.json outputs.irb.lgd_floors.basel3.floor")
+    mac("LfSourceBasel", fl["basel3"]["source"], f"{src}/holdout.json outputs.irb.lgd_floors.basel3.source")
+    mac("LfSourceCrr", fl["crr3"]["source"], f"{src}/holdout.json outputs.irb.lgd_floors.crr3.source")
+    mac("LfCollateral", fl["basel3"]["collateral"], f"{src}/holdout.json outputs.irb.lgd_floors.basel3.collateral")
+    par = irb["parity"]
+    mac("LfPoints", str(len(par)), f"{src}/holdout.json outputs.irb.parity")
+    assert all(abs(p["lgd_used"] - max(p["lgd"], p["floor"])) < 1e-12 for p in par if p["floor"] is not None), "lgd_used is the larger of the LGD and the floor"
+    assert all(p["lgd_used"] == p["lgd"] for p in par if p["floor"] is None), "a point without a floor uses its own LGD"
+    other = sorted({p["floor"] for p in par if p["asset_class"] == "other_retail" and p["floor"] is not None})
+    assert len(other) == 1
+    mac("LfOther", f(other[0], 2), f"{src}/holdout.json outputs.irb.parity[asset_class=other_retail].floor")
+    mac("LfFloored", str(sum(1 for p in par if p["floor"] is not None)), f"{src}/holdout.json outputs.irb.parity[floor != null]")
+    mac("LfRaised", str(sum(1 for p in par if p["floor"] is not None and p["lgd_used"] > p["lgd"])), f"{src}/holdout.json outputs.irb.parity[lgd_used > lgd]")
+    # a floored point has the risk weight of the point whose own LGD equals the floor, at the same PD
+    pairs = 0
+    for p in par:
+        if p["floor"] is not None and p["lgd_used"] > p["lgd"]:
+            q = next(x for x in par if x["regime"] == p["regime"] and x["asset_class"] == p["asset_class"] and x["revolver"] == p["revolver"]
+                     and x["pd"] == p["pd"] and abs(x["lgd"] - p["floor"]) < 1e-12 and x["floor"] is not None)
+            assert abs(q["risk_weight"] - p["risk_weight"]) < 1e-12
+            pairs += 1
+    mac("LfPairs", str(pairs), f"{src}/holdout.json outputs.irb.parity: floored points whose risk weight equals that of the point with the floor as its own LGD")
+    rows = []
+    for reg in ("basel3", "crr3", "basel2"):
+        for ac in ("qrre", "other_retail"):
+            pts = [p for p in par if p["regime"] == reg and p["asset_class"] == ac]
+            fv = sorted({p["floor"] for p in pts if p["floor"] is not None})
+            floor = f(fv[0], 2) if fv else "none"
+            source = fl[reg]["source"] if fv else "--"
+            rows.append([REGIME_NAME[reg], CLASS_NAME[ac], floor, source if fv else "--", len(pts), sum(1 for p in pts if p["floor"] is not None and p["lgd_used"] > p["lgd"])])
+    tab("lgd-floors", ["Regime", "Retail class", "LGD input floor", "Paragraph", "Parity points", "Raised by the floor"], rows,
+        caption="The loss given default input floors of the retail classes in the capital of case C01 under each regime, the parity points of the document that carry them and the points whose "
+                "loss given default the floor raises. A regime without a floor uses the loss given default as given.",
+        label="tab:r103-lgd-floors", align="llrlrr")
+    # ---- the calibration slope per rung
+    docs = {v: D(f"C01/{v}.json")["outputs"]["rungs"] for v, _ in C01_VARIANTS}
+    rows = []
+    for rid, name in C01_RUNGS:
+        cells = []
+        for v, _ in C01_VARIANTS:
+            r = docs[v].get(rid)
+            s = None if r is None else r["calibration_slope"]["slope"]
+            cells.append("--" if r is None else ("n/a" if s is None else f(s, 3)))
+        rows.append([name] + cells)
+    tab("slope", ["Rung"] + [lab for _, lab in C01_VARIANTS], rows,
+        caption="The calibration slope of the held-out probability of default of every rung in the seven variants of case C01: the slope of the logistic recalibration of the outcome on the logit of the probability. "
+                "A slope of 1 is a calibrated probability, below 1 an over-confident one; n/a is a constant probability, whose slope is not identified, and -- a rung the variant does not run.",
+        label="tab:r103-slope", align="l" + "r" * len(C01_VARIANTS), wide=True)
+    cs = lambda v, rid: docs[v][rid]["calibration_slope"]
+    nz = [(rid, cs("holdout", rid)) for rid, _ in C01_RUNGS if rid in docs["holdout"] and cs("holdout", rid)["slope"] is not None]
+    lo = min(nz, key=lambda t: t[1]["slope"])
+    hi = max(nz, key=lambda t: t[1]["slope"])
+    mac("SlHoLowName", dict(C01_RUNGS)[lo[0]], f"{src}/holdout.json outputs.rungs[*].calibration_slope.slope (smallest)")
+    mac("SlHoLow", f(lo[1]["slope"], 3), f"{src}/holdout.json outputs.rungs[{lo[0]}].calibration_slope.slope")
+    mac("SlHoLowSe", f(lo[1]["slope_se"], 3), f"{src}/holdout.json outputs.rungs[{lo[0]}].calibration_slope.slope_se")
+    mac("SlHoHighName", dict(C01_RUNGS)[hi[0]], f"{src}/holdout.json outputs.rungs[*].calibration_slope.slope (largest)")
+    mac("SlHoHigh", f(hi[1]["slope"], 3), f"{src}/holdout.json outputs.rungs[{hi[0]}].calibration_slope.slope")
+    assert [r for r, _ in sorted(nz, key=lambda x: x[1]["slope"])][:2] == ["P4-lightgbm", "P4-xgboost"], "the text states that the two gradient-boosting rungs have the smallest holdout slopes"
+    assert len(docs["german-twin"]["P3-ebm"]) > 0
+    mac("SlHoN", thou(lo[1]["n"], 0), f"{src}/holdout.json outputs.rungs[*].calibration_slope.n")
+    mac("SlConstReason", docs["holdout"]["P0-constant"]["calibration_slope"]["reason"]["en"], f"{src}/holdout.json outputs.rungs[P0-constant].calibration_slope.reason.en")
+    gt = docs["german-twin"]
+    mac("SlGtEbm", f(gt["P3-ebm"]["calibration_slope"]["slope"], 3), f"{src}/german-twin.json outputs.rungs[P3-ebm].calibration_slope.slope")
+    mac("SlGtLgb", f(gt["P4-lightgbm"]["calibration_slope"]["slope"], 3), f"{src}/german-twin.json outputs.rungs[P4-lightgbm].calibration_slope.slope")
+    mac("SlGtTab", f(gt["P5-tabpfn"]["calibration_slope"]["slope"], 3), f"{src}/german-twin.json outputs.rungs[P5-tabpfn].calibration_slope.slope")
+    mac("SlGtScore", f(gt["P1-scorecard"]["calibration_slope"]["slope"], 3), f"{src}/german-twin.json outputs.rungs[P1-scorecard].calibration_slope.slope")
+    mac("SlGtN", thou(gt["P3-ebm"]["calibration_slope"]["n"], 0), f"{src}/german-twin.json outputs.rungs[P3-ebm].calibration_slope.n")
+    below = {v: sum(1 for rid, _ in C01_RUNGS if rid in docs[v] and docs[v][rid]["calibration_slope"]["slope"] is not None
+                    and docs[v][rid]["calibration_slope"]["slope"] < 1) for v, _ in C01_VARIANTS}
+    tot = {v: sum(1 for rid, _ in C01_RUNGS if rid in docs[v] and docs[v][rid]["calibration_slope"]["slope"] is not None) for v, _ in C01_VARIANTS}
+    mac("SlNVariants", str(len(C01_VARIANTS)), f"{src}/*.json variants with a calibration_slope")
+    mac("SlHoBelow", f"{below['holdout']} of {tot['holdout']}", f"{src}/holdout.json rungs with a slope below 1 of those with a slope")
+    mac("SlLnLow", f(min(docs['label-noise'][r]['calibration_slope']['slope'] for r, _ in C01_RUNGS if r in docs['label-noise'] and docs['label-noise'][r]['calibration_slope']['slope'] is not None), 3),
+        f"{src}/label-noise.json outputs.rungs[*].calibration_slope.slope (smallest)")
+    mac("SlLnAllBelow", "every rung with a slope" if below["label-noise"] == tot["label-noise"] else "not every rung", f"{src}/label-noise.json rungs with a slope below 1")
+    mac("SlPsRange", f"{f(min(docs['prior-shift'][r]['calibration_slope']['slope'] for r, _ in C01_RUNGS if r in docs['prior-shift'] and docs['prior-shift'][r]['calibration_slope']['slope'] is not None), 3)} to "
+        f"{f(max(docs['prior-shift'][r]['calibration_slope']['slope'] for r, _ in C01_RUNGS if r in docs['prior-shift'] and docs['prior-shift'][r]['calibration_slope']['slope'] is not None), 3)}",
+        f"{src}/prior-shift.json outputs.rungs[*].calibration_slope.slope (range)")
+
+
+GRADES = ["AAA", "AA", "A", "BBB", "BB", "B", "CCC-C"]
+AGENCIES = [("sp", "S&P"), ("moodys", "Moody's"), ("fitch", "Fitch")]
+
+
+def unit_c04() -> None:
+    src = "data/derived/C04"
+    pcs = {a: D(f"C04/{a}.json")["outputs"]["panel_correlation"] for a, _ in AGENCIES}
+    sp = pcs["sp"]
+    mac("PcLevels", ", ".join(f"{int(round(100 * l))}" for l in sp["levels"][:-1]) + " and " + f"{int(round(100 * sp['levels'][-1]))}", f"{src}/sp.json outputs.panel_correlation.levels")
+    mac("PcNodes", str(sp["quadrature"]["nodes"]), f"{src}/sp.json outputs.panel_correlation.quadrature.nodes")
+    mac("PcRule", sp["quadrature"]["rule"], f"{src}/sp.json outputs.panel_correlation.quadrature.rule")
+    mac("PcAsLevel", f(100 * sp["asset_correlation"]["level"], 0), f"{src}/sp.json outputs.panel_correlation.asset_correlation.level")
+    for a, lab in AGENCIES:
+        pc = pcs[a]
+        key = {"sp": "Sp", "moodys": "Mo", "fitch": "Fi"}[a]
+        mac("Pc" + key + "Years", str(pc["n_years"]), f"{src}/{a}.json outputs.panel_correlation.n_years")
+        mac("Pc" + key + "Cells", str(pc["n_cells"]), f"{src}/{a}.json outputs.panel_correlation.n_cells")
+        mac("Pc" + key + "Rho", f(pc["asset_correlation"]["estimate"], 3), f"{src}/{a}.json outputs.panel_correlation.asset_correlation.estimate")
+        mac("Pc" + key + "Low", f(pc["asset_correlation"]["lower"], 3), f"{src}/{a}.json outputs.panel_correlation.asset_correlation.lower")
+        mac("Pc" + key + "High", f(pc["asset_correlation"]["upper"], 3), f"{src}/{a}.json outputs.panel_correlation.asset_correlation.upper")
+        mac("Pc" + key + "Load", f(pc["asset_correlation"]["loading"], 3), f"{src}/{a}.json outputs.panel_correlation.asset_correlation.loading")
+        mac("Pc" + key + "Flags", ", ".join(pc["flags"]) if pc["flags"] else "none", f"{src}/{a}.json outputs.panel_correlation.flags")
+        assert abs(pc["asset_correlation"]["loading"] ** 2 - pc["asset_correlation"]["estimate"]) < 1e-6, "asset correlation is the square of the loading"
+    # grade rows
+    rows = []
+    for gi, g in enumerate(GRADES):
+        row = [g]
+        for a, _ in AGENCIES:
+            bg = next(x for x in pcs[a]["by_grade"] if x["grade"] == gi)
+            ml = "--" if bg["default_correlation"] is None else f(bg["default_correlation"], 4)
+            mo = "--" if bg["default_correlation_moments"] is None else f(bg["default_correlation_moments"], 4)
+            row += [thou(bg["defaults"], 0), ml, mo]
+        rows.append(row)
+    tab("panel-grades", ["Grade"] + [f"{lab} {c}" for _, lab in AGENCIES for c in ("defaults", "ML", "moments")], rows,
+        caption="The default correlation of each rating grade from each agency's panel of yearly default counts: the defaults in the panel, the maximum likelihood estimate and the moment estimate. "
+                "A dash is a grade the estimator does not identify (no default, or fewer than two defaults for the moments).",
+        label="tab:r103-panel-grades", align="l" + "rrr" * 3, wide=True)
+    rows = []
+    for a, lab in AGENCIES:
+        pc = pcs[a]
+        ac = pc["asset_correlation"]
+        rows.append([lab, pc["n_years"], pc["n_cells"], f(ac["estimate"], 3), f(ac["lower"], 3), f(ac["upper"], 3), f(ac["log_likelihood"], 1), ", ".join(pc["flags"]) if pc["flags"] else "none"])
+    tab("panel-asset", ["Agency", "Years", "Cells", "Asset correlation", "Lower", "Upper", "Log-likelihood", "Flags"], rows,
+        caption="The asset correlation of the one-factor model fitted to each agency's panel, with its profile-likelihood interval at the 95 percent level, and the flags of the engine.",
+        label="tab:r103-panel-asset", align="lrrrrrrl")
+    # the default correlation is not the asset correlation, and the moments sit beside it
+    est = [(a, g) for a, _ in AGENCIES for g in pcs[a]["by_grade"] if g["default_correlation"] is not None]
+    assert all(g["default_correlation"] < pcs[a]["asset_correlation"]["estimate"] for a, g in est), "the default correlation lies below the asset correlation"
+    mac("PcDefMax", f(max(g["default_correlation"] for _, g in est), 3), f"{src}/*.json outputs.panel_correlation.by_grade[*].default_correlation (largest)")
+    mac("PcDefMin", f(min(g["default_correlation"] for _, g in est), 4), f"{src}/*.json outputs.panel_correlation.by_grade[*].default_correlation (smallest)")
+    both = [(a, g) for a, g in est if g["default_correlation_moments"] is not None]
+    mac("PcNBoth", str(len(both)), f"{src}/*.json grades with both estimates")
+    mac("PcNMomAbove", str(sum(1 for _, g in both if g["default_correlation_moments"] > g["default_correlation"])), f"{src}/*.json grades whose moment estimate exceeds the likelihood estimate")
+    mac("PcNNot", str(sum(1 for a, _ in AGENCIES for g in pcs[a]["by_grade"] if g["default_correlation"] is None)), f"{src}/*.json grades not identified")
+    sp_g = {g["grade"]: g for g in sp["by_grade"]}
+    mac("PcSpCcc", f(sp_g[6]["default_correlation"], 4), f"{src}/sp.json outputs.panel_correlation.by_grade[6].default_correlation")
+    mac("PcSpCccMom", f(sp_g[6]["default_correlation_moments"], 4), f"{src}/sp.json outputs.panel_correlation.by_grade[6].default_correlation_moments")
+    mac("PcSpB", f(sp_g[5]["default_correlation"], 4), f"{src}/sp.json outputs.panel_correlation.by_grade[5].default_correlation")
+    mac("PcSpBMom", f(sp_g[5]["default_correlation_moments"], 4), f"{src}/sp.json outputs.panel_correlation.by_grade[5].default_correlation_moments")
+    iv = sp_g[5]["intervals"]
+    mac("PcSpBPd", f(sp_g[5]["pd_fit"], 4), f"{src}/sp.json outputs.panel_correlation.by_grade[5].pd_fit")
+    assert pcs["sp"]["n_years"] == pcs["moodys"]["n_years"] and pcs["sp"]["n_cells"] == pcs["moodys"]["n_cells"], "the text gives one size for S&P and Moody's"
+    for a in ("sp", "moodys"):
+        v = [x["default_correlation"] for x in pcs[a]["by_grade"] if x["default_correlation"] is not None]
+        assert v == sorted(v), "the text states that the default correlation rises from grade to grade for S&P and Moody's"
+    mac("PcSpBWald", f(iv[1]["wald"]["upper"], 4), f"{src}/sp.json by_grade[5].intervals[0.95].wald.upper")
+    mac("PcSpBAc", f(iv[1]["agresti_coull"]["upper"], 4), f"{src}/sp.json by_grade[5].intervals[0.95].agresti_coull.upper")
+    mac("PcSpBNeff", thou(iv[1]["n_effective"], 0), f"{src}/sp.json by_grade[5].intervals[0.95].n_effective")
+    mac("PcSpBN", thou(sp_g[5]["n"], 0), f"{src}/sp.json by_grade[5].n")
+    # ---- the transition estimators on the withdrawals design
+    w = D("C04/withdrawals.json")["outputs"]
+    mac("TeReps", str(w["design"]["reps"]), f"{src}/withdrawals.json outputs.design.reps")
+    mac("TeYears", str(w["design"]["years"]), f"{src}/withdrawals.json outputs.design.years")
+    mac("TeRate", f(100 * w["rungs"][0]["withdrawal_rate"], 0), f"{src}/withdrawals.json outputs.rungs[0].withdrawal_rate (percent)")
+    mac("TeNRungs", str(len(w["rungs"])), f"{src}/withdrawals.json outputs.rungs")
+    ks = [r["value"] for r in w["rungs"]]
+    mac("TeKs", ", ".join(f(k, 0) for k in ks[:-1]) + " and " + f(ks[-1], 0), f"{src}/withdrawals.json outputs.rungs[*].value")
+    rung = {r["value"]: r for r in w["rungs"]}
+    designs = [("first_year", "First year"), ("pooled", "Pooled"), ("capture70", "Capture 70"), ("first_year_x10", "First year, times ten")]
+    est_ids = [("duration", "Duration"), ("em", "EM"), ("diagonal", "Diagonal"), ("weighted", "Weighted"), ("jlt", "JLT")]
+    rows = []
+    for eid, ename in est_ids:
+        row = [ename]
+        for k in (1.0, 9.0):
+            for did, _ in designs:
+                d = next(x for x in rung[k]["bounds"]["designs"] if x["id"] == did)
+                e = next(x for x in d["transition_estimators"] if x["id"] == eid)
+                row.append(signed(e["relative_bias"][5], 3))
+        rows.append(row)
+    tab("trans-est", ["Estimator"] + [f"{lab} (k={int(k)})" for k in (1.0, 9.0) for _, lab in designs], rows,
+        caption="The relative bias of the one-year probability of default of grade B of the five transition estimators of the withdrawals protocol, in the four designs, "
+                "at informative withdrawals of k=1 and k=9 (a withdrawal is multiplied by 1+k in the year before default).",
+        label="tab:r103-trans-est", align="l" + "r" * 8, wide=True)
+    dur = [(k, did) for k in ks for did, _ in designs]
+    cov = {}
+    for k in ks:
+        for did, _ in designs:
+            d = next(x for x in rung[k]["bounds"]["designs"] if x["id"] == did)
+            e = next(x for x in d["transition_estimators"] if x["id"] == "duration")
+            cov[(k, did)] = (e["coverage"][5]["rate"], e["coverage"][5]["n"], e["mean_width"][5])
+    mac("TeCovMin", f(min(c[0] for c in cov.values()), 2), f"{src}/withdrawals.json duration coverage at grade B (smallest of the designs and rungs)")
+    mac("TeCovMax", f(max(c[0] for c in cov.values()), 2), f"{src}/withdrawals.json duration coverage at grade B (largest of the designs and rungs)")
+    mac("TeCovLevel", f(100 * rung[1.0]["bounds"]["level"], 0), f"{src}/withdrawals.json outputs.rungs[*].bounds.level (percent)")
+    mac("TeCovN", str(min(c[1] for c in cov.values())), f"{src}/withdrawals.json duration coverage n (smallest)")
+    allb = [(did, k, e["id"], e["relative_bias"][5]) for k in ks for did, _ in designs
+            for e in next(x for x in rung[k]["bounds"]["designs"] if x["id"] == did)["transition_estimators"]]
+    jlt = [b for b in allb if b[2] == "jlt"]
+    oth = [b for b in allb if b[2] != "jlt"]
+    mac("TeJltMin", signed(min(b[3] for b in jlt), 2), f"{src}/withdrawals.json jlt relative bias at grade B (smallest)")
+    mac("TeJltMax", signed(max(b[3] for b in jlt), 2), f"{src}/withdrawals.json jlt relative bias at grade B (largest)")
+    mac("TeOthAbs", f(max(abs(b[3]) for b in oth), 2), f"{src}/withdrawals.json largest absolute relative bias at grade B of the four other estimators")
+    mac("TeDurAbs", f(max(abs(b[3]) for b in allb if b[2] == "duration"), 3), f"{src}/withdrawals.json duration largest absolute relative bias at grade B")
+    nine = [b[3] for b in oth if b[1] == ks[-1]]
+    assert nine and all(x < 0 for x in nine), "the text states that the four estimators are negative at the largest informativeness"
+    mac("TeNineMin", signed(min(nine), 3), f"{src}/withdrawals.json relative bias at grade B of the four estimators at the largest informativeness (smallest)")
+    mac("TeNineMax", signed(max(nine), 3), f"{src}/withdrawals.json relative bias at grade B of the four estimators at the largest informativeness (largest)")
+    mac("TeNDesigns", str(len(designs)), f"{src}/withdrawals.json outputs.rungs[*].bounds.designs")
+    mac("TeDurReps", str(next(x for x in rung[1.0]["bounds"]["designs"] if x["id"] == "first_year")["transition_estimators"][0]["coverage"][5]["n"]),
+        f"{src}/withdrawals.json duration coverage n of the first design")
+    mac("TeJltFirst", signed(next(b[3] for b in jlt if b[0] == "first_year" and b[1] == 1.0), 3), f"{src}/withdrawals.json jlt first_year k=1 relative bias at grade B")
+
+
+def unit_c06() -> None:
+    src = "data/derived/C06"
+    dates = ["2006-12", "2008-12", "2010-12", "2019-12", "2020-06", "2023-06"]
+    docs = {d: D(f"C06/rd-{d}.json")["outputs"] for d in dates}
+    names = {"L0-km": "Kaplan-Meier", "L1-dth": "Discrete-time hazard", "L2-cox": "Cox", "L3-pch": "PC-Hazard"}
+    rows = []
+    for rid, nm in names.items():
+        row = [nm]
+        for d in dates:
+            r = next(x for x in docs[d]["rung_comparison"] if x["rung_id"] == rid)
+            row.append("n/a" if not r["decile_gap"] else f(r["decile_gap"]["aalen_johansen"]["mean"], 4))
+        rows.append(row)
+    tab("decile-gap", ["Rung"] + [qd for qd in [f"{d[:4]}-{d[5:]}" for d in dates]], rows,
+        caption="The mean absolute decile calibration gap of every rung of the lifetime ladder against the Aalen-Johansen cumulative incidence, averaged over the 12, 24 and 36 month horizons, "
+                "at the six reporting dates of case C06.",
+        label="tab:r103-decile-gap", align="l" + "r" * len(dates), wide=True)
+    h = docs["2019-12"]["rung_comparison"][0]["decile_gap"]["months"]
+    mac("DgHorizons", ", ".join(str(m) for m in h[:-1]) + " and " + str(h[-1]), f"{src}/rd-2019-12.json outputs.rung_comparison[0].decile_gap.months")
+    mac("DgDates", str(len(dates)), f"{src}/rd-*.json reporting dates")
+    best = {}
+    for d in dates:
+        vals = {r["rung_id"]: r["decile_gap"]["aalen_johansen"]["mean"] for r in docs[d]["rung_comparison"] if r["decile_gap"]}
+        best[d] = min(vals, key=vals.get)
+    for rid in names:
+        mac("DgBest" + {"L0-km": "Km", "L1-dth": "Dth", "L2-cox": "Cox", "L3-pch": "Pch"}[rid], str(sum(1 for v in best.values() if v == rid)), f"{src}/rd-*.json dates at which {rid} has the smallest decile gap against Aalen-Johansen")
+    ratio = [docs[d]["rung_comparison"][1]["decile_gap"]["aalen_johansen"]["mean"] for d in dates]
+    mac("DgDthMin", f(min(ratio), 4), f"{src}/rd-*.json L1-dth decile gap against Aalen-Johansen (smallest of the dates)")
+    mac("DgDthMax", f(max(ratio), 4), f"{src}/rd-*.json L1-dth decile gap against Aalen-Johansen (largest of the dates)")
+    mac("DgDthMaxDate", f"{dates[ratio.index(max(ratio))][:4]}-{dates[ratio.index(max(ratio))][5:]}", f"{src}/rd-*.json date of the largest L1-dth decile gap")
+    km_vs_aj = [r["decile_gap"]["kaplan_meier"]["mean"] - r["decile_gap"]["aalen_johansen"]["mean"] for d in dates for r in docs[d]["rung_comparison"] if r["decile_gap"]]
+    mac("DgKmAjMin", signed(min(km_vs_aj), 4), f"{src}/rd-*.json kaplan_meier minus aalen_johansen decile gap (smallest)")
+    mac("DgKmAjMax", signed(max(km_vs_aj), 4), f"{src}/rd-*.json kaplan_meier minus aalen_johansen decile gap (largest)")
+    # ---- the incurred-loss allowance
+    rows = []
+    for d in dates:
+        il = docs[d]["incurred_loss"]
+        base = next(x for x in il["lines"] if x["role"] == "base")
+        sens = next(x for x in il["lines"] if x["role"] == "sensitivity")
+        cp = il["comparison"]
+        assert abs(base["allowance"] / cp["ecl_12_month"] - cp["incurred_to_12_month"]) < 1e-6
+        assert abs(base["allowance"] / cp["ecl_lifetime"] - cp["incurred_to_lifetime"]) < 1e-6
+        assert abs(base["allowance"] / cp["ecl_staged"] - cp["incurred_to_staged"]) < 1e-6
+        rows.append([f"{d[:4]}-{d[5:]}", thou(base["allowance"] / 1e6, 0), thou(sens["allowance"] / 1e6, 0), thou(il["defaulted"]["amount"] / 1e6, 0), thou(cp["ecl_12_month"] / 1e6, 0),
+                     thou(cp["ecl_staged"] / 1e6, 0), thou(cp["ecl_lifetime"] / 1e6, 0), f(cp["incurred_to_12_month"], 2), f(cp["incurred_to_staged"], 2), f(cp["incurred_to_lifetime"], 2)])
+    tab("incurred", ["Date", "Incurred 12", "Incurred 6", "Charged off", "ECL 12", "ECL staged", "ECL lifetime", "Inc./12", "Inc./staged", "Inc./life"], rows,
+        caption="The incurred-loss allowance (IAS 39) of the book of case C06 at the six reporting dates, with the loss emergence period of 12 months and of 6 months, the accounts charged off in the twelve months "
+                "to the date, and the expected credit loss of the same book on the 12 month, staged and lifetime measures (USD millions), with the ratio of the 12 month allowance to each.",
+        label="tab:r103-incurred", align="l" + "r" * 9, wide=True)
+    il0 = docs["2019-12"]["incurred_loss"]
+    mac("IlDate", il0["lines"][0] and docs["2019-12"]["reporting_date"][:7], f"{src}/rd-2019-12.json outputs.reporting_date")
+    mac("IlEmerge", str(il0["emergence"]["base_months"]), f"{src}/rd-2019-12.json outputs.incurred_loss.emergence.base_months")
+    mac("IlEmergeSens", str(il0["emergence"]["sensitivity_months"]), f"{src}/rd-2019-12.json outputs.incurred_loss.emergence.sensitivity_months")
+    mac("IlParagraphs", ", ".join(il0["rule"]["paragraphs"]), f"{src}/rd-2019-12.json outputs.incurred_loss.rule.paragraphs")
+    mac("IlAccounts", thou(il0["lines"][0]["accounts"], 0), f"{src}/rd-2019-12.json outputs.incurred_loss.lines[0].accounts")
+    mac("IlDefAccounts", thou(il0["defaulted"]["accounts"], 0), f"{src}/rd-2019-12.json outputs.incurred_loss.defaulted.accounts")
+    ratios = [docs[d]["incurred_loss"]["comparison"]["incurred_to_12_month"] for d in dates]
+    mac("IlRatioTwelveMin", f(min(ratios), 2), f"{src}/rd-*.json incurred_to_12_month (smallest)")
+    mac("IlRatioTwelveMax", f(max(ratios), 2), f"{src}/rd-*.json incurred_to_12_month (largest)")
+    mac("IlAbove", str(sum(1 for r in ratios if r > 1)), f"{src}/rd-*.json dates with incurred_to_12_month above 1")
+    life = [docs[d]["incurred_loss"]["comparison"]["incurred_to_lifetime"] for d in dates]
+    mac("IlLifeMin", f(min(life), 2), f"{src}/rd-*.json incurred_to_lifetime (smallest)")
+    mac("IlLifeMax", f(max(life), 2), f"{src}/rd-*.json incurred_to_lifetime (largest)")
+    halves = [docs[d]["incurred_loss"]["lines"][1]["allowance"] / docs[d]["incurred_loss"]["lines"][0]["allowance"] for d in dates]
+    mac("IlHalfMin", f(min(halves), 2), f"{src}/rd-*.json sensitivity allowance over base allowance (smallest)")
+    mac("IlHalfMax", f(max(halves), 2), f"{src}/rd-*.json sensitivity allowance over base allowance (largest)")
+    sg = [d for d in dates if docs[d]["incurred_loss"]["comparison"]["ecl_staged"] != docs[d]["incurred_loss"]["comparison"]["ecl_12_month"]]
+    mac("IlStagedDiff", str(len(sg)), f"{src}/rd-*.json dates at which the staged expected credit loss differs from the 12 month one")
+    mac("IlCurrency", il0["currency"], f"{src}/rd-2019-12.json outputs.incurred_loss.currency")
+
+
+EX_P = (0.05, 0.01, 0.001, 0.0001)
+EX_TYPES = [("commercial-industrial", "Commercial and industrial"), ("commercial-real-estate", "Commercial real estate"), ("residential", "Residential"),
+            ("credit-cards", "Credit cards"), ("other-consumer", "Other consumer")]
+
+
+def unit_c10() -> None:
+    src = "data/derived/C10"
+    docs = {t: D(f"C10/{t}.json")["outputs"] for t, _ in EX_TYPES}
+    ci = docs["commercial-industrial"]
+    rows = []
+    rung_name = {"c1-lhp": "Large homogeneous portfolio", "c2-gaussian-1f": "Gaussian copula, one factor", "c2-gaussian-mf": "Gaussian copula, several factors",
+                 "c3-student-t": "Student-t copula", "c4-creditrisk-plus": "CreditRisk+", "c5-granularity": "Granularity adjustment",
+                 "c6-is-gaussian": "Importance sampling, Gaussian", "c6-is-student-t": "Importance sampling, Student-t"}
+    for r in ci["rungs"]:
+        ex = (r["distribution"] or {}).get("exceedance")
+        if not ex:
+            rows.append([rung_name[r["id"]]] + ["n/a"] * len(EX_P))
+            continue
+        by = {e["probability"]: e["loss"] for e in ex}
+        rows.append([rung_name[r["id"]]] + ["null" if by.get(p) is None else thou(by[p] / 1e3, 0) for p in EX_P])
+    tab("exceedance", ["Rung"] + [f"p={p:g}" for p in EX_P], rows,
+        caption="The loss exceeded with the stated probability over one year (thousands of the loan-type currency) for each rung of the commercial and industrial loan type of case C10, "
+                "read from the exceedance list of its document; null where the rung resolves no quantile at the probability and n/a where the rung did not run.",
+        label="tab:r103-exceedance", align="l" + "r" * len(EX_P))
+    probs = [e["probability"] for e in ci["rungs"][0]["distribution"]["exceedance"]]
+    mac("ExN", str(len(probs)), f"{src}/commercial-industrial.json outputs.rungs[0].distribution.exceedance")
+    mac("ExMin", f"{min(probs):g}", f"{src}/commercial-industrial.json outputs.rungs[0].distribution.exceedance.probability (smallest)")
+    mac("ExMax", f"{max(probs):g}", f"{src}/commercial-industrial.json outputs.rungs[0].distribution.exceedance.probability (largest)")
+    n_ran = n_cut = n_full = n_all = 0
+    for t, _ in EX_TYPES:
+        for r in docs[t]["rungs"]:
+            n_all += 1
+            ex = (r["distribution"] or {}).get("exceedance")
+            if not r["evaluated"] or not ex:
+                continue
+            n_ran += 1
+            nulls = sum(1 for e in ex if e["loss"] is None)
+            if nulls:
+                n_cut += 1
+            else:
+                n_full += 1
+    mac("ExNTypes", str(len(EX_TYPES)), f"{src}/*.json loan-type documents")
+    mac("ExNRuns", str(n_ran), f"{src}/*.json rungs that ran with an exceedance list")
+    mac("ExNFull", str(n_full), f"{src}/*.json rungs whose list holds a loss at every probability")
+    mac("ExNCut", str(n_cut), f"{src}/*.json rungs whose list ends in null entries")
+    notrun = [r["id"] for t, _ in EX_TYPES for r in docs[t]["rungs"] if not r["evaluated"]]
+    mac("ExNNotRun", str(len(notrun)), f"{src}/*.json rungs with evaluated false")
+    # the VaR of the level is the loss at the exceedance probability of 1 - level
+    for t, _ in EX_TYPES:
+        for r in docs[t]["rungs"]:
+            ex = (r["distribution"] or {}).get("exceedance")
+            if not ex or not r["evaluated"]:
+                continue
+            by = {e["probability"]: e["loss"] for e in ex}
+            for m in r["measures"]:
+                p = round(1 - m["level"], 12)
+                if m["var"] is not None and by.get(p) is not None:
+                    assert abs(by[p] - m["var"]) <= 1e-6 * abs(m["var"]), (t, r["id"], p)
+    for p_ in EX_P:
+        vals = {r["id"]: next(e["loss"] for e in r["distribution"]["exceedance"] if e["probability"] == p_)
+                for r in ci["rungs"] if r["evaluated"] and (r["distribution"] or {}).get("exceedance")}
+        vals = {k: v for k, v in vals.items() if v is not None}
+        assert min(vals, key=vals.get) == "c1-lhp" and max(vals, key=vals.get) == "c3-student-t", (p_, vals)
+    mac("ExLhpVar", thou(ci["rungs"][0]["measures"][0]["var"] / 1e3, 0), f"{src}/commercial-industrial.json outputs.rungs[c1-lhp].measures[0.99].var (thousands)")
+    mac("ExLhpAtLevel", thou(next(e["loss"] for e in ci["rungs"][0]["distribution"]["exceedance"] if e["probability"] == 0.01) / 1e3, 0),
+        f"{src}/commercial-industrial.json outputs.rungs[c1-lhp].distribution.exceedance[0.01].loss (thousands)")
+    cut = next(r for r in ci["rungs"] if r["id"] == "c5-granularity")
+    cutn = [e for e in cut["distribution"]["exceedance"] if e["loss"] is None]
+    mac("ExGranNull", f"{cutn[0]['probability']:g}", f"{src}/commercial-industrial.json outputs.rungs[c5-granularity].distribution.exceedance (first null probability)")
+    # a null entry lies before the first loss (the sampler or the expansion resolves no quantile above its mass), never between two losses
+    lead = 0
+    for t, _ in EX_TYPES:
+        for r in docs[t]["rungs"]:
+            ex = (r["distribution"] or {}).get("exceedance")
+            if not ex or not r["evaluated"]:
+                continue
+            flags = [e["loss"] is None for e in ex]
+            first = flags.index(False)
+            assert all(flags[:first]) and not any(flags[first:]), (t, r["id"])
+            lead += first
+    mac("ExLeadNulls", str(lead), f"{src}/*.json outputs.rungs[*].distribution.exceedance (null entries, all leading)")
+    mac("ExWorstNulls", str(max(sum(1 for e in (r["distribution"] or {}).get("exceedance") or [] if e["loss"] is None) for t, _ in EX_TYPES for r in docs[t]["rungs"])),
+        f"{src}/*.json outputs.rungs[*].distribution.exceedance (most null entries of one list)")
+
+
+UNITS = [unit_c18, unit_c11, unit_c12, unit_c01, unit_c04, unit_c06, unit_c10]
 
 
 def main() -> None:

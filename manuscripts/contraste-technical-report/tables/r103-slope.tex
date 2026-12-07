@@ -1,0 +1,21 @@
+\begin{table*}[htbp]
+\centering
+\small
+\caption{The calibration slope of the held-out probability of default of every rung in the seven variants of case C01: the slope of the logistic recalibration of the outcome on the logit of the probability. A slope of 1 is a calibrated probability, below 1 an over-confident one; n/a is a constant probability, whose slope is not identified, and -- a rung the variant does not run.}
+\label{tab:r103-slope}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Rung & Taiwan holdout & Drift, moderate & Drift, severe & Prior shift & Label noise & Small sample & German twin \\
+\midrule
+Constant PD & n/a & n/a & n/a & n/a & n/a & n/a & n/a \\
+Single variable & 0.968 & 0.983 & 1.030 & 1.004 & 0.829 & 0.938 & 1.106 \\
+WoE scorecard & 0.945 & 0.924 & 0.920 & 1.007 & 0.801 & 0.873 & 0.984 \\
+L1 logistic & 0.946 & 0.925 & 0.921 & 1.008 & 0.802 & 0.894 & 1.069 \\
+PLTR & 0.971 & 0.962 & 0.975 & 1.023 & 0.815 & 0.762 & 0.957 \\
+EBM & 0.949 & 0.965 & 0.979 & 0.997 & 0.784 & 0.913 & 0.255 \\
+LightGBM & 0.894 & 0.887 & 0.857 & 0.935 & 0.713 & 0.889 & 0.177 \\
+XGBoost & 0.916 & 0.925 & 0.911 & 0.952 & 0.732 & -- & -- \\
+TabPFN & -- & -- & -- & -- & -- & -- & 0.211 \\
+\bottomrule
+\end{tabular}
+\end{table*}

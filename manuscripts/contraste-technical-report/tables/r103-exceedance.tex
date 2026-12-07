@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{The loss exceeded with the stated probability over one year (thousands of the loan-type currency) for each rung of the commercial and industrial loan type of case C10, read from the exceedance list of its document; null where the rung resolves no quantile at the probability and n/a where the rung did not run.}
+\label{tab:r103-exceedance}
+\begin{tabular}{lrrrr}
+\toprule
+Rung & p=0.05 & p=0.01 & p=0.001 & p=0.0001 \\
+\midrule
+Large homogeneous portfolio & 996 & 1,501 & 2,299 & 3,182 \\
+Gaussian copula, one factor & 1,350 & 2,097 & 3,177 & 4,392 \\
+Gaussian copula, several factors & 1,314 & 2,007 & 3,033 & 4,095 \\
+Student-t copula & 2,214 & 6,210 & 13,095 & 19,800 \\
+CreditRisk+ & 1,359 & 2,079 & 3,078 & 4,059 \\
+Granularity adjustment & 1,148 & 1,983 & 3,282 & 4,689 \\
+Importance sampling, Gaussian & 1,350 & 2,097 & 3,204 & 4,374 \\
+Importance sampling, Student-t & n/a & n/a & n/a & n/a \\
+\bottomrule
+\end{tabular}
+\end{table}
