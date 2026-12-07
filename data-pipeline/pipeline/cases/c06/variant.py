@@ -13,6 +13,7 @@ from riskvalidation.validation import ifrs9 as rv_ifrs9
 
 from . import backtest as bt
 from . import build as bd
+from . import incurred as inc
 from . import macro as mc
 from . import models as md
 from . import pch_sensitivity as pchs
@@ -148,6 +149,7 @@ def bake_variant(loans: Loans, fed: FedTables, reporting_date: np.datetime64, se
         "non_linearity": nl, "waterfall": waterfall, "overlays": bd.overlay_rows(overlays), "reconciliation": recon,
         "lifetime_backtest": {"rung_id": "L1-dth", "rows": life.rows}, "rung_comparison": life.rung_comparison,
         "decile_calibration": {"rung_id": "L1-dth", "rows": life.deciles},
+        "incurred_loss": inc.incurred_loss_block(loans, run0, run1, bd.CURRENCY),
     }
     document = {"model": md.model_summaries(run1), "outputs": outputs, "tests": tests, "impact": impact, "findings": finds}
     fit = md.fit_block(run1)
