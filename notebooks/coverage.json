@@ -82,15 +82,15 @@
    "11-operational-risk/07-why-the-ama-was-removed-and-the-heavy-tail-instability.ipynb"
   ],
   "M-25": [
-   "12-capital-and-stress/08-supervisory-models-and-model-risk.ipynb"
+   "12-capital-and-stress/10-supervisory-models-and-model-risk.ipynb"
   ],
   "M-26": [
    "12-capital-and-stress/04-macro-paths-satellites-and-skewed-t.ipynb",
    "12-capital-and-stress/07-validating-aggregation-and-stress.ipynb"
   ],
   "M-27": [
-   "12-capital-and-stress/08-supervisory-models-and-model-risk.ipynb",
-   "12-capital-and-stress/09-the-dependence-band-and-an-honest-verdict.ipynb"
+   "12-capital-and-stress/10-supervisory-models-and-model-risk.ipynb",
+   "12-capital-and-stress/11-the-dependence-band-and-an-honest-verdict.ipynb"
   ],
   "M-28": [
    "14-validating-the-validator/02-the-null-family-does-every-test-hold-its-size.ipynb",
@@ -106,7 +106,7 @@
    "07-market-risk/07-dynamic-semiparametric-es.ipynb"
   ],
   "M-31": [
-   "12-capital-and-stress/08-supervisory-models-and-model-risk.ipynb"
+   "12-capital-and-stress/10-supervisory-models-and-model-risk.ipynb"
   ],
   "M-32": [
    "11-operational-risk/07-why-the-ama-was-removed-and-the-heavy-tail-instability.ipynb"
@@ -159,7 +159,7 @@
    "09-irrbb/08-the-uf-and-the-breach-test.ipynb"
   ],
   "BS-9": [
-   "12-capital-and-stress/09-the-dependence-band-and-an-honest-verdict.ipynb"
+   "12-capital-and-stress/11-the-dependence-band-and-an-honest-verdict.ipynb"
   ],
   "BS-10": [
    "13-ml-and-ai-risk/09-measured-size-and-power-of-the-corrected-tests.ipynb"
@@ -186,11 +186,11 @@
  "contracts": {
   "case-index": [
    "01-getting-started/01-install-the-engine-and-open-an-artifact.ipynb",
-   "12-capital-and-stress/09-the-dependence-band-and-an-honest-verdict.ipynb"
+   "12-capital-and-stress/11-the-dependence-band-and-an-honest-verdict.ipynb"
   ],
   "case-manifest": [
    "01-getting-started/01-install-the-engine-and-open-an-artifact.ipynb",
-   "12-capital-and-stress/09-the-dependence-band-and-an-honest-verdict.ipynb"
+   "12-capital-and-stress/11-the-dependence-band-and-an-honest-verdict.ipynb"
   ],
   "variant-envelope": [
    "14-validating-the-validator/01-why-measure-a-test-size-power-and-monte-carlo-error.ipynb",
@@ -307,7 +307,7 @@
   ],
   "api": [
    "01-getting-started/01-install-the-engine-and-open-an-artifact.ipynb",
-   "12-capital-and-stress/09-the-dependence-band-and-an-honest-verdict.ipynb"
+   "12-capital-and-stress/11-the-dependence-band-and-an-honest-verdict.ipynb"
   ],
   "readiness": [
    "01-getting-started/01-install-the-engine-and-open-an-artifact.ipynb",
@@ -412,8 +412,10 @@
    "12-capital-and-stress/05-capital-plan-cet1-path-and-chilean-stack.ipynb",
    "12-capital-and-stress/06-reverse-stress-testing.ipynb",
    "12-capital-and-stress/07-validating-aggregation-and-stress.ipynb",
-   "12-capital-and-stress/08-supervisory-models-and-model-risk.ipynb",
-   "12-capital-and-stress/09-the-dependence-band-and-an-honest-verdict.ipynb",
+   "12-capital-and-stress/08-the-clayton-and-vine-copulas-beside-the-dependence-band.ipynb",
+   "12-capital-and-stress/09-the-minnesota-bayesian-var-beside-the-var-and-the-ols-satellite.ipynb",
+   "12-capital-and-stress/10-supervisory-models-and-model-risk.ipynb",
+   "12-capital-and-stress/11-the-dependence-band-and-an-honest-verdict.ipynb",
    "13-ml-and-ai-risk/01-is-the-sample-fit-to-validate.ipynb",
    "13-ml-and-ai-risk/02-robustness-resilience-and-overfitting.ipynb",
    "13-ml-and-ai-risk/03-explanations-that-stay-put.ipynb",
@@ -677,16 +679,17 @@
    "12-capital-and-stress/05-capital-plan-cet1-path-and-chilean-stack.ipynb",
    "12-capital-and-stress/06-reverse-stress-testing.ipynb",
    "12-capital-and-stress/07-validating-aggregation-and-stress.ipynb",
-   "12-capital-and-stress/08-supervisory-models-and-model-risk.ipynb",
-   "12-capital-and-stress/09-the-dependence-band-and-an-honest-verdict.ipynb"
+   "12-capital-and-stress/08-the-clayton-and-vine-copulas-beside-the-dependence-band.ipynb",
+   "12-capital-and-stress/10-supervisory-models-and-model-risk.ipynb",
+   "12-capital-and-stress/11-the-dependence-band-and-an-honest-verdict.ipynb"
   ],
   "c18-outputs-aggregation": [
    "12-capital-and-stress/01-adding-risks-sum-and-variance-covariance.ipynb",
    "12-capital-and-stress/02-copula-aggregation-tail-dependence-and-euler.ipynb",
    "12-capital-and-stress/03-dependence-band-and-worst-case-var-bounds.ipynb",
    "12-capital-and-stress/07-validating-aggregation-and-stress.ipynb",
-   "12-capital-and-stress/08-supervisory-models-and-model-risk.ipynb",
-   "12-capital-and-stress/09-the-dependence-band-and-an-honest-verdict.ipynb"
+   "12-capital-and-stress/10-supervisory-models-and-model-risk.ipynb",
+   "12-capital-and-stress/11-the-dependence-band-and-an-honest-verdict.ipynb"
   ],
   "c18-outputs-reverse": [
    "12-capital-and-stress/05-capital-plan-cet1-path-and-chilean-stack.ipynb",
@@ -699,7 +702,9 @@
    "12-capital-and-stress/05-capital-plan-cet1-path-and-chilean-stack.ipynb",
    "12-capital-and-stress/06-reverse-stress-testing.ipynb",
    "12-capital-and-stress/07-validating-aggregation-and-stress.ipynb",
-   "12-capital-and-stress/08-supervisory-models-and-model-risk.ipynb"
+   "12-capital-and-stress/08-the-clayton-and-vine-copulas-beside-the-dependence-band.ipynb",
+   "12-capital-and-stress/09-the-minnesota-bayesian-var-beside-the-var-and-the-ols-satellite.ipynb",
+   "12-capital-and-stress/10-supervisory-models-and-model-risk.ipynb"
   ],
   "engine-aggregation-api": [
    "12-capital-and-stress/03-dependence-band-and-worst-case-var-bounds.ipynb"
@@ -889,8 +894,10 @@
    "12-capital-and-stress/05-capital-plan-cet1-path-and-chilean-stack.ipynb",
    "12-capital-and-stress/06-reverse-stress-testing.ipynb",
    "12-capital-and-stress/07-validating-aggregation-and-stress.ipynb",
-   "12-capital-and-stress/08-supervisory-models-and-model-risk.ipynb",
-   "12-capital-and-stress/09-the-dependence-band-and-an-honest-verdict.ipynb",
+   "12-capital-and-stress/08-the-clayton-and-vine-copulas-beside-the-dependence-band.ipynb",
+   "12-capital-and-stress/09-the-minnesota-bayesian-var-beside-the-var-and-the-ols-satellite.ipynb",
+   "12-capital-and-stress/10-supervisory-models-and-model-risk.ipynb",
+   "12-capital-and-stress/11-the-dependence-band-and-an-honest-verdict.ipynb",
    "13-ml-and-ai-risk/01-is-the-sample-fit-to-validate.ipynb",
    "13-ml-and-ai-risk/02-robustness-resilience-and-overfitting.ipynb",
    "13-ml-and-ai-risk/03-explanations-that-stay-put.ipynb",

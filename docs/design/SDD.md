@@ -1048,7 +1048,7 @@ no claim is stated before its demonstration exists. Each claim is stated only as
   and `data/derived/C18/ngfs-delayed-transition.json` (`outputs.aggregation.band`, eight rows in each), `data/derived/C18/t-copula-baseline.json`
   (the band again and the band under the market-credit correlation stress), `docs/design/features/c18/requirements.md` (CT-1811 and
   CT-1812, each with its gate), and the engine's `riskvalidation.aggregation.band.dependence_band`, which returns the whole band and
-  never a scalar. Notebook 09 of topic 12 checks the structure and recomputes the closed-form rows of the two distinct committed
+  never a scalar. Notebook 11 of topic 12 checks the structure and recomputes the closed-form rows of the two distinct committed
   aggregates (the five documents carry one and the same aggregation block, shown by its hash, and the market-credit 0.8 stress is the
   second); notebook 03 reproduces the engine's published worst-case example (the rearrangement bounds of eight Pareto marginals) and
   runs the band on the marginals rebuilt from the committed quantile grids (`data/derived/C18/models-banco-andino.json`,
