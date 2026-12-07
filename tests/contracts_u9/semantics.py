@@ -477,6 +477,112 @@ def _girr(o: dict, msgs: list[str]) -> None:
         msgs.append("girr: the undivided charge is not sqrt(2) times the divided charge")
 
 
+#: the SA-CVA of the C12 swap book uses the five tenors of MAR50.56 (no inflation) with the Table 3 weights and the Table 4 correlations
+#: typed above for the calculators document, MAR50.58 and MAR50.65 (typed again here), and the paragraphs' bump sizes
+C12_SA_IR_FACTORS = SA_CVA_IR_TENORS[:5]
+C12_SA_IR_RW = [SA_CVA_IR_RW[f] for f in C12_SA_IR_FACTORS]
+C12_SA_CCS_TENORS = [0.5, 1.0, 3.0, 5.0, 10.0]
+C12_SA_CCS_RW_BUCKET2_IG = 0.05          # MAR50.65 Table 7, bucket 2, investment grade
+C12_SA_CCS_RHO_TENOR = 0.9               # MAR50.65: the same name and quality, tenors apart
+C12_SA_VEGA_RW = 1.0                     # MAR50.58
+C12_SA_VEGA_BUMP = 0.01                  # MAR50.58
+C12_SA_DELTA_BUMP = 1e-4                 # MAR50.56 and MAR50.65
+C12_SA_CLASS_ORDER = [(k, rc) for k in ("delta", "vega") for rc in ("ir", "fx", "ccs", "rcs", "eq", "com")]
+
+
+def c12_sa_ir_rho() -> list[float]:
+    """The flat 5 x 5 correlation matrix of MAR50.56 Table 4 over the five tenors (diagonal 1)."""
+    f = C12_SA_IR_FACTORS
+    return [1.0 if i == j else SA_CVA_IR_CORR[f"{f[min(i, j)]}|{f[max(i, j)]}"] for i in range(5) for j in range(5)]
+
+
+def c12_sa_ccs_rho() -> list[float]:
+    return [1.0 if i == j else C12_SA_CCS_RHO_TENOR for i in range(5) for j in range(5)]
+
+
+def c12_sa_k(ws: list[float], rho_flat: list[float] | None) -> float:
+    """MAR50.53 (1) with no hedge: the hedge weighted sensitivities are zero."""
+    return sa_cva_bucket_k(ws, [0.0] * len(ws), rho_flat)
+
+
+def _sa_cva(o: dict, msgs: list[str]) -> None:
+    """The SA-CVA block recomputed with formulas of its own: s = (CVA bumped - CVA) / bump, WS = RW s, K_b of MAR50.53 (one bucket per
+    class, so K = K_b), the sums over the classes, RWA = 12.5 K, and the full BA-CVA of MAR50.20 with no hedge."""
+    sc = o["sa_cva"]
+    cva = o["cva_dva"]["cva"]["amount"]
+    if not close(sc["cva_basis"]["amount"], cva):
+        msgs.append("sa_cva: the CVA of the bumps' base is not the CVA of the document")
+    if sc["approval"]["required"] is not True or "MAR50.7" not in sc["approval"]["text"]["en"]:
+        msgs.append("sa_cva: the approval of MAR50.7 must be stated as required")
+    conv = sc["conventions"]
+    if conv["ir_delta_bump"]["value"] != C12_SA_DELTA_BUMP or conv["ccs_delta_bump"]["value"] != C12_SA_DELTA_BUMP \
+            or conv["ir_vega_bump"]["value"] != C12_SA_VEGA_BUMP:
+        msgs.append("sa_cva: a bump size is not the one MAR50.56, MAR50.58 and MAR50.65 prescribe")
+    if conv["ir_tenors_years"]["value"] != [1.0, 2.0, 5.0, 10.0, 30.0] or conv["ccs_tenors_years"]["value"] != C12_SA_CCS_TENORS:
+        msgs.append("sa_cva: the tenors are not those of MAR50.56 and MAR50.65")
+    rows = sc["sensitivities"]
+    want = [("ir", "delta", f) for f in C12_SA_IR_FACTORS] + [("ccs", "delta", str(t)) for t in C12_SA_CCS_TENORS] + [("ir", "vega", "ir_vol")]
+    if [(r["risk_class"], r["kind"], r["factor"]) for r in rows] != want:
+        msgs.append("sa_cva: the sensitivities are not the five interest rate tenors, the five credit spread tenors and the rate volatility, in order")
+        return
+    rw_of = dict(zip(C12_SA_IR_FACTORS, C12_SA_IR_RW))
+    for r in rows:
+        if r["bump"] != {"delta": C12_SA_DELTA_BUMP, "vega": C12_SA_VEGA_BUMP}[r["kind"]]:
+            msgs.append(f"sa_cva: the bump of {r['factor']} is not the convention of its kind")
+        if r["cva_bumped"]["amount"] == cva and r["factor"] != "30y":
+            msgs.append(f"sa_cva: the CVA after the bump of {r['factor']} equals the CVA: the factor was not shifted")
+        if not close(r["s_cva"], (r["cva_bumped"]["amount"] - cva) / r["bump"], rel=1e-9, abs_=1e-6):
+            msgs.append(f"sa_cva: s of {r['factor']} is not the change of the CVA over the bump (MAR50.47)")
+        rw = C12_SA_VEGA_RW if r["kind"] == "vega" else C12_SA_CCS_RW_BUCKET2_IG if r["risk_class"] == "ccs" else rw_of[r["factor"]]
+        if not close(r["risk_weight"], rw, rel=1e-12):
+            msgs.append(f"sa_cva: the risk weight of {r['factor']} is not {rw}")
+        if not close(r["weighted_sensitivity"], r["risk_weight"] * r["s_cva"], rel=1e-9, abs_=1e-6):
+            msgs.append(f"sa_cva: the weighted sensitivity of {r['factor']} is not RW x s (MAR50.51)")
+    ws_ir = [r["weighted_sensitivity"] for r in rows[:5]]
+    ws_ccs = [r["weighted_sensitivity"] for r in rows[5:10]]
+    k_class = {("delta", "ir"): c12_sa_k(ws_ir, c12_sa_ir_rho()), ("delta", "ccs"): c12_sa_k(ws_ccs, c12_sa_ccs_rho()),
+               ("vega", "ir"): abs(rows[10]["weighted_sensitivity"])}
+    classes = sc["risk_classes"]
+    if [(c["kind"], c["risk_class"]) for c in classes] != C12_SA_CLASS_ORDER:
+        msgs.append("sa_cva: the risk classes are not the twelve of MAR50.43 and MAR50.45 in order")
+        return
+    for c in classes:
+        key = (c["kind"], c["risk_class"])
+        if key in k_class:
+            if c["status"] != "computed" or c["k"] is None or not close(c["k"], k_class[key], rel=1e-9, abs_=1e-6):
+                msgs.append(f"sa_cva: K of {key[1]} {key[0]} is not the MAR50.53 aggregation of its weighted sensitivities")
+        elif c["status"] != "not-applicable" or c["k"] is not None or c["buckets"]:
+            msgs.append(f"sa_cva: {key[1]} {key[0]} is a risk class the book lacks and carries no number")
+    if not close(sc["k_delta"], k_class[("delta", "ir")] + k_class[("delta", "ccs")], rel=1e-9, abs_=1e-6):
+        msgs.append("sa_cva: K_delta is not the simple sum over the delta risk classes (MAR50.43)")
+    if not close(sc["k_vega"], k_class[("vega", "ir")], rel=1e-9, abs_=1e-6):
+        msgs.append("sa_cva: K_vega is not the simple sum over the vega risk classes (MAR50.45)")
+    if not close(sc["capital"]["amount"], sc["k_delta"] + sc["k_vega"], rel=1e-9, abs_=1e-6):
+        msgs.append("sa_cva: the capital is not K_delta plus K_vega (MAR50.42)")
+    if not close(sc["rwa"]["amount"], SA_CVA_RWA * sc["capital"]["amount"], rel=1e-9, abs_=1e-6):
+        msgs.append("sa_cva: the risk-weighted assets are not 12.5 times the capital (MAR50.1)")
+    cmp_ = sc["comparison"]
+    ba = o["ba_cva"]
+    red, full = cmp_["ba_cva_reduced"], cmp_["ba_cva_full"]
+    if red["k"] != ba["k_reduced"] or red["capital"]["amount"] != ba["capital"]["amount"]:
+        msgs.append("sa_cva: the reduced BA-CVA of the comparison is not the ba_cva block")
+    if not close(full["k_hedged"], ba["k_reduced"], rel=1e-9) or not close(full["k_full"], 0.25 * ba["k_reduced"] + 0.75 * full["k_hedged"], rel=1e-9):
+        msgs.append("sa_cva: the full BA-CVA is not beta K_reduced + (1 - beta) K_hedged with K_hedged = K_reduced for a book with no hedge (MAR50.20)")
+    if not close(full["capital"]["amount"], 0.65 * full["k_full"], rel=1e-9):
+        msgs.append("sa_cva: the full BA-CVA capital is not DS x K_full")
+    if cmp_["sa_cva"]["capital"] != sc["capital"] or cmp_["sa_cva"]["rwa"] != sc["rwa"]:
+        msgs.append("sa_cva: the SA-CVA of the comparison is not the block's")
+    for name, blk in (("reduced", red), ("full", full), ("sa_cva", cmp_["sa_cva"])):
+        if not close(blk["rwa"]["amount"], SA_CVA_RWA * blk["capital"]["amount"], rel=1e-9):
+            msgs.append(f"sa_cva: the risk-weighted assets of the {name} approach are not 12.5 times its capital")
+    if "MAR50.7" not in cmp_["reading"]["en"]:
+        msgs.append("sa_cva: the reading beside the three approaches must say the SA-CVA needs the supervisor's approval (MAR50.7)")
+    cp = sc["counterparty"]
+    if cp["sector"] != ba["counterparties"][0]["sector"] or cp["bucket"] != "2" or cp["investment_grade"] is not True:
+        msgs.append("sa_cva: the counterparty is not the financial investment grade name of the BA-CVA block in bucket 2")
+
+
+
 def _ore(o: dict, msgs: list[str], grid: list[float]) -> None:
     ore = o["ore_reconciliation"]
     n = len(grid)
@@ -640,6 +746,7 @@ def check_c12(doc: dict) -> list[str]:
     if rg["stressed"]["window_start"] >= rg["stressed"]["window_end"]:
         msgs.append("regulatory: the stress window is not ordered")
     _girr(o, msgs)
+    _sa_cva(o, msgs)
     bt = o["backtest"]
     for blk in [bt["book_horizons"], bt["risk_factor"]["horizons"]]:
         for h in blk:

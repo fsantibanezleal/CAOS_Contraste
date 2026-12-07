@@ -193,3 +193,18 @@ def test_adversarial_a_red_row_without_a_finding_is_found() -> None:
     assert uncited(doc) == []
     bad = d.mutated(doc, lambda x: x.update(findings=x["findings"][1:]))
     assert uncited(bad)
+
+
+def test_adversarial_a_sa_cva_computed_elsewhere_is_refused() -> None:
+    """CT-1223 to CT-1228: a capital, a sensitivity, a class the book lacks and the approval are each planted; the schema or the
+    cross-field check must name them (a document that carries the SA-CVA at all, by the schema)."""
+    sa = lambda x: x["outputs"]["sa_cva"]  # noqa: E731
+    refused(_netting(), lambda x: sa(x)["capital"].update(amount=sa(x)["capital"]["amount"] * 1.01), "sa_cva")
+    refused(_netting(), lambda x: sa(x)["sensitivities"][3].update(s_cva=sa(x)["sensitivities"][3]["s_cva"] * 1.01), "sa_cva")
+    refused(_netting(), lambda x: sa(x)["sensitivities"][6].update(bump=2e-4), "sa_cva")
+    refused(_netting(), lambda x: sa(x)["risk_classes"][1].update(status="computed", k=0.0, reason=None), "schema")
+    refused(_netting(), lambda x: sa(x)["risk_classes"][1].update(k=0.0), "schema")
+    refused(_netting(), lambda x: sa(x)["approval"].update(required=False), "schema")
+    refused(_netting(), lambda x: sa(x)["comparison"]["ba_cva_reduced"]["capital"].update(amount=1.0), "sa_cva")
+    refused(_netting(), lambda x: sa(x)["comparison"]["ba_cva_full"].update(k_full=sa(x)["comparison"]["ba_cva_full"]["k_full"] * 0.9), "sa_cva")
+    refused(_netting(), lambda x: x["outputs"].pop("sa_cva"), "schema")

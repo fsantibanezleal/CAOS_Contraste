@@ -192,6 +192,7 @@ def build(seed: int, data_root: Path | str | None, *, n_paths: int | None = None
 
     sim = xp.simulate(tenors, zeros, fit.a, fit.sigma, n_paths, seed, swaps, deltas)
     _log(f"base simulation: {n_paths} paths")
+    ctx["bumps"] = vt.BumpCache(sim, seed)
     cores = {sp.variant: vt.core(sim, sp, seed) for sp in vt.SPECS}
     ql_rows = reconcile.quantlib_rows(tenors, zeros, fit.a, fit.sigma)
 

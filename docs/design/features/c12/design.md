@@ -39,6 +39,40 @@ files).
   (decision B2). `dim` in the document is the mean DIM; the expected exposure after margin lies between max(ee_vm_only - dim, 0)
   and ee_vm_only (Jensen). The main session amended `check_c12` to that inequality on this branch.
 
+## The SA-CVA beside the BA-CVA (1.03.000, E8b, BL-076)
+
+The reduced BA-CVA of the block `ba_cva` reads the SA-CCR exposure and a sector weight. The block `sa_cva` adds the standardised approach
+(MAR50.27 to MAR50.77, `riskvalidation.regulatory.sa_cva`, 1.5.1) on the same netting set, from CVA sensitivities that the bake measures
+by bumping, because the engine takes sensitivities as inputs and computes none (MAR50.31 to MAR50.36 and MAR50.47 are the bank's).
+
+- **Sensitivities.** s = (CVA after the shift - CVA) / shift (MAR50.47), the CVA recomputed through the engine's `cva` on the discounted EE
+  of the shifted market. Interest rate delta: the zero curve of the date is shifted by 1 basis point in a hat (1 at the tenor, linear to 0
+  at the neighbouring tenors, flat beyond the first and the last) for each of the five tenors of MAR50.56 (1, 2, 5, 10 and 30 years); the
+  swaps are re-simulated with the random numbers of the base simulation (the same seed, so the difference is not Monte Carlo noise) and the
+  counterparty spread curve is held. Counterparty credit spread delta: the HQM-minus-Treasury spread is shifted by 1 basis point in the
+  same hat over the five tenors of MAR50.65 (0.5, 1, 3, 5 and 10 years); the exposure is unchanged. Interest rate vega: MAR50.48 requires
+  vega sensitivities whether or not the book has options and applies the shift to the volatilities that generate the paths, so the
+  Hull-White sigma is scaled by 1 percent (MAR50.58). The brief of the unit speaks of a relative bump of the spread; MAR50.65 as
+  transcribed prescribes an absolute one basis point, which is what the bake applies. The hats of a grid add up to a parallel shift.
+- **Conventions.** Each bump (1 basis point on a rate tenor, 1 basis point on a spread tenor, 1 percent of sigma), the tenors and the
+  multiples (half and double) at which the sensitivities are tested are named conventions with their unit, paragraph and the label
+  convention, in `sa_cva.conventions`. The bump sizes are those the regulation prescribes (MAR50.47 lets a bank use smaller ones).
+- **What the book has.** One currency (USD, the reporting currency, a specified one: Tables 3 and 4), one counterparty (a financial,
+  investment grade, bucket 2 of Table 5, weight 5.0 percent of Table 7), no hedge (so every hedge sensitivity is zero). FX (the
+  reporting currency has no bucket, MAR50.59), reference credit spread, equity and commodity are not applicable, as is the vega of the
+  counterparty credit spread (MAR50.45); the inflation factors are listed not applicable. A class not applicable carries a reason in both
+  languages and no number: the capital is the sum over three computed classes (interest rate delta, counterparty credit spread delta and
+  interest rate vega), each with one bucket, so K of the class is K_b.
+- **The three approaches.** `sa_cva.comparison` repeats the reduced BA-CVA and holds the full one (MAR50.20, K_hedged from the engine with
+  no hedge, equal to the reduced one) and the SA-CVA with their capital and risk-weighted assets (12.5 times the capital, MAR50.1), and the
+  reading: the SA-CVA needs the supervisor's approval (MAR50.7); the number is the calculator on measured sensitivities of a synthetic
+  book and is no claim of compliance.
+- **Limits.** The CVA of the bumps is the independent CVA of the variant (the wrong-way variant carries it too: its hazard sweep is a
+  separate block), computed on a Hull-White model with a historical sigma, not on a CVA desk's pricing models. The six variants share the
+  six shifted simulations (`BumpCache`): one simulation per shift gives the discounted EE of every variant.
+- **The page of the regulation** holds the live ports of the same formulas (`saCvaIrDelta`); the case does not duplicate them. A test
+  holds the document's interest rate delta capital to that port at 1e-9 relative.
+
 ## Backtest
 
 On every monthly date from 2000-01 the model is calibrated on the observations before the date, the book is originated at par, the

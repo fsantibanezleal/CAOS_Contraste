@@ -249,6 +249,75 @@ def label(en: str, es: str) -> dict:
     return txt(en, es)
 
 
+def sa_cva_block(ba: dict, cva_amount: float) -> dict:
+    """The SA-CVA block of a fixture: sensitivities invented for the contract (not measured), each CVA after a bump derived from them
+    so that s = (CVA bumped - CVA) / bump holds on the stored numbers, K and the capital from the checker's own formulas."""
+    ir_s = [-16534.08, -32259.25, -984897.35, 2105968.77, 0.0]
+    ccs_s = [-24033.0, -91459.83, -212816.48, 637824.11, 1004754.5]
+    vega_s = 5197.71
+    spec = [("ir", "delta", f, float(f[:-1]), 1e-4, v, w) for f, v, w in zip(sm.C12_SA_IR_FACTORS, ir_s, sm.C12_SA_IR_RW)]
+    spec += [("ccs", "delta", str(t), t, 1e-4, v, sm.C12_SA_CCS_RW_BUCKET2_IG) for t, v in zip(sm.C12_SA_CCS_TENORS, ccs_s)]
+    spec += [("ir", "vega", "ir_vol", None, 0.01, vega_s, sm.C12_SA_VEGA_RW)]
+    rows = []
+    for rc, kind, factor, tenor, bump, s_target, rw in spec:
+        bumped = cva_amount + bump * s_target
+        s_rec = (bumped - cva_amount) / bump
+        rows.append({"risk_class": rc, "kind": kind, "factor": factor, "tenor_years": tenor, "bump": bump,
+                     "cva_bumped": {"amount": bumped, "currency": USD}, "s_cva": s_rec, "s_hdg": 0.0, "risk_weight": rw,
+                     "weighted_sensitivity": rw * s_rec})
+    ws_ir, ws_ccs = [x["weighted_sensitivity"] for x in rows[:5]], [x["weighted_sensitivity"] for x in rows[5:10]]
+    k_ir = sm.c12_sa_k(ws_ir, sm.c12_sa_ir_rho())
+    k_ccs = sm.c12_sa_k(ws_ccs, sm.c12_sa_ccs_rho())
+    k_vega = abs(rows[10]["weighted_sensitivity"])
+    ks = {("delta", "ir"): k_ir, ("delta", "ccs"): k_ccs, ("vega", "ir"): k_vega}
+    sums = {("delta", "ir"): sum(ws_ir), ("delta", "ccs"): sum(ws_ccs), ("vega", "ir"): rows[10]["weighted_sensitivity"]}
+    buckets = {("delta", "ir"): "USD", ("delta", "ccs"): "2", ("vega", "ir"): "USD"}
+    why = txt("The book has no such risk.", "La cartera no tiene ese riesgo.")
+    classes = []
+    for kind, rc in sm.C12_SA_CLASS_ORDER:
+        if (kind, rc) in ks:
+            k = ks[(kind, rc)]
+            classes.append({"risk_class": rc, "kind": kind, "status": "computed", "k": k, "reason": None,
+                            "buckets": [{"bucket": buckets[(kind, rc)], "k_b": k, "s_b": max(-k, min(sums[(kind, rc)], k))}]})
+        else:
+            classes.append({"risk_class": rc, "kind": kind, "status": "not-applicable", "k": None, "reason": why, "buckets": []})
+    k_delta, k_v = k_ir + k_ccs, k_vega
+    cap = k_delta + k_v
+    red_k = ba["k_reduced"]
+    full_k = 0.25 * red_k + 0.75 * red_k
+    ba_red_cap = ba["capital"]
+    approval = txt("The SA-CVA needs the supervisor's approval (MAR50.7): a bank uses the BA-CVA unless it receives it.",
+                   "El SA-CVA requiere la aprobacion del supervisor (MAR50.7): un banco usa el BA-CVA a menos que la reciba.")
+    return {
+        "paragraph": "MAR50.27 to MAR50.77", "in_force_date": "2023-01-01", "reporting_currency": USD,
+        "approval": {"paragraph": "MAR50.7", "required": True, "text": approval},
+        "parameters": {"m_cva": 1.0, "m_cva_paragraph": "MAR50.41", "hedging_disallowance": 0.01, "rwa_factor": 12.5},
+        "conventions": {
+            "ir_delta_bump": {"value": 1e-4, "unit": "absolute change of the zero rate at a tenor (1 basis point)", "paragraph": "MAR50.56", "label": "convention"},
+            "ccs_delta_bump": {"value": 1e-4, "unit": "absolute change of the credit spread at a tenor (1 basis point)", "paragraph": "MAR50.65", "label": "convention"},
+            "ir_vega_bump": {"value": 0.01, "unit": "relative change of the Hull-White sigma", "paragraph": "MAR50.58", "label": "convention"},
+            "stability_factors": {"value": [0.5, 2.0], "unit": "multiples of every bump", "paragraph": "MAR50.47", "label": "convention"},
+            "ir_tenors_years": {"value": [1.0, 2.0, 5.0, 10.0, 30.0], "unit": "years", "paragraph": "MAR50.56", "label": "convention"},
+            "ccs_tenors_years": {"value": [0.5, 1.0, 3.0, 5.0, 10.0], "unit": "years", "paragraph": "MAR50.65", "label": "convention"}},
+        "counterparty": {"counterparty_id": "CPTY-1", "bucket": "2", "sector": ba["counterparties"][0]["sector"], "investment_grade": True,
+                         "paragraph": "MAR50.63 Table 5 and MAR50.65 Table 7"},
+        "cva_basis": {"amount": cva_amount, "currency": USD}, "hedges": txt("none", "ninguna"), "sensitivities": rows,
+        "factors_not_applicable": [{"risk_class": "ir", "kind": "delta", "factor": "inflation", "reason": why},
+                                   {"risk_class": "ir", "kind": "vega", "factor": "inflation_vol", "reason": why}],
+        "risk_classes": classes, "k_delta": k_delta, "k_vega": k_v, "capital": {"amount": cap, "currency": USD},
+        "rwa": {"amount": 12.5 * cap, "currency": USD},
+        "comparison": {
+            "ba_cva_reduced": {"paragraph": "MAR50.14 to MAR50.16", "k": red_k, "capital": ba_red_cap,
+                               "rwa": {"amount": 12.5 * ba_red_cap["amount"], "currency": USD}},
+            "ba_cva_full": {"paragraph": "MAR50.20 to MAR50.25", "beta": 0.25, "hedges": txt("none", "ninguna"), "k_hedged": red_k,
+                            "k_full": full_k, "capital": {"amount": 0.65 * full_k, "currency": USD},
+                            "reading": txt("No hedge: the full BA-CVA equals the reduced one.", "Sin cobertura: el BA-CVA completo es igual al reducido."),
+                            "rwa": {"amount": 12.5 * 0.65 * full_k, "currency": USD}},
+            "sa_cva": {"paragraph": "MAR50.42", "capital": {"amount": cap, "currency": USD}, "rwa": {"amount": 12.5 * cap, "currency": USD}},
+            "reading": approval},
+        "limit": txt("The sensitivities are a fixture, not measured.", "Las sensibilidades son un fixture, no medidas.")}
+
+
 def variant(name: str) -> dict:
     multi = name != "single-swap"
     trades = TRADES if multi else TRADES[:1]
@@ -393,7 +462,7 @@ def variant(name: str) -> dict:
         "named_parameters": named(), "book": {"netting_set_id": "NS-1", "currency": USD, "trades": [trade_block(t) for t in trades]},
         "curve": curve_block(), "calibration_used": cal, "exposure": exposure, "netting_benefit": netting,
         "collateral": collateral, "initial_margin": im, "cva_dva": cva, "wrong_way_risk": wwr, "sa_ccr": sa, "ba_cva": ba,
-        "regulatory_comparison": reg, "girr": girr_block(), "backtest": backtest_block(), "calibration_sensitivity": sens,
+        "sa_cva": sa_cva_block(ba, cva["cva"]["amount"]), "regulatory_comparison": reg, "girr": girr_block(), "backtest": backtest_block(), "calibration_sensitivity": sens,
         "ore_reconciliation": ore,
     }
     return {

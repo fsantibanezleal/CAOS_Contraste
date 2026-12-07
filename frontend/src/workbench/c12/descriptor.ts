@@ -258,6 +258,71 @@ const BA_CVA: Kind = { object: {
   limit: 'text',
 } };
 
+const SA_CVA_CONV: Kind = { object: { value: 'number', unit: 'string', paragraph: 'string', label: 'string' } };
+const SA_CVA_CONV_LIST: Kind = { object: { value: NUMS, unit: 'string', paragraph: 'string', label: 'string' } };
+
+const SA_CVA_MONEY_RWA: Kind = { object: { paragraph: 'string', capital: MONEY, rwa: MONEY } };
+
+const SA_CVA: Kind = { object: {
+  paragraph: 'string',
+  in_force_date: 'string',
+  reporting_currency: 'string',
+  approval: { object: { paragraph: 'string', required: 'boolean', text: 'text' } },
+  parameters: { object: { m_cva: 'number', m_cva_paragraph: 'string', hedging_disallowance: 'number', rwa_factor: 'number' } },
+  conventions: { object: {
+    ir_delta_bump: SA_CVA_CONV,
+    ccs_delta_bump: SA_CVA_CONV,
+    ir_vega_bump: SA_CVA_CONV,
+    stability_factors: SA_CVA_CONV_LIST,
+    ir_tenors_years: SA_CVA_CONV_LIST,
+    ccs_tenors_years: SA_CVA_CONV_LIST,
+  } },
+  counterparty: { object: { counterparty_id: 'string', bucket: 'string', sector: 'string', investment_grade: 'boolean', paragraph: 'string' } },
+  cva_basis: MONEY,
+  hedges: 'text',
+  sensitivities: { array: { object: {
+    risk_class: 'string',
+    kind: 'string',
+    factor: 'string',
+    tenor_years: { nullable: 'number' },
+    bump: 'number',
+    cva_bumped: MONEY,
+    s_cva: 'number',
+    s_hdg: 'number',
+    risk_weight: 'number',
+    weighted_sensitivity: 'number',
+  } } },
+  factors_not_applicable: { array: { object: { risk_class: 'string', kind: 'string', factor: 'string', reason: 'text' } } },
+  risk_classes: { array: { object: {
+    risk_class: 'string',
+    kind: 'string',
+    status: 'string',
+    k: { nullable: 'number' },
+    reason: { nullable: 'text' },
+    buckets: { array: { object: { bucket: 'string', k_b: 'number', s_b: 'number' } } },
+  } } },
+  k_delta: 'number',
+  k_vega: 'number',
+  capital: MONEY,
+  rwa: MONEY,
+  comparison: { object: {
+    ba_cva_reduced: { object: { paragraph: 'string', k: 'number', capital: MONEY, rwa: MONEY } },
+    ba_cva_full: { object: {
+      paragraph: 'string',
+      beta: 'number',
+      hedges: 'text',
+      k_hedged: 'number',
+      k_full: 'number',
+      capital: MONEY,
+      reading: 'text',
+      rwa: MONEY,
+    } },
+    sa_cva: SA_CVA_MONEY_RWA,
+    reading: 'text',
+  } },
+  limit: 'text',
+} };
+
 const REGULATORY: Kind = { object: {
   alpha: 'number',
   alpha_paragraph: 'string',
@@ -352,6 +417,7 @@ export const C12_OUTPUTS = { object: {
   wrong_way_risk: WWR,
   sa_ccr: SA_CCR,
   ba_cva: BA_CVA,
+  sa_cva: SA_CVA,
   regulatory_comparison: REGULATORY,
   girr: GIRR,
   backtest: BACKTEST,

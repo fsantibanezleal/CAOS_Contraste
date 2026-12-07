@@ -224,6 +224,66 @@ def c12_defs() -> dict:
         "limit": R(p + "Label"),
     }, "The BA-CVA reduced block: sector, rating, EAD, M, DF, SCVA, K_reduced and the capital DS x K_reduced. No official "
        "numeric example is verified (B8); the limit says so.")
+    d[p + "SaCvaConv"] = Ob({
+        "value": N(exclusiveMinimum=0), "unit": S(minLength=1), "paragraph": S(pattern=r"^MAR50\.\d+$"), "label": C("convention"),
+    }, "A bump size of the SA-CVA with its unit, its paragraph and the label convention.")
+    d[p + "SaCvaConvList"] = Ob({
+        "value": A(N(exclusiveMinimum=0), 1), "unit": S(minLength=1), "paragraph": S(pattern=r"^MAR50\.\d+$"), "label": C("convention"),
+    }, "A list of conventions of the SA-CVA (tenors, multiples of the bump) with its unit, its paragraph and the label convention.")
+    d[p + "SaCvaConventions"] = Ob({
+        "ir_delta_bump": R(p + "SaCvaConv"), "ccs_delta_bump": R(p + "SaCvaConv"), "ir_vega_bump": R(p + "SaCvaConv"),
+        "stability_factors": R(p + "SaCvaConvList"), "ir_tenors_years": R(p + "SaCvaConvList"), "ccs_tenors_years": R(p + "SaCvaConvList"),
+    }, "The named conventions of the CVA sensitivities: the bump of each risk factor with its unit, the multiples at which stability is "
+       "tested and the tenors of the risk factors.")
+    d[p + "SaCvaSensitivity"] = Ob({
+        "risk_class": E("ir", "ccs"), "kind": E("delta", "vega"), "factor": S(minLength=1), "tenor_years": nullable(N(exclusiveMinimum=0)),
+        "bump": N(exclusiveMinimum=0), "cva_bumped": R(p + "Money"), "s_cva": N(), "s_hdg": C(0.0),
+        "risk_weight": N(exclusiveMinimum=0, maximum=1), "weighted_sensitivity": N(),
+    }, "One measured sensitivity (MAR50.47): the factor, the bump, the CVA after it, s = (CVA bumped - CVA) / bump, the hedge "
+       "sensitivity (zero: the book holds no eligible hedge), the risk weight and the weighted sensitivity RW x s (MAR50.51).")
+    d[p + "SaCvaFactorNa"] = Ob({
+        "risk_class": C("ir"), "kind": E("delta", "vega"), "factor": E("inflation", "inflation_vol"), "reason": R(p + "Label"),
+    }, "A risk factor of a computed class that the book does not have, with its reason.")
+    d[p + "SaCvaBucket"] = Ob({"bucket": S(minLength=1), "k_b": N(minimum=0), "s_b": N()},
+                              "A bucket of a computed risk class: its capital K_b and its signed sum S_b (MAR50.53).")
+    d[p + "SaCvaClass"] = one_of(Ob({
+        "risk_class": E("ir", "fx", "ccs", "rcs", "eq", "com"), "kind": E("delta", "vega"), "status": E("computed", "not-applicable"),
+        "k": nullable(N(minimum=0)), "reason": nullable(R(p + "Label")), "buckets": A(R(p + "SaCvaBucket")),
+    }, "The capital K of one risk class and kind with its buckets (MAR50.53), or the statement that the book has no such risk with the "
+       "reason; a risk class the book lacks never carries a number."),
+        {"status": C("computed"), "k": N(minimum=0), "reason": {"type": "null"}, "buckets": A(R(p + "SaCvaBucket"), 1)},
+        {"status": C("not-applicable"), "k": {"type": "null"}, "reason": R(p + "Label"), "buckets": A(R(p + "SaCvaBucket"), 0, 0)})
+    d[p + "SaCvaApproval"] = Ob({"paragraph": C("MAR50.7"), "required": C(True), "text": R(p + "Label")},
+                                "The supervisory approval the SA-CVA needs (MAR50.7), with the reading.")
+    d[p + "SaCvaParameters"] = Ob({
+        "m_cva": N(minimum=1), "m_cva_paragraph": C("MAR50.41"), "hedging_disallowance": C(0.01), "rwa_factor": C(12.5),
+    }, "The multiplier m_CVA (MAR50.41), the hedging disallowance R (MAR50.53) and the RWA factor (MAR50.1).")
+    d[p + "SaCvaCounterparty"] = Ob({
+        "counterparty_id": S(minLength=1), "bucket": E("1a", "1b", "2", "3", "4", "5", "6", "7", "8"), "sector": E(*BA_CVA_SECTORS),
+        "investment_grade": B, "paragraph": S(minLength=1),
+    }, "The counterparty of the netting set as the SA-CVA buckets it (MAR50.63 Table 5) and weights it (MAR50.65 Table 7).")
+    d[p + "SaCvaBaFull"] = Ob({
+        "paragraph": C("MAR50.20 to MAR50.25"), "beta": C(0.25), "hedges": R(p + "Label"), "k_hedged": N(minimum=0), "k_full": N(minimum=0),
+        "capital": R(p + "Money"), "reading": R(p + "Label"), "rwa": R(p + "Money"),
+    }, "The full BA-CVA of the counterparty with no CVA hedge: K_hedged, K_full = beta K_reduced + (1 - beta) K_hedged and the capital.")
+    d[p + "SaCvaBaReduced"] = Ob({"paragraph": C("MAR50.14 to MAR50.16"), "k": N(minimum=0), "capital": R(p + "Money"), "rwa": R(p + "Money")},
+                                 "The reduced BA-CVA of the same block, repeated beside the other two approaches.")
+    d[p + "SaCvaOwn"] = Ob({"paragraph": C("MAR50.42"), "capital": R(p + "Money"), "rwa": R(p + "Money")},
+                           "The SA-CVA capital and its risk-weighted assets, repeated beside the other two approaches.")
+    d[p + "SaCvaComparison"] = Ob({
+        "ba_cva_reduced": R(p + "SaCvaBaReduced"), "ba_cva_full": R(p + "SaCvaBaFull"), "sa_cva": R(p + "SaCvaOwn"), "reading": R(p + "Label"),
+    }, "The reduced and the full BA-CVA and the SA-CVA side by side, with the reading that the SA-CVA needs supervisory approval.")
+    d[p + "SaCva"] = Ob({
+        "paragraph": C("MAR50.27 to MAR50.77"), "in_force_date": C("2023-01-01"), "reporting_currency": C("USD"),
+        "approval": R(p + "SaCvaApproval"), "parameters": R(p + "SaCvaParameters"), "conventions": R(p + "SaCvaConventions"),
+        "counterparty": R(p + "SaCvaCounterparty"), "cva_basis": R(p + "Money"), "hedges": R(p + "Label"),
+        "sensitivities": A(R(p + "SaCvaSensitivity"), 11, 11), "factors_not_applicable": A(R(p + "SaCvaFactorNa"), 2, 2),
+        "risk_classes": A(R(p + "SaCvaClass"), 12, 12), "k_delta": N(minimum=0), "k_vega": N(minimum=0), "capital": R(p + "Money"),
+        "rwa": R(p + "Money"), "comparison": R(p + "SaCvaComparison"), "limit": R(p + "Label"),
+    }, "The SA-CVA of the swap book (MAR50.27 to MAR50.77): CVA sensitivities measured by bumping the curve, the counterparty credit spread "
+       "and the model's volatility and recomputing the CVA, the engine's capital by risk class, and the comparison with the reduced and "
+       "the full BA-CVA. The risk classes the book lacks are stated not applicable with their reason. It needs the supervisor's "
+       "approval (MAR50.7); no compliance claim is made.")
     d[p + "StressedEpe"] = Ob({
         "window_start": DATE, "window_end": DATE, "label": C("convention"), "effective_epe": R(p + "Money"),
         "hqm_spread_start": N(minimum=0), "hqm_spread_peak": N(minimum=0), "spread_rose": B, "paragraph": C("CRE53.7 and CRE53.51"),
@@ -324,7 +384,7 @@ def c12_outputs() -> dict:
         "calibration_used": R(p + "Calibration"), "exposure": R(p + "Exposure"), "netting_benefit": R(p + "NettingBenefit"),
         "collateral": nullable(R(p + "Collateral")), "initial_margin": nullable(R(p + "Im")), "cva_dva": R(p + "Cva"),
         "wrong_way_risk": nullable(R(p + "Wwr")), "sa_ccr": R(p + "SaCcr"), "ba_cva": R(p + "BaCva"),
-        "regulatory_comparison": R(p + "Regulatory"), "girr": R(p + "GirrCharge"), "backtest": R(p + "Backtest"),
+        "sa_cva": R(p + "SaCva"), "regulatory_comparison": R(p + "Regulatory"), "girr": R(p + "GirrCharge"), "backtest": R(p + "Backtest"),
         "calibration_sensitivity": A(R(p + "SensitivityCase"), 5, 5), "ore_reconciliation": R(p + "OreReconciliation"),
     }
     ob = Ob(props, "The outputs of one C12 variant: the book, the curve, the calibration, the exposure measures, CVA and DVA, "

@@ -1097,6 +1097,488 @@
         "es": "No hay ejemplo numerico oficial verificado; las pruebas se apoyan en los invariantes."
       }
     },
+    "sa_cva": {
+      "paragraph": "MAR50.27 to MAR50.77",
+      "in_force_date": "2023-01-01",
+      "reporting_currency": "USD",
+      "approval": {
+        "paragraph": "MAR50.7",
+        "required": true,
+        "text": {
+          "en": "The SA-CVA needs the supervisor's approval (MAR50.7): a bank uses the BA-CVA unless it receives it.",
+          "es": "El SA-CVA requiere la aprobacion del supervisor (MAR50.7): un banco usa el BA-CVA a menos que la reciba."
+        }
+      },
+      "parameters": {
+        "m_cva": 1.0,
+        "m_cva_paragraph": "MAR50.41",
+        "hedging_disallowance": 0.01,
+        "rwa_factor": 12.5
+      },
+      "conventions": {
+        "ir_delta_bump": {
+          "value": 0.0001,
+          "unit": "absolute change of the zero rate at a tenor (1 basis point)",
+          "paragraph": "MAR50.56",
+          "label": "convention"
+        },
+        "ccs_delta_bump": {
+          "value": 0.0001,
+          "unit": "absolute change of the credit spread at a tenor (1 basis point)",
+          "paragraph": "MAR50.65",
+          "label": "convention"
+        },
+        "ir_vega_bump": {
+          "value": 0.01,
+          "unit": "relative change of the Hull-White sigma",
+          "paragraph": "MAR50.58",
+          "label": "convention"
+        },
+        "stability_factors": {
+          "value": [
+            0.5,
+            2.0
+          ],
+          "unit": "multiples of every bump",
+          "paragraph": "MAR50.47",
+          "label": "convention"
+        },
+        "ir_tenors_years": {
+          "value": [
+            1.0,
+            2.0,
+            5.0,
+            10.0,
+            30.0
+          ],
+          "unit": "years",
+          "paragraph": "MAR50.56",
+          "label": "convention"
+        },
+        "ccs_tenors_years": {
+          "value": [
+            0.5,
+            1.0,
+            3.0,
+            5.0,
+            10.0
+          ],
+          "unit": "years",
+          "paragraph": "MAR50.65",
+          "label": "convention"
+        }
+      },
+      "counterparty": {
+        "counterparty_id": "CPTY-1",
+        "bucket": "2",
+        "sector": "financials",
+        "investment_grade": true,
+        "paragraph": "MAR50.63 Table 5 and MAR50.65 Table 7"
+      },
+      "cva_basis": {
+        "amount": 1323.202501,
+        "currency": "USD"
+      },
+      "hedges": {
+        "en": "none",
+        "es": "ninguna"
+      },
+      "sensitivities": [
+        {
+          "risk_class": "ir",
+          "kind": "delta",
+          "factor": "1y",
+          "tenor_years": 1.0,
+          "bump": 0.0001,
+          "cva_bumped": {
+            "amount": 1321.549093,
+            "currency": "USD"
+          },
+          "s_cva": -16534.079999998994,
+          "s_hdg": 0.0,
+          "risk_weight": 0.0111,
+          "weighted_sensitivity": -183.52828799998883
+        },
+        {
+          "risk_class": "ir",
+          "kind": "delta",
+          "factor": "2y",
+          "tenor_years": 2.0,
+          "bump": 0.0001,
+          "cva_bumped": {
+            "amount": 1319.976576,
+            "currency": "USD"
+          },
+          "s_cva": -32259.24999999961,
+          "s_hdg": 0.0,
+          "risk_weight": 0.0093,
+          "weighted_sensitivity": -300.0110249999964
+        },
+        {
+          "risk_class": "ir",
+          "kind": "delta",
+          "factor": "5y",
+          "tenor_years": 5.0,
+          "bump": 0.0001,
+          "cva_bumped": {
+            "amount": 1224.712766,
+            "currency": "USD"
+          },
+          "s_cva": -984897.3499999988,
+          "s_hdg": 0.0,
+          "risk_weight": 0.0074,
+          "weighted_sensitivity": -7288.240389999992
+        },
+        {
+          "risk_class": "ir",
+          "kind": "delta",
+          "factor": "10y",
+          "tenor_years": 10.0,
+          "bump": 0.0001,
+          "cva_bumped": {
+            "amount": 1533.799378,
+            "currency": "USD"
+          },
+          "s_cva": 2105968.7699999996,
+          "s_hdg": 0.0,
+          "risk_weight": 0.0074,
+          "weighted_sensitivity": 15584.168897999998
+        },
+        {
+          "risk_class": "ir",
+          "kind": "delta",
+          "factor": "30y",
+          "tenor_years": 30.0,
+          "bump": 0.0001,
+          "cva_bumped": {
+            "amount": 1323.202501,
+            "currency": "USD"
+          },
+          "s_cva": 0.0,
+          "s_hdg": 0.0,
+          "risk_weight": 0.0074,
+          "weighted_sensitivity": 0.0
+        },
+        {
+          "risk_class": "ccs",
+          "kind": "delta",
+          "factor": "0.5",
+          "tenor_years": 0.5,
+          "bump": 0.0001,
+          "cva_bumped": {
+            "amount": 1320.799201,
+            "currency": "USD"
+          },
+          "s_cva": -24032.999999999447,
+          "s_hdg": 0.0,
+          "risk_weight": 0.05,
+          "weighted_sensitivity": -1201.6499999999724
+        },
+        {
+          "risk_class": "ccs",
+          "kind": "delta",
+          "factor": "1.0",
+          "tenor_years": 1.0,
+          "bump": 0.0001,
+          "cva_bumped": {
+            "amount": 1314.0565179999999,
+            "currency": "USD"
+          },
+          "s_cva": -91459.83000000114,
+          "s_hdg": 0.0,
+          "risk_weight": 0.05,
+          "weighted_sensitivity": -4572.991500000057
+        },
+        {
+          "risk_class": "ccs",
+          "kind": "delta",
+          "factor": "3.0",
+          "tenor_years": 3.0,
+          "bump": 0.0001,
+          "cva_bumped": {
+            "amount": 1301.920853,
+            "currency": "USD"
+          },
+          "s_cva": -212816.47999999905,
+          "s_hdg": 0.0,
+          "risk_weight": 0.05,
+          "weighted_sensitivity": -10640.823999999953
+        },
+        {
+          "risk_class": "ccs",
+          "kind": "delta",
+          "factor": "5.0",
+          "tenor_years": 5.0,
+          "bump": 0.0001,
+          "cva_bumped": {
+            "amount": 1386.984912,
+            "currency": "USD"
+          },
+          "s_cva": 637824.109999999,
+          "s_hdg": 0.0,
+          "risk_weight": 0.05,
+          "weighted_sensitivity": 31891.205499999953
+        },
+        {
+          "risk_class": "ccs",
+          "kind": "delta",
+          "factor": "10.0",
+          "tenor_years": 10.0,
+          "bump": 0.0001,
+          "cva_bumped": {
+            "amount": 1423.677951,
+            "currency": "USD"
+          },
+          "s_cva": 1004754.4999999991,
+          "s_hdg": 0.0,
+          "risk_weight": 0.05,
+          "weighted_sensitivity": 50237.724999999955
+        },
+        {
+          "risk_class": "ir",
+          "kind": "vega",
+          "factor": "ir_vol",
+          "tenor_years": null,
+          "bump": 0.01,
+          "cva_bumped": {
+            "amount": 1375.179601,
+            "currency": "USD"
+          },
+          "s_cva": 5197.710000000006,
+          "s_hdg": 0.0,
+          "risk_weight": 1.0,
+          "weighted_sensitivity": 5197.710000000006
+        }
+      ],
+      "factors_not_applicable": [
+        {
+          "risk_class": "ir",
+          "kind": "delta",
+          "factor": "inflation",
+          "reason": {
+            "en": "The book has no such risk.",
+            "es": "La cartera no tiene ese riesgo."
+          }
+        },
+        {
+          "risk_class": "ir",
+          "kind": "vega",
+          "factor": "inflation_vol",
+          "reason": {
+            "en": "The book has no such risk.",
+            "es": "La cartera no tiene ese riesgo."
+          }
+        }
+      ],
+      "risk_classes": [
+        {
+          "risk_class": "ir",
+          "kind": "delta",
+          "status": "computed",
+          "k": 9238.123438526487,
+          "reason": null,
+          "buckets": [
+            {
+              "bucket": "USD",
+              "k_b": 9238.123438526487,
+              "s_b": 7812.389195000022
+            }
+          ]
+        },
+        {
+          "risk_class": "fx",
+          "kind": "delta",
+          "status": "not-applicable",
+          "k": null,
+          "reason": {
+            "en": "The book has no such risk.",
+            "es": "La cartera no tiene ese riesgo."
+          },
+          "buckets": []
+        },
+        {
+          "risk_class": "ccs",
+          "kind": "delta",
+          "status": "computed",
+          "k": 65223.30618080882,
+          "reason": null,
+          "buckets": [
+            {
+              "bucket": "2",
+              "k_b": 65223.30618080882,
+              "s_b": 65223.30618080882
+            }
+          ]
+        },
+        {
+          "risk_class": "rcs",
+          "kind": "delta",
+          "status": "not-applicable",
+          "k": null,
+          "reason": {
+            "en": "The book has no such risk.",
+            "es": "La cartera no tiene ese riesgo."
+          },
+          "buckets": []
+        },
+        {
+          "risk_class": "eq",
+          "kind": "delta",
+          "status": "not-applicable",
+          "k": null,
+          "reason": {
+            "en": "The book has no such risk.",
+            "es": "La cartera no tiene ese riesgo."
+          },
+          "buckets": []
+        },
+        {
+          "risk_class": "com",
+          "kind": "delta",
+          "status": "not-applicable",
+          "k": null,
+          "reason": {
+            "en": "The book has no such risk.",
+            "es": "La cartera no tiene ese riesgo."
+          },
+          "buckets": []
+        },
+        {
+          "risk_class": "ir",
+          "kind": "vega",
+          "status": "computed",
+          "k": 5197.710000000006,
+          "reason": null,
+          "buckets": [
+            {
+              "bucket": "USD",
+              "k_b": 5197.710000000006,
+              "s_b": 5197.710000000006
+            }
+          ]
+        },
+        {
+          "risk_class": "fx",
+          "kind": "vega",
+          "status": "not-applicable",
+          "k": null,
+          "reason": {
+            "en": "The book has no such risk.",
+            "es": "La cartera no tiene ese riesgo."
+          },
+          "buckets": []
+        },
+        {
+          "risk_class": "ccs",
+          "kind": "vega",
+          "status": "not-applicable",
+          "k": null,
+          "reason": {
+            "en": "The book has no such risk.",
+            "es": "La cartera no tiene ese riesgo."
+          },
+          "buckets": []
+        },
+        {
+          "risk_class": "rcs",
+          "kind": "vega",
+          "status": "not-applicable",
+          "k": null,
+          "reason": {
+            "en": "The book has no such risk.",
+            "es": "La cartera no tiene ese riesgo."
+          },
+          "buckets": []
+        },
+        {
+          "risk_class": "eq",
+          "kind": "vega",
+          "status": "not-applicable",
+          "k": null,
+          "reason": {
+            "en": "The book has no such risk.",
+            "es": "La cartera no tiene ese riesgo."
+          },
+          "buckets": []
+        },
+        {
+          "risk_class": "com",
+          "kind": "vega",
+          "status": "not-applicable",
+          "k": null,
+          "reason": {
+            "en": "The book has no such risk.",
+            "es": "La cartera no tiene ese riesgo."
+          },
+          "buckets": []
+        }
+      ],
+      "k_delta": 74461.42961933531,
+      "k_vega": 5197.710000000006,
+      "capital": {
+        "amount": 79659.13961933531,
+        "currency": "USD"
+      },
+      "rwa": {
+        "amount": 995739.2452416915,
+        "currency": "USD"
+      },
+      "comparison": {
+        "ba_cva_reduced": {
+          "paragraph": "MAR50.14 to MAR50.16",
+          "k": 65145.575126939,
+          "capital": {
+            "amount": 42344.623833,
+            "currency": "USD"
+          },
+          "rwa": {
+            "amount": 529307.7979125,
+            "currency": "USD"
+          }
+        },
+        "ba_cva_full": {
+          "paragraph": "MAR50.20 to MAR50.25",
+          "beta": 0.25,
+          "hedges": {
+            "en": "none",
+            "es": "ninguna"
+          },
+          "k_hedged": 65145.575126939,
+          "k_full": 65145.575126939,
+          "capital": {
+            "amount": 42344.623832510355,
+            "currency": "USD"
+          },
+          "reading": {
+            "en": "No hedge: the full BA-CVA equals the reduced one.",
+            "es": "Sin cobertura: el BA-CVA completo es igual al reducido."
+          },
+          "rwa": {
+            "amount": 529307.7979063794,
+            "currency": "USD"
+          }
+        },
+        "sa_cva": {
+          "paragraph": "MAR50.42",
+          "capital": {
+            "amount": 79659.13961933531,
+            "currency": "USD"
+          },
+          "rwa": {
+            "amount": 995739.2452416915,
+            "currency": "USD"
+          }
+        },
+        "reading": {
+          "en": "The SA-CVA needs the supervisor's approval (MAR50.7): a bank uses the BA-CVA unless it receives it.",
+          "es": "El SA-CVA requiere la aprobacion del supervisor (MAR50.7): un banco usa el BA-CVA a menos que la reciba."
+        }
+      },
+      "limit": {
+        "en": "The sensitivities are a fixture, not measured.",
+        "es": "Las sensibilidades son un fixture, no medidas."
+      }
+    },
     "regulatory_comparison": {
       "alpha": 1.4,
       "alpha_paragraph": "CRE53.14",
