@@ -19,7 +19,7 @@ import market_math as mm  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "data-pipeline"))
 import numpy as np  # noqa: E402
-from pipeline.cases.c11 import ebacktests as ebt  # noqa: E402  (the rows of the published e-backtests; the producer check recomputes them with market_math)
+from pipeline.cases.c11 import ebacktests as ebt, sequential as seqm  # noqa: E402  (the rows of the published e-backtests; the producer check recomputes them with market_math)
 
 ROOT = Path(__file__).resolve().parents[2]
 FIX = ROOT / "docs" / "contracts" / "fixtures"
@@ -339,6 +339,7 @@ def build_c11_variant() -> tuple[dict, dict]:
         "comparison": {"significance": 0.05, "hac_kernel": "bartlett", "hac_lags": 0, "champions": champions, "dm": dm_rows, "mcs": mcs},
         "es_backtests": [zscore[k] for k in sorted(zscore)],
         "e_backtests": ebt.block(ebt_rows, True),
+        "sequential": seqm.block(models_out, n, grid_strs),
         "conformal": build_c11_conformal(loss, sigma, n, results, eligible),
     }
     doc = {
@@ -402,7 +403,7 @@ def build_c11_conformal(loss: list[float], sigma: list[float], n: int, results: 
         sw, su = score(a, wr), score(a, un)
         change = (sw["fz0_mean"] - su["fz0_mean"]) / abs(su["fz0_mean"])
         lv = wr["level"]
-        rows.append({"model_id": "hs-250", "rung": "R1", "alpha": a, "n_days": n, "unwrapped": su, "wrapped": sw, "fz0_change": r(change, 9),
+        rows.append({"model_id": "hs-250", "rung": "R1", "role": "hypothesis", "alpha": a, "n_days": n, "unwrapped": su, "wrapped": sw, "fz0_change": r(change, 9),
                      "n_clipped": sum(1 for x in lv if x <= lmin or x >= lmax), "n_fallback_days": 0,
                      "working_level": {"min": min(lv), "mean": r(sum(lv) / n, 9), "max": max(lv)},
                      "series": {"working_level": lv, "var": wr["var"], "es": wr["es"], "exceedance_days": [i for i, h in enumerate(wr["hit"]) if h]}})
@@ -420,7 +421,7 @@ def build_c11_conformal(loss: list[float], sigma: list[float], n: int, results: 
     return {
         "method": {"id": "BS-16", "tier": "beyond", "title": txt("Adaptive conformal recalibration of the VaR (fixture)", "Recalibracion conforme adaptativa del VaR (ejemplo)"),
                    "source": "Gibbs and Candes 2021, NeurIPS 34, arXiv 2106.00170", "gamma": gamma, "level_min": lmin, "level_max": lmax,
-                   "first_level": "alpha", "wrapped_models": ["hs-250"],
+                   "first_level": "alpha", "wrapped_models": ["hs-250"], "extended_models": [],
                    "description": txt("The working level starts at the target and moves by gamma times the target minus the hit (fixture).",
                                       "El nivel de trabajo parte del objetivo y se mueve en gamma por el objetivo menos la excedencia (ejemplo).")},
         "rows": rows,
@@ -625,10 +626,27 @@ def build_c13() -> tuple[dict, dict]:
             "pla_thresholds": pla_thresholds(),
             "desk_limits": [{"alpha": 0.025, "limit_exceptions": 30, "reference": "MAR32.18 to MAR32.19"},
                             {"alpha": 0.01, "limit_exceptions": 12, "reference": "MAR32.18 to MAR32.19"}],
-            "replication_plan": {"n_replications": n, "seed_base": seed_base, "seed_rule": "seed_base+replication_index"}},
+            "replication_plan": {"n_replications": n, "seed_base": seed_base, "seed_rule": "seed_base+replication_index"},
+            "size_transfer": size_transfer_fixture(n)},
         **envelope_common("synthetic-known-truth"),
     }
     return doc, models
+
+
+def size_transfer_fixture(n: int) -> dict:
+    """The K-6 block of the fixture: one desk, counts that close, rates that are their counts over n (fixture numbers, not a result)."""
+    def rate(k: int) -> dict:
+        p = k / n
+        return {"k": k, "n": n, "rate": p, "ci_low": max(0.0, p - 0.05), "ci_high": min(1.0, p + 0.05)}
+
+    stat = {"wald": rate(1), "spearman_abs": rate(0), "spearman_roll": rate(2), "any": rate(3)}
+    return {"plan_id": "BS-13", "engine_function": "riskvalidation.market.pla_complement", "case_seed": 23, "n_replications": n, "window_days": 20,
+            "size": 0.01, "correction": "bonferroni", "thresholds_family": {"wald": 10.0, "spearman_abs": 0.1, "spearman_roll": 0.2},
+            "desks": [{"id": "pricing-noise-0.30", "label": txt("Pricing noise 30 %", "Ruido de valoracion 30 %"), "parameter": "residual_share",
+                       "value": 0.3, "calibration_value": 0.1,
+                       "flags": {"per_statistic": stat, "family": stat, "pla_amber_or_red": rate(0), "family_with_pla": rate(3)}}],
+            "largest": {"desk_id": "pricing-noise-0.30", "rate": rate(3)["rate"]},
+            "reading": txt("Fixture: one desk with a pricing noise of 30 percent.", "Ejemplo: una mesa con ruido de valoracion de 30 por ciento.")}
 
 
 def deficiency(did: str, planted: bool, en: str, es: str, params: list, fails: str) -> dict:
