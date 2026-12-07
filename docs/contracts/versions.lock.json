@@ -290,9 +290,9 @@
     "sha256": "fde0b45911836ca9297ce1711082076f9aaade5fc0d338cc030ffa46b6e74b4d"
   },
   "c16-outputs-reverse": {
-    "version": "1.0.1",
+    "version": "2.0.0",
     "schema": "docs/contracts/schemas/c16/variant-reverse.schema.json",
-    "sha256": "c742ef05e5a03e63ce3ff26819b123a092f805d10d2188a329d58bde638d42e5"
+    "sha256": "78a072292dba1c23fa4e925891581b207c8e17c2fd3703b1c18fc80576d9915d"
   },
   "c16-models": {
     "version": "1.0.0",

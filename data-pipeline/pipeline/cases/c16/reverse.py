@@ -12,13 +12,15 @@ import re
 from typing import Any
 
 import numpy as np
+from riskvalidation.liquidity import ladder as eladder
 from riskvalidation.liquidity import reverse as ereverse
 from riskvalidation.liquidity.scenarios import Scenario
 from riskvalidation.validation import liquidity as val
 
+from . import anchors
 from .assumptions import txt
 from .document import Shared, finding, model_summary
-from .variant import BANK, UNITS, VARIANT_LABEL, Path, _tr, survival_days
+from .variant import BANK, UNITS, VARIANT_LABEL, Path, _tr, survival_block, survival_days
 
 BASES = ("list-adverse", "list-extreme", "fast-run")
 
@@ -62,6 +64,76 @@ def solved_block(scn: Scenario, cbc_eff: np.ndarray, target: int) -> dict[str, A
         {"kind": "day", "day": int(below.day), "horizon_days": below.horizon}
     return {"status": "solved", "multiplier": float(sol.multiplier), "survival_at_multiplier": int(sol.survival_at_multiplier), "target_days": target,
             "round_trip_error": float(sol.survival_at_multiplier - target), "refusal_reason": None, "survival_just_below": jb}
+
+
+def share_at(scn: Scenario, multiplier: float, days: int) -> float:
+    """The share of the opening balance the base scenario runs off in its first ``days`` days with every rate scaled to ``min(m q, 1)``
+    (the engine's own scaling rule and run-off ladder)."""
+    out = eladder.behavioural_outflows(scn.opening, np.minimum(multiplier * scn.rates(), 1.0))
+    return float(out[:, :days].sum() / scn.opening.sum())
+
+
+def _share_refusal(reason: str, target: float, days: int) -> dict[str, Any]:
+    """The engine's refusal of a share not bracketed, completed with why it matters, in both languages."""
+    if "not below the horizon" in reason:
+        en = (f"The event horizon of {days} days is not below the horizon of the base ladder, so the base has no outflow in it that a "
+              "shorter survival period could be told from: no bracket exists.")
+        es = (f"El horizonte del evento de {days} días no es menor que el horizonte de la escalera de la base, así que la base no tiene una salida en él que se "
+              "pueda separar de un período de supervivencia más corto: no existe un intervalo.")
+    elif "already at or below" in reason:
+        en = (f"The base already runs off the share of {target} of its balance within {days} days, so the multiplier that reproduces it would be at most 1, "
+              "below the grid of the document.")
+        es = (f"La base ya sale la proporción de {target} de su balance dentro de {days} días, así que el multiplicador que la reproduce sería a lo más 1, "
+              "bajo la grilla del documento.")
+    else:
+        en = f"No multiplier under the cap reaches the share of {target} of the base in {days} days."
+        es = f"Ningún multiplicador bajo el tope alcanza la proporción de {target} de la base en {days} días."
+    return {"status": "refused", "multiplier": None, "share_at_multiplier": None, "round_trip_error": None,
+            "survival_at_multiplier": None, "refusal_reason": txt(en, es)}
+
+
+def share_solved_block(scn: Scenario, target_share: float, days: int, cbc_eff: np.ndarray | None = None) -> dict[str, Any]:
+    """The multiplier at which the base reproduces ``target_share`` of its opening balance in ``days`` days, solved by the engine's own
+    reverse-stress solve (``riskvalidation.liquidity.reverse.solve_multiplier``, ADR-0069): a flat capacity equal to the target amount is
+    exhausted inside ``days`` days exactly when the cumulative outflow exceeds it, so the smallest multiplier at which the survival period is at
+    most ``days`` is the smallest at which the base runs off the share. The engine's refusal logic is the document's (a share not bracketed is
+    refused with its reason, never a number). ``cbc_eff`` adds the survival period of the ladder (its own capacity) at the solved multiplier."""
+    capacity = np.full(scn.horizon, target_share * float(scn.opening.sum()))
+    sol = ereverse.solve_multiplier(scn, capacity, days)
+    if sol.status != "solved":
+        return _share_refusal(sol.reason or "", target_share, days)
+    m = float(sol.multiplier)
+    got = share_at(scn, m, days)
+    sv = None
+    if cbc_eff is not None:
+        out = eladder.behavioural_outflows(scn.opening, np.minimum(m * scn.rates(), 1.0)).sum(axis=0)
+        sv = survival_block(eladder.net_liquidity_position(cbc_eff, out, np.zeros_like(out)))
+    return {"status": "solved", "multiplier": m, "share_at_multiplier": got, "round_trip_error": got - target_share, "refusal_reason": None,
+            "survival_at_multiplier": sv}
+
+
+def labelled_run_block(p: Path, observed_share: float, days: int) -> dict[str, Any]:
+    """K-8: the multiplier at which the fast-run base reproduces the labelled run (the Board's stated share in the event horizon), solved by
+    the bake from the base's own ladder, beside the multiplier that merely brings the survival period to the event horizon (the engine's
+    solve) and the ratio of the two."""
+    cbc_eff = effective_cbc(p.ladder)
+    sol = share_solved_block(p.scn, observed_share, days, cbc_eff)
+    thr = solved_block(p.scn, cbc_eff, days)
+    thr.pop("survival_just_below")
+    ratio = sol["multiplier"] / thr["multiplier"] if sol["status"] == "solved" and thr["status"] == "solved" else None
+    solved = sol
+    return {
+        "base_id": "fast-run", "anchor_id": "board-stated-share", "observed_share": observed_share, "event_horizon_days": days,
+        "statement": txt(
+            f"The run-off multiplier at which the calibrated fast-run base reproduces the labelled run: every segment's daily rate scaled by one multiplier "
+            f"(capped so that no rate exceeds 1) until the base runs off {observed_share:.2f} of its deposit base in {days} days, the share the Board "
+            "review states for 9 and 10 March 2023. The share is a label, never a forecast, and the multiplier is a threshold on the base, not a score.",
+            f"El multiplicador de salidas con el que la base de corrida rápida calibrada reproduce la corrida etiquetada: la tasa diaria de cada segmento escalada por un "
+            f"mismo multiplicador (limitado para que ninguna tasa supere 1) hasta que la base sale {observed_share:.2f} de su base de depósitos en {days} días, la "
+            "proporción que declara la revisión de la Junta para el 9 y 10 de marzo de 2023. La proporción es una etiqueta, nunca un pronóstico, y el multiplicador es "
+            "un umbral sobre la base, no un puntaje."),
+        "modelled_share_at_base": share_at(p.scn, 1.0, days), "max_multiplier": round(ereverse.max_multiplier(p.scn), 6),
+        "solved": solved, "survival_threshold": thr, "ratio_to_survival_threshold": ratio}
 
 
 def base_block(vid: str, p: Path, conv: dict, target: int) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -110,7 +182,8 @@ def reverse_document(paths: dict[str, Path], sh: Shared) -> dict[str, Any]:
              "The multiplier scales every segment's daily rate and is capped so that each rate stays at most 1; a rate already at 1 stays.",
              "El multiplicador escala la tasa diaria de cada segmento y se limita para que cada tasa quede como máximo 1; una tasa que ya "
              "es 1 se mantiene.")},
-         "bases": bases}
+         "bases": bases,
+         "labelled_run": labelled_run_block(paths["fast-run"], anchors.BOARD_SHARE, conv["event_horizon_days"]["value"])}
     impact = {"multiplier_list_adverse": mi(bases[0], "Reverse-stress multiplier, LiST Adverse", "Multiplicador del estrés inverso, LiST adverso"),
               "multiplier_list_extreme": mi(bases[1], "Reverse-stress multiplier, LiST Extreme", "Multiplicador del estrés inverso, LiST extremo"),
               "multiplier_fast_run": mi(bases[2], "Reverse-stress multiplier, fast run", "Multiplicador del estrés inverso, corrida rápida")}
@@ -123,4 +196,4 @@ def reverse_document(paths: dict[str, Path], sh: Shared) -> dict[str, Any]:
     return {"outputs": o, "tests": tests, "impact": impact, "findings": findings, "models": [model_summary(sh.engine_version, "reverse-stress")]}
 
 
-__all__ = ["BASES", "base_block", "effective_cbc", "reverse_document", "solved_block"]
+__all__ = ["BASES", "base_block", "effective_cbc", "labelled_run_block", "reverse_document", "share_at", "share_solved_block", "solved_block"]

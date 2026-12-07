@@ -891,7 +891,40 @@
           }
         }
       }
-    ]
+    ],
+    "labelled_run": {
+      "base_id": "fast-run",
+      "anchor_id": "board-stated-share",
+      "observed_share": 0.85,
+      "event_horizon_days": 2,
+      "statement": {
+        "en": "The multiplier at which the fast-run base reproduces the labelled share in the event horizon (fixture).",
+        "es": "El multiplicador con el que la base de corrida rapida reproduce la proporcion etiquetada en el horizonte del evento (fixture)."
+      },
+      "modelled_share_at_base": 0.17082938297569694,
+      "max_multiplier": 18.430462,
+      "solved": {
+        "status": "solved",
+        "multiplier": 12.218254990681856,
+        "share_at_multiplier": 0.85,
+        "round_trip_error": 0.0,
+        "survival_at_multiplier": {
+          "kind": "day",
+          "day": 1,
+          "horizon_days": 5
+        },
+        "refusal_reason": null
+      },
+      "survival_threshold": {
+        "status": "solved",
+        "multiplier": 2.740656,
+        "survival_at_multiplier": 1,
+        "target_days": 2,
+        "round_trip_error": -1.0,
+        "refusal_reason": null
+      },
+      "ratio_to_survival_threshold": 4.458149797231705
+    }
   },
   "tests": [
     {

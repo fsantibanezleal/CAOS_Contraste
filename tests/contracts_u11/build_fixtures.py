@@ -897,6 +897,49 @@ def solve_multiplier(variant: str, target: int) -> float | None:
     return m if sp(m) == target else None
 
 
+def labelled_run_fixture() -> dict:
+    """The K-8 block of the fixture, from the closed form of a constant daily rate (opening * (1 - (1 - min(m q, 1)) ** d)), by bisection."""
+    days, observed = CONV["event_horizon_days"]["value"], 0.85
+    segs = segments_for("fast-run")
+    total = sum(float(s["opening_balance"]) for s in segs)
+    qmax = max(s["daily_rates"][0] for s in segs if s["daily_rates"])
+    cap = 1.0 / qmax
+
+    def share(m: float) -> float:
+        # a segment without daily rates runs off in full on the first day (rate 1)
+        return sum(float(s["opening_balance"]) * (1.0 - (1.0 - min(m * (s["daily_rates"][0] if s["daily_rates"] else 1.0), 1.0)) ** days)
+                   for s in segs) / total
+
+    lo, hi = 1.0, cap
+    assert share(lo) < observed <= share(hi), "the fixture's fast-run base brackets the observed share"
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if share(mid) < observed else (lo, mid)
+    m = hi
+    sv, _ = sp_under("fast-run", m)
+
+    def sp_day(mm: float) -> float:
+        d, _ = sp_under("fast-run", mm)
+        return math.inf if d["kind"] == "survives-horizon" else d["day"]
+
+    a, b = 1.0, cap
+    assert sp_day(a) > days >= sp_day(b), "the fixture's fast-run base brackets the survival target"
+    for _ in range(200):
+        mid = (a + b) / 2
+        a, b = (a, mid) if sp_day(mid) <= days else (mid, b)
+    t_star = math.ceil(b * 1e6) / 1e6
+    ts, _ = sp_under("fast-run", t_star)
+    return {"base_id": "fast-run", "anchor_id": "board-stated-share", "observed_share": observed, "event_horizon_days": days,
+            "statement": txt("The multiplier at which the fast-run base reproduces the labelled share in the event horizon (fixture).",
+                             "El multiplicador con el que la base de corrida rapida reproduce la proporcion etiquetada en el horizonte del evento (fixture)."),
+            "modelled_share_at_base": share(1.0), "max_multiplier": r6(cap),
+            "solved": {"status": "solved", "multiplier": m, "share_at_multiplier": share(m), "round_trip_error": share(m) - observed,
+                       "survival_at_multiplier": sv, "refusal_reason": None},
+            "survival_threshold": {"status": "solved", "multiplier": t_star, "survival_at_multiplier": ts["day"], "target_days": days,
+                                   "round_trip_error": float(ts["day"] - days), "refusal_reason": None},
+            "ratio_to_survival_threshold": m / t_star}
+
+
 def reverse_doc() -> dict:
     target = CONV["reverse_target_days"]["value"]
     bases = []
@@ -927,7 +970,7 @@ def reverse_doc() -> dict:
                                                      "El multiplicador de salidas con el que el periodo de supervivencia cae por primera vez a 30 dias.")},
          "cap_rule": {"each_rate_below_one": True, "statement": txt("The multiplier scales every deposit segment's daily rate and is capped so that each rate stays below 1; a rate already at 1 stays.",
                                                                     "El multiplicador escala la tasa diaria de cada segmento y se limita para que cada tasa quede bajo 1.")},
-         "bases": bases}
+         "bases": bases, "labelled_run": labelled_run_fixture()}
     tests = []
     for b in bases:
         s = b["solved"]
