@@ -291,15 +291,25 @@ def test_bm006_each_metric_cites_only_the_files_of_its_run_and_no_file_serves_tw
     for q in doc["questions"]:
         run_of_metric = {m["id"]: m["run_id"] for m in q["metrics"]}
         files = {r["id"]: set(r["files"]) for r in q["runs"]}
+        # a file may hold the experiments of several runs in separate blocks (C20's corrections: the coverage test and the shift
+        # light): each run then reads only its own block, the one its seed is cited from (`/outputs/<block>/`)
+        block = {r["id"]: "/".join(r["seed"]["cited"]["pointer"].split("/")[:3]) + "/"
+                 for r in q["runs"] if r.get("seed") and r["seed"].get("cited")}
         seen: dict[str, str] = {}
         for rid, fs in files.items():
             for f in fs:
-                assert f not in seen, f"{q['id']}: {f} is cited by the runs {seen[f]} and {rid}"
+                if f in seen:
+                    other = seen[f]
+                    assert rid in block and other in block and block[rid] != block[other] and block[rid] != "/outputs/",                         f"{q['id']}: {f} is cited by the runs {other} and {rid} without a block of its own for each"
                 seen[f] = rid
+        shared = {f for f in seen if sum(f in fs for fs in files.values()) > 1}
         for r in q["rows"]:
             for c in r["cells"]:
                 if c["cited"]:
-                    assert c["cited"]["path"] in files[run_of_metric[c["metric"]]], (q["id"], r["id"], c["metric"])
+                    rid = run_of_metric[c["metric"]]
+                    assert c["cited"]["path"] in files[rid], (q["id"], r["id"], c["metric"])
+                    if c["cited"]["path"] in shared:
+                        assert c["cited"]["pointer"].startswith(block[rid]), (q["id"], r["id"], c["metric"], c["cited"]["pointer"])
         for m in q["metrics"]:
             assert m["run_id"] in files
 
@@ -396,7 +406,7 @@ def test_bm007_q4_reads_the_committed_verdict_refuted_on_both_clauses(doc):
     anchored = next(r for r in q4["rows"] if r["id"] == "anchored")
     verdict = {c["metric"]: c["value"] for c in anchored["cells"] if c["column"] == "verdict"}
     assert verdict == {"v_refuted": True, "v_coverage": False, "v_stable": False}
-    assert any(a["ladder_id"] == "M-9" and a["backlog"] and "K-4" in a["backlog"] for a in q4["absent"])
+    assert q4["absent"] == [], "the transition estimators run on the withdrawals protocol since K-4: they are rows, not an absence"
 
 
 # --- BM-008: Q10 does not rank the multiplier; Q13 and Q14 are not built ---------------------------------------------------------------------------
@@ -412,7 +422,7 @@ def test_bm008_the_run_off_multiplier_is_shown_and_not_ranked(doc):
 
 
 def test_bm008_the_questions_are_q1_to_q12_and_q13_q14_are_listed_not_built(doc):
-    assert [q["id"] for q in doc["questions"]] == [f"Q{i}" for i in range(1, 13)]
+    assert [q["id"] for q in doc["questions"]] == [f"Q{i}" for i in range(1, 13)] + ["Q15", "Q16"]  # Q15 and Q16 since 1.03.000 (BL-127)
     assert [n["id"] for n in doc["not_built"]] == ["Q13", "Q14"]
     assert all(n["reason"]["en"] and n["reason"]["es"] for n in doc["not_built"])
 
@@ -694,7 +704,7 @@ def test_bm013_every_q1_kupiec_and_conditional_coverage_cell_is_the_p_value_of_i
 def test_bm013_the_wrapped_rows_keep_the_conformal_blocks_own_p_values(doc):
     q1 = next(q for q in doc["questions"] if q["id"] == "Q1")
     aci = [r for r in q1["rows"] if r["id"].endswith("-aci")]
-    assert len(aci) == 3
+    assert len(aci) == 10  # K-2: the adaptive conformal recalibration wraps the ten models of C11 since 1.03.000
     for r in aci:
         for c in r["cells"]:
             if c["metric"] in _Q1_TEST_OF and c["value"] is not None:
@@ -750,7 +760,7 @@ def test_bm015_the_context_column_holds_the_same_values_the_ranked_one_held(doc)
             if c["metric"] in ("gen_median_null", "man_median_null"):
                 n += 1
                 assert c["column"] == "null" and (c["cited"] is not None or c["null_reason"] is not None)
-    assert n == 14
+    assert n == 18  # K-1 and K-3 add the C22 and C11 rows of the null context since 1.03.000
 
 
 def test_bm016_the_reduction_metric_names_the_mean_signed_bias_in_both_languages(doc):
@@ -910,7 +920,7 @@ def truth_violations(document: dict, root: Path = ROOT) -> list[str]:
 def test_bm018_every_run_states_the_truth_status_of_the_case_documents_it_cites(doc):
     assert truth_violations(doc) == []
     runs = {(q["id"], r["id"]): r for q in doc["questions"] for r in q["runs"]}
-    assert len(runs) == 18  # the brief said 19; the committed specification has 12 questions and 18 runs
+    assert len(runs) == 21  # 14 questions and 21 runs since 1.03.000 (Q3 unlike desks, Q15 back-cast, Q16 generator)
     assert runs[("Q10", "labelled-run")]["truth_status"] == "synthetic-calibrated"
     assert runs[("Q12", "twin")]["truth_status"] == "real-outcomes"
     assert runs[("Q1", "rolling")]["truth_status"] == "real-outcomes" and runs[("Q4", "withdrawals")]["truth_status"] == "synthetic-known-truth"
@@ -928,8 +938,11 @@ def test_adversarial_bm018_a_status_changed_in_the_document_is_named_with_its_ru
     found = truth_violations(planted)
     assert len(found) >= 1 and found[0].startswith("Q10 labelled-run: data/derived/C16/") and "synthetic-calibrated" in found[0]
     planted = copy.deepcopy(doc)
+    next(r for r in next(q for q in planted["questions"] if q["id"] == "Q2")["runs"] if r["id"] == "manuscript")["truth_status"] = "real-outcomes"
+    assert truth_violations(planted) == ["Q2 manuscript: a manuscript run says real-outcomes, the declared value is synthetic-known-truth"]
+    planted = copy.deepcopy(doc)  # Q11's runs are case documents since K-12: the document's own status is named
     next(q for q in planted["questions"] if q["id"] == "Q11")["runs"][0]["truth_status"] = "real-outcomes"
-    assert truth_violations(planted) == ["Q11 coverage: a manuscript run says real-outcomes, the declared value is synthetic-known-truth"]
+    assert truth_violations(planted) == ["Q11 coverage: data/derived/C20/corrections.json states synthetic-known-truth, the run says real-outcomes"]
     planted = copy.deepcopy(doc)
     planted["questions"][0]["runs"][0]["truth_status"] = "mixed"
     assert truth_violations(planted) == ["Q1 rolling: truth_status 'mixed' is not in the closed list"]
@@ -1040,8 +1053,9 @@ def test_bm019_the_pointer_a_text_lost_is_the_structured_field_of_the_entry(doc)
     pointers = {item["ladder_id"]: item["backlog"] for item in doc["left_out"]}
     assert pointers["M-11"] == "BL-119 (K-9)" and "M-31" not in pointers and pointers["M-36"] is None and pointers["M-37"] is None
     q4 = next(q for q in doc["questions"] if q["id"] == "Q4")
-    assert q4["absent"][0]["backlog"] == "BL-119 (K-4)"
-    assert next(q for q in doc["questions"] if q["id"] == "Q2")["absent"][0]["backlog"] is None  # the e-backtest is run by C11 since M-39
+    assert q4["absent"] == []  # the transition estimators of M-9 are rows of Q4 since K-4
+    # the e-backtest is run by C11 since M-39; the beta-mixture e-process and the calibrated CUSUM wait for the engine (K-3)
+    assert next(q for q in doc["questions"] if q["id"] == "Q2")["absent"][0]["backlog"] == "BL-119 (K-3)"
 
 
 def test_adversarial_bm019_each_process_word_planted_in_a_text_is_named(doc):
@@ -1116,3 +1130,145 @@ def test_bm020_the_schema_requires_a_zenodo_concept_doi_on_every_negative_result
         planted = copy.deepcopy(doc)
         next(x for x in planted["questions"] if x["id"] == q["id"])["negative_results"][0]["concept_doi"] = bad
         assert not validator.is_valid(planted), bad
+
+
+# --- K-4, K-5, K-7 (BL-119): the credit cells, read from the documents the cases bake -------------------------------------------------------
+# These read the document the step builds from the committed case documents (``bm.build``), so they hold before the committed benchmark
+# document is regenerated; the equality of that document with a fresh build is BM-001.
+
+
+@pytest.fixture(scope="module")
+def built() -> dict:
+    return bm.build(ROOT)
+
+
+def _case_doc(rel: str) -> dict:
+    return json.loads((ROOT / rel).read_text(encoding="utf-8"))
+
+
+def _question(document: dict, qid: str) -> dict:
+    return next(q for q in document["questions"] if q["id"] == qid)
+
+
+def _cell(row: dict, metric: str, column: str) -> dict:
+    return next(c for c in row["cells"] if c["metric"] == metric and c["column"] == column)
+
+
+M9 = ("duration", "em", "diagonal", "weighted", "jlt")
+
+
+def test_k4_q4_has_the_five_m9_estimators_as_rows_and_no_absence(built):
+    q4 = _question(built, "Q4")
+    rows = {r["id"]: r for r in q4["rows"]}
+    assert q4["absent"] == []
+    for rid in M9:
+        assert rows[rid]["ladder_id"] == "M-9" and rows[rid]["standing"] == "recent" and rows[rid]["ranked"] is True
+        assert rows[rid]["source"]["text"] and rows[rid]["source"]["url"].startswith("https://")
+    assert {"industry", "unfollowed", "followed", "identified", "anchored"} <= set(rows)
+
+
+def test_k4_every_estimator_cell_is_the_value_of_the_withdrawals_document(built):
+    q4 = _question(built, "Q4")
+    doc = _case_doc("data/derived/C04/withdrawals.json")
+    rung = next(r for r in doc["outputs"]["rungs"] if r["value"] == 9.0)
+    designs = {d["id"]: d for d in rung["bounds"]["designs"]}
+    assert set(designs) == {c["id"] for c in q4["runs"][0]["columns"] if c["id"] != "verdict"}
+    rows = {r["id"]: r for r in q4["rows"]}
+    for rid in M9:
+        for did, d in designs.items():
+            est = next(e for e in d["transition_estimators"] if e["id"] == rid)
+            assert _cell(rows[rid], "bias", did)["value"] == est["relative_bias"][5]
+            cov, width = _cell(rows[rid], "coverage", did), _cell(rows[rid], "width", did)
+            if rid == "duration":
+                assert cov["value"] == est["coverage"][5]["rate"] and width["value"] == est["mean_width"][5]
+                assert cov["cited"]["pointer"].endswith("/coverage/5/rate")
+            else:
+                assert cov["value"] is None and width["value"] is None
+                assert "no interval" in cov["null_reason"]["en"] and cov["null_reason"]["es"]
+
+
+def test_k4_the_estimator_cells_cite_the_estimator_records_by_id(built):
+    rows = {r["id"]: r for r in _question(built, "Q4")["rows"]}
+    for rid in M9:
+        doc = _case_doc("data/derived/C04/withdrawals.json")
+        for c in rows[rid]["cells"]:
+            if c["cited"] is None:
+                continue
+            node = doc
+            for tok in c["cited"]["pointer"].split("/")[1:]:
+                node = node[int(tok)] if isinstance(node, list) else node[tok]
+            assert node == c["value"]
+            parent = doc
+            toks = c["cited"]["pointer"].split("/")[1:]
+            for tok in toks[: toks.index("transition_estimators") + 2]:
+                parent = parent[int(tok)] if isinstance(parent, list) else parent[tok]
+            assert parent["id"] == rid
+
+
+def test_k4_the_estimators_are_ranked_with_the_treatments_by_the_declared_rules(built):
+    q4 = _question(built, "Q4")
+    ranked = {r["id"] for r in q4["rows"] if r["ranked"]}
+    assert set(M9) <= ranked
+    bias = [s for s in q4["standings"] if s["metric"] == "bias"]
+    assert bias and all(set(s["best"]) <= ranked for s in bias)
+
+
+def test_k5_q5_reads_the_calibration_slope_of_every_rung_of_both_documents(built):
+    q5 = _question(built, "Q5")
+    metrics = {m["id"]: m for m in q5["metrics"]}
+    assert metrics["tw_slope"]["better"] == "nearer:1" and metrics["de_slope"]["better"] == "nearer:1"
+    for pre, rel, col in (("tw", "data/derived/C01/holdout.json", "holdout"), ("de", "data/derived/C01/german-twin.json", "german-twin")):
+        doc = _case_doc(rel)
+        for row in q5["rows"]:
+            c = _cell(row, f"{pre}_slope", col)
+            if c["cited"] is None:
+                assert c["null_reason"]["en"] and c["null_reason"]["es"]
+                continue
+            assert c["value"] == doc["outputs"]["rungs"][row["id"]]["calibration_slope"]["slope"]
+            assert c["cited"]["pointer"].endswith("/calibration_slope/slope")
+
+
+def test_k5_the_constant_rung_has_no_slope_and_says_why(built):
+    row = next(r for r in _question(built, "Q5")["rows"] if r["id"] == "P0-constant")
+    for pre, col in (("tw", "holdout"), ("de", "german-twin")):
+        c = _cell(row, f"{pre}_slope", col)
+        assert c["value"] is None and "not identified" in c["null_reason"]["en"] and c["null_reason"]["es"]
+
+
+def test_k5_the_ranking_of_the_slope_is_by_distance_to_one(built):
+    q5 = _question(built, "Q5")
+    for s in (s for s in q5["standings"] if s["metric"] == "tw_slope"):
+        vals = {r["id"]: _cell(r, "tw_slope", s["column"])["value"] for r in q5["rows"] if r["ranked"]}
+        live = {k: v for k, v in vals.items() if v is not None}
+        assert min(abs(v - 1.0) for v in live.values()) == abs(s["value"] - 1.0) and set(s["best"]) <= set(live)
+
+
+def test_k7_q6_reads_the_decile_gap_of_every_rung_at_every_reporting_date(built):
+    q6 = _question(built, "Q6")
+    metrics = {m["id"]: m for m in q6["metrics"]}
+    assert metrics["dec_aj"]["better"] == "lower" and metrics["dec_km"]["better"] == "lower"
+    for row in q6["rows"]:
+        for col in metrics["dec_aj"]["columns"]:
+            doc = _case_doc(f"data/derived/C06/rd-{col}.json")
+            gap = next(r for r in doc["outputs"]["rung_comparison"] if r["rung_id"] == row["id"])["decile_gap"]
+            for mid, est in (("dec_aj", "aalen_johansen"), ("dec_km", "kaplan_meier")):
+                c = _cell(row, mid, col)
+                assert c["value"] == gap[est]["mean"]
+                if c["value"] is not None:
+                    assert c["cited"]["pointer"].endswith(f"/decile_gap/{est}/mean")
+
+
+def test_k7_the_q6_protocol_no_longer_says_the_decile_gap_is_missing(built):
+    q6 = _question(built, "Q6")
+    assert "is not in the committed documents" not in q6["protocol"]["en"] and "no está en los documentos" not in q6["protocol"]["es"]
+    q5 = _question(built, "Q5")
+    assert "is not in any committed document" not in q5["protocol"]["en"] and "no está en ningún documento" not in q5["protocol"]["es"]
+
+
+def test_k9_the_ecl_engine_stays_left_out_with_its_pointer(built):
+    item = next(i for i in built["left_out"] if i["ladder_id"] == "M-11")
+    assert item["backlog"] == "BL-119 (K-9)"
+    # the comparator is computed by the C06 bake (outputs.incurred_loss); the reason points to it and no longer says it is absent
+    assert "incurred-loss allowance (IAS 39)" in item["reason"]["en"] and "outputs.incurred_loss" in item["reason"]["en"]
+    assert "no incurred-loss comparator is computed" not in item["reason"]["en"]
+
