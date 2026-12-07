@@ -28,6 +28,7 @@ from ..stages.export import write_artifact
 from ..stages.ingest import ingest
 from ..core.schemas import validate_document
 from . import c01_capital as cap
+from .c01_calibration import calibration_slope
 from . import c01_features as feat
 from . import c01_reject as reject
 from .c01_ladder import SHORT_TITLES, Rung, _t, _v, fit_ladder
@@ -413,6 +414,8 @@ class C01:
                                                          sums=sums)
                 # contract 2 has no optional keys: the loans have no transactor sensitivity
                 outputs["rungs"][rid]["cutoff"].setdefault("capital_per_lgd_transactors", None)
+                # K-5: the logistic recalibration of the held-out outcome on the logit of the rung's PD
+                outputs["rungs"][rid]["calibration_slope"] = calibration_slope(pds[rid], y)
             outputs["irb"] = _irb_facts(cls, full)
             # the parity points of the retail functions, once, for the live port (CT-215)
             outputs["irb"]["parity"] = cap.parity_points() if v["id"] == "holdout" else None

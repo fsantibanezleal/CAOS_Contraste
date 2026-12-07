@@ -324,7 +324,22 @@
             {"type": "null"}
           ],
           "description": "The Brier score of the raw score before the calibration map, on the same rows; null for a rung with no map (M-5: the Brier before and after the calibration)."
-        }
+        },
+        "calibration_slope": {"$ref": "#/$defs/c01CalibrationSlope"}
+      }
+    },
+    "c01CalibrationSlope": {
+      "description": "K-5: Cox's logistic recalibration of the held-out outcome on the logit of the rung's PD (statsmodels' maximum likelihood), P(y = 1) = expit(intercept + slope logit(PD)), on the rows every other test of the rung reads. A calibrated PD has slope 1 and intercept 0; below 1 the PD spreads risk further apart than the outcomes do. Every number is null, with the reason, for a rung that cannot be recalibrated (a constant PD, an outcome of one class, a separated or unconverged fit). Optional: a document baked before 1.03.000 has none.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slope","slope_se","intercept","intercept_se","n","reason"],
+      "properties": {
+        "slope": {"type": ["number","null"]},
+        "slope_se": {"type": ["number","null"], "minimum": 0},
+        "intercept": {"type": ["number","null"]},
+        "intercept_se": {"type": ["number","null"], "minimum": 0},
+        "n": {"type": "integer", "minimum": 1},
+        "reason": {"anyOf": [{"$ref": "../common/text.schema.json"}, {"type": "null"}]}
       }
     },
     "c01ScoredSample": {
