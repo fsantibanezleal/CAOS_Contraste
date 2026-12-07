@@ -1,0 +1,456 @@
+{
+  "schema": "contraste.case/v1",
+  "case_id": "C14",
+  "variant_id": "fixture-planted-histories",
+  "model": [
+    {
+      "id": "irrbb-behavioural-breach-test",
+      "family": "irrbb",
+      "rung": "behavioural-change-at-breach",
+      "title": {
+        "en": "Behavioural change at a limit breach, the engine's test",
+        "es": "Cambio de comportamiento en una brecha de límite, la prueba del motor"
+      },
+      "short_title": {
+        "en": "Breach test",
+        "es": "Prueba de brecha"
+      },
+      "engine": "riskvalidation",
+      "engine_version": "1.5.1",
+      "licence": "MIT",
+      "calibration": null,
+      "parameters": {
+        "alpha": {
+          "value": 0.05,
+          "unit": "level"
+        },
+        "quarters": {
+          "value": 12.0,
+          "unit": "quarters"
+        }
+      },
+      "checkpoint_sha256": null
+    }
+  ],
+  "outputs": {
+    "kind": "planted-histories",
+    "statement": {
+      "en": "Planted histories of a stated behavioural parameter over 12 quarters, in paired arms: the same breach chain and the same unrelated changes in both arms, the parameter lengthening at a breach date with probability one half in the second arm. Every rule is scored on the same histories: the flag rate without a planted change is its false-flag rate and with one its detection rate. The histories are drawn by the bake from known seeds; the bank documents of this case show that the test operates on one bank, not that the bank behaved as the test flags.",
+      "es": "Historias plantadas de un parámetro de comportamiento declarado a lo largo de 12 trimestres, en brazos pareados: la misma cadena de brechas y los mismos cambios no relacionados en ambos brazos, con el parámetro alargándose en una fecha de brecha con probabilidad de un medio en el segundo brazo. Cada regla se puntúa sobre las mismas historias: la tasa de alertas sin un cambio plantado es su tasa de falsas alertas y con uno su tasa de detección. El proceso extrae las historias con semillas conocidas; los documentos del banco de este caso muestran que la prueba opera en un banco, no que el banco se comportó como la prueba señala."
+    },
+    "design": {
+      "seed": 7101,
+      "quarters": 12,
+      "alpha": 0.05,
+      "breach_persistence": 0.8,
+      "blocks": 5,
+      "histories_per_block": 24,
+      "histories_per_arm": 120,
+      "calibration_histories": 60,
+      "unrelated_change_rates": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "breach_prevalences": [
+        0.1,
+        0.25,
+        0.5
+      ],
+      "planted_probability": 0.5,
+      "planted_probability_sweep": [
+        0.25,
+        1.0
+      ],
+      "parameter_start_years": 4.0,
+      "parameter_floor_years": 0.5,
+      "auc_bootstrap_resamples": 500
+    },
+    "rules": [
+      {
+        "id": "engine",
+        "label": {
+          "en": "Breach test, as the engine reads a stated parameter",
+          "es": "Prueba de brecha, como el motor lee un parámetro declarado"
+        },
+        "reference": "riskvalidation.validation.irrbb.behavioural_change_at_breach"
+      },
+      {
+        "id": "any_change",
+        "label": {
+          "en": "Any change of the parameter (the plain stability reading)",
+          "es": "Cualquier cambio del parámetro (la lectura simple de estabilidad)"
+        },
+        "reference": "BCBS d368 stability reading"
+      },
+      {
+        "id": "fisher",
+        "label": {
+          "en": "Fisher exact test on the flag counts",
+          "es": "Prueba exacta de Fisher sobre los conteos de alertas"
+        },
+        "reference": "scipy.stats.fisher_exact"
+      },
+      {
+        "id": "mannwhitney",
+        "label": {
+          "en": "Mann-Whitney U test on the parameter",
+          "es": "Prueba U de Mann-Whitney sobre el parámetro"
+        },
+        "reference": "scipy.stats.mannwhitneyu"
+      },
+      {
+        "id": "welch",
+        "label": {
+          "en": "Welch t test on the parameter",
+          "es": "Prueba t de Welch sobre el parámetro"
+        },
+        "reference": "scipy.stats.ttest_ind"
+      },
+      {
+        "id": "shift",
+        "label": {
+          "en": "Break in level at an unknown date (conformal, 5 %)",
+          "es": "Quiebre de nivel en una fecha desconocida (conformal, 5 %)"
+        },
+        "reference": "supremum-t of a single break, conformal quantile"
+      },
+      {
+        "id": "shift_at_breach",
+        "label": {
+          "en": "Break in level restricted to breach dates (conformal, 5 %)",
+          "es": "Quiebre de nivel restringido a fechas de brecha (conformal, 5 %)"
+        },
+        "reference": "supremum-t of a single break on a breach date, conformal quantile"
+      }
+    ],
+    "cells": [
+      {
+        "cell": 0,
+        "lam": 0.05,
+        "prevalence": 0.1,
+        "pi_m": 0.5,
+        "n_per_arm": 120,
+        "blocks": 5,
+        "mean_breach_dates": 4.233333333333333,
+        "shift_delta": {
+          "shift": 1203564.831715802,
+          "shift_at_breach": 3.872983346207417
+        },
+        "rates": {
+          "null": {
+            "engine": {
+              "k": 23,
+              "rate": 0.19166666666666668,
+              "lo": 0.13124933052612614,
+              "hi": 0.2712131699583638,
+              "block_sd": 0.06972166887783963
+            },
+            "any_change": {
+              "k": 54,
+              "rate": 0.45,
+              "lo": 0.3639158452162006,
+              "hi": 0.5391861818893925,
+              "block_sd": 0.14252192813739226
+            },
+            "fisher": {
+              "k": 0,
+              "rate": 0.0,
+              "lo": 0.0,
+              "hi": 0.031020271055929513,
+              "block_sd": 0.0
+            },
+            "mannwhitney": {
+              "k": 2,
+              "rate": 0.016666666666666666,
+              "lo": 0.004582468541151394,
+              "hi": 0.058737126812913806,
+              "block_sd": 0.037267799624996496
+            },
+            "welch": {
+              "k": 0,
+              "rate": 0.0,
+              "lo": 0.0,
+              "hi": 0.031020271055929513,
+              "block_sd": 0.0
+            },
+            "shift": {
+              "k": 7,
+              "rate": 0.058333333333333334,
+              "lo": 0.02854064663137293,
+              "hi": 0.1155272594680315,
+              "block_sd": 0.05590169943749474
+            },
+            "shift_at_breach": {
+              "k": 7,
+              "rate": 0.058333333333333334,
+              "lo": 0.02854064663137293,
+              "hi": 0.1155272594680315,
+              "block_sd": 0.04750730937913075
+            }
+          },
+          "alt": {
+            "engine": {
+              "k": 120,
+              "rate": 1.0,
+              "lo": 0.9689797289440706,
+              "hi": 1.0,
+              "block_sd": 0.0
+            },
+            "any_change": {
+              "k": 120,
+              "rate": 1.0,
+              "lo": 0.9689797289440706,
+              "hi": 1.0,
+              "block_sd": 0.0
+            },
+            "fisher": {
+              "k": 10,
+              "rate": 0.08333333333333333,
+              "lo": 0.045893154816730314,
+              "hi": 0.14662373772987763,
+              "block_sd": 0.09771699499632146
+            },
+            "mannwhitney": {
+              "k": 67,
+              "rate": 0.5583333333333333,
+              "lo": 0.46904360820302915,
+              "hi": 0.6440040268404459,
+              "block_sd": 0.0631906287004296
+            },
+            "welch": {
+              "k": 26,
+              "rate": 0.21666666666666667,
+              "lo": 0.15236622842757383,
+              "hi": 0.2985452585041196,
+              "block_sd": 0.09947780321927768
+            },
+            "shift": {
+              "k": 14,
+              "rate": 0.11666666666666667,
+              "lo": 0.07078052921096241,
+              "hi": 0.18633501193191693,
+              "block_sd": 0.09947780321927768
+            },
+            "shift_at_breach": {
+              "k": 85,
+              "rate": 0.7083333333333334,
+              "lo": 0.6215559807865156,
+              "hi": 0.7821855729401805,
+              "block_sd": 0.05103103630798288
+            }
+          }
+        },
+        "auc": {
+          "engine": {
+            "auc": 0.9460416666666667,
+            "lo": 0.9199123263888889,
+            "hi": 0.9674505208333334
+          },
+          "fisher": {
+            "auc": 0.9467013888888889,
+            "lo": 0.9155121527777778,
+            "hi": 0.9715112847222223
+          },
+          "mannwhitney": {
+            "auc": 0.9363888888888889,
+            "lo": 0.9025164930555555,
+            "hi": 0.9677482638888889
+          },
+          "welch": {
+            "auc": 0.7619444444444444,
+            "lo": 0.7009270833333333,
+            "hi": 0.8199088541666666
+          },
+          "any_change": {
+            "auc": 0.9057291666666667,
+            "lo": 0.8691345486111112,
+            "hi": 0.9373255208333333
+          },
+          "shift": {
+            "auc": 0.8496527777777778,
+            "lo": 0.793921875,
+            "hi": 0.9061319444444444
+          },
+          "shift_at_breach": {
+            "auc": 0.8352430555555556,
+            "lo": 0.7870399305555555,
+            "hi": 0.882765625
+          }
+        }
+      },
+      {
+        "cell": 4,
+        "lam": 0.1,
+        "prevalence": 0.25,
+        "pi_m": 0.5,
+        "n_per_arm": 120,
+        "blocks": 5,
+        "mean_breach_dates": 4.533333333333333,
+        "shift_delta": {
+          "shift": 1275437.0025441097,
+          "shift_at_breach": 523065.57710107986
+        },
+        "rates": {
+          "null": {
+            "engine": {
+              "k": 40,
+              "rate": 0.3333333333333333,
+              "lo": 0.255316102227993,
+              "hi": 0.4216906547906502,
+              "block_sd": 0.08333333333333331
+            },
+            "any_change": {
+              "k": 73,
+              "rate": 0.6083333333333333,
+              "lo": 0.5189361630897077,
+              "hi": 0.6910094448481742,
+              "block_sd": 0.0756912588524373
+            },
+            "fisher": {
+              "k": 1,
+              "rate": 0.008333333333333333,
+              "lo": 0.001472517830674952,
+              "hi": 0.045697415374322405,
+              "block_sd": 0.018633899812498248
+            },
+            "mannwhitney": {
+              "k": 3,
+              "rate": 0.025,
+              "lo": 0.00853802009878548,
+              "hi": 0.07093123740434756,
+              "block_sd": 0.02282177322938192
+            },
+            "welch": {
+              "k": 0,
+              "rate": 0.0,
+              "lo": 0.0,
+              "hi": 0.031020271055929513,
+              "block_sd": 0.0
+            },
+            "shift": {
+              "k": 5,
+              "rate": 0.041666666666666664,
+              "lo": 0.017926452505837805,
+              "hi": 0.0938421292954309,
+              "block_sd": 0.02946278254943948
+            },
+            "shift_at_breach": {
+              "k": 3,
+              "rate": 0.025,
+              "lo": 0.00853802009878548,
+              "hi": 0.07093123740434756,
+              "block_sd": 0.02282177322938192
+            }
+          },
+          "alt": {
+            "engine": {
+              "k": 120,
+              "rate": 1.0,
+              "lo": 0.9689797289440706,
+              "hi": 1.0,
+              "block_sd": 0.0
+            },
+            "any_change": {
+              "k": 120,
+              "rate": 1.0,
+              "lo": 0.9689797289440706,
+              "hi": 1.0,
+              "block_sd": 0.0
+            },
+            "fisher": {
+              "k": 13,
+              "rate": 0.10833333333333334,
+              "lo": 0.0644107989410726,
+              "hi": 0.1765550800527389,
+              "block_sd": 0.0756912588524373
+            },
+            "mannwhitney": {
+              "k": 58,
+              "rate": 0.48333333333333334,
+              "lo": 0.3958348942305447,
+              "hi": 0.5718657814713197,
+              "block_sd": 0.10458250331675946
+            },
+            "welch": {
+              "k": 29,
+              "rate": 0.24166666666666667,
+              "lo": 0.1738573324150334,
+              "hi": 0.32550314096386357,
+              "block_sd": 0.09947780321927768
+            },
+            "shift": {
+              "k": 12,
+              "rate": 0.1,
+              "lo": 0.058133016993107606,
+              "hi": 0.16668319985163604,
+              "block_sd": 0.047507309379130745
+            },
+            "shift_at_breach": {
+              "k": 13,
+              "rate": 0.10833333333333334,
+              "lo": 0.0644107989410726,
+              "hi": 0.1765550800527389,
+              "block_sd": 0.047507309379130745
+            }
+          }
+        },
+        "auc": {
+          "engine": {
+            "auc": 0.91375,
+            "lo": 0.8825286458333333,
+            "hi": 0.9428559027777778
+          },
+          "fisher": {
+            "auc": 0.9078472222222222,
+            "lo": 0.8666979166666667,
+            "hi": 0.9419244791666667
+          },
+          "mannwhitney": {
+            "auc": 0.8982986111111111,
+            "lo": 0.8529618055555556,
+            "hi": 0.9400390625
+          },
+          "welch": {
+            "auc": 0.7536805555555556,
+            "lo": 0.6883012152777778,
+            "hi": 0.8109236111111111
+          },
+          "any_change": {
+            "auc": 0.8602777777777778,
+            "lo": 0.8220572916666666,
+            "hi": 0.8970243055555556
+          },
+          "shift": {
+            "auc": 0.8211111111111111,
+            "lo": 0.7599201388888889,
+            "hi": 0.8805555555555555
+          },
+          "shift_at_breach": {
+            "auc": 0.8656597222222222,
+            "lo": 0.8191067708333333,
+            "hi": 0.9042230902777778
+          }
+        }
+      }
+    ]
+  },
+  "tests": [],
+  "impact": {},
+  "findings": [],
+  "provenance": {
+    "truth_status": "synthetic-known-truth",
+    "inputs": [],
+    "licence_classes": {},
+    "generators": [
+      "fixture:e10c-contracts"
+    ],
+    "seed": 7101,
+    "code_version": "1.02.000",
+    "riskvalidation_version": "1.5.1"
+  },
+  "lane": {
+    "lane": "precompute",
+    "reasons": []
+  }
+}

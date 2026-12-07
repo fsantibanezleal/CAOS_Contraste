@@ -38,6 +38,10 @@ def all_documents() -> dict[str, dict[str, Any]]:
 def problems(doc: dict[str, Any], path: Path | None = None) -> list[str]:
     """Schema errors then semantic findings of one document."""
     ref = cs.schema_for_document(path or (C14 / "x.json"), doc)
+    if doc.get("outputs", {}).get("kind") == "planted-histories":      # K-11: its own checker (tests/contracts_e10c/e10c_semantics.py)
+        import e10c_semantics
+
+        return [*cs.errors(ref, doc), *e10c_semantics.check_planted(doc)]
     return [*cs.errors(ref, doc), *semantics.check_document(doc)]
 
 

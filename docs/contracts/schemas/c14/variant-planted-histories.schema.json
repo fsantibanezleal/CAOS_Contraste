@@ -1,0 +1,560 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contraste.fasl-work.com/contracts/c14/variant-planted-histories.schema.json",
+  "title": "C14 planted-histories variant",
+  "description": "Catalog row c14-outputs-planted 1.0.0: the behavioural breach test and its comparators on simulated histories of a stated parameter with an assumption change planted at breach dates (outputs.kind planted-histories).",
+  "allOf": [
+    {
+      "$ref": "../common/variant-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "case_id": {
+          "const": "C14"
+        },
+        "outputs": {
+          "$ref": "#/$defs/c14PlantedOutputs",
+          "properties": {
+            "kind": {
+              "const": "planted-histories"
+            }
+          }
+        }
+      },
+      "required": [
+        "case_id",
+        "outputs"
+      ]
+    },
+    {
+      "properties": {
+        "tests": {
+          "items": {
+            "if": {
+              "properties": {
+                "light": {
+                  "const": "not_evaluated"
+                }
+              },
+              "required": [
+                "light"
+              ]
+            },
+            "then": {
+              "properties": {
+                "statistic": {
+                  "type": "null"
+                },
+                "p_value": {
+                  "type": "null"
+                },
+                "metric": {
+                  "type": "null"
+                },
+                "notes": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "c14PlantedRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "reference"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": [
+            "engine",
+            "any_change",
+            "fisher",
+            "mannwhitney",
+            "welch",
+            "shift",
+            "shift_at_breach"
+          ]
+        },
+        "label": {
+          "$ref": "../common/text.schema.json"
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "description": "A rule scored on the planted histories: its name in both languages and the function or test it is."
+    },
+    "c14PlantedRate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "k",
+        "rate",
+        "lo",
+        "hi",
+        "block_sd"
+      ],
+      "properties": {
+        "k": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Histories flagged."
+        },
+        "rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "A share or an observed rate in [0, 1]."
+        },
+        "lo": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "A share or an observed rate in [0, 1]."
+        },
+        "hi": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "A share or an observed rate in [0, 1]."
+        },
+        "block_sd": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "description": "The flag rate k over n with its 95 percent Wilson interval and the standard deviation of the rate across the blocks of histories."
+    },
+    "c14PlantedArea": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "auc",
+        "lo",
+        "hi"
+      ],
+      "properties": {
+        "auc": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "A share or an observed rate in [0, 1]."
+        },
+        "lo": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "A share or an observed rate in [0, 1]."
+        },
+        "hi": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "A share or an observed rate in [0, 1]."
+        }
+      },
+      "description": "The probability that an alternative score exceeds a null one (ties one half) with its percentile bootstrap interval."
+    },
+    "c14PlantedCell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cell",
+        "lam",
+        "prevalence",
+        "pi_m",
+        "n_per_arm",
+        "blocks",
+        "mean_breach_dates",
+        "shift_delta",
+        "rates",
+        "auc"
+      ],
+      "properties": {
+        "cell": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lam": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The probability per quarter of a change of the parameter that has nothing to do with a breach."
+        },
+        "prevalence": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1,
+          "description": "The stationary prevalence of the breach chain."
+        },
+        "pi_m": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The probability that a change is planted at a breach date (at least one is)."
+        },
+        "n_per_arm": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "blocks": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "mean_breach_dates": {
+          "type": "number",
+          "minimum": 1
+        },
+        "shift_delta": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "shift",
+            "shift_at_breach"
+          ],
+          "properties": {
+            "shift": {
+              "type": "number"
+            },
+            "shift_at_breach": {
+              "type": "number"
+            }
+          },
+          "description": "The conformal critical values (level 0.05) of the two tests of a shift in the level, from null histories of the cell."
+        },
+        "rates": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "null",
+            "alt"
+          ],
+          "properties": {
+            "null": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "engine",
+                "any_change",
+                "fisher",
+                "mannwhitney",
+                "welch",
+                "shift",
+                "shift_at_breach"
+              ],
+              "properties": {
+                "engine": {
+                  "$ref": "#/$defs/c14PlantedRate"
+                },
+                "any_change": {
+                  "$ref": "#/$defs/c14PlantedRate"
+                },
+                "fisher": {
+                  "$ref": "#/$defs/c14PlantedRate"
+                },
+                "mannwhitney": {
+                  "$ref": "#/$defs/c14PlantedRate"
+                },
+                "welch": {
+                  "$ref": "#/$defs/c14PlantedRate"
+                },
+                "shift": {
+                  "$ref": "#/$defs/c14PlantedRate"
+                },
+                "shift_at_breach": {
+                  "$ref": "#/$defs/c14PlantedRate"
+                }
+              }
+            },
+            "alt": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "engine",
+                "any_change",
+                "fisher",
+                "mannwhitney",
+                "welch",
+                "shift",
+                "shift_at_breach"
+              ],
+              "properties": {
+                "engine": {
+                  "$ref": "#/$defs/c14PlantedRate"
+                },
+                "any_change": {
+                  "$ref": "#/$defs/c14PlantedRate"
+                },
+                "fisher": {
+                  "$ref": "#/$defs/c14PlantedRate"
+                },
+                "mannwhitney": {
+                  "$ref": "#/$defs/c14PlantedRate"
+                },
+                "welch": {
+                  "$ref": "#/$defs/c14PlantedRate"
+                },
+                "shift": {
+                  "$ref": "#/$defs/c14PlantedRate"
+                },
+                "shift_at_breach": {
+                  "$ref": "#/$defs/c14PlantedRate"
+                }
+              }
+            }
+          },
+          "description": "The flag rate of each rule with unrelated changes only (null: false flags) and with a change planted at a breach date (alt: detection)."
+        },
+        "auc": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "engine",
+            "any_change",
+            "fisher",
+            "mannwhitney",
+            "welch",
+            "shift",
+            "shift_at_breach"
+          ],
+          "properties": {
+            "engine": {
+              "$ref": "#/$defs/c14PlantedArea"
+            },
+            "any_change": {
+              "$ref": "#/$defs/c14PlantedArea"
+            },
+            "fisher": {
+              "$ref": "#/$defs/c14PlantedArea"
+            },
+            "mannwhitney": {
+              "$ref": "#/$defs/c14PlantedArea"
+            },
+            "welch": {
+              "$ref": "#/$defs/c14PlantedArea"
+            },
+            "shift": {
+              "$ref": "#/$defs/c14PlantedArea"
+            },
+            "shift_at_breach": {
+              "$ref": "#/$defs/c14PlantedArea"
+            }
+          },
+          "description": "The ROC area of each rule's statistic, null against alternative histories."
+        }
+      },
+      "description": "One cell of the design: its parameters and the scores of every rule on its paired histories."
+    },
+    "c14PlantedDesign": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seed",
+        "quarters",
+        "alpha",
+        "breach_persistence",
+        "blocks",
+        "histories_per_block",
+        "histories_per_arm",
+        "calibration_histories",
+        "unrelated_change_rates",
+        "breach_prevalences",
+        "planted_probability",
+        "planted_probability_sweep",
+        "parameter_start_years",
+        "parameter_floor_years",
+        "auc_bootstrap_resamples"
+      ],
+      "properties": {
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "quarters": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "alpha": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "A share or an observed rate in [0, 1]."
+        },
+        "breach_persistence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "A share or an observed rate in [0, 1]."
+        },
+        "blocks": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "histories_per_block": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "histories_per_arm": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "calibration_histories": {
+          "type": "integer",
+          "minimum": 19
+        },
+        "unrelated_change_rates": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "A share or an observed rate in [0, 1]."
+          },
+          "minItems": 1
+        },
+        "breach_prevalences": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "A share or an observed rate in [0, 1]."
+          },
+          "minItems": 1
+        },
+        "planted_probability": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "A share or an observed rate in [0, 1]."
+        },
+        "planted_probability_sweep": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "A share or an observed rate in [0, 1]."
+          },
+          "minItems": 1
+        },
+        "parameter_start_years": {
+          "type": "number"
+        },
+        "parameter_floor_years": {
+          "type": "number"
+        },
+        "auc_bootstrap_resamples": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "description": "The design the document was baked with."
+    },
+    "c14PlantedOutputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "statement",
+        "design",
+        "rules",
+        "cells"
+      ],
+      "properties": {
+        "kind": {
+          "const": "planted-histories"
+        },
+        "statement": {
+          "$ref": "../common/text.schema.json"
+        },
+        "design": {
+          "$ref": "#/$defs/c14PlantedDesign"
+        },
+        "rules": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/c14PlantedRule",
+              "properties": {
+                "id": {
+                  "const": "engine"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/c14PlantedRule",
+              "properties": {
+                "id": {
+                  "const": "any_change"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/c14PlantedRule",
+              "properties": {
+                "id": {
+                  "const": "fisher"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/c14PlantedRule",
+              "properties": {
+                "id": {
+                  "const": "mannwhitney"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/c14PlantedRule",
+              "properties": {
+                "id": {
+                  "const": "welch"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/c14PlantedRule",
+              "properties": {
+                "id": {
+                  "const": "shift"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/c14PlantedRule",
+              "properties": {
+                "id": {
+                  "const": "shift_at_breach"
+                }
+              }
+            }
+          ],
+          "items": false,
+          "minItems": 7,
+          "maxItems": 7
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/c14PlantedCell"
+          },
+          "minItems": 1
+        }
+      },
+      "description": "C14 planted-histories outputs (outputs.kind planted-histories): the behavioural breach test and its comparators on simulated histories of a stated parameter with an assumption change planted at breach dates."
+    }
+  }
+}
