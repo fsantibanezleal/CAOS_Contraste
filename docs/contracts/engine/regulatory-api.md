@@ -1,7 +1,7 @@
-# Engine regulatory API contract: `engine-regulatory-api` 2.4.1
+# Engine regulatory API contract: `engine-regulatory-api` 2.5.0
 
 Owner: U9-S (unit sizing `plans/contraste/units/U9-sizing.md`, CAOS_MANAGE). Implemented by U9-E1 in `riskvalidation.regulatory`
-(`standardised.py`, `output_floor.py`, `sa_ccr.py`, `ba_cva.py`, `frtb.py`, and `irb.py` since 2.4.0; repository CAOS_RiskValidation); called by the regulatory
+(`standardised.py`, `output_floor.py`, `sa_ccr.py`, `ba_cva.py`, `frtb.py`, and `irb.py` since 2.4.0, and `sa_cva.py`, `drc.py` and `rrao.py` since 2.5.0; repository CAOS_RiskValidation); called by the regulatory
 parity bake (U9-P2), the C12 bake (U9-P1) and held by the live TypeScript ports (U9-W1, U9-W2). The tests of every function are written
 by U9-E1 against this file: a function exists with exactly the signature below, and each golden value or invariant is a test. Changing a
 signature, a unit or a golden value is a breaking change (a new major version of this contract). The capital requirement of `regulatory/irb.py`
@@ -11,7 +11,7 @@ Version history: 1.0.0, the first contract; 1.1.0 and 2.0.0 after the U9-E1 revi
 Sources: dossier 01 (`wip/contraste/01-basel-pillar1-pillar2-framework-2026-10-04.md`, sections C, C.1, D.2, D.3, E.1, E.2, M.1, M.3),
 the U9 research addendum (`wip/contraste/u9-research-addendum-2026-10-17.md`, R7 and R8) and the unit sizing. The documents this contract
 feeds are `regulatory-calculators` (`docs/contracts/schemas/regulatory/calculators.schema.json`) and `c12-outputs` (`sa_ccr`, `ba_cva`,
-`girr`, `regulatory_comparison`). 2.2.1, a patch at the 0.13.000 release: the engine-repository files this page cites are named as `CAOS_RiskValidation/<path>`; no clause changes. 2.3.0 states the floor of ten business days on the remaining maturity of the unmargined maturity factor, which the engine holds since riskvalidation 1.5.1; 2.4.0 adds the module `regulatory/irb.py` (`capital_requirement`), `supervisory_parameter` and the four SA-CCR records shown in their sections. The catalog holds every step.
+`girr`, `regulatory_comparison`). 2.2.1, a patch at the 0.13.000 release: the engine-repository files this page cites are named as `CAOS_RiskValidation/<path>`; no clause changes. 2.3.0 states the floor of ten business days on the remaining maturity of the unmargined maturity factor, which the engine holds since riskvalidation 1.5.1; 2.4.0 adds the module `regulatory/irb.py` (`capital_requirement`), `supervisory_parameter` and the four SA-CCR records shown in their sections. 2.5.0 adds the modules `regulatory/sa_cva.py` (SA-CVA, MAR50.27 to MAR50.77), `regulatory/drc.py` (the default risk charge for non-securitisations, MAR22) and `regulatory/rrao.py` (the residual risk add-on, MAR23): 13 functions and 8 records, each with its signature, units, invariants, golden and, where the method has one, its equation, for the names the 1.03.000 calculators call (unit E1-c4); no existing section changes. The catalog holds every step.
 
 Where the mathematics is derived: the equations below are transcribed, with the report's own symbols, from the technical report of the
 product, file `manuscripts/contraste-technical-report/sections/12-ccr.tex`, chapter "Methods: counterparty credit risk, CVA and the
@@ -840,6 +840,423 @@ liquidity horizon is at least $`LH_j`$. Mapping: $`ES_T(P)`$ is `es_t_full`, $`E
 `base_horizon` (default 10), $`LH_j`$ are the keys 10, 20, 40, 60 and 120, and $`ES`$ is the return. The page's
 `sqrt(ES_T(P)^2 + sum_{j >= 2} (ES_T(P, j) sqrt((LH_j - LH_{j-1}) / T))^2)` is this equation.
 
+## Module `riskvalidation/regulatory/sa_cva.py`
+
+The standardised approach to CVA risk, SA-CVA (MAR50.27 to MAR50.77, in force 2023-01-01, published 2020-07-08), added to this contract in 2.5.0. The capital is the sum of the delta and vega requirements of the whole CVA
+portfolio including the eligible hedges (MAR50.42): `K_delta` is the simple sum over six risk classes (interest rate `ir`, FX `fx`, counterparty credit spread `ccs`, reference credit spread `rcs`, equity `eq`, commodity `com`;
+MAR50.43) and `K_vega` the simple sum over five (the same without counterparty credit spread: there is no vega for counterparty credit spread risk, MAR50.45 and MAR50.63). There is no curvature charge and no default risk charge
+(MAR50.27). The risk-weighted assets are 12.5 times the capital (MAR50.1). The regulatory parity bake calls the module through the entries `sa-cva-single-factor`, `sa-cva-perfect-hedge`, `sa-cva-correlated-factors`,
+`sa-cva-from-sensitivities`, `sa-cva-cross-bucket` and `sa-cva-cap-and-floor` of the document `regulatory-calculators`, and the C12 bake (`data-pipeline/pipeline/cases/c12/sa_cva.py`) builds the `Sensitivity` records of its
+swap book and reads the result into the `sa_cva` block of `c12-outputs`.
+
+Where the mathematics comes from. The technical report of this repository (`manuscripts/contraste-technical-report/sections/12-ccr.tex`) states that SA-CVA "is not implemented" and holds no equation for it, because it was written
+before the engine gained the module; the display equations below are therefore transcribed from the Basel paragraphs the engine's module docstring cites, each named at its equation (MAR50.51 to MAR50.53 and MAR50.42), with the
+report's symbols where it has them. The stated readings the engine takes where the text is silent: a bucket with a single risk factor (reference credit spread, equity, commodity, FX, and an interest rate bucket with one factor)
+takes no correlation term, so `K_b` is the root of `WS^2` plus the hedging disallowance; the large market capitalisation buckets of the equity vega weight are those of Table 11 marked large (1 to 8) and the qualified index
+bucket 12; the correlation tables are symmetric and the printed upper triangle is the source. Stated limits, which are the caller's: the CVA sensitivities themselves (MAR50.31 to MAR50.36, CAP50), the index look-through
+(MAR50.49, MAR50.50: an index hedge is passed as its sensitivities to the constituents' risk factors), the eligibility of a hedge (MAR50.37 to MAR50.39), the supervisor's multiplier above 1 (an argument), and the securitisation
+and correlation trading rules. The engine computes and states no compliance claim. The golden values are computed by calling the engine on the inputs stated, since the Basel text holds no numeric example of the SA-CVA; each one
+is also recomputed in the tests of this page by a loop written apart from the engine.
+
+### `riskvalidation.regulatory.sa_cva.weighted_sensitivity`
+
+```python
+def weighted_sensitivity(rw: object, s_cva: object, s_hdg: object) -> tuple: ...
+```
+
+- Units: `rw` the risk weight as a decimal (1.11 percent is `0.0111`), `s_cva` and `s_hdg` the sensitivities of the CVA portfolio and of its eligible hedges as MAR50.47 defines them (the change of the value for the prescribed shift divided by the shift), in money of one currency; a scalar gives three floats, an array gives three arrays. Returns `(WS_CVA, WS_Hdg, WS)` in money.
+- Invariants: `WS_CVA = rw * s_cva`, `WS_Hdg = rw * s_hdg` and `WS = WS_CVA - WS_Hdg` (MAR50.51, MAR50.52). `ValueError` for a negative risk weight (`rw must be at least 0`) and for a non-finite input, naming the field (`s_cva must be finite`).
+- Golden (computed): the interest rate factor of 1 year, weight 1.11 percent (Table 3 of MAR50.56), with `s_cva = 1000` and `s_hdg = 400` gives `(11.100000, 4.440000, 6.660000)`; the 2 year factor of weight 0.93 percent with `s_cva = 500` and no hedge has `WS = 4.650000`.
+
+Equation (Basel Framework MAR50.51 and MAR50.52, as the engine's module docstring cites them). The weighted sensitivity of a risk factor $`k`$ is its sensitivity times the risk weight, for the CVA portfolio and for the hedges, and the net is their difference:
+
+```math
+WS_k^{\mathrm{CVA}}=RW_k\,s_k^{\mathrm{CVA}},\qquad WS_k^{\mathrm{Hdg}}=RW_k\,s_k^{\mathrm{Hdg}},\qquad WS_k=WS_k^{\mathrm{CVA}}-WS_k^{\mathrm{Hdg}}
+```
+
+Mapping to the signature: $`RW_k`$ is `rw`, $`s_k^{\mathrm{CVA}}`$ is `s_cva`, $`s_k^{\mathrm{Hdg}}`$ is `s_hdg`, and the three results are the elements 0, 1 and 2 of the return.
+
+### `riskvalidation.regulatory.sa_cva.bucket_k`
+
+```python
+def bucket_k(ws_cva: object, ws_hdg: object, rho: object, r: float = 0.01) -> float: ...
+```
+
+- Units: `ws_cva` and `ws_hdg` the weighted sensitivities of the factors of one bucket (one-dimensional, the same length, money), `rho` the within-bucket correlation matrix over those factors (a decimal square matrix; its diagonal is not used) or `None` for a bucket with a single risk factor, `r` the hedging disallowance parameter of MAR50.53 (default 0.01, `sa_cva.R`). Returns `K_b` in money.
+- Invariants: `K_b = sqrt(max(0, sum_k WS_k^2 + sum_{k != l} rho_kl WS_k WS_l + r sum_k (WS_k^Hdg)^2))` with `WS = ws_cva - ws_hdg` (MAR50.53 (1)); the hedging disallowance sits inside the root, so a perfect hedge leaves `K_b = sqrt(r) |WS_Hdg|`, not 0; an empty bucket has `K_b = 0`. `ValueError` for `ws_hdg must have the same length as ws_cva`, for `rho is required for a bucket of 2 risk factors` (more than one factor and no matrix), for a matrix of the wrong shape (`rho must be a 2 x 2 matrix`), a non-symmetric one (`rho must be symmetric`) or an entry outside the unit range (`rho entries must lie in [-1, 1]`), for `r must be at least 0`, for an input that is not one-dimensional (`ws_cva must be a one-dimensional sequence`) and for a non-finite one (`ws_cva must be finite`).
+- Golden (computed; the correlation of the 1 year and 2 year factors is 0.91, MAR50.56 Table 4): one factor with `ws_cva = 11.1` and `ws_hdg = 4.44` gives `6.674784`; the two factors `ws_cva = (11.1, 4.65)`, `ws_hdg = (4.44, 0)` give `11.069725`, and the same factors with no hedge give `15.452243`; an empty bucket gives `0.000000`.
+
+Equation (Basel Framework MAR50.53 (1), as the engine's module docstring cites it). The bucket capital requirement aggregates the net weighted sensitivities with the within-bucket correlation and adds the hedging disallowance:
+
+```math
+K_b=\sqrt{\max\Big(0,\;\sum_{k\in b}WS_k^{2}+\sum_{k\in b}\sum_{l\in b,\,l\ne k}\rho_{kl}\,WS_k\,WS_l+R\sum_{k\in b}\big(WS_k^{\mathrm{Hdg}}\big)^{2}\Big)}
+```
+
+with $`R=0.01`$ the hedging disallowance parameter. Mapping to the signature: $`WS_k^{\mathrm{CVA}}`$ is `ws_cva[k]`, $`WS_k^{\mathrm{Hdg}}`$ is `ws_hdg[k]`, $`WS_k`$ is their difference, $`\rho_{kl}`$ is `rho[k, l]`, $`R`$ is `r`, and $`K_b`$ is the return.
+
+### `riskvalidation.regulatory.sa_cva.bucket_s`
+
+```python
+def bucket_s(ws: object, k_b: float) -> float: ...
+```
+
+- Units: `ws` the net weighted sensitivities `WS` of the factors of one bucket (money), `k_b` the bucket requirement from `bucket_k` (money, at least 0). Returns `S_b` in money.
+- Invariants: `S_b = max(-K_b, min(sum_k WS_k, K_b))` (MAR50.53 (3)), always capped at `K_b` and floored at `-K_b` (not only when a radicand is negative, as in MAR21.4). `ValueError` for `k_b must be at least 0` and for a non-finite `ws` (`ws must be finite`).
+- Golden (computed): `ws = (6.66, 4.65)` against the `K_b` of the two-factor bucket above, `11.069725`, gives `11.069725` (the sum 11.31 is capped); `ws = (100)` and `k_b = 10` give `10.000000`; `ws = (-100)` gives `-10.000000`; `ws = (6.66)` against `k_b = 6.674784` gives `6.660000` (inside the band, unchanged).
+
+Equation (Basel Framework MAR50.53 (3)). The bucket's net position that enters the cross-bucket aggregation is the sum of its weighted sensitivities, held inside the band set by its own requirement:
+
+```math
+S_b=\max\Big(-K_b,\;\min\Big(\sum_{k\in b}WS_k,\;K_b\Big)\Big)
+```
+
+Mapping: $`WS_k`$ are the entries of `ws`, $`K_b`$ is `k_b`, and $`S_b`$ is the return.
+
+### `riskvalidation.regulatory.sa_cva.risk_class_k`
+
+```python
+def risk_class_k(k_b: object, s_b: object, gamma: object, m_cva: float = 1.0) -> float: ...
+```
+
+- Units: `k_b` and `s_b` the bucket requirements and net positions of the buckets of one risk class (one-dimensional, the same length, money), `gamma` the cross-bucket correlation matrix over those buckets (decimals; its diagonal is not used), `m_cva` the multiplier of MAR50.41 (1.0, a supervisor may raise it). Returns `K` of the class in money.
+- Invariants: `K = m_CVA sqrt(max(0, sum_b K_b^2 + sum_{b != c} gamma_bc S_b S_c))` (MAR50.53 (2)); an empty class has `K = 0`; a negative radicand gives 0, never a complex number. `ValueError` for `m_cva must be at least 1.0 (MAR50.41)`, for `k_b must be at least 0`, for `s_b must have the same length as k_b (2)` and for `gamma must be a 2 x 2 matrix` (the shape of the buckets given).
+- Golden (computed): `k_b = (10, 20)`, `s_b = (5, -10)` and `gamma = [[1, 0.5], [0.5, 1]]` give `21.213203` (the root of 450); with `m_cva = 1.2` it is `25.455844`; an empty class gives `0.000000`.
+
+Equation (Basel Framework MAR50.53 (2)). The capital requirement of a risk class aggregates the bucket requirements with the cross-bucket correlation and the multiplier:
+
+```math
+K=m_{\mathrm{CVA}}\sqrt{\max\Big(0,\;\sum_{b}K_b^{2}+\sum_{b}\sum_{c\ne b}\gamma_{bc}\,S_b\,S_c\Big)}
+```
+
+with $`m_{\mathrm{CVA}}=1`$ unless the supervisor raises it. Mapping: $`K_b`$ is `k_b[b]`, $`S_b`$ is `s_b[b]`, $`\gamma_{bc}`$ is `gamma[b, c]`, $`m_{\mathrm{CVA}}`$ is `m_cva`, and $`K`$ is the return.
+
+### `riskvalidation.regulatory.sa_cva.sa_cva_parameters`
+
+```python
+def sa_cva_parameters(risk_class: str, kind: str, specified_currency: bool = True) -> SaCvaParameters: ...
+```
+
+- Units: `risk_class` one of `ir`, `fx`, `ccs`, `rcs`, `eq`, `com`; `kind` `delta` or `vega`; `specified_currency` matters for the interest rate delta only: True for the reporting currency and the currencies of MAR50.56 (USD, EUR, GBP, AUD, CAD, SEK, JPY: five tenors and inflation), False for any other (MAR50.57: one parallel factor and inflation at 1.58 percent). Returns the parameters of that class and kind as a `SaCvaParameters`, cached (the same object for the same arguments).
+- Invariants: the parameters are module data of the Basel tables 3 to 14, each cell a `RegulatoryParameter` with its paragraph and in-force date; the matrices are read-only. `ValueError` for `risk_class 'zz' is not one of ['ir', 'fx', 'ccs', 'rcs', 'eq', 'com'] (MAR50.43)`, for an unknown kind (`kind 'gamma' is not one of ['delta', 'vega'] (MAR50.42)`) and for `counterparty credit spread risk has no vega capital requirement (MAR50.45, MAR50.63)`.
+- Golden (computed): the 1 year interest rate delta weight `risk_weight("*", "1y")` is `0.011100` (Table 3); the counterparty credit spread weight of bucket 2 for an investment grade name is `0.050000` (Table 7); the correlation of the 1 year and 2 year interest rate factors is `0.910000` (Table 4); the FX cross-bucket correlation between two currencies is `0.600000` (MAR50.60).
+
+### `riskvalidation.regulatory.sa_cva.SaCvaParameters`
+
+```python
+@dataclass(frozen=True, eq=False)
+class SaCvaParameters:
+    risk_class: str
+    kind: str
+    factors: tuple[str, ...]
+    buckets: tuple[str, ...]
+    risk_weights: dict[tuple[str, str], RegulatoryParameter]
+    correlation: np.ndarray | None
+    gamma: np.ndarray | None
+    gamma_constant: RegulatoryParameter | None
+    in_force: str
+    paragraphs: dict[str, str]
+```
+
+- Units: `risk_weights` maps (bucket label, column) to the weight as a decimal: `("*", factor)` for interest rate, `("*", "all")` for FX, `(bucket label, credit quality)` with quality `IG` or `HY_NR` for counterparty credit spread, `(bucket label, "all")` for the single-factor classes; `correlation` is the within-bucket matrix over `factors` (None where MAR50 states none); `gamma` is the cross-bucket matrix over `buckets`, or `gamma_constant` where one value holds for every pair; the method `risk_weight(bucket, factor=None, quality=None)` returns the weight as a float and `gamma_between(bucket, other)` the cross-bucket correlation (1 for the same bucket).
+- Invariants: frozen (assigning a field raises `dataclasses.FrozenInstanceError`); `ValueError` from `risk_weight` for a key the table does not hold (`no risk weight for bucket '*', factor '3y'`) and from `gamma_between` for `are not both buckets of equity risk`.
+- Golden (computed): the equity vega weight of the large capitalisation bucket 5, `sa_cva_parameters("eq", "vega").risk_weight("5")`, is `0.780000` (MAR50.73).
+
+### `riskvalidation.regulatory.sa_cva.Sensitivity`
+
+```python
+@dataclass(frozen=True)
+class Sensitivity:
+    risk_class: str
+    kind: str
+    bucket: str | int
+    factor: str | float | None
+    s_cva: float
+    s_hdg: float = 0.0
+    name: str | None = None
+    investment_grade: bool | None = None
+    legal_group: str | None = None
+    series: str | None = None
+```
+
+- Units: `risk_class` one of `ir`, `fx`, `ccs`, `rcs`, `eq`, `com` and `kind` `delta` or `vega`; `bucket` the currency code for `ir` and `fx`, the bucket number for the others (counterparty credit spread: `1a`, `1b`, `2` to `8`); `factor` the tenor label for interest rate (`1y`, `2y`, `5y`, `10y`, `30y`, `inflation`; `parallel` and `inflation` for a currency outside the specified ones; `ir_vol` and `inflation_vol` for vega), the tenor in years for counterparty credit spread (0.5, 1, 3, 5, 10) and None for the single-factor classes; `s_cva` and `s_hdg` the net sensitivities of MAR50.47 in money per unit of shift. The counterparty credit spread factors also carry the entity `name`, its credit quality `investment_grade`, the `legal_group` that makes two names legally related and, for an index, its `series`.
+- Invariants: frozen; the record is checked when `sa_cva_capital` reads it, not when it is built, so a malformed record raises there with the refusals of that function.
+- Golden: a record built as `Sensitivity("ir", "delta", "USD", "1y", 1.0)` has `s_hdg` `0.000000`, and `name`, `investment_grade`, `legal_group` and `series` are None.
+
+### `riskvalidation.regulatory.sa_cva.sa_cva_capital`
+
+```python
+def sa_cva_capital(sensitivities: Iterable[Sensitivity], reporting_currency: str, m_cva: float = 1.0) -> SaCvaCapital: ...
+```
+
+- Units: `sensitivities` the net sensitivities of the CVA portfolio and of its eligible hedges (MAR50.47), money per unit of shift; `reporting_currency` the currency code of the book (an FX sensitivity has no bucket for it, MAR50.59); `m_cva` the multiplier of MAR50.41 (at least 1.0). Returns a `SaCvaCapital`, money in the currency of the book.
+- Invariants: sensitivities of the same risk factor are summed before they are weighted; the interest rate class of a currency is the specified one for the reporting currency and for USD, EUR, GBP, AUD, CAD, SEK and JPY and the other one for any other (MAR50.56, MAR50.57); `K_delta` and `K_vega` are the simple sums of the classes' `K`, `capital = K_delta + K_vega` and `rwa = 12.5 * capital` (MAR50.42, MAR50.1); the classes are listed delta first, then vega, in the order `ir`, `fx`, `ccs`, `rcs`, `eq`, `com`, and a class with no sensitivity is absent. `ValueError`, each naming what it refuses: `counterparty credit spread risk has no vega capital requirement (MAR50.45, MAR50.63)`; `risk_class 'zz' is not one of ['ir', 'fx', 'ccs', 'rcs', 'eq', 'com'] (MAR50.43)`; `kind 'gamma' is not one of ['delta', 'vega'] (MAR50.42)`; `is the reporting currency, which has no FX bucket (MAR50.59)`; `is not a risk factor of FX risk (one factor per currency: pass None)`; `is not an interest rate delta risk factor of 'USD'` (and, for a currency outside the specified ones, `is not an interest rate delta risk factor of 'XYZ': ['parallel', 'inflation'] (MAR50.57)`); `bucket 1 of counterparty credit spread risk is '1a' or '1b'`; `name (the entity or the index) is required for a counterparty credit spread factor (MAR50.65)`; `investment_grade must be True or False for a counterparty credit spread factor`; `is not one of [0.5, 1.0, 3.0, 5.0, 10.0] years (MAR50.65)`; `is not a bucket of equity risk (it has buckets 1 to 13)`; `is not a risk factor of equity risk (one factor per bucket: pass None)`; `reporting_currency must be a currency code`; `m_cva must be at least 1.0 (MAR50.41)`; `s_cva must be finite`; `sensitivities must hold Sensitivity records`; and `investment_grade differs between two sensitivities of the factor` (the same factor given with two credit qualities).
+- Golden (computed; reporting currency USD): the book of an interest rate delta of 1000 with a hedge of 400 at 1 year and of 500 at 2 years, an FX delta of 200 with a hedge of 50 in EUR, a counterparty credit spread delta of 300 for one investment grade name at 5 years in bucket 2, and an equity vega of 40 in bucket 5 gives `K_delta = 42.578889`, `K_vega = 31.200000`, `capital = 73.778889` and `rwa = 922.236117`; the FX class alone has `K = 16.509164` and the counterparty credit spread class `15.000000`. A book with FX deltas of 200 (hedge 50) in EUR and -100 in GBP gives `13.257168` (two buckets of one class, gamma 0.6).
+
+Equation (Basel Framework MAR50.42, MAR50.43, MAR50.45 and MAR50.1, as the engine's module docstring cites them). The capital is the sum of the delta and the vega requirements, each the simple sum of its risk classes, and the risk-weighted assets are 12.5 times it:
+
+```math
+K_{\mathrm{delta}}=\sum_{c\in\{\mathrm{ir,fx,ccs,rcs,eq,com}\}}K_c^{\mathrm{delta}},\qquad
+K_{\mathrm{vega}}=\sum_{c\in\{\mathrm{ir,fx,rcs,eq,com}\}}K_c^{\mathrm{vega}},\qquad
+\text{capital}=K_{\mathrm{delta}}+K_{\mathrm{vega}},\qquad
+\mathrm{RWA}=12.5\cdot\text{capital}
+```
+
+where each $`K_c^{\mathrm{kind}}`$ is the class requirement of `risk_class_k` over the buckets of that class and kind. Mapping: $`K_c^{\mathrm{kind}}`$ is `classes[i].k`, $`K_{\mathrm{delta}}`$ is `k_delta`, $`K_{\mathrm{vega}}`$ is `k_vega`, the capital is `capital`, and the risk-weighted assets are `rwa`. There is no vega for counterparty credit spread risk, which is why the second sum has five classes.
+
+### `riskvalidation.regulatory.sa_cva.SaCvaCapital`
+
+```python
+@dataclass(frozen=True)
+class SaCvaCapital:
+    k_delta: float
+    k_vega: float
+    capital: float
+    rwa: float
+    m_cva: float
+    classes: tuple[RiskClassResult, ...]
+    paragraphs: dict[str, str]
+```
+
+- Units: money in the currency of the book for `k_delta`, `k_vega`, `capital` and `rwa`; `m_cva` a multiplier (at least 1.0); `classes` one `RiskClassResult` per risk class and kind that has a sensitivity; `paragraphs` the Basel paragraphs by topic (`capital`, `rwa`, `aggregation`, `weighted_sensitivities`).
+- Invariants: frozen; `capital = k_delta + k_vega` and `rwa = 12.5 * capital` exactly; `k_delta` and `k_vega` are the sums of the `k` of the classes of their kind.
+- Golden: the capital of the book of `sa_cva_capital` is `73.778889` and its `rwa` divided by it is `12.500000`.
+
+### `riskvalidation.regulatory.sa_cva.RiskClassResult`
+
+```python
+@dataclass(frozen=True)
+class RiskClassResult:
+    risk_class: str
+    kind: str
+    k: float
+    bucket_k: dict[str, float]
+    bucket_s: dict[str, float]
+```
+
+- Units: `risk_class` and `kind` as in `Sensitivity`; `k` the class requirement in money; `bucket_k` and `bucket_s` the `K_b` and `S_b` of each bucket by bucket label (the currency for interest rate and FX, the bucket number for the others, with `1a` and `1b` of counterparty credit spread both in bucket `1`), in money.
+- Invariants: frozen; `S_b` lies in `[-K_b, K_b]` for every bucket; a class with one bucket has `k` equal to that bucket's `K_b` times `m_cva`.
+- Golden (computed): in the book of `sa_cva_capital` the interest rate delta class has the single bucket `USD` with `bucket_k` `11.069725` and `bucket_s` `11.069725` (the sum of the weighted sensitivities, 11.31, is capped at `K_b`).
+
+## Module `riskvalidation/regulatory/drc.py`
+
+The default risk capital requirement for non-securitisations, DRC (MAR22.1 to MAR22.26, in force 2023-01-01, published 2020-03-27), added to this contract in 2.5.0. The gross jump-to-default (JTD) of an exposure is weighted by the fraction of the
+one-year horizon (MAR22.15, MAR22.18), exposures to the same obligor are offset where the short has the same or lower seniority than the long (MAR22.19), and within each of the three buckets of MAR22.22 the hedge benefit ratio
+and the risk weights of Table 2 (MAR22.24) give the requirement; the total is the plain sum of the buckets (MAR22.26). The regulatory parity bake calls the module through the entries `drc-basel-faq-mar22-15`,
+`drc-seniority-and-maturity`, `drc-bucket-hedge-benefit`, `drc-floor-at-zero` and `drc-three-buckets-plain-sum` of `regulatory-calculators`. The published worked example is the Basel FAQ under MAR22.15 and MAR22.16 (an index
+future of -10 on a one-month maturity, floored at three months, against the underlying of +10): one quarter of each leg, so the two net to zero; the Basel text holds no numeric example of the bucket formula, so its goldens are
+computed.
+
+Where the mathematics comes from. The technical report of this repository holds no equation of the DRC (its chapter on counterparty credit risk, CVA and the standardised approaches names the FRTB sensitivities-based method only),
+so the display equations below are transcribed from the paragraphs the engine's module docstring cites: MAR22.11 and MAR22.13 (the gross JTD), MAR22.15 and MAR22.18 (the maturity weight), MAR22.23 (the hedge benefit ratio) and
+MAR22.25 and MAR22.26 (the bucket and the total). Readings the engine takes where the text is silent: the hedge benefit ratio is defined as 0 when both sums are zero (the bucket then has no position and its charge is 0); the
+seniority ladder behind MAR22.19 (equity, non-senior debt, senior debt, covered bond, the most junior first) is the engine's ordering of the four instrument classes of MAR22.12, and a caller may pass its own integer ranks; the
+maturity weight is the one already carried by the gross JTD, so it is not applied twice. Stated limits: the default risk of securitisations (MAR22.27 to MAR22.45), the diversification between the three requirements (MAR22.4;
+this module returns the non-securitisation requirement alone), the look-through of index instruments (MAR22.5), the guaranteed-bond rule, the national discretion of a zero weight on sovereigns (MAR22.7), the funds of MAR22.8,
+and the choice of the seniority, rating and bucket of each exposure are the caller's. The engine computes and states no compliance claim.
+
+### `riskvalidation.regulatory.drc.gross_jtd`
+
+```python
+def gross_jtd(direction: str, notional: float, pnl: float, lgd: float | str, maturity_years: float, *, recovery_linked: bool = True, unwind_allowed: bool = False) -> float: ...
+```
+
+- Units: `direction` `long` or `short` by whether a default results in a loss or a gain (MAR22.10); `notional` positive for a long and negative for a short, in money; `pnl` the cumulative mark-to-market result already taken, a loss negative, in money (MAR22.13); `lgd` a decimal in `[0, 1]` or one of the keys of `drc.LGD` (`equity_or_non_senior` 1.0, `senior` 0.75, `covered_bond` 0.25; MAR22.12); `maturity_years` in years. Returns the gross JTD in money, signed (positive long, negative short), already weighted by the maturity.
+- Invariants: `JTD(long) = max(lgd * notional + pnl, 0)` and `JTD(short) = min(lgd * notional + pnl, 0)` times `min(1, max(0.25, maturity_years))` (MAR22.11, MAR22.13, MAR22.15, MAR22.18); with `recovery_linked=False` (a price not linked to the recovery rate, MAR22.12) the notional is not multiplied by the LGD, though the LGD is still validated; with `unwind_allowed=True` (legal terms that allow unwinding with no exposure to default risk, MAR22.13) the result is 0. `ValueError` for `direction must be 'long' or 'short'`; `notional must be at least 0 for a long exposure (MAR22.13)`; `notional must be at most 0 for a short exposure (MAR22.13)`; `lgd must lie in [0, 1]`; `lgd 'junior' is not one of ['covered_bond', 'equity_or_non_senior', 'senior'] (MAR22.12)`; `maturity_years must be at least 0`; and a non-finite number, naming the field (`pnl must be finite`).
+- Golden (computed; the Basel FAQ under MAR22.15 and MAR22.16 is the published worked example): a long senior bond of notional 100 and no P&L is `75.000000` at 2 years and `37.500000` at half a year; a short of -100 at LGD 0.75 with a P&L of 10 and 5 years is `-65.000000`; the FAQ, an index future of -10 at one month (floored to three months) is `-2.500000` and the underlying of +10 at three months is `2.500000`; unwinding allowed gives `0.000000`; a price not linked to the recovery rate gives the full notional, `100.000000`.
+
+Equation (Basel Framework MAR22.11 and MAR22.13 for the gross jump-to-default, MAR22.15 and MAR22.18 for its weight). The gross JTD of an exposure, with a long carrying a positive notional and a short a negative one, and its weight by the fraction of the one-year horizon:
+
+```math
+\mathrm{JTD}_{\mathrm{long}}=\max\big(\mathrm{LGD}\cdot N+P,\;0\big),\qquad
+\mathrm{JTD}_{\mathrm{short}}=\min\big(\mathrm{LGD}\cdot N+P,\;0\big),\qquad
+w(m)=\min\big(1,\max(0.25,\,m)\big)
+```
+
+and the value returned is the JTD times $`w(m)`$. Mapping: $`N`$ is `notional`, $`P`$ is `pnl`, $`\mathrm{LGD}`$ is `lgd` (the key of `drc.LGD` or the number), $`m`$ is `maturity_years`, the horizon of one year is `drc.HORIZON_YEARS` and the floor of 0.25 is `drc.MATURITY_FLOOR_YEARS`.
+
+### `riskvalidation.regulatory.drc.DrcExposure`
+
+```python
+@dataclass(frozen=True)
+class DrcExposure:
+    obligor: str
+    bucket: str
+    rating: str
+    seniority: str | int
+    jtd: float
+```
+
+- Units: `obligor` the name that decides which exposures offset; `bucket` one of `corporates`, `sovereigns`, `local_governments` (MAR22.22); `rating` the credit quality category of Table 2, one of `AAA`, `AA`, `A`, `BBB`, `BB`, `B`, `CCC`, `unrated`, `defaulted` (MAR22.24); `seniority` one of `equity`, `non_senior_debt`, `senior_debt`, `covered_bond` or an integer rank (higher is more senior); `jtd` the signed gross JTD in money as `gross_jtd` returns it (positive long, negative short, already weighted by the maturity).
+- Invariants: frozen; the record is checked when `net_jtd` reads it, with the refusals of that function.
+- Golden: the long senior bond of `gross_jtd` as a record, `DrcExposure("A", "corporates", "BBB", "senior_debt", gross_jtd("long", 100.0, 0.0, "senior", 2.0))`, has `jtd` `75.000000`.
+
+### `riskvalidation.regulatory.drc.net_jtd`
+
+```python
+def net_jtd(exposures: Iterable[DrcExposure]) -> list[NetJtd]: ...
+```
+
+- Units: `exposures` the signed gross JTDs in money; returns one `NetJtd` per obligor, in order of first appearance.
+- Invariants: the offset is per obligor and the largest the rule allows (MAR22.19): the shorts are taken from the most senior to the most junior, each against the most junior longs it may offset, so a short in an equity may offset a long in a bond and a short in a bond cannot offset a long in the equity; exposures of different obligors never offset; an empty list gives an empty list; the net short of an obligor with nothing left to offset is a negative zero (`-0.0`), so a caller compares with `== 0.0` and never with the sign. `ValueError` for `bucket 'banks' is not one of ['corporates', 'sovereigns', 'local_governments'] (MAR22.22)`; `rating 'BBBB' is not one of` the nine categories (MAR22.24 Table 2); `seniority 'preferred' is not one of` the four names `or an integer rank (MAR22.19)`; a boolean seniority (`seniority must be one of ['equity', 'non_senior_debt', 'senior_debt', 'covered_bond'] or an integer rank`); `jtd must be finite`; and an obligor that appears with two bucket and rating pairs (`one obligor has one bucket and one rating category`).
+- Golden (computed): a long senior bond of 75 and a short equity of -60 of one obligor leave a net long of `15.000000` and no net short; a long equity of 100 and a short senior bond of -75 do not offset (a short in a bond cannot offset a long in the equity): net long `100.000000` and net short `-75.000000`; the FAQ legs of `gross_jtd`, -2.5 and 2.5 of one index, leave `0.000000`.
+
+Equation (Basel Framework MAR22.19 to MAR22.21; the engine's reading). For one obligor, with longs $`L_i`$ of rank $`r_i`$ and shorts $`S_j`$ (absolute) of rank $`s_j`$, the offset is the largest total flow $`x_{ij}\ge 0`$ with a short allowed to offset a long of the same or lower seniority:
+
+```math
+\max\sum_{i,j}x_{ij}\quad\text{s.t.}\quad x_{ij}=0\ \text{unless}\ r_i\le s_j\ \text{(equity the most junior)},\qquad \sum_{j}x_{ij}\le L_i,\qquad \sum_{i}x_{ij}\le S_j
+```
+
+and the net long is $`\sum_iL_i-\sum_{ij}x_{ij}`$ and the net short is minus $`\big(\sum_jS_j-\sum_{ij}x_{ij}\big)`$. Mapping: $`L_i`$ and $`S_j`$ are the positive and the negated negative `jtd` of the exposures of the obligor, the ranks are `drc.SENIORITY` or the integer ranks given, and the two results are `net_long` and `net_short`. The engine reaches this maximum by taking the shorts from the most senior to the most junior, each against the most junior longs it may offset.
+
+### `riskvalidation.regulatory.drc.NetJtd`
+
+```python
+@dataclass(frozen=True)
+class NetJtd:
+    obligor: str
+    bucket: str
+    rating: str
+    net_long: float
+    net_short: float
+```
+
+- Units: money; `net_long` at least 0 and `net_short` at most 0 (a negative zero where nothing is left).
+- Invariants: frozen; `obligor`, `bucket` and `rating` are those of the exposures of the obligor.
+- Golden (computed): the net of the long senior bond of 75 and the short equity of -60 has `net_long` `15.000000`.
+
+### `riskvalidation.regulatory.drc.hedge_benefit_ratio`
+
+```python
+def hedge_benefit_ratio(net_long_sum: float, net_short_abs_sum: float) -> float: ...
+```
+
+- Units: `net_long_sum` the sum of the net long JTD of a bucket and `net_short_abs_sum` the sum of the absolute net short JTD, money, both at least 0. Returns a decimal in `[0, 1]`.
+- Invariants: `HBR = net_long_sum / (net_long_sum + net_short_abs_sum)` (MAR22.23), 0 when both are 0 (the text leaves that case undefined: the engine defines it as 0, and the bucket's charge is then 0); 1 with no short and 0 with no long. `ValueError` for `net_long_sum must be at least 0` and for a non-finite input (`net_short_abs_sum must be finite`).
+- Golden (computed): `(100, 50)` gives `0.666667`; `(10, 0)` gives `1.000000`; `(0, 0)` gives `0.000000`.
+
+Equation (Basel Framework MAR22.23). The hedge benefit ratio of a bucket is the share of the net long positions in the sum of the net long and the absolute net short positions:
+
+```math
+\mathrm{HBR}=\frac{\sum\mathrm{netJTD}_{\mathrm{long}}}{\sum\mathrm{netJTD}_{\mathrm{long}}+\sum\left|\mathrm{netJTD}_{\mathrm{short}}\right|}
+```
+
+Mapping: the numerator is `net_long_sum`, the second term of the denominator is `net_short_abs_sum`, and the ratio is the return; both sums zero gives 0 by the engine's reading above.
+
+### `riskvalidation.regulatory.drc.bucket_drc`
+
+```python
+def bucket_drc(long_by_rating: Mapping[str, float], short_by_rating: Mapping[str, float]) -> float: ...
+```
+
+- Units: `long_by_rating` the net long JTD of the bucket by credit quality category of Table 2 (each at least 0) and `short_by_rating` the net short JTD by category (each at most 0), money. Returns the bucket requirement in money, at least 0.
+- Invariants: `DRC_b = max(sum RW x netJTD_long - HBR x sum RW x |netJTD_short|, 0)` with the weights of Table 2 (MAR22.24, MAR22.25); no short gives the risk-weighted long; no long gives 0. `ValueError` for `rating 'BBBB' is not one of` the nine categories (MAR22.24 Table 2); `long_by_rating must be at least 0 (a net long JTD is positive)`; `short_by_rating must be at most 0 (a net short JTD is negative)`; and a non-finite amount.
+- Golden (computed): a net long of 100 in BBB (6 percent) and a net short of -50 in BB (15 percent) give a ratio of 2/3 and `1.000000` (`6 - 2/3 x 7.5`); a net long of 10 in AAA against a net short of -100 in CCC is floored at `0.000000`; a net long of 100 in BBB and 10 unrated (15 percent) with no short gives `7.500000`.
+
+Equation (Basel Framework MAR22.25 and MAR22.24 Table 2). The requirement of a bucket is the risk-weighted net long positions less the hedge benefit ratio times the risk-weighted absolute net short positions, floored at zero:
+
+```math
+\mathrm{DRC}_b=\max\Big(\sum_{i}RW_i\,\mathrm{netJTD}^{\mathrm{long}}_i-\mathrm{HBR}\sum_{j}RW_j\,\big|\mathrm{netJTD}^{\mathrm{short}}_j\big|,\;0\Big)
+```
+
+where the weights $`RW`$ are those of Table 2 by credit quality category (AAA 0.5 percent, AA 2, A 3, BBB 6, BB 15, B 30, CCC 50, unrated 15, defaulted 100). Mapping: $`\mathrm{netJTD}^{\mathrm{long}}_i`$ are the values of `long_by_rating`, $`\mathrm{netJTD}^{\mathrm{short}}_j`$ those of `short_by_rating`, $`RW`$ is `drc.DEFAULT_RISK_WEIGHTS` by key, HBR is `hedge_benefit_ratio` of the two sums, and $`\mathrm{DRC}_b`$ is the return.
+
+### `riskvalidation.regulatory.drc.drc_non_securitisation`
+
+```python
+def drc_non_securitisation(buckets: Mapping[str, tuple[Mapping[str, float], Mapping[str, float]]]) -> DrcResult: ...
+```
+
+- Units: `buckets` maps a bucket name (`corporates`, `sovereigns`, `local_governments`) to its pair of mappings, the net long and the net short JTD by category, money; a bucket not given has no position. Returns a `DrcResult` in money.
+- Invariants: the charge is the plain sum of the three bucket requirements (MAR22.26), with no hedging between buckets (a long in one bucket and the same short in another do not offset) and no diversification against securitisations (MAR22.4); an empty mapping gives a charge of 0 and every ratio 0. `ValueError` for `bucket 'banks' is not one of` the three names (MAR22.22) and for the refusals of `bucket_drc`.
+- Golden (computed): the same position, a net long of 100 in BBB and a net short of -50 in BB, in each of the three buckets gives a charge of `3.000000`; a net long of 100 in BBB in corporates and a net short of -100 in BBB in sovereigns give `6.000000` (not 0).
+
+Equation (Basel Framework MAR22.26). The default risk capital requirement for non-securitisations is the plain sum of the requirements of the three buckets:
+
+```math
+\mathrm{DRC}=\sum_{b\in\{\mathrm{corporates,\,sovereigns,\,local\ governments}\}}\mathrm{DRC}_b
+```
+
+Mapping: $`\mathrm{DRC}_b`$ is `bucket_charges[b]` and $`\mathrm{DRC}`$ is `charge`.
+
+### `riskvalidation.regulatory.drc.DrcResult`
+
+```python
+@dataclass(frozen=True)
+class DrcResult:
+    bucket_charges: dict[str, float]
+    hedge_benefit_ratios: dict[str, float]
+    charge: float
+    paragraphs: dict[str, str]
+```
+
+- Units: `bucket_charges` the requirement of each of the three buckets in money, `hedge_benefit_ratios` their ratios as decimals, `charge` their sum in money, `paragraphs` the Basel paragraphs by topic.
+- Invariants: frozen; the keys of the two mappings are always the three buckets; `charge` is the sum of `bucket_charges`.
+- Golden (computed): for a net long of 100 in BBB and a net short of -50 in BB in corporates, `bucket_charges["corporates"]` is `1.000000`.
+
+## Module `riskvalidation/regulatory/rrao.py`
+
+The residual risk add-on, RRAO (MAR23.1 to MAR23.8, in force 2023-01-01, published 2020-03-27), added to this contract in 2.5.0: the simple sum of the gross notional amounts of the instruments bearing residual risks, times a risk weight
+(MAR23.8). The regulatory parity bake calls it through the entries `rrao-simple-sum`, `rrao-exclusions` and `rrao-no-offsetting` of `regulatory-calculators`. The Basel text holds no numeric example; the goldens are computed. The
+technical report holds no equation of the RRAO, so the display equation is transcribed from MAR23.8 as the engine's module docstring states it. Stated limits, which are the caller's: the instrument-level judgement of MAR23.3 to MAR23.6
+(whether an underlying is exotic, whether a pay-off bears gap, correlation or behavioural risk, whether a risk type alone leaves the instrument outside the add-on), and the treatment of a fund assumed to be exposed to the maximum
+extent of its mandate (MAR23.6 (5)); the scope of the RRAO does not change the risk factors of the delta, vega, curvature or default risk treatments (MAR23.8 (1)). An instrument flagged as both exotic and bearing other residual
+risks takes the exotic weight only. The engine computes and states no compliance claim.
+
+### `riskvalidation.regulatory.rrao.rrao`
+
+```python
+def rrao(exotic_gross_notionals: Iterable[float], other_gross_notionals: Iterable[float]) -> RraoResult: ...
+```
+
+- Units: the gross notional amounts, in money, of the instruments with an exotic underlying (MAR23.3) and of those bearing other residual risks (MAR23.4), each at least 0. Returns a `RraoResult` in money.
+- Invariants: `charge = 0.01 x sum(exotic) + 0.001 x sum(other)` (MAR23.8) with the weights `rrao.RW_EXOTIC` and `rrao.RW_OTHER`; there is no offsetting of a long against a short: each notional is a gross, non-negative amount and the sums are plain; two empty sequences give 0. `ValueError` for `exotic_gross_notionals must be at least 0` (a net notional is not a gross one) and for a non-finite amount (`other_gross_notionals must be finite`).
+- Golden (computed): exotic notionals `(200)` and other `(1000)` give `exotic_charge` `2.000000`, `other_charge` `1.000000` and `charge` `3.000000`; exotic `(100, 100)` and other `(50, 50, 400)` give `charge` `2.500000`.
+
+Equation (Basel Framework MAR23.8, as the engine's module docstring states it). The residual risk add-on is the simple sum of the gross notionals times the risk weight of their category:
+
+```math
+\mathrm{RRAO}=1.0\%\times\sum_{i\in\text{exotic underlying}}N_i+0.1\%\times\sum_{i\in\text{other residual risks}}N_i
+```
+
+Mapping: $`N_i`$ are the entries of `exotic_gross_notionals` and `other_gross_notionals`, the two weights are `rrao.RW_EXOTIC` (0.01) and `rrao.RW_OTHER` (0.001), the two terms are `exotic_charge` and `other_charge`, and the sum is `charge`.
+
+### `riskvalidation.regulatory.rrao.classify_instrument`
+
+```python
+def classify_instrument(*, exotic_underlying: bool, other_residual_risk: bool, back_to_back: bool, listed_or_cleared: bool) -> str: ...
+```
+
+- Units: four flags, the caller's answers to the instrument-level questions of MAR23.3 to MAR23.6; returns `exotic`, `other` or `excluded`.
+- Invariants: encodes only the exclusions of MAR23.7 (the truth table of its sixteen cases is tested): a back-to-back transaction is `excluded` (the instruments of both transactions are excluded); otherwise an exotic underlying is `exotic` even when the instrument is listed or eligible for central clearing; otherwise other residual risks are `other` unless the instrument is listed or cleared, which excludes it; with neither risk the instrument is `excluded`. `ValueError` when a flag is not a `bool` (`back_to_back must be a bool`).
+- Golden (computed): an exotic underlying that is listed gives `"exotic"`; other residual risks with no clearing give `"other"`; any flags with `back_to_back` true give `"excluded"`.
+
+### `riskvalidation.regulatory.rrao.RraoResult`
+
+```python
+@dataclass(frozen=True)
+class RraoResult:
+    exotic_notional: float
+    other_notional: float
+    exotic_charge: float
+    other_charge: float
+    charge: float
+    paragraphs: dict[str, str]
+```
+
+- Units: money for the two sums, the two charges and the total; `paragraphs` the Basel paragraphs by topic (`charge`, `exotic_underlying`, `other_residual_risks`, `exclusions`).
+- Invariants: frozen; `charge = exotic_charge + other_charge`.
+- Golden (computed): exotic `(100, 100)` and other `(50, 50, 400)` give `other_notional` `500.000000`.
+
+## Parameters of the three modules the pipeline reads as data
+
+The pipeline reads these module constants beside the functions above; each is a `RegulatoryParameter` with its paragraph and in-force date, or a plain tuple, and the regulatory parity bake refuses a document whose transcribed input differs from the value
+the engine holds (the check `_same` of `regulatory/bake.py`). `sa_cva.R` 0.01 (MAR50.53, the hedging disallowance), `sa_cva.M_CVA` 1.0 (MAR50.41), `sa_cva.RWA_FACTOR` 12.5 (MAR50.1), `sa_cva.MAR50_IN_FORCE` `2023-01-01`,
+`sa_cva.RISK_CLASSES` `("ir", "fx", "ccs", "rcs", "eq", "com")`, `sa_cva.KINDS` `("delta", "vega")`, `sa_cva.IR_FACTORS_SPECIFIED` `("1y", "2y", "5y", "10y", "30y", "inflation")`, `sa_cva.CCS_TENORS` `(0.5, 1.0, 3.0, 5.0, 10.0)`,
+`sa_cva.IR_GAMMA` 0.5 (MAR50.55), `sa_cva.FX_GAMMA` 0.6 (MAR50.60); `drc.LGD` (`equity_or_non_senior` 1.0, `senior` 0.75, `covered_bond` 0.25; MAR22.12), `drc.BUCKETS` (`corporates`, `sovereigns`, `local_governments`; MAR22.22),
+`drc.DEFAULT_RISK_WEIGHTS` (AAA 0.005, AA 0.02, A 0.03, BBB 0.06, BB 0.15, B 0.30, CCC 0.50, unrated 0.15, defaulted 1.00; MAR22.24 Table 2); `rrao.RW_EXOTIC` 0.01 and `rrao.RW_OTHER` 0.001 (MAR23.8). The interest rate delta weights of
+Table 3 are 1.11, 0.93, 0.74, 0.74, 0.74 and 1.11 percent for 1, 2, 5, 10 and 30 years and inflation, and 1.58 percent for a currency outside the specified ones (MAR50.57, stated here as `0.0158`; the 1 year weight of Table 3 is `0.0111`); the other tables (4 to 14) are read through
+`sa_cva_parameters` and are not repeated here.
+
 ## Producer checks a bake calls
 
 The product's `tests/contracts_u9/semantics.py` recomputes from a document the SA-CCR intermediates from the trade inputs (and, in the
@@ -859,7 +1276,7 @@ message, never an exception, on a document the schema would refuse.
   Table 2; the table is the primary value. The vega risk-weight formula (footnote 24) is not transcribed (a swap book has no vega).
 - MAR21.101 (curvature cross-bucket aggregation) was not read in the addendum; the U9-E1 fix round transcribed it and MAR21.5(3)(a)(iii) from the BIS page (in force 2023-01-01), and `curvature_charge` follows both (1.1.0).
 - CRE20 version in force 2028-01-01 (published 2025-06-10) is not compared.
-- SA-CVA, DRC and RRAO are out of scope (sizing decision D1).
+- SA-CVA, DRC and RRAO were out of scope (sizing decision D1) until 2.5.0; their sections are the modules `sa_cva.py`, `drc.py` and `rrao.py` above, with the stated limits of each (securitisations, index look-through, the instrument-level judgement of the RRAO). The technical report's chapter on counterparty credit risk, CVA and the standardised approaches still says SA-CVA is not implemented, and holds no equation of the three; the equations of those sections are transcribed from the Basel paragraphs named at each.
 - Curvature across buckets (S4, main session 2026-10-19): `curvature_charge` follows dossier 01 D.2 (MAR21.5, the psi rule). C12 is a
   single-currency USD book with one GIRR bucket, so the cross-bucket step of MAR21.101 does not bind; from 1.1.0 the engine
   applies it (gamma squared) for a multi-currency book.
@@ -878,6 +1295,8 @@ and are cited under `netting_set_ead`), `materiality_threshold_applies`, `sector
 `girr_parameters` and `scenario_correlation` (the reconstructed correlations and the scenario scalings are inline), `girr_delta_charge` (the sensitivity
 $`s_k`$ is inline), `curvature_charge` (the report states curvature out of scope), `sbm_capital` (in words) and the table of liquidity horizons of
 `liquidity_cascade_es` (module data).
+
+The equations of the modules added in 2.5.0 (`sa_cva.py`, `drc.py`, `rrao.py`) come from the Basel paragraphs named at each equation, not from the report, which has none for them.
 
 Two numbered equations of the same report subsection are not implemented by any function of this contract, and are not transcribed: the equation of
 the standardised measurement approach to operational risk ($`\mathrm{ORC}=\mathrm{BIC}\times\mathrm{ILM}`$), whose function is `oprisk/sma.py` (a contract of
