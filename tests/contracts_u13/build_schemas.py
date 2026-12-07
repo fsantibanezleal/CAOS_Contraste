@@ -1,4 +1,4 @@
-"""Builds the four U13-S schema files (docs/contracts/schemas/c18).
+"""Builds the five U13-S schema files (docs/contracts/schemas/c18).
 
 Run: ``python tests/contracts_u13/build_schemas.py``. Deterministic, standard library only. The schema files are the contract and
 are committed; this script is the compact source they are written from, so a name two files of one case share has one definition
@@ -20,6 +20,8 @@ Variants of C18 (decision of U13-S, from SDD l.390 and decisions Q9, Q12 of the 
   reference run;
 * ``reverse`` (c18-outputs-reverse): the failure point (CET1 at the Chilean legal minimum stack), the scenario z*, its Mahalanobis
   distance and plausibility, the loss at z*;
+* ``chile`` (c18-outputs-chile): the Chilean credit-risk satellites (nine OLS equations on the BCCh and CMF quarterly panel, the stress
+  paths, the eight-quarter provisions projection and the panel quantile satellite across the banks);
 * ``models`` (c18-models): the satellite fits (window ending 2019, agency regressors only), the factor space, the aggregation
   parameters, the bank anchors, the scenario sources, the EBA rules of the capital engine and the named parameters.
 
@@ -852,6 +854,102 @@ def reverse_defs() -> dict:
     return d
 
 
+def chile_defs() -> dict:
+    """The Chilean satellite block (catalog row c18-outputs-chile 1.0.0): the quarterly panel, nine OLS equations, the stress paths, the
+    projection and the panel quantile satellite, every object closed."""
+    d: dict = {}
+    NA = A(nullable(N()), 1)
+    QS = A(DATE, 1)
+    d["c18ChileUnits"] = Ob({"money": S(minLength=1), "rate": S(minLength=1), "growth": S(minLength=1), "ratio": S(minLength=1), "dates": S(minLength=1)})
+    d["c18ChileSample"] = Ob({
+        "first_quarter": DATE, "last_quarter": DATE, "cmf_portfolio_first_quarter": DATE, "jump_off_quarter": DATE, "ifrs9_quarter": DATE,
+        "stock_break_quarter": DATE, "unemployment_first_full_quarter": DATE})
+    d["c18ChileSeries"] = Ob({
+        "role": S(minLength=1), "source": C("bcch-bde"), "code": S(minLength=1), "frequency": E("daily", "monthly", "quarterly"), "unit": S(minLength=1),
+        "title": S(minLength=1), "first_observation": DATE, "last_observation": DATE, "n_observations": Int(1), "n_missing": Int(0)})
+    d["c18ChileAccountSpan"] = Ob({"first_month": S(pattern="^[0-9]{4}-[0-9]{2}$"), "last_month": nullable(S(pattern="^[0-9]{4}-[0-9]{2}$"), "Null for the chart in force at the last month of the sample."),
+                                    "account": S(minLength=1)})
+    d["c18ChileAccount"] = Ob({
+        "item": E("loans", "stock", "writeoffs", "expense"), "portfolio": E("commercial", "consumer", "housing"), "file": E("b1", "c1", "r1"),
+        "spans": A(R("c18ChileAccountSpan"), 1)})
+    d["c18ChileBanks"] = Ob({"first_month": S(pattern="^[0-9]{4}-[0-9]{2}$"), "last_month": S(pattern="^[0-9]{4}-[0-9]{2}$"), "banks": A(S(minLength=1), 1)})
+    d["c18ChileChecks"] = Ob({"cpi_splice": Ob({"months": Int(1), "ratio_spread": N(minimum=0), "ratio_mean": N(exclusiveMinimum=0), "reading": TXT})})
+    d["c18ChileSystemPortfolio"] = Ob({k: NA for k in ("loans", "stock", "writeoffs", "expense", "lg", "prov", "wo")})
+    d["c18ChilePanel"] = Ob({
+        "quarters": QS,
+        "macro": Ob({k: NA for k in ("stir", "mtir", "ltir", "d_imacec_a", "d_imacec_m", "d_fx_a", "unemployment", "d_unemployment_m", "d_ipv_a", "d_ipv_m")}),
+        "system": Ob({k: R("c18ChileSystemPortfolio") for k in ("commercial", "consumer", "housing")}),
+    }, "The quarterly panel the equations are fitted on, as committed: a quarter without a value is null, never filled.")
+    d["c18ChileCoef"] = Ob({"name": S(minLength=1), "estimate": N(), "std_error": N(minimum=0), "expected_sign": E("positive", "negative", "none")})
+    d["c18ChileSignCheck"] = Ob({"wrong_signs": Int(0), "offending": A(S(minLength=1)), "light": E("green", "amber", "red", "not_evaluated")})
+    d["c18ChileBic"] = Ob({"own_lag": Int(1, 4), "bic": N(), "n_obs": Int(1), "lowest": B})
+    d["c18ChileHoldoutQuarter"] = Ob({"quarter_end": DATE, "predicted": N(), "realised": N(), "no_change": N()})
+    d["c18ChileHoldout"] = Ob({
+        "equation": S(minLength=1), "fit_end": DATE, "n_fit": Int(1), "quarters": A(R("c18ChileHoldoutQuarter"), 1), "rmse": N(minimum=0),
+        "rmse_no_change": N(minimum=0), "ratio_to_no_change": nullable(N(minimum=0)), "closer": E("equation", "no-change")})
+    d["c18ChileEquation"] = Ob({
+        "equation_id": S(minLength=1), "variable": E("prov", "wo", "loans"), "portfolio": E("commercial", "consumer", "housing"), "table": Int(5, 7),
+        "dependent": TXT, "regressors": A(S(minLength=1), 1), "omitted": A(S(minLength=1)),
+        "sample": Ob({"first_quarter": DATE, "last_quarter": DATE, "n_obs": Int(1)}),
+        "r_squared": nullable(N()), "residual_sd": N(minimum=0), "coefficients": A(R("c18ChileCoef"), 1), "sign_check": R("c18ChileSignCheck"),
+        "bic_by_own_lag": A(R("c18ChileBic"), 1, 4), "holdout": R("c18ChileHoldout")})
+    d["c18ChileConvention"] = Ob({"name": S(minLength=1), "value": N(), "unit": S(minLength=1), "label": C("convention"), "basis": TXT})
+    d["c18ChileDivergence"] = Ob({"id": S(minLength=1), "statement": TXT})
+    d["c18ChileLastObserved"] = Ob({"name": S(minLength=1), "value": N(), "observed": nullable(DATE)})
+    d["c18ChilePath"] = Ob({"regressor": S(minLength=1), "unit": S(minLength=1), "rule": TXT, "base": A(N(), 1), "stress": A(N(), 1)})
+    d["c18ChileScenario"] = Ob({
+        "scenario_id": S(minLength=1), "title": TXT, "statement": TXT,
+        "episode": Ob({
+            "reference_quarter": DATE, "first_quarter": DATE, "quarters": QS, "gdp_growth_annual_deviation": A(N(), 1),
+            "gdp_growth_quarterly_deviation": A(N(), 1), "unemployment_deviation": A(N(), 1),
+            "unemployment_series": Ob({"code": S(minLength=1), "title": S(minLength=1), "reason": TXT})}),
+        "jump_off": Ob({"quarter_end": DATE, "last_observed": A(R("c18ChileLastObserved"), 1)}),
+        "quarters": QS, "paths": A(R("c18ChilePath"), 1)})
+    d["c18ChileTrajectory"] = Ob({
+        "net_provisions_rate": A(N(), 1), "write_off_rate": A(N(), 1), "loan_growth": A(N(), 1), "loans_clp_m": A(N(), 1),
+        "provisions_stock_clp_m": A(N(), 1), "provisions_expense_clp_m": A(N(), 1), "cumulative_expense_clp_m": N()})
+    d["c18ChileCumulative"] = Ob({
+        "base_clp_m": N(), "stress_clp_m": N(), "difference_clp_m": N(), "stress_over_base": nullable(N()), "base_over_loans": N(), "stress_over_loans": N()})
+    d["c18ChileProjectionPortfolio"] = Ob({
+        "portfolio": E("commercial", "consumer", "housing"), "loans_start_clp_m": MONEY0, "provisions_stock_start_clp_m": MONEY0,
+        "base": R("c18ChileTrajectory"), "stress": R("c18ChileTrajectory"), "cumulative": R("c18ChileCumulative")})
+    d["c18ChileProjection"] = Ob({
+        "horizon_quarters": C(8), "quarters": A(DATE, 8, 8), "basis": TXT, "portfolios": A(R("c18ChileProjectionPortfolio"), 3, 3),
+        "total": Ob({"base_clp_m": N(), "stress_clp_m": N(), "difference_clp_m": N(), "stress_over_base": N(exclusiveMinimum=0), "loans_start_clp_m": MONEY0,
+                     "base_over_loans": N(), "stress_over_loans": N()})})
+    d["c18ChileQuantileCoef"] = Ob({"tau": N(exclusiveMinimum=0, maximum=1), "values": A(N(), 1), "lower": A(N(), 1), "upper": A(N(), 1)})
+    d["c18ChileBootstrap"] = Ob({
+        "scheme": C("entity"), "n_boot": Int(1), "level": N(exclusiveMinimum=0, maximum=1), "seed": Int(0), "heuristic": B, "label": S(minLength=1)})
+    d["c18ChileBreak"] = Ob({"bank": S(minLength=1), "quarter_end": DATE, "net_provisions_rate": N()})
+    d["c18ChileBankSeries"] = Ob({"bank": S(minLength=1), "quarters": QS, "net_provisions_rate": A(N(), 1)})
+    d["c18ChileQuantilePath"] = Ob({"tau": N(exclusiveMinimum=0, maximum=1), "base": A(N(), 1), "stress": A(N(), 1)})
+    d["c18ChilePanelQuantile"] = Ob({
+        "portfolio": E("commercial", "consumer", "housing"), "method": C("two_step"), "taus": A(N(exclusiveMinimum=0, maximum=1), 1),
+        "regressors": A(S(minLength=1), 1), "n_banks": Int(2), "n_obs": Int(1), "mean_periods": N(exclusiveMinimum=0), "n_over_t": N(minimum=0),
+        "wide_panel": B, "converged": B,
+        "coefficients": A(R("c18ChileQuantileCoef"), 1), "bootstrap": R("c18ChileBootstrap"),
+        "exclusions": Ob({"below_size_floor": Int(0), "reporting_breaks": A(R("c18ChileBreak"))}),
+        "banks": A(R("c18ChileBankSeries"), 2), "weights": A(Ob({"bank": S(minLength=1), "weight": N(minimum=0, maximum=1)}), 2),
+        "projection": Ob({
+            "quarters": QS, "crossings": Int(0), "label": TXT, "quantiles": A(R("c18ChileQuantilePath"), 1),
+            "median_band": Ob({"base_lower": A(N(), 1), "base_upper": A(N(), 1), "stress_lower": A(N(), 1), "stress_upper": A(N(), 1),
+                               "level": N(exclusiveMinimum=0, maximum=1), "heuristic": B})}),
+        "baseline_rung": Ob({"model_id": S(minLength=1), "cumulative_net_provisions_rate": Ob({
+            "ols_base": N(), "ols_stress": N(), "panel_median_base": N(), "panel_median_stress": N()})})})
+    d["c18ChileCrossCheck"] = Ob({
+        "portfolio": E("commercial", "consumer", "housing"), "first_quarter": DATE, "last_quarter": DATE, "n_quarters": Int(2), "quarters": QS,
+        "identity_clp_m": A(N(), 1), "reported_clp_m": A(N(), 1), "correlation": N(minimum=-1, maximum=1), "mean_ratio": nullable(N()), "reading": TXT})
+    d["c18ChileOutputs"] = Ob({
+        "kind": C("chile"), "currency": C("CLP"), "units": R("c18ChileUnits"),
+        "label": C("chilean-calibration", "The satellites are fitted on Chilean public data (BCCh BDE, CMF): a Chilean calibration, never the US-calibrated adaptation."),
+        "scope": TXT, "sample": R("c18ChileSample"), "series": A(R("c18ChileSeries"), 1), "cmf_accounts": A(R("c18ChileAccount"), 12, 12),
+        "cmf_banks": R("c18ChileBanks"), "data_checks": R("c18ChileChecks"), "panel": R("c18ChilePanel"),
+        "equations": A(R("c18ChileEquation"), 9, 9), "conventions": A(R("c18ChileConvention"), 1), "divergences": A(R("c18ChileDivergence"), 1),
+        "scenario": R("c18ChileScenario"), "projection": R("c18ChileProjection"), "panel_quantile": A(R("c18ChilePanelQuantile"), 3, 3),
+        "cross_check": A(R("c18ChileCrossCheck"), 3, 3)}, "C18 outputs of the Chilean credit-risk satellites variant.")
+    return d
+
+
 def fit_defs() -> dict:
     d = common_defs()
     d["c18FitWindow"] = Ob({"start": FIT_DATE, "end": FIT_DATE},
@@ -1017,6 +1115,7 @@ REQUIRED_TESTS = {
                     "aggregation.correlation_stress", "aggregation.diversification_sign", "aggregation.horizon_confidence_consistency",
                     "aggregation.elliptical_mc_agreement", "aggregation.rosenberg_schuermann_reference", "portfolio.euler_additivity"],
     "reverse": ["stress.reverse_solution_check"],
+    "chile": ["stress.sensitivity_monotonicity"],
 }
 IMPACT_KEYS = ["capital_simple_sum", "cet1_ratio_end_stress", "oi_headroom_min", "p2g_proxy"]
 IMPACT_RULE = {"properties": {"impact": {"required": IMPACT_KEYS}}}
@@ -1064,7 +1163,7 @@ def models_schema(title: str, desc: str, root: str, defs: dict) -> None:
 
 
 def main() -> None:
-    sd, ad, rd, fd = scenario_defs(), aggregation_defs(), reverse_defs(), fit_defs()
+    sd, ad, rd, fd, cd = scenario_defs(), aggregation_defs(), reverse_defs(), fit_defs(), chile_defs()
     variant_schema("variant-scenario", "scenario", "C18 scenario variant",
                    "Catalog row c18-outputs 2.0.0: one scenario of the ICAAP and IAPE capital aggregation case (outputs.kind scenario): baseline, "
                    "EBA 2025 adverse, Fed 2026 severely adverse or NGFS delayed transition, on the synthetic Banco Andino.", "c18Outputs", sd)
@@ -1074,6 +1173,9 @@ def main() -> None:
     variant_schema("variant-reverse", "reverse", "C18 reverse stress variant",
                    "Catalog row c18-outputs-reverse 1.0.0: the reverse stress variant (outputs.kind reverse), the minimum Mahalanobis distance scenario "
                    "that takes CET1 to the Chilean legal minimum stack.", "c18RevOutputs", rd)
+    variant_schema("variant-chile", "chile", "C18 Chilean satellites variant",
+                   "Catalog row c18-outputs-chile 1.0.0: the Chilean credit-risk satellites variant (outputs.kind chile), nine OLS equations and a panel "
+                   "quantile satellite on the BCCh and CMF quarterly panel, projected under the stress paths of the Financial Stability Report.", "c18ChileOutputs", cd)
     models_schema("C18 models",
                   "Catalog row c18-models 3.0.0: the C18 models artifact (satellite fits on 1985-2019, factor space, aggregation parameters, bank "
                   "anchors, scenario sources, capital engine rules, named parameters).", "c18Fit", fd)

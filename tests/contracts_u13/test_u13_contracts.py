@@ -41,6 +41,7 @@ CHANGES = ROOT / "changes" / "U13-S.md"
 THIS = Path(__file__)
 
 SC, AG, RV, MD = "c18/variant-scenario", "c18/variant-aggregation", "c18/variant-reverse", "c18/models"
+CH = "c18/variant-chile"  # BL-077 (contract c18-outputs-chile 1.0.0), added after the U13-S fragment: the catalog row is its own
 FILES = {
     "baseline": (SC, FIX / "variant-scenario-baseline-fixture.json"),
     "eba": (SC, FIX / "variant-scenario-eba-2025-adverse-fixture.json"),
@@ -48,12 +49,13 @@ FILES = {
     "ngfs": (SC, FIX / "variant-scenario-ngfs-delayed-transition-fixture.json"),
     "aggregation": (AG, FIX / "variant-aggregation-fixture.json"),
     "reverse": (RV, FIX / "variant-reverse-fixture.json"),
+    "chile": (CH, FIX / "variant-chile-fixture.json"),
     "models": (MD, FIX / "models-fixture.json"),
 }
 SCENARIO_KEYS = ["baseline", "eba", "fed", "ngfs"]
-VARIANT_KEYS = SCENARIO_KEYS + ["aggregation", "reverse"]
+VARIANT_KEYS = SCENARIO_KEYS + ["aggregation", "reverse", "chile"]
 ALL = list(FILES)
-KINDS = {SC: "scenario", AG: "aggregation", RV: "reverse"}
+KINDS = {SC: "scenario", AG: "aggregation", RV: "reverse", CH: "chile"}
 SCENARIO_IDS = {"baseline": "baseline", "eba": "eba-2025-adverse", "fed": "fed-2026-severely-adverse", "ngfs": "ngfs-delayed-transition"}
 RISKS = ["credit", "market", "irrbb", "operational"]
 FED_TYPES = ["commercial-industrial", "commercial-real-estate", "residential", "credit-cards", "other-consumer"]
@@ -152,7 +154,7 @@ def released_fragment(path: Path) -> str:
 def test_every_u13_schema_is_case_folder_conformant_and_case_prefixed() -> None:
     assert cs.case_folder_violations() == []
     files = sorted((SCHEMAS / "c18").glob("*.schema.json"))
-    assert {p.relative_to(SCHEMAS).as_posix() for p in files} == {f"{r}.schema.json" for r in (SC, AG, RV, MD)}
+    assert {p.relative_to(SCHEMAS).as_posix() for p in files} == {f"{r}.schema.json" for r in (SC, AG, RV, CH, MD)}
     for p in files:
         for name in cs.load_json(p).get("$defs", {}):
             assert name.startswith("c18"), f"{p.name}: $defs name {name!r} is not prefixed 'c18'"
@@ -222,7 +224,7 @@ def closed_objects(key: str) -> list[tuple[tuple, dict]]:
     return list(objects(doc[root_of(ref)], (root_of(ref),)))
 
 
-GROUPS = {"scenario": SCENARIO_KEYS, "aggregation": ["aggregation"], "reverse": ["reverse"], "models": ["models"]}
+GROUPS = {"scenario": SCENARIO_KEYS, "aggregation": ["aggregation"], "reverse": ["reverse"], "chile": ["chile"], "models": ["models"]}
 
 
 def distinct_targets(keys: list[str]) -> list[tuple[str, tuple, str]]:
@@ -250,7 +252,7 @@ def test_a_key_removed_from_any_object_fails(group: str) -> None:
         bad = load(key)
         del get(bad, p)[k]
         assert cs.errors(ref, bad) != [], f"{path.name}: removing {'/'.join(map(str, p))}/{k} still validates"
-    assert len(targets) > {"scenario": 300, "aggregation": 150, "reverse": 60, "models": 150}[group]
+    assert len(targets) > {"scenario": 300, "aggregation": 150, "reverse": 60, "chile": 150, "models": 150}[group]
 
 
 @pytest.mark.parametrize("group", GROUPS)
