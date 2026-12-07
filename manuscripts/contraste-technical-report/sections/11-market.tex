@@ -923,7 +923,6 @@ replications, the lowest of the four being the omitted factor, and the fifth, th
 
 \subsubsection{The e-backtests, the sequential monitors and the conformal wrapper in the window documents}
 \label{sec:market-window-documents}
-\input{tables/r103-numbers}
 The subsubsection on the published e-backtests (\cref{sec:m39}) states the statistic and measures it on a generator of known truth. The window documents of case C11
 run it on every model of the six real windows, for the value at risk and for the expected shortfall, and the same documents carry the product's own monitors beside
 the fixed-sample rules and the conformal wrapper on ten models; this subsubsection reads what the documents state, and nothing in them is a measurement of power, because no truth is known in
@@ -975,7 +974,7 @@ light at day \rrSqEqLightDay{}, because the trailing rules cannot fire before th
 runs of the case C22, where the truth is planted, are the place where the delay and the power of the same rules are measured (\cref{sec:results-methods-compared}).
 
 \paragraph{The conformal wrapper on ten models.}
-The adaptive conformal recalibration of \cref{sec:bs16} wraps the three models of the plan and, since this release, seven further ones that answer a value at risk and an expected shortfall at any level (the 500-day historical
+The adaptive conformal recalibration of \cref{sec:bs16} wraps the three models of the plan and seven further ones that answer a value at risk and an expected shortfall at any level (the 500-day historical
 simulation, the age-weighted simulation, Dowd and Nelson, the exponentially weighted average, GJR-$t$, EGARCH-$t$ and the extreme value model), each row marked \texttt{hypothesis} or \texttt{extension}; the plan's criterion is judged on its three
 models alone (\rrCfHypHolds{} cells hold). The step is $\gamma=\rrCfGamma$, the working level is clipped to $[\rrCfLevelMin,\rrCfLevelMax]$, and a forecast that is not finite at a deep working level holds the previous day's and is counted
 (\rrCfFallback{} fallback days in the stress windows). \Cref{tab:r103-conformal-ext} counts the stress windows in which coverage passes before and after the wrapper: over the \rrCfCells{} model, level and window cells the unwrapped forecasts pass in

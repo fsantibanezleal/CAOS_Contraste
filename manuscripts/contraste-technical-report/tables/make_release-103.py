@@ -454,7 +454,7 @@ def unit_c11() -> None:
     tab("conformal-ext", ["Model", "Role", "Windows passed, 1\\% level", "Windows passed, 2.5\\% level"], rows,
         caption="The adaptive conformal wrapper on the ten models of case C11: for each model and tail level, the number of the three stress windows in which Kupiec and conditional coverage "
                 "both pass at 5 percent, without the wrapper and with it (written as without to with). The first three models are the cells of the plan's criterion and the other seven "
-                "are an extension that the plan's verdict does not read.",
+                "are an extension that the criterion of the plan does not read.",
         label="tab:r103-conformal-ext", align="llrr")
     mac("CfCells", str(tot_cells), f"{src}/{{stress windows}}.json outputs.conformal.rows (model x level x window)")
     mac("CfPassU", str(tot_u), f"{src}/{{stress windows}}.json outputs.conformal.rows[*].unwrapped.passes_coverage")
