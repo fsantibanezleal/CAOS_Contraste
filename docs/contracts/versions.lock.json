@@ -189,6 +189,11 @@
     "schema": "docs/contracts/schemas/c14/variant-valuation-date.schema.json",
     "sha256": "fa31e3615da9ecf16ddcae79a8d11311a583c6d201ce2cfcb0c5a3d4f562e59f"
   },
+  "c14-outputs-planted": {
+    "version": "1.0.0",
+    "schema": "docs/contracts/schemas/c14/variant-planted-histories.schema.json",
+    "sha256": "2c609d2731f009f150528d2501d46a2ae06979606964716387c210a63990e518"
+  },
   "c14-models": {
     "version": "2.0.0",
     "schema": "docs/contracts/schemas/c14/models.schema.json",
@@ -339,6 +344,11 @@
     "schema": "docs/contracts/schemas/c20/variant-leakage.schema.json",
     "sha256": "38c0c76dff6d43ddd65912208315d74c9df08562c83bb2359ff71a36e5d377ca"
   },
+  "c20-outputs-corrections": {
+    "version": "1.0.0",
+    "schema": "docs/contracts/schemas/c20/variant-corrections.schema.json",
+    "sha256": "fb1cc8553d51a9cc96fd797b79c655399b2517beef7680727ce759e843dacf3c"
+  },
   "c20-models": {
     "version": "1.0.0",
     "schema": "docs/contracts/schemas/c20/models.schema.json",
@@ -348,6 +358,11 @@
     "version": "3.0.0",
     "schema": "docs/contracts/schemas/c21/variant-year-pair.schema.json",
     "sha256": "195981203642e16544340b7e9591287566a22d87eeb80416423df1310453b9d7"
+  },
+  "c21-outputs-situation": {
+    "version": "1.0.0",
+    "schema": "docs/contracts/schemas/c21/variant-situation-cut.schema.json",
+    "sha256": "4303214162f94a7dd0c60c00e24f9a2ce39bbb1a6553153386ef6c0eb582b7f7"
   },
   "c21-models": {
     "version": "3.0.0",
