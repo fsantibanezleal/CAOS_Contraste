@@ -46,7 +46,7 @@ def test_every_committed_document_validates_passes_the_checks_and_is_listed_with
             assert cs.errors("common/test-result", row) == [], (name, row["test_id"])
     manifest = load(MANIFEST)
     entries = {e["variant_id"]: e for e in manifest["artifacts"]}
-    assert set(entries) == {*VARIANTS, MODELS} and manifest["case_id"] == "C20" and manifest["default_variant"] == VARIANTS[0]
+    assert set(entries) == {*VARIANTS, "corrections", MODELS} and manifest["case_id"] == "C20" and manifest["default_variant"] == VARIANTS[0]
     assert listing_problems(C20, manifest) == []
     for name in docs:
         path = C20 / f"{name}.json"

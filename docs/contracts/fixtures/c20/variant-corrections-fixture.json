@@ -1,0 +1,446 @@
+{
+  "schema": "contraste.case/v1",
+  "case_id": "C20",
+  "variant_id": "fixture-corrections",
+  "model": [
+    {
+      "id": "ml-conformal-coverage-test",
+      "family": "ml",
+      "rung": "conformal-coverage",
+      "title": {
+        "en": "Split-conformal coverage test, Beta-Binomial and binomial p-values",
+        "es": "Prueba de cobertura conformal dividida, valores p Beta-Binomial y binomial"
+      },
+      "short_title": {
+        "en": "Split-conformal coverage test",
+        "es": "Prueba de cobertura conformal dividida"
+      },
+      "engine": "riskvalidation",
+      "engine_version": "1.5.1",
+      "licence": "MIT",
+      "calibration": null,
+      "parameters": {
+        "conformal_alpha": {
+          "value": 0.1,
+          "unit": "probability"
+        },
+        "level": {
+          "value": 0.05,
+          "unit": "probability"
+        }
+      },
+      "checkpoint_sha256": null
+    },
+    {
+      "id": "ml-shift-development-reference",
+      "family": "ml",
+      "rung": "shift-resilience",
+      "title": {
+        "en": "Worst-subsample resilience light, development-only permutation reference",
+        "es": "Semáforo de resiliencia del peor subconjunto, referencia por permutación solo con desarrollo"
+      },
+      "short_title": {
+        "en": "Worst-subsample resilience light",
+        "es": "Semáforo de resiliencia del peor subconjunto"
+      },
+      "engine": "riskvalidation",
+      "engine_version": "1.5.1",
+      "licence": "MIT",
+      "calibration": null,
+      "parameters": {
+        "worst_share": {
+          "value": 0.25,
+          "unit": "share"
+        },
+        "permutation_draws": {
+          "value": 199.0,
+          "unit": "draws"
+        },
+        "level": {
+          "value": 0.05,
+          "unit": "probability"
+        }
+      },
+      "checkpoint_sha256": null
+    }
+  ],
+  "outputs": {
+    "kind": "corrections",
+    "statement": {
+      "en": "The error rates of two corrected validation tests against the rules they correct, measured on simulated replications drawn by the bake from known seeds: the coverage test of a conformal set (the Beta-Binomial p-value against the binomial count of covered points) under exchangeability and under a heavier test tail, and the shift light of a model (a permutation reference built on development rows against fixed cut points of the area-under-the-curve drop) without and with a shift of the covariates. A rule is better when it rejects less under the null and more under the planted change. The case documents of the ladder hold one instance of each corrected statistic, not its rate.",
+      "es": "Las tasas de error de dos pruebas de validación corregidas frente a las reglas que corrigen, medidas sobre réplicas simuladas que el proceso extrae con semillas conocidas: la prueba de cobertura de un conjunto conformal (el valor p Beta-Binomial frente al conteo binomial de puntos cubiertos) bajo intercambiabilidad y bajo una cola de prueba más pesada, y el semáforo de cambio de un modelo (una referencia por permutación construida con filas de desarrollo frente a cortes fijos de la caída del área bajo la curva) sin y con un cambio de las covariables. Una regla es mejor cuando rechaza menos bajo la nula y más bajo el cambio plantado. Los documentos de caso de la escalera traen una instancia de cada estadístico corregido, no su tasa."
+    },
+    "coverage": {
+      "design": {
+        "seed": 20261104,
+        "level": 0.05,
+        "conformal_alpha": 0.1,
+        "replications": 60,
+        "calibration_sizes": [
+          200,
+          1000,
+          5000
+        ],
+        "size_ratios": [
+          0.1,
+          0.25,
+          0.5,
+          1.0,
+          2.0,
+          4.0,
+          8.0
+        ],
+        "power_pairs": [
+          [
+            20000,
+            2000
+          ],
+          [
+            2000,
+            2000
+          ],
+          [
+            1000,
+            4000
+          ]
+        ],
+        "shapes": [
+          1.0,
+          1.02,
+          1.05,
+          1.1,
+          1.2
+        ],
+        "rules": [
+          "bb",
+          "bin",
+          "bb_eqtail",
+          "z_inflated",
+          "bb_n_half",
+          "bb_n_double",
+          "bin_oracle"
+        ]
+      },
+      "cells": [
+        {
+          "n": 200,
+          "m": 20,
+          "b": 1.0,
+          "ratio": 0.1,
+          "k": 181,
+          "reps": 60,
+          "mean_coverage": 0.8999999999999999,
+          "engine_mismatches": 0,
+          "oracle_threshold": 0.011253134164508986,
+          "rates": {
+            "bb": {
+              "rate": 0.016666666666666666,
+              "se": 0.01652719420071502,
+              "reps": 60
+            },
+            "bin": {
+              "rate": 0.05,
+              "se": 0.028136571693556888,
+              "reps": 60
+            },
+            "bb_eqtail": {
+              "rate": 0.016666666666666666,
+              "se": 0.01652719420071502,
+              "reps": 60
+            },
+            "z_inflated": {
+              "rate": 0.05,
+              "se": 0.028136571693556888,
+              "reps": 60
+            },
+            "bb_n_half": {
+              "rate": 0.016666666666666666,
+              "se": 0.01652719420071502,
+              "reps": 60
+            },
+            "bb_n_double": {
+              "rate": 0.05,
+              "se": 0.028136571693556888,
+              "reps": 60
+            },
+            "bin_oracle": {
+              "rate": 0.016666666666666666,
+              "se": 0.01652719420071502,
+              "reps": 60
+            }
+          },
+          "exact": {
+            "bb": 0.015166403787573019,
+            "bin": 0.050397046165093766,
+            "bb_eqtail": 0.015166403787573019,
+            "z_inflated": 0.050397046165093766,
+            "bb_n_half": 0.015166403787573019,
+            "bb_n_double": 0.050397046165093766,
+            "bin_oracle": 0.015166403787573019
+          },
+          "normal_approx_binomial": 0.06095537427854059
+        },
+        {
+          "n": 200,
+          "m": 200,
+          "b": 1.0,
+          "ratio": 1.0,
+          "k": 181,
+          "reps": 60,
+          "mean_coverage": 0.8991666666666664,
+          "engine_mismatches": 0,
+          "oracle_threshold": 0.0043039750970877986,
+          "rates": {
+            "bb": {
+              "rate": 0.05,
+              "se": 0.028136571693556888,
+              "reps": 60
+            },
+            "bin": {
+              "rate": 0.1,
+              "se": 0.03872983346207417,
+              "reps": 60
+            },
+            "bb_eqtail": {
+              "rate": 0.05,
+              "se": 0.028136571693556888,
+              "reps": 60
+            },
+            "z_inflated": {
+              "rate": 0.05,
+              "se": 0.028136571693556888,
+              "reps": 60
+            },
+            "bb_n_half": {
+              "rate": 0.03333333333333333,
+              "se": 0.023174059571793568,
+              "reps": 60
+            },
+            "bb_n_double": {
+              "rate": 0.05,
+              "se": 0.028136571693556888,
+              "reps": 60
+            },
+            "bin_oracle": {
+              "rate": 0.05,
+              "se": 0.028136571693556888,
+              "reps": 60
+            }
+          },
+          "exact": {
+            "bb": 0.040979144183522255,
+            "bin": 0.14958997850247743,
+            "bb_eqtail": 0.03384036127068464,
+            "z_inflated": 0.0503635057873497,
+            "bb_n_half": 0.017366219423616835,
+            "bb_n_double": 0.07387577586871755,
+            "bin_oracle": 0.040979144183522255
+          },
+          "normal_approx_binomial": 0.16420166793975133
+        },
+        {
+          "n": 1000,
+          "m": 4000,
+          "b": 1.1,
+          "ratio": 4.0,
+          "k": 901,
+          "reps": 60,
+          "mean_coverage": 0.8899416666666667,
+          "engine_mismatches": 0,
+          "oracle_threshold": 1.1968027646017472e-05,
+          "rates": {
+            "bb": {
+              "rate": 0.18333333333333332,
+              "se": 0.04995368225036439,
+              "reps": 60
+            },
+            "bin": {
+              "rate": 0.5833333333333334,
+              "se": 0.06364688465216445,
+              "reps": 60
+            },
+            "bb_eqtail": {
+              "rate": 0.18333333333333332,
+              "se": 0.04995368225036439,
+              "reps": 60
+            },
+            "z_inflated": {
+              "rate": 0.18333333333333332,
+              "se": 0.04995368225036439,
+              "reps": 60
+            },
+            "bb_n_half": {
+              "rate": 0.03333333333333333,
+              "se": 0.023174059571793568,
+              "reps": 60
+            },
+            "bb_n_double": {
+              "rate": 0.3333333333333333,
+              "se": 0.06085806194501846,
+              "reps": 60
+            },
+            "bin_oracle": {
+              "rate": 0.18333333333333332,
+              "se": 0.04995368225036439,
+              "reps": 60
+            }
+          },
+          "exact": null,
+          "normal_approx_binomial": null
+        }
+      ]
+    },
+    "shift": {
+      "design": {
+        "seed": 20261104,
+        "level": 0.05,
+        "replications": 6,
+        "evaluation_size": 500,
+        "development_size_ratio": 2,
+        "worst_share": 0.25,
+        "permutation_draws": 199,
+        "draw_grid": [
+          19,
+          39,
+          99,
+          199
+        ],
+        "fixed_cuts": [
+          0.05,
+          0.1
+        ],
+        "shifts": [
+          0.0,
+          3.0
+        ],
+        "rules": [
+          "fixed_0.05",
+          "fixed_0.10",
+          "z_rule",
+          "perm_19",
+          "perm_39",
+          "perm_99",
+          "perm_199"
+        ]
+      },
+      "cells": [
+        {
+          "n_eval": 500,
+          "n_dev": 1000,
+          "shift": 0.0,
+          "n": 6,
+          "skipped": 0,
+          "undefined_draws": 0,
+          "mean_drop": 0.04108179088805377,
+          "sd_drop": 0.09281031688396156,
+          "q95_drop": 0.17770459269841477,
+          "mean_null_mean": 0.016665918323298192,
+          "rules": {
+            "fixed_0.05": {
+              "rate": 0.3333333333333333,
+              "se": 0.19245008972987526,
+              "reps": 6
+            },
+            "fixed_0.10": {
+              "rate": 0.16666666666666666,
+              "se": 0.15214515486254615,
+              "reps": 6
+            },
+            "z_rule": {
+              "rate": 0.16666666666666666,
+              "se": 0.15214515486254615,
+              "reps": 6
+            },
+            "perm_19": {
+              "rate": 0.0,
+              "se": 0.0,
+              "reps": 6
+            },
+            "perm_39": {
+              "rate": 0.16666666666666666,
+              "se": 0.15214515486254615,
+              "reps": 6
+            },
+            "perm_99": {
+              "rate": 0.16666666666666666,
+              "se": 0.15214515486254615,
+              "reps": 6
+            },
+            "perm_199": {
+              "rate": 0.16666666666666666,
+              "se": 0.15214515486254615,
+              "reps": 6
+            }
+          }
+        },
+        {
+          "n_eval": 500,
+          "n_dev": 1000,
+          "shift": 3.0,
+          "n": 6,
+          "skipped": 0,
+          "undefined_draws": 0,
+          "mean_drop": 0.1765338889670672,
+          "sd_drop": 0.06752228762784754,
+          "q95_drop": 0.2595525810333835,
+          "mean_null_mean": 0.011838872692612504,
+          "rules": {
+            "fixed_0.05": {
+              "rate": 1.0,
+              "se": 0.0,
+              "reps": 6
+            },
+            "fixed_0.10": {
+              "rate": 0.8333333333333334,
+              "se": 0.15214515486254612,
+              "reps": 6
+            },
+            "z_rule": {
+              "rate": 1.0,
+              "se": 0.0,
+              "reps": 6
+            },
+            "perm_19": {
+              "rate": 0.0,
+              "se": 0.0,
+              "reps": 6
+            },
+            "perm_39": {
+              "rate": 0.5,
+              "se": 0.2041241452319315,
+              "reps": 6
+            },
+            "perm_99": {
+              "rate": 0.8333333333333334,
+              "se": 0.15214515486254612,
+              "reps": 6
+            },
+            "perm_199": {
+              "rate": 0.8333333333333334,
+              "se": 0.15214515486254612,
+              "reps": 6
+            }
+          }
+        }
+      ]
+    }
+  },
+  "tests": [],
+  "impact": {},
+  "findings": [],
+  "provenance": {
+    "truth_status": "synthetic-known-truth",
+    "inputs": [],
+    "licence_classes": {},
+    "generators": [
+      "fixture:e10c-contracts"
+    ],
+    "seed": 20261104,
+    "code_version": "1.02.000",
+    "riskvalidation_version": "1.5.1"
+  },
+  "lane": {
+    "lane": "precompute",
+    "reasons": []
+  }
+}
