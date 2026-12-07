@@ -51,6 +51,7 @@
    "05-lgd-and-ead/06-ead-backtest-and-the-lgd-and-ead-battery.ipynb"
   ],
   "M-16": [
+   "05-lgd-and-ead/08-the-lgd-input-floors-in-the-irb-capital.ipynb",
    "06-portfolio-capital/02-fitting-the-asset-correlation-to-charge-off-rates.ipynb"
   ],
   "M-17": [
@@ -214,7 +215,8 @@
    "02-credit-scoring/03-the-validation-battery-on-a-ladder-of-models.ipynb",
    "02-credit-scoring/06-challengers-against-the-scorecard.ipynb",
    "02-credit-scoring/07-the-leakage-safe-protocol-per-case-with-gates.ipynb",
-   "03-ratings-and-calibration/07-from-a-pd-to-capital.ipynb"
+   "03-ratings-and-calibration/07-from-a-pd-to-capital.ipynb",
+   "05-lgd-and-ead/08-the-lgd-input-floors-in-the-irb-capital.ipynb"
   ],
   "c01-models": [
    "01-getting-started/01-install-the-engine-and-open-an-artifact.ipynb",
@@ -345,6 +347,7 @@
    "05-lgd-and-ead/05-ccf-estimators-on-a-generator-with-known-truth.ipynb",
    "05-lgd-and-ead/06-ead-backtest-and-the-lgd-and-ead-battery.ipynb",
    "05-lgd-and-ead/07-lgd-and-ead-benchmarks.ipynb",
+   "05-lgd-and-ead/08-the-lgd-input-floors-in-the-irb-capital.ipynb",
    "06-portfolio-capital/01-the-vasicek-loss-distribution-of-a-large-portfolio.ipynb",
    "06-portfolio-capital/02-fitting-the-asset-correlation-to-charge-off-rates.ipynb",
    "06-portfolio-capital/03-copula-monte-carlo-and-its-errors.ipynb",
@@ -812,6 +815,7 @@
    "05-lgd-and-ead/05-ccf-estimators-on-a-generator-with-known-truth.ipynb",
    "05-lgd-and-ead/06-ead-backtest-and-the-lgd-and-ead-battery.ipynb",
    "05-lgd-and-ead/07-lgd-and-ead-benchmarks.ipynb",
+   "05-lgd-and-ead/08-the-lgd-input-floors-in-the-irb-capital.ipynb",
    "06-portfolio-capital/01-the-vasicek-loss-distribution-of-a-large-portfolio.ipynb",
    "06-portfolio-capital/02-fitting-the-asset-correlation-to-charge-off-rates.ipynb",
    "06-portfolio-capital/03-copula-monte-carlo-and-its-errors.ipynb",
