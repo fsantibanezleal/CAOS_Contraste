@@ -883,8 +883,7 @@ def test_adversarial_bm017_a_point_decimal_or_an_english_category_planted_in_a_s
 # --- BL-113 run truth status (BM-018), the reader texts (BM-019) and the manuscript DOI (BM-020), contract 2.0.0 ----------------------------
 TRUTH_LIST = ("real-outcomes", "synthetic-known-truth", "synthetic-calibrated", "published-answer")
 #: The five runs whose cells cite manuscript result files only (the real windows of Q2 read the C11 documents since M-39): the status each one declares (read against its experiment script).
-DECLARED_RUNS = {("Q2", "manuscript"): "synthetic-known-truth", ("Q9", "planted"): "synthetic-known-truth",
-                 ("Q11", "coverage"): "synthetic-known-truth", ("Q11", "shift"): "synthetic-known-truth", ("Q11", "situation"): "synthetic-known-truth"}
+DECLARED_RUNS = {("Q2", "manuscript"): "synthetic-known-truth"}   # since K-11 and K-12 the other experiments are case documents, whose status is copied
 PROCESS_VOCABULARY = re.compile(r"\bBL-\d+|\bK-\d+|backlog|method ladder|escalera de m[eé]todos", re.I)
 CONCEPT_MACRO = re.compile(r"\\newcommand\{\\conceptdoi\}\{([^}]+)\}")
 
@@ -999,7 +998,7 @@ def test_bm018_a_run_citing_both_kinds_takes_the_case_status_and_stops_on_a_diff
         bm.truth_status_of("QX", _spec_run(truth=("synthetic-known-truth", "x")), files, bm.Corpus(tmp_path))
 
 
-def test_bm018_only_the_five_manuscript_runs_declare_a_status_in_the_specification():
+def test_bm018_only_the_manuscript_run_declares_a_status_in_the_specification():
     declared = {(q["id"], r["id"]) for q in bm.QUESTIONS for r in q["runs"] if r.get("truth")}
     assert declared == set(DECLARED_RUNS)
     for q in bm.QUESTIONS:
