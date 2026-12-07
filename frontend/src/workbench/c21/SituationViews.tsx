@@ -87,7 +87,7 @@ export function SituationRatesView({ sel }: { sel: C21Sel | null }) {
               }
             : {
                 en: `With a gap of ${f2(c.gap, 'en')} in log-odds the rate is the detection rate: a rule is better when it rejects more, at a false-alarm rate as low. ${int(c.reps, 'en')} datasets of ${int(c.n, 'en')} applicants.`,
-                es: `Con una brecha de ${f2(c.gap, 'es')} en log-odds la tasa es la de detección: una regla es mejor cuando rechaza más, con una tasa de falsas alarmas igual de baja. ${int(c.reps, 'es')} conjuntos de datos de ${int(c.n, 'es')} solicitantes.`,
+                es: `Con una brecha de ${f2(c.gap, 'es')} en el logaritmo de la razón de probabilidades la tasa es la de detección: una regla es mejor cuando rechaza más, con una tasa de falsas alarmas igual de baja. ${int(c.reps, 'es')} conjuntos de datos de ${int(c.n, 'es')} solicitantes.`,
               }
         }
       >
@@ -272,7 +272,7 @@ export function SituationContextView({ sel }: { sel: C21Sel | null }) {
           <dd>{int(d.neighbours, lang)}</dd>
           <dt>{pick({ en: 'Applicants per dataset', es: 'Solicitantes por conjunto de datos' }, lang)}</dt>
           <dd>{d.applicants.map((x) => int(x, lang)).join(', ')}</dd>
-          <dt>{pick({ en: 'Gaps in log-odds', es: 'Brechas en log-odds' }, lang)}</dt>
+          <dt>{pick({ en: 'Gaps in log-odds', es: 'Brechas en el logaritmo de la razón de probabilidades' }, lang)}</dt>
           <dd>{d.gaps.map((x) => f2(x, lang)).join(', ')}</dd>
           <dt>{pick({ en: 'Datasets per cell, no gap and gap', es: 'Conjuntos por celda, sin brecha y con brecha' }, lang)}</dt>
           <dd>{`${int(d.replications_no_gap, lang)} / ${int(d.replications_gap, lang)}`}</dd>

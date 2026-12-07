@@ -99,7 +99,7 @@ def outputs(cells: list[dict[str, Any]], reps_null: int, reps_gap: int, seed: in
             "significant complainants against an amber cut. The cut of 0.20 and the cut of 0.10 are scored beside a binomial count rule and a Bonferroni rule on the "
             "same datasets; a rule is better when it rejects less with no gap and more with one.",
             "Las tasas de error del semáforo de la prueba de situación frente a los cortes que corrige, medidas sobre conjuntos de datos simulados que el proceso "
-            "extrae con semillas conocidas de la planta del motor de un sesgo de umbral: el grupo protegido se aprueba bajo un umbral menor en una brecha de log-odds, "
+            "extrae con semillas conocidas de la planta del motor de un sesgo de umbral: el grupo protegido se aprueba bajo un umbral menor en una brecha del logaritmo de la razón de probabilidades, "
             "y el semáforo lee la proporción de reclamantes significativos contra un corte ámbar. El corte de 0,20 y el corte de 0,10 se puntúan junto a una regla de "
             "conteo binomial y una regla de Bonferroni sobre los mismos conjuntos; una regla es mejor cuando rechaza menos sin brecha y más con una."),
         "design": {"seed": seed, "level": LEVEL, "neighbours": K, "applicants": list(NS), "gaps": list(GAPS), "replications_no_gap": reps_null,
