@@ -385,9 +385,9 @@
     "sha256": "3019d5fbad45596c67e7c966277fd9afb7b7f924d395ed11f23a74f05dfede56"
   },
   "engine-aggregation-api": {
-    "version": "1.1.2",
+    "version": "1.2.0",
     "schema": "docs/contracts/engine/aggregation-api.md",
-    "sha256": "e845c8cc696e293bdf30392a943382bf5acf9dddaf94fdaa821667f5d9c9c1d1"
+    "sha256": "1bf5345767ae9123135da184e9757aa9c410e2acdb123e9984851d3e9a69978b"
   },
   "engine-stress-api": {
     "version": "2.0.2",
