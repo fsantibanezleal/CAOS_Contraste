@@ -1097,8 +1097,10 @@ AGG_MODULES = {
     "aggregation.simple": ["simple_sum", "check_correlation", "variance_covariance", "hybrid_quantile", "diversification_factor",
                            "euler_diversification_benefit", "std_contributions"],
     "aggregation.copulas": ["marginal_ppf_sample", "marginal_ppf_pmf", "simulate_copula_uniforms", "simulate_component_losses",
-                            "t_tail_dependence", "clayton_copula", "clayton_lower_tail_dependence", "CopulaAggregate", "copula_aggregate"],
+                            "t_tail_dependence", "clayton_copula", "clayton_lower_tail_dependence", "CopulaAggregate", "copula_aggregate",
+                            "clayton_theta_from_tau", "ClaytonAggregate", "clayton_aggregate"],  # 1.03.000 (E8c): the Clayton survival rung
     "aggregation.bounds": ["comonotonic_var", "rearrangement_algorithm", "VarBounds", "worst_var_bounds"],
+    "aggregation.vines": ["VineFit", "fit_vine", "VineAggregate", "vine_aggregate"],  # 1.03.000 (E8c): the vine rung
     "aggregation.band": ["BandRow", "Band", "dependence_band"],
     "aggregation.model_risk": ["ModelRisk", "barrieu_scandolo", "GlassermanXu", "glasserman_xu_worst_case"],
     "validation.aggregation": ["simple_sum_and_variance_covariance", "copula_choice_sensitivity", "worst_case_bracket", "correlation_stress",
@@ -1112,12 +1114,13 @@ STRESS_MODULES = {
                        "capital_plan", "PlanYear", "p2g_proxy", "annex3_summary", "eba_static_balance_sheet"],
     "stress.reverse": ["ReverseSolution", "reverse_stress_linear", "reverse_stress", "plausibility"],
     "stress.scenario_models": ["VarFit", "fit_var", "var_conditional_forecast", "skewed_t_pdf", "SkewedTFit", "gar_quantile_regressions",
-                               "fit_skewed_t_to_quantiles"],
+                               "fit_skewed_t_to_quantiles", "BvarPosterior", "bvar_posterior"],  # BVAR since 1.03.000 (E8c)
     "validation.stress": ["satellite_backcast", "sensitivity_monotonicity", "static_balance_sheet_rules", "bottom_up_vs_top_down",
                           "scenario_severity", "reverse_solution_check"],
 }
 RESULT_TYPES = {"CopulaAggregate", "VarBounds", "BandRow", "Band", "ModelRisk", "GlassermanXu", "SatelliteFit", "SatelliteProjection",
-                "PpnrRow", "InternalTarget", "PlanYear", "ReverseSolution", "VarFit", "SkewedTFit"}
+                "PpnrRow", "InternalTarget", "PlanYear", "ReverseSolution", "VarFit", "SkewedTFit",
+                "ClaytonAggregate", "VineAggregate", "BvarPosterior"}
 REUSED = ["portfolio.euler.es_contributions", "portfolio.euler.var_contributions_kernel", "portfolio.portfolio.var_from_sample",
           "portfolio.portfolio.es_from_sample", "portfolio.portfolio.measures_from_sample", "portfolio.portfolio.LossMeasures",
           "portfolio.copula.mc_standard_errors", "validation.portfolio.euler_additivity", "engines.vasicek.conditional_pd",
@@ -1173,7 +1176,8 @@ def test_every_function_has_a_signature_units_and_a_golden_value_or_an_invariant
             assert re.search(r"^- (Golden|Invariants):", body, flags=re.M), f"{name}: no golden value or invariant"
             assert re.search(r"^- Units:", body, flags=re.M), f"{name}: no units line"
             if name in RESULT_TYPES:
-                assert "@dataclass(frozen=True)" in body, f"{name}: result types are frozen dataclasses"
+                # frozen, with or without more options: BvarPosterior is frozen with eq=False (it holds arrays), since 1.03.000
+                assert re.search(r"@dataclass\(frozen=True[,)]", body), f"{name}: result types are frozen dataclasses"
             if module.startswith("validation."):
                 assert "-> TestResult" in body, name
                 assert re.search(r"^- Light:", body, flags=re.M), name
