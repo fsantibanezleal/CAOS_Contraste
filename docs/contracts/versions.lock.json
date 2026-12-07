@@ -425,9 +425,9 @@
     "sha256": "b82bfaf0a4ac5e334e4dee3cb26b6ede35fdef3835104c40d09ad7e78ea5c7a8"
   },
   "governance-findings": {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "schema": "docs/contracts/schemas/governance/governance-findings.schema.json",
-    "sha256": "8527e935efd2a4be3e1e53bfbd218577497d98816bcdd1ea8fb2a9b413f7922c"
+    "sha256": "5467b864f9ba0507cf5872716f105833ba934fff39f72ffefa27e19e2909955b"
   },
   "governance-report": {
     "version": "1.1.0",

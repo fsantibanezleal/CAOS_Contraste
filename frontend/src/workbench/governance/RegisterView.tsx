@@ -8,7 +8,7 @@ import { BarChart, PlotCard, formatNumber, pick, useShellLang, type BarDatum, ty
 import { useMemo, useState } from 'react';
 import { P } from '../../content/bi';
 import { LIGHT_TEXT } from '../../lib/policy';
-import { AsOf, Basis, ConventionNote, Doc, GovernanceDoc, Tag } from './common';
+import { AsOf, Basis, ConventionNote, Doc, GovernanceDoc, Tag, WatchPolicy } from './common';
 import { entryText, rowWhere, testText } from '../names';
 import {
   GOVERNANCE_FILES,
@@ -285,6 +285,7 @@ export function RegisterSection({ findings }: { findings: GovFindings }) {
         )}
       </p>
       <ConventionNote />
+      <WatchPolicy findings={findings} />
       <AsOf asOf={findings.as_of} basis={findings.as_of_basis} />
       <PlotCard title={{ en: 'The findings register', es: 'El registro de hallazgos' }} lane="replay" provenance="synthetic" note={{ en: 'Sort by any column. A due date is the raised date plus the deadline of its severity and tier, a stated convention.', es: 'Ordene por cualquier columna. Una fecha de vencimiento es la fecha de registro más el plazo de su severidad y nivel, una convención declarada.' }}>
         <RegisterTable rows={findings.rows} />

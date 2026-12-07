@@ -32,6 +32,19 @@ export function Doc({ t, capital = false }: { t: Text; capital?: boolean }) {
   return <span translate={lang === 'es' ? 'no' : undefined}>{words}</span>;
 }
 
+/** The register's policy on amber test rows (a red row opens a finding, an amber row is a watch item and opens none), as the findings document
+ * states it in both languages (governance-findings 1.1.0, `conventions.watch_rows`): shown beside the register and beside the report's test rows, so that an
+ * amber row with no finding reads as the rule and not as a gap. Nothing is written here: a document without the key shows nothing. */
+export function WatchPolicy({ findings }: { findings?: { conventions: { watch_rows?: { text: Text } } } }) {
+  const watch = findings?.conventions.watch_rows;
+  if (!watch) return null;
+  return (
+    <p className="ct-note" data-watch-policy>
+      <Doc t={watch.text} />
+    </p>
+  );
+}
+
 /** The as-of date of a document and what it is: a date with its label, never the date of publication unless the basis says so. */
 export function AsOf({ asOf, basis }: { asOf: string; basis: { label: string; basis: Text } }) {
   const lang = useShellLang();
