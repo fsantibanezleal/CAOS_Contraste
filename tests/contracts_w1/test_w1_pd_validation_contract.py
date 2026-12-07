@@ -675,7 +675,6 @@ def test_the_page_states_no_standing_word_and_no_line_pointer_and_enough_equatio
 def test_the_page_lists_the_public_names_of_the_packages_it_does_not_yet_show() -> None:
     """The names of the modules' `__all__` that have no section are listed once, by module, in the last section of the page."""
     text = page_text()
-    secs = sections(text)
     tail = text.split("## Names of the modules this page does not show", 1)
     assert len(tail) == 2, "the closing section is missing"
     for module, names in MODULES.items():

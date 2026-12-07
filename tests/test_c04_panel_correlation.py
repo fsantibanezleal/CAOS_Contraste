@@ -9,7 +9,6 @@ carries the block, the block's intervals recompute from its own numbers, and (wh
 root) the block recomputes from them."""
 from __future__ import annotations
 
-import copy
 import datetime as dt
 import json
 import os
@@ -161,8 +160,10 @@ def test_the_block_is_deterministic_and_json_safe():
 
 def test_a_grade_year_without_ratings_is_a_missing_cell_never_filled():
     cohorts = _cohorts()
-    size = cohorts[3].size.copy(); size[6] = 0.0
-    d = cohorts[3].defaulted.copy(); d[6] = 0.0
+    size = cohorts[3].size.copy()
+    size[6] = 0.0
+    d = cohorts[3].defaulted.copy()
+    d[6] = 0.0
     import dataclasses
     cohorts[3] = dataclasses.replace(cohorts[3], size=size, defaulted=d, defaulted_cohort=size)
     b = pc.panel_correlation(cohorts)

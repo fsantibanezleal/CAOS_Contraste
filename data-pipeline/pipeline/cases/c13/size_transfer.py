@@ -16,7 +16,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-import numpy as np
 from riskvalidation.market import frtb
 from riskvalidation.market import pla_complement as pc
 

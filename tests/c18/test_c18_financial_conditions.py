@@ -15,7 +15,6 @@ import pandas as pd
 import pytest
 from c18_support import C18, ROOT, data_root
 
-from pipeline.cases.c18 import fed
 from pipeline.cases.c18 import params as P
 from pipeline.cases.c18 import stress_rungs as sr
 from pipeline.io import nfci, sba

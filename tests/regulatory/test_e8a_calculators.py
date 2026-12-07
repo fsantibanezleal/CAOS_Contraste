@@ -8,7 +8,6 @@ from __future__ import annotations
 import json
 import math
 import sys
-from pathlib import Path
 
 import pytest
 from reg_support import COMMITTED, INPUTS, ROOT, by_id, load_semantics, out

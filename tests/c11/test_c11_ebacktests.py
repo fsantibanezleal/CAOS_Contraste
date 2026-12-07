@@ -16,11 +16,10 @@ from riskvalidation.validation.sequential import e_backtest_es, e_backtest_var
 
 from pipeline.cases.c11 import bake as _case, ebacktests as ebt
 from pipeline.cases.c11.constants import LEVELS, WINDOWS
-from pipeline.core import expect as expectations
 from pipeline.core.schemas import validate_document
 from producer_checks import c11_ebacktest_violations, c11_variant_violations
 import market_math as mm
-from test_c11_documents import CHEAP, DRAWS, _bake, declared_only
+from test_c11_documents import _bake
 
 ROOT = Path(__file__).resolve().parents[2]
 COMMITTED = ROOT / "data" / "derived" / "C11"
