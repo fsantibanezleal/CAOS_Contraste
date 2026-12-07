@@ -638,9 +638,11 @@ $\tilde U_j=1-U_j$, whose dependence sits in the joint large-loss tail with the 
 rank correlation of a pair is the same either way. An exchangeable $K$-variate Clayton draw has a closed sampler, the frailty construction
 of \citet{aggregation-stress:marshall1988} in the form of \citet[Algorithm~1]{aggregation-stress:hofert2008},
 \begin{equation}
-V\sim\mathrm{Gamma}\!\left(\tfrac1\theta,1\right),\qquad
-U_j=\left(1-\frac{\ln X_j}{V}\right)^{-1/\theta},\qquad X_j\sim\mathrm{U}(0,1)\ \text{independent},\qquad
+\begin{gathered}
+V\sim\mathrm{Gamma}\!\left(\tfrac1\theta,1\right),\\
+U_j=\left(1-\frac{\ln X_j}{V}\right)^{-1/\theta},\qquad X_j\sim\mathrm{U}(0,1)\ \text{independent},\\
 \tilde U_j=1-U_j,
+\end{gathered}
 \label{eq:clayton-frailty}
 \end{equation}
 where $V$ is the common frailty and $X_j$ the independent uniform of risk $j$. The economic capital of the aggregate is the same
@@ -667,9 +669,11 @@ proximity condition \citep{aggregation-stress:bedford2002}. With $E$ the set of 
 $e$ and $D_e$ its conditioning set, the density, the log-likelihood on $N$ pseudo-observations and the Akaike criterion that selects the
 families are
 \begin{equation}
-c(u_1,\dots,u_d)=\prod_{e\in E}c_{i_ej_e\mid D_e}\bigl(F(u_{i_e}\mid u_{D_e}),F(u_{j_e}\mid u_{D_e})\bigr),\qquad
-\ell=\sum_{n=1}^{N}\ln c(u_{n1},\dots,u_{nd}),\qquad
+\begin{gathered}
+c(u_1,\dots,u_d)=\prod_{e\in E}c_{i_ej_e\mid D_e}\bigl(F(u_{i_e}\mid u_{D_e}),F(u_{j_e}\mid u_{D_e})\bigr),\\
+\ell=\sum_{n=1}^{N}\ln c(u_{n1},\dots,u_{nd}),\\
 \mathrm{AIC}=-2\ell+2k,
+\end{gathered}
 \label{eq:vine}
 \end{equation}
 where $k$ is the effective number of parameters. The structure is chosen tree by tree: the maximum spanning tree of the absolute Kendall
@@ -677,8 +681,10 @@ rank correlation, then for each edge the family of smallest AIC, the sequential 
 Two of the pair-copula terms are used by the tests of the engine and written here, the Gaussian and the Clayton log-densities of
 \citet[Appendix~B]{aggregation-stress:aas2009} with $z_i=\Phi^{-1}(u_i)$,
 \begin{equation}
-\ln c_{\mathrm G}(u_1,u_2;\rho)=-\tfrac12\ln(1-\rho^2)-\frac{\rho^2(z_1^2+z_2^2)-2\rho z_1z_2}{2(1-\rho^2)},\qquad
+\begin{gathered}
+\ln c_{\mathrm G}(u_1,u_2;\rho)=-\tfrac12\ln(1-\rho^2)-\frac{\rho^2(z_1^2+z_2^2)-2\rho z_1z_2}{2(1-\rho^2)},\\
 \ln c_{\mathrm C}(u_1,u_2;\theta)=\ln(1+\theta)-(1+\theta)\ln(u_1u_2)-\Bigl(2+\tfrac1\theta\Bigr)\ln\bigl(u_1^{-\theta}+u_2^{-\theta}-1\bigr).
+\end{gathered}
 \label{eq:vine-pair}
 \end{equation}
 A draw from the fitted vine is the inverse Rosenblatt transform of independent uniforms, and the capital is again
@@ -761,10 +767,12 @@ with $\mu_i$ the sample mean of variable $i$, $\tau$ the tightness of those rows
 Stacking the dummy rows under the data gives $Y_*$ and $X_*$, and the posterior is the matricvariate normal inverse Wishart of
 \citet{aggregation-stress:karlsson2013},
 \begin{equation}
-\tilde B=(X_*^{\top}X_*)^{-1}X_*^{\top}Y_*,\qquad
-\tilde\Sigma=(Y_*-X_*\tilde B)^{\top}(Y_*-X_*\tilde B),\qquad
-\Psi\mid Y\sim\mathrm{iW}\bigl(\tilde\Sigma,\ \nu\bigr),\qquad
+\begin{gathered}
+\tilde B=(X_*^{\top}X_*)^{-1}X_*^{\top}Y_*,\\
+\tilde\Sigma=(Y_*-X_*\tilde B)^{\top}(Y_*-X_*\tilde B),\\
+\Psi\mid Y\sim\mathrm{iW}\bigl(\tilde\Sigma,\ \nu\bigr),\\
 \mathbb E[\Psi\mid Y]=\frac{\tilde\Sigma}{\nu-n-1},
+\end{gathered}
 \label{eq:bvar-posterior}
 \end{equation}
 where $\tilde B$ is the posterior mean of the coefficients $(A_1',\dots,A_p',c')'$, $\Psi$ the residual covariance, $\nu=(T-p)+T_d+2-k$ the

@@ -498,10 +498,12 @@ K=m_{\mathrm{CVA}}\sqrt{\max\Big(0,\;\sum_{b}K_b^{2}+\sum_{b}\sum_{c\ne b}\gamma
 \end{equation}
 The delta requirement is the simple sum over the six classes (interest rate, foreign exchange, counterparty credit spread, reference credit spread, equity and commodity), the vega requirement the simple sum over five (counterparty credit spread has no vega, MAR50.45 and MAR50.63), and the risk-weighted assets are $\rrSaParamRwa{}$ times the capital (MAR50.42, MAR50.1),
 \begin{equation}
-K_{\mathrm{delta}}=\sum_{c\in\{\mathrm{ir,fx,ccs,rcs,eq,com}\}}K_c^{\mathrm{delta}},\quad
-K_{\mathrm{vega}}=\sum_{c\in\{\mathrm{ir,fx,rcs,eq,com}\}}K_c^{\mathrm{vega}},\quad
-\text{capital}=K_{\mathrm{delta}}+K_{\mathrm{vega}},\quad
+\begin{gathered}
+K_{\mathrm{delta}}=\sum_{c\in\{\mathrm{ir,fx,ccs,rcs,eq,com}\}}K_c^{\mathrm{delta}},\\
+K_{\mathrm{vega}}=\sum_{c\in\{\mathrm{ir,fx,rcs,eq,com}\}}K_c^{\mathrm{vega}},\\
+\text{capital}=K_{\mathrm{delta}}+K_{\mathrm{vega}},\\
 \mathrm{RWA}=\rrSaParamRwa{}\cdot\text{capital}.
+\end{gathered}
 \label{eq:ccr-sacva-total}
 \end{equation}
 The symbols map to the engine calls and to the fields of the document as follows: $RW_k$, $s_k^{\mathrm{CVA}}$ and $s_k^{\mathrm{Hdg}}$ are the fields \texttt{risk\_weight}, \texttt{s\_cva} and \texttt{s\_hdg} of an entry of \texttt{outputs.sa\_cva.sensitivities}, $WS_k$ is its \texttt{weighted\_sensitivity}, $K_b$ and $S_b$ are \texttt{k\_b} and \texttt{s\_b} of a bucket of \texttt{outputs.sa\_cva.risk\_classes}, $K$ is the \texttt{k} of the class, and the two sums, the capital and the risk-weighted assets are \texttt{k\_delta}, \texttt{k\_vega}, \texttt{capital} and \texttt{rwa}. Where the text is silent the engine takes three readings: a bucket with one risk factor takes no correlation term, so $K_b$ is the root of $WS^2$ plus the disallowance; the large capitalisation buckets of the equity vega weight are those marked large in the table of MAR50.73; and the printed upper triangle of each correlation table is the source of the symmetric matrix. The weights and correlations are the tables of MAR50.56 to MAR50.77, held in the regulatory calculators document with their paragraph and in-force date: for the interest rate delta of a specified currency the weight is \rrSaRwOne{} percent at one year, \rrSaRwTwo{} at two and \rrSaRwLong{} at five years and beyond (Table~\ref{tab:r103-sacva-weights}), and the correlation of the one-year and two-year factors is \rrSaRhoOneTwo{} (\rrSaRhoOneFive{} between one and five years).
@@ -536,9 +538,11 @@ The method breaks where its inputs do. The sensitivities are measured on the mod
 
 The default risk charge (DRC, MAR22.1 to MAR22.26) prices the loss of a bank's trading book if obligors default within a year, one exposure at a time, offset by obligor and by seniority, and then by bucket \citep{ccr:mar22}. The gross jump-to-default (JTD) of an exposure is what a default would cost on the position: for a long, the loss given default times the notional plus the cumulative profit and loss already taken, floored at zero, and for a short the corresponding gain, capped at zero (MAR22.11 and MAR22.13). It is weighted by the fraction of the one-year horizon the position lasts, with a floor of three months (MAR22.15 and MAR22.18),
 \begin{equation}
-\mathrm{JTD}_{\mathrm{long}}=\max\big(\mathrm{LGD}\cdot N+P,\;0\big),\qquad
-\mathrm{JTD}_{\mathrm{short}}=\min\big(\mathrm{LGD}\cdot N+P,\;0\big),\qquad
+\begin{gathered}
+\mathrm{JTD}_{\mathrm{long}}=\max\big(\mathrm{LGD}\cdot N+P,\;0\big),\\
+\mathrm{JTD}_{\mathrm{short}}=\min\big(\mathrm{LGD}\cdot N+P,\;0\big),\\
 w(m)=\min\big(1,\max(\rrDrcFloor{},\,m)\big),
+\end{gathered}
 \label{eq:ccr-drc-jtd}
 \end{equation}
 and the value used is the JTD times $w(m)$. A long carries a positive notional $N$ and a short a negative one, $P$ is the profit and loss already taken, $m$ the maturity in years, and the loss given default is \rrDrcLgdEquity{} for an equity or a non-senior debt, \rrDrcLgdSenior{} for senior debt and \rrDrcLgdCovered{} for a covered bond (MAR22.12), the horizon being \rrDrcHorizon{} year. A price not linked to the recovery rate takes the full notional, and an instrument whose legal terms allow unwinding with no exposure to default takes zero (MAR22.12 and MAR22.13).
@@ -550,8 +554,10 @@ Exposures to one obligor offset each other where the short has the same or lower
 \end{equation}
 so the net long is $\sum_iL_i-\sum_{ij}x_{ij}$ and the net short is minus $\sum_jS_j-\sum_{ij}x_{ij}$. The ladder, from the most junior, is equity, non-senior debt, senior debt and covered bond, which is the engine's ordering of the four instrument classes of MAR22.12 (a caller may pass its own ranks); it reaches the maximum by taking the shorts from the most senior to the most junior, each against the most junior longs it may offset, and exposures of different obligors never offset. Within each of the three buckets of MAR22.22 (corporates, sovereigns and local governments) the hedge benefit ratio is the share of the net long positions in the sum of the net long and the absolute net short positions (MAR22.23), and the requirement of the bucket is the risk-weighted net long less the ratio times the risk-weighted absolute net short, floored at zero (MAR22.24 and MAR22.25),
 \begin{equation}
-\mathrm{HBR}=\frac{\sum\mathrm{netJTD}_{\mathrm{long}}}{\sum\mathrm{netJTD}_{\mathrm{long}}+\sum\left|\mathrm{netJTD}_{\mathrm{short}}\right|},\qquad
+\begin{gathered}
+\mathrm{HBR}=\frac{\sum\mathrm{netJTD}_{\mathrm{long}}}{\sum\mathrm{netJTD}_{\mathrm{long}}+\sum\left|\mathrm{netJTD}_{\mathrm{short}}\right|},\\
 \mathrm{DRC}_b=\max\Big(\sum_{i}RW_i\,\mathrm{netJTD}^{\mathrm{long}}_i-\mathrm{HBR}\sum_{j}RW_j\,\big|\mathrm{netJTD}^{\mathrm{short}}_j\big|,\;0\Big),
+\end{gathered}
 \label{eq:ccr-drc-bucket}
 \end{equation}
 where $RW$ is the default risk weight of the credit quality category of Table~\ref{tab:r103-drc-weights}, and the total is the plain sum of the buckets, with no hedging between buckets (MAR22.26),
