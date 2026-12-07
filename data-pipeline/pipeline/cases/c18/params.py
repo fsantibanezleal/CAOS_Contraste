@@ -65,7 +65,7 @@ EXPECTED_SIGN = {"intercept": "none", "ar_1": "positive", "real_gdp_growth_lag0"
 RISKS = ("credit", "market", "irrbb", "operational")
 SCENARIOS = {"baseline": "baseline", "eba": "eba-2025-adverse", "fed": "fed-2026-severely-adverse", "ngfs": "ngfs-delayed-transition"}
 FILE_NAMES = {"baseline": "baseline", "eba": "eba-2025-adverse", "fed": "fed-2026-severely-adverse", "ngfs": "ngfs-delayed-transition",
-              "aggregation": "t-copula-baseline", "reverse": "reverse-stress"}
+              "aggregation": "t-copula-baseline", "reverse": "reverse-stress", "chile": "chile-satellites"}
 DEFAULT_VARIANT = "fed-2026-severely-adverse"
 MODELS_REL = f"{CASE_ID}/models-{FIT_ID}.json"
 SUMS_REL = f"{CASE_ID}/SHA256SUMS.txt"

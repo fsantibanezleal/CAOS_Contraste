@@ -1140,6 +1140,16 @@
         "slack": 10,
         "slack_reason": "The size of the miss is the case's own finding: for the pandemic window the realised residential net charge-off rate stays within a few hundredths of a percentage point of zero, while a forecast that is given only the GDP growth path and responds through the system predicts up to about 0.7 percent; the same miss is in the OLS VAR beside it. With a slack of 10 the range reaches ten spans on each side, and a rate written in percent (a hundred times larger) is two orders away.",
         "reason": "The conditional forecast of the Minnesota BVAR, mapped back through the satellite's link, predicts the realised net charge-off rate of the same quarters; the VAR and the OLS satellite of the same quarters sit in their own records and are not a pair here. Records that carry no bvar block are skipped."
+      },
+      {
+        "id": "c18-chile-holdout",
+        "file": "chile-satellites.json",
+        "prediction": "outputs.equations[].holdout.quarters[].predicted",
+        "target": "outputs.equations[].holdout.quarters[].realised",
+        "kind": "series",
+        "unit": "the dependent variable of the equation: a decimal per quarter for the net provisions rate and the write-off rate, percent per quarter for the loan growth",
+        "group_by": "outputs.equations[]",
+        "reason": "The one-step-ahead prediction of each Chilean satellite equation, fitted on the quarters before the last eight, against the realised value of the same quarter (the no-change prediction sits beside them in the document and is not a pair). The nine equations are nine walks, each in its own unit."
       }
     ]
   },
