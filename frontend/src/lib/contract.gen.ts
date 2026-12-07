@@ -16068,7 +16068,7 @@ export interface components {
         };
         /**
          * Case manifest
-         * @description Catalog row case-manifest 2.2.0: one case (data/derived/manifests/<case>.json): its question, sources, artifacts, the contract-1 reports, the unit gate's verdict (contract.units, optional) and what the case reads of other cases (depends_on).
+         * @description Catalog row case-manifest 3.0.0: one case (data/derived/manifests/<case>.json): its question, sources, artifacts, the contract-1 reports, the unit gate's verdict (contract.units, required) and what the case reads of other cases (depends_on).
          */
         "common-case-manifest": {
             /** @constant */
@@ -16089,10 +16089,10 @@ export interface components {
             };
             default_variant: string;
             artifacts: components["schemas"]["common-artifact-entry"][];
-            /** @description The contract-1 report of each source the case read, keyed by source id; the key units is the unit gate's verdict. */
+            /** @description The contract-1 report of each source the case read, keyed by source id; the required key units is the unit gate's verdict. */
             contract: {
-                /** @description The unit gate's verdict (CONTRACT 3, units-gate): the pairs of the written artifacts, and apart the verdicts of the windows whose target is withheld from publication and of the bake-only hooks, never a range, a minimum or a maximum of a series. Optional: a manifest baked before the gate has none. */
-                units?: {
+                /** @description The unit gate's verdict (CONTRACT 3, units-gate): the pairs of the written artifacts, and apart the verdicts of the windows whose target is withheld from publication and of the bake-only hooks, never a range, a minimum or a maximum of a series. Required since 3.0.0: every case is baked through the gate, and a manifest without the block (baked before it) is re-baked, never accepted. */
+                units: {
                     /** @description The artifacts with at least one pair judged by the unit gate (an artifact no pair matches is written, not checked). */
                     files_checked: number;
                     /** @description Every artifact the bake wrote through the gate's door, judged or not: a case judged through its hooks states files_checked 0 beside the files it wrote. */

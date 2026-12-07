@@ -5,9 +5,9 @@
     "sha256": "edcce7f1f7ba474096bc66c30f49f52053166a0d9a253143e3a9789b07e93f48"
   },
   "case-manifest": {
-    "version": "2.3.0",
+    "version": "3.0.0",
     "schema": "docs/contracts/schemas/common/case-manifest.schema.json",
-    "sha256": "55d9c317df4b9ac65dc7c8ffb8384d27fd2477de515a4db26736aa626631ef94"
+    "sha256": "851a1e25c6493c689dc23a312674e7637df209ad6aa7503001e1e21e8414c2f3"
   },
   "variant-envelope": {
     "version": "1.0.0",
@@ -110,9 +110,9 @@
     "sha256": "39a0664d7d0414f9fa2ecb1fe578d2ca1c79b8d4a4efc6c7ffae0ba2b48c84f1"
   },
   "api": {
-    "version": "49.0.0",
+    "version": "50.0.0",
     "schema": "docs/contracts/api.openapi.json",
-    "sha256": "2eb1614206060757fc1c67dd4026bf38a3f5447e05f2c09113c8d7a2751a8e3f"
+    "sha256": "924590e5005128edc2540a0a92cd2d394408461e1b401b0bf01fe96d4edbc5d8"
   },
   "readiness": {
     "version": "1.0.1",

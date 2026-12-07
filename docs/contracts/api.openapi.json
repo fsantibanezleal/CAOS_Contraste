@@ -70395,7 +70395,7 @@
       },
       "common-case-manifest": {
         "title": "Case manifest",
-        "description": "Catalog row case-manifest 2.2.0: one case (data/derived/manifests/<case>.json): its question, sources, artifacts, the contract-1 reports, the unit gate's verdict (contract.units, optional) and what the case reads of other cases (depends_on).",
+        "description": "Catalog row case-manifest 3.0.0: one case (data/derived/manifests/<case>.json): its question, sources, artifacts, the contract-1 reports, the unit gate's verdict (contract.units, required) and what the case reads of other cases (depends_on).",
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -70476,6 +70476,9 @@
           },
           "contract": {
             "type": "object",
+            "required": [
+              "units"
+            ],
             "properties": {
               "units": {
                 "type": "object",
@@ -70519,13 +70522,13 @@
                     "$ref": "#/components/schemas/unitVerdict"
                   }
                 },
-                "description": "The unit gate's verdict (CONTRACT 3, units-gate): the pairs of the written artifacts, and apart the verdicts of the windows whose target is withheld from publication and of the bake-only hooks, never a range, a minimum or a maximum of a series. Optional: a manifest baked before the gate has none."
+                "description": "The unit gate's verdict (CONTRACT 3, units-gate): the pairs of the written artifacts, and apart the verdicts of the windows whose target is withheld from publication and of the bake-only hooks, never a range, a minimum or a maximum of a series. Required since 3.0.0: every case is baked through the gate, and a manifest without the block (baked before it) is re-baked, never accepted."
               }
             },
             "additionalProperties": {
               "$ref": "#/components/schemas/common-contract-summary"
             },
-            "description": "The contract-1 report of each source the case read, keyed by source id; the key units is the unit gate's verdict."
+            "description": "The contract-1 report of each source the case read, keyed by source id; the required key units is the unit gate's verdict."
           },
           "expect": {
             "type": "object",
