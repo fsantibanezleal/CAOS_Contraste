@@ -186,7 +186,7 @@ def test_adversarial_a_document_without_the_label_or_with_a_violation_finding_is
 def test_adversarial_a_failed_year_writes_nothing_for_its_pairs(tmp_path: Path) -> None:
     root = planted_root(tmp_path / "raw", n=500, fail=(2020,))
     paths = Paths(tmp_path / "out")
-    bake.bake_case(SEED, paths, root)
+    bake.bake_case(SEED, paths, root, experiments=False)
     written = sorted(p.name for p in (paths.root / "C21").glob("pair-*.json"))
     assert written == ["pair-2018-19.json", "pair-2021-22.json", "pair-2022-23.json", "pair-2023-24.json"]
     manifest = load(paths.manifests / "C21.json")
