@@ -25,9 +25,9 @@
     "sha256": "9d858573b6c0e44c8d76f17a3be5605bea6a1c44819a3f2d9c69d48b5f78f71c"
   },
   "c01-variant": {
-    "version": "5.0.0",
+    "version": "5.1.0",
     "schema": "docs/contracts/schemas/c01/variant.schema.json",
-    "sha256": "7d70fe2debc96f8b36a87c6f2642c5fa5c0e1817046f9fcb3a341f9abd644588"
+    "sha256": "8d96c6319003bc312f0ea6b2a62f37c88094d51030b7c4ed36631b47924f9c9b"
   },
   "c01-models": {
     "version": "1.0.0",
@@ -40,9 +40,9 @@
     "sha256": "067112390c756f0a11b16030ce4ae5db8890d1c241b073c6bbd2f2044b227aaf"
   },
   "c04-family": {
-    "version": "2.0.0",
+    "version": "2.1.0",
     "schema": "docs/contracts/schemas/c04/variant-generator.schema.json",
-    "sha256": "0cf9bf9082c28143c1a89e75715e3e8a6aa774f9e46bfee40a139ca6dc9523d8"
+    "sha256": "c0209a4181511ae6c6f4d399de59623847178c922d4b537c51f8d4592a59d5b7"
   },
   "c04-published": {
     "version": "1.0.0",
@@ -75,9 +75,9 @@
     "sha256": "6fa37bbe589a031456581bd0335aabb9d8cd7c68315603447d472f13b853acc1"
   },
   "c22-variant": {
-    "version": "4.0.0",
+    "version": "5.0.0",
     "schema": "docs/contracts/schemas/c22/variant.schema.json",
-    "sha256": "7f1e92d82ce27110ad8d6720d4255758d6637e37f7d00e59c402383855259e33"
+    "sha256": "20b03eaaf28f6a353f6eb579878c157745930002d4f23ef855618894617ad006"
   },
   "c22-models": {
     "version": "2.0.0",
@@ -110,9 +110,9 @@
     "sha256": "39a0664d7d0414f9fa2ecb1fe578d2ca1c79b8d4a4efc6c7ffae0ba2b48c84f1"
   },
   "api": {
-    "version": "44.0.0",
+    "version": "49.0.0",
     "schema": "docs/contracts/api.openapi.json",
-    "sha256": "b11b9dc1303d41560347b0a1b0f9dc54a152e6c3c99c1a77f0d5911804823202"
+    "sha256": "2eb1614206060757fc1c67dd4026bf38a3f5447e05f2c09113c8d7a2751a8e3f"
   },
   "readiness": {
     "version": "1.0.1",
@@ -125,9 +125,9 @@
     "sha256": "539649465c24766c73d5ae09355be4ff13b69128bcfb366f49e36a47b5d14607"
   },
   "c06-outputs": {
-    "version": "3.1.0",
+    "version": "3.3.1",
     "schema": "docs/contracts/schemas/c06/variant-reporting-date.schema.json",
-    "sha256": "2172bd759e05fddeeac3ea730df9a74c6a8bc6e83810f605033975c247f3341e"
+    "sha256": "dbc6ca598cf18b3e2f3913c6952a02c12f76633ea2feb9a8cf3a59a21b459a59"
   },
   "c06-models": {
     "version": "3.0.0",
@@ -265,9 +265,9 @@
     "sha256": "5dd7a24bfe2e4b89c16aa467e91afa686efc1574672b93e1b74551b16ac28d63"
   },
   "c11-outputs": {
-    "version": "3.0.0",
+    "version": "5.0.0",
     "schema": "docs/contracts/schemas/c11/variant-window.schema.json",
-    "sha256": "bda897c763daee085dda9f25444fed8fd2316d401f14c6ca35591212ccf8c3f8"
+    "sha256": "315f23b1f3690ff5fbe89ed71dd994d96ce660d6f3a58c1e2a01cb9aa2444379"
   },
   "c11-models": {
     "version": "1.0.0",
@@ -280,9 +280,9 @@
     "sha256": "cf7cf042f75c14a0b930cc23e5f50c3cfa5e472fe9d1c483cb3426a7adc79769"
   },
   "c13-models": {
-    "version": "1.0.0",
+    "version": "2.0.0",
     "schema": "docs/contracts/schemas/c13/models.schema.json",
-    "sha256": "8eb4188dfc8d7f2fadd5f98e8b249c37bba0931ffa9b787b90888628dfbce5e8"
+    "sha256": "147a324eb9d7ed64ff47ed6fef6e3af9a297240aadd85aecc2775b8dcdc19c92"
   },
   "engine-market-api": {
     "version": "1.1.2",
@@ -380,19 +380,24 @@
     "sha256": "e62c96000619c75dc5d1611ec0e9deec7e63c0ea2b4fbdfe8eb6565a792d4019"
   },
   "c18-outputs": {
-    "version": "2.0.0",
+    "version": "3.0.0",
     "schema": "docs/contracts/schemas/c18/variant-scenario.schema.json",
-    "sha256": "3be05fb7e6780ae3d8ef219bee5c7acb699ea6e0a26ef0d93109119285bebe9d"
+    "sha256": "8791f6747058972463faa78cd84275e6626d28348fa7c588856bfbb61d3f18ee"
   },
   "c18-outputs-aggregation": {
-    "version": "2.0.0",
+    "version": "3.0.0",
     "schema": "docs/contracts/schemas/c18/variant-aggregation.schema.json",
-    "sha256": "9e1393ba11748ef571d186897c45e459df2ea21fcf6f6239374617d49a8a21ea"
+    "sha256": "52390354b540aab465558596d3d7f953819aca5ea35112c11d85965020aed0eb"
   },
   "c18-outputs-reverse": {
     "version": "1.0.0",
     "schema": "docs/contracts/schemas/c18/variant-reverse.schema.json",
     "sha256": "119980489deba24a4b7bff6854dda49e3eb561edbc5b0920f541dd4bae507f95"
+  },
+  "c18-outputs-chile": {
+    "version": "1.0.0",
+    "schema": "docs/contracts/schemas/c18/variant-chile.schema.json",
+    "sha256": "3f055d22b184aed20915276906b85685731182cfdd979393c9592394949b1c5a"
   },
   "c18-models": {
     "version": "3.0.0",
@@ -410,9 +415,9 @@
     "sha256": "b0c6d1622798e837e3519377033fd5b0d82c3ff9e60bd3923672d7b97efcae83"
   },
   "c12-outputs": {
-    "version": "3.0.0",
+    "version": "4.0.1",
     "schema": "docs/contracts/schemas/c12/variant-swap-exposure.schema.json",
-    "sha256": "51b5c54159d5d223b75277757f16bb9c4075559aa0927ba590aa5d06979e6ffa"
+    "sha256": "3af626c0d19dd2185225eb4e070e2accf6e465a4451443d5b9a4762dcf7e8be5"
   },
   "c12-models": {
     "version": "3.0.0",

@@ -91,6 +91,7 @@
     "cases/c12/ore",
     "cases/c12/reconcile",
     "cases/c12/regulatory",
+    "cases/c12/sa_cva",
     "cases/c12/variant",
     "cases/c13/bake",
     "cases/c13/complement",
