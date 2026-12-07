@@ -803,26 +803,33 @@ def test_a_case_folder_without_an_entry_fails(tmp_path):
 
 
 def test_a_withheld_verdict_recording_a_blocking_violation_fails(tmp_path):
-    # the committed manifests carry the verdict of their bake since the re-bake of 1.02.000: the clean tree reports it; a manifest
-    # without the block (one baked before the gate) is reported and is no failure; a recorded blocking violation fails
+    # the committed manifests carry the verdict of their bake: the clean tree reports it; a manifest without the block (one baked before the
+    # gate) and a withheld case whose manifest records no withheld verdict are blocking findings (the block is required since
+    # case-manifest 3.0.0); a recorded blocking violation fails
     root = planted_tree(tmp_path, "C01", next(iter(committed("C01"))), lambda d: d)
     clean = run_check(root, tmp_path)
     assert clean.returncode == 0 and "verdict recorded in the manifest" in clean.stdout and "no verdict recorded" not in clean.stdout, clean.stdout
     path = root / "data" / "derived" / "manifests" / "C11.json"
     manifest = json.loads(path.read_text(encoding="utf-8"))
+    block = manifest["contract"]["units"]
     del manifest["contract"]["units"]
     path.write_text(json.dumps(manifest), encoding="utf-8")
     bare = run_check(root, tmp_path)
-    assert bare.returncode == 0 and "no verdict recorded" in bare.stdout, bare.stdout
-    verdict = {"pairs_checked": 8, "violations": [], "advisories": 0}
-    manifest["contract"]["units"] = {"withheld": {"calm-2004-06.json": {"c11-withheld-var": verdict}}}
+    assert bare.returncode == 1 and "BLOCKING C11 manifest contract.units: the block is absent" in bare.stdout, bare.stdout
+    verdict = {"pairs_checked": 8, "blocking": 0, "advisories": []}
+    manifest["contract"]["units"] = {**block, "withheld": verdict}
     path.write_text(json.dumps(manifest), encoding="utf-8")
     ok = run_check(root, tmp_path)
     assert ok.returncode == 0 and "verdict recorded" in ok.stdout and "no verdict recorded" not in ok.stdout, ok.stdout
+    manifest["contract"]["units"] = {key: value for key, value in block.items() if key != "withheld"}
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    missing = run_check(root, tmp_path)
+    assert missing.returncode == 1 and "contract.units.withheld: no verdict is recorded" in missing.stdout, missing.stdout
     verdict["violations"] = [{"class": ug.CLASS_OUTSIDE, "pair": "c11-withheld-var", "method": "historical"}]
+    manifest["contract"]["units"] = {**block, "withheld": verdict}
     path.write_text(json.dumps(manifest), encoding="utf-8")
     bad = run_check(root, tmp_path)
-    assert bad.returncode == 1 and "BLOCKING" in bad.stdout and "c11-withheld-var" in bad.stdout and "calm-2004-06.json" in bad.stdout, bad.stdout
+    assert bad.returncode == 1 and "BLOCKING" in bad.stdout and "c11-withheld-var" in bad.stdout and "contract.units.withheld" in bad.stdout, bad.stdout
 
 
 # ---- M15 T3 (CT-2401, CT-2406): the gate inside the bake ------------------------------------------------------------------------
@@ -1018,7 +1025,7 @@ def test_a_window_that_publishes_its_loss_is_judged_by_its_file_pairs_and_a_with
     assert ex.judge_file("C11", "calm-2004-06.json", doc, spec) == NO_PAIRS  # the withheld pairs are not file pairs
 
 
-# the manifest's optional contract.units: two-sided
+# the manifest's required contract.units (case-manifest 3.0.0): two-sided
 
 def _manifest():
     return json.loads((DERIVED / "manifests" / "C04.json").read_text(encoding="utf-8"))
@@ -1028,13 +1035,24 @@ def _block():
     return {"files_checked": 3, "files_written": 5, "pairs_checked": 4, "blocking": 0, "advisories": [], "withheld": {"pairs_checked": 8, "blocking": 0, "advisories": []}}
 
 
-def test_a_manifest_without_the_units_block_passes_its_schema():
-    # the committed manifest carries the block since the re-bake of 1.02.000; without it the manifest still passes its schema (the
-    # block stays optional until the step that makes it required)
+def test_a_manifest_without_the_units_block_fails_its_schema():
+    # the block is required since case-manifest 3.0.0 (ADR-0080, a major step): every committed manifest carries it, so a manifest baked
+    # before the gate, or one that lost its block, no longer validates; the same manifest with the block does
     m = _manifest()
     assert "units" in m["contract"]
-    del m["contract"]["units"]
     validate_document("data/derived/manifests/C04.json", m)
+    del m["contract"]["units"]
+    with pytest.raises(SchemaViolation, match="units"):
+        validate_document("data/derived/manifests/C04.json", m)
+
+
+def test_the_index_beside_the_manifests_is_not_a_case_manifest_and_needs_no_block():
+    # data/derived/manifests/index.json is validated by case-index, never by case-manifest (its schema's x-location excludes it)
+    index = json.loads((DERIVED / "manifests" / "index.json").read_text(encoding="utf-8"))
+    assert "contract" not in index
+    validate_document("data/derived/manifests/index.json", index)
+    with pytest.raises(SchemaViolation):  # and the manifest schema would refuse it: it is a different contract
+        validate_document("data/derived/manifests/C04.json", index)
 
 
 def test_a_manifest_with_a_well_formed_units_block_passes_its_schema():
@@ -1804,3 +1822,46 @@ def test_c18_has_one_pair_against_the_high_end_of_the_published_range():
     assert [v["class"] for v in judged(-0.5)] == [ug.CLASS_OUTSIDE] and [v["class"] for v in judged(1.3)] == [ug.CLASS_OUTSIDE]
     percent = judged(committed_value * 100)                    # a value written in percent is two orders away
     assert [v["class"] for v in percent] == [ug.CLASS_OUTSIDE] and percent[0]["target_range"] == pytest.approx([-0.4, 1.2])
+
+
+# ---- T7: the units section of every case page is generated from the specification (scripts/make_unit_sections.py) ----
+
+def _sections():
+    import importlib.util
+    path = ROOT / "scripts" / "make_unit_sections.py"
+    spec = importlib.util.spec_from_file_location("make_unit_sections", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+# the page of a case another unit is still changing holds that unit's uncommitted hunks: its section is generated when its page lands
+PENDING_PAGES = {"C18"}
+
+
+def test_every_case_page_holds_the_section_the_specification_generates():
+    sections = _sections()
+    entries = json.loads(sections.SPEC.read_text(encoding="utf-8"))
+    drift = []
+    for case, path, entry in sections.pages(None):
+        text = path.read_bytes().decode("utf-8").replace("\r\n", "\n")
+        if sections.apply(text, sections.block(case, entry)) != text:
+            drift.append(case)
+    assert sorted(set(drift) - PENDING_PAGES) == [], "run python scripts/make_unit_sections.py"
+    assert all(c in entries for c in PENDING_PAGES)
+
+
+def test_the_generated_section_is_deterministic_and_idempotent_and_follows_a_changed_specification():
+    sections = _sections()
+    entries = json.loads(sections.SPEC.read_text(encoding="utf-8"))
+    case = next(c for c, e in sorted(entries.items()) if "pairs" in e)
+    first = sections.block(case, entries[case])
+    assert first == sections.block(case, entries[case]) and first.startswith(sections.MARK_START) and first.endswith("\n")
+    page = "# Case\n\n## Validation anchor\n\nText.\n\n## Limits\n\nMore.\n"
+    once = sections.apply(page, first)
+    assert sections.apply(once, first) == once and once.index(sections.MARK_START) < once.index("## Limits")
+    changed = json.loads(json.dumps(entries[case]))
+    changed["pairs"][0]["unit"] = "a different unit"
+    assert sections.apply(once, sections.block(case, changed)) != once
+    for pair in entries[case]["pairs"]:
+        assert pair["id"] in first and pair["file"] in first

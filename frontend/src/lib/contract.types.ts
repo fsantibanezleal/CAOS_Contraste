@@ -38,7 +38,7 @@ export type Kind =
   | 'json'
   | { array: Kind }
   | { object: Record<string, Kind>; optional?: readonly string[] }
-  | { map: Kind; named?: Record<string, Kind> }
+  | { map: Kind; named?: Record<string, Kind>; required?: readonly string[] }
   | { nullable: Kind }
   | { anyOf: Kind[] };
 
@@ -61,8 +61,11 @@ export function conform(value: unknown, kind: Kind, path = '$'): string[] {
   }
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return [`${path}: expected an object`];
   const obj = value as Record<string, unknown>;
-  // a map with named keys: each named key may be absent and follows its own kind; every other key follows the map's kind
-  if ('map' in kind) return Object.entries(obj).flatMap(([k, v]) => conform(v, kind.named?.[k] ?? kind.map, `${path}.${k}`));
+  // a map with named keys: each named key follows its own kind and may be absent unless `required` lists it; every other key follows the map's kind
+  if ('map' in kind) {
+    const missing = (kind.required ?? []).filter((k) => !(k in obj)).map((k) => `${path}.${k}: missing`);
+    return [...missing, ...Object.entries(obj).flatMap(([k, v]) => conform(v, kind.named?.[k] ?? kind.map, `${path}.${k}`))];
+  }
   const want = Object.keys(kind.object);
   const optional = kind.optional ?? [];
   const out = [
@@ -314,8 +317,8 @@ export const MANIFEST = {
   default_variant: 'string',
   // entries are checked one by one by their role (models or variant) in the test
   artifacts: { array: 'json' },
-  // the report of each source, and the one named key `units`: the unit gate's verdict (case-manifest 2.1.0, optional until the re-bake)
-  contract: { map: { object: CONTRACT_SUMMARY }, named: { [UNITS_KEY]: CONTRACT_UNITS } },
+  // the report of each source, and the one named key `units`: the unit gate's verdict (required since case-manifest 3.0.0)
+  contract: { map: { object: CONTRACT_SUMMARY }, named: { [UNITS_KEY]: CONTRACT_UNITS }, required: [UNITS_KEY] },
   expect: { map: nums },
   // what the producer reads of other cases (case-manifest 2.0.0, U16-P1b)
   depends_on: { array: { object: { kind: 'string', ref: 'string', reason: 'text' } } },
