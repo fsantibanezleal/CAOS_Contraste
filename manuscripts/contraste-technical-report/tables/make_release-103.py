@@ -88,7 +88,12 @@ def mac(name: str, value: str, source: str) -> str:
 
 def tab(name: str, header: list[str], rows: list[list[Any]], *, caption: str, label: str, align: str | None = None,
         wide: bool = False) -> None:
-    figkit.table(OUT / f"{PREFIX}{name}.tex", header, rows, caption=caption, label=label, align=align, wide=wide)
+    path = figkit.table(OUT / f"{PREFIX}{name}.tex", header, rows, caption=caption, label=label, align=align, wide=wide)
+    # a table wider than the text block is scaled to it, as the other generators of the report do (the shared \fitwidth); the first
+    # build of 1.03.000 found fifteen of these tables up to 351 pt wider than the line
+    text = path.read_text(encoding="utf-8")
+    text = text.replace("\\begin{tabular}", "\\fitwidth{%\n\\begin{tabular}", 1).replace("\\end{tabular}", "\\end{tabular}}", 1)
+    path.write_text(text, encoding="utf-8", newline="\n")
 
 
 def write_macros(path: pathlib.Path) -> None:
