@@ -1,0 +1,18 @@
+\begin{table*}[htbp]
+\centering
+\small
+\caption{The SA-CVA capital of the six variants of case C12 beside the reduced BA-CVA capital (USD) and their ratio. The CVA is the simulated CVA the sensitivities are measured on; the BA-CVA is weighted from the SA-CCR exposure at default of the variant.}
+\label{tab:r103-sacva-variants}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Variant & CVA (USD) & $K_{\mathrm{delta}}$ & $K_{\mathrm{vega}}$ & SA-CVA capital & SA-CVA RWA & BA-CVA capital & Ratio \\
+\midrule
+Single swap & 10,338 & 83,100 & 5,830 & 88,929 & 1,111,616 & 96,540 & 0.92 \\
+Netting set & 9,478 & 74,431 & 5,174 & 79,605 & 995,062 & 58,196 & 1.37 \\
+Netting set, CSA, 10 days & 700 & 5,749 & 659 & 6,408 & 80,096 & 20,368 & 0.31 \\
+Netting set, CSA, 20 days & 1,012 & 8,341 & 933 & 9,273 & 115,915 & 28,058 & 0.33 \\
+Netting set, CSA and initial margin & 7 & 56 & 6 & 62 & 772 & 10,725 & 0.01 \\
+Netting set, wrong-way risk & 9,478 & 74,431 & 5,174 & 79,605 & 995,062 & 58,196 & 1.37 \\
+\bottomrule
+\end{tabular}
+\end{table*}

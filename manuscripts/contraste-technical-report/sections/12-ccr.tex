@@ -469,7 +469,109 @@ with $DS=0.65$ the discount scalar, $\rho=50$ percent the correlation of the cre
 financials and other sectors of high yield), $M_{NS}$ the effective maturity of the netting set, $EAD_{NS}$ its exposure at default and $DF_{NS}=\big(1-e^{-0.05M_{NS}}\big)/(0.05M_{NS})$ the supervisory discount factor, equal to 1 for a bank that uses the internal model method. A bank with aggregate non-centrally-cleared derivative notional of EUR 100 billion or less may set CVA capital equal to its counterparty credit risk capital.
 The full version blends the reduced form with a hedged form, $K_{\mathrm{full}}=\beta K_{\mathrm{reduced}}+(1-\beta)K_{\mathrm{hedged}}$ with $\beta=0.25$ and $K_{\mathrm{hedged}}$ built from the single-name and index hedges; the engine takes the hedge terms from the caller. With no hedges the hedged form equals the reduced form, so the full base equals $K_{\mathrm{reduced}}$; with perfect hedges ($K_{\mathrm{hedged}}=0$) it reaches its floor $\beta K_{\mathrm{reduced}}$, and $K_{\mathrm{full}}$ never falls below it. With one counterparty the reduced form is that
 counterparty's $SCVA$, so the capital is $0.65\,SCVA$. In C12 the counterparty is a financial of investment grade, $RW=0.05$, the exposure is the SA-CCR exposure at default of the variant, and $M$ is the notional-weighted average maturity of the netting set, \ccrBaCvaM{} years for the book and \ccrBaCvaMSingle{} for the single swap. That reading of $M$ for a bank without the internal model method is not confirmed by the text of MAR50.15 that could be read and is unverified. No official numerical example of the basic approach was found in the sources read, so the tests rest on invariants: with $\rho=1$ the reduced base is the sum of the $SCVA_c$, and
-the full base with no hedges is $K_{\mathrm{reduced}}$, the hedge-free value, and with perfect hedges it is $\beta K_{\mathrm{reduced}}$. The standardised approach to CVA, SA-CVA (MAR50.27 onward), is not implemented.
+the full base with no hedges is $K_{\mathrm{reduced}}$, the hedge-free value, and with perfect hedges it is $\beta K_{\mathrm{reduced}}$. The standardised approach to CVA, SA-CVA (MAR50.27 onward), is the subject of Section~\ref{sec:sa-cva}.
+
+\subsubsection{The standardised approach to CVA risk}
+\label{sec:sa-cva}
+
+The basic approach weights the exposure at default of each netting set by a supervisory risk weight and so never looks at how the CVA of the book moves. The standardised approach to CVA risk, SA-CVA (MAR50.27 to MAR50.77), takes the opposite route: it measures the sensitivity of the CVA of the whole portfolio, and of its eligible hedges, to a fixed list of risk factors, weights each sensitivity, and aggregates the weighted sensitivities inside a bucket, across the buckets of a class and across the classes by a simple sum \citep{ccr:mar50}. The capital is the sum of a delta and a vega requirement; there is no curvature charge and no default risk charge (MAR50.27), and a bank uses the basic approach unless the supervisor approves the standardised one (MAR50.7), a condition the document of case C12 states beside the number. The equations below are transcribed from the paragraphs the engine cites, MAR50.51 to MAR50.53 for the aggregation and MAR50.42, MAR50.43, MAR50.45 and MAR50.1 for the total; the earlier text of this report held none.
+
+The sensitivity of a risk factor $k$ is the change of the value of the CVA, or of the hedge, for the prescribed shift divided by the shift (MAR50.47), in money of one currency. Its weighted sensitivity is the sensitivity times the risk weight of the factor, for the portfolio and for the hedges, and the net is their difference,
+\begin{equation}
+WS_k^{\mathrm{CVA}}=RW_k\,s_k^{\mathrm{CVA}},\qquad WS_k^{\mathrm{Hdg}}=RW_k\,s_k^{\mathrm{Hdg}},\qquad WS_k=WS_k^{\mathrm{CVA}}-WS_k^{\mathrm{Hdg}}.
+\label{eq:ccr-sacva-ws}
+\end{equation}
+The requirement of a bucket $b$ aggregates the net weighted sensitivities of its factors with the within-bucket correlation $\rho_{kl}$ and adds the hedging disallowance $R$ (MAR50.53 (1)),
+\begin{equation}
+K_b=\sqrt{\max\Big(0,\;\sum_{k\in b}WS_k^{2}+\sum_{k\in b}\sum_{l\in b,\,l\ne k}\rho_{kl}\,WS_k\,WS_l+R\sum_{k\in b}\big(WS_k^{\mathrm{Hdg}}\big)^{2}\Big)},\qquad R=\rrSaParamR{}.
+\label{eq:ccr-sacva-kb}
+\end{equation}
+The disallowance sits inside the root, so a hedge that cancels the sensitivity exactly does not remove the requirement: with $WS_k=0$ and a hedge sensitivity of the same size the bucket still holds $K_b=\sqrt{R}\,|WS_k^{\mathrm{Hdg}}|$, which the case of a perfect hedge in the regulatory calculators document holds at \rrSaPerfectK{} (Table~\ref{tab:r103-reg-worked}). The net position that enters the cross-bucket step is the sum of the weighted sensitivities held inside the band the bucket's own requirement sets (MAR50.53 (3)),
+\begin{equation}
+S_b=\max\Big(-K_b,\;\min\Big(\sum_{k\in b}WS_k,\;K_b\Big)\Big),
+\label{eq:ccr-sacva-sb}
+\end{equation}
+and the requirement of a risk class aggregates the buckets with the cross-bucket correlation $\gamma_{bc}$ and the multiplier $m_{\mathrm{CVA}}$ that the supervisor may raise above \rrSaParamM{} (MAR50.41, MAR50.53 (2)),
+\begin{equation}
+K=m_{\mathrm{CVA}}\sqrt{\max\Big(0,\;\sum_{b}K_b^{2}+\sum_{b}\sum_{c\ne b}\gamma_{bc}\,S_b\,S_c\Big)}.
+\label{eq:ccr-sacva-class}
+\end{equation}
+The delta requirement is the simple sum over the six classes (interest rate, foreign exchange, counterparty credit spread, reference credit spread, equity and commodity), the vega requirement the simple sum over five (counterparty credit spread has no vega, MAR50.45 and MAR50.63), and the risk-weighted assets are $\rrSaParamRwa{}$ times the capital (MAR50.42, MAR50.1),
+\begin{equation}
+K_{\mathrm{delta}}=\sum_{c\in\{\mathrm{ir,fx,ccs,rcs,eq,com}\}}K_c^{\mathrm{delta}},\quad
+K_{\mathrm{vega}}=\sum_{c\in\{\mathrm{ir,fx,rcs,eq,com}\}}K_c^{\mathrm{vega}},\quad
+\text{capital}=K_{\mathrm{delta}}+K_{\mathrm{vega}},\quad
+\mathrm{RWA}=\rrSaParamRwa{}\cdot\text{capital}.
+\label{eq:ccr-sacva-total}
+\end{equation}
+The symbols map to the engine calls and to the fields of the document as follows: $RW_k$, $s_k^{\mathrm{CVA}}$ and $s_k^{\mathrm{Hdg}}$ are the fields \texttt{risk\_weight}, \texttt{s\_cva} and \texttt{s\_hdg} of an entry of \texttt{outputs.sa\_cva.sensitivities}, $WS_k$ is its \texttt{weighted\_sensitivity}, $K_b$ and $S_b$ are \texttt{k\_b} and \texttt{s\_b} of a bucket of \texttt{outputs.sa\_cva.risk\_classes}, $K$ is the \texttt{k} of the class, and the two sums, the capital and the risk-weighted assets are \texttt{k\_delta}, \texttt{k\_vega}, \texttt{capital} and \texttt{rwa}. Where the text is silent the engine takes three readings: a bucket with one risk factor takes no correlation term, so $K_b$ is the root of $WS^2$ plus the disallowance; the large capitalisation buckets of the equity vega weight are those marked large in the table of MAR50.73; and the printed upper triangle of each correlation table is the source of the symmetric matrix. The weights and correlations are the tables of MAR50.56 to MAR50.77, held in the regulatory calculators document with their paragraph and in-force date: for the interest rate delta of a specified currency the weight is \rrSaRwOne{} percent at one year, \rrSaRwTwo{} at two and \rrSaRwLong{} at five years and beyond (Table~\ref{tab:r103-sacva-weights}), and the correlation of the one-year and two-year factors is \rrSaRhoOneTwo{} (\rrSaRhoOneFive{} between one and five years).
+
+The sensitivities are the bank's own: MAR50.31 to MAR50.36 set what a CVA desk's pricing models must satisfy, and the engine neither measures nor checks them. The product therefore measures them on the book of case C12 by bumping, which is the procedure of Algorithm~\ref{alg:ccr-sacva}. The zero curve is shifted by \rrSaBumpIr{} basis point at each of the \rrSaNIrTenors{} tenors of MAR50.56 in a hat that falls to zero at the neighbouring tenors, the counterparty credit spread by \rrSaBumpCcs{} basis point at each of the \rrSaNCcsTenors{} tenors of MAR50.65 in the same hat, and the Hull-White volatility by \rrSaBumpVega{} percent relative (MAR50.58); after each shift the swaps are re-simulated with the same random numbers and the CVA is recomputed by the engine, and the sensitivity is the change of the CVA over the size of the shift. Each bump is a named convention with its unit and paragraph in \texttt{outputs.sa\_cva.conventions}, and the sensitivities are tested at \rrSaStabLow{} and \rrSaStabHigh{} times every bump, because a finite difference that moves with the bump size is not a sensitivity. The book has no CVA hedge, so every hedge sensitivity is zero by the absence of a hedge and the full basic approach equals the reduced one. A class the book lacks, foreign exchange (the book is in one currency and MAR50.59 sets no bucket for it), reference credit spread, equity, commodity and the vega of counterparty credit spread, is written not applicable with its reason and carries no number.
+
+\begin{algorithm}[htbp]
+\caption{The SA-CVA capital of the swap book of case C12 by bumping (engine \texttt{regulatory.sa\_cva}, bake of case C12).}
+\label{alg:ccr-sacva}
+\begin{algorithmic}[1]
+\Require the simulated exposure of the swaps on the base zero curve and counterparty spread curve; the bump of each convention; the tables of MAR50.56 to MAR50.77; $R$, $m_{\mathrm{CVA}}$
+\State $\mathrm{CVA}_0\leftarrow$ the CVA of the base curves with the base random numbers
+\For{each interest rate tenor, each counterparty spread tenor and the volatility}
+  \State shift the factor by its bump in its hat; re-simulate the swaps with the same random numbers; recompute the CVA, $\mathrm{CVA}_k$
+  \State $s_k^{\mathrm{CVA}}\leftarrow(\mathrm{CVA}_k-\mathrm{CVA}_0)/\text{bump}$; $s_k^{\mathrm{Hdg}}\leftarrow0$ (no hedge); $WS_k$ by Equation~\ref{eq:ccr-sacva-ws}
+\EndFor
+\State repeat the loop at the stability multiples of every bump and bound the largest gap to the sensitivities at the bump (a test of the bake)
+\For{each risk class and kind with a factor}
+  \State $K_b$ by Equation~\ref{eq:ccr-sacva-kb} and $S_b$ by Equation~\ref{eq:ccr-sacva-sb} for each bucket; $K$ by Equation~\ref{eq:ccr-sacva-class}
+\EndFor
+\State capital and risk-weighted assets by Equation~\ref{eq:ccr-sacva-total}; write the sensitivities, the classes, the capital and the basic approach beside it into \texttt{outputs.sa\_cva}
+\Ensure $K_{\mathrm{delta}}$, $K_{\mathrm{vega}}$, capital, RWA and the comparison with the reduced and full basic approach
+\end{algorithmic}
+\end{algorithm}
+
+The cost is that of the re-simulation: one base CVA and one recomputed CVA for each of the \rrSaNSens{} factors, of which the interest rate and volatility shifts re-simulate the swaps and the spread shifts only recompute the CVA, against $O(F^2)$ for the aggregation of the $F$ factors of a bucket and $O(B^2)$ across $B$ buckets of a class (derived orders from the equations). The data contract is the block \texttt{outputs.sa\_cva} of contract \texttt{c12-outputs} (required in the six variants): the approval statement and its paragraph, the parameters, the conventions, the counterparty and its bucket, the CVA basis, the sensitivities with the bumped CVA of each, the \rrSaNClasses{} risk classes with a status (\rrSaNComputed{} computed and \rrSaNNotApplicable{} not applicable, each with its reason), $K_{\mathrm{delta}}$, $K_{\mathrm{vega}}$, the capital with its risk-weighted assets, and the reduced and full basic approach beside them.
+
+The method breaks where its inputs do. The sensitivities are measured on the model of the case, a Hull-White model with a historical volatility and an independent CVA, and not on a CVA desk's pricing models, so the capital is the calculator applied to those numbers and not a claim that a bank meets the conditions of MAR50.31 to MAR50.36. A hedge enters only as sensitivities to the factors it moves; the look-through of an index (MAR50.49 and MAR50.50) is the caller's, and so are the eligibility of a hedge (MAR50.37 to MAR50.39) and the rules of securitisations and the correlation trading portfolio. Because the disallowance sits inside the root and the cross-bucket step uses the band of Equation~\ref{eq:ccr-sacva-sb}, the capital is not additive in the sensitivities, and the number of one counterparty cannot be added to that of another without recomputing the buckets.
+
+\subsubsection{The default risk charge for non-securitisations}
+\label{sec:drc}
+
+The default risk charge (DRC, MAR22.1 to MAR22.26) prices the loss of a bank's trading book if obligors default within a year, one exposure at a time, offset by obligor and by seniority, and then by bucket \citep{ccr:mar22}. The gross jump-to-default (JTD) of an exposure is what a default would cost on the position: for a long, the loss given default times the notional plus the cumulative profit and loss already taken, floored at zero, and for a short the corresponding gain, capped at zero (MAR22.11 and MAR22.13). It is weighted by the fraction of the one-year horizon the position lasts, with a floor of three months (MAR22.15 and MAR22.18),
+\begin{equation}
+\mathrm{JTD}_{\mathrm{long}}=\max\big(\mathrm{LGD}\cdot N+P,\;0\big),\qquad
+\mathrm{JTD}_{\mathrm{short}}=\min\big(\mathrm{LGD}\cdot N+P,\;0\big),\qquad
+w(m)=\min\big(1,\max(\rrDrcFloor{},\,m)\big),
+\label{eq:ccr-drc-jtd}
+\end{equation}
+and the value used is the JTD times $w(m)$. A long carries a positive notional $N$ and a short a negative one, $P$ is the profit and loss already taken, $m$ the maturity in years, and the loss given default is \rrDrcLgdEquity{} for an equity or a non-senior debt, \rrDrcLgdSenior{} for senior debt and \rrDrcLgdCovered{} for a covered bond (MAR22.12), the horizon being \rrDrcHorizon{} year. A price not linked to the recovery rate takes the full notional, and an instrument whose legal terms allow unwinding with no exposure to default takes zero (MAR22.12 and MAR22.13).
+
+Exposures to one obligor offset each other where the short has the same or lower seniority than the long (MAR22.19). With longs $L_i$ of rank $r_i$ and absolute shorts $S_j$ of rank $s_j$, the engine takes the largest total flow $x_{ij}\ge0$ that respects the ladder,
+\begin{equation}
+\max\sum_{i,j}x_{ij}\quad\text{s.t.}\quad x_{ij}=0\ \text{unless}\ r_i\le s_j,\qquad \sum_{j}x_{ij}\le L_i,\qquad \sum_{i}x_{ij}\le S_j,
+\label{eq:ccr-drc-offset}
+\end{equation}
+so the net long is $\sum_iL_i-\sum_{ij}x_{ij}$ and the net short is minus $\sum_jS_j-\sum_{ij}x_{ij}$. The ladder, from the most junior, is equity, non-senior debt, senior debt and covered bond, which is the engine's ordering of the four instrument classes of MAR22.12 (a caller may pass its own ranks); it reaches the maximum by taking the shorts from the most senior to the most junior, each against the most junior longs it may offset, and exposures of different obligors never offset. Within each of the three buckets of MAR22.22 (corporates, sovereigns and local governments) the hedge benefit ratio is the share of the net long positions in the sum of the net long and the absolute net short positions (MAR22.23), and the requirement of the bucket is the risk-weighted net long less the ratio times the risk-weighted absolute net short, floored at zero (MAR22.24 and MAR22.25),
+\begin{equation}
+\mathrm{HBR}=\frac{\sum\mathrm{netJTD}_{\mathrm{long}}}{\sum\mathrm{netJTD}_{\mathrm{long}}+\sum\left|\mathrm{netJTD}_{\mathrm{short}}\right|},\qquad
+\mathrm{DRC}_b=\max\Big(\sum_{i}RW_i\,\mathrm{netJTD}^{\mathrm{long}}_i-\mathrm{HBR}\sum_{j}RW_j\,\big|\mathrm{netJTD}^{\mathrm{short}}_j\big|,\;0\Big),
+\label{eq:ccr-drc-bucket}
+\end{equation}
+where $RW$ is the default risk weight of the credit quality category of Table~\ref{tab:r103-drc-weights}, and the total is the plain sum of the buckets, with no hedging between buckets (MAR22.26),
+\begin{equation}
+\mathrm{DRC}=\sum_{b\in\{\mathrm{corporates,\,sovereigns,\,local\ governments}\}}\mathrm{DRC}_b.
+\label{eq:ccr-drc-total}
+\end{equation}
+The ratio is defined as zero when both sums are zero, the bucket then has no position and its charge is zero, a reading the text of MAR22 leaves open and the engine fixes. The maturity weight is the one the gross JTD already carries, so it is not applied twice. The symbols map to the engine as $N$, $P$, $\mathrm{LGD}$ and $m$ of \texttt{gross\_jtd}, the records \texttt{DrcExposure} and \texttt{NetJtd} for the offset, \texttt{hedge\_benefit\_ratio} and \texttt{bucket\_drc} for Equation~\ref{eq:ccr-drc-bucket}, and the fields \texttt{bucket\_charges}, \texttt{hedge\_benefit\_ratios} and \texttt{charge} of the result for Equation~\ref{eq:ccr-drc-total}. The procedure is direct: gross JTD per exposure in $O(E)$ for $E$ exposures, the offset per obligor in $O(E\log E)$ for the sorts of the ladder, and the buckets in $O(E)$ (derived orders from the procedure). It breaks outside its stated limits, which are the caller's: the default risk of securitisations (MAR22.27 to MAR22.45), the diversification between the three requirements (MAR22.4), the look-through of index instruments (MAR22.5), the national discretion of a zero weight on sovereigns (MAR22.7), and the choice of the seniority, rating and bucket of each exposure.
+
+\subsubsection{The residual risk add-on}
+\label{sec:rrao}
+
+The residual risk add-on (RRAO, MAR23.1 to MAR23.8) charges the instruments whose risks the sensitivities-based method cannot capture: the simple sum of their gross notional amounts times a risk weight that depends on why they are residual \citep{ccr:mar23},
+\begin{equation}
+\mathrm{RRAO}=\rrRraoRwExotic{}\%\times\sum_{i\in\text{exotic underlying}}N_i+\rrRraoRwOther{}\%\times\sum_{i\in\text{other residual risks}}N_i.
+\label{eq:ccr-rrao}
+\end{equation}
+The notionals $N_i$ are gross and non-negative, the entries of \texttt{exotic\_gross\_notionals} and \texttt{other\_gross\_notionals}, and a long and a short of the same underlying add up and do not offset; a net amount is refused. The exclusions of MAR23.7 are encoded by one function of four flags: a back-to-back transaction is excluded, together with the instrument of the other leg; an exotic underlying is charged at the exotic weight even when the instrument is listed or cleared; other residual risks are charged at the other weight unless the instrument is listed or centrally cleared; and an instrument with neither risk is excluded. An instrument flagged both exotic and bearing other risks takes the exotic weight only. The procedure is one pass over the instruments, $O(E)$. The engine does not make the instrument-level judgements of MAR23.3 to MAR23.6 (whether an underlying is exotic, whether a pay-off bears gap, correlation or behavioural risk), nor the treatment of a fund assumed exposed to the maximum extent of its mandate; they are the caller's.
+
+The regulatory calculators document holds the three calculators as \rrRegDerived{} cases derived by the product and one official example, the Basel FAQ under MAR22.15 and MAR22.16, and \rrRegTables{} parameter tables (\rrRegTableRows{} rows) with their paragraph and in-force date; the contract \texttt{regulatory-calculators} requires the minimum sizes and the invariant cases, and the parity bake refuses a document whose transcribed input differs from the value the engine holds.
 
 \subsubsection{The output floor}
 
@@ -544,10 +646,10 @@ where $ES_T(P)$ is the shortfall of the whole portfolio over $T=10$ days and $ES
 \subsubsection{Parameters, procedure, complexity, implementation and acceptance}
 
 Every parameter of the calculators is a transcribed regulatory constant and carries the paragraph, the table and the in-force date of the chapter version; none is estimated, and the caller supplies what the rules leave open: the margin period, the add-on rate of the NSFR, the trade finance rate, the hedge terms of BA-CVA and the phase-in factor of a jurisdiction. The procedure
-of the central calculator is Algorithm~\ref{alg:ccr-saccr}; the others are direct evaluations of Equations~\ref{eq:ccr-bacva} to~\ref{eq:ccr-cascade}. The costs are linear or quadratic and small: SA-CCR is $O(T)$ for $T$ trades plus the cost of the hedging-set aggregation, BA-CVA is $O(C\,N)$ for $C$ counterparties with $N$ netting sets, the sensitivities-based aggregation is $O(K^2)$ per bucket for $K$ risk factors and $O(B^2)$ across $B$
+of the central calculator is Algorithm~\ref{alg:ccr-saccr}; the others are direct evaluations of Equations~\ref{eq:ccr-bacva} to~\ref{eq:ccr-cascade}, and the procedure of SA-CVA is Algorithm~\ref{alg:ccr-sacva}, with Equations~\ref{eq:ccr-sacva-ws} to~\ref{eq:ccr-sacva-total}, \ref{eq:ccr-drc-jtd} to~\ref{eq:ccr-drc-total} and~\ref{eq:ccr-rrao} for the default risk charge and the residual risk add-on. The costs are linear or quadratic and small: SA-CCR is $O(T)$ for $T$ trades plus the cost of the hedging-set aggregation, BA-CVA is $O(C\,N)$ for $C$ counterparties with $N$ netting sets, the sensitivities-based aggregation is $O(K^2)$ per bucket for $K$ risk factors and $O(B^2)$ across $B$
 buckets, and the output floor, the standardised measurement approach and the two liquidity ratios are $O(1)$ in the size of the inputs. These are derived orders from the formulas.
 
-The implementation is \ccrfn{riskvalidation} \enginerelease{}: \ccrfn{riskvalidation.regulatory.sa_ccr}, \ccrfn{ba_cva}, \ccrfn{output_floor}, \ccrfn{frtb} and \ccrfn{lcr_nsfr}, and \ccrfn{riskvalidation.oprisk.sma}. Every function is pure and deterministic, never mutates its inputs and raises an error naming the field when an input is missing or invalid. The pipeline module \ccrfn{pipeline/cases/c12/regulatory.py} reads the fields of the SA-CCR, BA-CVA and GIRR calls
+The implementation is \ccrfn{riskvalidation} \enginerelease{}: \ccrfn{riskvalidation.regulatory.sa_ccr}, \ccrfn{ba_cva}, \ccrfn{output_floor}, \ccrfn{frtb} and \ccrfn{lcr_nsfr}, \ccrfn{sa_cva}, \ccrfn{drc} and \ccrfn{rrao}, and \ccrfn{riskvalidation.oprisk.sma}. Every function is pure and deterministic, never mutates its inputs and raises an error naming the field when an input is missing or invalid. The pipeline module \ccrfn{pipeline/cases/c12/regulatory.py} reads the fields of the SA-CCR, BA-CVA and GIRR calls
 into the C12 documents, and the parity bake of the regulatory calculators writes the examples that follow. The acceptance criterion of the specification is that the official worked examples are reproduced (the five SA-CCR netting sets, the business indicator component of 5.37 billion for a business indicator of 35 billion, and the output floor values of 101.5 and 95) and that invariants hold for BA-CVA, the sensitivities-based method, the LCR and
 the NSFR where no official example exists. The results of both tests are in Section~\ref{sec:results-ccr}.
 
@@ -701,3 +803,20 @@ equations themselves, and it confirms nothing about a bank's reported ratio.
 
 \input{tables/ccr-t-cre99}
 \input{tables/ccr-t-other}
+
+\subsubsection{The standardised approach to CVA, the default risk charge and the residual risk add-on}
+\label{sec:results-sacva}
+
+Table~\ref{tab:r103-sacva-sens} lists the \rrSaNSens{} sensitivities of the single swap and Table~\ref{tab:r103-sacva-classes} the requirement by risk class. The CVA the sensitivities are measured on is \rrSaCvaBasis{} USD. The interest rate delta sensitivities are of both signs across the tenors, from \rrSaSensIrOne{} USD at one year through \rrSaSensIrFive{} at five years to a positive value at ten years, so the weighted sensitivities partly offset inside the one bucket: the bucket requirement is \rrSaKIrBucket{} USD and the net position that enters the class is \rrSaSIrBucket{} USD, inside the band of Equation~\ref{eq:ccr-sacva-sb}. The counterparty credit spread class has one bucket and its requirement, \rrSaKCcsDelta{} USD, is \rrSaShareCcs{} percent of the delta requirement of \rrSaKDelta{} USD; the vega requirement of the Hull-White volatility is \rrSaKIrVega{} USD. The capital is \rrSaCapital{} USD and the risk-weighted assets \rrSaRwa{} USD, against \rrSaBaReduced{} USD of capital for the reduced basic approach and \rrSaBaFull{} for the full one, which agree because the book holds no hedge; the standardised capital is \rrSaRatioSingle{} times the reduced basic capital. Of the \rrSaNClasses{} classes and kinds, \rrSaNComputed{} carry a number and \rrSaNNotApplicable{} are not applicable, each with the reason the document states. The bump sizes (\rrSaBumpIr{} basis point, \rrSaBumpCcs{} basis point and \rrSaBumpVega{} percent) are conventions, and the weights of Table~\ref{tab:r103-sacva-weights} are those of the regulatory calculators document.
+
+Table~\ref{tab:r103-sacva-variants} puts the six variants side by side. The standardised capital exceeds the reduced basic capital in \rrSaNAbove{} of the \rrSaVariants{} variants and is below it in the other \rrSaNBelow: for the netting set it is \rrSaCapNetting{} USD against \rrSaBaNetting{} (a ratio of \rrSaRatioNetting), and with the credit support annex at a margin period of 10 and 20 days it is \rrSaCapCsaShort{} and \rrSaCapCsaLong{} USD; with the initial margin as well it is \rrSaCapIm{} USD against \rrSaBaIm{} for the basic approach, a ratio of \rrSaRatioIm. The two approaches take different bases, the simulated CVA and its sensitivities against the SA-CCR exposure at default of the variant, so their ratio moves with how each responds to collateral; the report does not decompose it. The wrong-way risk variant \rrSaWrongSame{} the netting set in standardised capital, because the sensitivities are measured on the independent CVA, which the wrong-way adjustment does not change. These figures describe a synthetic book with one counterparty and no hedge, and the standardised approach needs the supervisor's approval (MAR50.7): they show how the calculator behaves on measured sensitivities and not that a bank may use it.
+
+The regulatory calculators document holds the other two calculators and the invariants of the three: \rrSaCases{} cases of SA-CVA, \rrDrcCases{} of DRC (the Basel FAQ under MAR22.15 and MAR22.16 among them) and \rrRraoCases{} of RRAO, all \rrRegCases{} of which hold to a relative tolerance of \rrRegTol{} (\rrSaHold{}, \rrDrcHold{} and \rrRraoHold{} respectively). Table~\ref{tab:r103-reg-worked} gives the value each worked case holds. A senior bond weighs \rrDrcJtdYear{} over a year and \rrDrcJtdHalf{} over six months; in one bucket, a net long and a net short give a hedge benefit ratio of \rrDrcHbr{} and a requirement of \rrDrcBucket{}, and the same position in each of the three buckets gives \rrDrcTotal{}, the plain sum. In the Basel FAQ, an index future whose maturity of \rrDrcFaqMatured{} month is floored at three months and its underlying weigh the same on opposite sides, so the \rrDrcFaqPublished{} published values are reproduced and the net JTD is zero. For SA-CVA the cases show the aggregation rules at work: a perfect hedge leaves a bucket requirement of \rrSaPerfectK{}, two correlated factors give \rrSaCorrUnhedged{} unhedged and \rrSaCorrHedged{} with a hedge on the second, and two buckets of opposite sign give \rrSaCrossK{}, below the sum of their own requirements. For RRAO the exotic and other instruments of the simple-sum case add to \rrRraoCharge{} (\rrRraoExotic{} and \rrRraoOther{}), and a long and a short of the same exotic underlying add to \rrRraoNoOffset{}, with no offsetting. Since the Basel text holds no numerical example of the SA-CVA, the DRC bucket formula or the RRAO, these cases check the implementation of the paragraphs and not the paragraphs themselves, which is why the document marks each as derived by the product. Table~\ref{tab:r103-reg-params} lists the \rrRegTables{} parameter tables the document carries for the three calculators.
+
+\input{tables/r103-sacva-sens}
+\input{tables/r103-sacva-classes}
+\input{tables/r103-sacva-variants}
+\input{tables/r103-sacva-weights}
+\input{tables/r103-drc-weights}
+\input{tables/r103-reg-worked}
+\input{tables/r103-reg-params}

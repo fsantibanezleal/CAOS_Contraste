@@ -1,0 +1,23 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{The SA-CVA sensitivities of the single swap of case C12 measured by bumping, with their risk weights and weighted sensitivities. The bump is absolute for the zero rate and the spread (0.0001 is one basis point) and relative for the Hull-White volatility.}
+\label{tab:r103-sacva-sens}
+\begin{tabular}{llrrrr}
+\toprule
+Risk class and kind & Factor & Bump & Sensitivity $s^{\mathrm{CVA}}$ (USD) & Weight $RW$ & $WS$ (USD) \\
+\midrule
+Interest rate delta & 1y & 0.0001 & $-$20,924 & 0.0111 & $-$232.3 \\
+Interest rate delta & 2y & 0.0001 & $-$131,011 & 0.0093 & $-$1,218.4 \\
+Interest rate delta & 5y & 0.0001 & $-$766,374 & 0.0074 & $-$5,671.2 \\
+Interest rate delta & 10y & 0.0001 & 2,111,093 & 0.0074 & 15,622.1 \\
+Interest rate delta & 30y & 0.0001 & 0 & 0.0074 & 0.0 \\
+Counterparty credit spread delta & 0.5y & 0.0001 & $-$31,883 & 0.0500 & $-$1,594.2 \\
+Counterparty credit spread delta & 1y & 0.0001 & $-$111,419 & 0.0500 & $-$5,571.0 \\
+Counterparty credit spread delta & 3y & 0.0001 & $-$108,174 & 0.0500 & $-$5,408.7 \\
+Counterparty credit spread delta & 5y & 0.0001 & 728,246 & 0.0500 & 36,412.3 \\
+Counterparty credit spread delta & 10y & 0.0001 & 1,007,136 & 0.0500 & 50,356.8 \\
+Interest rate vega & Hull-White sigma & 0.0100 & 5,830 & 1.0000 & 5,829.8 \\
+\bottomrule
+\end{tabular}
+\end{table}

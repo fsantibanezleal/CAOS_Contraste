@@ -495,7 +495,209 @@ def unit_c11() -> None:
         label="tab:r103-size-transfer", align="lrrrr")
 
 
-UNITS = [unit_c18, unit_c11]
+# ================================================================ C12 and the regulatory calculators: SA-CVA, DRC and RRAO (section 12)
+
+
+C12_VARIANTS = [("single-swap", "Single swap"), ("netting-set", "Netting set"), ("csa-mpor-10d", "Netting set, CSA, 10 days"),
+                ("csa-mpor-20d", "Netting set, CSA, 20 days"), ("with-im", "Netting set, CSA and initial margin"),
+                ("wrong-way-risk", "Netting set, wrong-way risk")]
+
+WORKED = [
+    ("sa-cva-single-factor", "k", "$K$ of one factor, $WS=100$"),
+    ("sa-cva-perfect-hedge", "k_b", "$K_b$ with a perfect hedge, $WS=0$"),
+    ("sa-cva-correlated-factors", "k_b_unhedged", "$K_b$ of two factors, unhedged"),
+    ("sa-cva-correlated-factors", "k_b_hedged", "$K_b$ of two factors, second factor hedged"),
+    ("sa-cva-from-sensitivities", "k_b", "$K_b$ of the one-currency book"),
+    ("sa-cva-from-sensitivities", "rwa", "risk-weighted assets of that book"),
+    ("sa-cva-cross-bucket", "k", "$K$ of two buckets of opposite sign"),
+    ("sa-cva-cap-and-floor", "s_b_2", "$S_b$ of the bucket floored at $-K_b$"),
+    ("drc-seniority-and-maturity", "jtd_senior_one_year", "gross JTD of a senior bond, one year"),
+    ("drc-seniority-and-maturity", "jtd_senior_half_year", "gross JTD of a senior bond, six months"),
+    ("drc-seniority-and-maturity", "net_short_equity_short", "net short after an equity short against the bond"),
+    ("drc-seniority-and-maturity", "net_short_senior_short", "net short after a bond short against the equity"),
+    ("drc-bucket-hedge-benefit", "hedge_benefit_ratio", "hedge benefit ratio of the bucket"),
+    ("drc-bucket-hedge-benefit", "drc_bucket", "requirement of the bucket"),
+    ("drc-floor-at-zero", "drc_bucket", "requirement of a bucket whose hedge outweighs its long"),
+    ("drc-three-buckets-plain-sum", "drc", "requirement of the three buckets"),
+    ("drc-basel-faq-mar22-15", "jtd_future", "gross JTD of the index future of the Basel FAQ"),
+    ("drc-basel-faq-mar22-15", "jtd_equity", "gross JTD of the underlying of the Basel FAQ"),
+    ("drc-basel-faq-mar22-15", "net_jtd", "net JTD of the two legs"),
+    ("rrao-simple-sum", "charge", "add-on of one exotic and one other instrument"),
+    ("rrao-no-offsetting", "charge", "add-on of a long and a short of one exotic underlying"),
+]
+
+
+def unit_c12() -> None:
+    src = "data/derived/C12"
+    docs = {v: D(f"C12/{v}.json")["outputs"]["sa_cva"] for v, _ in C12_VARIANTS}
+    base = docs["single-swap"]
+    # ---- parameters and conventions
+    mac("SaParamM", f(base["parameters"]["m_cva"], 1), f"{src}/single-swap.json outputs.sa_cva.parameters.m_cva")
+    mac("SaParamR", f(base["parameters"]["hedging_disallowance"], 2), f"{src}/single-swap.json outputs.sa_cva.parameters.hedging_disallowance")
+    mac("SaParamRwa", f(base["parameters"]["rwa_factor"], 1), f"{src}/single-swap.json outputs.sa_cva.parameters.rwa_factor")
+    cv = base["conventions"]
+    mac("SaBumpIr", f(cv["ir_delta_bump"]["value"] * 1e4, 0), f"{src}/single-swap.json outputs.sa_cva.conventions.ir_delta_bump (basis points)")
+    mac("SaBumpCcs", f(cv["ccs_delta_bump"]["value"] * 1e4, 0), f"{src}/single-swap.json outputs.sa_cva.conventions.ccs_delta_bump (basis points)")
+    mac("SaBumpVega", f(cv["ir_vega_bump"]["value"] * 100, 0), f"{src}/single-swap.json outputs.sa_cva.conventions.ir_vega_bump (percent)")
+    mac("SaStabLow", f(cv["stability_factors"]["value"][0], 1), f"{src}/single-swap.json outputs.sa_cva.conventions.stability_factors[0]")
+    mac("SaStabHigh", f(cv["stability_factors"]["value"][1], 1), f"{src}/single-swap.json outputs.sa_cva.conventions.stability_factors[1]")
+    mac("SaNIrTenors", str(len(cv["ir_tenors_years"]["value"])), f"{src}/single-swap.json outputs.sa_cva.conventions.ir_tenors_years")
+    mac("SaNCcsTenors", str(len(cv["ccs_tenors_years"]["value"])), f"{src}/single-swap.json outputs.sa_cva.conventions.ccs_tenors_years")
+    mac("SaBucket", base["counterparty"]["bucket"], f"{src}/single-swap.json outputs.sa_cva.counterparty.bucket")
+    mac("SaNSens", str(len(base["sensitivities"])), f"{src}/single-swap.json outputs.sa_cva.sensitivities")
+    mac("SaNClasses", str(len(base["risk_classes"])), f"{src}/single-swap.json outputs.sa_cva.risk_classes")
+    mac("SaNComputed", str(sum(1 for c in base["risk_classes"] if c["status"] == "computed")), f"{src}/single-swap.json outputs.sa_cva.risk_classes[status=computed]")
+    mac("SaNNotApplicable", str(sum(1 for c in base["risk_classes"] if c["status"] != "computed")), f"{src}/single-swap.json outputs.sa_cva.risk_classes[status!=computed]")
+    # ---- the single swap in detail
+    mac("SaCvaBasis", thou(base["cva_basis"]["amount"], 0), f"{src}/single-swap.json outputs.sa_cva.cva_basis.amount")
+    mac("SaKDelta", thou(base["k_delta"], 0), f"{src}/single-swap.json outputs.sa_cva.k_delta")
+    mac("SaKVega", thou(base["k_vega"], 0), f"{src}/single-swap.json outputs.sa_cva.k_vega")
+    mac("SaCapital", thou(base["capital"]["amount"], 0), f"{src}/single-swap.json outputs.sa_cva.capital.amount")
+    mac("SaRwa", thou(base["rwa"]["amount"], 0), f"{src}/single-swap.json outputs.sa_cva.rwa.amount")
+    mac("SaBaReduced", thou(base["comparison"]["ba_cva_reduced"]["capital"]["amount"], 0), f"{src}/single-swap.json outputs.sa_cva.comparison.ba_cva_reduced.capital.amount")
+    mac("SaBaFull", thou(base["comparison"]["ba_cva_full"]["capital"]["amount"], 0), f"{src}/single-swap.json outputs.sa_cva.comparison.ba_cva_full.capital.amount")
+    mac("SaRatioSingle", f(base["capital"]["amount"] / base["comparison"]["ba_cva_reduced"]["capital"]["amount"], 2), f"{src}/single-swap.json capital over BA-CVA reduced")
+    assert base["comparison"]["ba_cva_full"]["capital"]["amount"] == base["comparison"]["ba_cva_reduced"]["capital"]["amount"], "no hedge: full equals reduced"
+    assert all(s["s_hdg"] == 0.0 for s in base["sensitivities"]), "the book holds no hedge"
+    assert abs(base["capital"]["amount"] - (base["k_delta"] + base["k_vega"])) < 1e-6
+    assert abs(base["rwa"]["amount"] - base["parameters"]["rwa_factor"] * base["capital"]["amount"]) < 1e-6
+    cls = {(c["risk_class"], c["kind"]): c for c in base["risk_classes"]}
+    mac("SaKIrDelta", thou(cls[("ir", "delta")]["k"], 0), f"{src}/single-swap.json outputs.sa_cva.risk_classes[ir, delta].k")
+    mac("SaKCcsDelta", thou(cls[("ccs", "delta")]["k"], 0), f"{src}/single-swap.json outputs.sa_cva.risk_classes[ccs, delta].k")
+    mac("SaKIrVega", thou(cls[("ir", "vega")]["k"], 0), f"{src}/single-swap.json outputs.sa_cva.risk_classes[ir, vega].k")
+    mac("SaKIrBucket", thou(cls[("ir", "delta")]["buckets"][0]["k_b"], 0), f"{src}/single-swap.json outputs.sa_cva.risk_classes[ir, delta].buckets[0].k_b")
+    mac("SaSIrBucket", thou(cls[("ir", "delta")]["buckets"][0]["s_b"], 0), f"{src}/single-swap.json outputs.sa_cva.risk_classes[ir, delta].buckets[0].s_b")
+    mac("SaShareCcs", pct(cls[("ccs", "delta")]["k"] / base["k_delta"], 1), f"{src}/single-swap.json counterparty credit spread class over K_delta")
+    sens = base["sensitivities"]
+    assert all(s["s_cva"] < 0 for s in sens[:3]) and sens[3]["s_cva"] > 0, "the text states the signs of the first four interest rate sensitivities"
+    mac("SaSensIrOne", thou(sens[0]["s_cva"], 0), f"{src}/single-swap.json outputs.sa_cva.sensitivities[ir delta 1y].s_cva")
+    mac("SaSensIrTwo", thou(sens[1]["s_cva"], 0), f"{src}/single-swap.json outputs.sa_cva.sensitivities[ir delta 2y].s_cva")
+    mac("SaSensIrFive", thou(sens[2]["s_cva"], 0), f"{src}/single-swap.json outputs.sa_cva.sensitivities[ir delta 5y].s_cva")
+    mac("SaSensVega", thou(sens[10]["s_cva"], 0), f"{src}/single-swap.json outputs.sa_cva.sensitivities[ir vega].s_cva")
+    mac("SaIrAllNegative", "negative" if all(s["s_cva"] < 0 for s in sens if s["risk_class"] in ("ir", "ccs") and s["kind"] == "delta") else "of both signs",
+        f"{src}/single-swap.json outputs.sa_cva.sensitivities[delta].s_cva sign")
+    rows = []
+    for s in sens:
+        lab = {"ir": "Interest rate", "ccs": "Counterparty credit spread"}[s["risk_class"]]
+        fac = s["factor"] if s["risk_class"] == "ir" and s["kind"] == "delta" else (f"{float(s['factor']):g}y" if s["risk_class"] == "ccs" else "Hull-White sigma")
+        rows.append([f"{lab} {s['kind']}", fac, f(s["bump"], 4), thou(s["s_cva"], 0), f(s["risk_weight"], 4), thou(s["weighted_sensitivity"], 1)])
+    tab("sacva-sens", ["Risk class and kind", "Factor", "Bump", "Sensitivity $s^{\\mathrm{CVA}}$ (USD)", "Weight $RW$", "$WS$ (USD)"], rows,
+        caption="The SA-CVA sensitivities of the single swap of case C12 measured by bumping, with their risk weights and weighted sensitivities. "
+                "The bump is absolute for the zero rate and the spread (0.0001 is one basis point) and relative for the Hull-White volatility.",
+        label="tab:r103-sacva-sens", align="llrrrr")
+    rows = []
+    for c in base["risk_classes"]:
+        name = {"ir": "Interest rate", "fx": "FX", "ccs": "Counterparty credit spread", "rcs": "Reference credit spread", "eq": "Equity", "com": "Commodity"}[c["risk_class"]]
+        if c["status"] == "computed":
+            b = c["buckets"][0]
+            rows.append([name, c["kind"], b["bucket"], thou(b["k_b"], 0), thou(b["s_b"], 0), thou(c["k"], 0)])
+        else:
+            rows.append([name, c["kind"], "--", "n/a", "n/a", "n/a"])
+    tab("sacva-classes", ["Risk class", "Kind", "Bucket", "$K_b$ (USD)", "$S_b$ (USD)", "Class $K$ (USD)"], rows,
+        caption="The SA-CVA requirement of the single swap of case C12 by risk class and kind: the bucket requirement, the bucket net position and the class requirement. "
+                "A class the book does not hold reads n/a; the document states the reason of each.",
+        label="tab:r103-sacva-classes", align="llrrrr")
+    # ---- the six variants
+    rows = []
+    for v, lab in C12_VARIANTS:
+        s = docs[v]
+        ba = s["comparison"]["ba_cva_reduced"]["capital"]["amount"]
+        rows.append([lab, thou(s["cva_basis"]["amount"], 0), thou(s["k_delta"], 0), thou(s["k_vega"], 0), thou(s["capital"]["amount"], 0), thou(s["rwa"]["amount"], 0), thou(ba, 0),
+                     f(s["capital"]["amount"] / ba, 2)])
+    tab("sacva-variants", ["Variant", "CVA (USD)", "$K_{\\mathrm{delta}}$", "$K_{\\mathrm{vega}}$", "SA-CVA capital", "SA-CVA RWA", "BA-CVA capital", "Ratio"], rows,
+        caption="The SA-CVA capital of the six variants of case C12 beside the reduced BA-CVA capital (USD) and their ratio. The CVA is the simulated CVA the sensitivities are measured on; "
+                "the BA-CVA is weighted from the SA-CCR exposure at default of the variant.",
+        label="tab:r103-sacva-variants", align="lrrrrrrr", wide=True)
+    ratios = {v: docs[v]["capital"]["amount"] / docs[v]["comparison"]["ba_cva_reduced"]["capital"]["amount"] for v, _ in C12_VARIANTS}
+    above = [v for v in ratios if ratios[v] > 1]
+    mac("SaVariants", str(len(C12_VARIANTS)), f"{src}/*.json variants with an outputs.sa_cva block")
+    mac("SaNAbove", str(len(above)), f"{src}/*.json variants where SA-CVA capital exceeds the reduced BA-CVA capital")
+    mac("SaNBelow", str(len(ratios) - len(above)), f"{src}/*.json variants where SA-CVA capital is below the reduced BA-CVA capital")
+    mac("SaRatioNetting", f(ratios["netting-set"], 2), f"{src}/netting-set.json capital over BA-CVA reduced")
+    mac("SaRatioIm", f(ratios["with-im"], 4), f"{src}/with-im.json capital over BA-CVA reduced")
+    mac("SaCapNetting", thou(docs["netting-set"]["capital"]["amount"], 0), f"{src}/netting-set.json outputs.sa_cva.capital.amount")
+    mac("SaBaNetting", thou(docs["netting-set"]["comparison"]["ba_cva_reduced"]["capital"]["amount"], 0), f"{src}/netting-set.json outputs.sa_cva.comparison.ba_cva_reduced.capital.amount")
+    mac("SaCapIm", thou(docs["with-im"]["capital"]["amount"], 0), f"{src}/with-im.json outputs.sa_cva.capital.amount")
+    mac("SaBaIm", thou(docs["with-im"]["comparison"]["ba_cva_reduced"]["capital"]["amount"], 0), f"{src}/with-im.json outputs.sa_cva.comparison.ba_cva_reduced.capital.amount")
+    mac("SaCapCsaShort", thou(docs["csa-mpor-10d"]["capital"]["amount"], 0), f"{src}/csa-mpor-10d.json outputs.sa_cva.capital.amount")
+    mac("SaCapCsaLong", thou(docs["csa-mpor-20d"]["capital"]["amount"], 0), f"{src}/csa-mpor-20d.json outputs.sa_cva.capital.amount")
+    mac("SaWrongSame", "equals" if docs["wrong-way-risk"]["capital"] == docs["netting-set"]["capital"] else "differs from",
+        f"{src}/wrong-way-risk.json outputs.sa_cva.capital against netting-set.json")
+    # ---- the regulatory calculators document
+    cal = D("regulatory/calculators.json")
+    cases = {c["id"]: c for c in cal["invariant_cases"] + cal["official_examples"]}
+    calc = lambda *names: [c for c in cal["invariant_cases"] + cal["official_examples"] if c["calculator"] in names]
+    rsrc = "data/derived/regulatory/calculators.json"
+    for key, names in (("Sa", ("sa-cva",)), ("Drc", ("drc",)), ("Rrao", ("rrao",))):
+        cs = calc(*names)
+        mac(key + "Cases", str(len(cs)), f"{rsrc} cases of the calculator {names[0]}")
+        mac(key + "Hold", str(sum(1 for c in cs if c["holds"] is not False)), f"{rsrc} cases of {names[0]} whose holds is not false")
+    mac("RegCases", str(len(calc("sa-cva", "drc", "rrao"))), f"{rsrc} cases of the three calculators")
+    mac("RegDerived", str(len([c for c in calc("sa-cva", "drc", "rrao") if c["kind"] == "invariant"])), f"{rsrc} cases of kind invariant of the three calculators")
+    mac("RegOfficial", str(len([c for c in calc("sa-cva", "drc", "rrao") if c["kind"] == "official-example"])), f"{rsrc} cases of kind official-example of the three calculators")
+    mac("RegTol", "$10^{" + str(round(math.log10(cases["sa-cva-single-factor"]["tolerance_relative"]))) + "}$", f"{rsrc} sa-cva-single-factor.tolerance_relative")
+    assert len({c["tolerance_relative"] for c in calc("sa-cva", "drc", "rrao")}) == 1, "one tolerance for the cases of the three calculators"
+    pt = [t for t in cal["parameter_tables"] if t["calculator"] in ("sa-cva", "drc", "rrao")]
+    mac("RegTables", str(len(pt)), f"{rsrc} parameter_tables of the three calculators")
+    mac("RegTableRows", str(sum(len(t["rows"]) for t in pt)), f"{rsrc} parameter_tables rows of the three calculators")
+    rows = []
+    for t in pt:
+        rows.append([t["table"], t["title"]["en"], t["calculator"].upper(), len(t["rows"]), t["in_force_date"]])
+    tab("reg-params", ["Table", "Content", "Calculator", "Rows", "In force"], rows,
+        caption="The parameter tables the regulatory calculators document carries for SA-CVA, DRC and RRAO, each with its paragraph and in-force date.",
+        label="tab:r103-reg-params", align="llllr")
+    rows = []
+    for cid, out, lab in WORKED:
+        c = cases[cid]
+        o = next(x for x in c["outputs"] if x["name"] == out)
+        rows.append([c["calculator"].upper(), c["paragraph"], lab, thou(o["value"], 4)])
+    tab("reg-worked", ["Calculator", "Paragraph", "Quantity", "Value"], rows,
+        caption="The worked cases of SA-CVA, DRC and RRAO in the regulatory calculators document: the value each case holds, read from the document. Every case but the Basel FAQ is derived by the product "
+                "from the transcription of the paragraph and is not published by the Basel Committee.",
+        label="tab:r103-reg-worked", align="lllr")
+    # ---- the weights the three calculators read
+    ptab = {x["id"]: {r["key"]: r["value"] for r in x["rows"]} for x in pt}
+    t3, t4 = ptab["mar50-56-table-3"], {r["key"]: r["value"] for r in next(x for x in pt if x["id"] == "mar50-56-table-4")["rows"]}
+    lgd, mat, drw, rrw = ptab["mar22-12-lgd"], ptab["mar22-15-maturity-weight"], ptab["mar22-24-table-2"], ptab["mar23-8-risk-weights"]
+    mac("SaRwOne", pct(t3["1y"], 2), f"{rsrc} parameter_tables[mar50-56-table-3] 1y")
+    mac("SaRwTwo", pct(t3["2y"], 2), f"{rsrc} parameter_tables[mar50-56-table-3] 2y")
+    mac("SaRwLong", pct(t3["5y"], 2), f"{rsrc} parameter_tables[mar50-56-table-3] 5y")
+    mac("SaRhoOneTwo", f(t4["1y|2y"], 2), f"{rsrc} parameter_tables[mar50-56-table-4] 1y|2y")
+    mac("SaRhoOneFive", f(t4["1y|5y"], 2), f"{rsrc} parameter_tables[mar50-56-table-4] 1y|5y")
+    mac("DrcLgdEquity", f(lgd["equity_or_non_senior"], 2), f"{rsrc} parameter_tables[mar22-12-lgd] equity_or_non_senior")
+    mac("DrcLgdSenior", f(lgd["senior"], 2), f"{rsrc} parameter_tables[mar22-12-lgd] senior")
+    mac("DrcLgdCovered", f(lgd["covered_bond"], 2), f"{rsrc} parameter_tables[mar22-12-lgd] covered_bond")
+    mac("DrcHorizon", f(mat["horizon_years"], 0), f"{rsrc} parameter_tables[mar22-15-maturity-weight] horizon_years")
+    mac("DrcFloor", f(mat["floor_years"], 2), f"{rsrc} parameter_tables[mar22-15-maturity-weight] floor_years")
+    mac("RraoRwExotic", pct(rrw["exotic-underlying"], 1), f"{rsrc} parameter_tables[mar23-8-risk-weights] exotic-underlying")
+    mac("RraoRwOther", pct(rrw["other-residual-risks"], 1), f"{rsrc} parameter_tables[mar23-8-risk-weights] other-residual-risks")
+    rows = [[k, pct(v, 1)] for k, v in drw.items()]
+    tab("drc-weights", ["Credit quality category", "Default risk weight (percent)"], rows,
+        caption="The default risk weights by credit quality category of the default risk capital requirement for non-securitisations (the regulatory calculators document, MAR22.24 Table 2).",
+        label="tab:r103-drc-weights", align="lr")
+    rows = [[k, pct(v, 2)] for k, v in t3.items()]
+    tab("sacva-weights", ["Interest rate delta factor", "Risk weight (percent)"], rows,
+        caption="The SA-CVA risk weights of the interest rate delta factors of a specified currency (the regulatory calculators document, MAR50.56 Table 3).",
+        label="tab:r103-sacva-weights", align="lr")
+
+    faq = cases["drc-basel-faq-mar22-15"]
+    pub = {p["name"]: p["value"] for p in faq["published"]}
+    got = {o["name"]: o["value"] for o in faq["outputs"]}
+    assert all(abs(got[k] - v) < 1e-9 for k, v in pub.items()), "the FAQ values match the computed ones"
+    mac("DrcFaqPublished", str(len(pub)), f"{rsrc} drc-basel-faq-mar22-15.published")
+    mac("DrcFaqMatured", f(faq["inputs"][1]["value"] * 12, 0), f"{rsrc} drc-basel-faq-mar22-15.inputs maturity_future_years in months")
+    for cid, name, mn in (("drc-bucket-hedge-benefit", "hedge_benefit_ratio", "DrcHbr"), ("drc-bucket-hedge-benefit", "drc_bucket", "DrcBucket"),
+                          ("drc-three-buckets-plain-sum", "drc", "DrcTotal"), ("drc-seniority-and-maturity", "jtd_senior_one_year", "DrcJtdYear"),
+                          ("drc-seniority-and-maturity", "jtd_senior_half_year", "DrcJtdHalf"), ("rrao-simple-sum", "charge", "RraoCharge"),
+                          ("rrao-simple-sum", "exotic_charge", "RraoExotic"), ("rrao-simple-sum", "other_charge", "RraoOther"),
+                          ("rrao-no-offsetting", "charge", "RraoNoOffset"), ("sa-cva-perfect-hedge", "k_b", "SaPerfectK"),
+                          ("sa-cva-correlated-factors", "k_b_unhedged", "SaCorrUnhedged"), ("sa-cva-correlated-factors", "k_b_hedged", "SaCorrHedged"),
+                          ("sa-cva-cross-bucket", "k", "SaCrossK")):
+        v = next(o["value"] for o in cases[cid]["outputs"] if o["name"] == name)
+        mac(mn, f(v, 3), f"{rsrc} {cid}.outputs.{name}")
+
+
+UNITS = [unit_c18, unit_c11, unit_c12]
 
 
 def main() -> None:
