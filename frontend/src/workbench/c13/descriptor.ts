@@ -147,6 +147,30 @@ export const C13_OUTPUTS: Kind = { object: {
   pla_complement: PLA_COMPLEMENT,
 } } satisfies { object: Record<keyof components['schemas']['c13Outputs'], Kind> };
 
+// BL-119 K-6 (c13-models 2.0.0): the false-alarm rate of the scale-and-level complement and of the regulatory zone on desks unlike the calibration desk.
+const SIZE_RATE: Kind = { object: { k: 'integer', n: 'integer', rate: 'number', ci_low: 'number', ci_high: 'number' } };
+const SIZE_BY_STATISTIC: Kind = { object: { wald: SIZE_RATE, spearman_abs: SIZE_RATE, spearman_roll: SIZE_RATE, any: SIZE_RATE } };
+const SIZE_TRANSFER: Kind = { object: {
+  plan_id: 'string',
+  engine_function: 'string',
+  case_seed: 'integer',
+  n_replications: 'integer',
+  window_days: 'integer',
+  size: 'number',
+  correction: 'string',
+  thresholds_family: { object: { wald: 'number', spearman_abs: 'number', spearman_roll: 'number' } },
+  desks: { array: { object: {
+    id: 'string',
+    label: 'text',
+    parameter: 'string',
+    value: 'number',
+    calibration_value: 'number',
+    flags: { object: { per_statistic: SIZE_BY_STATISTIC, family: SIZE_BY_STATISTIC, pla_amber_or_red: SIZE_RATE, family_with_pla: SIZE_RATE } },
+  } } },
+  largest: { object: { desk_id: 'string', rate: 'number' } },
+  reading: 'text',
+} };
+
 export const C13_FIT: Kind = { object: {
   sign_convention: SIGN_CONVENTION,
   generator: { object: {
@@ -162,6 +186,7 @@ export const C13_FIT: Kind = { object: {
   pla_thresholds: PLA_THRESHOLDS,
   desk_limits: { array: 'json' },
   replication_plan: { object: { n_replications: 'integer', seed_base: 'integer', seed_rule: 'string' } },
+  size_transfer: SIZE_TRANSFER,
 } } satisfies { object: Record<keyof components['schemas']['c13Fit'], Kind> };
 
 /**

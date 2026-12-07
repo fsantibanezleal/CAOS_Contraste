@@ -1032,6 +1032,9 @@ const C22_SEQUENTIAL = {
       reps: 'integer',
       generator: 'string',
       traffic_light_exceptions: 'integer',
+      calibration: {
+        object: { generator: 'string', n_null: 'integer', size: num, first_look: 'integer', looks: 'integer', horizon: 'integer', seed: 'integer', critical_values: { object: { kupiec_cumulative: num } } },
+      },
       scenarios: {
         array: {
           object: {
@@ -1047,6 +1050,11 @@ const C22_SEQUENTIAL = {
             kupiec_cumulative: { object: C22_SEQ_DETECTION },
             traffic_light: { object: C22_SEQ_DETECTION },
             independence_trailing: { object: C22_SEQ_DETECTION },
+            // BL-119 K-3 (c22-variant 5.0.0)
+            e_wwz: { object: C22_SEQ_DETECTION },
+            e_sprt3: { object: C22_SEQ_DETECTION },
+            kupiec_sidak: { object: C22_SEQ_DETECTION },
+            kupiec_calibrated: { object: C22_SEQ_DETECTION },
             kupiec_one_shot_power: num,
           } satisfies Record<keyof C22SeqHitScenario, Kind>,
         },

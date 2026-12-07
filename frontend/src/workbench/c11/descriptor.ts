@@ -73,11 +73,13 @@ const CONFORMAL: Kind = { object: {
     level_max: 'number',
     first_level: 'string',
     wrapped_models: { array: 'string' },
+    extended_models: { array: 'string' },
     description: 'text',
   } },
   rows: { array: { object: {
     model_id: 'string',
     rung: 'string',
+    role: 'string',
     alpha: 'number',
     n_days: 'integer',
     unwrapped: CONFORMAL_SCORE,
@@ -160,6 +162,28 @@ const E_BACKTESTS: Kind = { object: {
   rows: { array: EB_ROW },
 } };
 
+// BL-119 K-3 (c11-outputs 5.0.0): the product's own e-process monitors beside the fixed-window rules, read on the window's real hit streams.
+const SEQUENTIAL: Kind = { object: {
+  method: { object: {
+    id: 'string',
+    engine: 'string',
+    alpha_level: 'number',
+    threshold: 'number',
+    first_look: 'integer',
+    window: 'integer',
+    rules: { array: { object: { id: 'string', kind: 'string', label: 'text' } } },
+    description: 'text',
+  } },
+  rows: { array: { object: {
+    model_id: 'string',
+    alpha: 'number',
+    n_days: 'integer',
+    n_exceedances: 'integer',
+    readings: { array: { object: { rule: 'string', status: 'string', first_day: { nullable: 'integer' }, date: { nullable: 'string' }, reason: { nullable: 'text' } } } },
+  } } },
+  summary: { array: { object: { alpha: 'number', rule: 'string', n_models: 'integer', n_evaluated: 'integer', n_flagged: 'integer', median_first_day: nNum, first_day_min: { nullable: 'integer' } } } },
+} };
+
 export const C11_OUTPUTS: Kind = { object: {
   kind: 'string',
   window: 'json',
@@ -223,6 +247,7 @@ export const C11_OUTPUTS: Kind = { object: {
   es_backtests: { array: ES_NULL },
   conformal: { nullable: CONFORMAL },
   e_backtests: E_BACKTESTS,
+  sequential: SEQUENTIAL,
 } } satisfies { object: Record<keyof components['schemas']['c11Outputs'], Kind> };
 
 export const C11_FIT: Kind = { object: {
