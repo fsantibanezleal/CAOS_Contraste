@@ -25,6 +25,7 @@
    "03-ratings-and-calibration/06-low-default-portfolios-the-most-prudent-estimate.ipynb"
   ],
   "M-8": [
+   "06-portfolio-capital/08-the-default-correlation-estimated-from-a-panel-of-default-counts.ipynb",
    "03-ratings-and-calibration/07-from-a-pd-to-capital.ipynb"
   ],
   "M-9": [
@@ -149,7 +150,7 @@
    "04-provisions/08-reconciliation-overlays-and-three-regimes.ipynb"
   ],
   "BS-6": [
-   "06-portfolio-capital/08-an-engine-reconciled-to-its-anchors.ipynb"
+   "06-portfolio-capital/09-an-engine-reconciled-to-its-anchors.ipynb"
   ],
   "BS-7": [
    "09-irrbb/08-the-uf-and-the-breach-test.ipynb"
@@ -234,7 +235,8 @@
    "03-ratings-and-calibration/07-from-a-pd-to-capital.ipynb",
    "03-ratings-and-calibration/08-transition-estimators.ipynb",
    "03-ratings-and-calibration/10-the-default-definition-withdrawals-and-thin-grades.ipynb",
-   "03-ratings-and-calibration/12-an-anchored-pd-under-informative-withdrawals.ipynb"
+   "03-ratings-and-calibration/12-an-anchored-pd-under-informative-withdrawals.ipynb",
+   "06-portfolio-capital/08-the-default-correlation-estimated-from-a-panel-of-default-counts.ipynb"
   ],
   "c04-family": [
    "01-getting-started/07-the-methods-compared-on-one-protocol.ipynb",
@@ -355,7 +357,8 @@
    "06-portfolio-capital/05-euler-contributions-concentration-and-importance-sampling.ipynb",
    "06-portfolio-capital/06-the-portfolio-validation-battery.ipynb",
    "06-portfolio-capital/07-portfolio-credit-models.ipynb",
-   "06-portfolio-capital/08-an-engine-reconciled-to-its-anchors.ipynb",
+   "06-portfolio-capital/08-the-default-correlation-estimated-from-a-panel-of-default-counts.ipynb",
+   "06-portfolio-capital/09-an-engine-reconciled-to-its-anchors.ipynb",
    "07-market-risk/01-var-and-es-sign-convention-and-a-first-exceedance-count.ipynb",
    "07-market-risk/02-the-estimator-ladder.ipynb",
    "07-market-risk/03-backtests-kupiec-christoffersen-duration-dynamic-quantile-and-the-basel-light.ipynb",
@@ -553,18 +556,18 @@
    "06-portfolio-capital/05-euler-contributions-concentration-and-importance-sampling.ipynb",
    "06-portfolio-capital/06-the-portfolio-validation-battery.ipynb",
    "06-portfolio-capital/07-portfolio-credit-models.ipynb",
-   "06-portfolio-capital/08-an-engine-reconciled-to-its-anchors.ipynb"
+   "06-portfolio-capital/09-an-engine-reconciled-to-its-anchors.ipynb"
   ],
   "c10-outputs-grid": [
    "06-portfolio-capital/06-the-portfolio-validation-battery.ipynb",
    "06-portfolio-capital/07-portfolio-credit-models.ipynb",
-   "06-portfolio-capital/08-an-engine-reconciled-to-its-anchors.ipynb"
+   "06-portfolio-capital/09-an-engine-reconciled-to-its-anchors.ipynb"
   ],
   "c10-models": [
    "06-portfolio-capital/07-portfolio-credit-models.ipynb"
   ],
   "engine-portfolio-api": [
-   "06-portfolio-capital/08-an-engine-reconciled-to-its-anchors.ipynb"
+   "06-portfolio-capital/09-an-engine-reconciled-to-its-anchors.ipynb"
   ],
   "c11-outputs": [
    "01-getting-started/07-the-methods-compared-on-one-protocol.ipynb",
@@ -823,7 +826,8 @@
    "06-portfolio-capital/05-euler-contributions-concentration-and-importance-sampling.ipynb",
    "06-portfolio-capital/06-the-portfolio-validation-battery.ipynb",
    "06-portfolio-capital/07-portfolio-credit-models.ipynb",
-   "06-portfolio-capital/08-an-engine-reconciled-to-its-anchors.ipynb",
+   "06-portfolio-capital/08-the-default-correlation-estimated-from-a-panel-of-default-counts.ipynb",
+   "06-portfolio-capital/09-an-engine-reconciled-to-its-anchors.ipynb",
    "07-market-risk/01-var-and-es-sign-convention-and-a-first-exceedance-count.ipynb",
    "07-market-risk/02-the-estimator-ladder.ipynb",
    "07-market-risk/03-backtests-kupiec-christoffersen-duration-dynamic-quantile-and-the-basel-light.ipynb",
