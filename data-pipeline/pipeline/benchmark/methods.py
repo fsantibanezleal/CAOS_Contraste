@@ -1127,7 +1127,8 @@ Q8 = {
 
 # --- Q9: a behavioural assumption changed at a limit breach (C14) -----------------------------------------------------------------------
 
-Q9_F = f"{MS_BS8}/experiments/results_stated.json"
+# the case document of the bake (C14 planted-histories): the stated-parameter experiment of the manuscript, run by the product from the same seeds
+Q9_F = "data/derived/C14/planted-histories.json"
 Q9_COLS = [col("lam-0.05", "Unrelated changes 0.05, breach prevalence 0.10", "Cambios no relacionados 0,05, prevalencia de brechas 0,10", lam="0.05", prev="0.1"),
            col("lam-0.10", "Unrelated changes 0.10, breach prevalence 0.25", "Cambios no relacionados 0,10, prevalencia de brechas 0,25", lam="0.1", prev="0.25"),
            col("lam-0.20", "Unrelated changes 0.20, breach prevalence 0.50", "Cambios no relacionados 0,20, prevalencia de brechas 0,50", lam="0.2", prev="0.5")]
@@ -1146,7 +1147,7 @@ _Q9_RULES = [
 def _q9_rows() -> list[dict[str, Any]]:
     rows = []
     for key, en, es, ladder, ranked in _Q9_RULES:
-        sel = "cells[lam={lam},prevalence={prev},pi_m=0.5]"
+        sel = "outputs.cells[lam={lam},prevalence={prev},pi_m=0.5]"
         rows.append(_row(key, T(en, es), ladder, {"false_flag": f"{sel}.rates.null.{key}.rate", "detect": f"{sel}.rates.alt.{key}.rate", "auc": f"{sel}.auc.{key}.auc"}, None, ranked))
     return rows
 
@@ -1156,8 +1157,7 @@ Q9 = {
     "protocol": T("Planted histories of 12 quarters in paired arms, 4,000 per arm: the same breach chain and the same unrelated changes in both arms, the parameter lengthening at a breach with probability one half in the second arm. The two shift tests are calibrated at 5\u00a0% on separate null histories; every rule is scored on the same histories. The committed bank documents show that the test operates on one bank, not that the bank behaved as the test flags, so they are not scored here.",
                   "Historias plantadas de 12 trimestres en brazos pareados, 4.000 por brazo: la misma cadena de brechas y los mismos cambios no relacionados en ambos brazos, con el parámetro alargándose en una brecha con probabilidad de un medio en el segundo brazo. Las dos pruebas de quiebre se calibran al 5\u00a0% en historias nulas separadas; cada regla se puntúa sobre las mismas historias. Los documentos del banco versionados muestran que la prueba opera en un banco, no que el banco se comportó como la prueba señala, así que aquí no se puntúan."),
     "runs": [{"id": "planted", "label": T("Planted histories, paired arms", "Historias plantadas, brazos pareados"),
-              "protocol": T("12 quarters, 4,000 histories per arm.", "12 trimestres, 4.000 historias por brazo."), "seed": (Q9_F, "seed"), "columns": Q9_COLS,
-              "truth": ("synthetic-known-truth", T("the experiment plants the changes in simulated histories", "el experimento planta los cambios en historias simuladas"))}],
+              "protocol": T("12 quarters, 4,000 histories per arm.", "12 trimestres, 4.000 historias por brazo."), "seed": (Q9_F, "outputs.design.seed"), "columns": Q9_COLS}],
     "metrics": [
         _m("false_flag", T("Flag rate with unrelated changes only (false flags)", "Tasa de alertas con cambios no relacionados solamente (falsas alertas)"), "planted", "lower", T("share of histories", "proporción de historias"), Q9_ALL, Q9_F),
         _m("detect", T("Flag rate with a change at a breach (detection)", "Tasa de alertas con un cambio en una brecha (detección)"), "planted", "higher", T("share of histories", "proporción de historias"), Q9_ALL, Q9_F),
@@ -1206,6 +1206,8 @@ Q10 = {
         _m("survival", T("Survival period of the run-off ladder", "Período de supervivencia de la escalera de salidas"), "labelled-run", "none", T("days", "días"), ["run"], Q10_DIR + "/x.json"),
         _m("multiplier", T("Run-off multiplier at the 30-day target", "Multiplicador de salida a la meta de 30 días"), "labelled-run", "none", T("multiplier", "multiplicador"), Q10_BASES, Q10_DIR + "/reverse-stress.json",
            T("the base is refused: it falls below the 30-day target before any multiplier applies", "la base se rechaza: cae bajo la meta de 30 días antes de aplicar cualquier multiplicador")),
+        _m("labelled_multiplier", T("Run-off multiplier that reproduces the labelled run", "Multiplicador de salida que reproduce la corrida etiquetada"), "labelled-run", "none", T("multiplier", "multiplicador"), ["b-fast-run"], Q10_DIR + "/reverse-stress.json",
+           T("the engine's reverse-stress solve refuses the base: no multiplier under the cap reaches the observed share", "la resolución de estrés inverso del motor rechaza la base: ningún multiplicador bajo el tope alcanza la proporción observada")),
     ],
     "rows": [
         _q10_row("lcr", "Liquidity coverage ratio formula, 30-day aggregate", "Fórmula de la razón de cobertura de liquidez, agregado a 30 días", "M-21", f"{Q10_DIR}/lcr-standard.json", False),
@@ -1216,7 +1218,7 @@ Q10 = {
             "share": (f"{Q10_DIR}/fast-run.json", f"{_SC}.modelled_outflow.at_event_horizon.share_of_model_base"),
             "ratio": (f"{Q10_DIR}/fast-run.json", f"{_SC}.denominators[id=board-stated-share].ratio"),
             "light": (f"{Q10_DIR}/fast-run.json", f"{_SC}.denominators[id=board-stated-share].light"),
-            "multiplier": "outputs.bases[base_id={base}].solved.multiplier"},
+            "multiplier": "outputs.bases[base_id={base}].solved.multiplier", "labelled_multiplier": "outputs.labelled_run.solved.multiplier"},
             None, False, T("the multiplier is a threshold on a base, not a forecast: the score shown is the one of its calibrated fast-run base, and the comparators carry no score on the multiplier",
                            "el multiplicador es un umbral sobre una base, no un pronóstico: el puntaje mostrado es el de su base de corrida rápida calibrada, y los comparadores no tienen puntaje sobre el multiplicador")), },
     ],
@@ -1225,23 +1227,24 @@ Q10 = {
 }
 Q10["rows"][-1]["file"] = f"{Q10_DIR}/reverse-stress.json"
 
-# --- Q11: the corrections of three validation tests (manuscript results) --------------------------------------------------------------------
+# --- Q11: the corrections of three validation tests (C20 and C21 case documents) --------------------------------------------------------------------
 
-Q11_COV = f"{MS_BS10}/experiments/results/coverage.json"
-Q11_SHIFT = f"{MS_BS10}/experiments/results/shift.json"
-Q11_SIT = f"{MS_BS10}/experiments/results/situation.json"
+# the case documents of the bake (C20 corrections and C21 situation-cut): the three experiments of the manuscript, run by the product from the same seeds
+Q11_COV = "data/derived/C20/corrections.json"
+Q11_SHIFT = Q11_COV
+Q11_SIT = "data/derived/C21/situation-cut.json"
 _Q11_NOTE = T("the rule belongs to the machine-learning validation and fairness tests; the product's list of methods holds them in one entry", "la regla pertenece a las pruebas de validación y de equidad de aprendizaje automático; la lista de métodos del producto las reúne en una entrada")
 Q11 = {
     "id": "Q11", "title": T("The corrections of three validation tests", "Las correcciones de tres pruebas de validación"), "case_ids": ["C20", "C21"],
-    "protocol": T("Three experiments, each scoring every rule on the same replications of its cell: the coverage test under exchangeability, the shift light without and with a two-standard-deviation shift, and the situation-testing cut without and with a gap. A rule is better when it rejects less under the null and more under the planted change. The experiments live in the manuscript result files; the committed case documents hold one instance of each corrected statistic, not its rate.",
-                  "Tres experimentos, cada uno puntúa cada regla sobre las mismas réplicas de su celda: la prueba de cobertura bajo intercambiabilidad, el semáforo de cambio sin y con un cambio de dos desviaciones estándar, y el corte de la prueba de situación sin y con una brecha. Una regla es mejor cuando rechaza menos bajo la nula y más bajo el cambio plantado. Los experimentos viven en los archivos de resultados del manuscrito; los documentos de caso versionados traen una instancia de cada estadístico corregido, no su tasa."),
+    "protocol": T("Three experiments, each scoring every rule on the same replications of its cell: the coverage test under exchangeability, the shift light without and with a two-standard-deviation shift, and the situation-testing cut without and with a gap. A rule is better when it rejects less under the null and more under the planted change. The error rates are the committed C20 document of corrections and the committed C21 document of the situation-testing cut, which the bake draws from known seeds with the engine plants and tests; the manuscript runs the same designs and its numbers agree.",
+                  "Tres experimentos, cada uno puntúa cada regla sobre las mismas réplicas de su celda: la prueba de cobertura bajo intercambiabilidad, el semáforo de cambio sin y con un cambio de dos desviaciones estándar, y el corte de la prueba de situación sin y con una brecha. Una regla es mejor cuando rechaza menos bajo la nula y más bajo el cambio plantado. Las tasas de error son el documento versionado de correcciones de C20 y el de corte de la prueba de situación de C21, que el proceso extrae con semillas conocidas con las plantas y las pruebas del motor; el manuscrito corre los mismos diseños y sus números coinciden."),
     "runs": [
         {"id": "coverage", "label": T("Coverage test under exchangeability", "Prueba de cobertura bajo intercambiabilidad"),
-         "protocol": T("4,000 replications per cell.", "4.000 réplicas por celda."), "seed": (Q11_COV, "meta.seed"), "truth": ("synthetic-known-truth", T("scores drawn uniformly under exchangeability", "puntajes extraídos de forma uniforme bajo intercambiabilidad")),
+         "protocol": T("4,000 replications per cell.", "4.000 réplicas por celda."), "seed": (Q11_COV, "outputs.coverage.design.seed"),
          "columns": [col("equal", "Calibration 1,000, test 1,000", "Calibración 1.000, prueba 1.000", sel="n=1000,m=1000"), col("x4", "Calibration 1,000, test 4,000", "Calibración 1.000, prueba 4.000", sel="n=1000,m=4000")]},
-        {"id": "shift", "label": T("Shift light", "Semáforo de cambio"), "protocol": T("About 400 draws per cell, 500 evaluation rows.", "Cerca de 400 sorteos por celda, 500 filas de evaluación."), "seed": (Q11_SHIFT, "meta.seed"), "truth": ("synthetic-known-truth", T("samples drawn from the engine covariate-shift plant", "muestras extraídas de la planta de cambio de covariables del motor")),
+        {"id": "shift", "label": T("Shift light", "Semáforo de cambio"), "protocol": T("About 400 draws per cell, 500 evaluation rows.", "Cerca de 400 sorteos por celda, 500 filas de evaluación."), "seed": (Q11_SHIFT, "outputs.shift.design.seed"),
          "columns": [col("no-shift", "No shift", "Sin cambio", sel="shift=0.0"), col("shift-2sd", "Shift of two standard deviations", "Cambio de dos desviaciones estándar", sel="shift=2.0")]},
-        {"id": "situation", "label": T("Situation-testing cut", "Corte de la prueba de situación"), "protocol": T("1,000 replications per cell, 400 applicants.", "1.000 réplicas por celda, 400 solicitantes."), "seed": (Q11_SIT, "meta.seed"), "truth": ("synthetic-known-truth", T("datasets drawn from the engine threshold-bias plant", "conjuntos de datos extraídos de la planta de sesgo de umbral del motor")),
+        {"id": "situation", "label": T("Situation-testing cut", "Corte de la prueba de situación"), "protocol": T("1,000 replications per cell, 400 applicants.", "1.000 réplicas por celda, 400 solicitantes."), "seed": (Q11_SIT, "outputs.design.seed"),
          "columns": [col("no-gap", "No gap", "Sin brecha", sel="gap=0.0"), col("gap-0.2", "A gap of 0.2", "Una brecha de 0,2", sel="gap=0.2")]},
     ],
     "metrics": [
@@ -1252,20 +1255,20 @@ Q11 = {
         _m("sit_det", T("Detection rate of the situation-testing rule under a gap", "Tasa de detección de la regla de situación con una brecha"), "situation", "higher", T("share of replications", "proporción de réplicas"), ["gap-0.2"], Q11_SIT),
     ],
     "rows": [
-        _row("cov-binomial", T("Coverage test, binomial count of covered points", "Prueba de cobertura, conteo binomial de puntos cubiertos"), "M-29", {"cov_size": "cells[{sel},b=1.0].rates.bin.rate"}, None, True, _Q11_NOTE),
-        _row("cov-betabinomial", T("Coverage test, Beta-Binomial", "Prueba de cobertura, Beta-Binomial"), "BS-10", {"cov_size": "cells[{sel},b=1.0].rates.bb.rate"}),
+        _row("cov-binomial", T("Coverage test, binomial count of covered points", "Prueba de cobertura, conteo binomial de puntos cubiertos"), "M-29", {"cov_size": "outputs.coverage.cells[{sel},b=1.0].rates.bin.rate"}, None, True, _Q11_NOTE),
+        _row("cov-betabinomial", T("Coverage test, Beta-Binomial", "Prueba de cobertura, Beta-Binomial"), "BS-10", {"cov_size": "outputs.coverage.cells[{sel},b=1.0].rates.bb.rate"}),
         _row("shift-fixed-05", T("Shift light, fixed drop of 0.05 in the area under the curve", "Semáforo de cambio, caída fija de 0,05 en el área bajo la curva"), "M-29",
-             {"shift_fa": "cells[{sel},n_eval=500].rules['fixed_0.05'].rate", "shift_det": "cells[{sel},n_eval=500].rules['fixed_0.05'].rate"}, None, True, _Q11_NOTE),
+             {"shift_fa": "outputs.shift.cells[{sel},n_eval=500].rules['fixed_0.05'].rate", "shift_det": "outputs.shift.cells[{sel},n_eval=500].rules['fixed_0.05'].rate"}, None, True, _Q11_NOTE),
         _row("shift-fixed-10", T("Shift light, fixed drop of 0.10 in the area under the curve", "Semáforo de cambio, caída fija de 0,10 en el área bajo la curva"), "M-29",
-             {"shift_fa": "cells[{sel},n_eval=500].rules['fixed_0.10'].rate", "shift_det": "cells[{sel},n_eval=500].rules['fixed_0.10'].rate"}, None, True, _Q11_NOTE),
+             {"shift_fa": "outputs.shift.cells[{sel},n_eval=500].rules['fixed_0.10'].rate", "shift_det": "outputs.shift.cells[{sel},n_eval=500].rules['fixed_0.10'].rate"}, None, True, _Q11_NOTE),
         _row("shift-permutation", T("Shift light, permutation reference (199 draws)", "Semáforo de cambio, referencia por permutación (199 sorteos)"), "BS-10",
-             {"shift_fa": "cells[{sel},n_eval=500].rules.perm_199.rate", "shift_det": "cells[{sel},n_eval=500].rules.perm_199.rate"}),
+             {"shift_fa": "outputs.shift.cells[{sel},n_eval=500].rules.perm_199.rate", "shift_det": "outputs.shift.cells[{sel},n_eval=500].rules.perm_199.rate"}),
         _row("sit-cut-10", T("Situation testing, amber cut at 0.10", "Prueba de situación, corte ámbar en 0,10"), "M-29",
-             {"sit_null": "cells[{sel},n=400].rules['cut_0.1'].rate", "sit_det": "cells[{sel},n=400].rules['cut_0.1'].rate"}, None, True, _Q11_NOTE),
+             {"sit_null": "outputs.cells[{sel},n=400].rules['cut_0.1'].rate", "sit_det": "outputs.cells[{sel},n=400].rules['cut_0.1'].rate"}, None, True, _Q11_NOTE),
         _row("sit-count", T("Situation testing, binomial count rule", "Prueba de situación, regla de conteo binomial"), "M-29",
-             {"sit_null": "cells[{sel},n=400].rules.count_binomial.rate"}, None, True, _Q11_NOTE),
+             {"sit_null": "outputs.cells[{sel},n=400].rules.count_binomial.rate"}, None, True, _Q11_NOTE),
         _row("sit-cut-20", T("Situation testing, amber cut at 0.20", "Prueba de situación, corte ámbar en 0,20"), "BS-10",
-             {"sit_null": "cells[{sel},n=400].rules['cut_0.2'].rate", "sit_det": "cells[{sel},n=400].rules['cut_0.2'].rate"}),
+             {"sit_null": "outputs.cells[{sel},n=400].rules['cut_0.2'].rate", "sit_det": "outputs.cells[{sel},n=400].rules['cut_0.2'].rate"}),
     ],
     "absent": [],
     "negative_results": [
@@ -1274,7 +1277,6 @@ Q11 = {
                    "La referencia por permutación detecta un cambio de dos desviaciones estándar con menos frecuencia que la caída fija de 0,05, porque la caída fija también dispara sin cambio; la tabla muestra ambas tasas.")},
     ],
 }
-# Q11 files: the metrics carry them, but the C20 and C21 case ids stay in the question: their documents are not cited here.
 
 # --- Q12: reject inference with a known rejected population (C01) -----------------------------------------------------------------------------
 
@@ -1313,7 +1315,76 @@ Q12 = {
     "rows": _q12_rows(), "absent": [], "negative_results": [],
 }
 
-QUESTIONS = [Q1, Q2, Q3, Q4, Q5, Q6, Q7, Q8, Q9, Q10, Q11, Q12]
+# --- Q15: the stress satellites back-cast on the realised loss rates (C18) -----------------------------------------------------------------
+
+Q15_F = "data/derived/C18/models-banco-andino.json"
+_Q15_WINDOWS = [("gfc-2008-09", "2008 to 2009", "2008 a 2009"), ("pandemic-2020", "2020", "2020")]
+_Q15_TYPES = [("commercial-industrial", "commercial and industrial", "comercial e industrial"), ("commercial-real-estate", "commercial real estate", "inmobiliario comercial"),
+              ("residential", "residential", "residencial"), ("credit-cards", "credit cards", "tarjetas de crédito"), ("other-consumer", "other consumer", "otro consumo")]
+Q15_COLS = [col(f"{w[:3]}-{t[0][:3]}", f"{we}, {te}", f"{ws}, {ts}", w=w, t=t) for w, we, ws in _Q15_WINDOWS for t, te, ts in _Q15_TYPES]
+Q15_GAR_COLS = [col(f"gar-{w[:3]}", f"{we}", f"{ws}", w=w) for w, we, ws in _Q15_WINDOWS]
+_Q15_VAR = "model[id=c18-var-conditional-forecast].details.var.windows[window_id={w}].per_loan_type[fed_loan_type={t}].metrics"
+_Q15_BVAR = "model[id=c18-bvar-minnesota].details.bvar.windows[window_id={w}].per_loan_type[fed_loan_type={t}].metrics"
+Q15 = {
+    "id": "Q15", "title": T("Stress satellites back-cast on realised loss rates", "Satélites de estrés proyectados hacia atrás sobre las tasas de pérdida realizadas"), "case_ids": ["C18"],
+    "protocol": T("Each satellite is fitted on the years before an episode (to the end of 2007 for 2008 to 2009, to the end of 2019 for 2020), run through the episode on the realised regressors and compared with the realised net charge-off rate of each loan type of the Federal Reserve series; the error is the root mean square of the quarterly differences and the lower the better. The growth-at-risk quantile regression predicts a quantile of future growth, not a loss rate, so it is scored apart by its mean pinball loss as a ratio to the unconditional quantiles of the same training years (below one is better than no conditioning).",
+                  "Cada satélite se ajusta con los años previos a un episodio (hasta fines de 2007 para 2008 a 2009, hasta fines de 2019 para 2020), se corre a través del episodio con los regresores realizados y se compara con la tasa neta de castigo realizada de cada tipo de préstamo de la serie de la Reserva Federal; el error es la raíz del promedio de los cuadrados de las diferencias trimestrales y menor es mejor. La regresión cuantílica de crecimiento en riesgo predice un cuantil del crecimiento futuro, no una tasa de pérdida, así que se puntúa aparte por su pérdida pinball media como razón a los cuantiles incondicionales de los mismos años de entrenamiento (bajo uno es mejor que no condicionar)."),
+    "runs": [{"id": "backcast", "label": T("Back-cast through two episodes", "Proyección hacia atrás en dos episodios"),
+              "protocol": T("Two windows, five loan types, fitted before each episode.", "Dos ventanas, cinco tipos de préstamo, ajustados antes de cada episodio."), "columns": Q15_COLS + Q15_GAR_COLS}],
+    "metrics": [
+        _m("rmse", T("Root mean square error of the predicted loss rate", "Raíz del error cuadrático medio de la tasa de pérdida predicha"), "backcast", "lower", T("loss rate", "tasa de pérdida"), [c["id"] for c in Q15_COLS], Q15_F),
+        _m("pinball", T("Mean pinball loss ratio to the unconditional quantiles", "Razón de la pérdida pinball media a los cuantiles incondicionales"), "backcast", "none", T("ratio", "razón"), [c["id"] for c in Q15_GAR_COLS], Q15_F),
+    ],
+    "rows": [
+        _row("ols", T("Linear and probit satellites on macroeconomic regressors", "Satélites lineales y probit sobre regresores macroeconómicos"), "M-26", {"rmse": f"{_Q15_VAR}.ols.rmse"}, None, True, None, Q15_F),
+        _row("var", T("Vector autoregression, conditional forecast", "Vector autorregresivo, pronóstico condicional"), "M-31", {"rmse": f"{_Q15_VAR}.var.rmse"}, None, True, None, Q15_F),
+        _row("bvar", T("Bayesian vector autoregression with a Minnesota prior", "Vector autorregresivo bayesiano con prior de Minnesota"), "M-31", {"rmse": f"{_Q15_BVAR}.bvar.rmse"}, None, True, None, Q15_F),
+        _row("gar", T("Growth-at-risk quantile regression on financial conditions", "Regresión cuantílica de crecimiento en riesgo sobre condiciones financieras"), "M-31",
+             {"pinball": "model[id=c18-growth-at-risk].details.growth_at_risk.windows[window_id={w}].mean_pinball_ratio"}, None, False,
+             T("the quantile regression predicts a growth quantile, not a loss rate: it is scored by its own loss and not ranked against the loss-rate satellites", "la regresión cuantílica predice un cuantil de crecimiento, no una tasa de pérdida: se puntúa por su propia pérdida y no se clasifica contra los satélites de tasa de pérdida"), Q15_F),
+    ],
+    "absent": [], "negative_results": [],
+}
+
+# --- Q16: the credit conversion factor on revolving lines of known truth (C09) ---------------------------------------------------------------
+
+Q16_F = "data/derived/C09/{v}.json"
+_Q16_LEVELS = [("level-0", "No acceleration of the drawing", "Sin aceleración del giro"), ("level-1", "Drawing 1.25 times faster before default", "Giro 1,25 veces más rápido antes del incumplimiento"),
+               ("level-2", "Drawing 1.5 times faster before default", "Giro 1,5 veces más rápido antes del incumplimiento"), ("level-3", "Drawing 2 times faster before default", "Giro 2 veces más rápido antes del incumplimiento"),
+               ("level-4", "Drawing 2.5 times faster before default", "Giro 2,5 veces más rápido antes del incumplimiento"), ("level-5", "Drawing 3 times faster before default", "Giro 3 veces más rápido antes del incumplimiento")]
+Q16_COLS = [col(i, en, es) for i, en, es in _Q16_LEVELS]
+Q16_ALL = [c["id"] for c in Q16_COLS]
+_Q16_DESIGNS = [("fixed-horizon", "fixed horizon", "horizonte fijo"), ("cohort", "cohort", "cohorte"), ("variable-horizon", "variable horizon", "horizonte variable")]
+_Q16_TREATMENTS = [("none", "no treatment of the values outside the unit interval", "sin tratamiento de los valores fuera del intervalo unitario"), ("censor", "values outside the unit interval censored", "valores fuera del intervalo unitario censurados"),
+                   ("floor-cap", "floored at zero and capped at one", "con piso en cero y tope en uno"), ("bounded-scale", "bounded scale with covariates", "escala acotada con covariables")]
+_Q16_ESTIMATORS = [("mean", "mean of the ratios", "promedio de las razones"), ("pooled", "pooled ratio", "razón agrupada")]
+
+
+def _q16_rows() -> list[dict[str, Any]]:
+    rows = []
+    for d, den, des in _Q16_DESIGNS:
+        for tr, ten, tes in _Q16_TREATMENTS:
+            for es_, een, ees in _Q16_ESTIMATORS:
+                sel = f"outputs.ccf_by_design.rows[design={d},treatment={tr},estimator={es_}]"
+                rows.append(_row(f"{d}-{tr}-{es_}", T(f"Conversion factor, {den} design, {ten}, {een}", f"Factor de conversión, diseño de {des}, {tes}, {ees}"), "M-15",
+                                 {"bias": f"{sel}.bias", "rmse": f"{sel}.rmse"}))
+    return rows
+
+
+Q16 = {
+    "id": "Q16", "title": T("The credit conversion factor on revolving lines of known truth", "El factor de conversión de crédito en líneas rotativas de verdad conocida"), "case_ids": ["C09"],
+    "protocol": T("A generator of revolving credit lines with a conversion factor of 0.6 set by construction draws 20 replications of 50,000 facilities; each combination of estimation design, treatment of the values outside the unit interval and estimator is scored on the same replications by its signed bias and its root mean square error against the known factor. The six levels raise the drawing rate in the six months before default, so the designs are read where the drawing accelerates and where it does not.",
+                  "Un generador de líneas de crédito rotativas con un factor de conversión de 0,6 fijado por construcción extrae 20 réplicas de 50.000 facilidades; cada combinación de diseño de estimación, tratamiento de los valores fuera del intervalo unitario y estimador se puntúa sobre las mismas réplicas por su sesgo con signo y su raíz del error cuadrático medio contra el factor conocido. Los seis niveles elevan la tasa de giro en los seis meses previos al incumplimiento, así que los diseños se leen donde el giro se acelera y donde no."),
+    "runs": [{"id": "generator", "label": T("Generated revolving lines", "Líneas rotativas generadas"), "protocol": T("20 replications of 50,000 facilities per level.", "20 réplicas de 50.000 facilidades por nivel."),
+              "seed": (Q16_F, "outputs.generator.development.seeds[0]"), "columns": Q16_COLS}],
+    "metrics": [
+        _m("bias", T("Bias of the estimated factor against the known 0.6 (signed)", "Sesgo del factor estimado contra el 0,6 conocido (con signo)"), "generator", "nearer:0", T("factor", "factor"), Q16_ALL, Q16_F),
+        _m("rmse", T("Root mean square error of the estimated factor", "Raíz del error cuadrático medio del factor estimado"), "generator", "lower", T("factor", "factor"), Q16_ALL, Q16_F),
+    ],
+    "rows": _q16_rows(), "absent": [], "negative_results": [],
+}
+
+QUESTIONS = [Q1, Q2, Q3, Q4, Q5, Q6, Q7, Q8, Q9, Q10, Q11, Q12, Q15, Q16]
 
 NOT_BUILT = [
     {"id": "Q13", "title": T("PD curve carried to a new period", "Curva de PD llevada a un período nuevo"),
@@ -1328,15 +1399,48 @@ LEFT_OUT = [
     {"ladder": "M-11", "method": T("IFRS 9 expected-credit-loss engine", "Motor de pérdida crediticia esperada de IFRS 9"), "backlog": f"{K_BACKLOG} (K-9)",
      "reason": T("No competing method runs on a protocol: the weighted-scenario loss is committed beside the mean-path loss, but there is no outcome to score and no incurred-loss comparator is computed.",
                  "Ningún método competidor corre sobre un protocolo: la pérdida ponderada por escenarios está versionada junto a la pérdida de la trayectoria media, pero no hay un desenlace que puntuar ni se calcula un comparador de pérdida incurrida.")},
-    {"ladder": "M-31", "method": T("Conditional-forecast and growth-at-risk quantile satellites", "Satélites de pronóstico condicional y de cuantil de crecimiento en riesgo"), "backlog": f"{K_BACKLOG} (K-10)",
-     "reason": T("No numbers are committed: the stress document holds only the linear and probit satellites.",
-                 "No hay números versionados: el documento de estrés trae solo los satélites lineales y probit.")},
     {"ladder": "M-36", "method": T("PD curve calibration carried to a new period", "Calibración de la curva de PD llevada a un período nuevo"), "backlog": None,
      "reason":T("The scaled approaches take the new period's PD as an input, so there is nothing to rank (question 13 is not built).",
                  "Los enfoques escalados toman la PD del período nuevo como entrada, así que no hay nada que clasificar (la pregunta 13 no se construye).")},
     {"ladder": "M-37", "method": T("The published size and power studies of the validation tests, rerun", "Los estudios publicados de tamaño y potencia de las pruebas de validación, repetidos"), "backlog": None,
      "reason": T("They reproduce published cells and do not compete with another method on a common stream.",
                  "Reproducen celdas publicadas y no compiten con otro método sobre una serie común.")},
+    {"ladder": "M-8", "method": T("Through-the-cycle and point-in-time Z-factor", "Factor Z de ciclo completo y de punto en el tiempo"), "backlog": None,
+     "reason": T("The case checks an identity: the implied factor reproduces the single-factor relation and the point-in-time PDs average back to the through-the-cycle PD. No competing method runs on a protocol.", "El caso verifica una identidad: el factor implícito reproduce la relación de un factor y las PD de punto en el tiempo promedian de vuelta la PD de ciclo completo. Ningún método competidor corre sobre un protocolo.")},
+    {"ladder": "M-12", "method": T("Provision matrices of the Chilean banking regulator", "Matrices de provisiones del regulador bancario chileno"), "backlog": None,
+     "reason": T("A regulatory table transcribed and reproduced cell by cell: the expected loss is the product of two published factors, and no other method competes for the same quantity.", "Una tabla regulatoria transcrita y reproducida celda a celda: la pérdida esperada es el producto de dos factores publicados, y ningún otro método compite por la misma cantidad.")},
+    {"ladder": "M-13", "method": T("Provision coverage tables of the Bank of Spain", "Tablas de cobertura de provisiones del Banco de España"), "backlog": None,
+     "reason": T("A regulatory table transcribed and reproduced as published, with the mapping of categories to stages shown; there is no outcome to score and no competing method.", "Una tabla regulatoria transcrita y reproducida como se publica, con la asignación de categorías a etapas visible; no hay un desenlace que puntuar ni un método competidor.")},
+    {"ladder": "M-16", "method": T("Internal-ratings capital formula and the large homogeneous portfolio limit", "Fórmula de capital de calificaciones internas y límite de cartera homogénea grande"), "backlog": None,
+     "reason": T("The case reproduces a published table of the formula within a stated tolerance in its three modes; the formula is a regulatory definition, not a method that another competes with.", "El caso reproduce una tabla publicada de la fórmula dentro de una tolerancia declarada en sus tres modos; la fórmula es una definición regulatoria, no un método con el que otro compita.")},
+    {"ladder": "M-17", "method": T("Copula simulation, CreditRisk+, granularity adjustment and importance sampling", "Simulación con cópula, CreditRisk+, ajuste por granularidad y muestreo por importancia"), "backlog": None,
+     "reason": T("The case checks the methods against each other (the simulation converges to the closed form, the recursion matches the simulation, contributions sum to the total); no truth exists for a portfolio loss quantile, so they are compared by agreement and not by which does better.", "El caso verifica los métodos entre sí (la simulación converge a la forma cerrada, la recursión coincide con la simulación, las contribuciones suman el total); no existe una verdad para el cuantil de pérdida de una cartera, así que se comparan por su acuerdo y no por cuál lo hace mejor.")},
+    {"ladder": "M-20", "method": T("Counterparty exposure and credit valuation adjustment", "Exposición de contraparte y ajuste de valoración crediticia"), "backlog": None,
+     "reason": T("The case matches its own exposure profile against a reference engine at every grid point; that is one method checked against one reference, with no second method on the same protocol.", "El caso compara su perfil de exposición con un motor de referencia en cada punto de la grilla; es un método verificado contra una referencia, sin un segundo método sobre el mismo protocolo.")},
+    {"ladder": "M-25", "method": T("Loss aggregation across risk types", "Agregación de pérdidas entre tipos de riesgo"), "backlog": None,
+     "reason": T("The case shows every aggregation (sum, variance-covariance, Gaussian, t, worst case) as a band and checks that contributions sum to the total; no truth exists for the aggregate, so the aggregations are shown together and not ranked.", "El caso muestra cada agregación (suma, varianza-covarianza, gaussiana, t, peor caso) como una banda y verifica que las contribuciones sumen el total; no existe una verdad para el agregado, así que las agregaciones se muestran juntas y no se clasifican.")},
+    {"ladder": "M-27", "method": T("Replication of the supervisory stress test of the Federal Reserve", "Replicación de la prueba de estrés supervisora de la Reserva Federal"), "backlog": None,
+     "reason": T("The case reproduces published hypothetical-portfolio loss rates within a stated tolerance; it is a replication of one published method, with no competing method.", "El caso reproduce tasas de pérdida publicadas de carteras hipotéticas dentro de una tolerancia declarada; es la réplica de un método publicado, sin método competidor.")},
+    {"ladder": "M-28", "method": T("The validation tests, each against its reference", "Las pruebas de validación, cada una contra su referencia"), "backlog": None,
+     "reason": T("Each test reproduces a published worked example or an independent reference to a stated tolerance; the tests are reproductions, not methods that compete on a common stream.", "Cada prueba reproduce un ejemplo publicado o una referencia independiente dentro de una tolerancia declarada; las pruebas son reproducciones, no métodos que compitan sobre una serie común.")},
+    {"ladder": "BS-1", "method": T("The measured size and power of the validation tests", "El tamaño y la potencia medidos de las pruebas de validación"), "backlog": None,
+     "reason": T("A measurement of the tests on planted defects, not a method that competes with another on a protocol; its numbers are in the case documents of the tests.", "Una medición de las pruebas sobre defectos plantados, no un método que compita con otro sobre un protocolo; sus números están en los documentos de caso de las pruebas.")},
+    {"ladder": "BS-2", "method": T("Reconciliations against the reference engines", "Conciliaciones contra los motores de referencia"), "backlog": None,
+     "reason": T("A reconciliation of the product against the reference engines that exist, which is a check and not a method that competes on a protocol.", "Una conciliación del producto contra los motores de referencia que existen, que es una verificación y no un método que compita sobre un protocolo.")},
+    {"ladder": "BS-3", "method": T("The leakage-safe protocol of each case", "El protocolo a prueba de fuga de cada caso"), "backlog": None,
+     "reason": T("A protocol every case follows, with its gates; it is the way the comparisons are run, not a method that appears in one.", "Un protocolo que sigue cada caso, con sus compuertas; es la forma en que se corren las comparaciones, no un método que aparezca en una.")},
+    {"ladder": "BS-4", "method": T("The default definition as part of the PD, informative withdrawals and thin grades", "La definición de incumplimiento como parte de la PD, los retiros informativos y los grados delgados"), "backlog": None,
+     "reason": T("A treatment of the estimator's input; its effect is read in the question on withdrawals, where the estimators that use it are rows.", "Un tratamiento de la entrada del estimador; su efecto se lee en la pregunta sobre retiros, donde los estimadores que lo usan son filas.")},
+    {"ladder": "BS-5", "method": T("Provision reconciliation identities as gates", "Identidades de conciliación de provisiones como compuertas"), "backlog": None,
+     "reason": T("A set of identities that gate the documents, with overlays apart; a gate is not a method that competes with another.", "Un conjunto de identidades que condicionan los documentos, con los ajustes aparte; una compuerta no es un método que compita con otro.")},
+    {"ladder": "BS-6", "method": T("Engines and test catalogues no open toolkit provides", "Motores y catálogos de pruebas que ningún kit abierto ofrece"), "backlog": None,
+     "reason": T("A claim of coverage of the engine, not a method with a score on a protocol.", "Una afirmación de cobertura del motor, no un método con un puntaje sobre un protocolo.")},
+    {"ladder": "BS-7", "method": T("The inflation-indexed unit as its own currency in interest-rate risk", "La unidad indexada a la inflación como moneda propia en el riesgo de tasa"), "backlog": None,
+     "reason": T("A treatment of the currency of a position; no other method treats it on the same protocol, so there is nothing to rank.", "Un tratamiento de la moneda de una posición; ningún otro método la trata sobre el mismo protocolo, así que no hay nada que clasificar.")},
+    {"ladder": "BS-9", "method": T("The dependence band shown with every aggregate", "La banda de dependencia mostrada con cada agregado"), "backlog": None,
+     "reason": T("A presentation rule for the aggregates, which are shown together and not ranked; it is not a method that another competes with.", "Una regla de presentación de los agregados, que se muestran juntos y no se clasifican; no es un método con el que otro compita.")},
+    {"ladder": "BS-12", "method": T("The instability of the operational-risk capital on independent histories", "La inestabilidad del capital por riesgo operacional en historias independientes"), "backlog": None,
+     "reason": T("The measured instability of the capital estimators is the content of the operational-risk question, where its numbers are cited.", "La inestabilidad medida de los estimadores de capital es el contenido de la pregunta de riesgo operacional, donde se citan sus números.")},
 ]
 
 

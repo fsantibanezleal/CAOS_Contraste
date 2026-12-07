@@ -205,6 +205,85 @@ def test_adversarial_bm005_a_new_recent_ladder_row_with_no_place_is_caught(doc):
     assert "M-99" in recent - placed
 
 
+def _unplaced(document: dict, ladder: dict) -> list[str]:
+    placed = {r["ladder_id"] for q in document["questions"] for r in q["rows"]}
+    absent = {a["ladder_id"] for q in document["questions"] for a in q["absent"] if a["ladder_id"]}
+    left = {x["ladder_id"] for x in document["left_out"]}
+    return sorted(set(ladder) - placed - absent - left)
+
+
+def test_bm005_every_row_of_the_ladder_whatever_its_standing_has_a_place_in_the_document_the_step_builds(built):
+    ladder = _ladder_rows()
+    assert len(ladder) > 50
+    assert _unplaced(built, ladder) == []
+    left = {x["ladder_id"] for x in built["left_out"]}
+    placed = {r["ladder_id"] for q in built["questions"] for r in q["rows"]}
+    assert not left & placed, "a method left out must not also be in a question"
+    assert all(x["reason"]["en"].strip() and x["reason"]["es"].strip() for x in built["left_out"])
+    for ladder_id in ("M-8", "M-12", "M-13", "M-16", "M-17", "M-20", "M-25", "M-27", "M-28"):
+        assert ladder_id in left, ladder_id          # BL-127: a regulatory reproduction or a check of one method against another, with its reason
+    assert {"M-15", "M-26", "M-31"} <= placed        # BL-127 and K-10: these compete on a protocol with a known truth or a realised outcome
+
+
+def test_adversarial_bm005_a_ladder_row_of_any_standing_with_no_place_is_caught(built):
+    ladder = _ladder_rows()
+    for tier in ("classical", "sota", "beyond"):
+        ladder = {**ladder, "M-98": (tier, "A method of this standing")}
+        assert _unplaced(built, ladder) == ["M-98"]
+    planted = copy.deepcopy(built)
+    planted["left_out"] = [x for x in planted["left_out"] if x["ladder_id"] != "M-12"]
+    assert _unplaced(planted, _ladder_rows()) == ["M-12"]
+
+
+# --- BL-119 K-8, K-10, K-11, K-12 and BL-127: the cells the case builders now compute -------------------------------------------------------
+
+
+def _q(document: dict, qid: str) -> dict:
+    return next(q for q in document["questions"] if q["id"] == qid)
+
+
+def _files(question: dict) -> set[str]:
+    return {f for r in question["runs"] for f in r["files"]}
+
+
+def test_k8_q10_reads_the_multiplier_that_reproduces_the_labelled_run_from_the_reverse_stress_document(built):
+    q10 = _q(built, "Q10")
+    cell = next(c for r in q10["rows"] if r["id"] == "multiplier" for c in r["cells"] if c["metric"] == "labelled_multiplier")
+    doc = json.loads((ROOT / "data/derived/C16/reverse-stress.json").read_text(encoding="utf-8"))
+    assert cell["value"] == doc["outputs"]["labelled_run"]["solved"]["multiplier"] and cell["cited"]["path"] == "data/derived/C16/reverse-stress.json"
+    assert cell["cited"]["pointer"].endswith("/labelled_run/solved/multiplier") and 12.2 < cell["value"] < 12.3
+
+
+def test_k10_q15_places_the_ols_var_bvar_and_growth_at_risk_satellites_with_every_cell_cited(built):
+    q15 = _q(built, "Q15")
+    assert {r["id"]: r["ladder_id"] for r in q15["rows"]} == {"ols": "M-26", "var": "M-31", "bvar": "M-31", "gar": "M-31"}
+    assert all(c["cited"] and c["value"] is not None for r in q15["rows"] for c in r["cells"])
+    assert not any(x["ladder_id"] == "M-31" for x in built["left_out"])
+    assert next(r for r in q15["rows"] if r["id"] == "gar")["ranked"] is False
+
+
+def test_k11_q9_cites_the_c14_document_the_bake_writes_and_no_manuscript_file(built):
+    q9 = _q(built, "Q9")
+    assert _files(q9) == {"data/derived/C14/planted-histories.json"}
+    assert q9["runs"][0]["truth_status"] == "synthetic-known-truth" and q9["runs"][0]["seed"]["value"] == 7101
+    assert all(c["value"] is not None for r in q9["rows"] for c in r["cells"])
+
+
+def test_k12_q11_cites_the_c20_and_c21_documents_the_bake_writes_and_no_manuscript_file(built):
+    q11 = _q(built, "Q11")
+    assert _files(q11) == {"data/derived/C20/corrections.json", "data/derived/C21/situation-cut.json"}
+    assert {r["truth_status"] for r in q11["runs"]} == {"synthetic-known-truth"}
+    assert all(c["value"] is not None for r in q11["rows"] for c in r["cells"])
+    assert "manuscripts/" not in " ".join(_files(q11))
+
+
+def test_bl127_q16_scores_the_conversion_factor_designs_on_the_generator_of_known_truth(built):
+    q16 = _q(built, "Q16")
+    assert len(q16["rows"]) == 24 and {r["ladder_id"] for r in q16["rows"]} == {"M-15"}
+    assert q16["runs"][0]["truth_status"] == "synthetic-known-truth"
+    assert all(c["value"] is not None for r in q16["rows"] for c in r["cells"])
+
+
 # --- BM-006: one run per metric within a question ---------------------------------------------------------------------------------------------
 
 
@@ -960,7 +1039,7 @@ def test_bm019_no_reader_text_of_the_document_carries_a_backlog_id_a_computation
 def test_bm019_the_pointer_a_text_lost_is_the_structured_field_of_the_entry(doc):
     assert all("backlog" in item for item in doc["left_out"])
     pointers = {item["ladder_id"]: item["backlog"] for item in doc["left_out"]}
-    assert pointers["M-11"] == "BL-119 (K-9)" and pointers["M-31"] == "BL-119 (K-10)" and pointers["M-36"] is None and pointers["M-37"] is None
+    assert pointers["M-11"] == "BL-119 (K-9)" and "M-31" not in pointers and pointers["M-36"] is None and pointers["M-37"] is None
     q4 = next(q for q in doc["questions"] if q["id"] == "Q4")
     assert q4["absent"][0]["backlog"] == "BL-119 (K-4)"
     assert next(q for q in doc["questions"] if q["id"] == "Q2")["absent"][0]["backlog"] is None  # the e-backtest is run by C11 since M-39
