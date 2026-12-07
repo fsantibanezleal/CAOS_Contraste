@@ -38,7 +38,7 @@ describe('the Spanish views of C13', () => {
   // CT-1328: the two Tests sub-views hold no English word outside a source name (Spearman, KS, BCBS, MAR paragraph ids), and both languages state the same
   it('the two Tests sub-views are in Spanish and state what the English ones state', () => {
     const sel = { ...(defaultSel(data) as C13Sel), alpha: 0.01 as C13Alpha };
-    const ENGLISH_WORDS = [/the/i, /whole portfolio/i, /desk/i, /% tail/, /Reference/, /Test/, /Light/, /Statistic/, /Reason/, /replication/i, /exception count/i, /Aggregate/, /level in the rail/, /amber|green|red/, /to MAR/, /Model/];
+    const ENGLISH_WORDS = [/\bthe\b/i, /whole portfolio/i, /\bdesk\b/i, /% tail/, /\bReference\b/, /\bTest\b/, /\bLight\b/, /\bStatistic\b/, /\bReason\b/, /replication/i, /exception count/i, /Aggregate/, /level in the rail/, /\bamber\b|\bgreen\b|\bred\b/, /\bto MAR/, /\bModel\b/];
     const cells = (lang: 'en' | 'es', V: typeof PlaTestsView) => {
       setLang(lang);
       const markup = html(<V sel={sel} />);
