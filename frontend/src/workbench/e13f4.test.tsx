@@ -112,6 +112,27 @@ describe('E13-F4 item 3: the sources table of the C04 Context scrolls inside its
     });
   }
 
+  for (const lang of LANGS) {
+    it(`${lang}: at a phone the licence, its class and the attribution sit under the source (a table of three columns was cut at the card edge), and their columns are for wider screens`, () => {
+      const m = render(<C04ContextView sel={makeC04Sel(data)} />, lang);
+      const table = /<table class="caos-table" data-sources=[^>]*>([\s\S]*?)<\/table>/.exec(m)?.[1] ?? '';
+      const head = table.slice(0, table.indexOf('</thead>'));
+      expect([...head.matchAll(/<th class="caos-col-text ct-wide-only ct-repeated">/g)].length, 'the licence and attribution headers').toBe(2);
+      const rows = table.slice(table.indexOf('<tbody>')).split('<tr ').slice(1);
+      expect(rows.length).toBeGreaterThan(manifest.sources.length);
+      for (const r of rows) {
+        const cells = r.split('</td>');
+        for (const kind of ['licence', 'attribution']) {
+          const under = new RegExp(`<span class="ct-narrow-only" data-repeats="${kind}"[^>]*>([\\s\\S]*?)</span>(?=<span|</td>|$)`).exec(cells[0])?.[1];
+          const own = cells.find((c) => c.includes(`data-column="${kind}"`)) ?? '';
+          const column = own.slice(own.indexOf('>', own.indexOf(`data-column="${kind}"`)) + 1);
+          expect(under, `${kind}: no copy under the source`).toBeDefined();
+          expect(under!.replace(/<[^>]*>/g, ''), kind).toBe(column.replace(/<[^>]*>/g, ''));
+        }
+      }
+    });
+  }
+
   it('the box rule: a plain box whose child is a caos table scrolls sideways and fades its edge under 900 px', () => {
     const rule = /@media\s*\(max-width:\s*900px\)\s*\{\s*:is\(div,\s*section\):has\(>\s*table\.caos-table\):not\(\.caos-plot-body\)\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
     expect(rule).toMatch(/overflow-x:\s*auto/);
