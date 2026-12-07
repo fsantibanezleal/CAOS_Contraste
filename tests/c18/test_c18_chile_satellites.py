@@ -8,11 +8,9 @@ import copy
 import json
 import math
 import os
-import zipfile
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 import pytest
 from c18_support import C18, ROOT, data_root, semantics
 

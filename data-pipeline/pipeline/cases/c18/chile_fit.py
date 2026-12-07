@@ -13,7 +13,7 @@ on the macro regressors and the dummies of the system equation; its intervals ar
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 import numpy as np

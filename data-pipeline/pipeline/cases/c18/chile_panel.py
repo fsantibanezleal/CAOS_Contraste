@@ -7,7 +7,6 @@ quarter-end), money in CLP millions.
 """
 from __future__ import annotations
 
-import datetime as dt
 import math
 import zipfile
 from dataclasses import dataclass, field

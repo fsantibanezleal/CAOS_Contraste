@@ -39,7 +39,6 @@ from . import aggregation as agg
 from . import anchors as anc
 from . import capital as cap
 from . import chile_document as chile
-from . import chile_fetch
 from . import chile_fit
 from . import chile_panel
 from . import chile_params as CP

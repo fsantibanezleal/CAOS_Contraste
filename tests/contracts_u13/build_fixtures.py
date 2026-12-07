@@ -1067,8 +1067,9 @@ def chile_doc() -> dict:
         }
 
     eqs = [equation(v, pt, {"prov": 5, "wo": 6, "loans": 7}[v], pt == "consumer" and v == "prov") for v in ("prov", "wo", "loans") for pt in ports]
-    traj = lambda f: {"net_provisions_rate": [0.25] * 8, "write_off_rate": [0.125] * 8, "loan_growth": [0.5] * 8, "loans_clp_m": [1000.0 * f] * 8,
-                      "provisions_stock_clp_m": [50.0 * f] * 8, "provisions_expense_clp_m": [10.0 * f] * 8, "cumulative_expense_clp_m": 80.0 * f}
+    def traj(f):
+        return {"net_provisions_rate": [0.25] * 8, "write_off_rate": [0.125] * 8, "loan_growth": [0.5] * 8, "loans_clp_m": [1000.0 * f] * 8,
+                "provisions_stock_clp_m": [50.0 * f] * 8, "provisions_expense_clp_m": [10.0 * f] * 8, "cumulative_expense_clp_m": 80.0 * f}
     pf = []
     for k, pt in enumerate(ports):
         f = k + 1.0
