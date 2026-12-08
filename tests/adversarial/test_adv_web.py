@@ -193,6 +193,12 @@ def test_wb023_a_bar_card_without_the_bar_floor_is_found(repo: Path) -> None:
                "declares the bar floor and the compact least height")
 
 
+def test_wb024_an_applicant_rail_that_reads_another_cases_sample_is_found(repo: Path) -> None:
+    refute_web(repo, "src/workbench/applicant-sample.test.ts",
+               lambda r: edit(r, "frontend/src/workbench/Workbench.tsx", "  if (data?.manifest.case_id !== 'C01') return null;\n", ""),
+               "gives none")
+
+
 def test_ct524_a_pc_hazard_view_that_is_not_three_sub_views_is_found(repo: Path) -> None:
     refute_web(repo, "src/workbench/c06/pch.test.tsx",
                lambda r: edit(r, "frontend/src/workbench/c06/instrument.tsx",

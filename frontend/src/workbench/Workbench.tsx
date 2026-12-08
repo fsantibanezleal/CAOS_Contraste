@@ -128,9 +128,17 @@ function ApplicantReadout({ sel }: { sel: Selection | null }) {
  */
 export const DENSE_RAIL = new Set(['C01', 'C04', 'C05', 'C07', 'C10', 'C16', 'C18', 'C20', 'C22']);
 
+/** The scored holdout sample of the open variant (C01's applicants), or null: another case's document may carry a `sample` of its own
+ * (C18's Chilean satellites holds the banks of its panel there), which the applicant rail must never read (WB-024). */
+export function applicantSample(data: CaseData | null) {
+  if (data?.manifest.case_id !== 'C01') return null;
+  const sample = data.variant.outputs.sample;
+  return sample && Array.isArray(sample.ids) ? sample : null;
+}
+
 /** The live scores of the chosen applicant, from the committed points table and EBM export alone. */
 export function liveScores(sel: Selection | null) {
-  const sample = sel?.data.variant.outputs.sample;
+  const sample = applicantSample(sel?.data ?? null);
   if (!sel || !sample) return null;
   const sc = sel.data.models.model.find((m) => m.id === CHAMPION)?.details as ScorecardDetails | undefined;
   const ebm = (sel.data.models.model.find((m) => m.id === 'P3-ebm')?.details as { export: EbmExport } | undefined)?.export;
@@ -233,7 +241,7 @@ export function Workbench() {
     : [];
   const activeVariant = data?.variant.variant_id ?? '';
   const moved = alphas.amber !== COMMITTED.amber || alphas.red !== COMMITTED.red;
-  const sample = data?.variant.outputs.sample ?? null;
+  const sample = applicantSample(data);
 
   const rail: RailSection[] = [
     {
