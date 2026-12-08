@@ -768,6 +768,30 @@
   ],
   "engine-governance-api": [
    "14-validating-the-validator/07-from-test-results-to-risk-classes-deadlines-opinions-and-appetite.ipynb"
+  ],
+  "c14-outputs-planted": [
+   "09-irrbb/05-the-irrbb-validation-tests.ipynb"
+  ],
+  "c18-outputs-chile": [
+   "12-capital-and-stress/04-macro-paths-satellites-and-skewed-t.ipynb",
+   "12-capital-and-stress/09-the-minnesota-bayesian-var-beside-the-var-and-the-ols-satellite.ipynb"
+  ],
+  "c20-outputs-corrections": [
+   "13-ml-and-ai-risk/02-robustness-resilience-and-overfitting.ipynb"
+  ],
+  "c21-outputs-situation": [
+   "13-ml-and-ai-risk/07-conditional-disparity-replication-and-situation-testing.ipynb"
+  ],
+  "engine-harness-api": [
+   "03-ratings-and-calibration/10-the-default-definition-withdrawals-and-thin-grades.ipynb",
+   "07-market-risk/06-frtb-desk-eligibility-pla-and-desk-backtest.ipynb"
+  ],
+  "engine-pd-validation-api": [
+   "01-getting-started/02-a-first-testresult-on-a-real-slice.ipynb",
+   "01-getting-started/04-a-battery-on-your-own-scored-sample.ipynb"
+  ],
+  "engine-transitions-api": [
+   "03-ratings-and-calibration/08-transition-estimators.ipynb"
   ]
  },
  "stages": {
