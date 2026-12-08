@@ -799,6 +799,7 @@ MODULES = {
     "euler": ["es_contributions", "var_contributions_kernel", "asrf_var_contributions", "hhi", "effective_names"],
     "asrf_fit": ["AsrfFit", "log_likelihood", "fit_ml", "fit_moments", "profile_likelihood", "profile_interval",
                  "bootstrap_interval", "implied_factors"],
+    "panel_fit": ["PanelFitError", "PanelFit", "fit_panel_asrf", "PanelMoments", "fit_panel_moments"],
     "validation.portfolio": ["tail_backtest", "mc_convergence", "euler_additivity", "crp_recursion_vs_mc",
                              "correlation_size_power"],
 }

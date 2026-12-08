@@ -38,7 +38,9 @@ ROWS = ROOT / "docs" / "contracts" / "rows" / "U10.md"
 
 C14, C15 = "c14/variant-valuation-date", "c15/variant-annex1-variant"
 C14M, C15M = "c14/models", "c15/models"
-SCHEMA_REFS = [C14, C14M, C15, C15M]
+# 1.03.000 added the planted-histories variant of C14 (outputs.kind planted-histories); its document is checked by its own kind in semantics.py
+C14P = "c14/variant-planted-histories"
+SCHEMA_REFS = [C14, C14M, C14P, C15, C15M]
 FILES = {
     "c14-2021-q4": (C14, FIXTURES / "c14" / "variant-valuation-date-2021-q4-fixture.json"),
     "c14-2022-q4": (C14, FIXTURES / "c14" / "variant-valuation-date-2022-q4-fixture.json"),
@@ -48,7 +50,7 @@ FILES = {
     "c15-cpi-surprise": (C15, FIXTURES / "c15" / "variant-annex1-variant-cpi-surprise-fixture.json"),
     "c15-models": (C15M, FIXTURES / "c15" / "models-fixture.json"),
 }
-KINDS = {C14: "valuation-date", C15: "annex1-variant"}
+KINDS = {C14: "valuation-date", C14P: "planted-histories", C15: "annex1-variant"}
 ROW_IDS = ["c14-outputs", "c14-models", "c15-outputs", "c15-models", "engine-irrbb-api"]
 
 
@@ -154,9 +156,10 @@ def test_every_u10_schema_is_case_folder_conformant_and_case_prefixed() -> None:
 def test_a_def_two_files_of_one_case_share_has_one_definition() -> None:
     for case in ("c14", "c15"):
         a = cs.load_json(SCHEMAS / case / "models.schema.json")["$defs"]
-        b = cs.load_json(next((SCHEMAS / case).glob("variant-*.schema.json")))["$defs"]
-        for name in set(a) & set(b):
-            assert a[name] == b[name], f"{case}: {name} differs between the models and the variant schema"
+        for variant in sorted((SCHEMAS / case).glob("variant-*.schema.json")):
+            b = cs.load_json(variant)["$defs"]
+            for name in set(a) & set(b):
+                assert a[name] == b[name], f"{case}: {name} differs between the models and {variant.name}"
 
 
 def test_every_u10_variant_schema_declares_its_outputs_kind() -> None:
@@ -1324,3 +1327,57 @@ def test_amend_the_engine_contract_is_version_1_1_0_and_its_row_says_so() -> Non
     assert engine_pages.catalog_version("engine-irrbb-api").startswith("1.")
     history = (ROOT / "docs" / "contracts" / "catalog.md").read_text(encoding="utf-8").split("## History", 1)[1]
     assert any(ln.startswith("| engine-irrbb-api | 1.1.0 |") for ln in history.splitlines())
+
+
+# --- the planted-histories document (C14, 1.03.000): checked by its own kind -----------------------------------------------
+
+PLANTED_PATH = ROOT / "data" / "derived" / "C14" / "planted-histories.json"
+
+
+def _planted_plants() -> list[tuple[str, Callable[[dict], None]]]:
+    def cell(d: dict, i: int = 0) -> dict:
+        return d["outputs"]["cells"][i]
+
+    return [
+        ("a rate that is not k over n", lambda d: cell(d)["rates"]["null"]["engine"].update({"k": cell(d)["rates"]["null"]["engine"]["k"] + 1})),
+        ("a rate above its upper limit", lambda d: cell(d)["rates"]["alt"]["fisher"].update({"hi": 0.0})),
+        ("a negative block standard deviation", lambda d: cell(d)["rates"]["null"]["welch"].update({"block_sd": -0.1})),
+        ("an AUC outside its limits", lambda d: cell(d)["auc"]["engine"].update({"lo": 0.99, "hi": 0.999})),
+        ("a rule missing from a cell", lambda d: cell(d)["rates"]["null"].pop("shift")),
+        ("a rule of a cell that the rules do not state", lambda d: cell(d)["rates"]["alt"].update({"ghost": dict(cell(d)["rates"]["alt"]["engine"])})),
+        ("a cell with another n per arm", lambda d: cell(d, 3).update({"n_per_arm": 3999})),
+        ("a cell with another number of blocks", lambda d: cell(d, 3).update({"blocks": 4})),
+        ("a design whose arm is not the blocks times their histories", lambda d: d["outputs"]["design"].update({"histories_per_arm": 4001})),
+        ("a cell whose change rate is not in the design", lambda d: cell(d, 2).update({"lam": 0.07})),
+        ("a cell whose prevalence is not in the design", lambda d: cell(d, 2).update({"prevalence": 0.4})),
+        ("a cell whose planted probability is not in the design", lambda d: cell(d, 2).update({"pi_m": 0.6})),
+        ("a cell number out of order", lambda d: cell(d, 4).update({"cell": 7})),
+        ("a cell dropped", lambda d: d["outputs"]["cells"].pop()),
+        ("a mean number of breach dates above the quarters", lambda d: cell(d).update({"mean_breach_dates": 13.0})),
+        ("two rules with one id", lambda d: d["outputs"]["rules"][1].update({"id": "engine"})),
+        ("a variant id that is not the kind", lambda d: d.update({"variant_id": "planted-history"})),
+    ]
+
+
+PLANTED = _planted_plants()
+
+
+def test_the_checker_checks_the_planted_histories_document_by_its_kind_and_does_not_skip_it() -> None:
+    doc = cs.load_json(PLANTED_PATH)
+    assert doc["outputs"]["kind"] == "planted-histories" and sm.check_document(doc) == []
+    assert callable(sm.check_planted_histories) and sm.check_planted_histories(doc) == []
+    other = cs.load_json(PLANTED_PATH)
+    other["outputs"]["cells"][0]["rates"]["null"]["engine"]["k"] += 1
+    assert sm.check_document(other) != [], "a planted defect passes the dispatch: the document is skipped"
+
+
+@pytest.mark.parametrize("name,mutate", PLANTED, ids=[n for n, _ in PLANTED])
+def test_a_planted_defect_of_the_planted_histories_document_is_refused_by_the_checker(name: str, mutate: Callable[[dict], None]) -> None:
+    doc = cs.load_json(PLANTED_PATH)
+    assert sm.check_document(doc) == []
+    mutate(doc)
+    try:
+        found = sm.check_document(doc)
+    except (KeyError, IndexError, TypeError, ZeroDivisionError, StopIteration, ValueError):
+        found = ["crash"]
+    assert found != [], f"planted defect '{name}' passes the checker"

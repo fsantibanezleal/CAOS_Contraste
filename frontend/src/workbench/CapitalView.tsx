@@ -99,7 +99,9 @@ export function CapitalView({ sel }: { sel: Selection | null }) {
   const lgdText = { en: formatNumber(sel.lgd, 'en', { percent: true, decimals: 0 }), es: formatNumber(sel.lgd, 'es', { percent: true, decimals: 0 }) };
   const approvalText = { en: formatNumber(sel.approval, 'en', { percent: true, decimals: 0 }), es: formatNumber(sel.approval, 'es', { percent: true, decimals: 0 }) };
   const klass = CLASS[irb.asset_class] ?? { en: irb.asset_class, es: irb.asset_class };
-  // the numbers at their own height across the instrument, the curve filling the rest (as the Decision view)
+  // the numbers at their own height across the instrument, the curve filling the rest (as the Decision view). The exact sentence sits under
+  // the table it checks, in its column, not in the verdict's: a table beside a column of sentences twice its height drew on 27 percent of
+  // the card in Spanish with a wide font (G6, release 1.03.001)
   return (
     <>
       <PlotCard
@@ -132,17 +134,6 @@ export function CapitalView({ sel }: { sel: Selection | null }) {
                 ))}
               </tbody>
             </table>
-          </div>
-          <div className="ct-share-2 ct-stack-natural">
-            <Verdict
-              compact
-              title={{ en: 'What the model choice costs', es: 'Lo que cuesta la elección del modelo' }}
-              tone="accent"
-              verdict={{
-                en: diff === null ? 'Not available at this approval rate.' : `${names[1].en}: ${formatNumber(Math.abs(diff), 'en', { percent: true, decimals: 1 })} ${diff >= 0 ? 'more' : 'less'} Basel III capital than ${names[0].en}.`,
-                es: diff === null ? 'No disponible con esta tasa de aprobación.' : `${names[1].es}: un ${formatNumber(Math.abs(diff), 'es', { percent: true, decimals: 1 })} ${diff >= 0 ? 'más' : 'menos'} de capital de Basilea III que ${names[0].es}.`,
-              }}
-            />
             {exactA !== null && exactB !== null && exactAt !== null && (
               <p className="ct-note" data-exact="pipeline">
                 {pick(
@@ -154,6 +145,17 @@ export function CapitalView({ sel }: { sel: Selection | null }) {
                 )}
               </p>
             )}
+          </div>
+          <div className="ct-share-2 ct-stack-natural">
+            <Verdict
+              compact
+              title={{ en: 'What the model choice costs', es: 'Lo que cuesta la elección del modelo' }}
+              tone="accent"
+              verdict={{
+                en: diff === null ? 'Not available at this approval rate.' : `${names[1].en}: ${formatNumber(Math.abs(diff), 'en', { percent: true, decimals: 1 })} ${diff >= 0 ? 'more' : 'less'} Basel III capital than ${names[0].en}.`,
+                es: diff === null ? 'No disponible con esta tasa de aprobación.' : `${names[1].es}: un ${formatNumber(Math.abs(diff), 'es', { percent: true, decimals: 1 })} ${diff >= 0 ? 'más' : 'menos'} de capital de Basilea III que ${names[0].es}.`,
+              }}
+            />
             {binding.map((r) => {
               const f = floors[r];
               const floor = f.floor as number;

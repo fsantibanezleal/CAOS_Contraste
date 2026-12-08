@@ -12,7 +12,7 @@ import { provenanceOf } from '../model';
 import { RailSelect } from '../c06/RailSelect';
 import { C11ContextView, C11FindingsView, C11VariantsView, LevelReadout, ModelReadout, TestReadout } from './C11Common';
 import { EsBacktestView, TestsView } from './BacktestViews';
-import { EBacktestView } from './EBacktestViews';
+import { EBacktestView, type Measure } from './EBacktestViews';
 import { ChampionView, DmView } from './ComparisonViews';
 import { ConformalVerdictView, ConformalView } from './ConformalViews';
 import { TimelineView, ZonesView } from './ExceedanceViews';
@@ -33,6 +33,8 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
   const [alpha, setAlpha] = useState<C11Alpha | null>(null);
   const [model, setModel] = useState<string | null>(null);
   const [test, setTest] = useState<string | null>(null);
+  // the e-backtest's forecast (VaR or ES) is a control of the workbench: it is in `controls`, so the views are keyed on it (G9)
+  const [measure, setMeasure] = useState<Measure>('var');
   const variantId = data?.variant.variant_id;
   // the story's exit opens the App on its window and model (`variant`, `model` in the query): the model is applied while that window
   // is the one shown and dropped as soon as the reader moves to another (ADR-0082 rule 3, the exit carries the step's state)
@@ -46,6 +48,7 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
     const s = seed.current!;
     setAlpha(null);
     setTest(null);
+    setMeasure('var');
     if (s.model && s.variant && variantId === s.variant) {
       s.applied = true;
       setModel(s.model);
@@ -120,7 +123,7 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
     [
       { id: 'traditional', label: { en: 'Coverage and independence', es: 'Cobertura e independencia' }, content: <TestsView sel={sel} /> },
       { id: 'es', label: { en: 'Expected shortfall', es: 'Pérdida esperada' }, content: <EsBacktestView sel={sel} /> },
-      { id: 'e-backtest', label: { en: 'E-backtests', es: 'Pruebas-e' }, content: <EBacktestView sel={sel} /> },
+      { id: 'e-backtest', label: { en: 'E-backtests', es: 'Pruebas-e' }, content: <EBacktestView sel={sel} measure={measure} onMeasure={setMeasure} /> },
     ],
     { en: 'Views of the back-tests', es: 'Vistas de las pruebas retrospectivas' },
     'c11-backtests',
@@ -146,7 +149,7 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
     ],
     compare: { label: { en: 'Variants', es: 'Variantes' }, lane: 'replay', provenance: prov, content: <C11VariantsView sel={sel} onPick={onPick} /> },
     context: { content: <C11ContextView sel={sel} /> },
-    controls: { level: sel.alpha, model: sel.model, test: sel.test },
+    controls: { level: sel.alpha, model: sel.model, test: sel.test, measure },
   };
 }
 

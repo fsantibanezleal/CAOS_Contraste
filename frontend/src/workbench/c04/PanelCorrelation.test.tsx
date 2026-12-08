@@ -108,7 +108,8 @@ describe('the Correlation view', () => {
       const es = html('es', <PanelCorrelationView sel={makeSel(d)} />);
       expect(en, id).toContain('not a default correlation');
       expect(es).toContain('no una correlación de incumplimiento');
-      expect(en).toContain('is never the correlation equation (3.4) takes');
+      // the equation number is a reference, marked so a Spanish page does not read it as a decimal (G11)
+      expect(en).toContain('is never the correlation equation (<span translate="no">3.4</span>) takes');
       expect(en.match(/data-grade=/g)?.length).toBe(7);
       // the asset correlation sits in its own paragraph, not in the grade table
       const table = en.slice(en.indexOf('<table'), en.indexOf('</table>'));

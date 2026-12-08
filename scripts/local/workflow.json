@@ -20,7 +20,8 @@
       "path": ".venv-pipeline",
       "requirements": [
         "requirements-precompute.txt",
-        "requirements-dev.txt"
+        "requirements-dev.txt",
+        "data-pipeline/requirements-ore.txt"
       ]
     },
     {

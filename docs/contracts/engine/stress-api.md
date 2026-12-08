@@ -1,4 +1,4 @@
-# Engine stress API contract: `engine-stress-api` 2.1.0
+# Engine stress API contract: `engine-stress-api` 2.2.0
 
 Owner: U13-S (unit sizing `plans/contraste/units/U13-sizing.md`, CAOS_MANAGE). Implemented by U13-E2 in `riskvalidation.stress` and
 `riskvalidation.validation.stress` (repository CAOS_RiskValidation, released with the one engine tag of batch 3, R1 of the sizing); called
@@ -19,7 +19,7 @@ supervisory replication test, and BL-081 revisits it. The engine computes; it st
 reverse stress and the P2G proxy are Contraste's, not regulatory text. Every constant and golden value is transcribed from the source on its
 line or computed from a formula stated on its line and labelled as computed; an item a source marks UNVERIFIED is marked UNVERIFIED here.
 
-Version history: 1.0.0, the first contract; 2.0.0 after the U13-E2 review and fix round (U13 decisions Z6 to Z9): `InternalTarget` carries `p2r` and the Annex 3 rows 7, 7.2 and 8 read it; `annex3_summary` refuses an RWA that differs from the plan's; the `not_evaluated` rows carry `model_id` and `segment`; the goldens of `satellite_backcast` and `bottom_up_vs_top_down` corrected to agree with their own light rules (a changed golden is breaking by this contract's rule); AT1 and T2 constant in every case of `capital_plan`. 2.1.0 (E1-c4, 2026-12-06) adds the sections of the Minnesota Bayesian vector autoregression the C18 stress rungs call, `scenario_models.bvar_posterior` and its record `BvarPosterior`, with signature, units, invariants with every refusal, a golden recomputed through the pinned engine (riskvalidation 1.5.1) and its equation with its source; no existing section changes.
+Version history: 1.0.0, the first contract; 2.0.0 after the U13-E2 review and fix round (U13 decisions Z6 to Z9): `InternalTarget` carries `p2r` and the Annex 3 rows 7, 7.2 and 8 read it; `annex3_summary` refuses an RWA that differs from the plan's; the `not_evaluated` rows carry `model_id` and `segment`; the goldens of `satellite_backcast` and `bottom_up_vs_top_down` corrected to agree with their own light rules (a changed golden is breaking by this contract's rule); AT1 and T2 constant in every case of `capital_plan`. 2.1.0 (E1-c4, 2026-12-06) adds the sections of the Minnesota Bayesian vector autoregression the C18 stress rungs call, `scenario_models.bvar_posterior` and its record `BvarPosterior`, with signature, units, invariants with every refusal, a golden recomputed through the pinned engine (riskvalidation 1.5.1) and its equation with its source; no existing section changes. 2.2.0 (1.03.001, 2026-12-08) adds the module `stress.panel_quantile` the C18 Chilean document calls: `fit_panel_quantile`, `panel_quantile_bootstrap`, `project_panel_quantiles` and their three records `PanelQuantileFit`, `PanelQuantileBootstrap` and `PanelQuantileProjection`, each with signature or fields, units, invariants with every refusal and a golden recomputed through the pinned engine (riskvalidation 1.5.1); no existing section changes.
 
 ## Conventions (all functions)
 
@@ -433,7 +433,7 @@ def plausibility(distance: float, df: int) -> float: ...
 
 ## Module `riskvalidation/stress/scenario_models.py`
 
-Rungs 2 and 3 of the macro stress ladder (05 H.2, l.388, l.390), optional extra `stress` (`statsmodels`): engine functions with their own acceptance tests that no C18 variant bakes (decision Q13). The Minnesota BVAR has its section since 2.1.0 (`bvar_posterior` and its record `BvarPosterior`, which the C18 stress rungs call); the panel quantile satellite is backlog item BL-078.
+Rungs 2 and 3 of the macro stress ladder (05 H.2, l.388, l.390), optional extra `stress` (`statsmodels`): engine functions with their own acceptance tests that no C18 variant bakes (decision Q13). The Minnesota BVAR has its section since 2.1.0 (`bvar_posterior` and its record `BvarPosterior`, which the C18 stress rungs call); the panel quantile satellite has its own module section since 2.2.0 (`stress.panel_quantile`, BL-078).
 
 ### `riskvalidation.stress.scenario_models.VarFit`
 
@@ -613,6 +613,124 @@ def fit_skewed_t_to_quantiles(quantiles: np.ndarray, taus: Sequence[float] = (0.
 - Golden: the quantiles of a standard Student t with `nu = 5` at the four taus are recovered with `alpha` within `1e-3` of 0 and `distance <= 1e-8`.
 - Invariants: `distance` is the minimum found over the starts; `ValueError` for decreasing quantiles.
 
+## Module `riskvalidation/stress/panel_quantile.py`
+
+The panel quantile satellite (BL-078, engine 1.5.1): a quantile regression with an individual location effect per entity (a bank), by Canay's two-step estimator or Koenker's penalized estimator, bootstrap intervals for the slopes and the projection of a quantile grid per entity and period under a scenario path (Covas, Rump and Zakrajsek 2014). The C18 Chilean document calls `fit_panel_quantile` (two-step), `panel_quantile_bootstrap` (entity scheme) and `project_panel_quantiles`. The engine states no analytic standard error, by decision (Besstremyannaya and Golovan 2019 find an $`O(1/T)`$ bias of the two-step slopes that does not fall with $`n`$; Chen and Huo 2021 find a first-step term missing from Canay's covariance): the only intervals are the bootstrap's, always labelled conjecture-based and heuristic in a wide panel.
+
+### `riskvalidation.stress.panel_quantile.PanelQuantileFit`
+
+```python
+@dataclass(frozen=True, eq=False)
+class PanelQuantileFit:
+    taus: np.ndarray             # (q,) ascending
+    coef: np.ndarray             # (q, p) the slopes beta(tau)
+    alpha: np.ndarray            # (n,) the entity effects, in the order of entities
+    entities: np.ndarray         # (n,) the entity labels
+    method: str
+    n: int
+    T: float
+    n_obs: int
+    converged: bool
+    n_over_t: float
+    n2_over_t: float
+    wide_panel: bool
+    gamma: np.ndarray | None     # (p,) the within slopes of step 1
+    lam: float | None
+    weights: np.ndarray | None   # (q,)
+```
+
+- Units: `taus` dimensionless in (0, 1); `coef` and `alpha` in the units of `y` per unit of the covariate (the slopes) and in the units of `y` (the effects); `n` entities, `T` the mean periods per entity (`n_obs / n`), `n_obs` rows; `n_over_t = n / T`, `n2_over_t = n^2 / T`.
+- Invariants: frozen, compares by identity (`eq=False`, it holds arrays); there is no standard error field; `converged` is True when every linear program solved to optimality and every coefficient is finite; `wide_panel` is True at `n / T` of 1 or more, the regime in which the two-step theory (`n / T^s` tending to 0) is doubtful; `gamma` is NaN on a column with no within variation (the constant) and None for the penalized method; `lam` and `weights` are None for the two-step method. For the two-step method the effects are centred to a zero mean over the entities.
+- Check: constructed only by `fit_panel_quantile`.
+
+### `riskvalidation.stress.panel_quantile.fit_panel_quantile`
+
+```python
+def fit_panel_quantile(y: np.ndarray, x: np.ndarray, entity: np.ndarray, taus: Sequence[float], method: str = "two_step", lam: float = 1.0,
+                       weights: Sequence[float] | None = None) -> PanelQuantileFit: ...
+```
+
+- Units: `y` (N,) and `x` (N, p) finite, a constant column allowed (not with `method="penalized"` and `lam = 0`, the effects absorb it); `entity` (N,) the entity label of each row; `taus` the quantiles, each in (0, 1) and distinct, sorted ascending in the fit; `method` `"two_step"` (Canay 2011) or `"penalized"` (Koenker 2004, equation (2.4)); `lam` the penalty on the sum of the absolute effects, finite and 0 or more (Covas et al. use 1); `weights` (q,) positive quantile weights of the penalized method, 1 / q each by default. Returns a `PanelQuantileFit`. No random number is drawn.
+- Invariants: `ValueError` `taus must be a non-empty vector with each tau in (0, 1), got [...]` and `taus must be distinct`; `y (N,), x (N, p) and entity (N,) must agree, got (..), (..) and (..)`; `y or x contains non-finite values`; `N = <N> observations are not above the <p> regressors`; `x does not have full column rank`; `method must be one of ('two_step', 'penalized'), got '<method>'`; `lam must be a finite number of 0 or more, got <lam>`; `weights must be <q> positive numbers, one per tau, got [...]`; `the two-step estimator needs at least 2 periods for every entity`. The input is never mutated; the same inputs give the same fit.
+- Golden (computed): `default_rng(11)`, 6 entities of 12 periods, `x` a constant and `x1` standard normal, entity effects `linspace(-0.5, 0.5, 6)`, `y = alpha_i + 0.8 x1 + 0.3 u` with `u` standard normal drawn after `x1`, `taus = (0.25, 0.5, 0.75)`, `two_step`: `n = 6`, `T = 12.000000`, `n_obs = 72`, `n_over_t = 0.500000`, `n2_over_t = 3.000000`, `wide_panel` False, `converged` True, the effects sum to `0.000000`, `alpha[0] = -0.448630`, `gamma[1] = 0.775890` with `gamma[0]` NaN, and the slope on `x1` is `0.788748` at tau 0.25, `0.760382` at 0.5 and `0.744502` at 0.75.
+
+Mathematics. The model is $`Q_{Y_{it}}(\tau\mid x_{it})=\alpha_i+x_{it}^{\top}\beta(\tau)`$ with the entity effect a pure location shift common to every quantile (Koenker 2004, equation (2.2); Canay 2011, equation (2.3)). The two-step estimator takes the within slopes, then the effects, then one pooled quantile regression per quantile (Canay 2011, equations (4.1) and (4.2)); the penalized estimator solves one linear program over all quantiles (Koenker 2004, equation (2.4)):
+
+```math
+\hat\gamma=\arg\min_\gamma\sum_{i,t}\bigl(Y_{it}-\bar Y_i-(x_{it}-\bar x_i)^{\top}\gamma\bigr)^2,\qquad
+\hat\alpha_i=\bar Y_i-\bar x_i^{\top}\hat\gamma,\qquad
+\hat\beta(\tau)=\arg\min_\beta\sum_{i,t}\rho_\tau\bigl(Y_{it}-\hat\alpha_i-x_{it}^{\top}\beta\bigr)
+```
+
+```math
+\min_{\alpha,\beta}\;\sum_{k=1}^{q}w_k\sum_{i,t}\rho_{\tau_k}\bigl(Y_{it}-\alpha_i-x_{it}^{\top}\beta(\tau_k)\bigr)+\lambda\sum_{i=1}^{n}|\alpha_i|,\qquad
+\rho_\tau(u)=u\,(\tau-\mathbb 1\{u\lt 0\})
+```
+
+Mapping to the signature: $`Y_{it}`$ is `y`, $`x_{it}`$ is a row of `x`, $`i`$ is the label in `entity`, $`\tau_k`$ is `taus`, $`w_k`$ is `weights`, $`\lambda`$ is `lam`, $`\hat\beta(\tau)`$ is `coef`, $`\hat\alpha_i`$ is `alpha` and $`\hat\gamma`$ is `gamma`. A column of $`x`$ with no within variation has no within estimate: it is left out of step 1 and kept in step 2.
+
+### `riskvalidation.stress.panel_quantile.PanelQuantileBootstrap`
+
+```python
+@dataclass(frozen=True, eq=False)
+class PanelQuantileBootstrap:
+    taus: np.ndarray                  # (q,)
+    scheme: str
+    n_boot: int
+    mean_block: float
+    level: float
+    seed: int
+    coef_draws: np.ndarray            # (B, q, p)
+    alpha_draws: np.ndarray | None    # (B, n)
+    lower: np.ndarray                 # (q, p)
+    upper: np.ndarray                 # (q, p)
+    heuristic: bool
+    label: str
+```
+
+- Units: `coef_draws` the slopes of each replicate in the units of `coef`; `lower` and `upper` the percentile limits of the slopes at `level`; `mean_block` in periods; `seed` the integer that started the generator.
+- Invariants: frozen, compares by identity; `alpha_draws` is None for the entity scheme (a replicate holds other entities) and (B, n) for the stationary scheme; `heuristic` is True in a wide panel (`n / T` of 1 or more); `label` states that the interval is conjecture-based (the validity of the bootstrap for the panel quantile estimators is not proved) and, when `heuristic`, that the panel is wide.
+- Check: constructed only by `panel_quantile_bootstrap`.
+
+### `riskvalidation.stress.panel_quantile.panel_quantile_bootstrap`
+
+```python
+def panel_quantile_bootstrap(y: np.ndarray, x: np.ndarray, entity: np.ndarray, taus: Sequence[float], method: str = "two_step", lam: float = 1.0,
+                             weights: Sequence[float] | None = None, scheme: str = "entity", n_boot: int = 200, mean_block: float = 4.0, seed: int = 0,
+                             level: float = 0.95, time: np.ndarray | None = None) -> PanelQuantileBootstrap: ...
+```
+
+- Units: `y`, `x`, `entity`, `taus`, `method`, `lam` and `weights` as in `fit_panel_quantile`; `scheme` `"entity"` (whole entities resampled with replacement, Canay 2011, appendix B.5 and B.6) or `"stationary"` (the periods resampled with the stationary bootstrap of Politis and Romano 1994, geometric blocks of mean `mean_block` periods, every entity's row kept at a resampled period; it needs a balanced panel); `n_boot` the number of replicates, a positive integer (Covas et al. use 5,000); `mean_block` finite and 1 or more (Covas et al. use 4); `seed` an integer; `level` the coverage in (0, 1); `time` (N,) the period of each row for the stationary scheme (the order of the rows within an entity by default). Returns a `PanelQuantileBootstrap`.
+- Invariants: randomness is `numpy.random.Generator(numpy.random.PCG64(seed))` and the same inputs and seed give the same replicates; `ValueError` for every refusal of `fit_panel_quantile` (the same texts) and `scheme must be one of ('entity', 'stationary'), got '<scheme>'`, `n_boot must be a positive integer, got <n_boot>`, `mean_block must be a number of 1 or more, got <mean_block>`, `level must lie in (0, 1), got <level>`, `the two-step estimator needs at least 2 periods for every entity`, `time must have one period per row`, `the stationary bootstrap needs a balanced panel (the same periods for every entity)`; `lower` and `upper` are the `(1 - level) / 2` and `1 - (1 - level) / 2` percentiles of the replicates' slopes (`nanquantile`). The entity-scheme intervals carry no theory of validity; the label says so.
+- Golden (computed): the panel of `fit_panel_quantile`, `taus = (0.25, 0.5, 0.75)`, `scheme = "entity"`, `n_boot = 20`, `seed = 3`: `coef_draws` has shape `(20, 3, 2)`, `alpha_draws` is None, `heuristic` is False, the limits of the slope on `x1` at tau 0.5 are `lower = 0.639488` and `upper = 0.842949`, and `label` reads `95% percentile entity bootstrap interval, conjecture-based (the bootstrap's validity for the panel quantile estimators is not proved)`.
+
+### `riskvalidation.stress.panel_quantile.PanelQuantileProjection`
+
+```python
+@dataclass(frozen=True, eq=False)
+class PanelQuantileProjection:
+    taus: np.ndarray             # (q,)
+    quantiles: np.ndarray        # (n, H, q)
+    crossings: int
+    lower: np.ndarray | None     # (n, H, q)
+    upper: np.ndarray | None     # (n, H, q)
+    label: str | None
+```
+
+- Units: `quantiles`, `lower` and `upper` in the units of `y`, per entity (the order of `fit.entities`), projected period and quantile; `crossings` a count of (entity, period) cells.
+- Invariants: frozen, compares by identity; `quantiles` is ascending in tau along its last axis (rearranged by sorting); `crossings` counts the cells whose quantiles crossed before the rearrangement; `lower`, `upper` and `label` are None without a bootstrap, and with one they are the percentile limits of the rearranged grids of the replicates and the bootstrap's label.
+- Check: constructed only by `project_panel_quantiles`.
+
+### `riskvalidation.stress.panel_quantile.project_panel_quantiles`
+
+```python
+def project_panel_quantiles(fit: PanelQuantileFit, x_future: np.ndarray, bootstrap: PanelQuantileBootstrap | None = None) -> PanelQuantileProjection: ...
+```
+
+- Units: `x_future` (H, p) the same covariates for every entity (a scenario path) or (n, H, p) per entity, with `p` the fit's covariate count; `bootstrap` a `PanelQuantileBootstrap` of the same fit, or None. Returns the quantile grid $`\alpha_i+x_{it}^{\top}\beta(\tau_k)`$ per entity, period and quantile, rearranged by sorting along tau when quantiles cross (Chernozhukov, Fernandez-Val and Galichon 2010; Covas et al. 2014).
+- Invariants: `ValueError` `x_future must have <p> columns (the fit's covariates) as (H, <p>) or (n, H, <p>), got shape (..)`, `x_future must hold one path per entity (<n>), got <m>`, `x_future contains non-finite values`, and `bootstrap does not belong to this fit (taus or coefficient shape differ)`; with a bootstrap the entity effects of the fit are used for the entity scheme and the replicate's own for the stationary scheme; there is no analytic interval.
+- Golden (computed): the fit and the bootstrap of the goldens above, `x_future = [[1, 0], [1, 1]]` (two periods): `quantiles` has shape `(6, 2, 3)`; for the first entity and period the grid is `-0.631767`, `-0.400620`, `-0.234950` at taus 0.25, 0.5 and 0.75, `crossings = 0`, and the limits at tau 0.5 are `-0.530204` and `-0.268422`.
+
 ## Module `riskvalidation/validation/stress.py`
 
 The tests of H.7 (05 l.422), each a `TestResult` with `reference`, `h0` and a policy version. The supervisory replication test of the sizing is void with decision E1.
@@ -714,5 +832,6 @@ def reverse_solution_check(loss_at_x: float, threshold: float, distance: float, 
 | `outputs.headline_cet1`, `capital_plan`, `internal_capital_target`, `p2g_proxy`, `annex3` | `capital.cet1_path_loss_only`, `ppnr_row`, `capital_plan`, `internal_capital_target`, `chilean_cet1_stack`, `p2g_proxy`, `annex3_summary`, `eba_static_balance_sheet` |
 | `outputs.backcast` | `validation.stress.satellite_backcast` |
 | the Minnesota BVAR rung of the C18 stress rungs (2.1.0) | `scenario_models.bvar_posterior` (its `BvarPosterior.var_fit()` feeds `scenario_models.var_conditional_forecast`) |
+| the Chilean panel quantile satellite, `outputs.panel_quantile` of the C18 Chilean document (2.2.0) | `panel_quantile.fit_panel_quantile`, `panel_quantile.panel_quantile_bootstrap`, `panel_quantile.project_panel_quantiles` and their records `PanelQuantileFit`, `PanelQuantileBootstrap`, `PanelQuantileProjection` |
 | the reverse variant | `reverse.reverse_stress_linear`, `reverse.reverse_stress`, `reverse.plausibility`, `validation.stress.reverse_solution_check` |
 | `tests` | the six functions of `riskvalidation/validation/stress.py` |

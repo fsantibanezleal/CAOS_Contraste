@@ -1188,7 +1188,9 @@ const pctFormat = { percent: true, digits: 3 } as const;
 const PP: BiText = { en: 'pp', es: 'pp' };
 /** A difference of two probabilities in percentage points. */
 const pp = (x: number | null | undefined): number | null => (finite(x) ? x * 100 : null);
-const ppItem = (label: BiText, value: number | null, hint?: BiText): ReadoutItem => ({ label, value, unit: PP, format: { digits: 3 }, hint });
+// a value that is not available carries no unit: "not available pp" wrapped the row of the narrow rail onto a second line (release
+// 1.03.001: the Spanish interval section of a grade with no estimate scrolled the rail)
+const ppItem = (label: BiText, value: number | null, hint?: BiText): ReadoutItem => ({ label, value, ...(value === null ? { unitless: true } : { unit: PP }), format: { digits: 3 }, hint });
 const ppText = (x: number | null | undefined) => both((l) => `${formatNumber(pp(x), l, { digits: 3 })}\u00a0pp`);
 
 /** The definition as the rail's chip names it. */
@@ -1607,14 +1609,17 @@ export function IntervalReadout({ sel }: { sel: C04Sel | null }) {
       }
     : { en: 'The definition gives this grade no counts.', es: 'La definición no da conteos a este grado.' };
   const width = (x: number | undefined) => (finite(x) ? x * 100 : null);
+  // a grade with no interval at this position (no counts, or no estimate of its correlation) has four rows that each say "not available": one
+  // row says it once, and the rail keeps the room (release 1.03.001: the Spanish rail of a grade with no estimate scrolled)
+  const none = ![r?.nEffective, width(r?.wald.length), width(r?.agrestiCoull.length), width(r?.jeffreys.length)].some((x) => finite(x));
   return (
     <Readout
       title={title}
       lane={LIVE}
       provenance={provenanceOf(v?.provenance.truth_status)}
       dataKey={stateKey}
-      items={[
-        { label: { en: 'Effective N', es: 'N efectivo' }, value: r?.nEffective ?? null, unit, format: { digits: 4 }, hint: counts },
+      items={none ? [{ label: { en: 'Intervals', es: 'Intervalos' }, text: { en: 'not available', es: 'no disponible' }, hint: counts }] : [
+        { label: { en: 'Effective N', es: 'N efectivo' }, value: r?.nEffective ?? null, unit: r?.nEffective == null ? undefined : unit, unitless: r?.nEffective == null, format: { digits: 4 }, hint: counts },
         ppItem({ en: 'Wald width', es: 'Ancho de Wald' }, width(r?.wald.length), { en: 'Upper bound minus lower bound, in percentage points of PD; N† in place of N.', es: 'Cota superior menos cota inferior, en puntos porcentuales de PD; N† en lugar de N.' }),
         ppItem({ en: 'Agresti-Coull width', es: 'Ancho de Agresti-Coull' }, width(r?.agrestiCoull.length), { en: 'Upper bound minus lower bound, in percentage points of PD; N† in place of N.', es: 'Cota superior menos cota inferior, en puntos porcentuales de PD; N† en lugar de N.' }),
         ppItem({ en: 'Jeffreys width', es: 'Ancho de Jeffreys' }, width(r?.jeffreys.length), { en: 'No correlation correction: the posterior of independent trials.', es: 'Sin corrección por correlación: la posterior de ensayos independientes.' }),

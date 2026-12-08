@@ -195,7 +195,8 @@ def test_adversarial_a_manifest_without_depends_on_fails_the_schema_and_stops_th
     del man["depends_on"]
     with pytest.raises(SchemaViolation):
         validate_document("data/derived/manifests/C07.json", man)
-    for rel in ("data/derived", "CHANGELOG.md", "data-pipeline/pipeline/governance/inputs.json", "data-pipeline/pipeline/governance/edges.json"):
+    for rel in ("data/derived", "CHANGELOG.md", "data-pipeline/pipeline/governance/inputs.json", "data-pipeline/pipeline/governance/edges.json",
+                "data-pipeline/pipeline/governance/names.json"):
         src, out = ROOT / rel, tmp_path / rel
         out.parent.mkdir(parents=True, exist_ok=True)
         if src.is_dir():

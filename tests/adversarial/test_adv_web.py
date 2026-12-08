@@ -1,5 +1,5 @@
 """Plants for the requirements whose gate is a web test (vitest): CT-004, CT-104, CT-105, CT-112 to CT-114, CT-209,
-CT-210, CT-215, CT-216, CT-308, CT-309, CT-410 to CT-412, CT-420, CT-2026, CT-2027, WB-022, WB-023, CT-524, CT-1826, CT-1314, CT-714. Each plants one defect in a copy (a committed artifact or a
+CT-210, CT-215, CT-216, CT-308, CT-309, CT-410 to CT-412, CT-420, CT-2026, CT-2027, WB-022, WB-023, CT-524, CT-1826, CT-1314, CT-714, CT-421 to CT-423, CT-623, CT-1113, CT-1329, CT-218. Each plants one defect in a copy (a committed artifact or a
 source file of the frontend), runs the web test on the copy with the installed packages linked in, and asserts the clean
 copy passes and the planted one fails naming the check.
 
@@ -193,6 +193,12 @@ def test_wb023_a_bar_card_without_the_bar_floor_is_found(repo: Path) -> None:
                "declares the bar floor and the compact least height")
 
 
+def test_wb024_an_applicant_rail_that_reads_another_cases_sample_is_found(repo: Path) -> None:
+    refute_web(repo, "src/workbench/applicant-sample.test.ts",
+               lambda r: edit(r, "frontend/src/workbench/Workbench.tsx", "  if (data?.manifest.case_id !== 'C01') return null;\n", ""),
+               "gives none")
+
+
 def test_ct524_a_pc_hazard_view_that_is_not_three_sub_views_is_found(repo: Path) -> None:
     refute_web(repo, "src/workbench/c06/pch.test.tsx",
                lambda r: edit(r, "frontend/src/workbench/c06/instrument.tsx",
@@ -220,3 +226,58 @@ def test_ct714_a_scenario_card_table_outside_a_scroll_box_is_found(repo: Path) -
                               '        <div className="ct-scroll" data-caos-flow="">\n          {dv === null ? (',
                               '        <div>\n          {dv === null ? ('),
                "each card holds its table in a scroll box that flows")
+
+
+# Release 1.03.001: the seven findings of the measured gate on release 1.03.000 (CT-421 to CT-423, CT-623, CT-1113, CT-1329, CT-218), each
+# held by the one test file `gate-1-03-001.test.tsx`, which reads the committed documents the gate walks.
+GATE_1_03_001 = "src/workbench/gate-1-03-001.test.tsx"
+
+
+def test_ct421_an_intervals_chart_padded_with_empty_end_points_is_found(repo: Path) -> None:
+    def plant(r: Path) -> None:
+        edit(r, "frontend/src/workbench/c04/LiveViews.tsx",
+             "x={{ values: GRADES.map((_, i) => i + 1), range: [0.5, GRADES.length + 0.5], label: GRADE_AXIS, format: { decimals: 0 } }}",
+             "x={{ values: padded(GRADES.length), label: GRADE_AXIS, format: { decimals: 0 } }}")
+        edit(r, "frontend/src/workbench/c04/LiveViews.tsx", "          series={drawn}\n          marks={[{ x: sel.grade + 1, label: G }]}",
+             "          series={drawn.map(pad)}\n          marks={[{ x: sel.grade + 1, label: G }]}")
+
+    refute_web(repo, GATE_1_03_001, plant, "F1: on every committed variant", prepare=prune_planned_cases)
+
+
+def test_ct422_a_readout_that_repeats_not_available_on_four_rows_is_found(repo: Path) -> None:
+    refute_web(repo, GATE_1_03_001,
+               lambda r: edit(r, "frontend/src/workbench/c04/C04Common.tsx", "items={none ? [", "items={false ? ["),
+               "a grade with no interval says it once", prepare=prune_planned_cases)
+
+
+def test_ct423_an_equation_number_written_as_a_spanish_decimal_is_found(repo: Path) -> None:
+    refute_web(repo, GATE_1_03_001,
+               lambda r: edit(r, "frontend/src/workbench/c04/PanelCorrelationViews.tsx", "{markRefs(pick(asset, lang), lang)}", "{pick(asset, lang)}"),
+               "the 3.4 of the note is inside a translate", prepare=prune_planned_cases)
+
+
+def test_ct623_an_e_backtest_measure_outside_the_selection_key_is_found(repo: Path) -> None:
+    refute_web(repo, GATE_1_03_001,
+               lambda r: edit(r, "frontend/src/workbench/c11/instrument.tsx", "test: sel.test, measure },", "test: sel.test },"),
+               "the instrument keys its views on the measure", prepare=prune_planned_cases)
+
+
+def test_ct1113_a_simulator_card_without_its_chart_is_found(repo: Path) -> None:
+    refute_web(repo, GATE_1_03_001,
+               lambda r: edit(r, "frontend/src/workbench/c10/C10Common.tsx", "title={{ en: 'Size of the correlation test by series length', es: 'Tamaño de la prueba de correlación por largo de serie' }}",
+                              "title={{ en: 'Test size', es: 'Tamaño de la prueba' }}"),
+               "F2: the simulator card carries a bar chart", prepare=prune_planned_cases)
+
+
+def test_ct1329_a_tests_sub_view_without_its_chart_is_found(repo: Path) -> None:
+    refute_web(repo, GATE_1_03_001,
+               lambda r: edit(r, "frontend/src/workbench/c13/TestsViews.tsx", "chart={(s) => <ZoneBars sel={s} />}", "chart={() => null}"),
+               "F4: on every committed variant", prepare=prune_planned_cases)
+
+
+def test_ct218_a_capital_sentence_outside_the_column_of_its_table_is_found(repo: Path) -> None:
+    refute_web(repo, GATE_1_03_001,
+               lambda r: edit(r, "frontend/src/workbench/CapitalView.tsx",
+                              "            </table>\n            {exactA !== null && exactB !== null && exactAt !== null && (",
+                              "            </table>\n          </div>\n          <div className=\"ct-share-2 ct-stack-natural\">\n            {exactA !== null && exactB !== null && exactAt !== null && ("),
+               "F5: the sentence that checks the table", prepare=prune_planned_cases)

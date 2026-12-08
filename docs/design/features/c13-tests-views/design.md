@@ -33,7 +33,7 @@ light and the reference of the two tests the case is about, and the Findings vie
    of the table, and C13 passes its own.
 4. **A table alone in a stage.** A tests sub-view of its own is the form C09 took (ADR-0071 rule 6: split, not scrolled),
    and since 1.01.000 one table alone takes its stage through `frontend/src/workbench/TableBox.tsx` and passes the measured
-   gate's floors. The two sub-views use the same box; they add no drawing.
+   gate's floors. Release 1.03.001 (CT-1329): a table of one or two rows alone in a card of the instrument's size drew on 17 to 28 percent of its stage and the instrument's views covered none of the viewport (G6), so each sub-view draws over its rows the replications the row was taken from, with the drawings the groups' own views use (`ZoneBars`, `ExceptionBars`); the table scrolls under the drawing in the shared stack.
 5. **Descriptor.** `frontend/src/workbench/c13/descriptor.ts` declares the fields of `tests` the sub-views read
    (`test_id`, `segment`, `statistic`, `p_value`, `light`, `reference`, `notes`, `n`), so the conformance test reads them on
    the six variants.

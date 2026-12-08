@@ -48,7 +48,9 @@ DOCS: list[tuple[str, Path]] = [
 ]
 IDS = [f"{r.split('/')[0]}-{p.stem}" for r, p in DOCS]
 KINDS = {"c02/variant-horizon": "horizon", "c20/variant-shock": "shock", "c20/variant-shift": "shift", "c20/variant-seeds": "seeds",
-         "c20/variant-perturbation": "perturbation", "c20/variant-leakage": "leakage", "c21/variant-year-pair": "year-pair"}
+         "c20/variant-perturbation": "perturbation", "c20/variant-leakage": "leakage", "c21/variant-year-pair": "year-pair",
+         # 1.03.000: the corrections of C20 and the situation cut of C21 (documents without a fixture of this unit, read by the bakes)
+         "c20/variant-corrections": "corrections", "c21/variant-situation-cut": "situation-cut"}
 P = {k: p for (k, p) in [(r, p) for r, p in DOCS]}  # last of each ref
 H1 = FIXTURES / "c02" / "variant-horizon-h1-fixture.json"
 POOLED = FIXTURES / "c02" / "variant-horizon-pooled-fixture.json"

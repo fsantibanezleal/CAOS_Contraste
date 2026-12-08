@@ -16,7 +16,7 @@ import { alphaLabel, modelLabel, outputsOf, seconds, type C11Sel } from './selec
 type Rows = components['schemas']['c11EBacktests'];
 type Row = components['schemas']['c11EBRow'];
 type Reading = components['schemas']['c11EBReading'];
-type Measure = 'var' | 'es';
+export type Measure = 'var' | 'es';
 type Bi = { en: string; es: string };
 
 const MEASURE_TEXT: Record<Measure, { name: Bi; chip: Bi }> = {
@@ -58,10 +58,13 @@ function Thresholds({ eb, lang }: { eb: Rows; lang: 'en' | 'es' }) {
 }
 
 /** The e-backtests of the model in focus: its process against the thresholds, and every model's readings at the level in focus. */
-export function EBacktestView({ sel, measure: first = 'var' }: { sel: C11Sel | null; measure?: Measure }) {
+export function EBacktestView({ sel, measure: given = 'var', onMeasure }: { sel: C11Sel | null; measure?: Measure; onMeasure?: (m: Measure) => void }) {
   const lang = useShellLang();
   const card = useCard(sel?.data.variant);
-  const [measure, setMeasure] = useState<Measure>(first);
+  // the instrument owns the forecast tested when it passes `onMeasure` (so the workbench keys its views on it, G9); a view rendered alone keeps its own
+  const [own, setOwn] = useState<Measure>(given);
+  const measure = onMeasure ? given : own;
+  const setMeasure = onMeasure ?? setOwn;
   const o = outputsOf(sel);
   if (!sel || !o) return <Pending />;
   const eb = o.e_backtests;

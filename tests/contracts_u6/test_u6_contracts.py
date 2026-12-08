@@ -537,7 +537,7 @@ MODULES = {
     "downturn": ["identify_downturn", "DownturnResult", "downturn_add_on", "coverage_shortfall"],
     "ccf": ["reference_indices", "ccf_observations", "aggregate_ccf", "TreatedCcf", "treat_ccf", "ead_from_ccf", "to_us_terms",
             "small_undrawn_rule", "EadFit", "fit_direct_ead", "fit_utilisation_change", "predict_ead", "ccf_bias"],
-    "floors": ["lgd_floor", "apply_lgd_floor", "supervisory_ccf", "ead_floor", "apply_ead_floor", "FloorBite"],
+    "floors": ["lgd_floor", "apply_lgd_floor", "supervisory_ccf", "ead_floor", "apply_ead_floor", "FloorBite", "LGDFloorInput"],
     "validation.lgd_ead": ["lgd_calibration_by_segment", "lgd_calibration_over_time", "lgd_discrimination",
                            "downturn_coverage", "ead_backtest_by_band", "ccf_estimator_bias"],
 }
