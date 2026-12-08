@@ -9,7 +9,6 @@ import type { TestRow, VariantArtifact } from '../../lib/contract.types';
 import { LIGHT_TEXT } from '../../lib/policy';
 import { FindingsCard, FixtureNotice } from '../c06/C06Common';
 import { ChartOverTable, compactMoney } from '../c06/format';
-import { TableBox } from '../TableBox';
 import { Pending } from '../Pending';
 import { adjustmentText, noteText, seriesText } from '../c08/notes';
 import { WHOLE_PORTFOLIO } from '../c08/words';
@@ -276,7 +275,24 @@ export function C10VariantsTable({ variants, onPick, current }: { variants: Arra
             es: 'El tamaño exacto de la prueba de correlación en el simulador con cada largo de serie. Elija una fila para cargarla.',
           }}
         >
-          <TableBox>
+          <ChartOverTable
+            chartMin="9rem"
+            chart={
+              <BarChart
+                title={{ en: 'Size of the correlation test by series length', es: 'Tamaño de la prueba de correlación por largo de serie' }}
+                height="fill"
+                orientation="vertical"
+                data={grids.map(({ id, title, v }) => ({ id, label: title, value: estimatorOf(sizeCell(v) ?? undefined, 'maximum-likelihood')?.rejection_rate ?? null, tone: 'accent' as const, highlight: id === current }))}
+                axis={{
+                  label: {
+                    en: `Rejection rate, maximum likelihood (nominal ${formatNumber(grids[0].v.outputs.generator.alpha, 'en', { percent: true, decimals: 0 })})`,
+                    es: `Tasa de rechazo, máxima verosimilitud (nominal ${formatNumber(grids[0].v.outputs.generator.alpha, 'es', { percent: true, decimals: 0 })})`,
+                  },
+                  format: { percent: true, decimals: 1 },
+                }}
+              />
+            }
+          >
           <table className="caos-table ct-wrap-head" data-table="variants-c10-grids">
             <thead>
               <tr>
@@ -301,7 +317,7 @@ export function C10VariantsTable({ variants, onPick, current }: { variants: Arra
               })}
             </tbody>
           </table>
-          </TableBox>
+          </ChartOverTable>
         </PlotCard>
       ) : null}
     </ViewsRow>
