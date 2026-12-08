@@ -22,6 +22,7 @@ from typing import Any
 import numpy as np
 from scipy import stats
 
+from ...core.text import percent
 from .slotting import t
 
 SEED = 7101
@@ -50,8 +51,8 @@ RULES = {
     "fisher": ("Fisher exact test on the flag counts", "Prueba exacta de Fisher sobre los conteos de alertas", "scipy.stats.fisher_exact"),
     "mannwhitney": ("Mann-Whitney U test on the parameter", "Prueba U de Mann-Whitney sobre el parámetro", "scipy.stats.mannwhitneyu"),
     "welch": ("Welch t test on the parameter", "Prueba t de Welch sobre el parámetro", "scipy.stats.ttest_ind"),
-    "shift": ("Break in level at an unknown date (conformal, 5 %)", "Quiebre de nivel en una fecha desconocida (conformal, 5 %)", "supremum-t of a single break, conformal quantile"),
-    "shift_at_breach": ("Break in level restricted to breach dates (conformal, 5 %)", "Quiebre de nivel restringido a fechas de brecha (conformal, 5 %)", "supremum-t of a single break on a breach date, conformal quantile"),
+    "shift": (f"Break in level at an unknown date (conformal, {percent(ALPHA, None, lang='en')})", f"Quiebre de nivel en una fecha desconocida (conformal, {percent(ALPHA, None, lang='es')})", "supremum-t of a single break, conformal quantile"),
+    "shift_at_breach": (f"Break in level restricted to breach dates (conformal, {percent(ALPHA, None, lang='en')})", f"Quiebre de nivel restringido a fechas de brecha (conformal, {percent(ALPHA, None, lang='es')})", "supremum-t of a single break on a breach date, conformal quantile"),
 }
 
 
