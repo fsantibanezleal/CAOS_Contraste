@@ -165,6 +165,45 @@ def check_ear_evar(ee: dict, base_nii: float, base_eve: float, horizon: int, rep
 # ------------------------------------------------------------------------------------------------ C14
 
 
+def check_planted_histories(doc: dict) -> list[str]:
+    """The planted-histories document of C14 (outputs.kind planted-histories): its own kind, with no valuation date, balance sheet or ladder.
+
+    The design fixes the cells: one per change rate and prevalence at the base planted probability, then one per other planted probability at the
+    middle change rate and prevalence of the sweep; each cell has the arm size and the blocks of the design, a rate for every rule under each of the
+    two arms that is its count over the arm with the interval around it and a non-negative spread between blocks, and an AUC with its limits."""
+    rep = Report()
+    o = doc["outputs"]
+    d = o["design"]
+    rep.need(doc["variant_id"] == o["kind"], "variant_id is not the kind of the document")
+    rep.need(d["histories_per_arm"] == d["blocks"] * d["histories_per_block"], "histories_per_arm is not blocks times histories_per_block")
+    ids = [r["id"] for r in o["rules"]]
+    rep.need(len(ids) == len(set(ids)), "two rules share an id")
+    pis = {d["planted_probability"], *d["planted_probability_sweep"]}
+    cells = o["cells"]
+    rep.need(len(cells) == len(d["unrelated_change_rates"]) * len(d["breach_prevalences"]) + len(d["planted_probability_sweep"]),
+             "the number of cells is not the grid of the design plus its planted-probability sweep")
+    for i, c in enumerate(cells):
+        tag = f"cell {i}"
+        rep.need(c["cell"] == i, f"{tag}: the cell number is {c['cell']}")
+        rep.need(c["lam"] in d["unrelated_change_rates"], f"{tag}: the change rate {c['lam']} is not in the design")
+        rep.need(c["prevalence"] in d["breach_prevalences"], f"{tag}: the prevalence {c['prevalence']} is not in the design")
+        rep.need(c["pi_m"] in pis, f"{tag}: the planted probability {c['pi_m']} is not in the design")
+        rep.need(c["n_per_arm"] == d["histories_per_arm"], f"{tag}: n_per_arm is not histories_per_arm of the design")
+        rep.need(c["blocks"] == d["blocks"], f"{tag}: blocks is not the blocks of the design")
+        rep.need(0 <= c["mean_breach_dates"] <= d["quarters"], f"{tag}: mean_breach_dates is outside 0 to the quarters")
+        for arm, block in c["rates"].items():
+            rep.need(set(block) == set(ids), f"{tag} {arm}: the rules of the rates are not the rules of the document")
+            for rule, r in block.items():
+                rep.need(r["k"] == int(r["k"]) and 0 <= r["k"] <= c["n_per_arm"], f"{tag} {arm} {rule}: k is not a count within the arm")
+                rep.need(math.isclose(r["rate"], r["k"] / c["n_per_arm"], rel_tol=1e-9, abs_tol=1e-12), f"{tag} {arm} {rule}: rate is not k over n_per_arm")
+                rep.need(-1e-9 <= r["lo"] <= r["rate"] + 1e-9 and r["rate"] - 1e-9 <= r["hi"] <= 1 + 1e-9, f"{tag} {arm} {rule}: the interval does not hold the rate inside 0 to 1")
+                rep.need(r["block_sd"] >= 0, f"{tag} {arm} {rule}: block_sd is negative")
+        rep.need(set(c["auc"]) <= set(ids), f"{tag}: an AUC is stated for a rule the document does not state")
+        for rule, a in c["auc"].items():
+            rep.need(-1e-9 <= a["lo"] <= a["auc"] + 1e-9 and a["auc"] - 1e-9 <= a["hi"] <= 1 + 1e-9, f"{tag} {rule}: the AUC is not inside its limits within 0 to 1")
+    return rep
+
+
 def dating_violations(doc: dict) -> list[str]:
     """The call reports are read only up to the valuation date (SDD section 5, C14)."""
     o = doc["outputs"]
@@ -455,6 +494,8 @@ def check_document(doc: dict) -> list[str]:
     """The producer-side check a bake calls on every C14 or C15 document it writes."""
     case = doc.get("case_id")
     is_variant = doc.get("schema") == "contraste.case/v1"
+    if case == "C14" and is_variant and doc.get("outputs", {}).get("kind") == "planted-histories":
+        return check_planted_histories(doc)
     if case == "C14":
         return check_c14(doc) if is_variant else check_c14_models(doc)
     if case == "C15":

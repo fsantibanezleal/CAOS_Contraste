@@ -245,9 +245,9 @@
     "sha256": "7de826b758ceb6317f4fe8baf144012ba2bb7aeb4fe12750b0a6e6bd0cbcbf04"
   },
   "engine-portfolio-api": {
-    "version": "1.2.0",
+    "version": "1.2.1",
     "schema": "docs/contracts/engine/portfolio-api.md",
-    "sha256": "b6aaa3690118d1d9fb4921adb265e76dc85ffab1f75526b1a698adbab59207a8"
+    "sha256": "0dea2a5d325e36ab472d822c9afee8b90a9c30b428d89d758a3fe2ddc3d530cb"
   },
   "engine-pd-validation-api": {
     "version": "1.0.1",
@@ -410,9 +410,9 @@
     "sha256": "1bf5345767ae9123135da184e9757aa9c410e2acdb123e9984851d3e9a69978b"
   },
   "engine-stress-api": {
-    "version": "2.1.0",
+    "version": "2.2.0",
     "schema": "docs/contracts/engine/stress-api.md",
-    "sha256": "b0c6d1622798e837e3519377033fd5b0d82c3ff9e60bd3923672d7b97efcae83"
+    "sha256": "29f5e25ebb33e7907f07786dc5796950c559d7b095714b04f4dd684d3b32ecfe"
   },
   "c12-outputs": {
     "version": "4.0.1",
