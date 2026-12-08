@@ -1,4 +1,4 @@
-# Engine portfolio API contract: `engine-portfolio-api` 1.2.0
+# Engine portfolio API contract: `engine-portfolio-api` 1.2.1
 
 Owner: U7-S (unit sizing `plans/contraste/units/U7-sizing.md`, CAOS_MANAGE). Implemented by U7-E in `riskvalidation.portfolio` and
 `riskvalidation.validation.portfolio` (repository CAOS_RiskValidation, release 0.07.000 or the number the integrator serialises); called by
@@ -1000,6 +1000,7 @@ The default correlation of each rating grade from a panel of yearly default coun
 class PanelFitError(ValueError): ...
 ```
 
+- Units: no quantity; a `ValueError` subclass, so a caller that catches `ValueError` still catches it.
 - Invariants: raised for malformed counts (shape mismatch, a negative or non-integer count, a default count above its cohort), for fewer than `MIN_YEARS` (3) usable years and when no grade has a default; the message says which. The bake writes it verbatim and no number.
 
 ### `riskvalidation.portfolio.panel_fit.PanelFit`

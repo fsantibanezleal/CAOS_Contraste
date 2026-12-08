@@ -20,6 +20,7 @@ MOVED_ATTRIBUTES = {
     "A19": "the fixture counts the C18 named parameters in its own shape; the bake counts the same list",
     "A31": "the fixture names the engine version that built the case document; the bake names the validator at the pinned release (the riskvalidation pin of data-pipeline/requirements.txt)",
     "A16": "the fixture holds two edges; the full edge table (the depends_on of the manifests, since U16-P1b) gives C18 four feeders and C01/german its downstream cases",
+    "A36": "the fixture counts the lights of the C18 test rows the case held at 0.15; the chile-satellites variant and its test rows came after the fixture, and the bake counts the lights of every variant the entry holds today",
     "A38": "the fixture register holds the four fixture entries' findings under the fixture deadlines; the full register is the same rows, so the value agrees unless an entry gains a variant",
 }
 
@@ -88,8 +89,9 @@ def test_every_variant_is_in_exactly_one_entry_or_excluded_with_its_reason(baked
         if d.get("schema") == "contraste.case/v1" and "variant_id" in d:
             on_disk.add((d["case_id"], d["variant_id"]))
     assert on_disk == set(seen) | excluded
-    # 127 variants at 0.15.000; U16-P2 adds the C22 other-families variant
-    assert len(on_disk) == 128
+    # 127 variants at 0.15.000; U16-P2 adds the C22 other-families variant; 1.03.000 adds four: C14 planted-histories,
+    # C18 chile-satellites, C20 corrections and C21 situation-cut
+    assert len(on_disk) == 132
 
 
 def test_the_tier_is_the_engine_matrix_of_its_scores_under_every_reading(baked):

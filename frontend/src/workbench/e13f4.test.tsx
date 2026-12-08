@@ -145,12 +145,12 @@ describe('E13-F4 item 5: the simulator table of the C10 Variants keeps its rows 
   const variants = ids.map((id) => ({ id, title: { en: id, es: id }, v: committed<VariantArtifact>('C10', `${id}.json`) })) as unknown as Parameters<typeof C10VariantsTable>[0]['variants'];
 
   for (const lang of LANGS) {
-    it(`${lang}: the table of a card that holds nothing else is inside the scroll box, never the body's own child (the shell stretches that one over the card)`, () => {
+    it(`${lang}: the table of the card is inside the scroll box under the chart (the stack's table box), never the body's own child (the shell stretches that one over the card)`, () => {
       setLang(lang);
       const m = html(<C10VariantsTable variants={variants} onPick={() => undefined} current="grid-22" />);
       const at = m.indexOf('data-table="variants-c10-grids"');
       expect(at).toBeGreaterThan(0);
-      expect(m.slice(Math.max(0, at - 120), at)).toMatch(/<div class="ct-scroll" data-caos-flow=""><table class="caos-table ct-wrap-head" $/);
+      expect(m.slice(Math.max(0, at - 120), at)).toMatch(/<div class="ct-stack-table"><table class="caos-table ct-wrap-head" $/);
     });
   }
 });

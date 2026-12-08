@@ -179,7 +179,7 @@ def test_the_name_the_pipeline_uses_has_a_section() -> None:
 
 
 def test_the_page_heads_its_version_and_has_a_section_per_name_with_units_invariants_and_golden() -> None:
-    assert engine_pages.heading_version(PAGE, CONTRACT) == engine_pages.catalog_version(CONTRACT) == "2.1.0"
+    assert engine_pages.heading_version(PAGE, CONTRACT) == engine_pages.catalog_version(CONTRACT) == "2.2.0"
     assert findings(page_text()) == []
 
 
@@ -283,7 +283,7 @@ def test_the_page_states_no_standing_word_and_no_line_pointer_and_enough_equatio
 
 def test_the_catalog_row_the_history_row_and_the_producer_tests() -> None:
     cells, history = W.catalog_row(CONTRACT)
-    assert cells[1] == engine_pages.catalog_version(CONTRACT) == "2.1.0"
+    assert cells[1] == engine_pages.catalog_version(CONTRACT) == "2.2.0"
     assert cells[3] == "docs/contracts/engine/stress-api.md"
     assert re.search(rf"\| {CONTRACT} \| 2\.1\.0 \| 2026-12-06 \| .* \| minor \|", history)
     assert f"| {CONTRACT} | 2.0.2 |" in history

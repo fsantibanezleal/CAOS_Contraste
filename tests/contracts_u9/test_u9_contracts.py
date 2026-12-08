@@ -998,6 +998,10 @@ REG_MODULES = {
                "capital"],
     "frtb": ["girr_parameters", "scenario_correlation", "bucket_charge", "cross_bucket_charge", "girr_delta_charge", "curvature_charge",
              "sbm_capital", "liquidity_cascade_es"],
+    # 2.5.0 (1.03.000): the SA-CVA, the default risk charge and the residual risk add-on the C12 pipeline calls; their records are in CLASS_SECTIONS
+    "sa_cva": ["weighted_sensitivity", "bucket_k", "bucket_s", "risk_class_k", "sa_cva_parameters", "sa_cva_capital"],
+    "drc": ["gross_jtd", "net_jtd", "hedge_benefit_ratio", "bucket_drc", "drc_non_securitisation"],
+    "rrao": ["rrao", "classify_instrument"],
 }
 CCR_MODULES = {
     # 1.02.000: curve_functions, reset_times, simulation_grid, anderson_darling_w2 and pit_from_simulated, called by the C12 pipeline
@@ -1017,7 +1021,11 @@ CCR_MODULES = {
 CCR_HELPERS = ("simulate_pit_critical_values", "effective_sample_size", "anderson_darling_w2", "pit_from_simulated")
 CCR_TESTS = [n for n in CCR_MODULES["validation.ccr"] if n not in CCR_HELPERS]
 CLASS_SECTIONS = {"riskvalidation.regulatory.standardised.RegulatoryParameter", "riskvalidation.ccr.swaps.Swap",
-                  "riskvalidation.validation.ccr.CriticalValues"}
+                  "riskvalidation.validation.ccr.CriticalValues",
+                  "riskvalidation.regulatory.sa_cva.SaCvaParameters", "riskvalidation.regulatory.sa_cva.Sensitivity",
+                  "riskvalidation.regulatory.sa_cva.SaCvaCapital", "riskvalidation.regulatory.sa_cva.RiskClassResult",
+                  "riskvalidation.regulatory.drc.DrcExposure", "riskvalidation.regulatory.drc.NetJtd",
+                  "riskvalidation.regulatory.drc.DrcResult", "riskvalidation.regulatory.rrao.RraoResult"}
 
 
 def reg_key(module: str, name: str) -> str:

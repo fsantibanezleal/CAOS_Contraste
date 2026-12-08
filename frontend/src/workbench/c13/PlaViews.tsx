@@ -128,6 +128,24 @@ export function EcdfView({ sel }: { sel: C13Sel | null }) {
 
 const ZONE_TONE = { green: 'good', amber: 'warn', red: 'bad' } as const;
 
+/** The replications by zone for the statistic chosen on the rail: the drawing of the Zones view, and the one the Tests view draws over
+ * the row it prints (the row is the replication with the median statistic of these). Nothing when the variant carries no outputs. */
+export function ZoneBars({ sel }: { sel: C13Sel }) {
+  const o = outputsOf(sel);
+  if (!o) return null;
+  const z = o.pla.zones;
+  const focus = z[sel.statistic];
+  return (
+    <BarChart
+      title={{ en: `Replications by zone: ${STATISTIC_TEXT[sel.statistic].en}`, es: `Replicaciones por zona: ${STATISTIC_TEXT[sel.statistic].es}` }}
+      height="fill"
+      orientation="vertical"
+      data={(['green', 'amber', 'red'] as const).map((zone) => ({ id: zone, label: text(ZONE_TEXT, zone), value: focus[zone], tone: ZONE_TONE[zone] }))}
+      axis={{ label: { en: 'Replications', es: 'Replicaciones' }, format: { decimals: 0 }, range: [0, z.n] }}
+    />
+  );
+}
+
 /** The PLA zone counts across the replications: of the joint zone and of each statistic alone, and the two distributions. */
 export function ZonesView({ sel }: { sel: C13Sel | null }) {
   const lang = useShellLang();
@@ -136,7 +154,6 @@ export function ZonesView({ sel }: { sel: C13Sel | null }) {
   if (!sel || !o) return <Pending />;
   const z = o.pla.zones;
   const name = deficiencyName(o);
-  const focus = z[sel.statistic];
   const dist = (label: BiText, d: typeof o.pla.spearman, key: string) => (
     <tr key={key} data-distribution={key}>
       <td className="ct-text">{pick(label, lang)}</td>
@@ -156,18 +173,7 @@ export function ZonesView({ sel }: { sel: C13Sel | null }) {
           es: `${count(z.n, 'es')} replicaciones independientes de la mesa. Las barras son el estadístico elegido en el riel; la tabla da los tres.`,
         }}
       >
-        <ChartOverTable
-          chartMin="12rem"
-          chart={
-            <BarChart
-              title={{ en: `Replications by zone: ${STATISTIC_TEXT[sel.statistic].en}`, es: `Replicaciones por zona: ${STATISTIC_TEXT[sel.statistic].es}` }}
-              height="fill"
-              orientation="vertical"
-              data={(['green', 'amber', 'red'] as const).map((zone) => ({ id: zone, label: text(ZONE_TEXT, zone), value: focus[zone], tone: ZONE_TONE[zone] }))}
-              axis={{ label: { en: 'Replications', es: 'Replicaciones' }, format: { decimals: 0 }, range: [0, z.n] }}
-            />
-          }
-        >
+        <ChartOverTable chartMin="12rem" chart={<ZoneBars sel={sel} />}>
           <div data-statistic={sel.statistic}>
             <table className="caos-table ct-wrap-head" data-table="c13-zones">
               <thead>

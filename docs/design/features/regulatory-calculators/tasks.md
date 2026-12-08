@@ -8,3 +8,7 @@
 | T4 | The ports and their tests, red then green, at 1e-9 (CT-2606 to CT-2608) | T3 | done |
 | T5 | The page: the sub-tab, the three cards, the tables, the case list, the prose in both languages (CT-2609, CT-2610) | T4 | done |
 | T6 | The architecture row of the live lane and the changelog fragment | T5 | done |
+
+## Convergence verdict
+
+The verdict of this feature is generated, never written by hand. Every requirement of [`requirements.md`](requirements.md) has its row, with its gate and the gate's result in the release run, in [`../release-1-0/verdict.md`](../release-1-0/verdict.md) (filter the `feature` column by `regulatory-calculators`). `scripts/convergence_verdict.py` writes that document from the result files of the release run; the procedure is in [`../release-1-0/design.md`](../release-1-0/design.md).

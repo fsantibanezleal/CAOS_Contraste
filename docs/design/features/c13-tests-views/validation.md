@@ -16,3 +16,4 @@ documents; a plant is a changed copy of a document or of a prop, never an edit o
 | CT-1326 | a field the sub-views read is renamed in a copy of a document: the conformance test of the descriptor names the field | planned (task T4): `frontend/src/workbench/c13/c13.test.tsx` |
 | CT-1327 | local-only: the measured gate needs a built site and a browser; the release run walks C13 and its record is the gate's report | planned (task T4): `frontend/scripts/gate.mjs` |
 | CT-1328 | an English word is left in the Spanish label of a sub-view: the Spanish test names it | planned (task T4): `frontend/src/workbench/c13/spanish.test.tsx` |
+| CT-1329 | The drawing of one sub-view is returned empty in a copy: the test that counts the bar charts of the two sub-views on the six variants names it (local-only: needs node and the installed frontend packages) | `tests/adversarial/test_adv_web.py::test_ct1329_a_tests_sub_view_without_its_chart_is_found` |

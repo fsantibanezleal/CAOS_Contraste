@@ -5,6 +5,7 @@
 // as such, and never in a column of correlations of two defaults. A fit the engine refused, or did not call converged, shows
 // its message and no number; a grade whose correlation is not identified shows no number, with the engine's reason.
 import { PlotCard, ViewsRow, formatNumber, pick, useShellLang, useWorkbenchState, type BiText } from '@fasl-work/caos-app-shell';
+import { markRefs } from '../../lib/refs';
 import type { C04AgencyOutputs, C04PanelCorrelation, C04PanelGrade, VariantArtifact } from '../../lib/contract.types';
 import { REPLAY, provenanceOf } from '../model';
 import { Pending } from '../Pending';
@@ -41,7 +42,7 @@ export const flagText = (l: Lang, f: string): string => (FLAG_WORDS[f] ? pick(FL
 
 /** Why a grade has no likelihood estimate (the engine's drop reasons). */
 const REASON_WORDS: Record<string, BiText> = {
-  no_defaults: { en: 'no default in any year: its threshold is not identified', es: 'ningún incumplimiento en ningún año: su umbral no está identificado' },
+  no_defaults: { en: 'no default in any year: its threshold is not identified', es: 'sin incumplimientos en ningún año: umbral no identificado' },
   no_usable_cells: { en: 'no usable year', es: 'ningún año utilizable' },
 };
 const reasonText = (l: Lang, r: string | null): string => (r === null ? '-' : REASON_WORDS[r] ? pick(REASON_WORDS[r], l) : r);
@@ -88,7 +89,7 @@ export function RhoEstimateNote({ sel }: { sel: C04Sel }) {
   if (p.status !== 'fitted' || !row) {
     body = t(lang, `No estimate from this agency's panel: ${p.error ?? p.status}. Only the free setting applies.`, `Sin estimación del panel de esta agencia: ${p.error ?? p.status}. Solo rige el ajuste libre.`);
   } else if (row.default_correlation === null) {
-    body = t(lang, `${grade}: no estimate (${reasonText('en', row.reason)}). Its intervals have no value at the estimated position.`, `${grade}: sin estimación (${reasonText('es', row.reason)}). Sus intervalos no tienen valor en la posición estimada.`);
+    body = t(lang, `${grade}: no estimate (${reasonText('en', row.reason)}). Its intervals have no value at the estimated position.`, `${grade}: sin estimación (${reasonText('es', row.reason)}). Sus intervalos no tienen valor aquí.`);
   } else {
     const beyond = row.default_correlation > RHO_RAIL_MAX;
     body =
@@ -158,7 +159,7 @@ export function PanelCorrelationView({ sel }: { sel: C04Sel | null }) {
       <PlotCard fill title={bi((l) => t(l, `${pick(name, l)}: default correlation by grade, estimated from its panel`, `${pick(name, l)}: correlación de incumplimiento por grado, estimada desde su panel`))} lane={REPLAY} provenance={prov} dataKey={stateKey} note={note}>
         <TableBox>
           <p className="ct-note" data-note="asset-correlation">
-            {pick(asset, lang)}
+            {markRefs(pick(asset, lang), lang)}
           </p>
           <table className="caos-table ct-wrap-head" data-table="panel-correlation">
             <thead>

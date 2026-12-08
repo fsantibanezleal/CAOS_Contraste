@@ -9,7 +9,8 @@ opened) and compares, per section:
   named constant (``cuts=EXPOSURE_BAND_CUTS``) is equal when the constant, resolved in the engine module of the section, equals the
   engine's default;
 * a block with a ``class`` of the heading's name: the ``__init__`` signature when the block states one, else the fields (name, order,
-  default) against the engine's dataclass or NamedTuple; a class that is neither is listed as not compared.
+  default) against the engine's dataclass or NamedTuple; an exception class (a subclass of ``BaseException`` with no stated ``__init__`` and no
+  fields) by its base classes, in order, against the engine's ``__bases__``; a class that is none of these is listed as not compared.
 
 The counts of the sections that are not compared and of the blocks that do not parse are asserted, each list printed on failure, so a
 new uncompared section is seen. The failure of a page that is changed is the engine's change found by its readers: the main session
@@ -39,8 +40,11 @@ NL = "\n"
 KNOWN_DIFFERENCES: tuple[str, ...] = ()
 # Blocks that do not parse as python, by "<page>:<dotted name>" (none).
 KNOWN_UNPARSED: tuple[str, ...] = ()
-# Class sections that no rule compares (the object is neither a dataclass, a NamedTuple nor a class with a stated __init__).
-EXPECTED_UNCOMPARED = 1
+# Class sections that no rule compares (the object is neither a dataclass, a NamedTuple, an exception class nor a class with a stated __init__).
+# 1 until 1.03.001, when the base-class rule took the two exception sections (ml.robustness.SingleClassSubsampleError, portfolio.panel_fit.PanelFitError).
+EXPECTED_UNCOMPARED = 0
+# Exception sections compared by their base classes (the floor: a page that loses them is seen).
+MIN_COMPARED_BY_BASES = 2
 # Sections compared as a function, as a constructor and by fields (the floor: a page that loses its sections is seen).
 MIN_COMPARED_AS_FUNCTION = 600
 MIN_COMPARED_BY_FIELDS = 70
@@ -193,10 +197,19 @@ def page_fields(node: ast.ClassDef) -> list[tuple[str, str, ast.expr | None]]:
     return [(s.target.id, "field", s.value) for s in node.body if isinstance(s, ast.AnnAssign) and isinstance(s.target, ast.Name)]
 
 
+def compare_bases(node: ast.ClassDef, cls: type) -> str | None:
+    """None when the page's base classes are the engine's, in order (an exception class states its bases and an ellipsis), else the difference."""
+    page = [ast.unparse(b) for b in node.bases]
+    live = [b.__name__ for b in cls.__bases__]
+    if [b.rsplit(".", 1)[-1] for b in page] != live:
+        return f"base classes differ: page ({', '.join(page)}) engine ({', '.join(live)})"
+    return None
+
+
 def classify(folder: Path) -> dict[str, list[str]]:
     """Every section of the pages in one bucket: function, init, fields, uncompared, differs, unparsed, no_block, no_object."""
     out: dict[str, list[str]] = {k: [] for k in
-                                 ("function", "init", "fields", "uncompared", "differs", "unparsed", "no_block", "no_object")}
+                                 ("function", "init", "fields", "bases", "uncompared", "differs", "unparsed", "no_block", "no_object")}
     for page, at, dotted, block in sections(folder):
         key = f"{page}:{dotted}"
         if block is None:
@@ -227,6 +240,8 @@ def classify(folder: Path) -> dict[str, list[str]]:
                 finding, bucket = compare_params(page_params(inits[0])[1:], live_params(obj), module), "init"
             elif fields is not None and page_fields(classes[0]):
                 finding, bucket = compare_params(page_fields(classes[0]), fields, module), "fields"
+            elif issubclass(obj, BaseException):
+                finding, bucket = compare_bases(classes[0], obj), "bases"
             else:
                 finding, bucket = None, "uncompared"
         else:
@@ -265,6 +280,7 @@ def test_the_uncompared_sections_are_counted(measured):
     assert len(measured["uncompared"]) == EXPECTED_UNCOMPARED, \
         "sections that no rule compares (a new one must be a dataclass, a NamedTuple or a stated __init__):\n" + NL.join(measured["uncompared"])
     assert len(measured["function"]) >= MIN_COMPARED_AS_FUNCTION, len(measured["function"])
+    assert len(measured["bases"]) >= MIN_COMPARED_BY_BASES, measured["bases"]
     assert len(measured["fields"]) >= MIN_COMPARED_BY_FIELDS, len(measured["fields"])
 
 
@@ -300,6 +316,21 @@ def test_adversarial_a_dropped_field_is_found(tmp_path):
     page.write_text(planted, encoding="utf-8", newline="\n")
     found = classify(folder)["differs"]
     assert any("ml.robustness.RobustnessCurve" in f for f in found), found
+
+
+def test_adversarial_a_wrong_base_class_of_an_exception_is_found(tmp_path):
+    folder = _copy_pages(tmp_path)
+    page = folder / "portfolio-api.md"
+    text = page.read_text(encoding="utf-8")
+    assert "class PanelFitError(ValueError): ..." in text
+    page.write_text(text.replace("class PanelFitError(ValueError): ...", "class PanelFitError(RuntimeError): ...", 1), encoding="utf-8", newline="\n")
+    found = classify(folder)["differs"]
+    assert any("portfolio.panel_fit.PanelFitError" in f and "base classes differ" in f for f in found), found
+
+
+def test_the_two_exception_sections_are_compared_by_their_bases(measured):
+    assert {"ml-api.md:riskvalidation.ml.robustness.SingleClassSubsampleError",
+            "portfolio-api.md:riskvalidation.portfolio.panel_fit.PanelFitError"} <= set(measured["bases"])
 
 
 def test_adversarial_a_wrong_named_constant_is_found(tmp_path):
