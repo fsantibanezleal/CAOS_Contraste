@@ -1,4 +1,4 @@
-# Engine transitions API contract: `engine-transitions-api` 1.0.0
+# Engine transitions API contract: `engine-transitions-api` 1.0.1
 
 Owner: E1-c2 (release 1.03.000, backlog BL-154: the engine packages built before the contract-first rule had no page). Implemented in `riskvalidation.transitions` (the modules `estimators`, `em`, `embedding`, `intervals`, `mobility`, `ttc` and `withdrawals`) and in `riskvalidation.validation.transitions` of the engine
 repository CAOS_RiskValidation, release 1.5.1 (the release the product pins); called by the case C04 (the modules `c04_agency.py`, `c04_bounds.py`, `c04_correlation.py`, `c04_families.py`, `c04_parity.py`, `c04_published.py` and `c04_transitions.py` of `data-pipeline/pipeline/cases/`). The tests of this side are in

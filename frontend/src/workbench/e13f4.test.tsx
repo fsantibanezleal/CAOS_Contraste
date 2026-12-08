@@ -107,7 +107,7 @@ describe('E13-F4 item 3: the sources table of the C04 Context scrolls inside its
       for (const mark of ['data-table="definitions"', 'data-sources=', 'data-table="truth"']) {
         const at = m.indexOf(mark);
         expect(at, mark).toBeGreaterThan(0);
-        expect(m.slice(m.lastIndexOf('<', at - 1) - 40, at), mark).toMatch(/<div class="ct-table-box"><table class="caos-table"\s*$/);
+        expect(m.slice(m.lastIndexOf('<', at - 1) - 40, at), mark).toMatch(/<div class="ct-scroll"><table class="caos-table"\s*$/);
       }
     });
   }

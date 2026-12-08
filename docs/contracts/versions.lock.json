@@ -250,14 +250,14 @@
     "sha256": "b6aaa3690118d1d9fb4921adb265e76dc85ffab1f75526b1a698adbab59207a8"
   },
   "engine-pd-validation-api": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "schema": "docs/contracts/engine/pd-validation-api.md",
-    "sha256": "dc963607c62463464dabdac050b382405dde605faed222720776c72dccee130a"
+    "sha256": "c1b616abfdb4ed85c01d2d3c0d85e0baab7b0792b8ab2760a8322bf05e7deee5"
   },
   "engine-transitions-api": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "schema": "docs/contracts/engine/transitions-api.md",
-    "sha256": "b004cfd327da6b702f18ed7c8b157b94dc280c5ddd608a5e25f2bdda8dc5852e"
+    "sha256": "aa99ce4540850a50e91d4945ed75b7185b3c617aa8df39c12aaeaf6538eed5fa"
   },
   "engine-harness-api": {
     "version": "1.0.0",

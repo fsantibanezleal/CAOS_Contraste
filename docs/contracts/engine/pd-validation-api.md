@@ -1,4 +1,4 @@
-# Engine PD validation API contract: `engine-pd-validation-api` 1.0.0
+# Engine PD validation API contract: `engine-pd-validation-api` 1.0.1
 
 Owner: E1-c1 (release 1.03.000, backlog BL-154: the engine packages built before the contract-first rule had no page). Implemented in `riskvalidation.engines` (the modules
 `vasicek`, `pd_curve` and `low_default`) and in `riskvalidation.validation` (the modules `calibration`, `discrimination`, `rating_system` and `stability`) of the engine

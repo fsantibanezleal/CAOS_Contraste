@@ -1052,7 +1052,7 @@ export function C04ContextView({ sel }: { sel: C04Sel | null }) {
         <p className="ct-note" data-statement="esma">
           {pick(ESMA_DEFINITIONS, lang)}
         </p>
-        <div className="ct-table-box">
+        <div className="ct-scroll">
         <table className="caos-table" data-table="definitions">
           <thead>
             <tr>
@@ -1070,7 +1070,7 @@ export function C04ContextView({ sel }: { sel: C04Sel | null }) {
           </tbody>
         </table>
         </div>
-        <div className="ct-table-box">
+        <div className="ct-scroll">
         <table className="caos-table" data-sources={m.sources.join(' ')}>
           <thead>
             <tr>
@@ -1117,7 +1117,7 @@ export function C04ContextView({ sel }: { sel: C04Sel | null }) {
           </tbody>
         </table>
         </div>
-        <div className="ct-table-box">
+        <div className="ct-scroll">
         <table className="caos-table" data-table="truth">
           <thead>
             <tr>

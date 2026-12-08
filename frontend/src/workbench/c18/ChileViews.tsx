@@ -303,12 +303,12 @@ export function ChileScenarioView({ sel }: { sel: C18Sel | null }) {
             <dt>{pick({ en: 'Unemployment series of the path', es: 'Serie de desocupación de la trayectoria' }, lang)}</dt>
             <dd data-series={sc.episode.unemployment_series.code}>{`${pick({ en: 'Unemployment rate of the University of Chile survey', es: 'Tasa de desocupación de la encuesta de la Universidad de Chile' }, lang)} (${sc.episode.unemployment_series.code}): ${pick(sc.episode.unemployment_series.reason, lang)}`}</dd>
           </Defs>
-          <ul className="ct-list" data-table="c18-chile-divergences">
+          <ul className="ct-note" data-table="c18-chile-divergences">
             {c.divergences.map((d) => (
               <li key={d.id} data-divergence={d.id}>{pick(d.statement, lang)}</li>
             ))}
           </ul>
-          <ul className="ct-list" data-table="c18-chile-conventions">
+          <ul className="ct-note" data-table="c18-chile-conventions">
             {c.conventions.map((k) => (
               <li key={k.name} data-convention={k.name}>{pick(k.basis, lang)}</li>
             ))}
