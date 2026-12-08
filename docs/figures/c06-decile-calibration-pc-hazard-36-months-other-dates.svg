@@ -143,9 +143,9 @@
   <text class="lb lg" x="486.8" y="406">2023-06</text>
   <line class="rf" x1="74" y1="420" x2="96" y2="420"/>
   <text class="lb lg" x="102" y="424">Observed equals predicted</text>
-  <text class="cp" x="74" y="461">Source: data/derived/C06/models-rd-2006-12.json, sha256 3758b83c62bc</text>
-  <text class="cp" x="74" y="475">Source: data/derived/C06/models-rd-2008-12.json, sha256 0e9c1f9d9944</text>
-  <text class="cp" x="74" y="489">Source: data/derived/C06/models-rd-2019-12.json, sha256 264d0b31c33e</text>
-  <text class="cp" x="74" y="503">Source: data/derived/C06/models-rd-2020-06.json, sha256 4233acc138eb</text>
-  <text class="cp" x="74" y="517">Source: data/derived/C06/models-rd-2023-06.json, sha256 dd0b7a0ac8d6</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C06/models-rd-2006-12.json, sha256 2041e7d41114</text>
+  <text class="cp" x="74" y="475">Source: data/derived/C06/models-rd-2008-12.json, sha256 c6b297a22411</text>
+  <text class="cp" x="74" y="489">Source: data/derived/C06/models-rd-2019-12.json, sha256 6db270fc2999</text>
+  <text class="cp" x="74" y="503">Source: data/derived/C06/models-rd-2020-06.json, sha256 ef81e1e9209c</text>
+  <text class="cp" x="74" y="517">Source: data/derived/C06/models-rd-2023-06.json, sha256 72cf98758fe3</text>
 </svg>

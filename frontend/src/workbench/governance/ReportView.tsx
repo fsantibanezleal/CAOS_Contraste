@@ -9,9 +9,9 @@ import { useId, useState } from 'react';
 import { P } from '../../content/bi';
 import type { Text } from '../../lib/contract.types';
 import { LIGHT_TEXT } from '../../lib/policy';
-import { AsOf, ConventionNote, Doc, GovernanceDoc } from './common';
+import { AsOf, ConventionNote, Doc, GovernanceDoc, WatchPolicy } from './common';
 import { OpinionCard } from './OpinionBlock';
-import { entryName, entryText, modelName, rowWhere, segmentName, sourceName, testText, variantName } from '../names';
+import { entryText, modelName, rowWhere, segmentName, sourceTitles, testText, variantName } from '../names';
 import { readerWords } from './readerText';
 import { GOVERNANCE_FILES, OPINION_NAME, STATUS_NAME, entryLabel, reportFile, tierName, type GovFindings, type GovInventory, type GovReport, type ReportSection } from './model';
 
@@ -122,48 +122,58 @@ function OutcomesTable({ rows, variant, caseId }: { rows: OutcomeRow[]; variant:
   );
 }
 
-/** The fit of an entry in words for the engine's report sentences: the entry's name without its case (`German Credit fit`). */
-const fitWords = (caseId: string, fit: string, lang: 'en' | 'es'): string => {
-  const n = entryName(`${caseId}/${fit}`);
-  return n ? n[lang].slice(caseId.length + 2) : fit;
-};
-const count = (n: string, lang: 'en' | 'es') => formatNumber(Number(n), lang, { decimals: 0 });
+/** The names of a list, read against the source names the reports print: "A, B (x, y), C" is three names when the middle one holds a comma.
+ * Null when a part of the list is no known name, and the sentence is then shown as the document writes it. */
+function splitSources(body: string, known: string[]): string[] | null {
+  if (body === '') return [];
+  for (const n of known) {
+    if (body === n) return [n];
+    if (body.startsWith(`${n}, `)) {
+      const rest = splitSources(body.slice(n.length + 2), known);
+      if (rest) return [n, ...rest];
+    }
+  }
+  return null;
+}
 
-/** The sentences the engine's report builder (riskvalidation.governance.report) writes with a fit id, source ids or a count as a
- * figure, read whole in words; any other sentence is shown as it comes (the R2b page review c23). The engine agrees each count with
- * its noun since riskvalidation 1.5.1 ("its 1 variant", "1 model record", "1 register row is a stated limit"); the plural an
- * earlier engine wrote for every count is read the same way. */
-const REPORT_SENTENCES: Array<[RegExp, (m: RegExpMatchArray, lang: 'en' | 'es', caseId: string, t: Text) => string]> = [
-  [/^Scope: the fit (\S+) of case (C\d\d); the full battery of the default variant \((\d+) test rows?\) and the findings of its (\d+) variants?\.$/,
-    (m, lang) => lang === 'en'
-      ? `Scope: ${m[2]}, ${fitWords(m[2], m[1], 'en')}; the full battery of the default variant (${m[3] === '1' ? 'one test row' : `${count(m[3], 'en')} test rows`}) and the findings of its ${m[4] === '1' ? 'one variant' : `${count(m[4], 'en')} variants`}.`
-      : `Alcance: ${m[2]}, ${fitWords(m[2], m[1], 'es')}; la batería completa de la variante por defecto (${m[3] === '1' ? 'una fila de prueba' : `${count(m[3], 'es')} filas de prueba`}) y los hallazgos de ${m[4] === '1' ? 'su única variante' : `sus ${count(m[4], 'es')} variantes`}.`],
-  [/^(.+): (\d+) model records? in the fit (\S+); tier (\d) \((.+)\)\.$/,
-    (m, lang, caseId, t) => {
-      const n = m[2] === '1' ? (lang === 'en' ? 'one model record' : 'un registro de modelo') : lang === 'en' ? `${count(m[2], 'en')} model records` : `${count(m[2], 'es')} registros de modelo`;
-      if (lang === 'en') return `${m[1]}: ${n} in the ${fitWords(caseId, m[3], 'en')}; tier ${m[4]} (${m[5]}).`;
-      // the entry's Spanish title and the reading in Spanish, from the document's own Spanish sentence (R3 c23 B1)
-      const es = /^(.+): \d+ registros? de modelo en el ajuste \S+; nivel \d \((.+)\)\.$/.exec(t.es);
-      return `${es ? es[1] : m[1]}: ${n} en el ${fitWords(caseId, m[3], 'es')}; nivel ${m[4]} (${readerWords(es ? es[2] : m[5], 'es')}).`;
-    }],
+/** The sentences of the report that the page still rewrites, each a null when the document's own sentence is the one to show. Since
+ * riskvalidation 1.5.1 and the `names` block the bake writes (E7, BL-097 and BL-098) the engine's scope, model-records and stated-limit sentences
+ * print the fit by name, agree each count with its noun in both languages and read in words, so the page shows them as the document writes
+ * them. Two stay, each for a reason the engine still has (proposed engine rows in the E7 report): the design alternatives sentence lists the
+ * rung ids of the models document, which the `names` block does not name, so the page names each rung from the models document; and the
+ * sources sentence joins the names with a comma, which cannot be told from the commas inside a published title ("..., with applications to
+ * credit ratings (authors' version), section 4"), so the page joins them with a semicolon. */
+const REPORT_SENTENCES: Array<[RegExp, (m: RegExpMatchArray, lang: 'en' | 'es', caseId: string, t: Text) => string | null]> = [
   [/^The design alternatives are the rungs of the ladder in the models document: (.+)\.$/,
     (m, lang, caseId) =>
       `${lang === 'en' ? 'The design alternatives are the rungs of the ladder in the models document' : 'Las alternativas de diseño son los peldaños de la escalera del documento de modelos'}: ${m[1].split(', ').map((id) => rungWords(caseId, id, lang)).join(', ')}.`],
-  [/^(?:Sources|Fuentes): (.+)\.$/,
-    (m, lang) => `${lang === 'en' ? 'Sources' : 'Fuentes'}: ${m[1].split(', ').map((s) => sourceName(s) ?? s).join('; ')}.`],
-  [/^(\d+) register rows? (?:is a stated limit|are stated limits) of the synthetic case \(risk_accepted\); use restrictions are the SDD non-goals\.$/,
-    (m, lang) => lang === 'en'
-      ? `${m[1] === '1' ? 'One register row is a stated limit' : `${count(m[1], 'en')} register rows are stated limits`} of the synthetic case (risk accepted); use restrictions are the SDD non-goals.`
-      : `${m[1] === '1' ? 'Una fila del registro es un límite declarado' : `${count(m[1], 'es')} filas del registro son límites declarados`} del caso sintético (riesgo aceptado); las restricciones de uso son los no-objetivos del SDD.`],
+  [/^Sources: (.+)\.$/,
+    (m, lang, _caseId, t) => {
+      const body = lang === 'en' ? m[1] : /^Fuentes: (.+)\.$/.exec(t.es)?.[1];
+      return body ? joinSources(body, lang === 'en' ? 'Sources' : 'Fuentes') : null;
+    }],
 ];
 
-/** A report sentence in the reader's language and words: the engine's English sentence matched whole, else the document's text. */
+/** A list of sources joined with a semicolon when a name of it holds a comma; the document's own list otherwise. */
+function joinSources(body: string, head: string): string | null {
+  const parts = splitSources(body, sourceTitles());
+  return parts && parts.length > 1 && parts.some((p) => p.includes(', ')) ? `${head}: ${parts.join('; ')}.` : null;
+}
+
+/** A count of a thousand or more beside the noun it counts, as the engine writes it without a group separator ("1000 test rows"; engine
+ * finding, proposed row in the E7 report), in the product's number form: "1,000" in English, "1.000" in Spanish. */
+const COUNTED = /\b(\d{4,})(?= (?:test rows?|variants?|model records?|register rows?|filas? de prueba|variantes?|registros? de modelo|filas? del registro)\b)/g;
+const groupCounts = (s: string, lang: 'en' | 'es'): string => s.replace(COUNTED, (n) => formatNumber(Number(n), lang, { decimals: 0 }));
+
+/** A report sentence in the reader's language and words: the design-alternatives sentence with each rung named, any other sentence as the document
+ * writes it. */
 export function reportSentence(t: Text, caseId: string, lang: 'en' | 'es'): string {
   for (const [re, f] of REPORT_SENTENCES) {
     const m = re.exec(t.en);
-    if (m) return f(m, lang, caseId, t);
+    const out = m && f(m, lang, caseId, t);
+    if (out) return out;
   }
-  return readerWords(t[lang], lang);
+  return groupCounts(readerWords(t[lang], lang), lang);
 }
 
 /** The title of a register key, from the findings register (R3 c23 B6: a key alone is a raw id). */
@@ -257,6 +267,7 @@ export function SectionView({ section, caseId = '', findings }: { section: Repor
       {section.blocks.map((b, i) => (
         <BlockView key={i} block={b} caseId={caseId} findings={findings} />
       ))}
+      {section.key === 'outcomes_analysis' && <WatchPolicy findings={findings} />}
       {opinion && <OpinionCard opinion={opinion} />}
       {section.missing.length > 0 && (
         <ul className="ct-evidence" data-missing>

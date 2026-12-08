@@ -208,6 +208,26 @@
       ]
     },
     {
+      "id": "c10-exceedance-commercial-industrial",
+      "kind": "chart",
+      "chart": "line",
+      "title": "C10: exceedance curve of the loss by model, commercial and industrial",
+      "alt": "Probability that the one-year loss of the illustrative commercial-and-industrial portfolio of C10 exceeds each amount, on a logarithmic axis, against the loss in million USD, for five rungs: the large homogeneous portfolio, two Gaussian copulas, the Student-t copula and CreditRisk+, each through the thirteen losses its list holds, with dashed lines at 1 and 0.1 percent. The value at risk is where a curve crosses the line at one minus the level. At 0.1 percent the four rungs other than the Student-t copula lie between 2.30 and 3.18 million USD; the Student-t copula lies at 13.10 million, to the right of the other four at every probability of 10 percent and below.",
+      "x": {"label": "Loss of the portfolio (USD million)", "tick_factor": 1e-06},
+      "y": {"label": "Probability that the loss exceeds x (log scale)", "scale": "log"},
+      "refs": [
+        {"axis": "y", "value": {"document": "data/derived/C10/commercial-industrial.json", "pointer": "/outputs/rungs/0/distribution/exceedance/5/probability"}, "label": "1% (99% level)"},
+        {"axis": "y", "value": {"document": "data/derived/C10/commercial-industrial.json", "pointer": "/outputs/rungs/0/distribution/exceedance/8/probability"}, "label": "0.1% (99.9% level)"}
+      ],
+      "series": [
+        {"label": "LHP", "document": "data/derived/C10/commercial-industrial.json", "x": "/outputs/rungs/0/distribution/exceedance/*/loss", "y": "/outputs/rungs/0/distribution/exceedance/*/probability"},
+        {"label": "Gaussian copula, 1 factor", "document": "data/derived/C10/commercial-industrial.json", "x": "/outputs/rungs/1/distribution/exceedance/*/loss", "y": "/outputs/rungs/1/distribution/exceedance/*/probability"},
+        {"label": "Gaussian copula, 2 factors", "document": "data/derived/C10/commercial-industrial.json", "x": "/outputs/rungs/2/distribution/exceedance/*/loss", "y": "/outputs/rungs/2/distribution/exceedance/*/probability"},
+        {"label": "Student-t copula", "document": "data/derived/C10/commercial-industrial.json", "x": "/outputs/rungs/3/distribution/exceedance/*/loss", "y": "/outputs/rungs/3/distribution/exceedance/*/probability"},
+        {"label": "CreditRisk+", "document": "data/derived/C10/commercial-industrial.json", "x": "/outputs/rungs/4/distribution/exceedance/*/loss", "y": "/outputs/rungs/4/distribution/exceedance/*/probability"}
+      ]
+    },
+    {
       "id": "c10-granularity-by-names",
       "kind": "chart",
       "chart": "line",
@@ -2338,8 +2358,8 @@
       "kind": "chart",
       "chart": "line",
       "title": "C18: growth-at-risk quantiles against realised growth, 2008 to 2009",
-      "derived_only": "The figure draws the five quantiles of the average real GDP growth of the next four quarters predicted at each forecast origin, fitted results of the case (the quantiles 0.05 and 0.95 as lines, the median as a line with the quantiles 0.25 to 0.75 as its band), and the growth realised, computed from the Federal Reserve's historic table (fed-stress-tests, mirror-allowed), from the growth-at-risk block of data/derived/C18/models-banco-andino.json. The NGFS scenario (ngfs-phase-v, derived-only), which the document lists, is neither drawn nor read by this block (data-pipeline/pipeline/cases/c18/stress_rungs.py:5-6).",
-      "alt": "Quantiles 0.05, 0.5 and 0.95 of the average real GDP growth of the next four quarters predicted at each of the 5 forecast origins from 2007-12-31 to 2008-12-31, in percent, and the growth realised. The realised growth runs from -3.95 to 0.15; it is below the 0.05 quantile at 5 of 5 origins and below the 0.95 quantile at 5. The band around the median is the 0.25 to 0.75 quantiles.",
+      "derived_only": "The figure draws the five quantiles of the average real GDP growth of the next four quarters predicted at each forecast origin, fitted results of the case (the quantiles 0.05 and 0.95 as lines, the median as a line with the quantiles 0.25 to 0.75 as its band), and the growth realised, computed from the Federal Reserve's historic table (fed-stress-tests, mirror-allowed) and fitted on the quarterly averages of the Chicago Fed National Financial Conditions Index (chicago-fed-nfci, derived-only: the weekly rows are not committed and the figure draws no index value), from the growth-at-risk block of data/derived/C18/models-banco-andino.json. The NGFS scenario (ngfs-phase-v, derived-only), which the document lists, is neither drawn nor read by this block (data-pipeline/pipeline/cases/c18/stress_rungs.py:5-6).",
+      "alt": "Quantiles 0.05, 0.5 and 0.95 of the average real GDP growth of the next four quarters predicted at each of the 5 forecast origins from 2007-12-31 to 2008-12-31 by quantile regressions on the current growth and the Chicago Fed financial conditions index, in percent, and the growth realised. The realised growth runs from -3.95 to 0.15; it is below the 0.05 quantile at 4 of 5 origins and below the 0.95 quantile at 5. The band around the median is the 0.25 to 0.75 quantiles.",
       "x": {"label": "Forecast origin", "scale": "date"},
       "y": {"label": "Average real GDP growth, next four quarters (percent)"},
       "series": [
@@ -2354,8 +2374,8 @@
       "kind": "chart",
       "chart": "line",
       "title": "C18: growth-at-risk quantiles against realised growth, 2020 to 2025",
-      "derived_only": "The figure draws the five quantiles of the average real GDP growth of the next four quarters predicted at each forecast origin, fitted results of the case (the quantiles 0.05 and 0.95 as lines, the median as a line with the quantiles 0.25 to 0.75 as its band), and the growth realised, computed from the Federal Reserve's historic table (fed-stress-tests, mirror-allowed), from the growth-at-risk block of data/derived/C18/models-banco-andino.json. The NGFS scenario (ngfs-phase-v, derived-only), which the document lists, is neither drawn nor read by this block (data-pipeline/pipeline/cases/c18/stress_rungs.py:5-6).",
-      "alt": "Quantiles 0.05, 0.5 and 0.95 of the average real GDP growth of the next four quarters predicted at each of the 21 forecast origins from 2019-12-31 to 2024-12-31, in percent, and the growth realised. The realised growth runs from 1.32 to 13.05; it is below the 0.05 quantile at 0 of 21 origins and below the 0.95 quantile at 19. The band around the median is the 0.25 to 0.75 quantiles.",
+      "derived_only": "The figure draws the five quantiles of the average real GDP growth of the next four quarters predicted at each forecast origin, fitted results of the case (the quantiles 0.05 and 0.95 as lines, the median as a line with the quantiles 0.25 to 0.75 as its band), and the growth realised, computed from the Federal Reserve's historic table (fed-stress-tests, mirror-allowed) and fitted on the quarterly averages of the Chicago Fed National Financial Conditions Index (chicago-fed-nfci, derived-only: the weekly rows are not committed and the figure draws no index value), from the growth-at-risk block of data/derived/C18/models-banco-andino.json. The NGFS scenario (ngfs-phase-v, derived-only), which the document lists, is neither drawn nor read by this block (data-pipeline/pipeline/cases/c18/stress_rungs.py:5-6).",
+      "alt": "Quantiles 0.05, 0.5 and 0.95 of the average real GDP growth of the next four quarters predicted at each of the 21 forecast origins from 2019-12-31 to 2024-12-31 by quantile regressions on the current growth and the Chicago Fed financial conditions index, in percent, and the growth realised. The realised growth runs from 1.32 to 13.05; it is below the 0.05 quantile at 2 of 21 origins and below the 0.95 quantile at 18. The band around the median is the 0.25 to 0.75 quantiles.",
       "x": {"label": "Forecast origin", "scale": "date"},
       "y": {"label": "Average real GDP growth, next four quarters (percent)"},
       "series": [

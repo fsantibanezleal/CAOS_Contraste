@@ -59,12 +59,17 @@ ALLOWED = {"version", "versiones", "decision", "dia", "dias"} - {"version", "dec
 
 
 def es_texts(baked):
-    """The Spanish texts the governance documents author (a text copied verbatim from a case document is the case's own, and is not rewritten)."""
+    """The Spanish texts the governance documents author (a text copied verbatim from a case document is the case's own, and is not rewritten; a published title quoted in the list of sources is too)."""
     copied = gs.copied_texts()
+    titles = gs.published_titles()
     for name, doc in everything(baked):
         for pair in gs.bilingual_pairs(doc):
             if pair["es"] not in copied:
-                yield name, pair
+                es = pair["es"]
+                if es.startswith("Fuentes: "):   # the sources a sentence cites keep the title their publisher wrote (E7: the report names them)
+                    for title in titles:
+                        es = es.replace(title, " ")
+                yield name, {**pair, "es": es}
 
 
 def test_every_spanish_text_carries_its_accents_and_enyes(baked):

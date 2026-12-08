@@ -177,6 +177,12 @@ export interface IrbResult {
   riskWeight: number;
 }
 
+/** The LGD a regime computes at (CT-216): the rail's LGD raised to the regime's input floor, which the baked document
+ * gives per regime (null where the regime has none). Port of `lgd_floor_applied.lgd_used` of regulatory.irb. */
+export function lgdUsed(lgd: number, floor: number | null): number {
+  return floor === null ? lgd : Math.max(lgd, floor);
+}
+
 /** K, the risk weight 12.5 K times the regime's scaling, for a non-defaulted exposure. */
 export function irbCapital(cls: AssetClass, pd: number, lgd: number, opts: { maturity?: number; regime?: Regime; salesEurM?: number; revolver?: boolean; largeFi?: boolean } = {}): IrbResult {
   const regime = REGIME_SPEC[opts.regime ?? 'basel3'];

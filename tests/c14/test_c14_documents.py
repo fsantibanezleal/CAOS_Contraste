@@ -12,7 +12,7 @@ from c14_support import data_root, requires_raw
 
 def test_every_committed_document_validates_passes_the_semantic_checks_and_is_listed_with_its_hash() -> None:
     files = list(d.C14.iterdir())
-    names = sorted([*(f"{v}.json" for v in d.VARIANTS), f"{d.MODELS}.json", "raw-sources.txt", "SHA256SUMS.txt"])
+    names = sorted([*(f"{v}.json" for v in d.VARIANTS), f"{d.MODELS}.json", "planted-histories.json", "raw-sources.txt", "SHA256SUMS.txt"])
     assert sorted(f.name for f in files) == names
     manifest = d.load(d.DERIVED / "manifests" / "C14.json")
     assert cs.errors("common/case-manifest", manifest) == []
@@ -23,6 +23,10 @@ def test_every_committed_document_validates_passes_the_semantic_checks_and_is_li
     for f in docs:
         doc = d.load(f)
         assert d.problems(doc, f) == [], f.name
+        if f.name == "planted-histories.json":      # K-11: simulated histories of a stated parameter, no bank behind them (its own tests: test_planted_histories.py)
+            assert doc["provenance"]["truth_status"] == "synthetic-known-truth"
+            assert listed[f"C14/{f.name}"]["bytes"] == f.stat().st_size and sums[f"C14/{f.name}"] == d.sha(f)
+            continue
         assert doc["provenance"]["truth_status"] == "synthetic-calibrated"
         assert listed[f"C14/{f.name}"]["bytes"] == f.stat().st_size
         assert sums[f"C14/{f.name}"] == d.sha(f)

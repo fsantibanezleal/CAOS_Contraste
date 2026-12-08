@@ -24,6 +24,7 @@ from ...core.text import number
 from . import book, credit
 from . import exposure as xp
 from . import regulatory as rg
+from . import sa_cva
 
 MODEL_ID = "hw1f-exposure"
 POLICY = "contraste-c12-1.0.0"
@@ -104,6 +105,34 @@ def core(sim: xp.Sim, spec: Spec, seed: int, pfe_q: float | None = book.PFE_QUAN
     my = xp.measures(e.y, num, p0r, report, None, seed)
     mvm = xp.measures(e.x_vm, num, p0r, report, None, seed) if e.x_vm is not None else None
     return Core(sim, spec, e, mx, my, mvm, e.x / num, e.y / num, p0r, num)
+
+
+class BumpCache:
+    """The discounted EE of every variant on a shifted zero curve or a scaled sigma, with the random numbers of the base simulation.
+
+    One simulation of a shift serves all the variants asked for, so the six SA-CVA bumps cost six simulations, not thirty-six. The key
+    is the bytes of the shifted zeros and the sigma factor; a shift asked twice is simulated once."""
+
+    def __init__(self, sim: xp.Sim, seed: int, specs: tuple[Spec, ...] | None = None) -> None:
+        self.sim, self.seed, self.specs = sim, seed, SPECS if specs is None else specs
+        self._cache: dict[tuple[bytes, float], dict[str, np.ndarray]] = {}
+
+    def ee_d(self, variant: str, zeros: np.ndarray, sigma_factor: float) -> np.ndarray:
+        key = (np.asarray(zeros, dtype=float).tobytes(), float(sigma_factor))
+        if key not in self._cache:
+            s = self.sim
+            shifted = xp.simulate(s.tenors, np.asarray(zeros, dtype=float), s.a, s.sigma * sigma_factor, s.n_paths, self.seed, s.swaps,
+                                  dict(s.deltas))
+            num = shifted.numeraire[:, shifted.index(shifted.report)]
+            self._cache[key] = {sp.variant: ex.expected_exposure(exposures_of(shifted, sp).x, num)[0] for sp in self.specs}
+            del shifted
+        return self._cache[key][variant]
+
+
+def sa_cva_inputs(c: Core, ctx: dict[str, Any], bumps: BumpCache, lgd: float) -> sa_cva.Inputs:
+    variant = c.spec.variant
+    return sa_cva.Inputs(ctx["tenors"], ctx["zeros"], c.sim.report, ctx["credit_curve"], lgd, c.mx["ee_d"],
+                         lambda zeros, factor: bumps.ee_d(variant, zeros, factor))
 
 
 def effective_se(ee: np.ndarray, se: np.ndarray) -> np.ndarray:
@@ -277,6 +306,11 @@ def outputs(c: Core, ctx: dict[str, Any], stress_eepe: float, sens: list[dict[st
     except ValueError as exc:
         raise BakeError(f"{spec.variant}: the effective maturity M is undefined ({exc}); the schema requires a number, so no "
                         "document is written for this variant") from exc
+    inp = sa_cva_inputs(c, ctx, ctx["bumps"], lgd)
+    try:
+        sacva = sa_cva.block(inp, sa_cva.measure(inp), ba, cva_blk["cva"]["amount"])
+    except ValueError as exc:
+        raise BakeError(f"{spec.variant}: the SA-CVA cannot be written ({exc})") from exc
     alpha_eepe = 1.4 * mx["eepe"]
     st = ctx["stress"]
     regulatory = {
@@ -299,7 +333,7 @@ def outputs(c: Core, ctx: dict[str, Any], stress_eepe: float, sens: list[dict[st
         "named_parameters": ctx["named"], "book": book.book_document(trades, "NS-SW1" if len(trades) == 1 else "NS-1"),
         "curve": ctx["curve_block"], "calibration_used": ctx["calibration_used"], "exposure": exposure,
         "netting_benefit": netting_benefit, "collateral": collateral, "initial_margin": initial_margin, "cva_dva": cva_blk,
-        "wrong_way_risk": wwr, "sa_ccr": sa, "ba_cva": ba, "regulatory_comparison": regulatory, "girr": girr,
+        "wrong_way_risk": wwr, "sa_ccr": sa, "ba_cva": ba, "sa_cva": sacva, "regulatory_comparison": regulatory, "girr": girr,
         "backtest": backtest_block, "calibration_sensitivity": sens, "ore_reconciliation": ore_block}
 
 

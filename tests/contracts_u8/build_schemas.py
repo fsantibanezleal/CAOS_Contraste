@@ -344,7 +344,7 @@ def build_c11() -> None:
             "fz0_reason": nullable(S()),
             "tick_loss_mean": N(minimum=0, desc="Average tick loss of the VaR over the n_scored days."),
             "traffic_light": nullable(R("c11TrafficLight"), "At alpha 0.01 only; null at 0.025."),
-            "test_ids": A(S(pattern=r"^market\."), 1, "The test rows of this model and level (segment alpha=<alpha>)."),
+            "test_ids": A(S(pattern=r"^(market|sequential)\."), 1, "The test rows of this model and level (segment alpha=<alpha>)."),
         }, "One model at one tail level: its forecasts, exceedances, scores and traffic light."),
         [{"es_status": C("forecast"), "es_undefined_days": A(Int(0), maximum=0)},
          {"es_status": C("undefined-on-days"), "es_undefined_days": A(Int(0), 1)},
@@ -426,7 +426,8 @@ def build_c11() -> None:
         "var": A(LOSS_POS, 1), "es": A(LOSS_POS, 1), "exceedance_days": A(Int(0)),
     }, "The wrapped model's path: its working level, its VaR and ES (positive losses) and the days the loss exceeded the VaR.")
     d["c11ConformalRow"] = Ob({
-        "model_id": S(), "rung": S(pattern=r"^R([1-9]|10)$"), "alpha": ALPHA, "n_days": Int(1),
+        "model_id": S(), "rung": S(pattern=r"^R([1-9]|10)$"),
+        "role": E("hypothesis", "extension"), "alpha": ALPHA, "n_days": Int(1),
         "unwrapped": R("c11ConformalScore"), "wrapped": R("c11ConformalScore"),
         "fz0_change": nullable(N(), "(wrapped FZ0 minus unwrapped FZ0) over the absolute unwrapped FZ0: positive is worse."),
         "n_clipped": Int(0, desc="Days on which the update of the working level was cut by the band."),
@@ -449,11 +450,106 @@ def build_c11() -> None:
     }, "The plan's hypothesis of BS-16 with its measured cells and its verdict, the same in every window document.")
     d["c11ConformalMethod"] = Ob({
         "id": C("BS-16"), "tier": C("beyond"), "title": TXT, "source": S(), "gamma": N(minimum=0), "level_min": N(exclusiveMinimum=0),
-        "level_max": N(exclusiveMaximum=0.5), "first_level": C("alpha"), "wrapped_models": A(S(), 1), "description": TXT,
+        "level_max": N(exclusiveMaximum=0.5), "first_level": C("alpha"), "wrapped_models": A(S(), 1),
+        "extended_models": A(S(), desc="The other models wrapped and scored the same way (unit E10), judged by no cell of the hypothesis."), "description": TXT,
     })
     d["c11Conformal"] = Ob({
-        "method": R("c11ConformalMethod"), "rows": A(R("c11ConformalRow"), 1, maximum=6), "hypothesis": R("c11ConformalHypothesis"),
-    }, "BS-16, the beyond tier: the engine's adaptive conformal wrapper around HS-250, GARCH-t and FHS, wrapped against unwrapped in this window.")
+        "method": R("c11ConformalMethod"), "rows": A(R("c11ConformalRow"), 1, maximum=20), "hypothesis": R("c11ConformalHypothesis"),
+    }, "BS-16, the beyond tier: the engine's adaptive conformal wrapper around HS-250, GARCH-t and FHS (the plan's hypothesis) and seven other models, wrapped against unwrapped in this window.")
+    # --- M-39 (c11-outputs 4.0.0): the published e-backtests of VaR and ES of Wang, Wang and Ziegel (2022), run by the bake on every model, level and window
+    d["c11EBReading"] = Ob({
+        "e_value": nullable(N(minimum=0), "The e-value when a double holds it; null beyond that and for an infinite one."),
+        "log_e": nullable(N(), "The natural logarithm of the e-value; null for an infinite one."),
+        "kind": E("finite", "beyond-double", "infinite"),
+    }, "An e-value as a reading: the paper's convention 1/0 = infinity makes an e-value infinite, which is written as the kind infinite with no number, never as a clipped double.")
+    d["c11EBReading"]["allOf"] = [
+        {"if": {"properties": {"kind": C("finite")}, "required": ["kind"]},
+         "then": {"properties": {"e_value": N(minimum=0), "log_e": N()}}},
+        {"if": {"properties": {"kind": C("beyond-double")}, "required": ["kind"]},
+         "then": {"properties": {"e_value": NULL, "log_e": N()}}},
+        {"if": {"properties": {"kind": C("infinite")}, "required": ["kind"]},
+         "then": {"properties": {"e_value": NULL, "log_e": NULL}}},
+    ]
+    d["c11EBCrossing"] = Ob({
+        "threshold": Int(1), "alpha_level": N(exclusiveMinimum=0, exclusiveMaximum=1),
+        "day": nullable(Int(1), "The first forecast day (1-based) the process reached the threshold; null when it never did."),
+        "date": nullable(DATE), "reason": nullable(TXT),
+    }, "The first day the e-process reached one alert threshold, or null with its reason: never the last day.")
+    d["c11EBCrossing"]["allOf"] = [
+        {"if": {"properties": {"day": NULL}, "required": ["day"]}, "then": {"properties": {"date": NULL, "reason": TXT}}},
+        {"if": {"properties": {"day": Int(1)}, "required": ["day"]}, "then": {"properties": {"date": DATE, "reason": NULL}}},
+    ]
+    d["c11EBPath"] = Ob({
+        "log_e": A(nullable(N()), 1, "The natural logarithm of the e-process on each forecast day; null on a day whose value is infinite."),
+        "n_infinite_days": Int(0),
+    }, "The daily path of an e-process; present only in a window that publishes its realised loss.")
+    d["c11EBRow"] = Ob({
+        "model_id": S(), "alpha": ALPHA, "measure": E("var", "es"), "status": E("evaluated", "not-evaluated"), "reason": nullable(TXT),
+        "n_days": Int(0), "n_hits": nullable(Int(0)),
+        "bets_from_day": nullable(Int(1), "The first forecast day the process bet a positive share; null when it never did."),
+        "n_bet_days": nullable(Int(0)),
+        "final": nullable(R("c11EBReading")), "maximum": nullable(R("c11EBReading")), "maximum_day": nullable(Int(1)),
+        "anytime_p_value": nullable(PROB, "min(1, 1 over the largest e-value), valid at any stopping time (Ville)."),
+        "crossings": A(R("c11EBCrossing")), "path": nullable(R("c11EBPath")),
+    }, "One model, tail level and measure: the e-backtest as the paper reports it, or why it was not run.")
+    d["c11EBRow"]["allOf"] = [
+        {"if": {"properties": {"status": C("evaluated")}, "required": ["status"]},
+         "then": {"properties": {"reason": NULL, "final": R("c11EBReading"), "maximum": R("c11EBReading"), "maximum_day": Int(1),
+                                 "anytime_p_value": PROB, "n_hits": Int(0), "n_bet_days": Int(0), "crossings": A(R("c11EBCrossing"), 1)}}},
+        {"if": {"properties": {"status": C("not-evaluated")}, "required": ["status"]},
+         "then": {"properties": {"reason": TXT, "final": NULL, "maximum": NULL, "maximum_day": NULL, "anytime_p_value": NULL, "n_hits": NULL,
+                                 "bets_from_day": NULL, "n_bet_days": NULL, "crossings": A(R("c11EBCrossing"), maximum=0), "path": NULL}}},
+    ]
+    d["c11EBMethod"] = Ob({
+        "id": C("e-backtest-wang-wang-ziegel-2022"), "title": TXT, "source": S(), "engine_ids": A(S(), 2, maximum=2),
+        "betting": Ob({"method": E("GREE", "GREL", "GREM"), "solver": E("taylor", "exact"), "gamma": N(exclusiveMinimum=0, exclusiveMaximum=1),
+                       "window": nullable(Int(1), "The trailing days the bet reads; null for all past days."), "weights": C("equal")}),
+        "thresholds": A(Ob({"threshold": Int(1), "alpha_level": N(exclusiveMinimum=0, exclusiveMaximum=1), "label": TXT}), 1),
+        "decision_threshold": Int(1), "description": TXT, "conventions": TXT, "null": Ob({"var": TXT, "es": TXT}),
+    }, "The method as the document states it: the source, the betting rule with its options and the alert thresholds.")
+    d["c11EBSummary"] = Ob({
+        "measure": E("var", "es"), "alpha": ALPHA, "threshold": Int(1), "n_models": Int(0), "n_evaluated": Int(0), "n_flagged": Int(0),
+        "median_first_day": nullable(N(minimum=1), "The median first day over the models whose process reached the threshold; null when none did."),
+    }, "Per measure, tail level and threshold: the models evaluated, those flagged and the median first day among them.")
+    d["c11EBacktests"] = Ob({
+        "method": R("c11EBMethod"),
+        "paths": Ob({"status": E("included", "withheld-derived-only"), "reason": nullable(TXT)}),
+        "summary": A(R("c11EBSummary"), 1), "rows": A(R("c11EBRow"), 1),
+    }, "The published e-backtests of the value at risk and of the expected shortfall (Wang, Wang and Ziegel 2022) on every model and tail level of the window.")
+    # --- E10 (c11-outputs 5.0.0): the e-process monitors and the fixed-window comparators read every day on the real windows (cell K-3)
+    d["c11SeqRule"] = Ob({
+        "id": E("e_rate", "e_cluster", "e_battery", "kupiec_cumulative", "kupiec_trailing", "traffic_light", "independence_trailing"),
+        "kind": E("monitor", "comparator"), "label": TXT,
+    }, "One rule read every day: an engine e-process monitor or a fixed-window comparator.")
+    d["c11SeqMethod"] = Ob({
+        "id": C("e-process-monitors"), "engine": C("riskvalidation.validation.sequential"),
+        "alpha_level": N(exclusiveMinimum=0, exclusiveMaximum=1), "threshold": N(exclusiveMinimum=1),
+        "first_look": Int(1, desc="The first day the growing-window Kupiec test is read."), "window": Int(1, desc="The trailing window of the comparators, in days."),
+        "rules": A(R("c11SeqRule"), 7, maximum=7), "description": TXT,
+    }, "The method as the document states it: the engine, the size of the monitors, the rules in reading order.")
+    d["c11SeqReading"] = Ob({
+        "rule": S(), "status": E("evaluated", "not-run"),
+        "first_day": nullable(Int(1), "The first forecast day (1-based) the rule fired; null when it never did or did not run."),
+        "date": nullable(DATE), "reason": nullable(TXT, "Why the rule did not run; null when it did."),
+    }, "One rule on one stream: the first day it fires, or no day.")
+    d["c11SeqReading"]["allOf"] = [
+        {"if": {"properties": {"status": C("not-run")}, "required": ["status"]},
+         "then": {"properties": {"first_day": NULL, "date": NULL, "reason": TXT}}},
+        {"if": {"properties": {"status": C("evaluated")}, "required": ["status"]}, "then": {"properties": {"reason": NULL}}},
+        {"if": {"properties": {"first_day": Int(1)}, "required": ["first_day"]}, "then": {"properties": {"date": DATE}}},
+        {"if": {"properties": {"first_day": NULL}, "required": ["first_day"]}, "then": {"properties": {"date": NULL}}},
+    ]
+    d["c11SeqRow"] = Ob({
+        "model_id": S(), "alpha": ALPHA, "n_days": Int(0), "n_exceedances": Int(0), "readings": A(R("c11SeqReading"), 7, maximum=7),
+    }, "One model at one tail level: its exceedance stream read by every rule.")
+    d["c11SeqSummary"] = Ob({
+        "alpha": ALPHA, "rule": S(), "n_models": Int(0), "n_evaluated": Int(0), "n_flagged": Int(0),
+        "median_first_day": nullable(N(minimum=1), "The median first day over the models the rule fired on; null when it fired on none."),
+        "first_day_min": nullable(Int(1), "The earliest first day over the models the rule fired on; null when it fired on none."),
+    }, "Per tail level and rule: the models, those the rule ran on, those it fired on, the median and the earliest first day among them.")
+    d["c11Sequential"] = Ob({
+        "method": R("c11SeqMethod"), "rows": A(R("c11SeqRow"), 1), "summary": A(R("c11SeqSummary"), 1),
+    }, "The e-process monitors and the fixed-window comparators read every day on the exceedance days of every model and tail level of the window (no known truth: when each rule fires, not which is right).")
     d["c11Outputs"] = Ob({
         "kind": C("window"),
         "window": R("c11Window"),
@@ -467,6 +563,8 @@ def build_c11() -> None:
         "comparison": R("c11Comparison"),
         "es_backtests": A(R("c11EsNull")),
         "conformal": nullable(R("c11Conformal"), "BS-16, the beyond tier; null in a partial bake that leaves the ladder without the three wrapped models."),
+        "e_backtests": R("c11EBacktests"),
+        "sequential": R("c11Sequential"),
     }, "The C11 window document: market VaR and ES forecasts of the ladder, strictly rolling, and their back-tests.")
 
     # --- models
@@ -545,10 +643,21 @@ def build_c11() -> None:
         "else": {"properties": {"models": {"items": {"properties": {"by_level": {"items": {
             "if": {"properties": {"alpha": C(0.01)}, "required": ["alpha"]},
             "then": {"properties": {"traffic_light": {"properties": {"final_zone": E("green", "amber", "red")}}}}}}}}}}},
+    }, {
+        # the licence rule of the e-backtests: a window that withholds its realised loss commits no daily path (the bets and the e-statistics are
+        # functions of the loss), and a window that publishes it carries the path of every row that was evaluated
+        "if": {"properties": {"grid": {"properties": {"realised_loss": {"properties": {"status": C("withheld-derived-only")}, "required": ["status"]}},
+                                       "required": ["realised_loss"]}}, "required": ["grid"]},
+        "then": {"properties": {"e_backtests": {"properties": {"paths": {"properties": {"status": C("withheld-derived-only"), "reason": TXT}},
+                                                              "rows": {"items": {"properties": {"path": NULL}}}}}}},
+        "else": {"properties": {"e_backtests": {"properties": {
+            "paths": {"properties": {"status": C("included"), "reason": NULL}},
+            "rows": {"items": {"if": {"properties": {"status": C("evaluated")}, "required": ["status"]},
+                               "then": {"properties": {"path": R("c11EBPath")}}}}}}}},
     }]
 
     variant_schema("C11", "variant-window", "window", "C11 window variant",
-                   "Catalog row c11-outputs 3.0.0: one window of the market VaR and ES back-testing case (outputs.kind window), "
+                   "Catalog row c11-outputs 5.0.0: one window of the market VaR and ES back-testing case (outputs.kind window), "
                    "strictly rolling, on public daily series.", "c11Outputs", d)
     models_schema("C11", "C11 models",
                   "Catalog row c11-models 1.0.0: the C11 models artifact (windows and spans, the ladder with its fitted "
@@ -661,6 +770,26 @@ def build_c13() -> None:
     d["c13DeskLimit"] = couple(Ob({"alpha": ALPHA, "limit_exceptions": Int(0), "reference": S()}),
                                [{"alpha": C(0.01), "limit_exceptions": C(12)}, {"alpha": C(0.025), "limit_exceptions": C(30)}])
     d["c13ReplicationPlan"] = Ob({"n_replications": Int(1), "seed_base": Int(0), "seed_rule": C("seed_base+replication_index")})
+    # --- E10 (c13-models 2.0.0): the false-alarm rate of the complement on desks unlike the calibration desk (cell K-6)
+    d["c13SizeRate"] = Ob({"k": Int(0), "n": Int(0), "rate": PROB, "ci_low": PROB, "ci_high": PROB},
+                          "A count of flagged replications out of n, its rate and its 95 percent Wilson interval.")
+    d["c13SizeFlagsByStatistic"] = Ob({"wald": R("c13SizeRate"), "spearman_abs": R("c13SizeRate"), "spearman_roll": R("c13SizeRate"), "any": R("c13SizeRate")})
+    d["c13SizeFlags"] = Ob({"per_statistic": R("c13SizeFlagsByStatistic"), "family": R("c13SizeFlagsByStatistic"),
+                            "pla_amber_or_red": R("c13SizeRate"), "family_with_pla": R("c13SizeRate")},
+                           "The flags of the complement (each statistic at 1 percent, the union at a family size of 1 percent) and of the regulatory zone on one desk.")
+    d["c13SizeThresholds"] = Ob({"wald": N(), "spearman_abs": N(), "spearman_roll": N()},
+                                "The critical values of the complement: the Wald statistic flags above its value, the two Spearman statistics below theirs.")
+    d["c13SizeTransferDesk"] = Ob({
+        "id": S(), "label": TXT, "parameter": E("vol_persistence", "vol_sd", "residual_share"), "value": N(minimum=0), "calibration_value": N(minimum=0),
+        "flags": R("c13SizeFlags"),
+    }, "One desk unlike the calibration desk: the generator parameter it changes and the flags on its exact-model replications, all false alarms.")
+    d["c13SizeTransfer"] = Ob({
+        "plan_id": C("BS-13"), "engine_function": S(), "case_seed": Int(0), "n_replications": Int(1), "window_days": Int(1),
+        "size": N(exclusiveMinimum=0, exclusiveMaximum=1), "correction": S(), "thresholds_family": R("c13SizeThresholds"),
+        "desks": A(R("c13SizeTransferDesk"), 1),
+        "largest": Ob({"desk_id": S(), "rate": PROB}, "The desk with the highest false-alarm rate of the union of the three statistics."),
+        "reading": TXT,
+    }, "E10, cell K-6: the false-alarm rate of the scale-and-level complement on desks that differ from the calibration desk, with the thresholds calibrated on the committed null.")
     d["c13Fit"] = Ob({
         "sign_convention": R("c13SignConvention"),
         "generator": R("c13GeneratorSpec"),
@@ -668,13 +797,14 @@ def build_c13() -> None:
         "pla_thresholds": R("c13PlaThresholds"),
         "desk_limits": prefix(A(R("c13DeskLimit"), 2, maximum=2), {"alpha": C(0.025)}, {"alpha": C(0.01)}),
         "replication_plan": R("c13ReplicationPlan"),
+        "size_transfer": R("c13SizeTransfer"),
     }, "The C13 models document: the generator, the six deficiencies it plants, the PLA and desk limits.")
 
     variant_schema("C13", "variant-deficiency", "deficiency", "C13 deficiency variant",
                    "Catalog row c13-outputs 1.0.0: one planted model deficiency of the FRTB desk eligibility case "
                    "(outputs.kind deficiency), on a generator whose truth is known.", "c13Outputs", d)
     models_schema("C13", "C13 models",
-                  "Catalog row c13-models 1.0.0: the C13 models artifact (generator, the six planted deficiencies, the PLA "
+                  "Catalog row c13-models 2.0.0: the C13 models artifact (generator, the six planted deficiencies, the PLA "
                   "thresholds, the desk limits).", "c13Fit", d)
 
 

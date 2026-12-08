@@ -1,4 +1,4 @@
-"""Plants for C04 (CT-401 to CT-409, CT-414, CT-415): a defect planted in a copy of the fetcher, the reader or the committed
+"""Plants for C04 (CT-401 to CT-409, CT-414, CT-415, CT-417 to CT-419): a defect planted in a copy of the fetcher, the reader or the committed
 artifacts, the existing gate run on the copy, red on the plant and green on the clean copy. The web requirements of the
 case (CT-410 to CT-413) are planted in test_adv_web.py."""
 from __future__ import annotations
@@ -8,6 +8,7 @@ from pathlib import Path
 from product_planting import edit, edit_json, refute
 
 C04 = "tests/test_c04.py"
+PANEL = "tests/test_c04_panel_correlation.py"
 CEREP = "tests/test_cerep.py"
 CEREP_SRC = "data-pipeline/pipeline/io/cerep.py"
 
@@ -139,3 +140,37 @@ def test_adversarial_ct415_a_five_year_window_that_is_not_five_years_is_found(ba
         row["last"] = row["first"] + 3
 
     refute(base_copy, repo, f"{C04}::test_lifetime_check", _edit("data/derived/C04/sp.json", mutate), "test_lifetime_check")
+
+
+def test_adversarial_ct417_a_panel_interval_that_does_not_follow_from_its_numbers_is_found(base_copy: Path, repo: Path) -> None:
+    def mutate(d: dict) -> None:
+        row = next(r for r in d["outputs"]["panel_correlation"]["by_grade"] if r["status"] == "estimated")
+        row["intervals"][1]["wald"]["upper"] = min(1.0, row["intervals"][1]["wald"]["upper"] * 1.05 + 1e-4)
+
+    refute(base_copy, repo, f"{PANEL}::test_every_committed_agency_carries_the_block_and_its_intervals_recompute",
+           _edit("data/derived/C04/sp.json", mutate), "test_every_committed_agency_carries_the_block")
+
+
+def test_adversarial_ct418_an_interval_baked_at_the_asset_correlation_is_found(base_copy: Path, repo: Path) -> None:
+    refute(base_copy, repo, f"{PANEL}::test_the_baked_intervals_equal_the_engines_at_each_grades_default_correlation",
+           lambda r: edit(r, "data-pipeline/pipeline/cases/c04_correlation.py",
+                          "row[\"intervals\"] = [_at(defaults[g], n[g], level, rho) for level in LEVELS]",
+                          "row[\"intervals\"] = [_at(defaults[g], n[g], level, float(fit.asset_correlation)) for level in LEVELS]"),
+           "test_the_baked_intervals_equal_the_engines")
+
+
+def test_adversarial_ct419_a_grade_without_an_identified_correlation_that_shows_a_number_is_found(base_copy: Path, repo: Path) -> None:
+    def mutate(d: dict) -> None:
+        row = next(r for r in d["outputs"]["panel_correlation"]["by_grade"] if r["status"] == "not_identified")
+        row["default_correlation"] = 0.01
+
+    refute(base_copy, repo, f"{PANEL}::test_every_committed_agency_carries_the_block_and_its_intervals_recompute",
+           _edit("data/derived/C04/sp.json", mutate), "test_every_committed_agency_carries_the_block")
+
+
+def test_adversarial_ct419_a_short_panel_whose_flag_is_dropped_is_found(base_copy: Path, repo: Path) -> None:
+    refute(base_copy, repo, f"{PANEL}::test_a_short_panel_is_flagged_beside_the_number_it_shows",
+           lambda r: edit(r, "data-pipeline/pipeline/cases/c04_correlation.py",
+                          "\"levels\": list(LEVELS), \"flags\": list(fit.flags), \"converged\"",
+                          "\"levels\": list(LEVELS), \"flags\": [], \"converged\""),
+           "test_a_short_panel_is_flagged")

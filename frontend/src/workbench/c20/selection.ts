@@ -13,6 +13,9 @@ export type C20Shift = S['c20OutputsShift'];
 export type C20Seeds = S['c20OutputsSeeds'];
 export type C20Perturbation = S['c20OutputsPerturbation'];
 export type C20Leakage = S['c20OutputsLeakage'];
+export type C20Corrections = S['c20CorrOutputs'];
+export type C20CoverageCell = S['c20CorrCoverageCell'];
+export type C20ShiftCell = S['c20CorrShiftCell'];
 export type C20Outputs = C20Shock | C20Shift | C20Seeds | C20Perturbation | C20Leakage;
 export type C20Fit = S['c20Fit'];
 export type C20ShockRow = S['c20ShockRow'];
@@ -44,12 +47,29 @@ export interface C20Sel {
   /** The fairness test and attribute in focus (the labelled battery on the Taiwan model). */
   test: string;
   attribute: string;
+  /** The cell of the coverage design in focus (corrections kind), as its index in the document's cells. */
+  coverageCell: number;
+  /** The shift of the shift design in focus (corrections kind), as its index in the document's cells. */
+  shiftCell: number;
 }
 
 export function outputsOf(sel: Pick<C20Sel, 'data'> | null): C20Outputs | null {
   const out = (sel?.data.variant as { outputs?: { kind?: string } } | undefined)?.outputs;
   return out && KINDS.includes(out.kind as C20Kind) ? (out as C20Outputs) : null;
 }
+
+/** The outputs of the selected variant when it is the corrections document (the error rates of the two corrected tests), else null. It is no
+ * `C20Outputs`: that union is the five kinds the shock, shift, robustness and fairness views read. */
+export function correctionsOf(sel: Pick<C20Sel, 'data'> | null): C20Corrections | null {
+  const out = (sel?.data.variant as { outputs?: { kind?: string } } | undefined)?.outputs;
+  return out && out.kind === 'corrections' ? (out as C20Corrections) : null;
+}
+
+/** The coverage cell in focus, or the first one the document carries. */
+export const coverageCellOf = (sel: C20Sel | null): C20CoverageCell | null => correctionsOf(sel)?.coverage.cells[sel?.coverageCell ?? 0] ?? correctionsOf(sel)?.coverage.cells[0] ?? null;
+
+/** The shift cell in focus, or the first one the document carries. */
+export const shiftCellOf = (sel: C20Sel | null): C20ShiftCell | null => correctionsOf(sel)?.shift.cells[sel?.shiftCell ?? 0] ?? correctionsOf(sel)?.shift.cells[0] ?? null;
 
 export const kindOf = (sel: Pick<C20Sel, 'data'> | null): C20Kind | null => outputsOf(sel)?.kind ?? null;
 
@@ -126,6 +146,7 @@ function firstShock(o: C20Shock): string {
 export function defaultSel(data: CaseData | null): C20Sel | null {
   if (!data || data.manifest.case_id !== 'C20') return null;
   const o = outputsOf({ data });
+  if (!o && correctionsOf({ data })) return { data, block: 'shipped', shock: '', shift: '', window: '', rung: '', eps: 0, screen: 'temporal', test: FAIR_TESTS[0], attribute: 'sex', coverageCell: 0, shiftCell: 0 };
   if (!o) return null;
   const shift = o.kind === 'shift' ? o.synthetic_shift.shifts[0]?.shift_id ?? '' : '';
   const win = o.kind === 'shift' ? o.synthetic_shift.label_free.conformal.coverage_by_window[0]?.window ?? '' : '';
@@ -143,6 +164,8 @@ export function defaultSel(data: CaseData | null): C20Sel | null {
     screen: 'temporal',
     test: first?.test_id ?? FAIR_TESTS[0],
     attribute: first?.attribute ?? 'sex',
+    coverageCell: 0,
+    shiftCell: 0,
   };
 }
 

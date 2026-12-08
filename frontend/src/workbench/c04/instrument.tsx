@@ -11,6 +11,7 @@ import { RailSelect } from '../c06/RailSelect';
 import { GeneratorsView, MatrixView } from './AgencyModelViews';
 import { MobilityView, SemestersView, TestsView } from './AgencyTestsViews';
 import { AnchoredKView, ByYearView, DefinitionsView, LifetimeView, PdByGradeView } from './AgencyValidationViews';
+import { PanelCorrelationView, RhoEstimateNote } from './PanelCorrelationViews';
 import { C04ContextView, C04FindingsView, C04VariantsView, GradeReadout, IntervalReadout, ProjectionReadout } from './C04Common';
 import { FamilyValidationView, GeneratorView } from './FamilyViews';
 import { ImpactView } from './LiveViews';
@@ -29,6 +30,8 @@ import {
   isAgency,
   isFamily,
   isPublished,
+  panelOf,
+  panelRho,
   type C04Sel,
   type Definition,
   type Estimator,
@@ -68,6 +71,8 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
   const [start, setStart] = useState<StartPortfolio>('origination');
   const [horizon, setHorizon] = useState(20);
   const [rho, setRho] = useState(0);
+  // the rail's two positions of the correlation (CT-417): the reader's free setting, or each grade's estimate from the agency's panel
+  const [rhoSource, setRhoSource] = useState<'free' | 'estimated'>('free');
   const [level, setLevel] = useState(0.95);
   const [lgd, setLgd] = useState(0.45);
 
@@ -80,6 +85,11 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
   const def: Definition = available.includes(definition) ? definition : 'd2';
   const cohort = cohortOf && v && cohortOf.variant === v.variant_id ? cohortOf.k : null;
   const variantId = v?.variant_id ?? '';
+  const panel = panelOf(v);
+  const estimates = useMemo(() => panelRho(panel), [panel]);
+  const estimated = rhoSource === 'estimated' && estimates !== null;
+  // a grade without an estimate has none at the estimated position: its intervals are a gap there, never a stand-in value
+  const rhoNow = estimated ? (estimates[grade] ?? 0) : rho;
 
   const sel: C04Sel | null = useMemo(
     () =>
@@ -93,7 +103,8 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
             mapScale,
             start,
             horizon,
-            rho,
+            rho: rhoNow,
+            rhoByGrade: estimated ? estimates : null,
             level,
             lgd,
             act: {
@@ -104,7 +115,7 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
             },
           }
         : null,
-    [v, data, grade, def, estimator, cohort, mapScale, start, horizon, rho, level, lgd, variantId],
+    [v, data, grade, def, estimator, cohort, mapScale, start, horizon, rhoNow, estimated, estimates, level, lgd, variantId],
   );
   if (!v || !data || !sel || !(agency || family || published)) return null;
   const prov = provenanceOf(v.provenance.truth_status);
@@ -210,12 +221,33 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
             es: 'La correlación entre los indicadores de incumplimiento de dos deudores; los intervalos de Wald y Agresti-Coull se ensanchan por el número efectivo de deudores (Schuermann y Hanson 2004). Jeffreys no tiene corrección.',
           }}
           value={rho}
+          disabled={estimated}
           min={0}
           max={0.05}
           step={0.0025}
           format={{ percent: true, decimals: 2 }}
           onChange={setRho}
         />
+        {agency && panel && (
+          <>
+            <ChipGroup
+              id="c04-rho-source"
+              label={{ en: 'Correlation position', es: 'Posición de la correlación' }}
+              options={[
+                { id: 'free', label: { en: 'Free setting', es: 'Ajuste libre' }, hint: { en: "The correlation set on the rail above, the same for every grade.", es: 'La correlación fijada en el riel de arriba, la misma para todos los grados.' } },
+                {
+                  id: 'estimated',
+                  label: { en: 'Panel estimate', es: 'Estimada del panel' },
+                  disabled: estimates === null,
+                  hint: { en: "Each grade's default correlation estimated from this agency's panel of yearly default counts (Gordy and Heitfield's likelihood), with its flags.", es: 'La correlación de incumplimiento de cada grado estimada desde el panel de conteos anuales de incumplimientos de esta agencia (la verosimilitud de Gordy y Heitfield), con sus advertencias.' },
+                },
+              ]}
+              value={estimated ? 'estimated' : 'free'}
+              onChange={(id) => setRhoSource(id === 'estimated' ? 'estimated' : 'free')}
+            />
+            <RhoEstimateNote sel={sel} />
+          </>
+        )}
         <ChipGroup
           id="c04-level"
           label={{ en: 'Level', es: 'Nivel' }}
@@ -243,6 +275,8 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
         { id: 'mobility', label: { en: 'Mobility', es: 'Movilidad' }, content: <MobilityView sel={sel} /> },
         // the Markov tests check the matrix's own assumptions, so they sit with the matrix views (ADR-0071 rule 5: six peers at most in Validation)
         { id: 'tests', label: { en: 'Markov tests', es: 'Pruebas de Markov' }, content: <TestsView sel={sel} /> },
+        // the panel estimate of each grade's default correlation is a model of the agency's panel, so it sits with the model views too (ADR-0071 rule 5)
+        { id: 'correlation', label: { en: 'Correlation', es: 'Correlación' }, content: <PanelCorrelationView sel={sel} /> },
       ],
       { en: "Views of the agency's matrices", es: 'Vistas de las matrices de la agencia' },
       'model-agency',
@@ -284,7 +318,7 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
     ],
     compare: { label: { en: 'Variants', es: 'Variantes' }, lane: 'replay', provenance: prov, content: <C04VariantsView sel={sel} onPick={onPick} /> },
     context: { content: <C04ContextView sel={sel} /> },
-    controls: { grade, definition: def, estimator, cohort: cohort ?? -1, mapScale, start, horizon, rho, level, lgd },
+    controls: { grade, definition: def, estimator, cohort: cohort ?? -1, mapScale, start, horizon, rho, rhoSource: estimated ? 'estimated' : 'free', level, lgd },
   };
 }
 

@@ -29,11 +29,12 @@ from ...io import fetch as fetching
 from ...io import sources as registry
 from ...io.formats import write_json
 from ...stages.export import write_artifact
-from . import data, fed, fetch, fits, models, ops, sgcd, v_leak, v_perturb, v_seeds, v_shift, v_shock
+from . import data, fed, fetch, fits, models, ops, sgcd, v_corrections, v_leak, v_perturb, v_seeds, v_shift, v_shock
 from .conv import CASE_ID, SEED, impact_cutoff, t  # noqa: F401
 
 SOURCES = ("santanderai-sgcd", "uci-taiwan", "uci-polish", "fed-stress-tests")
 FIT_ID = "c20-ladder"
+CORRECTIONS_ID = "corrections"
 MODELS_REL = f"{CASE_ID}/models-{FIT_ID}.json"
 SUMS_REL = f"{CASE_ID}/SHA256SUMS.txt"
 RAW_REL = f"{CASE_ID}/raw-sources.txt"
@@ -111,11 +112,41 @@ def _semantics():
 
 def check(doc: dict[str, Any]) -> list[str]:
     """The cross-field checks of the producer (a non-empty list refuses the document) and the schema of every engine row."""
-    found = list(_semantics().check_c20(doc))
+    if doc.get("outputs", {}).get("kind") == "corrections":
+        found = list(_e10c_semantics().check_corrections(doc))
+    else:
+        found = list(_semantics().check_c20(doc))
     cs = _contract_schemas()
     for r in doc.get("tests", []):
         found += [f"test row {r.get('test_id')}: {e}" for e in cs.errors("common/test-result", r)]
     return found
+
+
+def _e10c_semantics():
+    repo = Path(__file__).resolve().parents[4]
+    path = str(repo / "tests" / "contracts_e10c")
+    if path not in sys.path:
+        sys.path.insert(0, path)
+    import e10c_semantics
+
+    return e10c_semantics
+
+
+def corrections_variant(cov_reps: int = v_corrections.COV_REPS, shift_reps: int = v_corrections.SHIFT_REPS, workers: int | None = None,
+                        seed: int = v_corrections.BASE_SEED, cov_only: tuple[tuple[int, int, float], ...] | None = None,
+                        shifts: tuple[float, ...] = v_corrections.SHIFT_SHIFTS) -> dict[str, Any]:
+    """K-12: the ``corrections`` variant, computed from known seeds (no raw file): the error rates of the Beta-Binomial coverage test and of the
+    permutation-reference shift light against the rules they correct, on simulated replications."""
+    ev = engine_version()
+    lineage = lin.build(CASE_ID, sources=[], truth_status="synthetic-known-truth", seed=seed, code_version=__version__, riskvalidation_version=ev,
+                        generators=("contraste:c20-corrections-replications",))
+    out = v_corrections.outputs(v_corrections.run_coverage(cov_reps, seed, workers, cov_only), v_corrections.run_shift(shift_reps, seed, workers, shifts=shifts),
+                                cov_reps, shift_reps, seed)
+    if cov_only is not None or shifts != v_corrections.SHIFT_SHIFTS:
+        # a partial design (the tests): the design block names what was run
+        out["shift"]["design"]["shifts"] = list(shifts)
+    return build_artifact(case_id=CASE_ID, variant_id=CORRECTIONS_ID, model=v_corrections.model_records(ev), outputs=out, tests=document_tests([]), impact={},
+                          findings=[], lineage=lineage, lane={"lane": "precompute", "reasons": []})
 
 
 def _contract_schemas():
@@ -317,7 +348,9 @@ def expected_ranges(values: dict[str, float], max_rows: int | None) -> dict[str,
     return {k: [float(lo), float(hi)] for k, (lo, hi) in sorted(declared.items())}
 
 
-def bake_case(seed: int, paths: Any, data_root: Path | str | None, *, only: tuple[str, ...] | None = None, max_rows: int | None = None) -> dict[str, Any]:
+def bake_case(seed: int, paths: Any, data_root: Path | str | None, *, only: tuple[str, ...] | None = None, max_rows: int | None = None,
+              experiments: bool = True) -> dict[str, Any]:
+    """``experiments=False`` leaves out the ``corrections`` variant (its replications take minutes): the tests of the data variants."""
     built = build(seed, data_root, only=only, max_rows=max_rows)
     root = Path(paths.root)
     entries, sums = [], []
@@ -338,6 +371,18 @@ def bake_case(seed: int, paths: Any, data_root: Path | str | None, *, only: tupl
         entries.append({"role": "variant", "variant_id": vid, "truth_status": TRUTH[vid], "title": title, "short_title": short, "regime": regime,
                         "models_ref": MODELS_REL, "path": rel, **e})
         _log(f"{vid}: {e['bytes']:,} bytes")
+    if experiments and (only is None or CORRECTIONS_ID in only):
+        cdoc = corrections_variant()
+        rel = f"{CASE_ID}/{CORRECTIONS_ID}.json"
+        e = _check_and_write(root, rel, cdoc)
+        sums.append(_sum(root, rel))
+        entries.append({"role": "variant", "variant_id": CORRECTIONS_ID, "truth_status": "synthetic-known-truth",
+                        "title": t("Error rates of two corrected validation tests", "Tasas de error de dos pruebas de validación corregidas"),
+                        "short_title": t("Corrections", "Correcciones"),
+                        "regime": t("The coverage test and the shift light against the rules they correct, on simulated replications.",
+                                    "La prueba de cobertura y el semáforo de cambio frente a las reglas que corrigen, sobre réplicas simuladas."),
+                        "models_ref": MODELS_REL, **e})
+        _log(f"{CORRECTIONS_ID}: {e['bytes']:,} bytes")
     write_json(root / RAW_REL, built.raw_sources)
     sums.append(_sum(root, RAW_REL))
     (root / SUMS_REL).write_text("\n".join(sums) + "\n", encoding="utf-8", newline="\n")

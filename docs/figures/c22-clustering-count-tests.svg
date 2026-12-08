@@ -125,5 +125,5 @@
   <text class="lb lg" x="529.2" y="406">Binomial, exact</text>
   <line class="rf" x1="74" y1="420" x2="96" y2="420"/>
   <text class="lb lg" x="102" y="424">Nominal level 0.05</text>
-  <text class="cp" x="74" y="461">Source: data/derived/C22/clustering.json, sha256 eb8dfb8ee099</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C22/clustering.json, sha256 cde644ebcb98</text>
 </svg>

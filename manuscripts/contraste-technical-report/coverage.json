@@ -60,7 +60,8 @@
     "BS-13": "sec:bs13",
     "BS-14": "sec:bs14",
     "BS-15": "sec:bs15",
-    "BS-16": "sec:bs16"
+    "BS-16": "sec:bs16",
+    "M-39": "sec:m39"
   },
   "contracts": {
     "case-index": "sec:contract-case-index",
@@ -149,6 +150,13 @@
     "governance-report": "sec:contract-governance-report",
     "governance-appetite": "sec:contract-governance-appetite",
     "engine-governance-api": "sec:contract-engine-governance-api",
-    "benchmark-methods": "sec:contract-benchmark-methods"
+    "benchmark-methods": "sec:contract-benchmark-methods",
+    "c14-outputs-planted": "sec:contract-c14-outputs-planted",
+    "c18-outputs-chile": "sec:contract-c18-outputs-chile",
+    "c20-outputs-corrections": "sec:contract-c20-outputs-corrections",
+    "c21-outputs-situation": "sec:contract-c21-outputs-situation",
+    "engine-harness-api": "sec:contract-engine-harness-api",
+    "engine-pd-validation-api": "sec:contract-engine-pd-validation-api",
+    "engine-transitions-api": "sec:contract-engine-transitions-api"
   }
 }

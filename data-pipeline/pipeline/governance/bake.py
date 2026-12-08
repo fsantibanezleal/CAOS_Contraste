@@ -21,7 +21,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-from . import APPETITE_REL, FINDINGS_REL, INVENTORY_REL, REPORTS_DIR, SUMS_REL, attributes, edge_table, report_rel
+from . import APPETITE_REL, FINDINGS_REL, INVENTORY_REL, REPORTS_DIR, SUMS_REL, attributes, edge_table, names, report_rel
 from .readers import REPO_ROOT, BakeError, Case, Reader, newest_release, read_corpus, release_dates
 from .reader import reader_text
 
@@ -64,6 +64,7 @@ class Baked:
     reports: dict[str, dict[str, Any]]
     page_block: str = ""
     documents_read: list[dict[str, Any]] = field(default_factory=list)
+    names: dict[str, dict[str, Any]] = field(default_factory=dict)
 
 
 def _engine() -> SimpleNamespace:
@@ -391,6 +392,11 @@ def _findings_conventions(E: SimpleNamespace) -> dict[str, Any]:
         "status_map": {"label": c.CONVENTION,
                        "basis": "W15-5: open to open, accepted to risk_accepted, closed to validated_closed; overdue is computed from the due date and as_of",
                        "rows": [{"product": p, "register": E.findings.map_product_status(p)} for p in E.findings.PRODUCT_STATUSES]},
+        "watch_rows": {"label": c.CONVENTION, "text": T(
+            "A red test row opens a finding in this register. An amber test row is a watch item: it stays in the test rows of the report and opens no finding, "
+            "so an amber row with no finding is the rule, not a gap.",
+            "Una fila de prueba en rojo abre un hallazgo en este registro. Una fila de prueba en ámbar es un punto de vigilancia: queda en las filas de prueba del "
+            "informe y no abre ningún hallazgo, de modo que una fila en ámbar sin hallazgo es la regla y no una laguna.")},
     }
 
 
@@ -412,6 +418,7 @@ def build(root: Path | str = REPO_ROOT) -> Baked:
     E = _engine()
     reader = Reader(root)
     inputs = reader.json(INPUTS_REL)
+    names_doc = names.load(reader)
     dates = release_dates(reader)
     as_of_version, as_of_iso = newest_release(dates)
     as_of = date.fromisoformat(as_of_iso)
@@ -542,6 +549,8 @@ def build(root: Path | str = REPO_ROOT) -> Baked:
         "metrics": _own_findings_note(list(E.appetite.appetite_metrics(entries, counted, as_of)), inventory["governance_findings"]),
     }
     reports: dict[str, dict[str, Any]] = {}
+    entry_names: dict[str, dict[str, Any]] = {}
+    published = names.source_names(cases)
     for d, e in zip(draft, entries):
         case = d["_case"]
         key = e["key"]
@@ -550,14 +559,17 @@ def build(root: Path | str = REPO_ROOT) -> Baked:
         variants = [{"variant_id": v, "path": by_id[v][0], "tests": by_id[v][1]["tests"], "seed": by_id[v][1]["provenance"].get("seed"),
                      "code_version": by_id[v][1]["provenance"].get("code_version"),
                      "riskvalidation_version": by_id[v][1]["provenance"].get("riskvalidation_version")} for v in order]
-        own = {case.manifest_path, d["_models"].path, *[p for _, p, _ in d["_variants"]], "CHANGELOG.md", INPUTS_REL, edge_table.EDGES_REL}
+        own = {case.manifest_path, d["_models"].path, *[p for _, p, _ in d["_variants"]], "CHANGELOG.md", INPUTS_REL, edge_table.EDGES_REL, names.NAMES_REL}
         scoped = {"provenance": _filtered_provenance(provenance, own), "as_of_basis": as_of_basis}
-        reports[key] = _reader_missing(_drop_battery_key(E.report.build_report(e, scoped, [r for r in all_rows if r["entry_key"] == key], variants, as_of)))
+        # the engine prints the names of the `names` block where it cites the fit and the sources (riskvalidation 1.2.0); the block is the engine's input, not a key of the document
+        block = names.entry_names(names_doc, published, case, d["fit_id"], list((d["attributes"].get("A14") or {}).get("value", {}).get("sources", [])))
+        entry_names[key] = block
+        reports[key] = _reader_text(_reader_missing(_drop_battery_key(E.report.build_report({**e, "names": block}, scoped, [r for r in all_rows if r["entry_key"] == key], variants, as_of))))
 
     check_documents(inventory, findings, appetite, reports)
     from . import page
 
-    return Baked(inventory, findings, appetite, reports, page.results_block(inventory, findings, appetite, reports), docs_read)
+    return Baked(inventory, findings, appetite, reports, page.results_block(inventory, findings, appetite, reports), docs_read, entry_names)
 
 
 def _drop_battery_key(report: dict[str, Any]) -> dict[str, Any]:
@@ -568,6 +580,16 @@ def _drop_battery_key(report: dict[str, Any]) -> dict[str, Any]:
             if block.get("kind") == "outcomes":
                 for row in block["rows"]:
                     row["policy"].pop("battery", None)
+    return report
+
+
+def _reader_text(report: dict[str, Any]) -> dict[str, Any]:
+    """The engine's text blocks in reader words (``reader_text``): the sentence on the stated limits of a synthetic case names ``risk_accepted``, an engine
+    key, and reads "risk accepted" ("riesgo aceptado"), as the governance views read every sentence."""
+    for section in report["sections"]:
+        for block in section.get("blocks", []):
+            if block.get("kind") == "text":
+                block["text"] = reader_text(block["text"])
     return report
 
 

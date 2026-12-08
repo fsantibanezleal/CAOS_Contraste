@@ -102,7 +102,10 @@ describe('BM-102: where each question lives, and a question no tab holds is name
   it('lists the questions of a case in order, Q5 and Q12 together in C01', () => {
     expect(questionsOf('C01')).toEqual(['Q5', 'Q12']);
     expect(questionsOf('C06')).toEqual(['Q6']);
-    expect(METHODS_CASES).toEqual(['C01', 'C04', 'C06', 'C08', 'C11', 'C13', 'C14', 'C16', 'C17', 'C20', 'C22']);
+    // 6bca07dd: Q15 (stress satellites) sits in C18 and Q16 (the credit conversion factor) in C09, the first case of each question
+    expect(questionsOf('C09')).toEqual(['Q16']);
+    expect(questionsOf('C18')).toEqual(['Q15']);
+    expect(METHODS_CASES).toEqual(['C01', 'C04', 'C06', 'C08', 'C09', 'C11', 'C13', 'C14', 'C16', 'C17', 'C18', 'C20', 'C22']);
   });
   it('adversarial: a question the page does not place is named, and so is a question with no home case', () => {
     const all = doc.questions.map((q) => `methods:${q.id}`);
@@ -597,15 +600,17 @@ describe('BM-117: no process id or process word reaches a rendered text of the p
   });
   it('keeps the pointer the texts lost as a structured field of the document, which the page does not print', () => {
     expect(doc.left_out.every((i) => 'backlog' in i)).toBe(true);
-    expect(question('Q4').absent[0].backlog).toBe('BL-119 (K-4)');
-    expect(plain(render(question('Q4'), 'en'))).not.toContain('BL-119');
+    // 6bca07dd built the cell K-4 (Q4 has no absent method now); the pointer that remains is Q2's K-3 one
+    expect(question('Q4').absent).toEqual([]);
+    expect(question('Q2').absent[0].backlog).toBe('BL-119 (K-3)');
+    expect(plain(render(question('Q2'), 'en'))).not.toContain('BL-119');
   });
   it('adversarial: a backlog id planted in an absent reason is caught by the pattern the page is held to', () => {
     for (const planted of ['see BL-121', 'adds the treatment (K-4)', 'the backlog row', 'the method ladder has none', 'la escalera de métodos no la tiene']) expect(planted, planted).toMatch(PROCESS);
     const dirty = clone(doc);
-    const q4 = dirty.questions.find((q) => q.id === 'Q4')!;
-    q4.absent[0].reason.en = 'a later computation adds it (backlog BL-119, K-4)';
-    expect(plain(render(q4, 'en', undefined, undefined, dirty))).toMatch(PROCESS);
+    const q2 = dirty.questions.find((q) => q.id === 'Q2')!;
+    q2.absent[0].reason.en = 'a later computation adds it (backlog BL-119, K-3)';
+    expect(plain(render(q2, 'en', undefined, undefined, dirty))).toMatch(PROCESS);
   });
   afterEach(() => setLang('en'));
 });

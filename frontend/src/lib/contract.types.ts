@@ -14,14 +14,14 @@ import { C10_FIT, C10_OUTPUTS_GRID, C10_OUTPUTS_LOAN_TYPE } from '../workbench/c
 import { C11_FIT, C11_OUTPUTS } from '../workbench/c11/descriptor';
 import { C12_FIT, C12_OUTPUTS } from '../workbench/c12/descriptor';
 import { C13_FIT, C13_OUTPUTS } from '../workbench/c13/descriptor';
-import { C14_FIT, C14_OUTPUTS } from '../workbench/c14/descriptor';
+import { C14_FIT, C14_OUTPUTS, C14_OUTPUTS_PLANTED } from '../workbench/c14/descriptor';
 import { C15_FIT, C15_OUTPUTS } from '../workbench/c15/descriptor';
 import { C16_FIT, C16_OUTPUTS, C16_OUTPUTS_REVERSE } from '../workbench/c16/descriptor';
 import { C17_FIT, C17_OUTPUTS } from '../workbench/c17/descriptor';
-import { C18_FIT, C18_OUTPUTS, C18_OUTPUTS_AGGREGATION, C18_OUTPUTS_REVERSE } from '../workbench/c18/descriptor';
+import { C18_FIT, C18_OUTPUTS, C18_OUTPUTS_AGGREGATION, C18_OUTPUTS_CHILE, C18_OUTPUTS_REVERSE } from '../workbench/c18/descriptor';
 import { C02_FIT, C02_OUTPUTS } from '../workbench/c02/descriptor';
-import { C20_FIT, C20_OUTPUTS, C20_OUTPUTS_LEAKAGE, C20_OUTPUTS_PERTURBATION, C20_OUTPUTS_SEEDS, C20_OUTPUTS_SHIFT } from '../workbench/c20/descriptor';
-import { C21_FIT, C21_OUTPUTS } from '../workbench/c21/descriptor';
+import { C20_FIT, C20_OUTPUTS, C20_OUTPUTS_CORRECTIONS, C20_OUTPUTS_LEAKAGE, C20_OUTPUTS_PERTURBATION, C20_OUTPUTS_SEEDS, C20_OUTPUTS_SHIFT } from '../workbench/c20/descriptor';
+import { C21_FIT, C21_OUTPUTS, C21_OUTPUTS_SITUATION } from '../workbench/c21/descriptor';
 
 /** Every reader-facing string is bilingual at the source. */
 export type Text = components['schemas']['common-text'];
@@ -38,7 +38,7 @@ export type Kind =
   | 'json'
   | { array: Kind }
   | { object: Record<string, Kind>; optional?: readonly string[] }
-  | { map: Kind; named?: Record<string, Kind> }
+  | { map: Kind; named?: Record<string, Kind>; required?: readonly string[] }
   | { nullable: Kind }
   | { anyOf: Kind[] };
 
@@ -61,8 +61,11 @@ export function conform(value: unknown, kind: Kind, path = '$'): string[] {
   }
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return [`${path}: expected an object`];
   const obj = value as Record<string, unknown>;
-  // a map with named keys: each named key may be absent and follows its own kind; every other key follows the map's kind
-  if ('map' in kind) return Object.entries(obj).flatMap(([k, v]) => conform(v, kind.named?.[k] ?? kind.map, `${path}.${k}`));
+  // a map with named keys: each named key follows its own kind and may be absent unless `required` lists it; every other key follows the map's kind
+  if ('map' in kind) {
+    const missing = (kind.required ?? []).filter((k) => !(k in obj)).map((k) => `${path}.${k}: missing`);
+    return [...missing, ...Object.entries(obj).flatMap(([k, v]) => conform(v, kind.named?.[k] ?? kind.map, `${path}.${k}`))];
+  }
   const want = Object.keys(kind.object);
   const optional = kind.optional ?? [];
   const out = [
@@ -124,6 +127,7 @@ export type RungOutputs = components['schemas']['c01RungOutputs'];
 
 /** One point of the retail risk weight, from riskvalidation, for the live port (CT-215). */
 export type RetailParityPoint = components['schemas']['c01RetailParityPoint'];
+export type LgdFloor = components['schemas']['c01LgdFloor'];
 
 export type RegimeFacts = components['schemas']['c01RegimeFacts'];
 
@@ -313,8 +317,8 @@ export const MANIFEST = {
   default_variant: 'string',
   // entries are checked one by one by their role (models or variant) in the test
   artifacts: { array: 'json' },
-  // the report of each source, and the one named key `units`: the unit gate's verdict (case-manifest 2.1.0, optional until the re-bake)
-  contract: { map: { object: CONTRACT_SUMMARY }, named: { [UNITS_KEY]: CONTRACT_UNITS } },
+  // the report of each source, and the one named key `units`: the unit gate's verdict (required since case-manifest 3.0.0)
+  contract: { map: { object: CONTRACT_SUMMARY }, named: { [UNITS_KEY]: CONTRACT_UNITS }, required: [UNITS_KEY] },
   expect: { map: nums },
   // what the producer reads of other cases (case-manifest 2.0.0, U16-P1b)
   depends_on: { array: { object: { kind: 'string', ref: 'string', reason: 'text' } } },
@@ -364,6 +368,8 @@ export const RUNG_OUTPUTS = {
   reliability_raw: { nullable: RELIABILITY },
   brier: num,
   brier_raw: nNum,
+  // K-5 (BL-119): the logistic recalibration of the held-out outcome on the logit of the rung's PD
+  calibration_slope: { object: { slope: nNum, slope_se: nNum, intercept: nNum, intercept_se: nNum, n: 'integer', reason: { nullable: 'text' } } },
 } satisfies Record<keyof RungOutputs, Kind>;
 
 export const C01_IRB = {
@@ -379,14 +385,24 @@ export const C01_IRB = {
   },
   revolvers_only: 'boolean',
   six_month_full_payers: nInt,
-  lgd_floor_basel3: num,
-  lgd_floor_source: 'string',
+  lgd_floors: {
+    map: {
+      object: {
+        floor: nNum,
+        source: nStr,
+        portfolio: nStr,
+        collateral: nStr,
+        reason: nStr,
+      } satisfies Record<keyof LgdFloor, Kind>,
+    },
+  },
+  rail_lgd_default: num,
   transactor_source: 'string',
   ead: 'text',
   parity: {
     nullable: {
       array: {
-        object: { regime: 'string', asset_class: 'string', revolver: 'boolean', pd: num, lgd: num, risk_weight: num } satisfies Record<
+        object: { regime: 'string', asset_class: 'string', revolver: 'boolean', pd: num, lgd: num, floor: nNum, lgd_used: num, risk_weight: num } satisfies Record<
           keyof RetailParityPoint,
           Kind
         >,
@@ -1019,6 +1035,9 @@ const C22_SEQUENTIAL = {
       reps: 'integer',
       generator: 'string',
       traffic_light_exceptions: 'integer',
+      calibration: {
+        object: { generator: 'string', n_null: 'integer', size: num, first_look: 'integer', looks: 'integer', horizon: 'integer', seed: 'integer', critical_values: { object: { kupiec_cumulative: num } } },
+      },
       scenarios: {
         array: {
           object: {
@@ -1034,6 +1053,11 @@ const C22_SEQUENTIAL = {
             kupiec_cumulative: { object: C22_SEQ_DETECTION },
             traffic_light: { object: C22_SEQ_DETECTION },
             independence_trailing: { object: C22_SEQ_DETECTION },
+            // BL-119 K-3 (c22-variant 5.0.0)
+            e_wwz: { object: C22_SEQ_DETECTION },
+            e_sprt3: { object: C22_SEQ_DETECTION },
+            kupiec_sidak: { object: C22_SEQ_DETECTION },
+            kupiec_calibrated: { object: C22_SEQ_DETECTION },
             kupiec_one_shot_power: num,
           } satisfies Record<keyof C22SeqHitScenario, Kind>,
         },
@@ -1172,7 +1196,7 @@ export const MODELS_C22 = {
             rule: 'string',
             null_generator: 'string',
             alternative_generator: 'string',
-            pipeline: { nullable: 'string' },
+            pipeline: nStr,
             test_kwargs: 'json',
             engine_n_rep: 'integer',
             engine_power_n_rep: nInt,
@@ -1256,6 +1280,53 @@ export type C04Irb = components['schemas']['c04Irb'];
 export type C04Definition = 'd2' | 'd3' | 'd4' | 'keep';
 
 export type C04AgencyOutputs = components['schemas']['c04AgencyOutputs'];
+
+/** CT-417: the default correlation of each grade estimated from the agency's own panel of yearly default counts
+ * (riskvalidation panel_fit), with the intervals at it. `status` other than fitted carries the reason in `error` and no
+ * number. The asset correlation is the latent factor's own parameter, never the one equation (3.4) takes. */
+export type C04PanelCorrelation = components['schemas']['c04PanelCorrelation'];
+export type C04PanelGrade = components['schemas']['c04PanelGrade'];
+export type C04PanelInterval = components['schemas']['c04PanelInterval'];
+const C04_PANEL_BOUNDS = { object: { lower: nNum, upper: nNum } } as const;
+const C04_PANEL_CORRELATION = {
+  object: {
+    definition: 'string',
+    basis: 'text',
+    status: 'string',
+    error: { nullable: 'string' },
+    engine: 'string',
+    levels: nums,
+    flags: { array: 'string' },
+    converged: 'boolean',
+    cohorts: 'integer',
+    n_years: { nullable: 'integer' },
+    n_cells: { nullable: 'integer' },
+    n_missing: { nullable: 'integer' },
+    n_small_cohort: { nullable: 'integer' },
+    quadrature: { nullable: { object: { rule: 'string', nodes: 'integer', diff: nNum } } },
+    asset_correlation: { nullable: { object: { estimate: nNum, loading: nNum, level: num, lower: nNum, upper: nNum, log_likelihood: nNum } } },
+    by_grade: {
+      nullable: {
+        array: {
+          object: {
+            grade: 'integer',
+            defaults: 'integer',
+            n: 'integer',
+            status: 'string',
+            reason: { nullable: 'string' },
+            pd_fit: nNum,
+            default_correlation: nNum,
+            default_correlation_moments: nNum,
+            moments_status: { nullable: 'string' },
+            intervals: {
+              nullable: { array: { object: { level: num, n_effective: nNum, wald: C04_PANEL_BOUNDS, agresti_coull: C04_PANEL_BOUNDS } } },
+            },
+          } satisfies Record<keyof C04PanelGrade, Kind>,
+        },
+      },
+    },
+  } satisfies Record<keyof C04PanelCorrelation, Kind>,
+} as const;
 
 /** BS-14 on the real cohorts (riskvalidation 1.1.0 transitions.withdrawals): per grade, the anchored k of each annual
  * cohort and of the pooled cohorts (the default page as the anchor of the transition page), its stability and the
@@ -1369,6 +1440,7 @@ export const C04_AGENCY_OUTPUTS = {
     object: { regime: 'string', asset_class: 'string', lgd: num, maturity: num, pd_floor: num, references: { map: 'string' } } satisfies Record<keyof C04Irb, Kind>,
   },
   withdrawal_bounds: { nullable: C04_ANCHOR_STUDY },
+  panel_correlation: C04_PANEL_CORRELATION,
 } satisfies Record<keyof C04AgencyOutputs, Kind>;
 
 /** A harness rate: rejections (or hits) over n repetitions with its Monte Carlo SE and Wilson interval. */
@@ -1428,7 +1500,22 @@ const C04_BOUNDS_DESIGN = {
       array: { object: { id: 'string', coverage: { array: C04_RATE }, mean_width: nNums, relative_bias: nNums } satisfies Record<keyof C04BoundsTreatment, Kind> },
     },
     anchored_k: { object: { median: nNums, q05: nNums, q95: nNums, share_infinite: nums } },
+    // K-4 (BL-119): the transition-matrix estimators of ladder row M-9 as treatments of the same design
+    transition_estimators: {
+      array: {
+        object: {
+          id: 'string',
+          interval: nStr,
+          coverage: { nullable: { array: C04_RATE } },
+          mean_width: { nullable: nNums },
+          relative_bias: nNums,
+          undefined: { array: 'integer' },
+          reason: { nullable: 'text' },
+        } satisfies Record<keyof components['schemas']['c04TransitionEstimator'], Kind>,
+      },
+    },
   } satisfies Record<keyof C04BoundsDesign, Kind>,
+  optional: ['transition_estimators'],
 } as const;
 const C04_WITHDRAWAL_BOUNDS = {
   object: { level: num, truth: nNums, designs: { array: C04_BOUNDS_DESIGN } } satisfies Record<keyof C04WithdrawalBounds, Kind>,
@@ -1729,6 +1816,7 @@ export const VARIANT_C11 = { ...VARIANT, outputs: C11_OUTPUTS, tests: 'json' as 
 export const VARIANT_C12 = { ...VARIANT, outputs: C12_OUTPUTS, tests: 'json' as Kind } satisfies Record<keyof VariantArtifact, Kind>;
 export const VARIANT_C13 = { ...VARIANT, outputs: C13_OUTPUTS, tests: 'json' as Kind } satisfies Record<keyof VariantArtifact, Kind>;
 export const VARIANT_C14 = { ...VARIANT, outputs: C14_OUTPUTS, tests: 'json' as Kind } satisfies Record<keyof VariantArtifact, Kind>;
+export const VARIANT_C14_PLANTED = { ...VARIANT, outputs: C14_OUTPUTS_PLANTED, tests: 'json' as Kind } satisfies Record<keyof VariantArtifact, Kind>;
 export const VARIANT_C15 = { ...VARIANT, outputs: C15_OUTPUTS, tests: 'json' as Kind } satisfies Record<keyof VariantArtifact, Kind>;
 export const VARIANT_C16_SCENARIO = { ...VARIANT, outputs: C16_OUTPUTS, tests: 'json' as Kind } satisfies Record<keyof VariantArtifact, Kind>;
 export const VARIANT_C16_REVERSE = { ...VARIANT, outputs: C16_OUTPUTS_REVERSE, tests: 'json' as Kind } satisfies Record<keyof VariantArtifact, Kind>;
@@ -1737,6 +1825,7 @@ export const VARIANT_C17 = { ...VARIANT, outputs: C17_OUTPUTS, tests: 'json' as 
 export const VARIANT_C18_SCENARIO = { ...VARIANT, outputs: C18_OUTPUTS, tests: 'json' as Kind, provenance: { object: PROVENANCE } } satisfies Record<keyof VariantArtifact, Kind>;
 export const VARIANT_C18_AGGREGATION = { ...VARIANT, outputs: C18_OUTPUTS_AGGREGATION, tests: 'json' as Kind, provenance: { object: PROVENANCE } } satisfies Record<keyof VariantArtifact, Kind>;
 export const VARIANT_C18_REVERSE = { ...VARIANT, outputs: C18_OUTPUTS_REVERSE, tests: 'json' as Kind, provenance: { object: PROVENANCE } } satisfies Record<keyof VariantArtifact, Kind>;
+export const VARIANT_C18_CHILE = { ...VARIANT, outputs: C18_OUTPUTS_CHILE, tests: 'json' as Kind, provenance: { object: PROVENANCE } } satisfies Record<keyof VariantArtifact, Kind>;
 export const MODELS_C10 = { ...MODELS, fit: C10_FIT, provenance: { object: PROVENANCE } } satisfies Record<keyof ModelsArtifact, Kind>;
 export const MODELS_C11 = { ...MODELS, fit: C11_FIT } satisfies Record<keyof ModelsArtifact, Kind>;
 export const MODELS_C12 = { ...MODELS, fit: C12_FIT } satisfies Record<keyof ModelsArtifact, Kind>;
@@ -1752,7 +1841,9 @@ export const VARIANT_C20_SHIFT = { ...VARIANT, outputs: C20_OUTPUTS_SHIFT, tests
 export const VARIANT_C20_SEEDS = { ...VARIANT, outputs: C20_OUTPUTS_SEEDS, tests: 'json' as Kind } satisfies Record<keyof VariantArtifact, Kind>;
 export const VARIANT_C20_PERTURBATION = { ...VARIANT, outputs: C20_OUTPUTS_PERTURBATION, tests: 'json' as Kind } satisfies Record<keyof VariantArtifact, Kind>;
 export const VARIANT_C20_LEAKAGE = { ...VARIANT, outputs: C20_OUTPUTS_LEAKAGE, tests: 'json' as Kind } satisfies Record<keyof VariantArtifact, Kind>;
+export const VARIANT_C20_CORRECTIONS = { ...VARIANT, outputs: C20_OUTPUTS_CORRECTIONS, tests: 'json' as Kind } satisfies Record<keyof VariantArtifact, Kind>;
 export const VARIANT_C21 = { ...VARIANT, outputs: C21_OUTPUTS, tests: 'json' as Kind } satisfies Record<keyof VariantArtifact, Kind>;
+export const VARIANT_C21_SITUATION = { ...VARIANT, outputs: C21_OUTPUTS_SITUATION, tests: 'json' as Kind } satisfies Record<keyof VariantArtifact, Kind>;
 export const MODELS_C02 = { ...MODELS, fit: C02_FIT } satisfies Record<keyof ModelsArtifact, Kind>;
 export const MODELS_C20 = { ...MODELS, fit: C20_FIT } satisfies Record<keyof ModelsArtifact, Kind>;
 export const MODELS_C21 = { ...MODELS, fit: C21_FIT } satisfies Record<keyof ModelsArtifact, Kind>;
@@ -1780,6 +1871,7 @@ export function variantKind(doc: {
   | typeof VARIANT_C12
   | typeof VARIANT_C13
   | typeof VARIANT_C14
+  | typeof VARIANT_C14_PLANTED
   | typeof VARIANT_C15
   | typeof VARIANT_C16_SCENARIO
   | typeof VARIANT_C16_REVERSE
@@ -1787,16 +1879,19 @@ export function variantKind(doc: {
   | typeof VARIANT_C18_SCENARIO
   | typeof VARIANT_C18_AGGREGATION
   | typeof VARIANT_C18_REVERSE
+  | typeof VARIANT_C18_CHILE
   | typeof VARIANT_C02
   | typeof VARIANT_C20_SHOCK
   | typeof VARIANT_C20_SHIFT
   | typeof VARIANT_C20_SEEDS
   | typeof VARIANT_C20_PERTURBATION
   | typeof VARIANT_C20_LEAKAGE
+  | typeof VARIANT_C20_CORRECTIONS
   | typeof VARIANT_C21
+  | typeof VARIANT_C21_SITUATION
   | typeof VARIANT_C22 {
   const kind = doc.outputs?.kind;
-  if (doc.case_id === 'C18') return kind === 'aggregation' ? VARIANT_C18_AGGREGATION : kind === 'reverse' ? VARIANT_C18_REVERSE : VARIANT_C18_SCENARIO;
+  if (doc.case_id === 'C18') return kind === 'aggregation' ? VARIANT_C18_AGGREGATION : kind === 'reverse' ? VARIANT_C18_REVERSE : kind === 'chile' ? VARIANT_C18_CHILE : VARIANT_C18_SCENARIO;
   if (kind === 'agency') return VARIANT_C04_AGENCY;
   if (kind === 'generator') return VARIANT_C04_FAMILY;
   if (kind === 'published') return VARIANT_C04_PUBLISHED;
@@ -1811,6 +1906,7 @@ export function variantKind(doc: {
   if (kind === 'swap-exposure') return VARIANT_C12;
   if (kind === 'deficiency') return VARIANT_C13;
   if (kind === 'valuation-date') return VARIANT_C14;
+  if (kind === 'planted-histories') return VARIANT_C14_PLANTED;
   if (kind === 'annex1-variant') return VARIANT_C15;
   if (kind === 'scenario') return VARIANT_C16_SCENARIO;
   if (kind === 'reverse-stress') return VARIANT_C16_REVERSE;
@@ -1821,7 +1917,9 @@ export function variantKind(doc: {
   if (kind === 'seeds') return VARIANT_C20_SEEDS;
   if (kind === 'perturbation') return VARIANT_C20_PERTURBATION;
   if (kind === 'leakage') return VARIANT_C20_LEAKAGE;
+  if (kind === 'corrections') return VARIANT_C20_CORRECTIONS;
   if (kind === 'year-pair') return VARIANT_C21;
+  if (kind === 'situation-cut') return VARIANT_C21_SITUATION;
   return kind === 'sp-calibration' ? VARIANT_C05_SP : kind === 'ldp' ? VARIANT_C05_LDP : kind === 'validator' ? VARIANT_C22 : VARIANT;
 }
 
@@ -1874,7 +1972,7 @@ const GOV_INV_ATTR: Record<string, Kind> = { "value": 'json', "status": 'string'
 const GOV_INV_ATTRIBUTES: Record<string, Kind> = { ...Object.fromEntries(ATTRIBUTE_IDS.map((id) => [id, { object: GOV_INV_ATTR }])) };
 const GOV_INV_VARIANT: Record<string, Kind> = { "variant_id": 'string', "basis": 'string' };
 const GOV_TAG: Kind = 'string';
-const GOV_INV_COMPONENT: Record<string, Kind> = { "key": 'string', "model_id": 'string', "role": 'string', "role_tag": GOV_TAG, "role_basis": 'string', "family": { nullable: 'string' }, "rung": { nullable: 'string' }, "title": { nullable: 'text' } };
+const GOV_INV_COMPONENT: Record<string, Kind> = { "key": 'string', "model_id": 'string', "role": 'string', "role_tag": GOV_TAG, "role_basis": 'string', "family": nStr, "rung": { nullable: 'string' }, "title": { nullable: 'text' } };
 const GOV_INV_SCOPE_ANSWERS: Record<string, Kind> = { "applies_theory": 'boolean', "output_is_estimate": 'boolean', "deterministic": 'boolean', "generative_or_agentic": 'boolean' };
 const GOV_INV_SCOPE_PROFILE: Record<string, Kind> = { "profile": 'string', "in_scope": 'boolean', "rationale": 'text' };
 const GOV_INV_SCOPE: Record<string, Kind> = { "answers": { object: GOV_INV_SCOPE_ANSWERS }, "profiles": { array: { object: GOV_INV_SCOPE_PROFILE } }, "basis": 'string' };
@@ -1897,15 +1995,15 @@ const GOV_INV_MAP: Record<string, Kind> = { "generation": 'integer', "x": 'numbe
 const GOV_INV_ENTRY: Record<string, Kind> = { "key": 'string', "case_id": 'string', "fit_id": 'string', "title": 'text', "attributes": { object: GOV_INV_ATTRIBUTES }, "variants": { array: { object: GOV_INV_VARIANT } }, "components": { array: { object: GOV_INV_COMPONENT } }, "scope": { object: GOV_INV_SCOPE }, "tier_block": { object: GOV_INV_TIER }, "lifecycle": { object: GOV_INV_LIFECYCLE }, "schedule": { object: GOV_INV_SCHEDULE }, "graph": { object: GOV_INV_GRAPH }, "map": { object: GOV_INV_MAP } };
 const GOV_INV_EDGE: Record<string, Kind> = { "upstream": 'string', "downstream": 'string', "kind": 'string', "stated_source": 'string' };
 const GOV_INV_RELATED: Record<string, Kind> = { "a": 'string', "b": 'string', "kind": 'string', "source": 'string' };
-const GOV_INV_EXCLUDED: Record<string, Kind> = { "case_id": 'string', "variant_id": { nullable: 'string' }, "reason": 'text' };
+const GOV_INV_EXCLUDED: Record<string, Kind> = { "case_id": 'string', "variant_id": nStr, "reason": 'text' };
 const GOV_INV_ATTR_COUNT: Record<string, Kind> = { "present": 'integer', "derivable": 'integer', "convention": 'integer', "not_applicable": 'integer', "missing": 'integer' };
 const GOV_INV_COMPLETENESS: Record<string, Kind> = { "entries": 'integer', "attributes": { object: { ...Object.fromEntries(ATTRIBUTE_IDS.map((id) => [id, { object: GOV_INV_ATTR_COUNT }])) } } };
 const GOV_INV_TIER_COUNTS: Record<string, Kind> = { "reading": 'string', "counts": { array: 'integer' } };
 const GOV_SEVERITY: Kind = 'string';
 const GOV_ECB_F: Kind = 'string';
 const GOV_GOV_FINDING: Record<string, Kind> = { "id": 'string', "severity": GOV_SEVERITY, "ecb_f": GOV_ECB_F, "status": 'string', "title": 'text', "description": 'text', "basis": 'string' };
-const GOV_FND_CONVENTIONS: Record<string, Kind> = { "deadline_days": { object: { "label": 'string', "basis": 'string', "rows": { array: { object: { "severity": GOV_SEVERITY, "days": { array: 'integer' } } } } } }, "severity_scale": { object: { "label": 'string', "basis": 'string', "rows": { array: { object: { "severity": GOV_SEVERITY, "ecb_f": GOV_ECB_F } } } } }, "status_map": { object: { "label": 'string', "basis": 'string', "rows": { array: { object: { "product": 'string', "register": 'string' } } } } } };
-const GOV_FND_ANCHOR: Record<string, Kind> = { "metric": 'string', "test_id": 'string', "model_id": 'string', "segment": { nullable: 'string' }, "value": 'number', "unit": 'string', "basis": 'string' };
+const GOV_FND_CONVENTIONS: Record<string, Kind> = { "deadline_days": { object: { "label": 'string', "basis": 'string', "rows": { array: { object: { "severity": GOV_SEVERITY, "days": { array: 'integer' } } } } } }, "severity_scale": { object: { "label": 'string', "basis": 'string', "rows": { array: { object: { "severity": GOV_SEVERITY, "ecb_f": GOV_ECB_F } } } } }, "status_map": { object: { "label": 'string', "basis": 'string', "rows": { array: { object: { "product": 'string', "register": 'string' } } } } }, "watch_rows": { object: { "label": 'string', "text": 'text' } } };
+const GOV_FND_ANCHOR: Record<string, Kind> = { "metric": 'string', "test_id": 'string', "model_id": 'string', "segment": nStr, "value": 'number', "unit": 'string', "basis": 'string' };
 const GOV_FND_RISK: Record<string, Kind> = { "approver": 'string', "approver_reason": 'text', "expiry": { nullable: 'json' }, "expiry_reason": 'text' };
 const GOV_FND_ROW: Record<string, Kind> = { "key": 'string', "case_id": 'string', "variant_id": 'string', "id": 'string', "entry_key": 'string', "title": 'text', "severity": GOV_SEVERITY, "ecb_f": GOV_ECB_F, "product_status": 'string', "status": 'string', "evidence": { array: 'string' }, "anchor": { nullable: { object: GOV_FND_ANCHOR } }, "anchor_reason": { nullable: 'text' }, "rwea_share": { nullable: 'number' }, "rwea_share_reason": { nullable: 'text' }, "owner_role": 'string', "tier": GOV_TIER, "raised": GOV_DATE, "deadline_days": 'integer', "due": GOV_DATE, "ageing_days": 'integer', "overdue": 'boolean', "remediation": { nullable: 'text' }, "remediation_reason": { nullable: 'text' }, "risk_acceptance": { nullable: { object: GOV_FND_RISK } } };
 const GOV_FND_BY_SEVERITY: Record<string, Kind> = { "S1": 'integer', "S2": 'integer', "S3": 'integer', "S4": 'integer' };
@@ -1914,8 +2012,8 @@ const GOV_FND_CASE_COUNT: Record<string, Kind> = { "case_id": 'string', "total":
 const GOV_FND_COUNTS: Record<string, Kind> = { "total": 'integer', "by_severity": { object: GOV_FND_BY_SEVERITY }, "by_status": { object: GOV_FND_BY_STATUS }, "overdue": 'integer', "by_case": { array: { object: GOV_FND_CASE_COUNT } } };
 const GOV_REP_COUNTS: Record<string, Kind> = { "green": 'integer', "amber": 'integer', "red": 'integer', "not_evaluated": 'integer', "error": 'integer' };
 const GOV_REP_INPUT: Record<string, Kind> = { "ref": 'string', "kind": 'string' };
-const GOV_REP_POLICY: Record<string, Kind> = { "label": 'string', "kind": { nullable: 'string' }, "kind_reason": { nullable: 'string' }, "direction": { nullable: 'string' }, "direction_reason": { nullable: 'string' }, "alpha_amber": { nullable: 'number' }, "alpha_red": { nullable: 'number' }, "parameters": { map: { anyOf: ['number', 'string'] } }, "version": { nullable: 'string' }, "source": 'string', "reason": { nullable: 'string' } };
-const GOV_REP_OUTCOME_ROW: Record<string, Kind> = { "test_id": 'string', "model_id": { nullable: 'string' }, "segment": { nullable: 'string' }, "family": 'string', "statistic": { nullable: 'number' }, "p_value": { nullable: 'number' }, "metric": { nullable: 'number' }, "light": 'string', "h0": 'string', "reference": 'string', "policy": { object: GOV_REP_POLICY } };
+const GOV_REP_POLICY: Record<string, Kind> = { "label": 'string', "kind": nStr, "kind_reason": { nullable: 'string' }, "direction": { nullable: 'string' }, "direction_reason": { nullable: 'string' }, "alpha_amber": { nullable: 'number' }, "alpha_red": { nullable: 'number' }, "parameters": { map: { anyOf: ['number', 'string'] } }, "version": { nullable: 'string' }, "source": 'string', "reason": { nullable: 'string' } };
+const GOV_REP_OUTCOME_ROW: Record<string, Kind> = { "test_id": 'string', "model_id": nStr, "segment": { nullable: 'string' }, "family": 'string', "statistic": { nullable: 'number' }, "p_value": { nullable: 'number' }, "metric": { nullable: 'number' }, "light": 'string', "h0": 'string', "reference": 'string', "policy": { object: GOV_REP_POLICY } };
 const GOV_REP_BLOCK: Kind = { anyOf: [{ object: { "kind": 'string', "text": 'text' } }, { object: { "kind": 'string', "items": { array: 'text' } } }, { object: { "kind": 'string', "caption": 'text', "columns": { array: 'text' }, "rows": { array: { array: { nullable: { anyOf: ['string', 'number', 'boolean'] } } } } } }, { object: { "kind": 'string', "variant_id": 'string', "rows": { array: { object: GOV_REP_OUTCOME_ROW } } } }] };
 const GOV_REP_MISSING: Record<string, Kind> = { "element": 'text', "reason": 'text' };
 /** Sections 2 to 10 and 12 share one shape; 1 adds the opinion level and 11 the opinion. */
@@ -1953,7 +2051,7 @@ export const GOVERNANCE_FINDINGS = {
   "as_of": GOV_DATE,
   "as_of_basis": { object: GOV_AS_OF_BASIS },
   "provenance": { object: GOV_PROVENANCE },
-  "conventions": { object: GOV_FND_CONVENTIONS },
+  "conventions": { object: GOV_FND_CONVENTIONS, optional: ['watch_rows'] },
   "rows": { array: { object: GOV_FND_ROW } },
   "counts": { object: GOV_FND_COUNTS },
 } satisfies Record<keyof components['schemas']['governance-governance-findings'], Kind>;

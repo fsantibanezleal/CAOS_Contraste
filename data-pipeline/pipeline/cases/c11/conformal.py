@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import time
 from concurrent.futures import ProcessPoolExecutor
@@ -45,6 +46,11 @@ from .forecast import Hyper, Spec
 GAMMA = 0.005                       # the engine's default step, fixed before any run
 LEVEL_MIN, LEVEL_MAX = rv_cf.LEVEL_MIN, rv_cf.LEVEL_MAX
 WRAPPED = ("hs-250", "garch-t", "fhs")
+#: the seven other ladder models that answer a VaR and an ES at any tail level (unit E10, cell K-2): wrapped and scored like the three of the plan,
+#: judged by no cell of the hypothesis. The other eight cannot be asked at another level: the Cornish-Fisher model and the two CAViaR models without
+#: the ES step forecast a VaR only, and ES-CAViaR, the three GAS-FZ models and the quantile network are fitted for one level.
+EXTENDED = ("hs-500", "awhs", "dn-rolling", "ewma", "gjr-t", "egarch-t", "evt-mf")
+ALL = WRAPPED + EXTENDED
 STRESS_WINDOWS = ("equity-2007-09", "equity-2020", "rates-2022")
 INDEPENDENCE_WINDOW = "equity-2007-09"
 PASS_P = 0.05
@@ -96,6 +102,8 @@ class ModelForecaster:
                 raise ctx
             ve = fc._ordered(fc._one_day(spec, win, level, day - self.first, hp, self._out, self._fits, ctx, True), spec.model_id,
                              float(win.std()))
+            if not (math.isfinite(ve[0]) and math.isfinite(ve[1])):     # the engine's wrapper refuses a non-finite forecast by design: hold the day's
+                raise FloatingPointError(f"a non-finite VaR or ES at working level {level:.6g}")
         except (ValueError, RuntimeError, FloatingPointError, np.linalg.LinAlgError) as exc:
             if self._last is None:
                 raise RuntimeError(f"{spec.model_id}: no usable forecast on the first day: {exc}") from exc
@@ -282,7 +290,8 @@ def build_rows(spec: Spec, loss: np.ndarray, run: WrapRun, models: list[dict], h
         if sw["fz0_mean"] is not None and su["fz0_mean"] is not None and su["fz0_mean"] != 0.0:
             change = (sw["fz0_mean"] - su["fz0_mean"]) / abs(su["fz0_mean"])
         rows.append({
-            "model_id": spec.model_id, "rung": spec.rung, "alpha": a, "n_days": int(loss.size),
+            "model_id": spec.model_id, "rung": spec.rung, "role": "hypothesis" if spec.model_id in WRAPPED else "extension", "alpha": a,
+            "n_days": int(loss.size),
             "unwrapped": {**su, "ladder_rank": ladder_rank(models, a, su["fz0_mean"])},
             "wrapped": {**sw, "ladder_rank": ladder_rank(models, a, sw["fz0_mean"])},
             "fz0_change": change, "n_clipped": int(w.n_clipped), "n_fallback_days": int(run.n_fallback_days),
@@ -355,7 +364,7 @@ def block(rows: list[dict], hypothesis_doc: dict | None) -> dict:
             "id": "BS-16", "tier": "beyond",
             "title": t("Adaptive conformal recalibration of the VaR", "Recalibración conforme adaptativa del VaR"),
             "source": SOURCE, "gamma": GAMMA, "level_min": LEVEL_MIN, "level_max": LEVEL_MAX, "first_level": "alpha",
-            "wrapped_models": list(WRAPPED),
+            "wrapped_models": list(WRAPPED), "extended_models": list(EXTENDED),
             "description": t("The working tail level starts at the target and moves after each day by gamma times the target minus the hit (a hit lowers it, a quiet day raises it); the model is asked for its VaR and ES at that level. The step and the band are fixed before any run; the unwrapped run is the ladder's own model.",
                              "El nivel de cola de trabajo parte del objetivo y se mueve después de cada día en gamma por el objetivo menos la excedencia (una excedencia lo baja, un día tranquilo lo sube); al modelo se le pide su VaR y su ES en ese nivel. El paso y la banda se fijan antes de cualquier corrida; la corrida sin envolver es el modelo mismo de la escalera.")},
         "rows": rows, "hypothesis": hypothesis_doc}

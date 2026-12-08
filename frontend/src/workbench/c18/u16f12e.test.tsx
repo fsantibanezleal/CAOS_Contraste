@@ -150,7 +150,7 @@ describe('U16-F12e C18', () => {
   it('c23 m3: the reverse-stress Context says why the aggregation facts are not available', () => {
     for (const lang of LANGS) {
       const text = textOf(render(<C18ContextView sel={selOf('reverse-stress')} />, lang));
-      expect(text, lang).toMatch(lang === 'en' ? /not available: the reverse stress runs no aggregation/ : /no disponible: la tensión inversa no corre una agregación/);
+      expect(text, lang).toMatch(lang === 'en' ? /not available: the reverse stress runs no aggregation/ : /no disponible: el estrés inverso no corre una agregación/);
     }
   });
 
@@ -173,7 +173,10 @@ describe('U16-F12e C18', () => {
   it('c22 m5: the Variants note names the reverse variant as the rail does', () => {
     const rev = committedDoc<VariantArtifact>('C18', 'reverse-stress');
     const es = textOf(render(<C18VariantsTable variants={[]} aggregation={null} reverse={rev as never} onPick={() => {}} current="baseline" />, 'es'));
-    expect(es).not.toContain('En el estrés inverso');
+    // the rail and the table name the variant "Estrés inverso" (the document's title); the note says it the same way, with the one Spanish word for stress (E13-F4)
+    expect(es).toContain('Estrés inverso');
+    expect(es).toContain('En el estrés inverso');
+    expect(es).not.toContain('tensión');
   });
 
   it('c22 m9, c23 m6: the losses note says which lines lie on each other, from the committed rows', () => {

@@ -302,7 +302,7 @@ function c18Row(name: string, v: Variant, lang: Lang): Cell[] {
   // (R5 c30 B2: its row said "this variant runs the aggregation only", which its document and its next cell contradict)
   const noPath =
     o.kind === 'reverse'
-      ? na(lang, t('the reverse stress solves for a scenario; it runs no capital path', 'la tensión inversa resuelve un escenario; no corre una trayectoria de capital'))
+      ? na(lang, t('the reverse stress solves for a scenario; it runs no capital path', 'el estrés inverso resuelve un escenario; no corre una trayectoria de capital'))
       : na(lang, t('this variant runs the aggregation only', 'esta variante corre solo la agregación'));
   const notReverse = na(lang, t('this variant is not a reverse stress', 'esta variante no es un estrés inverso'));
   const rows = isScenario ? (o as C18Outputs).headline_cet1.rows : [];
@@ -549,7 +549,7 @@ export function batch3ExperimentTables(manifest: CaseManifest, vs: Variant[], la
   const name = titles(manifest, lang);
   const nameOf = (v: Variant) => name[v.variant_id] ?? v.variant_id;
   const id = manifest.case_id;
-  const one = (head: string[], row: (n: string, v: Variant, l: Lang) => Cell[], note: string, wide = 1): B3Table[] => [{ key: id, head, rows: vs.map((v) => row(nameOf(v), v, lang)), note, wide }];
+  const one = (head: string[], row: (n: string, v: Variant, l: Lang) => Cell[], note: string, wide = 1, list: Variant[] = vs): B3Table[] => [{ key: id, head, rows: list.map((v) => row(nameOf(v), v, lang)), note, wide }];
   switch (id) {
     case 'C02':
       return one(
@@ -601,7 +601,9 @@ export function batch3ExperimentTables(manifest: CaseManifest, vs: Variant[], la
         ),
         3,
       );
-    case 'C21':
+    case 'C21': {
+      // the year pairs only: the situation-testing cut (K-12) is a variant of another kind, read in its own view of the workbench
+      const pairs = vs.filter((v) => (v.outputs as { kind?: string }).kind === 'year-pair');
       return [
         ...one(
         [t('Year pair', 'Par de años'), t('Fit and confirmation years', 'Años de ajuste y confirmación'), t('Four-fifths rule, employment benchmark', 'Regla de cuatro quintos, referencia de empleo')],
@@ -611,9 +613,11 @@ export function batch3ExperimentTables(manifest: CaseManifest, vs: Variant[], la
           'La razón de impacto adverso es la tasa de selección del grupo sobre la del grupo de referencia; la regla de cuatro quintos es una referencia de empleo, no un umbral de la ley de crédito; la disparidad condicional es la razón de momios de un modelo con los controles que contienen los datos públicos, una aproximación a evidencia comparativa; ninguna fila es una declaración de infracción.',
         ),
         2,
+        pairs,
         ),
-        ...vs.map((v) => c21Groups(nameOf(v), v, lang)),
+        ...pairs.map((v) => c21Groups(nameOf(v), v, lang)),
       ];
+    }
     default:
       return impactTables(manifest, vs, lang);
   }

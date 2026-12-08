@@ -113,4 +113,18 @@ describe('E13-F1 tests tables and shared CSS', () => {
     const chart = /\.ct-stack:has\(>\s*\.ct-stack-table\s*>\s*\.ct-c12-tests-table\)\s*>\s*\.ct-stack-chart\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
     expect(chart).toMatch(/flex:\s*0 1 auto/);
   });
+
+  it('E13-C13: the scope of the table is a parameter; the credit cases keep "whole portfolio" and the case that passes its own scope reads it', () => {
+    const rows = [row('lgd_ead.lgd_discrimination')];
+    for (const lang of ['en', 'es'] as const) {
+      setLang(lang);
+      const credit = html(<U6TestsTable variant={variantOf(rows)} />);
+      expect(textOf(credit)).toContain(lang === 'en' ? 'whole portfolio' : 'toda la cartera');
+      expect(html(<U6TestsTable variant={variantOf(rows)} scope={{}} />), 'an empty scope changes nothing').not.toContain('data-focus');
+      const own = html(<U6TestsTable variant={variantOf(rows)} scope={{ none: { en: 'the desk', es: 'la mesa' }, focus: () => true }} />);
+      expect(textOf(own)).toContain(lang === 'en' ? 'the desk' : 'la mesa');
+      expect(textOf(own)).not.toMatch(/whole portfolio|toda la cartera/);
+      expect([...own.matchAll(/data-focus="true"/g)].length).toBe(1);
+    }
+  });
 });

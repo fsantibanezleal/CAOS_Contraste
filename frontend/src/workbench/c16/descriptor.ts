@@ -292,6 +292,20 @@ export const C16_OUTPUTS_REVERSE = { object: {
   target: { object: { days: 'number', statement: 'text' } },
   cap_rule: { object: { each_rate_below_one: 'boolean', statement: 'text' } },
   bases: { array: REVERSE_BASE },
+  // K-8 (BL-119): the multiplier at which the fast-run base reproduces the labelled run (the solved records are
+  // unions the schema pins, read as json like the bases' own `solved`)
+  labelled_run: { object: {
+    base_id: 'string',
+    anchor_id: 'string',
+    observed_share: 'number',
+    event_horizon_days: 'number',
+    statement: 'text',
+    modelled_share_at_base: 'number',
+    max_multiplier: 'number',
+    solved: 'json',
+    survival_threshold: 'json',
+    ratio_to_survival_threshold: { nullable: 'number' },
+  } satisfies Record<keyof components['schemas']['c16LabelledRun'], Kind> },
 } } satisfies { object: Record<keyof components['schemas']['c16ReverseOutputs'], Kind> };
 
 const LIST_ROW: Kind = { object: { item: 'string', baseline: 'number', adverse: 'number', extreme: 'number' } };

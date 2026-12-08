@@ -16,12 +16,13 @@ import {
   C20ContextView, C20FindingsView, C20VariantsView, FairnessReadout, NoiseReadout, ScreenReadout, SeedReadout, ShiftReadout, ShockReadout, WindowReadout,
   rungTitle,
 } from './C20Common';
+import { CorrectionsContextView, CoverageGridView, CoverageRatesView, CoverageCellReadout, ShiftGridView, ShiftRatesView, ShiftCellReadout, coverageCellName, shiftCellName } from './CorrectionsViews';
 import { DecisionFlipView, FairnessView } from './FairnessViews';
 import { ExplainerView, LeakageView, PerturbationView, SeedsView } from './RobustnessViews';
 import { CbpeView, ConformalView, RealDriftView, SyntheticShiftView } from './ShiftViews';
 import { DegradationView, DriftView, QualityView } from './ShockViews';
 import {
-  ATTRIBUTE_TEXT, FAIR_TESTS, SCREEN_TEXT, SHOCK_TEXT, blockRows, defaultSel, outputsOf, railShiftName, text, type Block, type C20Kind, type C20Sel, type Screen,
+  ATTRIBUTE_TEXT, FAIR_TESTS, SCREEN_TEXT, SHOCK_TEXT, blockRows, correctionsOf, defaultSel, outputsOf, railShiftName, text, type Block, type C20Kind, type C20Sel, type Screen,
 } from './selection';
 import { testName } from './U14Common';
 import { windowName } from '../names';
@@ -75,10 +76,12 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
   const [screen, setScreen] = useState<string | null>(null);
   const [test, setTest] = useState<string | null>(null);
   const [attribute, setAttribute] = useState<string | null>(null);
+  const [coverage, setCoverage] = useState<string | null>(null);
+  const [shiftIdx, setShiftIdx] = useState<string | null>(null);
   const variantId = data?.variant.variant_id;
   // a new variant starts every control on its own defaults
   useEffect(() => {
-    for (const set of [setBlock, setShock, setShift, setWin, setRung, setEps, setScreen, setTest, setAttribute]) set(null);
+    for (const set of [setBlock, setShock, setShift, setWin, setRung, setEps, setScreen, setTest, setAttribute, setCoverage, setShiftIdx]) set(null);
   }, [variantId]);
 
   const o = base ? outputsOf(base) : null;
@@ -105,6 +108,11 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
       attribute: attribute !== null && attrs.includes(attribute) ? attribute : base.attribute,
     };
   }, [base, o, block, shock, shift, win, rung, eps, screen, test, attribute]);
+  const corrections = base ? correctionsOf(base) : null;
+  if (base && corrections && data) {
+    const at = (v: string | null, n: number) => (v !== null && Number.isInteger(Number(v)) && Number(v) >= 0 && Number(v) < n ? Number(v) : 0);
+    return correctionsInstrument({ ...base, coverageCell: at(coverage, corrections.coverage.cells.length), shiftCell: at(shiftIdx, corrections.shift.cells.length) }, setCoverage, setShiftIdx, onPick, lang);
+  }
   if (!sel || !o || !data) return null;
   const prov = provenanceOf(data.variant.provenance.truth_status);
 
@@ -240,6 +248,74 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
     compare: { label: { en: 'Variants', es: 'Variantes' }, lane: 'replay', provenance: prov, content: <C20VariantsView sel={sel} onPick={onPick} /> },
     context: { content: <C20ContextView sel={sel} /> },
     controls: { kind: o.kind, block: sel.block, shock: sel.shock, shift: sel.shift, window: sel.window, rung: sel.rung, eps: sel.eps, screen: sel.screen, test: sel.test, attribute: sel.attribute },
+  };
+}
+
+/** The instrument of a corrections variant: the coverage cell and the shift are the two controls, the groups are the two corrected tests and the findings. */
+function correctionsInstrument(sel: C20Sel, setCoverage: (id: string) => void, setShiftIdx: (id: string) => void, onPick: (id: string) => void, lang: 'en' | 'es'): C20Instrument {
+  const o = correctionsOf(sel)!;
+  const prov = provenanceOf(sel.data.variant.provenance.truth_status);
+  const tabs = (items: Array<{ id: string; label: BiText; content: ReactElement }>, aria: BiText, key: string) => (
+    <SubTabs key={key} ariaLabel={pick(aria, lang)} tabs={items.map((t) => ({ ...t, label: pick(t.label, lang) }))} />
+  );
+  return {
+    sel,
+    rail: [
+      {
+        id: 'coverage',
+        label: { en: 'Coverage cell', es: 'Celda de cobertura' },
+        content: (
+          <>
+            <RailSelect id="c20-coverage-cell" label={{ en: 'Cell of the coverage design', es: 'Celda del diseño de cobertura' }} options={o.coverage.cells.map((c, i) => ({ id: String(i), label: coverageCellName(c) }))} value={String(sel.coverageCell)} onChange={setCoverage} />
+            <CoverageCellReadout sel={sel} />
+          </>
+        ),
+      },
+      {
+        id: 'shift-cell',
+        label: { en: 'Shift', es: 'Cambio' },
+        content: (
+          <>
+            <RailSelect id="c20-shift-cell" label={{ en: 'Shift of the covariates', es: 'Cambio de las covariables' }} options={o.shift.cells.map((c, i) => ({ id: String(i), label: shiftCellName(c) }))} value={String(sel.shiftCell)} onChange={setShiftIdx} />
+            <ShiftCellReadout sel={sel} />
+          </>
+        ),
+      },
+    ],
+    groups: [
+      {
+        id: 'coverage',
+        label: { en: 'Coverage test', es: 'Prueba de cobertura' },
+        lane: 'replay',
+        provenance: prov,
+        content: tabs(
+          [
+            { id: 'cell', label: { en: 'Cell in focus', es: 'Celda en foco' }, content: <CoverageRatesView sel={sel} /> },
+            { id: 'cells', label: { en: 'All cells', es: 'Todas las celdas' }, content: <CoverageGridView sel={sel} /> },
+          ],
+          { en: 'Views of the coverage test', es: 'Vistas de la prueba de cobertura' },
+          'c20-coverage',
+        ),
+      },
+      {
+        id: 'shift-light',
+        label: { en: 'Shift light', es: 'Semáforo de cambio' },
+        lane: 'replay',
+        provenance: prov,
+        content: tabs(
+          [
+            { id: 'shift', label: { en: 'Shift in focus', es: 'Cambio en foco' }, content: <ShiftRatesView sel={sel} /> },
+            { id: 'shifts', label: { en: 'All shifts', es: 'Todos los cambios' }, content: <ShiftGridView sel={sel} /> },
+          ],
+          { en: 'Views of the shift light', es: 'Vistas del semáforo de cambio' },
+          'c20-shift-light',
+        ),
+      },
+      { id: 'findings', label: { en: 'Findings', es: 'Hallazgos' }, lane: 'replay', provenance: prov, content: <C20FindingsView sel={sel} /> },
+    ],
+    compare: { label: { en: 'Variants', es: 'Variantes' }, lane: 'replay', provenance: prov, content: <C20VariantsView sel={sel} onPick={onPick} /> },
+    context: { content: <CorrectionsContextView sel={sel} /> },
+    controls: { kind: o.kind, coverage: sel.coverageCell, shift: sel.shiftCell },
   };
 }
 

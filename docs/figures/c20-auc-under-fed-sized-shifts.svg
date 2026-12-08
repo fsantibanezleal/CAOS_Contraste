@@ -94,5 +94,5 @@
   </g>
   <line class="ls0" stroke-width="2" x1="74" y1="402" x2="96" y2="402"/>
   <text class="lb lg" x="102" y="406">P4 LightGBM, Polish holdout</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C20/fed-shift.json, sha256 79ec2bffbb84</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C20/fed-shift.json, sha256 0d131708f9a5</text>
 </svg>

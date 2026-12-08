@@ -12,9 +12,10 @@ import { LiveReadout, useCard } from '../c03/U6Shared';
 import { LabelledOverTable, ParamTable, barMin, f3, int, type NamedParam } from './U14Common';
 import { barTight } from '../c06/format';
 import {
-  DATASET_TEXT, KIND_TEXT, SCREEN_TEXT, asKind, blockRows, fitOf, kindOf, outputsOf, text,
+  DATASET_TEXT, KIND_TEXT, SCREEN_TEXT, asKind, blockRows, correctionsOf, fitOf, kindOf, outputsOf, text,
   type C20Kind, type C20Outputs, type C20Sel,
 } from './selection';
+import { CorrectionsContextView } from './CorrectionsViews';
 import { es, localParams } from './localise';
 import { modelName, type NameContext } from '../names';
 
@@ -240,6 +241,8 @@ export function C20ContextView({ sel }: { sel: C20Sel | null }): ReactElement {
   const lang = useShellLang();
   const card = useCard(sel?.data.variant);
   const o = outputsOf(sel);
+  // the corrections document has its own context: its statement and the two designs
+  if (sel && correctionsOf(sel)) return <CorrectionsContextView sel={sel} />;
   if (!sel || !o) return <Pending />;
   const m = sel.data.manifest;
   const v = sel.data.variant;

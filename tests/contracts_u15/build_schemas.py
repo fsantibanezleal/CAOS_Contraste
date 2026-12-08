@@ -429,8 +429,12 @@ def findings_defs() -> dict:
                                   "rows": A(Ob({"severity": R("govSeverity"), "ecb_f": R("govEcbF")}), 4, 4)}),
             "status_map": Ob({"label": C("convention"), "basis": BASIS,
                               "rows": A(Ob({"product": E("open", "accepted", "closed"), "register": E(*STATES_B7)}), 3, 3)}),
+            # governance-findings 1.1.0 (E7, ruling 6 of the E13 round): the rule that a red test row opens a finding and an amber row opens none, in both languages
+            "watch_rows": Ob({"label": C("convention"), "text": TXT},
+                             "The policy on amber test rows: a red row opens a finding, an amber row is a watch item and opens none. Optional (governance-findings 1.1.0)."),
         }),
     })
+    d["fndConventions"]["required"].remove("watch_rows")
     return d
 
 
@@ -444,7 +448,7 @@ def findings_schema() -> dict:
     root = Ob(props)
     doc = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": f"{BASE}governance/governance-findings.schema.json",
            "title": "Governance findings register",
-           "description": "Catalog row governance-findings 1.0.0: the findings register across cases (data/derived/governance/findings.json): one row per "
+           "description": "Catalog row governance-findings 1.1.0: the findings register across cases (data/derived/governance/findings.json): one row per "
                           "case_id/variant_id/id with the product severity and its ECB F equivalent, the mapped B.7 status, the evidence, the anchor, the "
                           "owner role, the raised and due dates, the ageing, the overdue flag, the remediation and the risk acceptance, with the counts.",
            **root, "$defs": reachable(root, d)}

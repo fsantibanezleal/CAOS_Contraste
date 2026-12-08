@@ -848,7 +848,7 @@ def test_every_regulatory_entry_has_a_paragraph_and_an_in_force_date_and_the_sch
 
 def test_the_invariant_cases_hold_and_an_official_example_has_a_published_value_and_an_invariant_has_none() -> None:
     doc = load("regulatory")
-    assert {e["calculator"] for e in doc["invariant_cases"]} == {"ba-cva", "frtb-sbm", "frtb-liquidity-cascade"}
+    assert {e["calculator"] for e in doc["invariant_cases"]} == {"ba-cva", "frtb-sbm", "frtb-liquidity-cascade", "sa-cva", "drc", "rrao"}
     for e in doc["invariant_cases"]:
         assert e["holds"] is True and e["published"] == [] and e["statement"]["en"]
     for e in doc["official_examples"]:

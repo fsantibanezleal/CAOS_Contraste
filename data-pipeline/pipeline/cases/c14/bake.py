@@ -27,7 +27,7 @@ from ...io import treasury
 from ...io.formats import write_json
 from ...stages.export import write_artifact
 from . import assumptions as asm
-from . import fetch, models
+from . import fetch, models, planted
 from ...io import fdic
 from . import variant as vt
 from .slotting import build_items, t
@@ -37,6 +37,7 @@ CERT = fetch.CERT
 DATES = ("2021-12-31", "2022-06-30", "2022-12-31")
 DEFAULT_VARIANT = "vd-2022-q4"
 FIT_ID = "svb-2021-2022"
+PLANTED_ID = "planted-histories"
 MODELS_REL = f"{CASE_ID}/models-{FIT_ID}.json"
 SUMS_REL = f"{CASE_ID}/SHA256SUMS.txt"
 RAW_REL = f"{CASE_ID}/raw-sources.txt"
@@ -211,7 +212,7 @@ def build(seed: int, data_root: Path | str | None, *, n_paths: int | None = None
 def _check_and_write(root: Path, rel: str, doc: dict[str, Any]) -> dict[str, Any]:
     """Schema, then the semantic checks (D3 of the U10 sizing), then the write; any finding refuses the document."""
     validate_document(f"data/derived/{rel}", doc)
-    found = _semantics().check_document(doc)
+    found = _e10c_semantics().check_planted(doc) if doc.get("outputs", {}).get("kind") == "planted-histories" else _semantics().check_document(doc)
     if found:
         raise ValueError(f"{rel}: check_document refuses the document: {found[:5]}")
     return write_artifact(root, rel, doc, exact=EXACT, engines=ENGINES, run_ms=RUN_MS)
@@ -225,6 +226,33 @@ def _semantics():
     import semantics
 
     return semantics
+
+
+def _e10c_semantics():
+    repo = Path(__file__).resolve().parents[4]
+    path = str(repo / "tests" / "contracts_e10c")
+    if path not in sys.path:
+        sys.path.insert(0, path)
+    import e10c_semantics
+
+    return e10c_semantics
+
+
+def planted_variant(per_block: int = planted.PER_BLOCK, n_cal: int = planted.N_CAL, workers: int | None = None,
+                    cells: tuple[int, ...] | None = None, seed: int = planted.SEED) -> dict[str, Any]:
+    """K-11: the ``planted-histories`` variant, computed from known seeds (no raw file): the behavioural breach test and its comparators on simulated histories
+    of a stated parameter with an assumption change planted at breach dates. The design is the experiment's own, so the case seed is not its seed."""
+    ev = engine_version()
+    lineage = lin.build(CASE_ID, sources=[], truth_status="synthetic-known-truth", seed=seed, code_version=__version__, riskvalidation_version=ev,
+                        generators=("contraste:c14-planted-histories",))
+    out = planted.document_outputs(planted.run_design(seed, per_block, n_cal, workers, cells), seed, per_block, n_cal)
+    model = {"id": "irrbb-behavioural-breach-test", "family": "irrbb", "rung": "behavioural-change-at-breach",
+             "title": t("Behavioural change at a limit breach, the engine's test", "Cambio de comportamiento en una brecha de límite, la prueba del motor"),
+             "short_title": t("Breach test", "Prueba de brecha"), "engine": "riskvalidation", "engine_version": ev, "licence": "MIT", "calibration": None,
+             "parameters": {"alpha": {"value": planted.ALPHA, "unit": "level"}, "quarters": {"value": float(planted.T_QUARTERS), "unit": "quarters"}},
+             "checkpoint_sha256": None}
+    return build_artifact(case_id=CASE_ID, variant_id=PLANTED_ID, model=[model], outputs=out, tests=[], impact={}, findings=[], lineage=lineage,
+                          lane={"lane": "precompute", "reasons": []})
 
 
 def _sum(root: Path, rel: str) -> str:
@@ -251,6 +279,17 @@ def bake_case(seed: int, paths: Any, data_root: Path | str | None, n_paths: int 
                         "title": vt.variant_title(doc["outputs"]["valuation_date"]),
                         "short_title": t(q["en"], q["es"]), "regime": regime, "models_ref": MODELS_REL, **e})
         _log(f"{vid}: {e['bytes']:,} bytes")
+    pdoc = planted_variant()
+    rel = f"{CASE_ID}/{PLANTED_ID}.json"
+    e = _check_and_write(root, rel, pdoc)
+    sums.append(_sum(root, rel))
+    entries.append({"role": "variant", "variant_id": PLANTED_ID, "truth_status": "synthetic-known-truth",
+                    "title": t("Planted histories of a behavioural assumption", "Historias plantadas de un supuesto de comportamiento"),
+                    "short_title": t("Planted", "Plantadas"),
+                    "regime": t("Simulated histories of a stated parameter with a change planted at breach dates; every rule scored on the same histories.",
+                                "Historias simuladas de un parámetro declarado con un cambio plantado en fechas de brecha; cada regla puntuada sobre las mismas historias."),
+                    "models_ref": MODELS_REL, **e})
+    _log(f"{PLANTED_ID}: {e['bytes']:,} bytes")
     write_json(root / RAW_REL, built.raw_sources)
     sums.append(_sum(root, RAW_REL))
     (root / SUMS_REL).write_text("\n".join(sums) + "\n", encoding="utf-8", newline="\n")

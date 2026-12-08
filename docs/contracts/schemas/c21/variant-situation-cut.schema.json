@@ -1,0 +1,322 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contraste.fasl-work.com/contracts/c21/variant-situation-cut.schema.json",
+  "title": "C21 situation-cut variant",
+  "description": "Catalog row c21-outputs-situation 1.0.0: the error rates of the situation-testing light at each cut point against a binomial count rule and a Bonferroni rule (outputs.kind situation-cut).",
+  "allOf": [
+    {
+      "$ref": "../common/variant-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "case_id": {
+          "const": "C21"
+        },
+        "outputs": {
+          "$ref": "#/$defs/c21SitOutputs",
+          "properties": {
+            "kind": {
+              "const": "situation-cut"
+            }
+          }
+        }
+      },
+      "required": [
+        "case_id",
+        "outputs"
+      ]
+    },
+    {
+      "properties": {
+        "tests": {
+          "items": {
+            "if": {
+              "properties": {
+                "light": {
+                  "const": "not_evaluated"
+                }
+              },
+              "required": [
+                "light"
+              ]
+            },
+            "then": {
+              "properties": {
+                "statistic": {
+                  "type": "null"
+                },
+                "p_value": {
+                  "type": "null"
+                },
+                "metric": {
+                  "type": "null"
+                },
+                "notes": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "c21SitRate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rate",
+        "se",
+        "reps"
+      ],
+      "properties": {
+        "rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "A share or an observed rate in [0, 1]."
+        },
+        "se": {
+          "type": "number",
+          "minimum": 0
+        },
+        "reps": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "description": "A rejection rate with its Monte Carlo standard error sqrt(r (1 - r) / R) over R replications."
+    },
+    "c21SitCell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "gap",
+        "reps",
+        "mean_complainants",
+        "mean_share",
+        "sd_share",
+        "q95_share",
+        "min_share",
+        "design_effect",
+        "mean_share_cases",
+        "rules"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Applicants of each dataset."
+        },
+        "gap": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The log-odds by which the protected group's approval cut-off is lower; 0 is the null."
+        },
+        "reps": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "mean_complainants": {
+          "type": "number",
+          "minimum": 0
+        },
+        "mean_share": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "A share or an observed rate in [0, 1]."
+        },
+        "sd_share": {
+          "type": "number",
+          "minimum": 0
+        },
+        "q95_share": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "A share or an observed rate in [0, 1]."
+        },
+        "min_share": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "A share or an observed rate in [0, 1]."
+        },
+        "design_effect": {
+          "type": "number",
+          "minimum": 0
+        },
+        "mean_share_cases": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "A share or an observed rate in [0, 1]."
+        },
+        "rules": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cut_0.05",
+            "cut_0.075",
+            "cut_0.1",
+            "cut_0.15",
+            "cut_0.2",
+            "cut_0.25",
+            "cut_0.3",
+            "count_binomial",
+            "bonferroni_any"
+          ],
+          "properties": {
+            "cut_0.05": {
+              "$ref": "#/$defs/c21SitRate"
+            },
+            "cut_0.075": {
+              "$ref": "#/$defs/c21SitRate"
+            },
+            "cut_0.1": {
+              "$ref": "#/$defs/c21SitRate"
+            },
+            "cut_0.15": {
+              "$ref": "#/$defs/c21SitRate"
+            },
+            "cut_0.2": {
+              "$ref": "#/$defs/c21SitRate"
+            },
+            "cut_0.25": {
+              "$ref": "#/$defs/c21SitRate"
+            },
+            "cut_0.3": {
+              "$ref": "#/$defs/c21SitRate"
+            },
+            "count_binomial": {
+              "$ref": "#/$defs/c21SitRate"
+            },
+            "bonferroni_any": {
+              "$ref": "#/$defs/c21SitRate"
+            }
+          }
+        }
+      },
+      "description": "One cell of the design: the share of significant complainants and the rejection rate of each rule."
+    },
+    "c21SitDesign": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seed",
+        "level",
+        "neighbours",
+        "applicants",
+        "gaps",
+        "replications_no_gap",
+        "replications_gap",
+        "cuts",
+        "rules"
+      ],
+      "properties": {
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "level": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "A share or an observed rate in [0, 1]."
+        },
+        "neighbours": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "applicants": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 1
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 1
+        },
+        "replications_no_gap": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "replications_gap": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cuts": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "A share or an observed rate in [0, 1]."
+          },
+          "minItems": 1
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "cut_0.05",
+              "cut_0.075",
+              "cut_0.1",
+              "cut_0.15",
+              "cut_0.2",
+              "cut_0.25",
+              "cut_0.3",
+              "count_binomial",
+              "bonferroni_any"
+            ]
+          },
+          "minItems": 9,
+          "maxItems": 9
+        }
+      },
+      "description": "The design of the experiment."
+    },
+    "c21SitOutputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "statement",
+        "design",
+        "cells"
+      ],
+      "properties": {
+        "kind": {
+          "const": "situation-cut"
+        },
+        "statement": {
+          "$ref": "../common/text.schema.json"
+        },
+        "design": {
+          "$ref": "#/$defs/c21SitDesign"
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/c21SitCell"
+          },
+          "minItems": 1
+        }
+      },
+      "description": "C21 situation-cut outputs (outputs.kind situation-cut): the size and the power of the situation-testing light at each cut point and of two other rules, on simulated datasets of a threshold bias."
+    }
+  }
+}

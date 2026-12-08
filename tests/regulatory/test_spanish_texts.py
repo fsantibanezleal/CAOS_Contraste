@@ -11,7 +11,9 @@ import pytest
 ENGLISH = re.compile(r"(?<![\w-])(swaps?|swaptions?|forwards?|commodit(?:y|ies)|buckets?|spreads?|spot|sum|rho|beta|sqrt)(?![\w-])", re.I)
 SUBSCRIPT = re.compile(r"[A-Za-z]_(reduced|full|hedged|nominated|only)\b")
 # a decimal in the English form: "0.75", "11.661904"; a paragraph reference ("MAR21.4", "CRE52.72") is not one
-DECIMAL = re.compile(r"(?<![A-Za-z\d.])\d+\.\d+")
+DECIMAL = re.compile(r"(?<![A-Za-z\d.])\d+(?:\.\d+)+")
+# a Spanish thousands group (22.200, 2.000.000) is not a decimal point, as in the shell gate and in the page tests
+GROUPED = re.compile(r"[1-9]\d{0,2}(?:\.\d{3})+")
 
 
 def _spanish(doc: dict) -> list[tuple[str, str]]:
@@ -31,7 +33,8 @@ def test_the_spanish_texts_of_the_built_document_are_spanish(built, check) -> No
     texts = _spanish(built)
     assert len(texts) >= 15
     rx = {"english": ENGLISH, "subscript": SUBSCRIPT, "decimal": DECIMAL}[check]
-    bad = [f"{where}: {m.group(0)} in {es!r}" for where, es in texts for m in rx.finditer(es)]
+    bad = [f"{where}: {m.group(0)} in {es!r}" for where, es in texts for m in rx.finditer(es)
+           if not (check == "decimal" and GROUPED.fullmatch(m.group(0)))]
     assert bad == []
 
 

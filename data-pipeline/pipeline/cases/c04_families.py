@@ -604,6 +604,6 @@ def family_outputs(family: str, q: np.ndarray, obligors: list[int], case_seed: i
         keys = clause_seed_keys()
         study = bounds_rung(_paths, qa, ob, seed=_seed(case_seed, keys[0]), scale_seed=_seed(case_seed, keys[1]),
                             reps=int(clause_reps or reps), informative=CLAUSE_AT, withdrawal_rate=WITHDRAWAL_RATE,
-                            window=WINDOW, keys=keys)
+                            window=WINDOW, keys=keys, estimators=False)
         out["bounds_verdict"] = bounds_verdict(rungs, study, real_bounds or {})
     return jsonable(out)

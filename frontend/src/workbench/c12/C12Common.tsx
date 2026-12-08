@@ -168,7 +168,7 @@ export function C12TestsView({ sel }: { sel: C12Sel | null }) {
             <table className="caos-table ct-wrap-head" data-table="tests">
               <thead>
                 <tr>
-                  <th className="ct-text">{pick({ en: 'Test', es: 'Prueba' }, lang)}</th>
+                  <th className="ct-text ct-test-name">{pick({ en: 'Test', es: 'Prueba' }, lang)}</th>
                   <th>{pick({ en: 'Statistic', es: 'Estadístico' }, lang)}</th>
                   <th className="ct-text">{pick({ en: 'Light', es: 'Luz' }, lang)}</th>
                   <th className="ct-text">{pick({ en: 'Note', es: 'Nota' }, lang)}</th>
@@ -179,7 +179,7 @@ export function C12TestsView({ sel }: { sel: C12Sel | null }) {
                   const ran = t.light !== 'not_evaluated' && t.light !== 'error';
                   return (
                     <tr key={`${t.test_id}-${t.segment}-${i}`} data-test={t.test_id} data-light={t.light}>
-                      <td className="ct-text" title={t.test_id}>
+                      <td className="ct-text ct-test-name" title={t.test_id}>
                         {markRefs(pick(TEST_TEXT[t.test_id] ?? testText(t.test_id), lang), lang)}
                         <span className="ct-note" data-segment={t.segment ?? 'whole-book'} style={{ display: 'block' }}>{rowSegment(t.segment, lang)}</span>
                       </td>

@@ -647,6 +647,21 @@ def lgd_floor(portfolio: str, collateral: str, regime: str = "basel3") -> float:
   The retail secured floors are listed in the dossier as "0% / 10% / 10% / 15% by collateral" without naming the order; the order financial, receivables, real
   estate, other physical is read from the corporate row and is **UNVERIFIED**; the dossier cites CRE32.58 to CRE32.59 jointly, so the split of the seven retail cells between the two paragraphs is not asserted. The same cells are the C08 models `floors.cells`.
 
+### `riskvalidation.lgd_ead.floors.LGDFloorInput`
+
+```python
+@dataclass(frozen=True)
+class LGDFloorInput:
+    collateral: str = "unsecured"
+    e: float = 1.0
+    e_s: float = 0.0
+    h_e: float = 0.0
+    portfolio: str | None = None
+```
+
+- Units: `collateral` in `{"unsecured", "financial", "receivables", "real-estate", "other-physical", "qrre", "mortgage"}`; `e` the exposure value, `e_s` the collateral value after the haircuts (CRE32.11), `h_e` the exposure haircut; `portfolio` is `None` or `"public-sector"` (CRR3 Article 161(5)).
+- Invariants: it is the `lgd_floor` argument of `regulatory.irb.capital_requirement`, which applies the floor of the call's regime (`basel3` or `crr3`; any other regime raises `ValueError`) to the own-estimate LGD and returns what it did in `lgd_floor_applied` (the floor, its source, the portfolio and collateral cell, the LGD used). C01's capital view reads that answer per regime (`outputs.irb.lgd_floors`); the default `LGDFloorInput()` is an unsecured retail exposure. Source: `lgd_ead/floors.py :: LGDFloorInput`, `regulatory/irb.py :: capital_requirement`.
+
 ### `riskvalidation.lgd_ead.floors.FloorBite`
 
 ```python

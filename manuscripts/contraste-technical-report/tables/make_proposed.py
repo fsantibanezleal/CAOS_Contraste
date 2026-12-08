@@ -77,7 +77,8 @@ VLABEL = {"none": "no deficiency", "missing-basis": "missing basis", "stale-vola
           "wrong-correlation": "wrong correlation", "omitted-factor": "omitted factor", "time-misalignment": "time misalignment"}
 WINDOWS = ["equity-2007-09", "fx-2008", "equity-2020", "rates-2022", "calm-2004-06", "mixed-2023"]
 STRESS = ["equity-2007-09", "equity-2020", "rates-2022"]
-MODEL_LABEL = {"hs-250": "HS-250", "garch-t": "GARCH-t", "fhs": "FHS"}
+MODEL_LABEL = {"hs-250": "HS-250", "garch-t": "GARCH-t", "fhs": "FHS", "hs-500": "HS-500", "awhs": "AWHS", "dn-rolling": "Dowd-Nelson",
+               "ewma": "EWMA", "gjr-t": "GJR-t", "egarch-t": "EGARCH-t", "evt-mf": "EVT"}
 
 def D(rel: str):
     d = figkit.doc(rel)
@@ -1033,6 +1034,8 @@ def write_tables(A: dict) -> None:
     rows = []
     for w in STRESS:
         for r in A["c11"][w]["conformal"]["rows"]:
+            if r["role"] != "hypothesis":  # the seven extension models are in tables/release-103-conformal.tex
+                continue
             u, wr = r["unwrapped"], r["wrapped"]
             rows.append([w, MODEL_LABEL[r["model_id"]], f"{100 * r['alpha']:g}%", f"{fixed(u['hit_rate'], 3)}", f"{fixed(wr['hit_rate'], 3)}",
                          yn(u["passes_coverage"]), yn(wr["passes_coverage"]), f"{100 * r['fz0_change']:+.1f}"])

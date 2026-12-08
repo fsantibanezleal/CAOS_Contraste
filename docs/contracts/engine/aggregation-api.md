@@ -1,4 +1,4 @@
-# Engine aggregation API contract: `engine-aggregation-api` 1.1.2
+# Engine aggregation API contract: `engine-aggregation-api` 1.2.0
 
 Owner: U13-S (unit sizing `plans/contraste/units/U13-sizing.md`, CAOS_MANAGE). Implemented by U13-E1 in `riskvalidation.aggregation` and
 `riskvalidation.validation.aggregation` (repository CAOS_RiskValidation, released with the one engine tag of batch 3, R1 of the sizing);
@@ -17,7 +17,7 @@ every other figure of this module is information, not capital (05 l.519). Every 
 source on its line, or computed from a formula stated on its line and labelled as computed. An item the source marks UNVERIFIED is marked
 UNVERIFIED here and is not silently decided.
 
-Version history: 1.0.0, the first contract; 1.1.0 after the U13-E1 review and fix round (U13 decisions Z1 to Z5): `dependence_band` gains the optional keyword `ec_consistency_tolerance` and checks every `ec_k` against its marginal; `worst_var_bounds` refuses a non-finite bound; `hybrid_quantile` refuses a negative quantile; the review's text amendments (the `D = 1` invariant removed, what the one horizon and level check, the entropy budget bound, the null metric of the worst-case bracket, the extra `not_evaluated` conditions). An additive optional keyword and the refusal of inputs that gave false results are minor.
+Version history: 1.0.0, the first contract; 1.1.0 after the U13-E1 review and fix round (U13 decisions Z1 to Z5): `dependence_band` gains the optional keyword `ec_consistency_tolerance` and checks every `ec_k` against its marginal; `worst_var_bounds` refuses a non-finite bound; `hybrid_quantile` refuses a negative quantile; the review's text amendments (the `D = 1` invariant removed, what the one horizon and level check, the entropy budget bound, the null metric of the worst-case bracket, the extra `not_evaluated` conditions). An additive optional keyword and the refusal of inputs that gave false results are minor. 1.2.0 (E1-c4, 2026-12-06) adds the sections of the engine names the C18 bake calls for its Clayton and vine rows and that no section showed: `copulas.clayton_theta_from_tau`, `copulas.clayton_aggregate` with its record `ClaytonAggregate`, and the module `vines.py` with `fit_vine`, `vine_aggregate` and the records `VineFit` and `VineAggregate`; no existing section changes. Each new section carries its signature, units, invariants with every refusal, a golden recomputed through the pinned engine (riskvalidation 1.5.1, pyvinecopulib 1.0.1) and its equation with its source.
 
 ## Conventions (all functions)
 
@@ -183,7 +183,7 @@ def std_contributions(cov: np.ndarray, c: float = 1.0) -> np.ndarray: ...
 
 ## Module `riskvalidation/aggregation/copulas.py`
 
-Rungs 3 and 4 of the ladder (05 G.1 item 3): Gaussian and Student t copula aggregation. The copula draw of `U` is restated here from the sources the engine's own `portfolio.copula` docstring cites (Frey and McNeil 2003; Demarta and McNeil 2005), because `portfolio.copula` keeps its sampler private (R13). Clayton sampling is deferred (decision Q13, BL-078). Vine copulas are not in this contract (BL-078).
+Rungs 3 and 4 of the ladder (05 G.1 item 3): Gaussian and Student t copula aggregation. The copula draw of `U` is restated here from the sources the engine's own `portfolio.copula` docstring cites (Frey and McNeil 2003; Demarta and McNeil 2005), because `portfolio.copula` keeps its sampler private (R13). The Clayton copula has its sampler and its aggregate here since 1.2.0 (`clayton_theta_from_tau`, `clayton_aggregate`), and the regular vine copulas have the module `vines.py` below (`fit_vine`, `vine_aggregate`), behind the optional extra `vine`.
 
 ### `riskvalidation.aggregation.copulas.marginal_ppf_sample`
 
@@ -265,7 +265,7 @@ where $`t_{\nu+1}`$ is the $`t`$ distribution function with $`\nu+1`$ degrees of
 def clayton_copula(u: float, v: float, theta: float) -> float: ...
 ```
 
-- Units: `u`, `v` in `(0, 1]`, `theta > 0`; returns a probability. `C_theta(u, v) = (u^-theta + v^-theta - 1)^(-1/theta)` (05 G.1 item 3). Bivariate; sampling is deferred (decision Q13).
+- Units: `u`, `v` in `(0, 1]`, `theta > 0`; returns a probability. `C_theta(u, v) = (u^-theta + v^-theta - 1)^(-1/theta)` (05 G.1 item 3). Bivariate; the sampler and the aggregate are `clayton_aggregate` below (1.2.0).
 - Golden: `(0.5, 0.5, 1.0)` gives `0.3333` (`1 / 3`); `C(u, 1) = u`.
 - Invariants: bounded by the Frechet bounds `max(u + v - 1, 0) <= C <= min(u, v)`; symmetric in `(u, v)`.
 
@@ -319,6 +319,176 @@ Mathematics (technical report, `15-aggregation-stress.tex`, paragraph "Theory" o
 ```
 
 Mapping to the signature: $`q`$ is `level`, $`\sum_k\mathrm{EL}_k`$ is `el`, $`L`$ is the row sum of the draws of `simulate_component_losses`, $`\operatorname{VaR}_q(L)`$ is `var` of the `CopulaAggregate`, $`\mathrm{capital}_{\mathrm{row}}`$ is `ec` (the invariant `ec = var - el`), and the expected shortfall of the total is `es`. The factor $`\mathrm{DF}_{\mathrm{row}}`$ is not returned by this function: `dependence_band` forms it against the simple sum.
+
+### `riskvalidation.aggregation.copulas.clayton_theta_from_tau`
+
+```python
+def clayton_theta_from_tau(tau: float) -> float: ...
+```
+
+- Units: `tau` a Kendall rank correlation, dimensionless, in `(0, 1)`; returns `theta`, the Clayton parameter, dimensionless and above 0. The inverse of the Kendall tau of the Clayton copula, `theta = 2 tau / (1 - tau)`.
+- Invariants: `ValueError` `tau must lie in (0, 1), got 1.0` and `tau must lie in (0, 1), got 0.0` for `tau` outside the open interval (the text carries the value), and `tau must lie in (0, 1), got nan` for a `NaN`; strictly increasing in `tau`; `theta / (theta + 2)` returns `tau` (the round trip with `clayton_kendall_tau`, to `1e-12` relative).
+- Golden (computed): `tau = 1/3` gives `1.000000`; `tau = 1/2` gives `2.000000`; `tau = 2/3` gives `4.000000`; `tau = 0.25` gives `0.666667`.
+
+Mathematics. The source is Joe (2014, "Dependence Modeling with Copulas", p. 168), who gives the Kendall tau of the Clayton copula; the general Archimedean integral of Genest and MacKay (1986) gives the same value. The technical report has no equation for the Clayton copula, so the equation is cited to those two sources:
+
+```math
+C_\theta(u,v)=\bigl(u^{-\theta}+v^{-\theta}-1\bigr)^{-1/\theta},\qquad
+\tau=\frac{\theta}{\theta+2},\qquad
+\theta=\frac{2\tau}{1-\tau},\qquad
+\lambda_L=2^{-1/\theta}
+```
+
+Mapping to the signature: $`\tau`$ is `tau`, $`\theta`$ is the result; $`C_\theta`$ is `clayton_copula` and $`\lambda_L`$ is `clayton_lower_tail_dependence`, both above. The golden `tau = 1/2` gives $`2\cdot\tfrac12/(1-\tfrac12)=2`$.
+
+### `riskvalidation.aggregation.copulas.ClaytonAggregate`
+
+```python
+@dataclass(frozen=True)
+class ClaytonAggregate:
+    theta: float
+    method: str              # "marshall_olkin" or "conditional"
+    survival: bool
+    n_draws: int
+    seed: int
+    chunk_size: int
+    level: float
+    el: float                # the caller's sum of the marginal expected losses
+    var: float               # VaR of the total
+    es: float
+    ec: float                # var - el
+    var_se: float | None     # batch-means standard errors (portfolio.copula.mc_standard_errors)
+    es_se: float | None
+```
+
+- Units: money for `el`, `var`, `es`, `ec`, `var_se`, `es_se`; `level` a decimal; `theta` dimensionless.
+- Invariants: the record is frozen; `ec = var - el` to `1e-9 * max(1, var)`; `es >= var - 1e-9`; `var_se` and `es_se` are both None or both set (None below 200 draws, never an error and never a number).
+- Golden (computed): the call of `clayton_aggregate` below returns `es_se = 0.1599`.
+
+### `riskvalidation.aggregation.copulas.clayton_aggregate`
+
+```python
+def clayton_aggregate(ppfs: Sequence[Callable[[np.ndarray], np.ndarray]], theta: float, el: float,
+                      level: float = 0.999, n_draws: int = 1_000_000, seed: int = 0, chunk_size: int = 100_000,
+                      method: str = "marshall_olkin", survival: bool = True) -> ClaytonAggregate: ...
+```
+
+- Units: `ppfs` one quantile function per risk, at least two, each mapping probabilities in `(0, 1)` to money; `theta` dimensionless above 0 (the one parameter of the exchangeable Clayton copula, so there is no correlation matrix); `el` money (the sum of the marginal expected losses); `level` decimal; returns a `ClaytonAggregate`. VaR, ES and the errors are computed by the reused `portfolio.measures_from_sample` on the row sums of the losses `L_k = ppf_k(U_k)`.
+- Randomness: one `numpy.random.Generator(numpy.random.PCG64(seed))`, drawn in fixed blocks of rows, so the losses depend on `(theta, n_draws, seed, method, survival)` only and never on `chunk_size` (which sets the working memory of the quantile functions). The same seed gives the same draw, another seed another one. `survival = True` (the default) returns `1 - U`, the survival copula, whose dependence sits in the joint large-loss tail; the Kendall tau of a pair is the same either way.
+- Invariants: `ValueError` `level must lie in (0, 1), got 1.5` for a level outside the interval; `el must be finite`; `ppfs must hold at least 2 quantile functions (one per risk), got 1`; `theta must be a finite number above 0, got 0.0`; `n must be a positive integer, got 0` for `n_draws`; `method must be 'marshall_olkin' or 'conditional', got 'gibbs'`; `the conditional method is the bivariate one (d = 2), got d = 3` (the conditional-inverse method is the two-risk one); `survival must be a bool, got 1`; `chunk_size must be a positive integer, got 0`; `ppfs[1] must return 20000 finite losses` (the general form `ppfs[j] must return m finite losses`) when a quantile function returns a wrong shape or a non-finite value. The VaR lies between the independent total (theta near 0) and the comonotonic total `sum ppf_k(level)` (theta large) and grows with `theta`; `ec = var - el` to `1e-9 * max(1, var)`.
+- Golden (computed): two marginals `ppf_1(u) = 100 u` and `ppf_2(u) = 200 u`, `theta = 2`, `el = 150`, `level = 0.99`, `n_draws = 20000`, `seed = 7`: `var = 296.5898`, `es = 298.3503`, `ec = 146.5898`, `var_se = 0.2239`; the lower-tail form (`survival = False`) gives `var = 288.0594`; `method = "conditional"` gives `var = 296.6779`; `seed = 8` gives `var = 296.0956`; the comonotonic total is `297.000000` (`99 + 198`), which the VaR approaches from below. The values are the engine's own and are recomputed by the contract test; an independent Marshall-Olkin sampler written with another stream agrees with the engine within five standard errors at 400,000 draws.
+
+Mathematics. The technical report has no equation for the Clayton aggregate. The construction is the frailty algorithm of Marshall and Olkin (1988) as stated by Hofert (2008, Algorithm 1 and Table 1); the conditional-inverse method for two risks is the h-inverse of Aas, Czado, Frigessi and Bakken (2009, Appendix B.3). A frailty `V` mixes independent uniforms into a Clayton draw, the survival transform moves the dependence to the large-loss tail, and the capital is the value at risk of the total less the expected loss, the basis of the Conventions section:
+
+```math
+V\sim\mathrm{Gamma}(1/\theta,1),\qquad
+U_j=\Bigl(1-\frac{\ln X_j}{V}\Bigr)^{-1/\theta},\ X_j\sim\mathrm{U}(0,1)\ \text{independent},\qquad
+\tilde U_j=1-U_j
+```
+
+```math
+L=\sum_{j=1}^{K}F_j^{-1}(\tilde U_j),\qquad
+\mathrm{EC}=\operatorname{VaR}_q(L)-\sum_{j}\mathrm{EL}_j
+```
+
+Mapping to the signature: $`\theta`$ is `theta` (from a Kendall tau by `clayton_theta_from_tau`), $`F_j^{-1}`$ is `ppfs[j]`, $`\tilde U_j`$ is the draw with `survival = True`, $`q`$ is `level`, $`\sum_j\mathrm{EL}_j`$ is `el`, $`\operatorname{VaR}_q(L)`$ is `var` and $`\mathrm{EC}`$ is `ec`. With `theta = 2` the pair has Kendall tau $`\theta/(\theta+2)=\tfrac12`$.
+
+## Module `riskvalidation/aggregation/vines.py`
+
+The regular vine copulas (backlog BL-078) behind the optional extra `vine`: the selection of a vine from pseudo-observations, and the aggregate of a vine-linked set of losses. The selection and the simulation are those of pyvinecopulib 1.0.1 (Nagler and Vatter, MIT licence, Python 3.11 or later), which the module imports inside its functions: the core of the engine stays importable with NumPy and SciPy alone, and a call that needs the package without it raises `ImportError` naming the extra (the text is in the Invariants of `fit_vine`). A vine decomposes a d-dimensional copula density into d (d - 1) / 2 pair-copula densities (Aas, Czado, Frigessi and Bakken 2009, equations (8) and (9)); a regular vine admits every tree structure with the proximity condition (Bedford and Cooke 2002). The margins stay with the caller: the inputs are pseudo-observations (the ranks over n + 1) and the quantile functions of the aggregate are the caller's.
+
+The pipeline probes the extra by calling the private helper `riskvalidation.aggregation.vines._pv` (it returns the imported pyvinecopulib module or raises the `ImportError` above); the helper is not a contract name, the guard `tests/contracts/test_engine_pages_cover_pipeline_calls.py` lists it among the private names the pipeline calls, and the call moves to a public probe when the engine offers one. The other public names of the module (`simulate_vine`, `vine_fit_from_model`, `gaussian_h_function`, `gaussian_log_density`, `clayton_log_density`, `DEFAULT_FAMILIES`) are not called by the pipeline and have no section in this version.
+
+### `riskvalidation.aggregation.vines.VineFit`
+
+```python
+@dataclass(frozen=True)
+class VineFit:
+    model: Any               # the pyvinecopulib Vinecop (not compared, not shown)
+    dim: int
+    n_obs: int | None        # rows of the data fitted on (None for a vine wrapped without data)
+    loglik: float | None
+    aic: float | None
+    n_params: float          # the effective number of parameters
+    description: dict[str, Any]
+```
+
+- Units: `loglik` and `aic` dimensionless (natural log-likelihood of the copula density on the pseudo-observations, and `-2 loglik + 2 n_params`); `description` a JSON-able dict with `dim`, `structure` (`"selected"`, `"d_vine"`, `"c_vine"` or `"given"`), `order` (the variable order of the vine), `trunc_lvl` and `trees`: per tree, per edge, the `conditioned` pair, the `conditioning` set, the `family`, the `rotation`, the `parameters` and the Kendall `tau` of the pair copula (variables are numbered from 1).
+- Invariants: the record is frozen; `aic = -2 loglik + 2 n_params` to `1e-9` relative; `dim` is the number of columns of the data; `loglik` equals the sum of the log-densities of the pair copulas evaluated on the h-function transforms of the data (the contract test recomputes it with scipy, Aas et al. 2009, equations (15) and (17)).
+- Golden (computed): the vine fitted below (`fit_vine`) has `n_obs = 400.000000`, `n_params = 3.000000` and `description["order"] = [3, 2, 1]`.
+
+### `riskvalidation.aggregation.vines.fit_vine`
+
+```python
+def fit_vine(u: np.ndarray, family_set: Sequence[str] | None = None, trunc_lvl: int | None = None,
+             tree_criterion: str = "tau", selection_criterion: str = "aic", structure: str | None = None,
+             seed: int = 0) -> VineFit: ...
+```
+
+- Units: `u` an (n, d) array of pseudo-observations strictly inside `(0, 1)` (the ranks of the caller's data over n + 1), with `n` and `d` at least 2; `family_set` names of pyvinecopulib families (default: independence, Gaussian, Student t, Clayton, Gumbel, Frank, Joe, BB1, BB6, BB7, BB8 with the rotations); `trunc_lvl` the truncation level of the vine or None; `tree_criterion` one of `tau`, `rho`, `hoeffd`, `mcor`; `selection_criterion` one of `loglik`, `aic`, `bic`; `structure` None (selected), `"d_vine"` or `"c_vine"` (the order 1..d of that vine, only the pair copulas fitted); `seed` an integer; returns a `VineFit`. One thread and `seeds=[seed]` make a fit reproducible.
+- Invariants: `ImportError` with the text the vine functions need pyvinecopulib, the optional extra `vine` (pip install riskvalidation[vine]; Python 3.11 or later), when the package is missing (the core of the engine stays importable); `ValueError` `family_set must name at least one family`; `family_set holds an unknown family 'nofam'`; `tree_criterion must be one of ('tau', 'rho', 'hoeffd', 'mcor'), got 'x'`; `selection_criterion must be one of ('loglik', 'aic', 'bic'), got 'x'`; `trunc_lvl must be an integer of at least 1 or None, got 0`; `structure must be None, 'd_vine' or 'c_vine', got 'r_vine'`; `u must be an (n, d) array with n and d of at least 2, got shape (1, 3)`; `u must hold pseudo-observations strictly inside (0, 1) (the ranks over n + 1)`. The same `u` and `seed` give the same fit; the input is never mutated.
+- Golden (computed): 400 rows of three Gaussian-dependent variables (correlations 0.6, 0.3 and 0.5, `numpy.random.default_rng(11)`), taken as ranks over 401 and fitted with `seed = 3`: `loglik = 179.0608`, `aic = -352.1217`, structure `selected` with order `[3, 2, 1]`; the first tree holds a `gaussian` edge with parameter `0.5298` and a `gaussian` edge with parameter `0.6658`, and the second tree a `clayton` edge with parameter `0.0992`. The restricted fit `family_set = ["gaussian", "clayton"]`, `trunc_lvl = 1`, `structure = "d_vine"` gives structure `d_vine` and `aic = -351.2663`.
+
+Mathematics. The technical report has no equation for the vine. The density factorisation is Aas et al. (2009, equations (8) and (9)); the sequential selection (the maximum spanning tree of the absolute Kendall tau per tree, then per edge the family of smallest AIC) is Dissmann, Brechmann, Czado and Kurowicka (2013, Algorithm 3.1), as pyvinecopulib implements it; the pair-copula terms are the Gaussian and Clayton densities of Aas et al. (2009, Appendix B):
+
+```math
+c(u_1,\dots,u_d)=\prod_{e\in E}c_{i_e j_e\mid D_e}\bigl(F(u_{i_e}\mid u_{D_e}),\,F(u_{j_e}\mid u_{D_e})\bigr),\qquad
+\ell=\sum_{n=1}^{N}\ln c(u_{n1},\dots,u_{nd}),\qquad
+\mathrm{AIC}=-2\ell+2k
+```
+
+```math
+\ln c_{\mathrm{G}}(u_1,u_2;\rho)=-\tfrac12\ln(1-\rho^2)-\frac{\rho^2(z_1^2+z_2^2)-2\rho z_1z_2}{2(1-\rho^2)},\ z_i=\Phi^{-1}(u_i);\qquad
+h_{\mathrm{G}}(u_1\mid u_2;\rho)=\Phi\Bigl(\frac{z_1-\rho z_2}{\sqrt{1-\rho^2}}\Bigr)
+```
+
+```math
+\ln c_{\mathrm{C}}(u_1,u_2;\theta)=\ln(1+\theta)-(1+\theta)\ln(u_1u_2)-\Bigl(2+\frac1\theta\Bigr)\ln\bigl(u_1^{-\theta}+u_2^{-\theta}-1\bigr)
+```
+
+Mapping to the signature: $`E`$ is the edge set of the selected vine (`description["trees"]`, a tree per level and an edge per entry), $`i_e,j_e`$ the `conditioned` pair and $`D_e`$ the `conditioning` set of an edge, $`N`$ is `n_obs`, $`\ell`$ is `loglik`, $`k`$ is `n_params` and $`\mathrm{AIC}`$ is `aic`. The contract test recomputes the log-likelihood of the golden vine as the sum of the Gaussian and Clayton terms above on the h-function transforms of the data, with scipy.
+
+### `riskvalidation.aggregation.vines.VineAggregate`
+
+```python
+@dataclass(frozen=True)
+class VineAggregate:
+    dim: int
+    n_draws: int
+    seed: int
+    level: float
+    el: float                # the caller's sum of the marginal expected losses
+    var: float               # VaR of the total
+    es: float
+    ec: float                # var - el
+    var_se: float | None     # batch-means standard errors (portfolio.copula.mc_standard_errors)
+    es_se: float | None
+```
+
+- Units: money for `el`, `var`, `es`, `ec`, `var_se`, `es_se`; `level` a decimal.
+- Invariants: the record is frozen; `ec = var - el` to `1e-9 * max(1, var)`; `es >= var - 1e-9`; `var_se` and `es_se` are both None or both set (None below 200 draws, never an error and never a number); `dim` equals the dimension of the vine.
+- Golden (computed): the call of `vine_aggregate` below returns `es_se = 0.3232`.
+
+### `riskvalidation.aggregation.vines.vine_aggregate`
+
+```python
+def vine_aggregate(ppfs: Sequence[Callable[[np.ndarray], np.ndarray]], fit: VineFit, el: float,
+                   level: float = 0.999, n_draws: int = 1_000_000, seed: int = 0) -> VineAggregate: ...
+```
+
+- Units: `ppfs` one quantile function per variable of the vine, each mapping probabilities in `(0, 1)` to money; `fit` a `VineFit`; `el` money (the sum of the marginal expected losses); `level` decimal; returns a `VineAggregate`. The draw is one (n_draws, d) array of `n_draws * d * 8` bytes, from the inverse Rosenblatt transform of independent uniforms (Aas et al. 2009, Algorithms 1 and 2; Dissmann et al. 2013, Algorithm 2.2) by pyvinecopulib with `seeds=[seed]` and one thread: reproducible for a seed. VaR, ES and the errors are computed by the reused `portfolio.measures_from_sample` on the row sums.
+- Invariants: `ImportError` as `fit_vine` when pyvinecopulib is missing; `ValueError` `level must lie in (0, 1), got 1.5`; `el must be finite`; `ppfs must hold one quantile function per variable: got 2 for a 3-dimensional vine`; `n must be a positive integer, got 0` for `n_draws`; `ppfs[0] must return 20000 finite losses` (the general form `ppfs[j] must return m finite losses`). The VaR lies between the independent total and the comonotonic total `sum ppf_k(level)`; the same `(fit, seed, n_draws)` gives the same aggregate and another seed another one.
+- Golden (computed): three marginals `ppf_k(u) = 100 u`, the vine of `fit_vine` above, `el = 150`, `level = 0.99`, `n_draws = 20000`, `seed = 5`: `var = 287.8118`, `es = 292.9426`, `ec = 137.8118`, `var_se = 0.6294`; `seed = 6` gives `var = 287.2207`.
+
+Mathematics. The technical report has no equation for the vine aggregate; the draw is the inverse Rosenblatt transform of the sources above and the capital is the value at risk of the total less the expected loss, the basis of the Conventions section:
+
+```math
+U=\bigl(U_1,\dots,U_d\bigr)\sim c,\qquad
+L=\sum_{j=1}^{d}F_j^{-1}(U_j),\qquad
+\mathrm{EC}=\operatorname{VaR}_q(L)-\sum_{j}\mathrm{EL}_j
+```
+
+Mapping to the signature: $`c`$ is the vine density of `fit`, $`F_j^{-1}`$ is `ppfs[j]`, $`q`$ is `level`, $`\sum_j\mathrm{EL}_j`$ is `el`, $`\operatorname{VaR}_q(L)`$ is `var` and $`\mathrm{EC}`$ is `ec`.
 
 ## Module `riskvalidation/aggregation/bounds.py`
 
@@ -665,6 +835,7 @@ def rosenberg_schuermann_reference(simple_sum: float, gaussian: float, low: floa
 |---|---|
 | `outputs.aggregation.marginals` | `oprisk.aggregate`, `oprisk.sma`, `irrbb.simulation.ear_evar`, `portfolio.portfolio.portfolio_from_groups` (reused), the C11 outputs scaled |
 | `outputs.aggregation.band`, `headline` | `simple.simple_sum`, `simple.variance_covariance`, `copulas.copula_aggregate`, `bounds.worst_var_bounds`, `band.dependence_band` |
+| the extension rows `clayton-copula` and `vine-copula` of the C18 aggregation (1.2.0) | `copulas.clayton_theta_from_tau`, `copulas.clayton_aggregate`, `vines.fit_vine`, `vines.vine_aggregate` |
 | `outputs.aggregation.model_risk` | `model_risk.barrieu_scandolo`, `model_risk.glasserman_xu_worst_case` |
 | `outputs.aggregation.euler`, `diversification` | `portfolio.euler.es_contributions` (reused), `simple.diversification_factor`, `simple.euler_diversification_benefit` |
 | `outputs.copula_sensitivity`, `rosenberg_schuermann`, `correlation_stress` | `validation.aggregation.copula_choice_sensitivity`, `rosenberg_schuermann_reference`, `correlation_stress` |

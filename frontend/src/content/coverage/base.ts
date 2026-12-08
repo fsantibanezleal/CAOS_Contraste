@@ -23,7 +23,7 @@ export const CATEGORY_TITLES: Record<string, BiText> = {
   'market-ccr': t('Market and counterparty risk', 'Riesgo de mercado y de contraparte'),
   'balance-sheet': t('Balance sheet: IRRBB and liquidity', 'Balance: IRRBB y liquidez'),
   operational: t('Operational risk', 'Riesgo operacional'),
-  'capital-stress': t('Capital and stress testing', 'Capital y pruebas de tensión'),
+  'capital-stress': t('Capital and stress testing', 'Capital y pruebas de estrés'),
   'ml-ai-risk': t('ML and AI model risk', 'Riesgo de modelos de ML e IA'),
   validator: t('Validating the validator', 'Validar al validador'),
 };

@@ -85,5 +85,5 @@
   <text class="lb lg" x="102" y="406">Coverage at alpha 0.1</text>
   <line class="rf" x1="262.6" y1="402" x2="284.6" y2="402"/>
   <text class="lb lg" x="290.6" y="406">Target coverage</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C20/fed-shift.json, sha256 79ec2bffbb84</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C20/fed-shift.json, sha256 0d131708f9a5</text>
 </svg>

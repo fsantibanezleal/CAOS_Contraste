@@ -179,6 +179,9 @@ REFERENCE_ES: dict[str, str] = {
         f"{_D06_ES}; {_API_ES} (C.7 l.990: f(x) = phi_0 + suma de phi_i); Lundberg and Lee (2017), arXiv 1705.07874",
     f"{_D06}; {_API} (I.1 l.1191); ECB guide to internal models, paragraph 43 (randomness of the training process, overfitting) and 59 (stored seeds)":
         f"{_D06_ES}; {_API_ES} (I.1 l.1191); guía del BCE sobre modelos internos, párrafos 43 (aleatoriedad del proceso de entrenamiento, sobreajuste) y 59 (semillas almacenadas)",
+    # C11 (the published e-backtests of VaR and ES, M-39): the engine's reference of both rows, a citation that stays as published
+    "Wang, Wang and Ziegel (2022), E-backtesting, arXiv 2209.00991; Ville (1939); Ramdas, Grunwald, Vovk and Shafer (2023), Statistical Science 38(4):576-601, arXiv 2210.01948":
+        "Wang, Wang and Ziegel (2022), E-backtesting, arXiv 2209.00991; Ville (1939); Ramdas, Grunwald, Vovk and Shafer (2023), Statistical Science 38(4):576-601, arXiv 2210.01948",
 }
 
 #: an author list in a Spanish reference joins its last two names with "y" (R5 c15 B1: "Christoffersen and Pelletier" in a Spanish

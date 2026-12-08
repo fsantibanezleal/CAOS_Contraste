@@ -22,7 +22,7 @@ from ...io.formats import write_json
 from ..reference_text import with_reference_text
 from ...stages.export import write_artifact
 from . import documents as docs
-from . import complement, measure, params
+from . import complement, measure, params, size_transfer
 from .params import ALPHAS, GENERATOR, IDS, MAX_REPLICATIONS, N_REPLICATIONS
 
 CASE_ID = "C13"
@@ -94,7 +94,8 @@ def build(seed: int, scale: float = 1.0, *, log: bool = False) -> dict[str, Any]
             findings=docs.findings(out), lineage=_lineage(seed, rv), lane={"lane": "precompute", "reasons": []})
         say(f"{did}: amber or red {out['detection']['share_amber_or_red']:.3f}, red {out['detection']['share_red']:.3f}; "
             f"complement {out['pla_complement']['flags']['family']['any']['rate']:.3f}")
-    models = docs.models_document(pl, rv)
+    say("size transfer: the complement on desks unlike the calibration desk")
+    models = docs.models_document(pl, rv, size_transfer.block(cal, n))       # K-6: the false-alarm rate on desks unlike the calibration desk
     models_doc = build_models_artifact(case_id=CASE_ID, fit_id=models["fit_id"], model=models["model"], fit=models["fit"],
                                        lineage=_lineage(seed, rv), lane={"lane": "precompute", "reasons": []})
     return {"models": models_doc, "variants": variants, "values": _values(outs), "plan": pl}

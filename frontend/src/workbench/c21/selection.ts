@@ -14,6 +14,8 @@ export type C21Attribute = S['c21Attribute'];
 export type C21Contrast = S['c21Contrast'];
 export type C21Fit = S['c21Fit'];
 export type C21Legal = S['c21Legal'];
+export type C21Situation = S['c21SitOutputs'];
+export type C21SitCell = S['c21SitCell'];
 
 export interface C21Sel {
   data: CaseData;
@@ -21,12 +23,23 @@ export interface C21Sel {
   field: string;
   /** The group compared with the reference group in the contrast views. */
   group: string;
+  /** The cell of the situation-cut variant in focus, as its index in the document's cells (0 for a year-pair variant). */
+  cell: number;
 }
 
 export function outputsOf(sel: Pick<C21Sel, 'data'> | null): C21Outputs | null {
   const out = (sel?.data.variant as { outputs?: { kind?: string } } | undefined)?.outputs;
   return out && out.kind === 'year-pair' ? (out as C21Outputs) : null;
 }
+
+/** The outputs of the selected variant when it is the situation-cut document (the error rates of the light at each cut point), else null. */
+export function situationOf(sel: Pick<C21Sel, 'data'> | null): C21Situation | null {
+  const out = (sel?.data.variant as { outputs?: { kind?: string } } | undefined)?.outputs;
+  return out && out.kind === 'situation-cut' ? (out as C21Situation) : null;
+}
+
+/** The situation-cut cell in focus, or the first one the document carries. */
+export const situationCellOf = (sel: C21Sel | null): C21SitCell | null => situationOf(sel)?.cells[sel?.cell ?? 0] ?? situationOf(sel)?.cells[0] ?? null;
 
 export function fitOf(sel: Pick<C21Sel, 'data'> | null): C21Fit | null {
   return (sel?.data.models as unknown as { fit?: C21Fit } | undefined)?.fit ?? null;
@@ -106,7 +119,8 @@ export const contrastText = (label: string, lang: 'en' | 'es'): string =>
 export function defaultSel(data: CaseData | null): C21Sel | null {
   if (!data || data.manifest.case_id !== 'C21') return null;
   const o = outputsOf({ data });
+  if (!o && situationOf({ data })) return { data, field: '', group: '', cell: 0 };
   if (!o) return null;
   const a = o.attributes[0];
-  return { data, field: a?.field ?? '', group: a?.contrasts[0]?.group ?? '' };
+  return { data, field: a?.field ?? '', group: a?.contrasts[0]?.group ?? '', cell: 0 };
 }

@@ -24,5 +24,5 @@ def test_two_bakes_with_the_same_seed_write_the_same_bytes(tmp_path: Path, built
 
     b = bake.build(SEED, data_root(), n_draws=SMALL_DRAWS, n_paths=SMALL_PATHS)
     ha, hb = written(tmp_path / "a", built), written(tmp_path / "b", b)
-    assert ha == hb and len(ha) == 8                 # six variants, the models document, the raw-source record
+    assert ha == hb and len(ha) == 9                 # seven variants, the models document, the raw-source record
     assert built.values == b.values and built.contract == b.contract

@@ -99,6 +99,8 @@ export const TEX_ES: Record<string, string> = {
   init: 'inicial', curr: 'actual', upper: 'superior', lower: 'inferior', rec: 'recibe', pay: 'paga',
   // a capital K is masculine (K completo), a rate feminine (λ completa): the K writes \mathrm{full }, which KaTeX draws as "full"
   'full ': 'completo',
+  // the default risk charge of the trading book (MAR22.23 to MAR22.26): the net positions of the hedge benefit ratio, and the words of the residual risk add-on
+  'net\\ long': 'larga\\ neta', 'net\\ short': 'corta\\ neta', gross: 'bruto', exotic: 'exótico',
 };
 
 /** A percent sign right after a digit takes the space the shell writes between a number and its sign ("4.5 %"): a thin, unbreakable space in

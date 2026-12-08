@@ -843,7 +843,7 @@
   <text class="lb lg" x="373.6" y="406">Time misalignment</text>
   <line class="rf" x1="507.8" y1="402" x2="529.8" y2="402"/>
   <text class="lb lg" x="535.8" y="406">HPL equals RTPL</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C13/none.json, sha256 aa70332f0fbf</text>
-  <text class="cp" x="74" y="457">Source: data/derived/C13/missing-basis.json, sha256 e295f2bce7b2</text>
-  <text class="cp" x="74" y="471">Source: data/derived/C13/time-misalignment.json, sha256 304e1d1cb57c</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C13/none.json, sha256 a37c0a22754b</text>
+  <text class="cp" x="74" y="457">Source: data/derived/C13/missing-basis.json, sha256 1192aa938054</text>
+  <text class="cp" x="74" y="471">Source: data/derived/C13/time-misalignment.json, sha256 9fee3503d550</text>
 </svg>

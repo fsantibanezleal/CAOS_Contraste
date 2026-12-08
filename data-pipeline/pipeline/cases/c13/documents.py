@@ -272,7 +272,7 @@ def findings(out: dict[str, Any]) -> list[dict[str, Any]]:
     return f
 
 
-def models_document(plan: dict[str, Any], rv: str) -> dict[str, Any]:
+def models_document(plan: dict[str, Any], rv: str, size_transfer: dict[str, Any]) -> dict[str, Any]:
     n = plan["n_replications"]
     deficiencies = [{"deficiency_id": d["id"], "planted": d["planted"], "mechanism": MECHANISM[d["id"]],
                      "parameters": [dict(p) for p in d["parameters"]], "intended_to_fail": d["intended"]} for d in params.DEFICIENCIES]
@@ -282,7 +282,8 @@ def models_document(plan: dict[str, Any], rv: str) -> dict[str, Any]:
                       "pnl_unit": "decimal-of-desk-notional", "window_days": WINDOW_DAYS, "seed_rule": params.SEED_RULE, "notice": NOTICE},
         "deficiencies": deficiencies, "pla_thresholds": dict(params.PLA_THRESHOLDS),
         "desk_limits": [{"alpha": a, "limit_exceptions": l, "reference": "MAR32.18 to MAR32.19"} for a, l in plan["limits"].items()],
-        "replication_plan": {"n_replications": n, "seed_base": params.seed_base("none"), "seed_rule": params.SEED_RULE}}
+        "replication_plan": {"n_replications": n, "seed_base": params.seed_base("none"), "seed_rule": params.SEED_RULE},
+        "size_transfer": size_transfer}
     record = {**model_summary("none", rv), "id": MODEL_ID, "title": T("Desk risk model (the model under test)", "Modelo de riesgo de mesa (el modelo bajo prueba)"),
               "short_title": T("Desk risk model", "Modelo de riesgo de mesa"),
               "details": {"variants": [{"deficiency_id": d, "seed_base": params.seed_base(d)} for d in IDS]}}

@@ -35,7 +35,7 @@ def test_judge_records_the_verdict_under_its_label_and_refuses_a_wrong_unit_or_a
 
 def test_a_sample_bake_judges_the_leaky_rung_the_seed_refits_and_the_shifted_shocked_and_perturbed_pds(root, tmp_path: Path) -> None:
     ex.clear_case("C20")
-    bake.bake_case(SEED, Paths(tmp_path), root, max_rows=SUBSAMPLE)
+    bake.bake_case(SEED, Paths(tmp_path), root, max_rows=SUBSAMPLE, experiments=False)
     labels = sorted(k[2] for k in ex._LEDGER if k[0] == "C20" and k[1] == "bake_only")
     ex.clear_case("C20")
     assert any(label.endswith("planted-leak") for label in labels), labels

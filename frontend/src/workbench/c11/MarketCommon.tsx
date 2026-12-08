@@ -8,6 +8,7 @@ import { referenceText, type Bi } from '../c03/U6Shared';
 import { markRefs } from '../../lib/refs';
 import { MaybeNumber } from '../c06/format';
 import { noteText } from '../c08/notes';
+import { eNoteText } from './eNotes';
 import { WHOLE_PORTFOLIO } from '../c08/words';
 import { segmentName } from '../names';
 import { CONVENTION_LINE, testName, ZONE_TEXT, text } from './selection';
@@ -112,7 +113,7 @@ export function MarketTestsTable({ rows, table, caseId = 'C11' }: { rows: TestRo
                   <td className={`ct-text ct-light ct-light-${t.light}`}>
                     <span className="ct-light-word">{pick(lightWord(t.light), lang)}</span>
                   </td>
-                  <td className="ct-text">{markRefs(t.notes ? noteText(t.notes, lang) : referenceText(t, lang), lang)}</td>
+                  <td className="ct-text">{markRefs(t.notes ? (t.test_id.startsWith('sequential.e_backtest') ? eNoteText(t.notes, lang) : noteText(t.notes, lang)) : referenceText(t, lang), lang)}</td>
                 </tr>
               );
             })}

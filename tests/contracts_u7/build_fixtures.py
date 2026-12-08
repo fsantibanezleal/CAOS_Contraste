@@ -192,12 +192,33 @@ def measures(scale_var: float, scale_es: float, el: float, se: tuple[float, floa
     return out
 
 
+EXCEEDANCE_PROBABILITIES = (0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.002, 0.001, 0.0005, 0.0003, 0.0002, 0.0001)
+
+
+def exceedance(scale: float, ms: list[dict], adj: dict | None = None) -> list[dict]:
+    """The loss at the thirteen exceedance probabilities (c10-outputs 3.0.0, required): the fixture's stretched LHP quantile, the two VaR levels
+    equal to the measures (the same number, never a second estimate); `adj` is the granularity adjustment in money at each level, added by step."""
+    var = {m["level"]: m["var"] for m in ms}
+    out = []
+    for p in EXCEEDANCE_PROBABILITIES:
+        loss = SCALE_X * lhp_quantile(1 - p, PD_HAT, RHO_HAT) * scale
+        if adj is not None:
+            loss += adj[0.99] if p > 0.001 else adj[0.999]
+        if p == 0.01:
+            loss = var[0.99]
+        elif p == 0.001:
+            loss = var[0.999]
+        out.append({"probability": p, "loss": r(loss, 2)})
+    return out
+
+
 def rung(rid: str, rung_id: str, method: str, label: tuple[str, str], estimator: str, parameters: list, ms: list | None,
          curve_scale: float | None, simulation: dict | None = None, diagnostics: list | None = None,
-         reason: str | None = None) -> dict:
+         reason: str | None = None, adj: dict | None = None) -> dict:
+    dist = None if curve_scale is None else {**curve(curve_scale), "exceedance": exceedance(curve_scale, ms or [], adj)}
     return {"id": rid, "rung": rung_id, "method": method, "label": txt(*label), "currency": CUR, "estimator": estimator,
             "evaluated": ms is not None, "reason": reason, "parameters": parameters, "diagnostics": diagnostics or [],
-            "simulation": simulation, "measures": ms, "distribution": None if curve_scale is None else curve(curve_scale)}
+            "simulation": simulation, "measures": ms, "distribution": dist}
 
 
 def asrf_rows(q: float, rho: float) -> list[dict]:
@@ -291,7 +312,7 @@ def build_loan_type() -> tuple[dict, dict]:
              "analytic", [named("sigma2", 0.5, "-"), named("loss_unit", 10000.0, CUR)], measures(1.05, 1.08, el, None), 1.05),
         rung("c5-granularity", "C5", "granularity-adjustment", ("Granularity adjustment", "Ajuste por granularidad"), "analytic",
              [named("xi", 0.25, "-"), named("gamma", 0.25, "-"), named("q", 0.999, "decimal")],
-             measures(1.0, 1.0, el, None, ga_money), 1.0),
+             measures(1.0, 1.0, el, None, ga_money), 1.0, adj=ga_money),
         rung("c6-is-gaussian", "C6", "importance-sampling", ("Importance sampling, Gaussian copula", "Muestreo por importancia, copula gaussiana"),
              "monte-carlo", [named("theta", 0.35, "-"), named("factor_shift", -1.2, "-")],
              measures(0.97, 0.97, el, (0.0005, 0.0006)), 0.97, mc(100000),

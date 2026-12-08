@@ -138,5 +138,5 @@
   <text class="lb lg" x="102" y="424">Spiegelhalter</text>
   <line class="rf" x1="209.8" y1="420" x2="231.8" y2="420"/>
   <text class="lb lg" x="237.8" y="424">Nominal level 0.05</text>
-  <text class="cp" x="74" y="461">Source: data/derived/C22/drift.json, sha256 a74dbeca3e92</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C22/drift.json, sha256 a245f3c21e3a</text>
 </svg>

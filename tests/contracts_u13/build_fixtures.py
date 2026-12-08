@@ -1,4 +1,4 @@
-"""Builds the seven U13-S fixture documents (docs/contracts/fixtures/c18).
+"""Builds the eight U13-S fixture documents (docs/contracts/fixtures/c18).
 
 Run: ``python tests/contracts_u13/build_fixtures.py``. Deterministic, standard library only. The numbers are round, small and internally
 consistent (the identities the contract promises: EC = VaR - EL, the simple sum as the headline, sqrt(EC' R EC), the Euler sums, the
@@ -471,6 +471,27 @@ def varcov(ec: list[float], r: list[list[float]]) -> float:
     return math.sqrt(sum(ec[i] * r[i][j] * ec[j] for i in range(4) for j in range(4)))
 
 
+def band_extension_block(corr: list[list[float]], total: float) -> dict:
+    """The rows beside the band: the Clayton row at the matched tau of the correlation and a vine that is not computed (no joint sample of the marginals)."""
+    taus = [2.0 / math.pi * math.asin(corr[i][j]) for i in range(4) for j in range(i + 1, 4)]
+    tau = sum(taus) / len(taus)
+    theta = 2.0 * tau / (1.0 - tau)
+    info = txt("Information, not capital: a figure under a dependence structure that is not Gaussian or t, shown for the validator")
+    cap = r6(0.91 * total)
+    return {
+        "status": "information-not-capital", "label": info, "reference": {"method": "gaussian-copula", "nu": None},
+        "clayton": {"method": "clayton-copula", "status": "information-not-capital", "label": info, "computed": "computed", "reason": None, "capital_clp_m": cap,
+                    "diversification_factor": r10(cap / total), "mc_se_clp_m": round(cap * 0.02, 2), "horizon_years": 1, "confidence_level": 0.999,
+                    "copula": {"family": "clayton", "survival": True, "method": "marshall_olkin", "theta": theta, "kendall_tau": tau,
+                               "tau_basis": txt("The average of the six pairwise Kendall taus of the Gaussian row's correlation"),
+                               "upper_tail_dependence": 2.0 ** (-1.0 / theta), "tail_statement": txt("The draws are the survival copula: the dependence sits in the large-loss tail"),
+                               "n_draws": 1000000, "seed": 18}},
+        "vine": {"method": "vine-copula", "status": "information-not-capital", "label": info, "computed": "not-computed", "capital_clp_m": None, "diversification_factor": None,
+                 "mc_se_clp_m": None, "horizon_years": 1, "confidence_level": 0.999, "pyvinecopulib_version": "1.0.1", "joint_sample": None, "structure": None,
+                 "reason": txt("The four marginals are simulated apart, so no joint sample of the four exists; the row is not computed")},
+    }
+
+
 def aggregation_block(key: str, corr: list[list[float]], corr_named: dict, lift: float = 1.0, op_infinite: bool = False) -> dict:
     marg = marginals(key, op_infinite)
     ec = [m["ec_clp_m"] for m in marg]
@@ -508,6 +529,7 @@ def aggregation_block(key: str, corr: list[list[float]], corr_named: dict, lift:
         "headline": {"method": "simple-sum", "capital_clp_m": total,
                      "label": txt("The headline capital of C18 is the simple sum: the IAPE adds up the capital needed for each risk and the ECB does not recognise inter-risk diversification in the SREP")},
         "band": band,
+        "band_extension": band_extension_block(corr, total),
         "model_risk": {
             "status": "information-not-capital",
             "label": txt("Information, not capital: model risk measures are sensitivity information for the validator"),
@@ -1012,11 +1034,108 @@ def models_doc(op_infinite: bool = False) -> dict:
     }
 
 
+def chile_doc() -> dict:
+    """The Chilean satellites variant: a short panel (six quarters), nine equations, an eight-quarter projection and a two-bank panel quantile; round numbers
+    that satisfy the identities of ``semantics.chile_violations``, never a result."""
+    ports = ["commercial", "consumer", "housing"]
+    qs = ["2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30"]
+    fq = [f"{2026 + (k + 2) // 4}-{('03-31', '06-30', '09-30', '12-31')[(k + 2) % 4]}" for k in range(8)]
+    series6 = [0.5, 0.25, 0.75, 0.5, 0.25, 0.5]
+    macro_keys = ("stir", "mtir", "ltir", "d_imacec_a", "d_imacec_m", "d_fx_a", "unemployment", "d_unemployment_m", "d_ipv_a", "d_ipv_m")
+    sys_keys = ("loans", "stock", "writeoffs", "expense", "lg", "prov", "wo")
+    panel = {"quarters": qs, "macro": {k: [None] + series6[1:] for k in macro_keys},
+             "system": {pt: {**{k: [None] + [x * 100 for x in series6[1:]] for k in sys_keys},
+                             "loans": [None] + [1000.0] * 5, "stock": [None, 50.0, 51.0, 52.0, 53.0, 54.0], "prov": [None] + [0.001] * 5} for pt in ports}}
+
+    def equation(var: str, port: str, table: int, wrong: bool) -> dict:
+        names = ["intercept", "own", "d_imacec_a"]
+        est = [0.5, 0.25, 0.5 if wrong else -0.5]
+        signs = ["none", "positive", "negative"]
+        offending = ["d_imacec_a"] if wrong else []
+        hq = [{"quarter_end": q, "predicted": 0.5, "realised": 0.75, "no_change": 0.25 if k % 2 else 1.0} for k, q in enumerate(qs[:4])]
+        rmse = math.sqrt(sum((x["predicted"] - x["realised"]) ** 2 for x in hq) / 4)
+        rn = math.sqrt(sum((x["no_change"] - x["realised"]) ** 2 for x in hq) / 4)
+        return {
+            "equation_id": f"{var}-{port}", "variable": var, "portfolio": port, "table": table, "dependent": txt("Dependent variable"),
+            "regressors": ["own", "d_imacec_a"], "omitted": [], "sample": {"first_quarter": qs[0], "last_quarter": qs[-1], "n_obs": 6},
+            "r_squared": 0.5, "residual_sd": 0.25,
+            "coefficients": [{"name": n, "estimate": e, "std_error": 0.125, "expected_sign": sg} for n, e, sg in zip(names, est, signs)],
+            "sign_check": {"wrong_signs": len(offending), "offending": offending, "light": "red" if wrong else "green"},
+            "bic_by_own_lag": [{"own_lag": k, "bic": -10.0 - (3 if k == 2 else 0) + k * 0.5, "n_obs": 4, "lowest": k == 2} for k in (1, 2, 3, 4)],
+            "holdout": {"equation": f"{var}-{port}", "fit_end": qs[1], "n_fit": 2, "quarters": hq, "rmse": rmse, "rmse_no_change": rn,
+                        "ratio_to_no_change": rmse / rn, "closer": "equation" if rmse < rn else "no-change"},
+        }
+
+    eqs = [equation(v, pt, {"prov": 5, "wo": 6, "loans": 7}[v], pt == "consumer" and v == "prov") for v in ("prov", "wo", "loans") for pt in ports]
+    def traj(f):
+        return {"net_provisions_rate": [0.25] * 8, "write_off_rate": [0.125] * 8, "loan_growth": [0.5] * 8, "loans_clp_m": [1000.0 * f] * 8,
+                "provisions_stock_clp_m": [50.0 * f] * 8, "provisions_expense_clp_m": [10.0 * f] * 8, "cumulative_expense_clp_m": 80.0 * f}
+    pf = []
+    for k, pt in enumerate(ports):
+        f = k + 1.0
+        pf.append({"portfolio": pt, "loans_start_clp_m": 1000.0 * f, "provisions_stock_start_clp_m": 50.0 * f, "base": traj(f), "stress": traj(2 * f),
+                   "cumulative": {"base_clp_m": 80.0 * f, "stress_clp_m": 160.0 * f, "difference_clp_m": 80.0 * f, "stress_over_base": 2.0, "base_over_loans": 0.08,
+                                  "stress_over_loans": 0.16}})
+    total = {"base_clp_m": 480.0, "stress_clp_m": 960.0, "difference_clp_m": 480.0, "stress_over_base": 2.0, "loans_start_clp_m": 6000.0, "base_over_loans": 0.08,
+             "stress_over_loans": 0.16}
+    paths = [{"regressor": r, "unit": "percent", "rule": txt("Held"), "base": [1.0] * 8, "stress": [1.0 + step] * 8} for r, step in (("stir", 3.0), ("ltir", 1.0), ("d_fx_a", 2.0))]
+    pq = []
+    for pt in ports:
+        pq.append({
+            "portfolio": pt, "method": "two_step", "taus": [0.1, 0.5, 0.9], "regressors": ["d_imacec_a", "stir"], "n_banks": 2, "n_obs": 12, "mean_periods": 6.0,
+            "n_over_t": 0.25, "wide_panel": False, "converged": True,
+            "coefficients": [{"tau": t, "values": [0.25 * i, 0.5], "lower": [0.25 * i - 0.25, 0.25], "upper": [0.25 * i + 0.25, 0.75]} for i, t in enumerate((0.1, 0.5, 0.9))],
+            "bootstrap": {"scheme": "entity", "n_boot": 200, "level": 0.95, "seed": 1801, "heuristic": False, "label": "95% percentile entity bootstrap interval"},
+            "exclusions": {"below_size_floor": 3, "reporting_breaks": [{"bank": "014", "quarter_end": qs[2], "net_provisions_rate": 0.5}]},
+            "banks": [{"bank": b, "quarters": qs, "net_provisions_rate": series6} for b in ("001", "012")],
+            "weights": [{"bank": "001", "weight": 0.75}, {"bank": "012", "weight": 0.25}],
+            "projection": {"quarters": fq, "crossings": 0, "label": txt("Loan-weighted mean of the banks' quantiles: a heuristic aggregate"),
+                           "quantiles": [{"tau": t, "base": [0.25 * (i + 1)] * 8, "stress": [0.25 * (i + 2)] * 8} for i, t in enumerate((0.1, 0.5, 0.9))],
+                           "median_band": {"base_lower": [0.25] * 8, "base_upper": [0.75] * 8, "stress_lower": [0.5] * 8, "stress_upper": [1.0] * 8, "level": 0.95,
+                                           "heuristic": False}},
+            "baseline_rung": {"model_id": "c18-chile-satellites-ols", "cumulative_net_provisions_rate": {"ols_base": 2.0, "ols_stress": 4.0, "panel_median_base": 2.0,
+                                                                                                         "panel_median_stress": 4.0}}})
+    cross = [{"portfolio": pt, "first_quarter": qs[0], "last_quarter": qs[-1], "n_quarters": 6, "quarters": qs, "identity_clp_m": series6, "reported_clp_m": series6,
+              "correlation": 1.0, "mean_ratio": 1.0, "reading": txt("The stock identity against the reported expense")} for pt in ports]
+    spans = {"loans": ("b1", "1302000"), "stock": ("b1", "1309000"), "writeoffs": ("c1", "8130000"), "expense": ("r1", "4500000")}
+    outputs = {
+        "kind": "chile", "currency": "CLP",
+        "units": {"money": "CLP millions", "rate": "percent per year", "growth": "percent per quarter", "ratio": "decimal per quarter", "dates": "ISO date"},
+        "label": "chilean-calibration", "scope": txt("The Chilean banking system"),
+        "sample": {"first_quarter": qs[0], "last_quarter": qs[-1], "cmf_portfolio_first_quarter": qs[0], "jump_off_quarter": qs[-1], "ifrs9_quarter": qs[0],
+                   "stock_break_quarter": qs[0], "unemployment_first_full_quarter": qs[0]},
+        "series": [{"role": "policy_rate", "source": "bcch-bde", "code": "F022.TPM.TIN.D001.NO.Z.D", "frequency": "daily", "unit": "percent per year",
+                    "title": "Monetary policy rate", "first_observation": qs[0], "last_observation": qs[-1], "n_observations": 100, "n_missing": 2}],
+        "cmf_accounts": [{"item": it, "portfolio": pt, "file": spans[it][0], "spans": [{"first_month": "2008-01", "last_month": "2026-09", "account": spans[it][1]}]}
+                         for it in ("loans", "stock", "writeoffs", "expense") for pt in ports],
+        "cmf_banks": {"first_month": "2001-12", "last_month": "2026-09", "banks": ["001", "012"]},
+        "data_checks": {"cpi_splice": {"months": 45, "ratio_spread": 0.01, "ratio_mean": 2.3, "reading": txt("The ratio is constant to the rounding")}},
+        "panel": panel, "equations": eqs,
+        "conventions": [{"name": n, "value": v, "unit": u, "label": "convention", "basis": txt(b)} for n, v, u, b in (
+            ("own_lag", 1.0, "quarters", "One quarter"), ("short_rate_step", 3.0, "percentage points", "300 basis points"),
+            ("long_rate_step", 1.0, "percentage points", "100 basis points"))],
+        "divergences": [{"id": "fixture-divergence", "statement": txt("A divergence from the paper")}],
+        "scenario": {"scenario_id": "ief-2008-09-transposed", "title": txt("Chilean stress"), "statement": txt("The stress paths"),
+                     "episode": {"reference_quarter": qs[0], "first_quarter": qs[1], "quarters": qs[1:5], "gdp_growth_annual_deviation": [-1.0] * 4,
+                                 "gdp_growth_quarterly_deviation": [-0.5] * 4, "unemployment_deviation": [1.0] * 4,
+                                 "unemployment_series": {"code": "F049.DES.TAS.UCH3.65.T", "title": "Unemployment", "reason": txt("The only consistent series")}},
+                     "jump_off": {"quarter_end": qs[-1], "last_observed": [{"name": "stir", "value": 5.0, "observed": qs[-1]}]},
+                     "quarters": fq, "paths": paths},
+        "projection": {"horizon_quarters": 8, "quarters": fq, "basis": txt("The sum of the eight quarters"), "portfolios": pf, "total": total},
+        "panel_quantile": pq, "cross_check": cross,
+    }
+    impact = {k: impact_item(None, "share of RWA", "Not computed in this variant") for k in ("capital_simple_sum", "cet1_ratio_end_stress", "oi_headroom_min", "p2g_proxy")}
+    doc = envelope("fixture-chile-satellites", outputs, [], impact)
+    doc["tests"] = [{**test_row("stress.sensitivity_monotonicity", "c18-chile-satellites-ols"), "segment": e["equation_id"]} for e in eqs]
+    return doc
+
+
 def main() -> None:
     for key in ("baseline", "eba", "fed", "ngfs"):
         write(f"variant-scenario-{SCEN_ID[key]}-fixture.json", scenario_doc(key))
     write("variant-aggregation-fixture.json", aggregation_doc())
     write("variant-reverse-fixture.json", reverse_doc())
+    write("variant-chile-fixture.json", chile_doc())
     write("models-fixture.json", models_doc())
 
 

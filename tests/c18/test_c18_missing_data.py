@@ -18,10 +18,11 @@ def _root(tmp: Path, folders: tuple[str, ...]) -> Path:
 
 @requires_raw
 def test_a_missing_optional_source_skips_its_variant_and_a_missing_required_one_stops_the_case(tmp_path: Path) -> None:
-    # no NGFS runs and no EBA workbook: the other four variants are written and the two skipped ones name their URL
-    root = _root(tmp_path / "a", (fetch.FED_HIST_DIR, fetch.CHARGEOFF_DIR, fetch.FX_DIR))
+    # no NGFS runs, no EBA workbook and no Chilean raw files: the other four variants are written and the skipped ones name their URL or the fetch command
+    root = _root(tmp_path / "a", (fetch.FED_HIST_DIR, fetch.CHARGEOFF_DIR, fetch.NFCI_DIR, fetch.FX_DIR))
     b = bake.build(SEED, root, n_draws=SMALL_DRAWS, n_paths=SMALL_PATHS)
-    assert set(b.skipped) == {"eba", "ngfs"}
+    assert set(b.skipped) == {"eba", "ngfs", "chile"}
+    assert "chile_fetch" in b.skipped["chile"] and "absent" in b.skipped["chile"] and "BCCH_PASSWORD" in b.skipped["chile"] and "chile-satellites" not in b.variants
     assert fetch.EBA_URL in b.skipped["eba"] and "IXSE_NGFS_PHASE_5" not in b.skipped["ngfs"] and fetch.NGFS_BASE in b.skipped["ngfs"]
     assert set(b.variants) == {"baseline", "fed-2026-severely-adverse", "t-copula-baseline", "reverse-stress"}
     # an absent Federal Reserve table stops C18 whole, naming the URL

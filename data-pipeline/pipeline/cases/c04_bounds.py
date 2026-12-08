@@ -39,8 +39,12 @@ from typing import Any
 
 import numpy as np
 from riskvalidation.harness import Rate
-from riskvalidation.transitions.intervals import pd_jeffreys
+from riskvalidation.transitions import embedding
+from riskvalidation.transitions.em import em_generator
+from riskvalidation.transitions.estimators import CENSORED_END, duration_generator, pooled_cohort
+from riskvalidation.transitions.intervals import pd_bootstrap, pd_jeffreys
 from riskvalidation.transitions.withdrawals import withdrawal_bounds
+from scipy.linalg import expm
 
 from ..io.cerep import GRADES as SCALE_GRADES
 from ..io.cerep import Cohort
@@ -54,6 +58,18 @@ SCALE = 10                             # the cohort multiplier of first_year_x10
 B = GRADES.index("B")                  # the grade the plan's hypothesis is read on
 TREATMENTS = ("industry", "unfollowed", "followed", "anchored", "identified")
 DESIGNS = ("first_year", "pooled", "capture70", "first_year_x10")
+
+# ladder row M-9 (K-4): the estimators of the transition matrix that read the observed paths or the annual counts, scored on
+# the same repetitions, seeds and truth as the treatments above. They treat a withdrawal as the end of the observation
+# (the duration estimator, Lando and Skodeberg 2002: a censored stay) or remove it from the cohort (the matrix estimators),
+# so none of them reads the outcome of a withdrawn rating; the second source of capture70 does not enter them, so that
+# design repeats first_year's records. Only the duration estimator has an interval in the engine (``pd_bootstrap``,
+# Schuermann and Hanson 2004), on the first ``ESTIMATOR_BOOT_REPS`` repetitions of a design (the first
+# ``ESTIMATOR_BOOT_REPS_SCALED`` of the ten-fold cohort, whose bootstrap costs ten times as much): the Rate of a record
+# carries the repetitions it was measured on.
+ESTIMATORS = ("duration", "em", "diagonal", "weighted", "jlt")
+ESTIMATOR_INTERVAL = {"duration": "bootstrap_resample"}
+ESTIMATOR_BOOT_REPS, ESTIMATOR_BOOT_REPS_SCALED, ESTIMATOR_N_BOOT = 100, 20, 300
 
 # the plan's criteria (docs/design/SDD.md BS-14), fixed before the run
 ANCHORED_COVERAGE = 0.90               # the anchored interval covers at least this share at informative 1, 3 and 9
@@ -123,17 +139,23 @@ def _intervals(res: dict[str, Any], followed: np.ndarray) -> dict[str, tuple[np.
 
 
 def _study(latent_gen: Any, gen: Any, truth: np.ndarray, seed: int, reps: int,
-           designs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+           designs: list[dict[str, Any]], estimators: bool = False) -> list[dict[str, Any]]:
     """The designs' records over ``reps`` paired draws (the observed paths are the latent ones truncated at a
-    withdrawal: the engine draws the withdrawals after the path, from the same stream)."""
+    withdrawal: the engine draws the withdrawals after the path, from the same stream). With ``estimators`` each design
+    also carries the M-9 estimators (K-4) of the same repetitions: they read the observed paths and counts only, so no
+    stream of the treatments above is touched; the bootstrap's seed comes from a stream of its own."""
     g = truth.shape[0]
+    boot_n = {d["id"]: min(ESTIMATOR_BOOT_REPS if d["scale"] == 1 else ESTIMATOR_BOOT_REPS_SCALED, reps) for d in designs}
     children = np.random.SeedSequence(seed).spawn(reps)
     second = np.random.SeedSequence(seed + 1).spawn(reps)
     acc = {d["id"]: {"hit": {t: np.zeros((reps, g), dtype=bool) for t in TREATMENTS},
                      "und": {t: np.zeros((reps, g), dtype=bool) for t in TREATMENTS},
                      "width": {t: np.full((reps, g), np.nan) for t in TREATMENTS},
                      "point": {t: np.full((reps, g), np.nan) for t in TREATMENTS},
-                     "k": np.full((reps, g), np.nan)} for d in designs}
+                     "k": np.full((reps, g), np.nan),
+                     "est": {e: np.full((reps, g), np.nan) for e in ESTIMATORS},
+                     "boot_hit": np.zeros((boot_n[d["id"]], g), dtype=bool), "boot_und": np.ones((boot_n[d["id"]], g), dtype=bool),
+                     "boot_width": np.full((boot_n[d["id"]], g), np.nan)} for d in designs}
     m = latent_gen.n_states
     for r, (ch, ch2) in enumerate(zip(children, second, strict=True)):
         lat = latent_gen.draw(np.random.default_rng(ch))
@@ -142,6 +164,7 @@ def _study(latent_gen: Any, gen: Any, truth: np.ndarray, seed: int, reps: int,
         years = len(obs["steps"])
         # the default page: each year's cohort as observed, its end read on the latent paths
         follow = [latent_gen.snapshot_counts(np.column_stack([o[:, t], la[:, t + 1]]))[0] for t in range(years)]
+        shared: dict[int, tuple[dict[str, np.ndarray | None], tuple[np.ndarray, np.ndarray, np.ndarray] | None]] = {}
         for design in designs:
             n_steps = years if design["pooled"] else 1
             counts = sum(s["counts"] for s in obs["steps"][:n_steps])
@@ -158,6 +181,21 @@ def _study(latent_gen: Any, gen: Any, truth: np.ndarray, seed: int, reps: int,
                 a["hit"][name][r] = (lo <= truth) & (truth <= hi) & ~und
                 a["width"][name][r], a["point"][name][r] = hi - lo, pt
             a["k"][r] = res["anchor"]["k"]
+            if estimators:
+                # the estimators read the observed paths and counts of the first ``n_steps`` years, never the anchor, so
+                # the designs that share them (first_year and capture70) share one computation
+                if n_steps not in shared:
+                    horizon = float(n_steps)
+                    seed_b = int(np.random.default_rng(np.random.SeedSequence([seed, 2, r])).integers(0, 2**63 - 1))
+                    shared[n_steps] = (_estimator_points(obs["segments"], obs["steps"][:n_steps], m, horizon),
+                                       _estimator_interval(obs["segments"], m, horizon, seed_b, truth)
+                                       if r < max(boot_n.values()) else None)
+                pts, iv = shared[n_steps]
+                for name, pt in pts.items():
+                    if pt is not None:
+                        a["est"][name][r] = pt
+                if r < boot_n[design["id"]] and iv is not None:
+                    a["boot_hit"][r], a["boot_und"][r], a["boot_width"][r] = iv
     out = []
     for design in designs:
         a = acc[design["id"]]
@@ -171,26 +209,30 @@ def _study(latent_gen: Any, gen: Any, truth: np.ndarray, seed: int, reps: int,
                 "relative_bias": _list(np.nanmean(a["point"][name], axis=0) / truth - 1.0)})
         k = a["k"]
         finite = [k[np.isfinite(k[:, i]), i] for i in range(g)]
-        out.append({
+        record = {
             "id": design["id"], "reps": reps, "cohorts": design["cohorts"], "cohort_scale": design["scale"],
             "capture": design["capture"], "seed_key": design["seed_key"], "seed": seed,
             "treatments": treatments,
             "anchored_k": {"median": [_f(np.median(x)) if x.size else None for x in finite],
                            "q05": [_f(np.quantile(x, 0.05)) if x.size else None for x in finite],
                            "q95": [_f(np.quantile(x, 0.95)) if x.size else None for x in finite],
-                           "share_infinite": [float(np.mean(np.isposinf(k[:, i]))) for i in range(g)]}})
+                           "share_infinite": [float(np.mean(np.isposinf(k[:, i]))) for i in range(g)]}}
+        if estimators:
+            record["transition_estimators"] = _estimator_records(a["est"], a["boot_hit"], a["boot_und"], a["boot_width"], truth)
+        out.append(record)
     return out
 
 
 def bounds_rung(make_paths: Callable[..., Any], q: np.ndarray, obligors: list[int], *, seed: int, scale_seed: int,
                 reps: int, informative: float, withdrawal_rate: float, window: float,
-                keys: tuple[str, str] | None = None) -> dict[str, Any]:
+                keys: tuple[str, str] | None = None, estimators: bool = True) -> dict[str, Any]:
     """The coverage study of one informativeness: ``make_paths(q, obligors, years=5, **defect)`` builds the
     ``RatingPaths`` (the ten-fold design needs one year only); ``seed`` and ``scale_seed`` seed the standard and the ten-fold cohort's draws (one stream per
     repetition, spawned as ``harness.simulate`` does); ``keys`` the seed keys the two seeds come from, recorded in the designs
     (default ``seed_keys(informative)``). Returns ``{"level", "truth", "designs"}`` with the four designs
     of the module text, each the coverage of the true one-year PD by grade, the mean width and the relative bias of the
-    point estimate, for the five treatments."""
+    point estimate, for the five treatments; with ``estimators`` (K-4) each design also holds ``transition_estimators``,
+    the duration, EM, diagonal, weighted and JLT estimators of ladder row M-9 on the same repetitions."""
     if reps < 2:
         raise ValueError("at least two repetitions are needed for a Monte Carlo standard error (reps)")
     if not (math.isfinite(informative) and informative >= 0):
@@ -202,10 +244,12 @@ def bounds_rung(make_paths: Callable[..., Any], q: np.ndarray, obligors: list[in
     one = _study(latent, make_paths(q, obligors, **defect), truth, seed, reps, [
         {"id": "first_year", "pooled": False, "cohorts": 1, "scale": 1, "capture": 1.0, "seed_key": base},
         {"id": "pooled", "pooled": True, "cohorts": 5, "scale": 1, "capture": 1.0, "seed_key": base},
-        {"id": "capture70", "pooled": False, "cohorts": 1, "scale": 1, "capture": CAPTURE, "seed_key": base}])
+        {"id": "capture70", "pooled": False, "cohorts": 1, "scale": 1, "capture": CAPTURE, "seed_key": base}],
+        estimators)
     big_obligors = [int(o) * SCALE for o in obligors]
     big = _study(make_paths(q, big_obligors, 1), make_paths(q, big_obligors, 1, **defect), truth, scale_seed, reps, [
-        {"id": "first_year_x10", "pooled": False, "cohorts": 1, "scale": SCALE, "capture": 1.0, "seed_key": scaled}])
+        {"id": "first_year_x10", "pooled": False, "cohorts": 1, "scale": SCALE, "capture": 1.0, "seed_key": scaled}],
+        estimators)
     return {"level": LEVEL, "truth": _list(truth), "designs": [*one, *big]}
 
 
@@ -411,3 +455,78 @@ def real_bounds(cohorts: list[Cohort], *, has_default_column: bool) -> dict[str,
                           "holds": bool(kp > 1.0), "holds_with_lower_bound": bool(pooled["_k"]["k_low"] > 1.0)},
             "tipping": tip})
     return {"level": LEVEL, "stability_share": STABILITY_SHARE, "grades": out_grades}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# K-4: the transition estimators of ladder row M-9 on the withdrawals design
+
+
+def _clip(seg: dict[str, np.ndarray], horizon: float) -> dict[str, np.ndarray]:
+    """The segment table observed up to ``horizon``: the stays that start before it, the last one cut there (the stay
+    ends censored at the end of the observation)."""
+    keep = seg["start"] < horizon
+    out = {k: np.asarray(seg[k])[keep] for k in ("obligor", "start", "stop", "state", "to")}
+    out["to"] = np.where(out["stop"] > horizon, CENSORED_END, out["to"])
+    out["stop"] = np.minimum(out["stop"], horizon)
+    return out
+
+
+def _estimator_points(seg: dict[str, np.ndarray], steps: list[dict[str, Any]], n_states: int,
+                      horizon: float) -> dict[str, np.ndarray | None]:
+    """The one-year PD of each non-default grade by estimator for one repetition (None where the estimator is undefined:
+    the log series of the cohort matrix diverges, a grade has no time at risk, the EM does not run)."""
+    m, g = n_states, n_states - 1
+    out: dict[str, np.ndarray | None] = {}
+    clipped = _clip(seg, horizon)
+    try:
+        out["duration"] = expm(duration_generator(clipped, m)["generator"])[:g, g]
+    except ValueError:
+        out["duration"] = None
+    p = pooled_cohort([s["counts"] for s in steps], [s["withdrawn"] for s in steps], treatment="exclude")["matrix"]
+    try:
+        out["em"] = expm(em_generator([{"counts": s["counts"], "dt": 1.0} for s in steps])["generator"])[:g, g]
+    except ValueError:
+        out["em"] = None
+    for method in ("diagonal", "weighted", "jlt"):
+        try:
+            out[method] = expm(embedding.generator(p, method=method)["generator"])[:g, g]
+        except ValueError:
+            out[method] = None  # the log series diverges (S >= 1) or a p_ii is 0: undefined in this repetition
+    return out
+
+
+def _estimator_interval(seg: dict[str, np.ndarray], n_states: int, horizon: float, seed: int, truth: np.ndarray
+                        ) -> tuple[np.ndarray, np.ndarray, np.ndarray] | None:
+    """Hit, undefined and width by grade of the duration estimator's percentile bootstrap interval (None where the engine
+    refuses: a grade with no time at risk)."""
+    try:
+        b = pd_bootstrap(_clip(seg, horizon), n_states, method="resample", horizon=1.0, n_boot=ESTIMATOR_N_BOOT,
+                         level=LEVEL, seed=seed)
+    except ValueError:
+        return None
+    lo, hi = np.asarray(b["lower"], dtype=float), np.asarray(b["upper"], dtype=float)
+    und = ~(np.isfinite(lo) & np.isfinite(hi))
+    return (lo <= truth) & (truth <= hi) & ~und, und, hi - lo
+
+
+def _estimator_records(points: dict[str, np.ndarray], hit: np.ndarray, und: np.ndarray, width: np.ndarray,
+                       truth: np.ndarray) -> list[dict[str, Any]]:
+    """One record per estimator in the shape of a treatment, with the repetitions where it is undefined by grade;
+    ``points`` are repetitions x grades, ``hit``, ``und`` and ``width`` the duration estimator's bootstrap flags and
+    interval widths on its first repetitions. Coverage and width exist for the estimator with an interval, and are null,
+    with the reason, for the others."""
+    no_interval = {"en": "the estimator is a point value: the engine states no interval for it, so no coverage is measured",
+                   "es": "el estimador es un valor puntual: el motor no declara un intervalo para él, así que no se mide cobertura"}
+    g, n_boot = truth.shape[0], hit.shape[0]
+    out = []
+    for name in ESTIMATORS:
+        has = name in ESTIMATOR_INTERVAL
+        pt = points[name]
+        out.append({
+            "id": name, "interval": ESTIMATOR_INTERVAL.get(name),
+            "coverage": [Rate(int(hit[:, i].sum()), n_boot, int(und[:, i].sum())).to_dict() for i in range(g)] if has else None,
+            "mean_width": _list(np.nanmean(width, axis=0)) if has else None,
+            "relative_bias": _list(np.nanmean(pt, axis=0) / truth - 1.0),
+            "undefined": [int(np.isnan(pt[:, i]).sum()) for i in range(g)],
+            "reason": None if has else no_interval})
+    return out

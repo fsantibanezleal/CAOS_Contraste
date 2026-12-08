@@ -13,7 +13,7 @@ from pipeline.cases.c18 import fetch
 from pipeline.core.schemas import validate_document
 
 VARIANTS = {"baseline": "baseline", "eba": "eba-2025-adverse", "fed": "fed-2026-severely-adverse", "ngfs": "ngfs-delayed-transition",
-            "aggregation": "t-copula-baseline", "reverse": "reverse-stress"}
+            "aggregation": "t-copula-baseline", "reverse": "reverse-stress", "chile": "chile-satellites"}
 
 
 def load_set() -> dict[str, dict]:

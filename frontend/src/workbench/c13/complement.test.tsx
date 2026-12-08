@@ -89,10 +89,10 @@ describe('the PLA complement in the committed documents', () => {
     expect(text).not.toMatch(/Lagging|Scale and level|Size of the move|false alarms|Regulatory PLA|spearman_roll|BS-13/);
   });
 
-  it('the PLA group offers the complement and the lag ladder', () => {
+  it('the Complement group (ADR-0071 rule 5: the PLA row holds six peers at most) offers the complement and the lag ladder', () => {
     function Tabs() {
       const inst = useC13Instrument(stale, () => undefined);
-      return <div>{inst?.groups[0].content}</div>;
+      return <div>{inst?.groups[1].content}</div>;
     }
     const markup = html(<Tabs />);
     expect(markup).toContain('Complement');

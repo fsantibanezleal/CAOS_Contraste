@@ -51,7 +51,7 @@
     }
   </style>
   <title id="ti">C18: growth-at-risk quantiles against realised growth, 2008 to 2009</title>
-  <desc id="de">Quantiles 0.05, 0.5 and 0.95 of the average real GDP growth of the next four quarters predicted at each of the 5 forecast origins from 2007-12-31 to 2008-12-31, in percent, and the growth realised. The realised growth runs from -3.95 to 0.15; it is below the 0.05 quantile at 5 of 5 origins and below the 0.95 quantile at 5. The band around the median is the 0.25 to 0.75 quantiles.</desc>
+  <desc id="de">Quantiles 0.05, 0.5 and 0.95 of the average real GDP growth of the next four quarters predicted at each of the 5 forecast origins from 2007-12-31 to 2008-12-31 by quantile regressions on the current growth and the Chicago Fed financial conditions index, in percent, and the growth realised. The realised growth runs from -3.95 to 0.15; it is below the 0.05 quantile at 4 of 5 origins and below the 0.95 quantile at 5. The band around the median is the 0.25 to 0.75 quantiles.</desc>
   <rect class="bg" x="0.5" y="0.5" width="719" height="471" rx="6"/>
   <text class="tt" x="16" y="26">C18: growth-at-risk quantiles against realised growth, 2008 to 2009</text>
   <clipPath id="pl"><rect x="69" y="45" width="632" height="310"/></clipPath>
@@ -80,25 +80,25 @@
   <text class="lb" x="385" y="388" text-anchor="middle">Forecast origin</text>
   <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Average real GDP growth, next four quarters (percent)</text>
   <g clip-path="url(#pl)">
-  <path class="ls0" fill="none" stroke-width="2" stroke-linejoin="round" d="M197.59 266.44 L321.17 262.33 L444.76 235.55 L569.7 242.35 L694.64 246.71"/>
-  <circle class="fs0" cx="197.59" cy="266.44" r="2.6"/>
-  <circle class="fs0" cx="321.17" cy="262.33" r="2.6"/>
-  <circle class="fs0" cx="444.76" cy="235.55" r="2.6"/>
-  <circle class="fs0" cx="569.7" cy="242.35" r="2.6"/>
-  <circle class="fs0" cx="694.64" cy="246.71" r="2.6"/>
-  <path class="fs1 bd" d="M197.59 171.96 L321.17 172.46 L444.76 165.56 L569.7 168.43 L694.64 171.4 L694.64 193.24 L569.7 201.72 L444.76 204.19 L321.17 222.95 L197.59 235.92 Z"/>
-  <path class="ls1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4" d="M197.59 210.38 L321.17 206.33 L444.76 187.8 L569.7 191.64 L694.64 192.81"/>
-  <circle class="fs1" cx="197.59" cy="210.38" r="2.6"/>
-  <circle class="fs1" cx="321.17" cy="206.33" r="2.6"/>
-  <circle class="fs1" cx="444.76" cy="187.8" r="2.6"/>
-  <circle class="fs1" cx="569.7" cy="191.64" r="2.6"/>
-  <circle class="fs1" cx="694.64" cy="192.81" r="2.6"/>
-  <path class="ls2" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="2 3" d="M197.59 153.76 L321.17 142.1 L444.76 126.01 L569.7 123.52 L694.64 115.26"/>
-  <circle class="fs2" cx="197.59" cy="153.76" r="2.6"/>
-  <circle class="fs2" cx="321.17" cy="142.1" r="2.6"/>
-  <circle class="fs2" cx="444.76" cy="126.01" r="2.6"/>
-  <circle class="fs2" cx="569.7" cy="123.52" r="2.6"/>
-  <circle class="fs2" cx="694.64" cy="115.26" r="2.6"/>
+  <path class="ls0" fill="none" stroke-width="2" stroke-linejoin="round" d="M197.59 250.82 L321.17 272.32 L444.76 260.98 L569.7 281.1 L694.64 348.39"/>
+  <circle class="fs0" cx="197.59" cy="250.82" r="2.6"/>
+  <circle class="fs0" cx="321.17" cy="272.32" r="2.6"/>
+  <circle class="fs0" cx="444.76" cy="260.98" r="2.6"/>
+  <circle class="fs0" cx="569.7" cy="281.1" r="2.6"/>
+  <circle class="fs0" cx="694.64" cy="348.39" r="2.6"/>
+  <path class="fs1 bd" d="M197.59 165.49 L321.17 172.11 L444.76 166.78 L569.7 173.53 L694.64 187.64 L694.64 290.33 L569.7 238.57 L444.76 224.23 L321.17 231.62 L197.59 216.03 Z"/>
+  <path class="ls1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4" d="M197.59 195.28 L321.17 213.04 L444.76 202.13 L569.7 219.22 L694.64 269.29"/>
+  <circle class="fs1" cx="197.59" cy="195.28" r="2.6"/>
+  <circle class="fs1" cx="321.17" cy="213.04" r="2.6"/>
+  <circle class="fs1" cx="444.76" cy="202.13" r="2.6"/>
+  <circle class="fs1" cx="569.7" cy="219.22" r="2.6"/>
+  <circle class="fs1" cx="694.64" cy="269.29" r="2.6"/>
+  <path class="ls2" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="2 3" d="M197.59 122.06 L321.17 128.54 L444.76 112.21 L569.7 122.17 L694.64 96.27"/>
+  <circle class="fs2" cx="197.59" cy="122.06" r="2.6"/>
+  <circle class="fs2" cx="321.17" cy="128.54" r="2.6"/>
+  <circle class="fs2" cx="444.76" cy="112.21" r="2.6"/>
+  <circle class="fs2" cx="569.7" cy="122.17" r="2.6"/>
+  <circle class="fs2" cx="694.64" cy="96.27" r="2.6"/>
   <path class="ls3" fill="none" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 3 2 3" d="M197.59 299.5 L321.17 313.5 L444.76 329 L569.7 311.5 L694.64 247"/>
   <circle class="fs3" cx="197.59" cy="299.5" r="2.6"/>
   <circle class="fs3" cx="321.17" cy="313.5" r="2.6"/>
@@ -114,5 +114,5 @@
   <text class="lb lg" x="551.8" y="406">Quantile 0.95</text>
   <line class="ls3" stroke-width="2" stroke-dasharray="8 3 2 3" x1="74" y1="420" x2="96" y2="420"/>
   <text class="lb lg" x="102" y="424">Realised growth</text>
-  <text class="cp" x="74" y="461">Source: data/derived/C18/models-banco-andino.json, sha256 bd58144f5962</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C18/models-banco-andino.json, sha256 3d321b8aa70b</text>
 </svg>

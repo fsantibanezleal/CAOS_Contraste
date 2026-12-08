@@ -497,7 +497,7 @@ def test_every_test_id_of_a_level_result_has_a_row_of_that_model_and_level() -> 
     for m, lv in level_results():
         assert lv["test_ids"], (m["model_id"], lv["alpha"])
         for tid in lv["test_ids"]:
-            assert tid.startswith("market.")
+            assert tid.startswith(("market.", "sequential."))
             assert len(rows(tid, m["model_id"], lv["alpha"])) == 1, (tid, m["model_id"], lv["alpha"])
     tests = load(C11)["tests"]
     listed = {(t, m["model_id"], lv["alpha"]) for m, lv in level_results() for t in lv["test_ids"]}
@@ -529,8 +529,8 @@ def test_the_kupiec_and_christoffersen_rows_recompute_from_the_exceedance_days()
 
 def test_the_light_follows_the_stated_alphas() -> None:
     for t in load(C11)["tests"]:
-        if t["light"] == "not_evaluated":
-            continue
+        if t["light"] == "not_evaluated" or t["test_id"].startswith("sequential."):
+            continue  # an e-backtest row is red at the threshold 20, tested by the producer check
         want = "red" if t["p_value"] < t["alpha_red"] else "amber" if t["p_value"] < t["alpha_amber"] else "green"
         assert t["light"] == want, (t["test_id"], t["model_id"], t["segment"])
 
@@ -1022,6 +1022,8 @@ def test_the_fixture_test_ids_are_functions_of_the_engine_contract() -> None:
     ids = {t["test_id"] for ref in (C11, C13) for t in load(ref)["tests"]}
     assert ids
     for tid in ids:
+        if tid.startswith("sequential.e_backtest_"):
+            continue  # the e-backtest rows are functions of the published method of C11, not of the market engine page
         assert tid.startswith("market.") and tid.removeprefix("market.") in TEST_FUNCTIONS, tid
 
 

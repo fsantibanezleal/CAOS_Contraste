@@ -2,7 +2,7 @@
 \subsubsection{Lifetime PD by survival models}
 \label{sec:results-methods-compared-q6}
 
-This question is answered on case C06. One document per reporting date: every rung is trained on accounts up to the date and tested on the later, out-of-time accounts, so the four rungs share the same test accounts. Integrated Brier lower, C-index higher, the signed calibration gap at 12 months nearer 0, the largest gap of the 36-month lifetime back-test lower. A decile gap per rung is not in the committed documents. The run ``Out-of-time reporting dates'' reads as follows: Train up to the reporting date, test later; its random seed is 42. Table~\ref{tab:bm-q6-methods} lists the four methods the document compares, three long-established and one recent published, with the section of this report that describes each. Tables~\ref{tab:bm-q6-1}, \ref{tab:bm-q6-2}, \ref{tab:bm-q6-3}, \ref{tab:bm-q6-4} give the values, one table for each group of metrics that share a run and a layout.
+This question is answered on case C06. One document per reporting date: every rung is trained on accounts up to the date and tested on the later, out-of-time accounts, so the four rungs share the same test accounts. Integrated Brier lower, C-index higher, the signed calibration gap at 12 months nearer 0, the largest gap of the 36-month lifetime back-test lower, and the mean absolute gap per predicted-risk decile (12, 24 and 36 months) against Aalen-Johansen and against Kaplan-Meier lower, for every rung on the same accounts. The run ``Out-of-time reporting dates'' reads as follows: Train up to the reporting date, test later; its random seed is 42. Table~\ref{tab:bm-q6-methods} lists the four methods the document compares, three long-established and one recent published, with the section of this report that describes each. Tables~\ref{tab:bm-q6-1}, \ref{tab:bm-q6-2}, \ref{tab:bm-q6-3}, \ref{tab:bm-q6-4}, \ref{tab:bm-q6-5}, \ref{tab:bm-q6-6} give the values, one table for each group of metrics that share a run and a layout.
 
 {\footnotesize\setlength{\tabcolsep}{3pt}
 % bm-table-methods Q6
@@ -84,4 +84,36 @@ PC-Hazard neural survival & 0.037 & 0.055 & \textbf{0.011} & 0.026 & \textbf{0.0
 \end{longtable}
 }
 
-The document reads the tables of this question by the declared rule of each metric. Integrated Brier score (lower is better): best in Discrete-time hazard with macro covariates 4 of 6, PC-Hazard neural survival 2 of 6. C-index (higher is better): best in PC-Hazard neural survival 6 of 6. Calibration gap at 12 months (signed) (nearer 0 is better): best in Discrete-time hazard with macro covariates 3 of 6, Kaplan-Meier 1 of 6, Cox proportional hazards 1 of 6. Largest gap of the lifetime back-test, 36 months (lower is better): best in Discrete-time hazard with macro covariates 4 of 6, PC-Hazard neural survival 2 of 6. A null cell is never ranked; each states why it is null.
+{\footnotesize\setlength{\tabcolsep}{3pt}
+% bm-table Q6 normal cols=dec_aj/2006-12;dec_aj/2008-12;dec_aj/2010-12;dec_aj/2019-12;dec_aj/2020-06;dec_aj/2023-06
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedleft\arraybackslash}p{0.105\textwidth}>{\raggedleft\arraybackslash}p{0.105\textwidth}>{\raggedleft\arraybackslash}p{0.105\textwidth}>{\raggedleft\arraybackslash}p{0.105\textwidth}>{\raggedleft\arraybackslash}p{0.105\textwidth}>{\raggedleft\arraybackslash}p{0.105\textwidth}}
+\caption{Lifetime PD by survival models: Mean absolute decile gap against Aalen-Johansen (12, 24 and 36 months) (PD; lower is better), for each method, on the run Out-of-time reporting dates. The best value of a column by the declared rule is in bold, ties all in bold; a dash marks a cell without a value, and the notes below the table state why.}\label{tab:bm-q6-5}\\
+\toprule Method & Reporting date 2006-12 & Reporting date 2008-12 & Reporting date 2010-12 & Reporting date 2019-12 & Reporting date 2020-06 & Reporting date 2023-06 \\ \midrule \endfirsthead
+\toprule Method & Reporting date 2006-12 & Reporting date 2008-12 & Reporting date 2010-12 & Reporting date 2019-12 & Reporting date 2020-06 & Reporting date 2023-06 \\ \midrule \endhead
+\multicolumn{7}{l}{\emph{Long-established}} \\
+Kaplan-Meier & 0.026 & 0.028 & 0.028 & 0.047 & 0.046 & 0.038 \\ % bm-row L0-km
+Discrete-time hazard with macro covariates & 0.018 & \textbf{0.019} & 0.086 & \textbf{0.011} & 0.133 & \textbf{0.012} \\ % bm-row L1-dth
+Cox proportional hazards & 0.016 & 0.030 & 0.021 & 0.025 & 0.025 & 0.017 \\ % bm-row L2-cox
+\multicolumn{7}{l}{\emph{Recent published}} \\
+PC-Hazard neural survival & \textbf{0.014} & 0.033 & \textbf{0.011} & 0.020 & \textbf{0.019} & 0.013 \\ % bm-row L3-pch
+\bottomrule
+\end{longtable}
+}
+
+{\footnotesize\setlength{\tabcolsep}{3pt}
+% bm-table Q6 normal cols=dec_km/2006-12;dec_km/2008-12;dec_km/2010-12;dec_km/2019-12;dec_km/2020-06;dec_km/2023-06
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedleft\arraybackslash}p{0.105\textwidth}>{\raggedleft\arraybackslash}p{0.105\textwidth}>{\raggedleft\arraybackslash}p{0.105\textwidth}>{\raggedleft\arraybackslash}p{0.105\textwidth}>{\raggedleft\arraybackslash}p{0.105\textwidth}>{\raggedleft\arraybackslash}p{0.105\textwidth}}
+\caption{Lifetime PD by survival models: Mean absolute decile gap against Kaplan-Meier (12, 24 and 36 months) (PD; lower is better), for each method, on the run Out-of-time reporting dates. The best value of a column by the declared rule is in bold, ties all in bold; a dash marks a cell without a value, and the notes below the table state why.}\label{tab:bm-q6-6}\\
+\toprule Method & Reporting date 2006-12 & Reporting date 2008-12 & Reporting date 2010-12 & Reporting date 2019-12 & Reporting date 2020-06 & Reporting date 2023-06 \\ \midrule \endfirsthead
+\toprule Method & Reporting date 2006-12 & Reporting date 2008-12 & Reporting date 2010-12 & Reporting date 2019-12 & Reporting date 2020-06 & Reporting date 2023-06 \\ \midrule \endhead
+\multicolumn{7}{l}{\emph{Long-established}} \\
+Kaplan-Meier & 0.0291 & 0.033 & 0.026 & 0.045 & 0.044 & 0.035 \\ % bm-row L0-km
+Discrete-time hazard with macro covariates & \textbf{0.0199} & \textbf{0.022} & 0.084 & \textbf{0.0099} & 0.130 & \textbf{0.0092} \\ % bm-row L1-dth
+Cox proportional hazards & 0.0204 & 0.034 & 0.020 & 0.023 & 0.022 & 0.014 \\ % bm-row L2-cox
+\multicolumn{7}{l}{\emph{Recent published}} \\
+PC-Hazard neural survival & 0.0216 & 0.038 & \textbf{0.011} & 0.018 & \textbf{0.017} & 0.011 \\ % bm-row L3-pch
+\bottomrule
+\end{longtable}
+}
+
+The document reads the tables of this question by the declared rule of each metric. Integrated Brier score (lower is better): best in Discrete-time hazard with macro covariates 4 of 6, PC-Hazard neural survival 2 of 6. C-index (higher is better): best in PC-Hazard neural survival 6 of 6. Calibration gap at 12 months (signed) (nearer 0 is better): best in Discrete-time hazard with macro covariates 3 of 6, Kaplan-Meier 1 of 6, Cox proportional hazards 1 of 6. Largest gap of the lifetime back-test, 36 months (lower is better): best in Discrete-time hazard with macro covariates 4 of 6, PC-Hazard neural survival 2 of 6. Mean absolute decile gap against Aalen-Johansen (12, 24 and 36 months) (lower is better): best in Discrete-time hazard with macro covariates 3 of 6, PC-Hazard neural survival 3 of 6. Mean absolute decile gap against Kaplan-Meier (12, 24 and 36 months) (lower is better): best in Discrete-time hazard with macro covariates 4 of 6, PC-Hazard neural survival 2 of 6. A null cell is never ranked; each states why it is null.

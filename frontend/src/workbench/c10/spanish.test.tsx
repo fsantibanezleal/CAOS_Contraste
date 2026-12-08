@@ -4,9 +4,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { html, setLang } from '../c03/u6-testkit';
 import { committedData, view } from '../c08/spanish-testkit';
 import { C10ContextView, C10FindingsView } from './C10Common';
-import { ContributionsView, GranularityView, RungsView } from './CapitalViews';
+import { ContributionsView, ExceedanceView, GranularityView, LossView, RungsView } from './CapitalViews';
 import { LadderView, PortfolioView } from './ModelViews';
-import { defaultSel } from './selection';
+import { defaultSel, outputsOf, type C10Sel } from './selection';
 
 const title = { en: 'Portfolio credit risk', es: 'Riesgo de crédito de cartera' };
 const loan = committedData('C10', 'commercial-industrial.json', 'models-c10.json', title);
@@ -71,5 +71,45 @@ describe('the Spanish views of C10', () => {
       expect(cell, lang).toContain('data-na="true"');
       expect(cell, lang).not.toMatch(/100[.,]000/);
     }
+  });
+});
+
+// E13-C10b, CT-1130: the Spanish text of the exceedance curve and of the cut density holds no English word outside a marked source name, writes its
+// numbers the Spanish way, and states the same content as the English one.
+describe('the Spanish text of the exceedance curve and the cut density (CT-1130)', () => {
+  afterEach(() => setLang('en'));
+  const LOANS = ['commercial-industrial', 'commercial-real-estate', 'credit-cards', 'other-consumer', 'residential'];
+  const ENGLISH_WORDS = /\b(the|and|of|with|which|where|curve|exceeds?|exceedance|probability|loss|losses|axis|share|ends?|starts?|only|scenarios?|quantile|weights|sampler|adjustment|density|grid|document|logarithmic|dashed|line)\b/i;
+  const digits = (t: string) => (t.replace(/&#x?[0-9a-f]+;/gi, '').match(/\d+/g) ?? []).join('');
+
+  it('every rung that ran of the five loan types, in both views: no English word, no English separators, the same numbers as in English', () => {
+    for (const v of LOANS) {
+      const base = defaultSel(committedData('C10', `${v}.json`, 'models-c10.json', title)) as C10Sel;
+      for (const rung of outputsOf(base)!.rungs.filter((r) => r.evaluated && r.distribution)) {
+        for (const View of [ExceedanceView, LossView]) {
+          const sel = { ...base, rung: rung.id };
+          setLang('en');
+          const en = view(<View sel={sel} />);
+          setLang('es');
+          const es = view(<View sel={sel} />);
+          const where = `${v} ${rung.id} ${View.name}`;
+          // the VaR and ES are the names of the measures in both languages; the shell's own words are Spanish
+          expect(es.replace(/\bVaR\b/g, ''), where).not.toMatch(ENGLISH_WORDS);
+          expect(es, where).not.toMatch(/\d\.\d{1,2}(?!\d)|\d,\d{3},\d{3}/);
+          expect(digits(es), where).toBe(digits(en));
+        }
+      }
+    }
+  });
+
+  it('adversarial: an English word or an English separator in the Spanish note is found', () => {
+    setLang('en');
+    const english = view(<ExceedanceView sel={{ ...(defaultSel(committedData('C10', 'residential.json', 'models-c10.json', title)) as C10Sel), rung: 'c2-gaussian-1f' }} />);
+    setLang('es');
+    const spanish = view(<ExceedanceView sel={{ ...(defaultSel(committedData('C10', 'residential.json', 'models-c10.json', title)) as C10Sel), rung: 'c2-gaussian-1f' }} />);
+    const clean = (t: string) => !ENGLISH_WORDS.test(t.replace(/\bVaR\b/g, '')) && !/\d\.\d{1,2}(?!\d)|\d,\d{3},\d{3}/.test(t);
+    expect(clean(spanish)).toBe(true);
+    expect(clean(english)).toBe(false);
+    expect(clean(`${spanish} La probabilidad de 0.05 % es un loss`)).toBe(false);
   });
 });

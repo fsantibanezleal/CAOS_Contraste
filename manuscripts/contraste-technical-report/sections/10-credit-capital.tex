@@ -528,6 +528,16 @@ value at risk); the CreditRisk+ recursion matches a Monte Carlo of the same mode
 and the importance-sampling estimates are unbiased against plain Monte Carlo. The anchors the engine reproduces are in
 \cref{tab:cc-anchors}, and the results of the tests on the five portfolios are in \cref{tab:cc-battery}.
 
+\subsubsection{The exceedance curve of the loss of every rung}
+\label{sec:cc-exceedance}
+
+The density of the loss shows where the probability sits, but a risk reader asks the converse question: how large must the loss be for it to happen with a given probability. The answer is the exceedance function $S(x)=\Pr(L>x)$ of the one-year loss $L$, plotted on a logarithmic probability axis against the loss, on which the value at risk of level $q$ is the crossing of the curve with the horizontal line at $1-q$. Each rung of the ladder states the curve by a list of thirteen losses at fixed exceedance probabilities $p_j$,
+\begin{equation}
+l_j=S^{-1}(p_j)=\inf\{x:\Pr(L>x)\le p_j\},\qquad p_j\in\{\rrExMax\ \text{to}\ \rrExMin\},\qquad \mathrm{VaR}_q=l_j\ \text{at}\ p_j=1-q,
+\label{eq:cc-exceedance}
+\end{equation}
+with the list of \rrExN{} probabilities running from \rrExMax{} to \rrExMin{}. The levels of the value at risk of the rung are two of the probabilities (the loss at 0.01 and at 0.001 is the value at risk at the levels 0.99 and 0.999), so the curve is read from the same object as the measure and never from a second estimate: the large homogeneous portfolio takes the closed-form quantile of Equation~\ref{eq:cc-lhp}, and the sampled rungs the empirical quantile of their scenarios. The document stores the list in \texttt{outputs.rungs[*].distribution.exceedance} of the contract \texttt{c10-outputs} (required in every rung that ran, with the loss and, where it is null, the reason). A null entry is written where the method resolves no quantile: the granularity adjustment is an expansion at tail levels, and where its adjusted loss is negative it is not defined, and an importance sampler places its weight in the tail, so it resolves no quantile above the mass its weights carry. A null never lies between two losses: the entries of a list are the leading nulls, if any, and then the losses, and a loss that decreases as the probability falls is an error of the bake. The curve states the loss at the \rrExN{} probabilities and not between them, and it ends at the smallest of them.
+
 % results
 \subsection{Results}
 \label{sec:results-credit-capital}
@@ -760,3 +770,9 @@ level, when the simulator's assumptions (independent years, a known default prob
 the agreement of the two estimators in \cref{fig:cc-correlation} is weaker evidence than the overlap suggests. The simulator does not show what happens when
 the default probability itself moves, which is the situation the residential series presents, and the results hold for its generator and series lengths only.
 \emergencystretch=0pt
+
+\subsubsection{The exceedance curve of the rungs}
+
+Table~\ref{tab:r103-exceedance} reads the exceedance list of each rung of the commercial and industrial loan type at four of its \rrExN{} probabilities, in thousands of the loan type's currency. Across the \rrExNTypes{} loan-type documents \rrExNRuns{} rungs ran and carry a list, and the other \rrExNNotRun{} (the importance-sampled Student-t copula) did not run and carry none; \rrExNFull{} lists hold a loss at every probability and \rrExNCut{} begin with null entries, at most \rrExWorstNulls{} in one list and \rrExLeadNulls{} in all. The granularity adjustment has a null at the probability \rrExGranNull{} of this loan type, where its expansion gives a negative adjusted loss, and the importance samplers have leading nulls where their weights carry too little of the scenario count to resolve a quantile. For the large homogeneous portfolio the loss at the exceedance probability of 0.01 is \rrExLhpAtLevel{} thousand, equal to its value at risk at the level 0.99 (\rrExLhpVar{} thousand), and the equality of the list with the value at risk of every rung and level holds in the five documents. The Student-t copula has the largest loss of the table at every probability shown and its curve separates from the Gaussian rungs as the probability falls; the large homogeneous portfolio has the smallest loss at each of the four.
+
+\input{tables/r103-exceedance}

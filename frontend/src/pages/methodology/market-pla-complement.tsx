@@ -1,7 +1,7 @@
 // The Methodology section on the scale-and-level complement to the P&L attribution test of the FRTB (case C13). Transcribed
 // from the engine page docs/market/09_pla-complement.md of riskvalidation 1.1.0 (the statistics, the calibration of the
 // decision, the evaluation and its limits) and from notebook 08 of the market-risk topic
-// (notebooks/en/07-market-risk/08-a-scale-and-level-complement-to-the-pla-test.ipynb), whose numbers are the notebook's printed
+// (notebooks/en/07-market-risk/09-a-scale-and-level-complement-to-the-pla-test.ipynb), whose numbers are the notebook's printed
 // outputs; the per-variant table reads the committed C13 documents (data/derived/C13/<variant>.json, block pla_complement), which
 // carry the product's measurement on 1,000 replications per variant. Every display equation carries a caption that defines its
 // symbols. The figure draws the table of the variants beside it. The registry mounts it as one tab of the market group.
@@ -13,7 +13,7 @@ import { methodologyMeta } from './market-pla-complement.meta';
 import { GroupedBars } from '../MethodFigures';
 
 const NB = 'https://github.com/fsantibanezleal/CAOS_Contraste/blob/main/notebooks';
-const NB_PATH = '07-market-risk/08-a-scale-and-level-complement-to-the-pla-test.ipynb';
+const NB_PATH = '07-market-risk/09-a-scale-and-level-complement-to-the-pla-test.ipynb';
 
 /** A small results table: a head row and the rows, the first column text and the others numbers. */
 function Tbl({ head, rows, id }: { head: ReactNode[]; rows: ReactNode[][]; id: string }) {

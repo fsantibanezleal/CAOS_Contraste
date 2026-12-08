@@ -304,6 +304,15 @@ export interface components {
             case_id: "C01";
             outputs: components["schemas"]["c01VariantOutputs"];
         };
+        /** @description K-5: Cox's logistic recalibration of the held-out outcome on the logit of the rung's PD (statsmodels' maximum likelihood), P(y = 1) = expit(intercept + slope logit(PD)), on the rows every other test of the rung reads. A calibrated PD has slope 1 and intercept 0; below 1 the PD spreads risk further apart than the outcomes do. Every number is null, with the reason, for a rung that cannot be recalibrated (a constant PD, an outcome of one class, a separated or unconverged fit). Optional: a document baked before 1.03.000 has none. */
+        c01CalibrationSlope: {
+            slope: number | null;
+            slope_se: number | null;
+            intercept: number | null;
+            intercept_se: number | null;
+            n: number;
+            reason: components["schemas"]["common-text"] | null;
+        };
         c01FeatureMeta: {
             name: string;
             meaning: components["schemas"]["common-text"];
@@ -363,11 +372,28 @@ export interface components {
             };
             revolvers_only: boolean;
             six_month_full_payers: number | null;
-            lgd_floor_basel3: number;
-            lgd_floor_source: string;
+            /** @description Per regime, the LGD input floor of the class as riskvalidation.lgd_ead.floors states it through regulatory.irb.capital_requirement (lgd_floor_applied), or the engine's reason where the regime has none (CT-216). */
+            lgd_floors: {
+                [key: string]: components["schemas"]["c01LgdFloor"];
+            };
+            /** @description The rail's default LGD: the Basel III QRRE input floor, from the engine (CT-216). */
+            rail_lgd_default: number;
             transactor_source: string;
             ead: components["schemas"]["common-text"];
             parity: components["schemas"]["c01RetailParityPoint"][] | null;
+        };
+        /** @description One regime's LGD input floor for the class: the engine's lgd_floor_applied, or its reason when the regime has none. */
+        c01LgdFloor: {
+            /** @description The floor as a fraction of the exposure; null where the regime has no LGD input floor. */
+            floor: number | null;
+            /** @description The paragraph the engine cites, as it gives it (CRE32.58, CRR3 Article 164(4)); null where there is no floor. */
+            source: string | null;
+            /** @description The engine's floor-table portfolio of the class. */
+            portfolio: string | null;
+            /** @description The engine's floor-table collateral cell of the class. */
+            collateral: string | null;
+            /** @description The engine's reason where the regime has no floor; null otherwise. */
+            reason: string | null;
         };
         c01ReasonStability: {
             bootstraps: number;
@@ -474,13 +500,15 @@ export interface components {
             lo: number;
             hi: number;
         };
-        /** @description One point of the retail risk weight, from riskvalidation, for the live port (CT-215). */
+        /** @description One point of the retail risk weight, from riskvalidation, for the live port (CT-215): lgd is the input, floor the LGD input floor the engine applied (null: the call carried no lgd_floor) and lgd_used the LGD it computed at (CT-216). */
         c01RetailParityPoint: {
             regime: string;
             asset_class: string;
             revolver: boolean;
             pd: number;
             lgd: number;
+            floor: number | null;
+            lgd_used: number;
             risk_weight: number;
         };
         c01RungOutputs: {
@@ -519,6 +547,7 @@ export interface components {
             brier: number;
             /** @description The Brier score of the raw score before the calibration map, on the same rows; null for a rung with no map (M-5: the Brier before and after the calibration). */
             brier_raw: number | null;
+            calibration_slope?: components["schemas"]["c01CalibrationSlope"];
         };
         c01ScoredSample: {
             ids: string[];
@@ -1117,7 +1146,7 @@ export interface components {
         };
         /**
          * C04 agency variant
-         * @description Catalog row c04-agency 2.0.0: one rating agency matrix with its TTC PD by grade (outputs.kind agency).
+         * @description Catalog row c04-agency 2.1.0: one rating agency matrix with its TTC PD by grade (outputs.kind agency).
          */
         "c04-variant-agency": components["schemas"]["common-variant-envelope"] & {
             /** @constant */
@@ -1215,6 +1244,7 @@ export interface components {
             origination: number[];
             irb: components["schemas"]["c04Irb"];
             withdrawal_bounds?: components["schemas"]["c04WithdrawalAnchorStudy"] | null;
+            panel_correlation?: components["schemas"]["c04PanelCorrelation"];
         };
         /** @description One grade of one annual cohort: the fields of c04AnchorRow and the cohort's label. */
         c04AnchorCohortRow: {
@@ -1317,6 +1347,8 @@ export interface components {
                 q95: (number | null)[];
                 share_infinite: number[];
             };
+            /** @description K-4 (ladder row M-9): the duration estimator of the generator from the observed paths (withdrawals censored) and the EM, diagonal, weighted and JLT estimators of the annual counts (withdrawn ratings removed), scored on this design's own repetitions and truth. Optional: a document baked before 1.03.000 has none. The second source of capture70 does not enter them, so that design repeats first_year's records. */
+            transition_estimators?: components["schemas"]["c04TransitionEstimator"][];
         };
         c04BoundsTreatment: {
             /** @enum {string} */
@@ -1607,6 +1639,66 @@ export interface components {
             error_cohort_power: components["schemas"]["c04Performance"];
             error_duration: components["schemas"]["c04Performance"];
         };
+        c04PanelBounds: {
+            lower: number | null;
+            upper: number | null;
+        };
+        /** @description The default correlation of each grade estimated from the agency's own panel of yearly default counts (riskvalidation.portfolio.panel_fit): Gordy and Heitfield's maximum likelihood with one factor and one common loading, Frey and McNeil's moments beside it, and the Wald and Agresti-Coull intervals at each grade's DEFAULT correlation (never the asset correlation). status fitted carries the numbers; failed (the engine's PanelFitError message), not_converged (the engine's flags) and unavailable (no default-rate page) carry the reason in `error` and no number (by_grade, asset_correlation and quadrature null). */
+        c04PanelCorrelation: {
+            /** @enum {unknown} */
+            definition: "d2";
+            basis: {
+                en: string;
+                es: string;
+            };
+            /** @enum {unknown} */
+            status: "fitted" | "failed" | "not_converged" | "unavailable";
+            error: string | null;
+            engine: string;
+            levels: number[];
+            flags: string[];
+            converged: boolean;
+            cohorts: number;
+            n_years: number | null;
+            n_cells: number | null;
+            n_missing: number | null;
+            n_small_cohort: number | null;
+            quadrature: {
+                rule: string;
+                nodes: number;
+                diff: number | null;
+            } | null;
+            asset_correlation: {
+                estimate: number | null;
+                loading: number | null;
+                level: number;
+                lower: number | null;
+                upper: number | null;
+                log_likelihood: number | null;
+            } | null;
+            by_grade: components["schemas"]["c04PanelGrade"][] | null;
+        };
+        /** @description One grade: its pooled counts (D defaults of N ratings), the likelihood estimate of its default correlation or why there is none, the moment estimate beside it (its status says where it is not identified or at the boundary), and the intervals at the likelihood estimate by level (null where there is no estimate). */
+        c04PanelGrade: {
+            grade: number;
+            defaults: number;
+            n: number;
+            /** @enum {unknown} */
+            status: "estimated" | "not_identified";
+            reason: string | null;
+            pd_fit: number | null;
+            default_correlation: number | null;
+            default_correlation_moments: number | null;
+            moments_status: string | null;
+            intervals: components["schemas"]["c04PanelInterval"][] | null;
+        };
+        /** @description The Wald and Agresti-Coull intervals of a grade's pooled counts at its default correlation, with the effective number of obligors of equation (3.4), at one level. */
+        c04PanelInterval: {
+            level: number;
+            n_effective: number | null;
+            wald: components["schemas"]["c04PanelBounds"];
+            agresti_coull: components["schemas"]["c04PanelBounds"];
+        };
         /** @description riskvalidation's estimator performance of a quantity by grade (Morris et al. 2019, Table 6): null by grade where fewer than two repetitions are defined. */
         c04Performance: {
             n: number[];
@@ -1769,6 +1861,23 @@ export interface components {
                 jeffreys: number[];
             };
             overlap_jeffreys: number[];
+        };
+        c04TransitionEstimator: {
+            /** @enum {string} */
+            id: "duration" | "em" | "diagonal" | "weighted" | "jlt";
+            /**
+             * @description The interval the engine states for the estimator; null for a point estimator.
+             * @enum {string|null}
+             */
+            interval: "bootstrap_resample" | null;
+            /** @description By grade, the coverage of the true one-year PD by the estimator's interval over the first repetitions of the design (the Rate's `n` says how many: 100, or 20 for the ten-fold cohort, capped by the design's repetitions); null where the estimator has no interval. */
+            coverage: components["schemas"]["c04Rate"][] | null;
+            mean_width: (number | null)[] | null;
+            /** @description By grade, the mean point estimate over the design's repetitions divided by the true PD, minus one; a repetition where the estimator is undefined is left out. */
+            relative_bias: (number | null)[];
+            /** @description By grade, the repetitions in which the estimator is undefined (the log series of the cohort matrix diverges, a grade has no time at risk). */
+            undefined: number[];
+            reason: components["schemas"]["common-text"] | null;
         };
         /** @description BS-14: the default page (tab 2) as the anchor of the transition page's withdrawals (tab 4), per grade, annual cohorts and pooled; None where the transition page has no default category. */
         c04WithdrawalAnchorStudy: {
@@ -2122,6 +2231,18 @@ export interface components {
                 reason: string | null;
             }[];
         };
+        c06DecileGap: {
+            months: number[];
+            aalen_johansen: components["schemas"]["c06DecileGapEstimate"];
+            kaplan_meier: components["schemas"]["c06DecileGapEstimate"];
+            /** @description Why a horizon has no gap (beyond the follow-up of the file, or a decile thinner than the accounts a cohort test needs); null when every horizon has one. */
+            reason: components["schemas"]["common-text"] | null;
+        };
+        c06DecileGapEstimate: {
+            /** @description The mean absolute decile gap at each horizon of `months` (a probability difference); null where the horizon has no usable decile. */
+            per_horizon: (number | null)[];
+            mean: number | null;
+        };
         c06Ead: {
             amortising: boolean;
             ccf_revolving: number | null;
@@ -2170,6 +2291,50 @@ export interface components {
         c06Horizon: {
             stage1_months: number;
             lifetime_cap_months: number;
+        };
+        /** @description K-9: the incurred-loss allowance (IAS 39), the comparator of the expected-credit-loss lines on the same book. Optional (a contract minor): the performing accounts at the base and the sensitivity loss emergence period (the engine's ecl_scenario over that period of the rung's own term structure with the macro held at the last observed quarter: no scenario, no lifetime horizon), the charge-offs of the window, and the expected-credit-loss totals beside them. Money in `currency`. */
+        c06IncurredLoss: {
+            rule: {
+                /** @constant */
+                id: "incurred-loss-ias39";
+                label: components["schemas"]["common-text"];
+                paragraphs: string[];
+                summary: components["schemas"]["common-text"];
+            };
+            emergence: {
+                base_months: number;
+                sensitivity_months: number;
+                /**
+                 * @description The loss emergence period is a declared parameter of the product, not a number of the standard.
+                 * @constant
+                 */
+                declared: true;
+            };
+            macro: components["schemas"]["common-text"];
+            currency: string;
+            lines: {
+                /** @enum {unknown} */
+                role: "base" | "sensitivity";
+                emergence_months: number;
+                accounts: number;
+                allowance: number;
+                coverage: number | null;
+            }[];
+            defaulted: {
+                accounts: number;
+                amount: number;
+                from_date: string;
+                to_date: string;
+                basis: components["schemas"]["common-text"];
+            };
+            comparison: {
+                ecl_12_month: number;
+                ecl_lifetime: number;
+                ecl_staged: number;
+                incurred_to_12_month: number | null;
+                incurred_to_lifetime: number | null;
+                incurred_to_staged: number | null;
+            };
         };
         c06Lgd: {
             kind: string;
@@ -2252,6 +2417,7 @@ export interface components {
             lifetime_backtest: components["schemas"]["c06LifetimeBacktest"];
             rung_comparison: components["schemas"]["c06RungResult"][];
             decile_calibration: components["schemas"]["c06DecileCalibration"];
+            incurred_loss?: components["schemas"]["c06IncurredLoss"];
         };
         c06Overlay: {
             id: string;
@@ -2408,6 +2574,8 @@ export interface components {
             integrated_brier: number | null;
             calibration_gap_12m: number | null;
             reason: components["schemas"]["common-text"] | null;
+            /** @description K-7: the decile calibration gap of the rung on the accounts of the lifetime backtest (a full 36-month life): per predicted-risk decile the absolute gap between the mean predicted and the observed cumulative PD, averaged over the ten deciles at each horizon and then over the horizons observed, against Aalen-Johansen (prepayment competes) and against Kaplan-Meier (prepayment censors). Null for a rung that was not evaluated. Optional: a document baked before 1.03.000 has none. */
+            decile_gap?: components["schemas"]["c06DecileGap"] | null;
         };
         /** @description The loan-level evaluation bootstrap of the S-4 comparison of this reporting date: the out-of-time accounts resampled with replacement, the predictions of both rungs held fixed (no refit), percentile intervals on the difference of the integrated Brier score and of the mean absolute decile gap against Aalen-Johansen. Reported beside the verdict, never in place of it. */
         c06S4Bootstrap: {
@@ -4251,7 +4419,7 @@ export interface components {
             irb_asset_class: "corporate" | "sovereign" | "bank" | "financial_institution" | "sme" | "hvcre" | "residential_mortgage" | "qrre" | "other_retail" | "retail_consumer";
             irb_reference: string;
         };
-        /** @description The loss distribution of a rung on a money grid; the three arrays have one length. ``exceedance`` is optional (c10-outputs 2.1.0): the loss at thirteen fixed exceedance probabilities, read from the object the rung's VaR is read from, written by the bake that follows the minor step and required by the major step that follows the one re-bake of every case. */
+        /** @description The loss distribution of a rung on a money grid; the three arrays have one length. ``exceedance`` is required (c10-outputs 3.0.0, optional in 2.1.0): the loss at thirteen fixed exceedance probabilities, read from the object the rung's VaR is read from; a rung that ran carries it, a rung that did not run has no distribution. */
         c10LossCurve: {
             /** @description ISO 4217 code of the money fields of this block. */
             currency: string;
@@ -4262,7 +4430,7 @@ export interface components {
             /** @description The density (per unit of money) or the histogram density. */
             density: number[];
             /** @description The loss at which the rung's distribution function reaches one minus each probability, for the thirteen probabilities 0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.002, 0.001, 0.0005, 0.0003, 0.0002, 0.0001 in that order; the losses at 0.01 and 0.001 are the VaR at 0.99 and 0.999 of the rung's measures. The entries are leading nulls, then losses, then trailing nulls, never a null between two losses (a producer check, JSON Schema cannot state it); a rung with no loss has no list. */
-            exceedance?: components["schemas"]["c10ExceedanceEntry"][];
+            exceedance: components["schemas"]["c10ExceedanceEntry"][];
         };
         /** @description EL, VaR, ES and EC at one level (dossier 04 H.1): EC = VaR - EL. VaR is not below EL and ES is not below VaR (a producer check, JSON Schema cannot compare fields). A rung that defines no ES (the granularity adjustment) has es null and the reason. */
         c10Measure: {
@@ -4555,7 +4723,7 @@ export interface components {
         };
         /**
          * C11 window variant
-         * @description Catalog row c11-outputs 3.0.0: one window of the market VaR and ES back-testing case (outputs.kind window), strictly rolling, on public daily series.
+         * @description Catalog row c11-outputs 5.0.0: one window of the market VaR and ES back-testing case (outputs.kind window), strictly rolling, on public daily series.
          */
         "c11-variant-window": components["schemas"]["common-variant-envelope"] & {
             /** @constant */
@@ -4600,7 +4768,7 @@ export interface components {
             /** @description How the series becomes a return of the portfolio (a log return, a duration times a yield change). */
             transform: string;
         };
-        /** @description BS-16, the beyond tier: the engine's adaptive conformal wrapper around HS-250, GARCH-t and FHS, wrapped against unwrapped in this window. */
+        /** @description BS-16, the beyond tier: the engine's adaptive conformal wrapper around HS-250, GARCH-t and FHS (the plan's hypothesis) and seven other models, wrapped against unwrapped in this window. */
         c11Conformal: {
             method: components["schemas"]["c11ConformalMethod"];
             rows: components["schemas"]["c11ConformalRow"][];
@@ -4663,12 +4831,16 @@ export interface components {
             /** @constant */
             first_level: "alpha";
             wrapped_models: string[];
+            /** @description The other models wrapped and scored the same way (unit E10), judged by no cell of the hypothesis. */
+            extended_models: string[];
             description: components["schemas"]["common-text"];
         };
         /** @description One wrapped model at one tail level in this window, beside the same model unwrapped. */
         c11ConformalRow: {
             model_id: string;
             rung: string;
+            /** @enum {string} */
+            role: "hypothesis" | "extension";
             /** @enum {number} */
             alpha: 0.01 | 0.025;
             n_days: number;
@@ -4757,6 +4929,108 @@ export interface components {
             direction?: "not-evaluated";
             not_evaluated_reason?: string;
         });
+        /** @description The first day the e-process reached one alert threshold, or null with its reason: never the last day. */
+        c11EBCrossing: {
+            threshold: number;
+            alpha_level: number;
+            /** @description The first forecast day (1-based) the process reached the threshold; null when it never did. */
+            day: number | null;
+            date: string | null;
+            reason: components["schemas"]["common-text"] | null;
+        } & (unknown & unknown);
+        /** @description The method as the document states it: the source, the betting rule with its options and the alert thresholds. */
+        c11EBMethod: {
+            /** @constant */
+            id: "e-backtest-wang-wang-ziegel-2022";
+            title: components["schemas"]["common-text"];
+            source: string;
+            engine_ids: string[];
+            betting: {
+                /** @enum {string} */
+                method: "GREE" | "GREL" | "GREM";
+                /** @enum {string} */
+                solver: "taylor" | "exact";
+                gamma: number;
+                /** @description The trailing days the bet reads; null for all past days. */
+                window: number | null;
+                /** @constant */
+                weights: "equal";
+            };
+            thresholds: {
+                threshold: number;
+                alpha_level: number;
+                label: components["schemas"]["common-text"];
+            }[];
+            decision_threshold: number;
+            description: components["schemas"]["common-text"];
+            conventions: components["schemas"]["common-text"];
+            null: {
+                var: components["schemas"]["common-text"];
+                es: components["schemas"]["common-text"];
+            };
+        };
+        /** @description The daily path of an e-process; present only in a window that publishes its realised loss. */
+        c11EBPath: {
+            /** @description The natural logarithm of the e-process on each forecast day; null on a day whose value is infinite. */
+            log_e: (number | null)[];
+            n_infinite_days: number;
+        };
+        /** @description An e-value as a reading: the paper's convention 1/0 = infinity makes an e-value infinite, which is written as the kind infinite with no number, never as a clipped double. */
+        c11EBReading: {
+            /** @description The e-value when a double holds it; null beyond that and for an infinite one. */
+            e_value: number | null;
+            /** @description The natural logarithm of the e-value; null for an infinite one. */
+            log_e: number | null;
+            /** @enum {string} */
+            kind: "finite" | "beyond-double" | "infinite";
+        } & (unknown & unknown & unknown);
+        /** @description One model, tail level and measure: the e-backtest as the paper reports it, or why it was not run. */
+        c11EBRow: {
+            model_id: string;
+            /** @enum {number} */
+            alpha: 0.01 | 0.025;
+            /** @enum {string} */
+            measure: "var" | "es";
+            /** @enum {string} */
+            status: "evaluated" | "not-evaluated";
+            reason: components["schemas"]["common-text"] | null;
+            n_days: number;
+            n_hits: number | null;
+            /** @description The first forecast day the process bet a positive share; null when it never did. */
+            bets_from_day: number | null;
+            n_bet_days: number | null;
+            final: components["schemas"]["c11EBReading"] | null;
+            maximum: components["schemas"]["c11EBReading"] | null;
+            maximum_day: number | null;
+            /** @description min(1, 1 over the largest e-value), valid at any stopping time (Ville). */
+            anytime_p_value: number | null;
+            crossings: components["schemas"]["c11EBCrossing"][];
+            path: components["schemas"]["c11EBPath"] | null;
+        } & (unknown & unknown);
+        /** @description Per measure, tail level and threshold: the models evaluated, those flagged and the median first day among them. */
+        c11EBSummary: {
+            /** @enum {string} */
+            measure: "var" | "es";
+            /** @enum {number} */
+            alpha: 0.01 | 0.025;
+            threshold: number;
+            n_models: number;
+            n_evaluated: number;
+            n_flagged: number;
+            /** @description The median first day over the models whose process reached the threshold; null when none did. */
+            median_first_day: number | null;
+        };
+        /** @description The published e-backtests of the value at risk and of the expected shortfall (Wang, Wang and Ziegel 2022) on every model and tail level of the window. */
+        c11EBacktests: {
+            method: components["schemas"]["c11EBMethod"];
+            paths: {
+                /** @enum {string} */
+                status: "included" | "withheld-derived-only";
+                reason: components["schemas"]["common-text"] | null;
+            };
+            summary: components["schemas"]["c11EBSummary"][];
+            rows: components["schemas"]["c11EBRow"][];
+        };
         /** @description The simulated null distribution of the Acerbi-Szekely Z2 for one model, with the realised statistic (dossier 05 B.5). */
         c11EsNull: {
             model_id: string;
@@ -4954,7 +5228,9 @@ export interface components {
             es_backtests: components["schemas"]["c11EsNull"][];
             /** @description BS-16, the beyond tier; null in a partial bake that leaves the ladder without the three wrapped models. */
             conformal: components["schemas"]["c11Conformal"] | null;
-        } & unknown;
+            e_backtests: components["schemas"]["c11EBacktests"];
+            sequential: components["schemas"]["c11Sequential"];
+        } & (unknown & unknown);
         /** @description A fitted parameter across the refits of a window: minimum, median and maximum. */
         c11Parameter: {
             name: string;
@@ -5034,6 +5310,68 @@ export interface components {
             /** @enum {string} */
             mcs_statistic: "Tmax" | "TR";
             selection_rule: components["schemas"]["common-text"];
+        };
+        /** @description The method as the document states it: the engine, the size of the monitors, the rules in reading order. */
+        c11SeqMethod: {
+            /** @constant */
+            id: "e-process-monitors";
+            /** @constant */
+            engine: "riskvalidation.validation.sequential";
+            alpha_level: number;
+            threshold: number;
+            /** @description The first day the growing-window Kupiec test is read. */
+            first_look: number;
+            /** @description The trailing window of the comparators, in days. */
+            window: number;
+            rules: components["schemas"]["c11SeqRule"][];
+            description: components["schemas"]["common-text"];
+        };
+        /** @description One rule on one stream: the first day it fires, or no day. */
+        c11SeqReading: {
+            rule: string;
+            /** @enum {string} */
+            status: "evaluated" | "not-run";
+            /** @description The first forecast day (1-based) the rule fired; null when it never did or did not run. */
+            first_day: number | null;
+            date: string | null;
+            /** @description Why the rule did not run; null when it did. */
+            reason: components["schemas"]["common-text"] | null;
+        } & (unknown & unknown & unknown & unknown);
+        /** @description One model at one tail level: its exceedance stream read by every rule. */
+        c11SeqRow: {
+            model_id: string;
+            /** @enum {number} */
+            alpha: 0.01 | 0.025;
+            n_days: number;
+            n_exceedances: number;
+            readings: components["schemas"]["c11SeqReading"][];
+        };
+        /** @description One rule read every day: an engine e-process monitor or a fixed-window comparator. */
+        c11SeqRule: {
+            /** @enum {string} */
+            id: "e_rate" | "e_cluster" | "e_battery" | "kupiec_cumulative" | "kupiec_trailing" | "traffic_light" | "independence_trailing";
+            /** @enum {string} */
+            kind: "monitor" | "comparator";
+            label: components["schemas"]["common-text"];
+        };
+        /** @description Per tail level and rule: the models, those the rule ran on, those it fired on, the median and the earliest first day among them. */
+        c11SeqSummary: {
+            /** @enum {number} */
+            alpha: 0.01 | 0.025;
+            rule: string;
+            n_models: number;
+            n_evaluated: number;
+            n_flagged: number;
+            /** @description The median first day over the models the rule fired on; null when it fired on none. */
+            median_first_day: number | null;
+            /** @description The earliest first day over the models the rule fired on; null when it fired on none. */
+            first_day_min: number | null;
+        };
+        /** @description The e-process monitors and the fixed-window comparators read every day on the exceedance days of every model and tail level of the window (no known truth: when each rule fires, not which is right). */
+        c11Sequential: {
+            method: components["schemas"]["c11SeqMethod"];
+            rows: components["schemas"]["c11SeqRow"][];
+            summary: components["schemas"]["c11SeqSummary"][];
         };
         /** @description The sign convention, a required field of every C11 document (dossier 05 A.0): the engine stores the return convention (VaR and ES negative at the tail level alpha 0.01 or 0.025, needed by the FZ0 loss) and the document stores positive loss numbers, the conversion made once at the reporting layer. The definition states both in words. */
         c11SignConvention: {
@@ -5755,6 +6093,7 @@ export interface components {
             wrong_way_risk: components["schemas"]["c12Wwr"] | null;
             sa_ccr: components["schemas"]["c12SaCcr"];
             ba_cva: components["schemas"]["c12BaCva"];
+            sa_cva: components["schemas"]["c12SaCva"];
             regulatory_comparison: components["schemas"]["c12Regulatory"];
             girr: components["schemas"]["c12GirrCharge"];
             backtest: components["schemas"]["c12Backtest"];
@@ -5824,6 +6163,162 @@ export interface components {
             /** @constant */
             alpha: 1.4;
             ead: components["schemas"]["c12Money"];
+        };
+        /** @description The SA-CVA of the swap book (MAR50.27 to MAR50.77): CVA sensitivities measured by bumping the curve, the counterparty credit spread and the model's volatility and recomputing the CVA, the engine's capital by risk class, and the comparison with the reduced and the full BA-CVA. The risk classes the book lacks are stated not applicable with their reason. It needs the supervisor's approval (MAR50.7); no compliance claim is made. */
+        c12SaCva: {
+            /** @constant */
+            paragraph: "MAR50.27 to MAR50.77";
+            /** @constant */
+            in_force_date: "2023-01-01";
+            /** @constant */
+            reporting_currency: "USD";
+            approval: components["schemas"]["c12SaCvaApproval"];
+            parameters: components["schemas"]["c12SaCvaParameters"];
+            conventions: components["schemas"]["c12SaCvaConventions"];
+            counterparty: components["schemas"]["c12SaCvaCounterparty"];
+            cva_basis: components["schemas"]["c12Money"];
+            hedges: components["schemas"]["c12Label"];
+            sensitivities: components["schemas"]["c12SaCvaSensitivity"][];
+            factors_not_applicable: components["schemas"]["c12SaCvaFactorNa"][];
+            risk_classes: components["schemas"]["c12SaCvaClass"][];
+            k_delta: number;
+            k_vega: number;
+            capital: components["schemas"]["c12Money"];
+            rwa: components["schemas"]["c12Money"];
+            comparison: components["schemas"]["c12SaCvaComparison"];
+            limit: components["schemas"]["c12Label"];
+        };
+        /** @description The supervisory approval the SA-CVA needs (MAR50.7), with the reading. */
+        c12SaCvaApproval: {
+            /** @constant */
+            paragraph: "MAR50.7";
+            /** @constant */
+            required: true;
+            text: components["schemas"]["c12Label"];
+        };
+        /** @description The full BA-CVA of the counterparty with no CVA hedge: K_hedged, K_full = beta K_reduced + (1 - beta) K_hedged and the capital. */
+        c12SaCvaBaFull: {
+            /** @constant */
+            paragraph: "MAR50.20 to MAR50.25";
+            /** @constant */
+            beta: 0.25;
+            hedges: components["schemas"]["c12Label"];
+            k_hedged: number;
+            k_full: number;
+            capital: components["schemas"]["c12Money"];
+            reading: components["schemas"]["c12Label"];
+            rwa: components["schemas"]["c12Money"];
+        };
+        /** @description The reduced BA-CVA of the same block, repeated beside the other two approaches. */
+        c12SaCvaBaReduced: {
+            /** @constant */
+            paragraph: "MAR50.14 to MAR50.16";
+            k: number;
+            capital: components["schemas"]["c12Money"];
+            rwa: components["schemas"]["c12Money"];
+        };
+        /** @description A bucket of a computed risk class: its capital K_b and its signed sum S_b (MAR50.53). */
+        c12SaCvaBucket: {
+            bucket: string;
+            k_b: number;
+            s_b: number;
+        };
+        /** @description The capital K of one risk class and kind with its buckets (MAR50.53), or the statement that the book has no such risk with the reason; a risk class the book lacks never carries a number. */
+        c12SaCvaClass: {
+            /** @enum {string} */
+            risk_class: "ir" | "fx" | "ccs" | "rcs" | "eq" | "com";
+            /** @enum {string} */
+            kind: "delta" | "vega";
+            /** @enum {string} */
+            status: "computed" | "not-applicable";
+            k: number | null;
+            reason: components["schemas"]["c12Label"] | null;
+            buckets: components["schemas"]["c12SaCvaBucket"][];
+        };
+        /** @description The reduced and the full BA-CVA and the SA-CVA side by side, with the reading that the SA-CVA needs supervisory approval. */
+        c12SaCvaComparison: {
+            ba_cva_reduced: components["schemas"]["c12SaCvaBaReduced"];
+            ba_cva_full: components["schemas"]["c12SaCvaBaFull"];
+            sa_cva: components["schemas"]["c12SaCvaOwn"];
+            reading: components["schemas"]["c12Label"];
+        };
+        /** @description A bump size of the SA-CVA with its unit, its paragraph and the label convention. */
+        c12SaCvaConv: {
+            value: number;
+            unit: string;
+            paragraph: string;
+            /** @constant */
+            label: "convention";
+        };
+        /** @description A list of conventions of the SA-CVA (tenors, multiples of the bump) with its unit, its paragraph and the label convention. */
+        c12SaCvaConvList: {
+            value: number[];
+            unit: string;
+            paragraph: string;
+            /** @constant */
+            label: "convention";
+        };
+        /** @description The named conventions of the CVA sensitivities: the bump of each risk factor with its unit, the multiples at which stability is tested and the tenors of the risk factors. */
+        c12SaCvaConventions: {
+            ir_delta_bump: components["schemas"]["c12SaCvaConv"];
+            ccs_delta_bump: components["schemas"]["c12SaCvaConv"];
+            ir_vega_bump: components["schemas"]["c12SaCvaConv"];
+            stability_factors: components["schemas"]["c12SaCvaConvList"];
+            ir_tenors_years: components["schemas"]["c12SaCvaConvList"];
+            ccs_tenors_years: components["schemas"]["c12SaCvaConvList"];
+        };
+        /** @description The counterparty of the netting set as the SA-CVA buckets it (MAR50.63 Table 5) and weights it (MAR50.65 Table 7). */
+        c12SaCvaCounterparty: {
+            counterparty_id: string;
+            /** @enum {string} */
+            bucket: "1a" | "1b" | "2" | "3" | "4" | "5" | "6" | "7" | "8";
+            /** @enum {string} */
+            sector: "sovereigns-central-banks-mdbs" | "local-government-public" | "financials" | "basic-materials-energy-industrials" | "consumer-transport-administrative" | "technology-telecoms" | "health-care-utilities-professional" | "other";
+            investment_grade: boolean;
+            paragraph: string;
+        };
+        /** @description A risk factor of a computed class that the book does not have, with its reason. */
+        c12SaCvaFactorNa: {
+            /** @constant */
+            risk_class: "ir";
+            /** @enum {string} */
+            kind: "delta" | "vega";
+            /** @enum {string} */
+            factor: "inflation" | "inflation_vol";
+            reason: components["schemas"]["c12Label"];
+        };
+        /** @description The SA-CVA capital and its risk-weighted assets, repeated beside the other two approaches. */
+        c12SaCvaOwn: {
+            /** @constant */
+            paragraph: "MAR50.42";
+            capital: components["schemas"]["c12Money"];
+            rwa: components["schemas"]["c12Money"];
+        };
+        /** @description The multiplier m_CVA (MAR50.41), the hedging disallowance R (MAR50.53) and the RWA factor (MAR50.1). */
+        c12SaCvaParameters: {
+            m_cva: number;
+            /** @constant */
+            m_cva_paragraph: "MAR50.41";
+            /** @constant */
+            hedging_disallowance: 0.01;
+            /** @constant */
+            rwa_factor: 12.5;
+        };
+        /** @description One measured sensitivity (MAR50.47): the factor, the bump, the CVA after it, s = (CVA bumped - CVA) / bump, the hedge sensitivity (zero: the book holds no eligible hedge), the risk weight and the weighted sensitivity RW x s (MAR50.51). */
+        c12SaCvaSensitivity: {
+            /** @enum {string} */
+            risk_class: "ir" | "ccs";
+            /** @enum {string} */
+            kind: "delta" | "vega";
+            factor: string;
+            tenor_years: number | null;
+            bump: number;
+            cva_bumped: components["schemas"]["c12Money"];
+            s_cva: number;
+            /** @constant */
+            s_hdg: 0;
+            risk_weight: number;
+            weighted_sensitivity: number;
         };
         /** @description An interest rate hedging set (one per currency): the bucket effective notionals D(B1) to D(B3), the offset or no-offset formula of CRE52.57, the effective notional EN and AddOn = SF x EN. */
         c12SaHedgingSet: {
@@ -5966,7 +6461,7 @@ export interface components {
         };
         /**
          * C13 models
-         * @description Catalog row c13-models 1.0.0: the C13 models artifact (generator, the six planted deficiencies, the PLA thresholds, the desk limits).
+         * @description Catalog row c13-models 2.0.0: the C13 models artifact (generator, the six planted deficiencies, the PLA thresholds, the desk limits).
          */
         "c13-models": components["schemas"]["common-models-envelope"] & {
             /** @constant */
@@ -6191,6 +6686,7 @@ export interface components {
             pla_thresholds: components["schemas"]["c13PlaThresholds"];
             desk_limits: components["schemas"]["c13DeskLimit"][] & unknown;
             replication_plan: components["schemas"]["c13ReplicationPlan"];
+            size_transfer: components["schemas"]["c13SizeTransfer"];
         };
         /** @description The desk P&L generator with a known risk model; synthetic, labelled so on every view. */
         c13Generator: {
@@ -6325,6 +6821,66 @@ export interface components {
                 es?: unknown;
             };
         };
+        /** @description The flags of the complement (each statistic at 1 percent, the union at a family size of 1 percent) and of the regulatory zone on one desk. */
+        c13SizeFlags: {
+            per_statistic: components["schemas"]["c13SizeFlagsByStatistic"];
+            family: components["schemas"]["c13SizeFlagsByStatistic"];
+            pla_amber_or_red: components["schemas"]["c13SizeRate"];
+            family_with_pla: components["schemas"]["c13SizeRate"];
+        };
+        c13SizeFlagsByStatistic: {
+            wald: components["schemas"]["c13SizeRate"];
+            spearman_abs: components["schemas"]["c13SizeRate"];
+            spearman_roll: components["schemas"]["c13SizeRate"];
+            any: components["schemas"]["c13SizeRate"];
+        };
+        /** @description A count of flagged replications out of n, its rate and its 95 percent Wilson interval. */
+        c13SizeRate: {
+            k: number;
+            n: number;
+            /** @description A probability in [0, 1]. */
+            rate: number;
+            /** @description A probability in [0, 1]. */
+            ci_low: number;
+            /** @description A probability in [0, 1]. */
+            ci_high: number;
+        };
+        /** @description The critical values of the complement: the Wald statistic flags above its value, the two Spearman statistics below theirs. */
+        c13SizeThresholds: {
+            wald: number;
+            spearman_abs: number;
+            spearman_roll: number;
+        };
+        /** @description E10, cell K-6: the false-alarm rate of the scale-and-level complement on desks that differ from the calibration desk, with the thresholds calibrated on the committed null. */
+        c13SizeTransfer: {
+            /** @constant */
+            plan_id: "BS-13";
+            engine_function: string;
+            case_seed: number;
+            n_replications: number;
+            window_days: number;
+            size: number;
+            correction: string;
+            thresholds_family: components["schemas"]["c13SizeThresholds"];
+            desks: components["schemas"]["c13SizeTransferDesk"][];
+            /** @description The desk with the highest false-alarm rate of the union of the three statistics. */
+            largest: {
+                desk_id: string;
+                /** @description A probability in [0, 1]. */
+                rate: number;
+            };
+            reading: components["schemas"]["common-text"];
+        };
+        /** @description One desk unlike the calibration desk: the generator parameter it changes and the flags on its exact-model replications, all false alarms. */
+        c13SizeTransferDesk: {
+            id: string;
+            label: components["schemas"]["common-text"];
+            /** @enum {string} */
+            parameter: "vol_persistence" | "vol_sd" | "residual_share";
+            value: number;
+            calibration_value: number;
+            flags: components["schemas"]["c13SizeFlags"];
+        };
         c13ZoneCounts: {
             green: number;
             amber: number;
@@ -6345,6 +6901,17 @@ export interface components {
             /** @constant */
             case_id: "C14";
             fit: components["schemas"]["c14Fit"];
+        };
+        /**
+         * C14 planted-histories variant
+         * @description Catalog row c14-outputs-planted 1.0.0: the behavioural breach test and its comparators on simulated histories of a stated parameter with an assumption change planted at breach dates (outputs.kind planted-histories).
+         */
+        "c14-variant-planted-histories": components["schemas"]["common-variant-envelope"] & {
+            /** @constant */
+            case_id: "C14";
+            outputs: components["schemas"]["c14PlantedOutputs"];
+        } & {
+            tests?: unknown;
         };
         /**
          * C14 valuation-date variant
@@ -7234,6 +7801,121 @@ export interface components {
             limit_breach_in_window: boolean;
             flagged: boolean;
             note: components["schemas"]["common-text"];
+        };
+        /** @description The probability that an alternative score exceeds a null one (ties one half) with its percentile bootstrap interval. */
+        c14PlantedArea: {
+            /** @description A share or an observed rate in [0, 1]. */
+            auc: number;
+            /** @description A share or an observed rate in [0, 1]. */
+            lo: number;
+            /** @description A share or an observed rate in [0, 1]. */
+            hi: number;
+        };
+        /** @description One cell of the design: its parameters and the scores of every rule on its paired histories. */
+        c14PlantedCell: {
+            cell: number;
+            /** @description The probability per quarter of a change of the parameter that has nothing to do with a breach. */
+            lam: number;
+            /** @description The stationary prevalence of the breach chain. */
+            prevalence: number;
+            /** @description The probability that a change is planted at a breach date (at least one is). */
+            pi_m: number;
+            n_per_arm: number;
+            blocks: number;
+            mean_breach_dates: number;
+            /** @description The conformal critical values (level 0.05) of the two tests of a shift in the level, from null histories of the cell. */
+            shift_delta: {
+                shift: number;
+                shift_at_breach: number;
+            };
+            /** @description The flag rate of each rule with unrelated changes only (null: false flags) and with a change planted at a breach date (alt: detection). */
+            rates: {
+                null: {
+                    engine: components["schemas"]["c14PlantedRate"];
+                    any_change: components["schemas"]["c14PlantedRate"];
+                    fisher: components["schemas"]["c14PlantedRate"];
+                    mannwhitney: components["schemas"]["c14PlantedRate"];
+                    welch: components["schemas"]["c14PlantedRate"];
+                    shift: components["schemas"]["c14PlantedRate"];
+                    shift_at_breach: components["schemas"]["c14PlantedRate"];
+                };
+                alt: {
+                    engine: components["schemas"]["c14PlantedRate"];
+                    any_change: components["schemas"]["c14PlantedRate"];
+                    fisher: components["schemas"]["c14PlantedRate"];
+                    mannwhitney: components["schemas"]["c14PlantedRate"];
+                    welch: components["schemas"]["c14PlantedRate"];
+                    shift: components["schemas"]["c14PlantedRate"];
+                    shift_at_breach: components["schemas"]["c14PlantedRate"];
+                };
+            };
+            /** @description The ROC area of each rule's statistic, null against alternative histories. */
+            auc: {
+                engine: components["schemas"]["c14PlantedArea"];
+                any_change: components["schemas"]["c14PlantedArea"];
+                fisher: components["schemas"]["c14PlantedArea"];
+                mannwhitney: components["schemas"]["c14PlantedArea"];
+                welch: components["schemas"]["c14PlantedArea"];
+                shift: components["schemas"]["c14PlantedArea"];
+                shift_at_breach: components["schemas"]["c14PlantedArea"];
+            };
+        };
+        /** @description The design the document was baked with. */
+        c14PlantedDesign: {
+            seed: number;
+            quarters: number;
+            /** @description A share or an observed rate in [0, 1]. */
+            alpha: number;
+            /** @description A share or an observed rate in [0, 1]. */
+            breach_persistence: number;
+            blocks: number;
+            histories_per_block: number;
+            histories_per_arm: number;
+            calibration_histories: number;
+            unrelated_change_rates: number[];
+            breach_prevalences: number[];
+            /** @description A share or an observed rate in [0, 1]. */
+            planted_probability: number;
+            planted_probability_sweep: number[];
+            parameter_start_years: number;
+            parameter_floor_years: number;
+            auc_bootstrap_resamples: number;
+        };
+        /** @description C14 planted-histories outputs (outputs.kind planted-histories): the behavioural breach test and its comparators on simulated histories of a stated parameter with an assumption change planted at breach dates. */
+        c14PlantedOutputs: {
+            /** @constant */
+            kind: "planted-histories";
+            statement: components["schemas"]["common-text"];
+            design: components["schemas"]["c14PlantedDesign"];
+            rules: [
+                components["schemas"]["c14PlantedRule"],
+                components["schemas"]["c14PlantedRule"],
+                components["schemas"]["c14PlantedRule"],
+                components["schemas"]["c14PlantedRule"],
+                components["schemas"]["c14PlantedRule"],
+                components["schemas"]["c14PlantedRule"],
+                components["schemas"]["c14PlantedRule"]
+            ];
+            cells: components["schemas"]["c14PlantedCell"][];
+        };
+        /** @description The flag rate k over n with its 95 percent Wilson interval and the standard deviation of the rate across the blocks of histories. */
+        c14PlantedRate: {
+            /** @description Histories flagged. */
+            k: number;
+            /** @description A share or an observed rate in [0, 1]. */
+            rate: number;
+            /** @description A share or an observed rate in [0, 1]. */
+            lo: number;
+            /** @description A share or an observed rate in [0, 1]. */
+            hi: number;
+            block_sd: number;
+        };
+        /** @description A rule scored on the planted histories: its name in both languages and the function or test it is. */
+        c14PlantedRule: {
+            /** @enum {string} */
+            id: "engine" | "any_change" | "fisher" | "mannwhitney" | "welch" | "shift" | "shift_at_breach";
+            label: components["schemas"]["common-text"];
+            reference: string;
         };
         /** @description One tenor of the curve: the observed par yield and the continuously compounded zero rate. */
         c14Point: {
@@ -9704,7 +10386,7 @@ export interface components {
         };
         /**
          * C16 reverse-stress variant
-         * @description Catalog row c16-outputs-reverse 1.0.0: the reverse liquidity stress of the liquidity case, per base scenario (outputs.kind reverse-stress).
+         * @description Catalog row c16-outputs-reverse 2.0.0: the reverse liquidity stress of the liquidity case, per base scenario (outputs.kind reverse-stress).
          */
         "c16-variant-reverse": components["schemas"]["common-variant-envelope"] & {
             /** @constant */
@@ -10285,6 +10967,23 @@ export interface components {
             en: string;
             es: string;
         };
+        /** @description The run-off multiplier at which the calibrated fast-run base reproduces the labelled run (K-8): the multiplier of the share the Board review states for 9 and 10 March 2023, beside the multiplier that brings the survival period to the event horizon and the ratio of the two. The share is a label, never a forecast; the multiplier is a threshold on the base, not a score. */
+        c16LabelledRun: {
+            /** @constant */
+            base_id: "fast-run";
+            /** @constant */
+            anchor_id: "board-stated-share";
+            /** @description A share or a rate in [0, 1]. */
+            observed_share: number;
+            event_horizon_days: number;
+            statement: components["schemas"]["common-text"];
+            /** @description A share or a rate in [0, 1]. */
+            modelled_share_at_base: number;
+            max_multiplier: number;
+            solved: components["schemas"]["c16ShareSolved"];
+            survival_threshold: components["schemas"]["c16Solved"];
+            ratio_to_survival_threshold: number | null;
+        };
         /** @description The daily ladder, columnar: every array has one value per day of the horizon. NLP(t) = CBC(t) minus the sum over s up to t of the outflows O(s) minus the inflows I(s) (05 E.1). */
         c16Ladder: {
             /** @enum {string} */
@@ -10635,6 +11334,7 @@ export interface components {
                 components["schemas"]["c16ReverseBase"],
                 components["schemas"]["c16ReverseBase"]
             ];
+            labelled_run: components["schemas"]["c16LabelledRun"];
         };
         /** @description A run-off parameter with its unit and its source: a transcribed LiST 2019 or Basel value, a pre-2023 calibration, a stated synthetic value or a convention. */
         c16RunoffParam: {
@@ -10754,6 +11454,32 @@ export interface components {
             share: number;
             survival: components["schemas"]["c16Survival"];
         };
+        /** @description The multiplier at which the base reproduces the labelled share in the event horizon: the engine's threshold multiplier for a flat capacity equal to that share of the base, bracketed between 1 and the cap (K-8 of the benchmark of methods compared); the round trip is the share reached less the share asked, never negative; a share that is not bracketed (the base already reaches it, no multiplier under the cap does, the event horizon beyond the ladder, or no rate below one) is refused with the reason, never a number. */
+        c16ShareSolved: {
+            /** @enum {string} */
+            status: "solved" | "refused";
+            multiplier: number | null;
+            share_at_multiplier: number | null;
+            round_trip_error: number | null;
+            survival_at_multiplier: components["schemas"]["c16Survival"] | null;
+            refusal_reason: components["schemas"]["c16Label"] | null;
+        } & ({
+            /** @constant */
+            status?: "solved";
+            multiplier?: number;
+            share_at_multiplier?: number;
+            round_trip_error?: number;
+            survival_at_multiplier?: Record<string, never>;
+            refusal_reason?: null;
+        } | {
+            /** @constant */
+            status?: "refused";
+            multiplier?: null;
+            share_at_multiplier?: null;
+            round_trip_error?: null;
+            survival_at_multiplier?: null;
+            refusal_reason?: components["schemas"]["c16Label"];
+        });
         /** @description The solved multiplier: the threshold m*, the smallest m at which the survival period first falls to or below the target (05 E.5 rung 5; engine-liquidity-api 1.2.0), by bracketing on the monotone SP(m); the round trip is the threshold property (the survival at m* is at most the target, below it when SP(m) steps past the target, and every cheaper point survives longer than the target); a target that is not bracketed is refused with the reason. */
         c16Solved: {
             /** @enum {string} */
@@ -11618,6 +12344,26 @@ export interface components {
             tests?: unknown & unknown & unknown & unknown & unknown & unknown & unknown & unknown & unknown;
         };
         /**
+         * C18 Chilean satellites variant
+         * @description Catalog row c18-outputs-chile 1.0.0: the Chilean credit-risk satellites variant (outputs.kind chile), nine OLS equations and a panel quantile satellite on the BCCh and CMF quarterly panel, projected under the stress paths of the Financial Stability Report.
+         */
+        "c18-variant-chile": components["schemas"]["common-variant-envelope"] & {
+            /** @constant */
+            case_id: "C18";
+            outputs: components["schemas"]["c18ChileOutputs"];
+        } & {
+            tests?: unknown;
+        } & {
+            provenance: {
+                /** @constant */
+                truth_status?: "synthetic-calibrated";
+            };
+        } & {
+            impact?: unknown;
+        } & {
+            tests?: unknown;
+        };
+        /**
          * C18 reverse stress variant
          * @description Catalog row c18-outputs-reverse 1.0.0: the reverse stress variant (outputs.kind reverse), the minimum Mahalanobis distance scenario that takes CET1 to the Chilean legal minimum stack.
          */
@@ -11744,6 +12490,7 @@ export interface components {
                 label: components["schemas"]["common-text"];
             };
             band: components["schemas"]["c18Band"];
+            band_extension: components["schemas"]["c18BandExtension"];
             model_risk: components["schemas"]["c18ModelRisk"];
             euler: components["schemas"]["c18Euler"];
             diversification: components["schemas"]["c18Diversification"];
@@ -11952,6 +12699,18 @@ export interface components {
         };
         /** @description The band: the lower bound, the simple sum, variance-covariance, Gaussian, t at every nu of the set, the worst case (decision Q12). The comonotonic total equals the simple sum under the EC basis and is not a seventh row. */
         c18Band: components["schemas"]["c18BandRow"][] & (unknown & unknown & unknown & unknown & unknown & unknown);
+        /** @description The rows beside the band: a Clayton copula on the losses and a vine, information for the validator; neither is in the band, the headline or the model risk measures. */
+        c18BandExtension: {
+            /**
+             * @description A diversified or allocated figure is information for the validator and never a capital claim (dossier 05 l.519).
+             * @constant
+             */
+            status: "information-not-capital";
+            label: components["schemas"]["common-text"];
+            reference: components["schemas"]["c18Ref"];
+            clayton: components["schemas"]["c18ExtClayton"];
+            vine: components["schemas"]["c18ExtVine"];
+        };
         /** @description One rung of the dependence-uncertainty band (decision Q12). Only the simple sum is the headline capital; every other row is information. */
         c18BandRow: {
             /** @enum {string} */
@@ -12060,6 +12819,382 @@ export interface components {
             status?: "RI" | "not-to-be-filled" | "not-applicable";
             value?: null;
         });
+        c18ChileAccount: {
+            /** @enum {string} */
+            item: "loans" | "stock" | "writeoffs" | "expense";
+            /** @enum {string} */
+            portfolio: "commercial" | "consumer" | "housing";
+            /** @enum {string} */
+            file: "b1" | "c1" | "r1";
+            spans: components["schemas"]["c18ChileAccountSpan"][];
+        };
+        c18ChileAccountSpan: {
+            first_month: string;
+            /** @description Null for the chart in force at the last month of the sample. */
+            last_month: string | null;
+            account: string;
+        };
+        c18ChileBankSeries: {
+            bank: string;
+            quarters: string[];
+            net_provisions_rate: number[];
+        };
+        c18ChileBanks: {
+            first_month: string;
+            last_month: string;
+            banks: string[];
+        };
+        c18ChileBic: {
+            own_lag: number;
+            bic: number;
+            n_obs: number;
+            lowest: boolean;
+        };
+        c18ChileBootstrap: {
+            /** @constant */
+            scheme: "entity";
+            n_boot: number;
+            level: number;
+            seed: number;
+            heuristic: boolean;
+            label: string;
+        };
+        c18ChileBreak: {
+            bank: string;
+            /** @description An ISO date. */
+            quarter_end: string;
+            net_provisions_rate: number;
+        };
+        c18ChileChecks: {
+            cpi_splice: {
+                months: number;
+                ratio_spread: number;
+                ratio_mean: number;
+                reading: components["schemas"]["common-text"];
+            };
+        };
+        c18ChileCoef: {
+            name: string;
+            estimate: number;
+            std_error: number;
+            /** @enum {string} */
+            expected_sign: "positive" | "negative" | "none";
+        };
+        c18ChileConvention: {
+            name: string;
+            value: number;
+            unit: string;
+            /** @constant */
+            label: "convention";
+            basis: components["schemas"]["common-text"];
+        };
+        c18ChileCrossCheck: {
+            /** @enum {string} */
+            portfolio: "commercial" | "consumer" | "housing";
+            /** @description An ISO date. */
+            first_quarter: string;
+            /** @description An ISO date. */
+            last_quarter: string;
+            n_quarters: number;
+            quarters: string[];
+            identity_clp_m: number[];
+            reported_clp_m: number[];
+            correlation: number;
+            mean_ratio: number | null;
+            reading: components["schemas"]["common-text"];
+        };
+        c18ChileCumulative: {
+            base_clp_m: number;
+            stress_clp_m: number;
+            difference_clp_m: number;
+            stress_over_base: number | null;
+            base_over_loans: number;
+            stress_over_loans: number;
+        };
+        c18ChileDivergence: {
+            id: string;
+            statement: components["schemas"]["common-text"];
+        };
+        c18ChileEquation: {
+            equation_id: string;
+            /** @enum {string} */
+            variable: "prov" | "wo" | "loans";
+            /** @enum {string} */
+            portfolio: "commercial" | "consumer" | "housing";
+            table: number;
+            dependent: components["schemas"]["common-text"];
+            regressors: string[];
+            omitted: string[];
+            sample: {
+                /** @description An ISO date. */
+                first_quarter: string;
+                /** @description An ISO date. */
+                last_quarter: string;
+                n_obs: number;
+            };
+            r_squared: number | null;
+            residual_sd: number;
+            coefficients: components["schemas"]["c18ChileCoef"][];
+            sign_check: components["schemas"]["c18ChileSignCheck"];
+            bic_by_own_lag: components["schemas"]["c18ChileBic"][];
+            holdout: components["schemas"]["c18ChileHoldout"];
+        };
+        c18ChileHoldout: {
+            equation: string;
+            /** @description An ISO date. */
+            fit_end: string;
+            n_fit: number;
+            quarters: components["schemas"]["c18ChileHoldoutQuarter"][];
+            rmse: number;
+            rmse_no_change: number;
+            ratio_to_no_change: number | null;
+            /** @enum {string} */
+            closer: "equation" | "no-change";
+        };
+        c18ChileHoldoutQuarter: {
+            /** @description An ISO date. */
+            quarter_end: string;
+            predicted: number;
+            realised: number;
+            no_change: number;
+        };
+        c18ChileLastObserved: {
+            name: string;
+            value: number;
+            observed: string | null;
+        };
+        /** @description C18 outputs of the Chilean credit-risk satellites variant. */
+        c18ChileOutputs: {
+            /** @constant */
+            kind: "chile";
+            /** @constant */
+            currency: "CLP";
+            units: components["schemas"]["c18ChileUnits"];
+            /**
+             * @description The satellites are fitted on Chilean public data (BCCh BDE, CMF): a Chilean calibration, never the US-calibrated adaptation.
+             * @constant
+             */
+            label: "chilean-calibration";
+            scope: components["schemas"]["common-text"];
+            sample: components["schemas"]["c18ChileSample"];
+            series: components["schemas"]["c18ChileSeries"][];
+            cmf_accounts: components["schemas"]["c18ChileAccount"][];
+            cmf_banks: components["schemas"]["c18ChileBanks"];
+            data_checks: components["schemas"]["c18ChileChecks"];
+            panel: components["schemas"]["c18ChilePanel"];
+            equations: components["schemas"]["c18ChileEquation"][];
+            conventions: components["schemas"]["c18ChileConvention"][];
+            divergences: components["schemas"]["c18ChileDivergence"][];
+            scenario: components["schemas"]["c18ChileScenario"];
+            projection: components["schemas"]["c18ChileProjection"];
+            panel_quantile: components["schemas"]["c18ChilePanelQuantile"][];
+            cross_check: components["schemas"]["c18ChileCrossCheck"][];
+        };
+        /** @description The quarterly panel the equations are fitted on, as committed: a quarter without a value is null, never filled. */
+        c18ChilePanel: {
+            quarters: string[];
+            macro: {
+                stir: (number | null)[];
+                mtir: (number | null)[];
+                ltir: (number | null)[];
+                d_imacec_a: (number | null)[];
+                d_imacec_m: (number | null)[];
+                d_fx_a: (number | null)[];
+                unemployment: (number | null)[];
+                d_unemployment_m: (number | null)[];
+                d_ipv_a: (number | null)[];
+                d_ipv_m: (number | null)[];
+            };
+            system: {
+                commercial: components["schemas"]["c18ChileSystemPortfolio"];
+                consumer: components["schemas"]["c18ChileSystemPortfolio"];
+                housing: components["schemas"]["c18ChileSystemPortfolio"];
+            };
+        };
+        c18ChilePanelQuantile: {
+            /** @enum {string} */
+            portfolio: "commercial" | "consumer" | "housing";
+            /** @constant */
+            method: "two_step";
+            taus: number[];
+            regressors: string[];
+            n_banks: number;
+            n_obs: number;
+            mean_periods: number;
+            n_over_t: number;
+            wide_panel: boolean;
+            converged: boolean;
+            coefficients: components["schemas"]["c18ChileQuantileCoef"][];
+            bootstrap: components["schemas"]["c18ChileBootstrap"];
+            exclusions: {
+                below_size_floor: number;
+                reporting_breaks: components["schemas"]["c18ChileBreak"][];
+            };
+            banks: components["schemas"]["c18ChileBankSeries"][];
+            weights: {
+                bank: string;
+                weight: number;
+            }[];
+            projection: {
+                quarters: string[];
+                crossings: number;
+                label: components["schemas"]["common-text"];
+                quantiles: components["schemas"]["c18ChileQuantilePath"][];
+                median_band: {
+                    base_lower: number[];
+                    base_upper: number[];
+                    stress_lower: number[];
+                    stress_upper: number[];
+                    level: number;
+                    heuristic: boolean;
+                };
+            };
+            baseline_rung: {
+                model_id: string;
+                cumulative_net_provisions_rate: {
+                    ols_base: number;
+                    ols_stress: number;
+                    panel_median_base: number;
+                    panel_median_stress: number;
+                };
+            };
+        };
+        c18ChilePath: {
+            regressor: string;
+            unit: string;
+            rule: components["schemas"]["common-text"];
+            base: number[];
+            stress: number[];
+        };
+        c18ChileProjection: {
+            /** @constant */
+            horizon_quarters: 8;
+            quarters: string[];
+            basis: components["schemas"]["common-text"];
+            portfolios: components["schemas"]["c18ChileProjectionPortfolio"][];
+            total: {
+                base_clp_m: number;
+                stress_clp_m: number;
+                difference_clp_m: number;
+                stress_over_base: number;
+                /** @description Money in CLP millions, not below zero. */
+                loans_start_clp_m: number;
+                base_over_loans: number;
+                stress_over_loans: number;
+            };
+        };
+        c18ChileProjectionPortfolio: {
+            /** @enum {string} */
+            portfolio: "commercial" | "consumer" | "housing";
+            /** @description Money in CLP millions, not below zero. */
+            loans_start_clp_m: number;
+            /** @description Money in CLP millions, not below zero. */
+            provisions_stock_start_clp_m: number;
+            base: components["schemas"]["c18ChileTrajectory"];
+            stress: components["schemas"]["c18ChileTrajectory"];
+            cumulative: components["schemas"]["c18ChileCumulative"];
+        };
+        c18ChileQuantileCoef: {
+            tau: number;
+            values: number[];
+            lower: number[];
+            upper: number[];
+        };
+        c18ChileQuantilePath: {
+            tau: number;
+            base: number[];
+            stress: number[];
+        };
+        c18ChileSample: {
+            /** @description An ISO date. */
+            first_quarter: string;
+            /** @description An ISO date. */
+            last_quarter: string;
+            /** @description An ISO date. */
+            cmf_portfolio_first_quarter: string;
+            /** @description An ISO date. */
+            jump_off_quarter: string;
+            /** @description An ISO date. */
+            ifrs9_quarter: string;
+            /** @description An ISO date. */
+            stock_break_quarter: string;
+            /** @description An ISO date. */
+            unemployment_first_full_quarter: string;
+        };
+        c18ChileScenario: {
+            scenario_id: string;
+            title: components["schemas"]["common-text"];
+            statement: components["schemas"]["common-text"];
+            episode: {
+                /** @description An ISO date. */
+                reference_quarter: string;
+                /** @description An ISO date. */
+                first_quarter: string;
+                quarters: string[];
+                gdp_growth_annual_deviation: number[];
+                gdp_growth_quarterly_deviation: number[];
+                unemployment_deviation: number[];
+                unemployment_series: {
+                    code: string;
+                    title: string;
+                    reason: components["schemas"]["common-text"];
+                };
+            };
+            jump_off: {
+                /** @description An ISO date. */
+                quarter_end: string;
+                last_observed: components["schemas"]["c18ChileLastObserved"][];
+            };
+            quarters: string[];
+            paths: components["schemas"]["c18ChilePath"][];
+        };
+        c18ChileSeries: {
+            role: string;
+            /** @constant */
+            source: "bcch-bde";
+            code: string;
+            /** @enum {string} */
+            frequency: "daily" | "monthly" | "quarterly";
+            unit: string;
+            title: string;
+            /** @description An ISO date. */
+            first_observation: string;
+            /** @description An ISO date. */
+            last_observation: string;
+            n_observations: number;
+            n_missing: number;
+        };
+        c18ChileSignCheck: {
+            wrong_signs: number;
+            offending: string[];
+            /** @enum {string} */
+            light: "green" | "amber" | "red" | "not_evaluated";
+        };
+        c18ChileSystemPortfolio: {
+            loans: (number | null)[];
+            stock: (number | null)[];
+            writeoffs: (number | null)[];
+            expense: (number | null)[];
+            lg: (number | null)[];
+            prov: (number | null)[];
+            wo: (number | null)[];
+        };
+        c18ChileTrajectory: {
+            net_provisions_rate: number[];
+            write_off_rate: number[];
+            loan_growth: number[];
+            loans_clp_m: number[];
+            provisions_stock_clp_m: number[];
+            provisions_expense_clp_m: number[];
+            cumulative_expense_clp_m: number;
+        };
+        c18ChileUnits: {
+            money: string;
+            rate: string;
+            growth: string;
+            ratio: string;
+            dates: string;
+        };
         c18ClassMap: {
             /** @enum {string} */
             banco_andino_class: "commercial" | "consumer" | "mortgage";
@@ -12217,6 +13352,91 @@ export interface components {
                 tolerance: number;
             };
         };
+        /** @description The Clayton row on the survival copula (the losses), information and never capital. */
+        c18ExtClayton: {
+            /** @constant */
+            method: "clayton-copula";
+            /**
+             * @description A diversified or allocated figure is information for the validator and never a capital claim (dossier 05 l.519).
+             * @constant
+             */
+            status: "information-not-capital";
+            label: components["schemas"]["common-text"];
+            /** @constant */
+            computed: "computed";
+            reason: null;
+            /** @description Money in CLP millions, not below zero. */
+            capital_clp_m: number;
+            diversification_factor: number;
+            mc_se_clp_m: number | null;
+            /**
+             * @description One horizon for every marginal: one year (decision Q5).
+             * @constant
+             */
+            horizon_years: 1;
+            /**
+             * @description One confidence level for every marginal: 99.9 percent, as a decimal (decision Q5).
+             * @constant
+             */
+            confidence_level: 0.999;
+            copula: {
+                /** @constant */
+                family: "clayton";
+                /**
+                 * @description The draws are one minus the Clayton uniforms: the dependence sits in the large-loss tail, never in the small-loss one.
+                 * @constant
+                 */
+                survival: true;
+                /** @enum {string} */
+                method: "marshall_olkin";
+                theta: number;
+                /** @description The Kendall tau the parameter matches: the average pairwise tau of the Gaussian row's correlation. */
+                kendall_tau: number;
+                tau_basis: components["schemas"]["common-text"];
+                /** @description The coefficient of the dependence in the large-loss tail of the survival copula, 2^(-1 / theta). */
+                upper_tail_dependence: number;
+                tail_statement: components["schemas"]["common-text"];
+                n_draws: number;
+                seed: number;
+            };
+        };
+        /** @description The joint sample of the four marginals' losses a vine was fitted to: where it comes from and its number of rows. */
+        c18ExtJointSample: {
+            statement: components["schemas"]["common-text"];
+            n_obs: number;
+        };
+        /** @description The vine row: a regular vine fitted to the pseudo-observations of a joint sample of the four marginals, information and never capital. Not computed, with its reason, where no joint sample exists or the engine's `vine` extra is not installed. */
+        c18ExtVine: {
+            /** @constant */
+            method: "vine-copula";
+            /**
+             * @description A diversified or allocated figure is information for the validator and never a capital claim (dossier 05 l.519).
+             * @constant
+             */
+            status: "information-not-capital";
+            label: components["schemas"]["common-text"];
+            /** @enum {string} */
+            computed: "computed" | "not-computed";
+            /** @description Why the row is not computed; null exactly when it is. */
+            reason: components["schemas"]["common-text"] | null;
+            capital_clp_m: number | null;
+            diversification_factor: number | null;
+            mc_se_clp_m: number | null;
+            /**
+             * @description One horizon for every marginal: one year (decision Q5).
+             * @constant
+             */
+            horizon_years: 1;
+            /**
+             * @description One confidence level for every marginal: 99.9 percent, as a decimal (decision Q5).
+             * @constant
+             */
+            confidence_level: 0.999;
+            /** @description The installed pyvinecopulib; null where the extra is not installed. */
+            pyvinecopulib_version: string | null;
+            joint_sample: components["schemas"]["c18ExtJointSample"] | null;
+            structure: components["schemas"]["c18VineStructure"] | null;
+        } & unknown;
         c18Factor: {
             /** @enum {string} */
             id: "real_gdp_growth" | "unemployment_rate" | "cpi_inflation" | "treasury_3m" | "treasury_5y" | "treasury_10y" | "mortgage_rate" | "prime_rate";
@@ -13184,6 +14404,34 @@ export interface components {
             /** @constant */
             dates: "ISO date; quarters as the date of the quarter end";
         };
+        /** @description One pair copula of a tree of the vine. */
+        c18VineEdge: {
+            /** @description The two variables the pair copula links, numbered from 1 in the order of the marginals. */
+            conditioned: number[];
+            /** @description The variables the pair is conditioned on; empty in the first tree. */
+            conditioning: number[];
+            /** @description The pair-copula family the engine selected (smallest AIC). */
+            family: string;
+            rotation: number;
+            parameters: number[];
+            /** @description Kendall's tau of the pair copula. */
+            tau: number;
+        };
+        /** @description The structure of the fitted vine: the trees, and per edge the pair, the family, the rotation and the parameters. */
+        c18VineStructure: {
+            dim: number;
+            /** @enum {string} */
+            structure: "selected" | "d_vine" | "c_vine" | "given";
+            /** @description The variable order of the vine matrix. */
+            order: number[];
+            trunc_lvl: number;
+            n_obs: number;
+            loglik: number;
+            aic: number;
+            n_params: number;
+            /** @description The trees of the vine, each with its pair copulas. */
+            trees: components["schemas"]["c18VineEdge"][][];
+        };
         c18YearLoss: {
             /** @description Year of the three-year planning horizon (T+1 to T+3, RAN 21-13 section II.5.3). */
             year: number;
@@ -13208,6 +14456,17 @@ export interface components {
             /** @constant */
             case_id: "C20";
             fit: components["schemas"]["c20Fit"];
+        };
+        /**
+         * C20 corrections variant
+         * @description Catalog row c20-outputs-corrections 1.0.0: the error rates of the Beta-Binomial coverage test and of the permutation-reference shift light against the rules they correct (outputs.kind corrections).
+         */
+        "c20-variant-corrections": components["schemas"]["common-variant-envelope"] & {
+            /** @constant */
+            case_id: "C20";
+            outputs: components["schemas"]["c20CorrOutputs"];
+        } & {
+            tests?: unknown;
         };
         /**
          * C20 leakage variant
@@ -13278,6 +14537,127 @@ export interface components {
         c20Ale: {
             edges: number[];
             effect: number[];
+        };
+        /** @description One cell of the coverage design. */
+        c20CorrCoverageCell: {
+            /** @description Calibration scores. */
+            n: number;
+            /** @description Test rows. */
+            m: number;
+            /** @description The shape of the test scores U ** (1 / b): 1 is exchangeability. */
+            b: number;
+            ratio: number;
+            /** @description Rank of the conformal quantile, ceil((n + 1)(1 - alpha)). */
+            k: number;
+            reps: number;
+            /** @description A share or an observed rate in [0, 1]. */
+            mean_coverage: number;
+            /** @description Replications whose engine p-values differ from the exact tables by more than 1e-9. */
+            engine_mismatches: number;
+            /** @description The largest threshold of the binomial p-value whose exact size stays at the level, -1 when none does. */
+            oracle_threshold: number;
+            rates: {
+                bb: components["schemas"]["c20CorrRate"];
+                bin: components["schemas"]["c20CorrRate"];
+                bb_eqtail: components["schemas"]["c20CorrRate"];
+                z_inflated: components["schemas"]["c20CorrRate"];
+                bb_n_half: components["schemas"]["c20CorrRate"];
+                bb_n_double: components["schemas"]["c20CorrRate"];
+                bin_oracle: components["schemas"]["c20CorrRate"];
+            };
+            /** @description The exact size of each rule under exchangeability (null where b is above 1). */
+            exact: {
+                /** @description A share or an observed rate in [0, 1]. */
+                bb: number;
+                /** @description A share or an observed rate in [0, 1]. */
+                bin: number;
+                /** @description A share or an observed rate in [0, 1]. */
+                bb_eqtail: number;
+                /** @description A share or an observed rate in [0, 1]. */
+                z_inflated: number;
+                /** @description A share or an observed rate in [0, 1]. */
+                bb_n_half: number;
+                /** @description A share or an observed rate in [0, 1]. */
+                bb_n_double: number;
+                /** @description A share or an observed rate in [0, 1]. */
+                bin_oracle: number;
+            } | null;
+            /** @description The normal approximation of the size of the binomial rule (null where b is above 1). */
+            normal_approx_binomial: number | null;
+        };
+        /** @description The design of the coverage experiment. */
+        c20CorrCoverageDesign: {
+            seed: number;
+            /** @description A share or an observed rate in [0, 1]. */
+            level: number;
+            /** @description A share or an observed rate in [0, 1]. */
+            conformal_alpha: number;
+            replications: number;
+            calibration_sizes: number[];
+            size_ratios: number[];
+            power_pairs: number[][];
+            shapes: number[];
+            rules: ("bb" | "bin" | "bb_eqtail" | "z_inflated" | "bb_n_half" | "bb_n_double" | "bin_oracle")[];
+        };
+        /** @description C20 corrections outputs (outputs.kind corrections): the size and the power of the Beta-Binomial coverage test and of the permutation-reference shift light against the rules they correct, on simulated replications. */
+        c20CorrOutputs: {
+            /** @constant */
+            kind: "corrections";
+            statement: components["schemas"]["common-text"];
+            coverage: {
+                design: components["schemas"]["c20CorrCoverageDesign"];
+                cells: components["schemas"]["c20CorrCoverageCell"][];
+            };
+            shift: {
+                design: components["schemas"]["c20CorrShiftDesign"];
+                cells: components["schemas"]["c20CorrShiftCell"][];
+            };
+        };
+        /** @description A rejection rate with its Monte Carlo standard error sqrt(r (1 - r) / R) over R replications. */
+        c20CorrRate: {
+            /** @description A share or an observed rate in [0, 1]. */
+            rate: number;
+            se: number;
+            reps: number;
+        };
+        /** @description One cell of the shift design: the area-under-the-curve drop of the worst subsample and the rejection rate of each rule. */
+        c20CorrShiftCell: {
+            n_eval: number;
+            n_dev: number;
+            shift: number;
+            /** @description Replications that gave a result. */
+            n: number;
+            skipped: number;
+            undefined_draws: number;
+            mean_drop: number;
+            sd_drop: number;
+            q95_drop: number;
+            mean_null_mean: number;
+            rules: {
+                "fixed_0.05": components["schemas"]["c20CorrRate"];
+                "fixed_0.10": components["schemas"]["c20CorrRate"];
+                z_rule: components["schemas"]["c20CorrRate"];
+                perm_19: components["schemas"]["c20CorrRate"];
+                perm_39: components["schemas"]["c20CorrRate"];
+                perm_99: components["schemas"]["c20CorrRate"];
+                perm_199: components["schemas"]["c20CorrRate"];
+            };
+        };
+        /** @description The design of the shift experiment. */
+        c20CorrShiftDesign: {
+            seed: number;
+            /** @description A share or an observed rate in [0, 1]. */
+            level: number;
+            replications: number;
+            evaluation_size: number;
+            development_size_ratio: number;
+            /** @description A share or an observed rate in [0, 1]. */
+            worst_share: number;
+            permutation_draws: number;
+            draw_grid: number[];
+            fixed_cuts: number[];
+            shifts: number[];
+            rules: ("fixed_0.05" | "fixed_0.10" | "z_rule" | "perm_19" | "perm_39" | "perm_99" | "perm_199")[];
         };
         c20Drift: {
             psi_max: number;
@@ -13682,6 +15062,17 @@ export interface components {
             /** @constant */
             case_id: "C21";
             fit: components["schemas"]["c21Fit"];
+        };
+        /**
+         * C21 situation-cut variant
+         * @description Catalog row c21-outputs-situation 1.0.0: the error rates of the situation-testing light at each cut point against a binomial count rule and a Bonferroni rule (outputs.kind situation-cut).
+         */
+        "c21-variant-situation-cut": components["schemas"]["common-variant-envelope"] & {
+            /** @constant */
+            case_id: "C21";
+            outputs: components["schemas"]["c21SitOutputs"];
+        } & {
+            tests?: unknown;
         };
         /**
          * C21 year-pair variant
@@ -14185,6 +15576,64 @@ export interface components {
             /** @constant */
             unit: "percentage points of rate_spread";
         };
+        /** @description One cell of the design: the share of significant complainants and the rejection rate of each rule. */
+        c21SitCell: {
+            /** @description Applicants of each dataset. */
+            n: number;
+            /** @description The log-odds by which the protected group's approval cut-off is lower; 0 is the null. */
+            gap: number;
+            reps: number;
+            mean_complainants: number;
+            /** @description A share or an observed rate in [0, 1]. */
+            mean_share: number;
+            sd_share: number;
+            /** @description A share or an observed rate in [0, 1]. */
+            q95_share: number;
+            /** @description A share or an observed rate in [0, 1]. */
+            min_share: number;
+            design_effect: number;
+            /** @description A share or an observed rate in [0, 1]. */
+            mean_share_cases: number;
+            rules: {
+                "cut_0.05": components["schemas"]["c21SitRate"];
+                "cut_0.075": components["schemas"]["c21SitRate"];
+                "cut_0.1": components["schemas"]["c21SitRate"];
+                "cut_0.15": components["schemas"]["c21SitRate"];
+                "cut_0.2": components["schemas"]["c21SitRate"];
+                "cut_0.25": components["schemas"]["c21SitRate"];
+                "cut_0.3": components["schemas"]["c21SitRate"];
+                count_binomial: components["schemas"]["c21SitRate"];
+                bonferroni_any: components["schemas"]["c21SitRate"];
+            };
+        };
+        /** @description The design of the experiment. */
+        c21SitDesign: {
+            seed: number;
+            /** @description A share or an observed rate in [0, 1]. */
+            level: number;
+            neighbours: number;
+            applicants: number[];
+            gaps: number[];
+            replications_no_gap: number;
+            replications_gap: number;
+            cuts: number[];
+            rules: ("cut_0.05" | "cut_0.075" | "cut_0.1" | "cut_0.15" | "cut_0.2" | "cut_0.25" | "cut_0.3" | "count_binomial" | "bonferroni_any")[];
+        };
+        /** @description C21 situation-cut outputs (outputs.kind situation-cut): the size and the power of the situation-testing light at each cut point and of two other rules, on simulated datasets of a threshold bias. */
+        c21SitOutputs: {
+            /** @constant */
+            kind: "situation-cut";
+            statement: components["schemas"]["common-text"];
+            design: components["schemas"]["c21SitDesign"];
+            cells: components["schemas"]["c21SitCell"][];
+        };
+        /** @description A rejection rate with its Monte Carlo standard error sqrt(r (1 - r) / R) over R replications. */
+        c21SitRate: {
+            /** @description A share or an observed rate in [0, 1]. */
+            rate: number;
+            se: number;
+            reps: number;
+        };
         /** @description Situation testing, ceteris paribus comparator only (algorithm of the addendum H5). */
         c21Situation: {
             /** @constant */
@@ -14235,7 +15684,7 @@ export interface components {
         };
         /**
          * C22 validator variant
-         * @description Catalog row c22-variant 4.0.0: one validation harness run (outputs.kind validator). The test ids, the families (variants) and the panels are closed enums; the simulations of the engine's named studies carry a study block, every other simulation a null one.
+         * @description Catalog row c22-variant 5.0.0: one validation harness run (outputs.kind validator). The test ids, the families (variants) and the panels are closed enums; the simulations of the engine's named studies carry a study block, every other simulation a null one.
          */
         "c22-variant": components["schemas"]["common-variant-envelope"] & {
             /** @constant */
@@ -14359,6 +15808,20 @@ export interface components {
             wilson_low: number;
             wilson_high: number;
         };
+        /** @description The null streams a rule's constant critical value is calibrated on (E10): the largest growing-window Kupiec statistic of each null stream, the critical value that gives a size of `size` over the horizon. */
+        c22SeqCalibration: {
+            generator: string;
+            n_null: number;
+            size: number;
+            first_look: number;
+            /** @description The days the growing-window test is read: the horizon minus the first look plus one. */
+            looks: number;
+            horizon: number;
+            seed: number;
+            critical_values: {
+                kupiec_cumulative: number;
+            };
+        };
         /** @description How a monitor reads a scenario: the share of series ever rejected, rejected by the early step (day 250, year 3), and the median first-rejection step (null when more than half never reject) and the median among the rejected series. */
         c22SeqDetection: {
             ever: number;
@@ -14381,6 +15844,10 @@ export interface components {
             traffic_light: components["schemas"]["c22SeqDetection"];
             independence_trailing: components["schemas"]["c22SeqDetection"];
             kupiec_one_shot_power: number;
+            e_wwz: components["schemas"]["c22SeqDetection"];
+            e_sprt3: components["schemas"]["c22SeqDetection"];
+            kupiec_sidak: components["schemas"]["c22SeqDetection"];
+            kupiec_calibrated: components["schemas"]["c22SeqDetection"];
         };
         c22SeqHits: {
             alpha: number;
@@ -14391,6 +15858,7 @@ export interface components {
             generator: string;
             /** @description The smallest count of exceptions in the window that is outside the green zone. */
             traffic_light_exceptions: number;
+            calibration: components["schemas"]["c22SeqCalibration"];
             scenarios: components["schemas"]["c22SeqHitScenario"][];
         };
         c22SeqHypothesis: {
@@ -14600,7 +16068,7 @@ export interface components {
         };
         /**
          * Case manifest
-         * @description Catalog row case-manifest 2.2.0: one case (data/derived/manifests/<case>.json): its question, sources, artifacts, the contract-1 reports, the unit gate's verdict (contract.units, optional) and what the case reads of other cases (depends_on).
+         * @description Catalog row case-manifest 3.0.0: one case (data/derived/manifests/<case>.json): its question, sources, artifacts, the contract-1 reports, the unit gate's verdict (contract.units, required) and what the case reads of other cases (depends_on).
          */
         "common-case-manifest": {
             /** @constant */
@@ -14621,10 +16089,10 @@ export interface components {
             };
             default_variant: string;
             artifacts: components["schemas"]["common-artifact-entry"][];
-            /** @description The contract-1 report of each source the case read, keyed by source id; the key units is the unit gate's verdict. */
+            /** @description The contract-1 report of each source the case read, keyed by source id; the required key units is the unit gate's verdict. */
             contract: {
-                /** @description The unit gate's verdict (CONTRACT 3, units-gate): the pairs of the written artifacts, and apart the verdicts of the windows whose target is withheld from publication and of the bake-only hooks, never a range, a minimum or a maximum of a series. Optional: a manifest baked before the gate has none. */
-                units?: {
+                /** @description The unit gate's verdict (CONTRACT 3, units-gate): the pairs of the written artifacts, and apart the verdicts of the windows whose target is withheld from publication and of the bake-only hooks, never a range, a minimum or a maximum of a series. Required since 3.0.0: every case is baked through the gate, and a manifest without the block (baked before it) is re-baked, never accepted. */
+                units: {
                     /** @description The artifacts with at least one pair judged by the unit gate (an artifact no pair matches is written, not checked). */
                     files_checked: number;
                     /** @description Every artifact the bake wrote through the gate's door, judged or not: a case judged through its hooks states files_checked 0 beside the files it wrote. */
@@ -15139,6 +16607,12 @@ export interface components {
                     register: "open" | "action_plan_agreed" | "in_progress" | "submitted_for_closure" | "validated_closed" | "overdue" | "risk_accepted";
                 }[];
             };
+            /** @description The policy on amber test rows: a red row opens a finding, an amber row is a watch item and opens none. Optional (governance-findings 1.1.0). */
+            watch_rows?: {
+                /** @constant */
+                label: "convention";
+                text: components["schemas"]["common-text"];
+            };
         };
         /** @description The counts by case, severity and status. */
         fndCounts: {
@@ -15270,7 +16744,7 @@ export interface components {
         };
         /**
          * Governance findings register
-         * @description Catalog row governance-findings 1.0.0: the findings register across cases (data/derived/governance/findings.json): one row per case_id/variant_id/id with the product severity and its ECB F equivalent, the mapped B.7 status, the evidence, the anchor, the owner role, the raised and due dates, the ageing, the overdue flag, the remediation and the risk acceptance, with the counts.
+         * @description Catalog row governance-findings 1.1.0: the findings register across cases (data/derived/governance/findings.json): one row per case_id/variant_id/id with the product severity and its ECB F equivalent, the mapped B.7 status, the evidence, the anchor, the owner role, the raised and due dates, the ageing, the overdue flag, the remediation and the risk acceptance, with the counts.
          */
         "governance-governance-findings": {
             /** @constant */
@@ -15760,7 +17234,7 @@ export interface components {
         };
         /**
          * Regulatory calculators
-         * @description The official worked examples (the five CRE99 SA-CCR netting sets from their trades, the RBC20.13 output floor) and the invariant cases (BA-CVA, the FRTB SBM aggregation with its cross-bucket fallback, the liquidity-horizon cascade) of the regulatory calculators run through the engine, the output-floor phase-in, the parameter tables and a CRE20 lookup grid, each with its paragraph and in-force date. The live ports of the regulation page are held to this document at 1e-9 relative.
+         * @description The official worked examples (the five CRE99 SA-CCR netting sets from their trades, the RBC20.13 output floor, the Basel FAQ of the default risk charge under MAR22.15 and MAR22.16) and the invariant cases (BA-CVA, the FRTB SBM aggregation with its cross-bucket fallback, the liquidity-horizon cascade, and the derived cases of the standardised approach to CVA risk, the default risk charge and the residual risk add-on) of the regulatory calculators run through the engine, the output-floor phase-in, the parameter tables and a CRE20 lookup grid, each with its paragraph and in-force date. The live ports of the regulation page are held to this document at 1e-9 relative.
          */
         "regulatory-calculators": {
             /** @constant */
@@ -15788,7 +17262,7 @@ export interface components {
         regulatoryEntry: {
             id: string;
             /** @enum {string} */
-            calculator: "standardised-credit-risk-weights" | "output-floor" | "sa-ccr" | "ba-cva" | "frtb-sbm" | "frtb-liquidity-cascade";
+            calculator: "standardised-credit-risk-weights" | "output-floor" | "sa-ccr" | "ba-cva" | "frtb-sbm" | "frtb-liquidity-cascade" | "sa-cva" | "drc" | "rrao";
             title: components["schemas"]["common-text"];
             /** @enum {string} */
             kind: "official-example" | "invariant";
@@ -15842,13 +17316,13 @@ export interface components {
             value: number;
             unit: string;
         };
-        /** @description A parameter table the live ports display (CRE52.72 Table 2, MAR50.16 Table 1, MAR33.4 Table 1, MAR33.12 Table 2), with its paragraph and the in-force date of the chapter. */
+        /** @description A parameter table the live ports read and display (CRE52.72 Table 2, MAR50.16 Table 1, MAR33.4 Table 1, MAR33.12 Table 2, the SA-CVA interest rate delta Tables 3 and 4 of MAR50.56, the DRC tables of MAR22.12, MAR22.15, MAR22.19 and MAR22.24 and the RRAO weights of MAR23.8), with its paragraph and the in-force date of the chapter. */
         regulatoryParameterTable: {
             /** @enum {string} */
-            id: "cre52-72-table-2" | "mar50-16-table-1" | "mar33-12-table-2" | "mar33-4-table-1";
+            id: "cre52-72-table-2" | "mar50-16-table-1" | "mar33-12-table-2" | "mar33-4-table-1" | "mar50-56-table-3" | "mar50-56-table-4" | "mar22-12-lgd" | "mar22-15-maturity-weight" | "mar22-19-seniority" | "mar22-24-table-2" | "mar23-8-risk-weights";
             title: components["schemas"]["common-text"];
             /** @enum {string} */
-            calculator: "standardised-credit-risk-weights" | "output-floor" | "sa-ccr" | "ba-cva" | "frtb-sbm" | "frtb-liquidity-cascade";
+            calculator: "standardised-credit-risk-weights" | "output-floor" | "sa-ccr" | "ba-cva" | "frtb-sbm" | "frtb-liquidity-cascade" | "sa-cva" | "drc" | "rrao";
             table: string;
             paragraph: string;
             in_force_date: string;
@@ -16349,7 +17823,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["c01-models"] | components["schemas"]["c01-variant"] | components["schemas"]["c02-models"] | components["schemas"]["c02-variant-horizon"] | components["schemas"]["c03-models"] | components["schemas"]["c03-variant-vintage-cohort"] | components["schemas"]["c04-models"] | components["schemas"]["c04-variant-agency"] | components["schemas"]["c04-variant-generator"] | components["schemas"]["c04-variant-published"] | components["schemas"]["c05-models-ldp"] | components["schemas"]["c05-models-sp"] | components["schemas"]["c05-variant-ldp"] | components["schemas"]["c05-variant-sp"] | components["schemas"]["c06-models"] | components["schemas"]["c06-variant-reporting-date"] | components["schemas"]["c07-models"] | components["schemas"]["c07-variant-three-regime"] | components["schemas"]["c08-models"] | components["schemas"]["c08-variant-default-cohort"] | components["schemas"]["c09-models"] | components["schemas"]["c09-variant-acceleration-level"] | components["schemas"]["c10-models"] | components["schemas"]["c10-variant-correlation-grid"] | components["schemas"]["c10-variant-loan-type"] | components["schemas"]["c11-models"] | components["schemas"]["c11-variant-window"] | components["schemas"]["c12-models"] | components["schemas"]["c12-variant-swap-exposure"] | components["schemas"]["c13-models"] | components["schemas"]["c13-variant-deficiency"] | components["schemas"]["c14-models"] | components["schemas"]["c14-variant-valuation-date"] | components["schemas"]["c15-models"] | components["schemas"]["c15-variant-annex1-variant"] | components["schemas"]["c16-models"] | components["schemas"]["c16-variant-reverse"] | components["schemas"]["c16-variant-scenario"] | components["schemas"]["c17-models"] | components["schemas"]["c17-variant-tail-index"] | components["schemas"]["c18-models"] | components["schemas"]["c18-variant-aggregation"] | components["schemas"]["c18-variant-reverse"] | components["schemas"]["c18-variant-scenario"] | components["schemas"]["c20-models"] | components["schemas"]["c20-variant-leakage"] | components["schemas"]["c20-variant-perturbation"] | components["schemas"]["c20-variant-seeds"] | components["schemas"]["c20-variant-shift"] | components["schemas"]["c20-variant-shock"] | components["schemas"]["c21-models"] | components["schemas"]["c21-variant-year-pair"] | components["schemas"]["c22-models"] | components["schemas"]["c22-variant"];
+                    "application/json": components["schemas"]["c01-models"] | components["schemas"]["c01-variant"] | components["schemas"]["c02-models"] | components["schemas"]["c02-variant-horizon"] | components["schemas"]["c03-models"] | components["schemas"]["c03-variant-vintage-cohort"] | components["schemas"]["c04-models"] | components["schemas"]["c04-variant-agency"] | components["schemas"]["c04-variant-generator"] | components["schemas"]["c04-variant-published"] | components["schemas"]["c05-models-ldp"] | components["schemas"]["c05-models-sp"] | components["schemas"]["c05-variant-ldp"] | components["schemas"]["c05-variant-sp"] | components["schemas"]["c06-models"] | components["schemas"]["c06-variant-reporting-date"] | components["schemas"]["c07-models"] | components["schemas"]["c07-variant-three-regime"] | components["schemas"]["c08-models"] | components["schemas"]["c08-variant-default-cohort"] | components["schemas"]["c09-models"] | components["schemas"]["c09-variant-acceleration-level"] | components["schemas"]["c10-models"] | components["schemas"]["c10-variant-correlation-grid"] | components["schemas"]["c10-variant-loan-type"] | components["schemas"]["c11-models"] | components["schemas"]["c11-variant-window"] | components["schemas"]["c12-models"] | components["schemas"]["c12-variant-swap-exposure"] | components["schemas"]["c13-models"] | components["schemas"]["c13-variant-deficiency"] | components["schemas"]["c14-models"] | components["schemas"]["c14-variant-planted-histories"] | components["schemas"]["c14-variant-valuation-date"] | components["schemas"]["c15-models"] | components["schemas"]["c15-variant-annex1-variant"] | components["schemas"]["c16-models"] | components["schemas"]["c16-variant-reverse"] | components["schemas"]["c16-variant-scenario"] | components["schemas"]["c17-models"] | components["schemas"]["c17-variant-tail-index"] | components["schemas"]["c18-models"] | components["schemas"]["c18-variant-aggregation"] | components["schemas"]["c18-variant-chile"] | components["schemas"]["c18-variant-reverse"] | components["schemas"]["c18-variant-scenario"] | components["schemas"]["c20-models"] | components["schemas"]["c20-variant-corrections"] | components["schemas"]["c20-variant-leakage"] | components["schemas"]["c20-variant-perturbation"] | components["schemas"]["c20-variant-seeds"] | components["schemas"]["c20-variant-shift"] | components["schemas"]["c20-variant-shock"] | components["schemas"]["c21-models"] | components["schemas"]["c21-variant-situation-cut"] | components["schemas"]["c21-variant-year-pair"] | components["schemas"]["c22-models"] | components["schemas"]["c22-variant"];
                 };
             };
             404: components["responses"]["NotFound"];

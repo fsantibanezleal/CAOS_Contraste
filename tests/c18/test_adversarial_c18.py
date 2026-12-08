@@ -235,7 +235,7 @@ def test_adversarial_an_edited_results_block_is_found() -> None:
     text = (ROOT / "docs" / "cases" / "C18.md").read_text(encoding="utf-8")
     got = text.split(page.BEGIN, 1)[1].split(page.END, 1)[0].strip("\n")
     variants = {v: json.loads((C18 / f"{v}.json").read_text(encoding="utf-8")) for v in ("baseline", "eba-2025-adverse", FED_V, "ngfs-delayed-transition",
-                                                                                         "t-copula-baseline", "reverse-stress")}
+                                                                                         "t-copula-baseline", "reverse-stress", "chile-satellites")}
     want = page.results_block(variants, models()).strip("\n")
     assert got == want
     first = next(tok for tok in want.split() if tok.replace(",", "").isdigit())

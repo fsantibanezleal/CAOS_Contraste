@@ -26,7 +26,7 @@ describe('C18: the variants card hides nothing', () => {
       const out = card(lang, reverse);
       const stack = out.indexOf('<div class="ct-stack"');
       const table = out.indexOf('</table>');
-      const words = lang === 'en' ? 'For the reverse stress the CET1 column' : 'En la tensión inversa la columna CET1';
+      const words = lang === 'en' ? 'For the reverse stress the CET1 column' : 'En el estrés inverso la columna CET1';
       const note = out.indexOf(words);
       expect(stack, lang).toBeGreaterThan(-1);
       expect(table, lang).toBeGreaterThan(stack);
@@ -40,7 +40,7 @@ describe('C18: the variants card hides nothing', () => {
   it('a card without the reverse variant has no note and its stack ends with its tables', () => {
     for (const lang of ['en', 'es'] as const) {
       const out = card(lang, null);
-      expect(out, lang).not.toContain(lang === 'en' ? 'For the reverse stress the CET1 column' : 'En la tensión inversa la columna CET1');
+      expect(out, lang).not.toContain(lang === 'en' ? 'For the reverse stress the CET1 column' : 'En el estrés inverso la columna CET1');
       expect(out, lang).toContain('data-table="variants-c18"');
       expect(out, lang).toMatch(/<\/table><\/div><\/div><\/div><p class="caos-plot-note">/);
     }

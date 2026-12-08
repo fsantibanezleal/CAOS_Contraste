@@ -5,9 +5,9 @@
     "sha256": "edcce7f1f7ba474096bc66c30f49f52053166a0d9a253143e3a9789b07e93f48"
   },
   "case-manifest": {
-    "version": "2.3.0",
+    "version": "3.0.0",
     "schema": "docs/contracts/schemas/common/case-manifest.schema.json",
-    "sha256": "55d9c317df4b9ac65dc7c8ffb8384d27fd2477de515a4db26736aa626631ef94"
+    "sha256": "851a1e25c6493c689dc23a312674e7637df209ad6aa7503001e1e21e8414c2f3"
   },
   "variant-envelope": {
     "version": "1.0.0",
@@ -25,9 +25,9 @@
     "sha256": "9d858573b6c0e44c8d76f17a3be5605bea6a1c44819a3f2d9c69d48b5f78f71c"
   },
   "c01-variant": {
-    "version": "4.0.0",
+    "version": "5.1.0",
     "schema": "docs/contracts/schemas/c01/variant.schema.json",
-    "sha256": "498e279bc2468e793e294077388b2bc7ab2dd861b08151e0a6d403eb449b14c7"
+    "sha256": "8d96c6319003bc312f0ea6b2a62f37c88094d51030b7c4ed36631b47924f9c9b"
   },
   "c01-models": {
     "version": "1.0.0",
@@ -35,14 +35,14 @@
     "sha256": "539649465c24766c73d5ae09355be4ff13b69128bcfb366f49e36a47b5d14607"
   },
   "c04-agency": {
-    "version": "2.0.0",
+    "version": "2.1.0",
     "schema": "docs/contracts/schemas/c04/variant-agency.schema.json",
-    "sha256": "05681a6c1fdaa09a4936cbe64d8a62ec253233258a92d34143aaf055943628c5"
+    "sha256": "067112390c756f0a11b16030ce4ae5db8890d1c241b073c6bbd2f2044b227aaf"
   },
   "c04-family": {
-    "version": "2.0.0",
+    "version": "2.1.0",
     "schema": "docs/contracts/schemas/c04/variant-generator.schema.json",
-    "sha256": "0cf9bf9082c28143c1a89e75715e3e8a6aa774f9e46bfee40a139ca6dc9523d8"
+    "sha256": "c0209a4181511ae6c6f4d399de59623847178c922d4b537c51f8d4592a59d5b7"
   },
   "c04-published": {
     "version": "1.0.0",
@@ -75,9 +75,9 @@
     "sha256": "6fa37bbe589a031456581bd0335aabb9d8cd7c68315603447d472f13b853acc1"
   },
   "c22-variant": {
-    "version": "4.0.0",
+    "version": "5.0.0",
     "schema": "docs/contracts/schemas/c22/variant.schema.json",
-    "sha256": "7f1e92d82ce27110ad8d6720d4255758d6637e37f7d00e59c402383855259e33"
+    "sha256": "20b03eaaf28f6a353f6eb579878c157745930002d4f23ef855618894617ad006"
   },
   "c22-models": {
     "version": "2.0.0",
@@ -110,9 +110,9 @@
     "sha256": "39a0664d7d0414f9fa2ecb1fe578d2ca1c79b8d4a4efc6c7ffae0ba2b48c84f1"
   },
   "api": {
-    "version": "43.1.1",
+    "version": "50.0.0",
     "schema": "docs/contracts/api.openapi.json",
-    "sha256": "b23d2dbbb874a1018418fd927c45a52bfd83bd9b35cf33e9df8abb0bf7db4af5"
+    "sha256": "924590e5005128edc2540a0a92cd2d394408461e1b401b0bf01fe96d4edbc5d8"
   },
   "readiness": {
     "version": "1.0.1",
@@ -125,9 +125,9 @@
     "sha256": "539649465c24766c73d5ae09355be4ff13b69128bcfb366f49e36a47b5d14607"
   },
   "c06-outputs": {
-    "version": "3.1.0",
+    "version": "3.3.1",
     "schema": "docs/contracts/schemas/c06/variant-reporting-date.schema.json",
-    "sha256": "2172bd759e05fddeeac3ea730df9a74c6a8bc6e83810f605033975c247f3341e"
+    "sha256": "dbc6ca598cf18b3e2f3913c6952a02c12f76633ea2feb9a8cf3a59a21b459a59"
   },
   "c06-models": {
     "version": "3.0.0",
@@ -180,14 +180,19 @@
     "sha256": "c7ae40cf9da48e6519befdab80a2127d745b1b1c9918b9b2980e271c7e6f7115"
   },
   "engine-lgd-ead-api": {
-    "version": "1.1.0",
+    "version": "1.2.0",
     "schema": "docs/contracts/engine/lgd-ead-api.md",
-    "sha256": "1f5b143e2651a1a2fec6cab2512629beea8f1c8e64ba91005d227cae3d5627ea"
+    "sha256": "c9b392a4a92e0541e768ceef712e2d95a5c516d0a80c49f8ca54bce36126b583"
   },
   "c14-outputs": {
     "version": "2.0.0",
     "schema": "docs/contracts/schemas/c14/variant-valuation-date.schema.json",
     "sha256": "fa31e3615da9ecf16ddcae79a8d11311a583c6d201ce2cfcb0c5a3d4f562e59f"
+  },
+  "c14-outputs-planted": {
+    "version": "1.0.0",
+    "schema": "docs/contracts/schemas/c14/variant-planted-histories.schema.json",
+    "sha256": "2c609d2731f009f150528d2501d46a2ae06979606964716387c210a63990e518"
   },
   "c14-models": {
     "version": "2.0.0",
@@ -225,9 +230,9 @@
     "sha256": "bb6a0779ed5c916afbeab664ec26c71fea4040a6b043bac4eec78a00fe9aff22"
   },
   "c10-outputs": {
-    "version": "2.1.1",
+    "version": "3.0.0",
     "schema": "docs/contracts/schemas/c10/variant-loan-type.schema.json",
-    "sha256": "a155cf68da98e38b02d4b9ef97060b45cb7acaa459f2b17980290c95c5b0def0"
+    "sha256": "770eb654ea06e59fb6bcd295bfc9bd53703bc2360623095ee721b96a9c19b186"
   },
   "c10-outputs-grid": {
     "version": "2.0.0",
@@ -240,14 +245,29 @@
     "sha256": "7de826b758ceb6317f4fe8baf144012ba2bb7aeb4fe12750b0a6e6bd0cbcbf04"
   },
   "engine-portfolio-api": {
-    "version": "1.1.0",
+    "version": "1.2.0",
     "schema": "docs/contracts/engine/portfolio-api.md",
-    "sha256": "0976ac1fc0eab98e09a62c93bfe3ade507a40df010e8a4d2b64d50ca6788e03f"
+    "sha256": "b6aaa3690118d1d9fb4921adb265e76dc85ffab1f75526b1a698adbab59207a8"
+  },
+  "engine-pd-validation-api": {
+    "version": "1.0.1",
+    "schema": "docs/contracts/engine/pd-validation-api.md",
+    "sha256": "c1b616abfdb4ed85c01d2d3c0d85e0baab7b0792b8ab2760a8322bf05e7deee5"
+  },
+  "engine-transitions-api": {
+    "version": "1.0.1",
+    "schema": "docs/contracts/engine/transitions-api.md",
+    "sha256": "aa99ce4540850a50e91d4945ed75b7185b3c617aa8df39c12aaeaf6538eed5fa"
+  },
+  "engine-harness-api": {
+    "version": "1.0.0",
+    "schema": "docs/contracts/engine/harness-api.md",
+    "sha256": "5dd7a24bfe2e4b89c16aa467e91afa686efc1574672b93e1b74551b16ac28d63"
   },
   "c11-outputs": {
-    "version": "3.0.0",
+    "version": "5.0.0",
     "schema": "docs/contracts/schemas/c11/variant-window.schema.json",
-    "sha256": "bda897c763daee085dda9f25444fed8fd2316d401f14c6ca35591212ccf8c3f8"
+    "sha256": "315f23b1f3690ff5fbe89ed71dd994d96ce660d6f3a58c1e2a01cb9aa2444379"
   },
   "c11-models": {
     "version": "1.0.0",
@@ -260,9 +280,9 @@
     "sha256": "cf7cf042f75c14a0b930cc23e5f50c3cfa5e472fe9d1c483cb3426a7adc79769"
   },
   "c13-models": {
-    "version": "1.0.0",
+    "version": "2.0.0",
     "schema": "docs/contracts/schemas/c13/models.schema.json",
-    "sha256": "8eb4188dfc8d7f2fadd5f98e8b249c37bba0931ffa9b787b90888628dfbce5e8"
+    "sha256": "147a324eb9d7ed64ff47ed6fef6e3af9a297240aadd85aecc2775b8dcdc19c92"
   },
   "engine-market-api": {
     "version": "1.1.2",
@@ -275,9 +295,9 @@
     "sha256": "fde0b45911836ca9297ce1711082076f9aaade5fc0d338cc030ffa46b6e74b4d"
   },
   "c16-outputs-reverse": {
-    "version": "1.0.1",
+    "version": "2.0.0",
     "schema": "docs/contracts/schemas/c16/variant-reverse.schema.json",
-    "sha256": "c742ef05e5a03e63ce3ff26819b123a092f805d10d2188a329d58bde638d42e5"
+    "sha256": "78a072292dba1c23fa4e925891581b207c8e17c2fd3703b1c18fc80576d9915d"
   },
   "c16-models": {
     "version": "1.0.0",
@@ -324,6 +344,11 @@
     "schema": "docs/contracts/schemas/c20/variant-leakage.schema.json",
     "sha256": "38c0c76dff6d43ddd65912208315d74c9df08562c83bb2359ff71a36e5d377ca"
   },
+  "c20-outputs-corrections": {
+    "version": "1.0.0",
+    "schema": "docs/contracts/schemas/c20/variant-corrections.schema.json",
+    "sha256": "fb1cc8553d51a9cc96fd797b79c655399b2517beef7680727ce759e843dacf3c"
+  },
   "c20-models": {
     "version": "1.0.0",
     "schema": "docs/contracts/schemas/c20/models.schema.json",
@@ -333,6 +358,11 @@
     "version": "3.0.0",
     "schema": "docs/contracts/schemas/c21/variant-year-pair.schema.json",
     "sha256": "195981203642e16544340b7e9591287566a22d87eeb80416423df1310453b9d7"
+  },
+  "c21-outputs-situation": {
+    "version": "1.0.0",
+    "schema": "docs/contracts/schemas/c21/variant-situation-cut.schema.json",
+    "sha256": "4303214162f94a7dd0c60c00e24f9a2ce39bbb1a6553153386ef6c0eb582b7f7"
   },
   "c21-models": {
     "version": "3.0.0",
@@ -350,19 +380,24 @@
     "sha256": "e62c96000619c75dc5d1611ec0e9deec7e63c0ea2b4fbdfe8eb6565a792d4019"
   },
   "c18-outputs": {
-    "version": "2.0.0",
+    "version": "3.0.0",
     "schema": "docs/contracts/schemas/c18/variant-scenario.schema.json",
-    "sha256": "3be05fb7e6780ae3d8ef219bee5c7acb699ea6e0a26ef0d93109119285bebe9d"
+    "sha256": "8791f6747058972463faa78cd84275e6626d28348fa7c588856bfbb61d3f18ee"
   },
   "c18-outputs-aggregation": {
-    "version": "2.0.0",
+    "version": "3.0.0",
     "schema": "docs/contracts/schemas/c18/variant-aggregation.schema.json",
-    "sha256": "9e1393ba11748ef571d186897c45e459df2ea21fcf6f6239374617d49a8a21ea"
+    "sha256": "52390354b540aab465558596d3d7f953819aca5ea35112c11d85965020aed0eb"
   },
   "c18-outputs-reverse": {
     "version": "1.0.0",
     "schema": "docs/contracts/schemas/c18/variant-reverse.schema.json",
     "sha256": "119980489deba24a4b7bff6854dda49e3eb561edbc5b0920f541dd4bae507f95"
+  },
+  "c18-outputs-chile": {
+    "version": "1.0.0",
+    "schema": "docs/contracts/schemas/c18/variant-chile.schema.json",
+    "sha256": "3f055d22b184aed20915276906b85685731182cfdd979393c9592394949b1c5a"
   },
   "c18-models": {
     "version": "3.0.0",
@@ -370,19 +405,19 @@
     "sha256": "3019d5fbad45596c67e7c966277fd9afb7b7f924d395ed11f23a74f05dfede56"
   },
   "engine-aggregation-api": {
-    "version": "1.1.2",
+    "version": "1.2.0",
     "schema": "docs/contracts/engine/aggregation-api.md",
-    "sha256": "e845c8cc696e293bdf30392a943382bf5acf9dddaf94fdaa821667f5d9c9c1d1"
+    "sha256": "1bf5345767ae9123135da184e9757aa9c410e2acdb123e9984851d3e9a69978b"
   },
   "engine-stress-api": {
-    "version": "2.0.2",
+    "version": "2.1.0",
     "schema": "docs/contracts/engine/stress-api.md",
-    "sha256": "0a1cb623ef5e3454a6683422eba376eca18c643e9407d317164cdbb1c66b589d"
+    "sha256": "b0c6d1622798e837e3519377033fd5b0d82c3ff9e60bd3923672d7b97efcae83"
   },
   "c12-outputs": {
-    "version": "3.0.0",
+    "version": "4.0.1",
     "schema": "docs/contracts/schemas/c12/variant-swap-exposure.schema.json",
-    "sha256": "51b5c54159d5d223b75277757f16bb9c4075559aa0927ba590aa5d06979e6ffa"
+    "sha256": "3af626c0d19dd2185225eb4e070e2accf6e465a4451443d5b9a4762dcf7e8be5"
   },
   "c12-models": {
     "version": "3.0.0",
@@ -390,14 +425,14 @@
     "sha256": "4d1dd0b2815ca0799dea4140dd54f92ff513677a24a9cf8a02a6c34b4e5c8726"
   },
   "regulatory-calculators": {
-    "version": "1.0.0",
+    "version": "2.0.0",
     "schema": "docs/contracts/schemas/regulatory/calculators.schema.json",
-    "sha256": "97b6f7bf06ae540821aa57d91fadbbd820e385ea32524f0bbb081319c0f5a749"
+    "sha256": "0fcc8ae7ad0bd653d5c9d8c1f2a11ea5e50f06c5e1bf6fce19c80fcae3f2d83b"
   },
   "engine-regulatory-api": {
-    "version": "2.4.1",
+    "version": "2.5.0",
     "schema": "docs/contracts/engine/regulatory-api.md",
-    "sha256": "ec374a95876d121cea96946ca82b3809f5f8e1c9d61976f73e239abc12afa4b8"
+    "sha256": "6b2d8e5252b890221a9523f4c7f096b65e36903c12e4cfcf8edb39bfad4a073f"
   },
   "engine-ccr-api": {
     "version": "2.1.3",
@@ -410,9 +445,9 @@
     "sha256": "b82bfaf0a4ac5e334e4dee3cb26b6ede35fdef3835104c40d09ad7e78ea5c7a8"
   },
   "governance-findings": {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "schema": "docs/contracts/schemas/governance/governance-findings.schema.json",
-    "sha256": "8527e935efd2a4be3e1e53bfbd218577497d98816bcdd1ea8fb2a9b413f7922c"
+    "sha256": "5467b864f9ba0507cf5872716f105833ba934fff39f72ffefa27e19e2909955b"
   },
   "governance-report": {
     "version": "1.1.0",

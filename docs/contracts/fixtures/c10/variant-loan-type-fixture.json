@@ -788,6 +788,60 @@
             2.1111e-08,
             1.978e-09,
             2.56e-10
+          ],
+          "exceedance": [
+            {
+              "probability": 0.5,
+              "loss": 103392.13
+            },
+            {
+              "probability": 0.2,
+              "loss": 196980.27
+            },
+            {
+              "probability": 0.1,
+              "loss": 271382.32
+            },
+            {
+              "probability": 0.05,
+              "loss": 350601.41
+            },
+            {
+              "probability": 0.02,
+              "loss": 463483.81
+            },
+            {
+              "probability": 0.01,
+              "loss": 555294.77
+            },
+            {
+              "probability": 0.005,
+              "loss": 652728.96
+            },
+            {
+              "probability": 0.002,
+              "loss": 790213.28
+            },
+            {
+              "probability": 0.001,
+              "loss": 900789.75
+            },
+            {
+              "probability": 0.0005,
+              "loss": 1017012.98
+            },
+            {
+              "probability": 0.0003,
+              "loss": 1106264.58
+            },
+            {
+              "probability": 0.0002,
+              "loss": 1179271.69
+            },
+            {
+              "probability": 0.0001,
+              "loss": 1308489.5
+            }
           ]
         }
       },
@@ -883,6 +937,60 @@
             1.8563e-08,
             1.668e-09,
             2.09e-10
+          ],
+          "exceedance": [
+            {
+              "probability": 0.5,
+              "loss": 100290.37
+            },
+            {
+              "probability": 0.2,
+              "loss": 191070.86
+            },
+            {
+              "probability": 0.1,
+              "loss": 263240.85
+            },
+            {
+              "probability": 0.05,
+              "loss": 340083.37
+            },
+            {
+              "probability": 0.02,
+              "loss": 449579.29
+            },
+            {
+              "probability": 0.01,
+              "loss": 538635.93
+            },
+            {
+              "probability": 0.005,
+              "loss": 633147.09
+            },
+            {
+              "probability": 0.002,
+              "loss": 766506.88
+            },
+            {
+              "probability": 0.001,
+              "loss": 873766.06
+            },
+            {
+              "probability": 0.0005,
+              "loss": 986502.59
+            },
+            {
+              "probability": 0.0003,
+              "loss": 1073076.64
+            },
+            {
+              "probability": 0.0002,
+              "loss": 1143893.54
+            },
+            {
+              "probability": 0.0001,
+              "loss": 1269234.82
+            }
           ]
         }
       },
@@ -978,6 +1086,60 @@
             2.2917e-08,
             2.206e-09,
             2.93e-10
+          ],
+          "exceedance": [
+            {
+              "probability": 0.5,
+              "loss": 105459.97
+            },
+            {
+              "probability": 0.2,
+              "loss": 200919.88
+            },
+            {
+              "probability": 0.1,
+              "loss": 276809.96
+            },
+            {
+              "probability": 0.05,
+              "loss": 357613.44
+            },
+            {
+              "probability": 0.02,
+              "loss": 472753.49
+            },
+            {
+              "probability": 0.01,
+              "loss": 566400.67
+            },
+            {
+              "probability": 0.005,
+              "loss": 665783.54
+            },
+            {
+              "probability": 0.002,
+              "loss": 806017.54
+            },
+            {
+              "probability": 0.001,
+              "loss": 918805.54
+            },
+            {
+              "probability": 0.0005,
+              "loss": 1037353.24
+            },
+            {
+              "probability": 0.0003,
+              "loss": 1128389.87
+            },
+            {
+              "probability": 0.0002,
+              "loss": 1202857.13
+            },
+            {
+              "probability": 0.0001,
+              "loss": 1334659.29
+            }
           ]
         }
       },
@@ -1073,6 +1235,60 @@
             6.471e-08,
             8.908e-09,
             1.589e-09
+          ],
+          "exceedance": [
+            {
+              "probability": 0.5,
+              "loss": 139579.38
+            },
+            {
+              "probability": 0.2,
+              "loss": 265923.37
+            },
+            {
+              "probability": 0.1,
+              "loss": 366366.13
+            },
+            {
+              "probability": 0.05,
+              "loss": 473311.91
+            },
+            {
+              "probability": 0.02,
+              "loss": 625703.14
+            },
+            {
+              "probability": 0.01,
+              "loss": 749647.95
+            },
+            {
+              "probability": 0.005,
+              "loss": 881184.09
+            },
+            {
+              "probability": 0.002,
+              "loss": 1066787.93
+            },
+            {
+              "probability": 0.001,
+              "loss": 1216066.16
+            },
+            {
+              "probability": 0.0005,
+              "loss": 1372967.52
+            },
+            {
+              "probability": 0.0003,
+              "loss": 1493457.18
+            },
+            {
+              "probability": 0.0002,
+              "loss": 1592016.78
+            },
+            {
+              "probability": 0.0001,
+              "loss": 1766460.83
+            }
           ]
         }
       },
@@ -1164,6 +1380,60 @@
             2.5788e-08,
             2.581e-09,
             3.54e-10
+          ],
+          "exceedance": [
+            {
+              "probability": 0.5,
+              "loss": 108561.74
+            },
+            {
+              "probability": 0.2,
+              "loss": 206829.29
+            },
+            {
+              "probability": 0.1,
+              "loss": 284951.43
+            },
+            {
+              "probability": 0.05,
+              "loss": 368131.48
+            },
+            {
+              "probability": 0.02,
+              "loss": 486658.0
+            },
+            {
+              "probability": 0.01,
+              "loss": 583059.51
+            },
+            {
+              "probability": 0.005,
+              "loss": 685365.41
+            },
+            {
+              "probability": 0.002,
+              "loss": 829723.94
+            },
+            {
+              "probability": 0.001,
+              "loss": 945829.24
+            },
+            {
+              "probability": 0.0005,
+              "loss": 1067863.63
+            },
+            {
+              "probability": 0.0003,
+              "loss": 1161577.81
+            },
+            {
+              "probability": 0.0002,
+              "loss": 1238235.28
+            },
+            {
+              "probability": 0.0001,
+              "loss": 1373913.98
+            }
           ]
         }
       },
@@ -1260,6 +1530,60 @@
             2.1111e-08,
             1.978e-09,
             2.56e-10
+          ],
+          "exceedance": [
+            {
+              "probability": 0.5,
+              "loss": 160640.13
+            },
+            {
+              "probability": 0.2,
+              "loss": 254228.27
+            },
+            {
+              "probability": 0.1,
+              "loss": 328630.32
+            },
+            {
+              "probability": 0.05,
+              "loss": 407849.41
+            },
+            {
+              "probability": 0.02,
+              "loss": 520731.81
+            },
+            {
+              "probability": 0.01,
+              "loss": 612542.77
+            },
+            {
+              "probability": 0.005,
+              "loss": 709976.96
+            },
+            {
+              "probability": 0.002,
+              "loss": 847461.28
+            },
+            {
+              "probability": 0.001,
+              "loss": 1043909.75
+            },
+            {
+              "probability": 0.0005,
+              "loss": 1160132.98
+            },
+            {
+              "probability": 0.0003,
+              "loss": 1249384.58
+            },
+            {
+              "probability": 0.0002,
+              "loss": 1322391.69
+            },
+            {
+              "probability": 0.0001,
+              "loss": 1451609.5
+            }
           ]
         }
       },
@@ -1366,6 +1690,60 @@
             1.8563e-08,
             1.668e-09,
             2.09e-10
+          ],
+          "exceedance": [
+            {
+              "probability": 0.5,
+              "loss": 100290.37
+            },
+            {
+              "probability": 0.2,
+              "loss": 191070.86
+            },
+            {
+              "probability": 0.1,
+              "loss": 263240.85
+            },
+            {
+              "probability": 0.05,
+              "loss": 340083.37
+            },
+            {
+              "probability": 0.02,
+              "loss": 449579.29
+            },
+            {
+              "probability": 0.01,
+              "loss": 538635.93
+            },
+            {
+              "probability": 0.005,
+              "loss": 633147.09
+            },
+            {
+              "probability": 0.002,
+              "loss": 766506.88
+            },
+            {
+              "probability": 0.001,
+              "loss": 873766.06
+            },
+            {
+              "probability": 0.0005,
+              "loss": 986502.59
+            },
+            {
+              "probability": 0.0003,
+              "loss": 1073076.64
+            },
+            {
+              "probability": 0.0002,
+              "loss": 1143893.54
+            },
+            {
+              "probability": 0.0001,
+              "loss": 1269234.82
+            }
           ]
         }
       },

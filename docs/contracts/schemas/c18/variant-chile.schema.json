@@ -1,0 +1,2096 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contraste.fasl-work.com/contracts/c18/variant-chile.schema.json",
+  "title": "C18 Chilean satellites variant",
+  "description": "Catalog row c18-outputs-chile 1.0.0: the Chilean credit-risk satellites variant (outputs.kind chile), nine OLS equations and a panel quantile satellite on the BCCh and CMF quarterly panel, projected under the stress paths of the Financial Stability Report.",
+  "allOf": [
+    {
+      "$ref": "../common/variant-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "case_id": {
+          "const": "C18"
+        },
+        "outputs": {
+          "$ref": "#/$defs/c18ChileOutputs",
+          "properties": {
+            "kind": {
+              "const": "chile"
+            }
+          }
+        }
+      },
+      "required": [
+        "case_id",
+        "outputs"
+      ]
+    },
+    {
+      "properties": {
+        "tests": {
+          "items": {
+            "if": {
+              "properties": {
+                "light": {
+                  "const": "not_evaluated"
+                }
+              },
+              "required": [
+                "light"
+              ]
+            },
+            "then": {
+              "properties": {
+                "statistic": {
+                  "type": "null"
+                },
+                "p_value": {
+                  "type": "null"
+                },
+                "metric": {
+                  "type": "null"
+                },
+                "notes": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "provenance": {
+          "properties": {
+            "truth_status": {
+              "const": "synthetic-calibrated"
+            }
+          }
+        }
+      },
+      "required": [
+        "provenance"
+      ]
+    },
+    {
+      "properties": {
+        "impact": {
+          "required": [
+            "capital_simple_sum",
+            "cet1_ratio_end_stress",
+            "oi_headroom_min",
+            "p2g_proxy"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "tests": {
+          "allOf": [
+            {
+              "contains": {
+                "properties": {
+                  "test_id": {
+                    "const": "stress.sensitivity_monotonicity"
+                  }
+                },
+                "required": [
+                  "test_id"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "c18ChileUnits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "money",
+        "rate",
+        "growth",
+        "ratio",
+        "dates"
+      ],
+      "properties": {
+        "money": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "growth": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ratio": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dates": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "c18ChileSample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "first_quarter",
+        "last_quarter",
+        "cmf_portfolio_first_quarter",
+        "jump_off_quarter",
+        "ifrs9_quarter",
+        "stock_break_quarter",
+        "unemployment_first_full_quarter"
+      ],
+      "properties": {
+        "first_quarter": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "An ISO date."
+        },
+        "last_quarter": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "An ISO date."
+        },
+        "cmf_portfolio_first_quarter": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "An ISO date."
+        },
+        "jump_off_quarter": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "An ISO date."
+        },
+        "ifrs9_quarter": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "An ISO date."
+        },
+        "stock_break_quarter": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "An ISO date."
+        },
+        "unemployment_first_full_quarter": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "An ISO date."
+        }
+      }
+    },
+    "c18ChileSeries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "source",
+        "code",
+        "frequency",
+        "unit",
+        "title",
+        "first_observation",
+        "last_observation",
+        "n_observations",
+        "n_missing"
+      ],
+      "properties": {
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "const": "bcch-bde"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "frequency": {
+          "type": "string",
+          "enum": [
+            "daily",
+            "monthly",
+            "quarterly"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "first_observation": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "An ISO date."
+        },
+        "last_observation": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "An ISO date."
+        },
+        "n_observations": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "n_missing": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "c18ChileAccountSpan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "first_month",
+        "last_month",
+        "account"
+      ],
+      "properties": {
+        "first_month": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}$"
+        },
+        "last_month": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null for the chart in force at the last month of the sample."
+        },
+        "account": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "c18ChileAccount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item",
+        "portfolio",
+        "file",
+        "spans"
+      ],
+      "properties": {
+        "item": {
+          "type": "string",
+          "enum": [
+            "loans",
+            "stock",
+            "writeoffs",
+            "expense"
+          ]
+        },
+        "portfolio": {
+          "type": "string",
+          "enum": [
+            "commercial",
+            "consumer",
+            "housing"
+          ]
+        },
+        "file": {
+          "type": "string",
+          "enum": [
+            "b1",
+            "c1",
+            "r1"
+          ]
+        },
+        "spans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/c18ChileAccountSpan"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "c18ChileBanks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "first_month",
+        "last_month",
+        "banks"
+      ],
+      "properties": {
+        "first_month": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}$"
+        },
+        "last_month": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}$"
+        },
+        "banks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "c18ChileChecks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cpi_splice"
+      ],
+      "properties": {
+        "cpi_splice": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "months",
+            "ratio_spread",
+            "ratio_mean",
+            "reading"
+          ],
+          "properties": {
+            "months": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "ratio_spread": {
+              "type": "number",
+              "minimum": 0
+            },
+            "ratio_mean": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "reading": {
+              "$ref": "../common/text.schema.json"
+            }
+          }
+        }
+      }
+    },
+    "c18ChileSystemPortfolio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "loans",
+        "stock",
+        "writeoffs",
+        "expense",
+        "lg",
+        "prov",
+        "wo"
+      ],
+      "properties": {
+        "loans": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minItems": 1
+        },
+        "stock": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minItems": 1
+        },
+        "writeoffs": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minItems": 1
+        },
+        "expense": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minItems": 1
+        },
+        "lg": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minItems": 1
+        },
+        "prov": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minItems": 1
+        },
+        "wo": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "c18ChilePanel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "quarters",
+        "macro",
+        "system"
+      ],
+      "properties": {
+        "quarters": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+            "description": "An ISO date."
+          },
+          "minItems": 1
+        },
+        "macro": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "stir",
+            "mtir",
+            "ltir",
+            "d_imacec_a",
+            "d_imacec_m",
+            "d_fx_a",
+            "unemployment",
+            "d_unemployment_m",
+            "d_ipv_a",
+            "d_ipv_m"
+          ],
+          "properties": {
+            "stir": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1
+            },
+            "mtir": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1
+            },
+            "ltir": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1
+            },
+            "d_imacec_a": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1
+            },
+            "d_imacec_m": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1
+            },
+            "d_fx_a": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1
+            },
+            "unemployment": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1
+            },
+            "d_unemployment_m": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1
+            },
+            "d_ipv_a": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1
+            },
+            "d_ipv_m": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1
+            }
+          }
+        },
+        "system": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "commercial",
+            "consumer",
+            "housing"
+          ],
+          "properties": {
+            "commercial": {
+              "$ref": "#/$defs/c18ChileSystemPortfolio"
+            },
+            "consumer": {
+              "$ref": "#/$defs/c18ChileSystemPortfolio"
+            },
+            "housing": {
+              "$ref": "#/$defs/c18ChileSystemPortfolio"
+            }
+          }
+        }
+      },
+      "description": "The quarterly panel the equations are fitted on, as committed: a quarter without a value is null, never filled."
+    },
+    "c18ChileCoef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "estimate",
+        "std_error",
+        "expected_sign"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "estimate": {
+          "type": "number"
+        },
+        "std_error": {
+          "type": "number",
+          "minimum": 0
+        },
+        "expected_sign": {
+          "type": "string",
+          "enum": [
+            "positive",
+            "negative",
+            "none"
+          ]
+        }
+      }
+    },
+    "c18ChileSignCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wrong_signs",
+        "offending",
+        "light"
+      ],
+      "properties": {
+        "wrong_signs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "offending": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "light": {
+          "type": "string",
+          "enum": [
+            "green",
+            "amber",
+            "red",
+            "not_evaluated"
+          ]
+        }
+      }
+    },
+    "c18ChileBic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "own_lag",
+        "bic",
+        "n_obs",
+        "lowest"
+      ],
+      "properties": {
+        "own_lag": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "bic": {
+          "type": "number"
+        },
+        "n_obs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "lowest": {
+          "type": "boolean"
+        }
+      }
+    },
+    "c18ChileHoldoutQuarter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "quarter_end",
+        "predicted",
+        "realised",
+        "no_change"
+      ],
+      "properties": {
+        "quarter_end": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "An ISO date."
+        },
+        "predicted": {
+          "type": "number"
+        },
+        "realised": {
+          "type": "number"
+        },
+        "no_change": {
+          "type": "number"
+        }
+      }
+    },
+    "c18ChileHoldout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "equation",
+        "fit_end",
+        "n_fit",
+        "quarters",
+        "rmse",
+        "rmse_no_change",
+        "ratio_to_no_change",
+        "closer"
+      ],
+      "properties": {
+        "equation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fit_end": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "An ISO date."
+        },
+        "n_fit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "quarters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/c18ChileHoldoutQuarter"
+          },
+          "minItems": 1
+        },
+        "rmse": {
+          "type": "number",
+          "minimum": 0
+        },
+        "rmse_no_change": {
+          "type": "number",
+          "minimum": 0
+        },
+        "ratio_to_no_change": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "closer": {
+          "type": "string",
+          "enum": [
+            "equation",
+            "no-change"
+          ]
+        }
+      }
+    },
+    "c18ChileEquation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "equation_id",
+        "variable",
+        "portfolio",
+        "table",
+        "dependent",
+        "regressors",
+        "omitted",
+        "sample",
+        "r_squared",
+        "residual_sd",
+        "coefficients",
+        "sign_check",
+        "bic_by_own_lag",
+        "holdout"
+      ],
+      "properties": {
+        "equation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "variable": {
+          "type": "string",
+          "enum": [
+            "prov",
+            "wo",
+            "loans"
+          ]
+        },
+        "portfolio": {
+          "type": "string",
+          "enum": [
+            "commercial",
+            "consumer",
+            "housing"
+          ]
+        },
+        "table": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 7
+        },
+        "dependent": {
+          "$ref": "../common/text.schema.json"
+        },
+        "regressors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "sample": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "first_quarter",
+            "last_quarter",
+            "n_obs"
+          ],
+          "properties": {
+            "first_quarter": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+              "description": "An ISO date."
+            },
+            "last_quarter": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+              "description": "An ISO date."
+            },
+            "n_obs": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "r_squared": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "residual_sd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "coefficients": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/c18ChileCoef"
+          },
+          "minItems": 1
+        },
+        "sign_check": {
+          "$ref": "#/$defs/c18ChileSignCheck"
+        },
+        "bic_by_own_lag": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/c18ChileBic"
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "holdout": {
+          "$ref": "#/$defs/c18ChileHoldout"
+        }
+      }
+    },
+    "c18ChileConvention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "value",
+        "unit",
+        "label",
+        "basis"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "const": "convention"
+        },
+        "basis": {
+          "$ref": "../common/text.schema.json"
+        }
+      }
+    },
+    "c18ChileDivergence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "statement"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statement": {
+          "$ref": "../common/text.schema.json"
+        }
+      }
+    },
+    "c18ChileLastObserved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "value",
+        "observed"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "number"
+        },
+        "observed": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+              "description": "An ISO date."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "c18ChilePath": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "regressor",
+        "unit",
+        "rule",
+        "base",
+        "stress"
+      ],
+      "properties": {
+        "regressor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rule": {
+          "$ref": "../common/text.schema.json"
+        },
+        "base": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        },
+        "stress": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "c18ChileScenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenario_id",
+        "title",
+        "statement",
+        "episode",
+        "jump_off",
+        "quarters",
+        "paths"
+      ],
+      "properties": {
+        "scenario_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "$ref": "../common/text.schema.json"
+        },
+        "statement": {
+          "$ref": "../common/text.schema.json"
+        },
+        "episode": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reference_quarter",
+            "first_quarter",
+            "quarters",
+            "gdp_growth_annual_deviation",
+            "gdp_growth_quarterly_deviation",
+            "unemployment_deviation",
+            "unemployment_series"
+          ],
+          "properties": {
+            "reference_quarter": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+              "description": "An ISO date."
+            },
+            "first_quarter": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+              "description": "An ISO date."
+            },
+            "quarters": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+                "description": "An ISO date."
+              },
+              "minItems": 1
+            },
+            "gdp_growth_annual_deviation": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 1
+            },
+            "gdp_growth_quarterly_deviation": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 1
+            },
+            "unemployment_deviation": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 1
+            },
+            "unemployment_series": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "title",
+                "reason"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "reason": {
+                  "$ref": "../common/text.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "jump_off": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "quarter_end",
+            "last_observed"
+          ],
+          "properties": {
+            "quarter_end": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+              "description": "An ISO date."
+            },
+            "last_observed": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/c18ChileLastObserved"
+              },
+              "minItems": 1
+            }
+          }
+        },
+        "quarters": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+            "description": "An ISO date."
+          },
+          "minItems": 1
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/c18ChilePath"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "c18ChileTrajectory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "net_provisions_rate",
+        "write_off_rate",
+        "loan_growth",
+        "loans_clp_m",
+        "provisions_stock_clp_m",
+        "provisions_expense_clp_m",
+        "cumulative_expense_clp_m"
+      ],
+      "properties": {
+        "net_provisions_rate": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        },
+        "write_off_rate": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        },
+        "loan_growth": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        },
+        "loans_clp_m": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        },
+        "provisions_stock_clp_m": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        },
+        "provisions_expense_clp_m": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        },
+        "cumulative_expense_clp_m": {
+          "type": "number"
+        }
+      }
+    },
+    "c18ChileCumulative": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base_clp_m",
+        "stress_clp_m",
+        "difference_clp_m",
+        "stress_over_base",
+        "base_over_loans",
+        "stress_over_loans"
+      ],
+      "properties": {
+        "base_clp_m": {
+          "type": "number"
+        },
+        "stress_clp_m": {
+          "type": "number"
+        },
+        "difference_clp_m": {
+          "type": "number"
+        },
+        "stress_over_base": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "base_over_loans": {
+          "type": "number"
+        },
+        "stress_over_loans": {
+          "type": "number"
+        }
+      }
+    },
+    "c18ChileProjectionPortfolio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "portfolio",
+        "loans_start_clp_m",
+        "provisions_stock_start_clp_m",
+        "base",
+        "stress",
+        "cumulative"
+      ],
+      "properties": {
+        "portfolio": {
+          "type": "string",
+          "enum": [
+            "commercial",
+            "consumer",
+            "housing"
+          ]
+        },
+        "loans_start_clp_m": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Money in CLP millions, not below zero."
+        },
+        "provisions_stock_start_clp_m": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Money in CLP millions, not below zero."
+        },
+        "base": {
+          "$ref": "#/$defs/c18ChileTrajectory"
+        },
+        "stress": {
+          "$ref": "#/$defs/c18ChileTrajectory"
+        },
+        "cumulative": {
+          "$ref": "#/$defs/c18ChileCumulative"
+        }
+      }
+    },
+    "c18ChileProjection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "horizon_quarters",
+        "quarters",
+        "basis",
+        "portfolios",
+        "total"
+      ],
+      "properties": {
+        "horizon_quarters": {
+          "const": 8
+        },
+        "quarters": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+            "description": "An ISO date."
+          },
+          "minItems": 8,
+          "maxItems": 8
+        },
+        "basis": {
+          "$ref": "../common/text.schema.json"
+        },
+        "portfolios": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/c18ChileProjectionPortfolio"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "total": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "base_clp_m",
+            "stress_clp_m",
+            "difference_clp_m",
+            "stress_over_base",
+            "loans_start_clp_m",
+            "base_over_loans",
+            "stress_over_loans"
+          ],
+          "properties": {
+            "base_clp_m": {
+              "type": "number"
+            },
+            "stress_clp_m": {
+              "type": "number"
+            },
+            "difference_clp_m": {
+              "type": "number"
+            },
+            "stress_over_base": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "loans_start_clp_m": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Money in CLP millions, not below zero."
+            },
+            "base_over_loans": {
+              "type": "number"
+            },
+            "stress_over_loans": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "c18ChileQuantileCoef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tau",
+        "values",
+        "lower",
+        "upper"
+      ],
+      "properties": {
+        "tau": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        },
+        "lower": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        },
+        "upper": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "c18ChileBootstrap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scheme",
+        "n_boot",
+        "level",
+        "seed",
+        "heuristic",
+        "label"
+      ],
+      "properties": {
+        "scheme": {
+          "const": "entity"
+        },
+        "n_boot": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "level": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "heuristic": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "c18ChileBreak": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bank",
+        "quarter_end",
+        "net_provisions_rate"
+      ],
+      "properties": {
+        "bank": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quarter_end": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "An ISO date."
+        },
+        "net_provisions_rate": {
+          "type": "number"
+        }
+      }
+    },
+    "c18ChileBankSeries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bank",
+        "quarters",
+        "net_provisions_rate"
+      ],
+      "properties": {
+        "bank": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quarters": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+            "description": "An ISO date."
+          },
+          "minItems": 1
+        },
+        "net_provisions_rate": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "c18ChileQuantilePath": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tau",
+        "base",
+        "stress"
+      ],
+      "properties": {
+        "tau": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "base": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        },
+        "stress": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "c18ChilePanelQuantile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "portfolio",
+        "method",
+        "taus",
+        "regressors",
+        "n_banks",
+        "n_obs",
+        "mean_periods",
+        "n_over_t",
+        "wide_panel",
+        "converged",
+        "coefficients",
+        "bootstrap",
+        "exclusions",
+        "banks",
+        "weights",
+        "projection",
+        "baseline_rung"
+      ],
+      "properties": {
+        "portfolio": {
+          "type": "string",
+          "enum": [
+            "commercial",
+            "consumer",
+            "housing"
+          ]
+        },
+        "method": {
+          "const": "two_step"
+        },
+        "taus": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1
+          },
+          "minItems": 1
+        },
+        "regressors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "n_banks": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "n_obs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "mean_periods": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "n_over_t": {
+          "type": "number",
+          "minimum": 0
+        },
+        "wide_panel": {
+          "type": "boolean"
+        },
+        "converged": {
+          "type": "boolean"
+        },
+        "coefficients": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/c18ChileQuantileCoef"
+          },
+          "minItems": 1
+        },
+        "bootstrap": {
+          "$ref": "#/$defs/c18ChileBootstrap"
+        },
+        "exclusions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "below_size_floor",
+            "reporting_breaks"
+          ],
+          "properties": {
+            "below_size_floor": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "reporting_breaks": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/c18ChileBreak"
+              }
+            }
+          }
+        },
+        "banks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/c18ChileBankSeries"
+          },
+          "minItems": 2
+        },
+        "weights": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "bank",
+              "weight"
+            ],
+            "properties": {
+              "bank": {
+                "type": "string",
+                "minLength": 1
+              },
+              "weight": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          "minItems": 2
+        },
+        "projection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "quarters",
+            "crossings",
+            "label",
+            "quantiles",
+            "median_band"
+          ],
+          "properties": {
+            "quarters": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+                "description": "An ISO date."
+              },
+              "minItems": 1
+            },
+            "crossings": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "label": {
+              "$ref": "../common/text.schema.json"
+            },
+            "quantiles": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/c18ChileQuantilePath"
+              },
+              "minItems": 1
+            },
+            "median_band": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "base_lower",
+                "base_upper",
+                "stress_lower",
+                "stress_upper",
+                "level",
+                "heuristic"
+              ],
+              "properties": {
+                "base_lower": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 1
+                },
+                "base_upper": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 1
+                },
+                "stress_lower": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 1
+                },
+                "stress_upper": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 1
+                },
+                "level": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
+                },
+                "heuristic": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        },
+        "baseline_rung": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "model_id",
+            "cumulative_net_provisions_rate"
+          ],
+          "properties": {
+            "model_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "cumulative_net_provisions_rate": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "ols_base",
+                "ols_stress",
+                "panel_median_base",
+                "panel_median_stress"
+              ],
+              "properties": {
+                "ols_base": {
+                  "type": "number"
+                },
+                "ols_stress": {
+                  "type": "number"
+                },
+                "panel_median_base": {
+                  "type": "number"
+                },
+                "panel_median_stress": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "c18ChileCrossCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "portfolio",
+        "first_quarter",
+        "last_quarter",
+        "n_quarters",
+        "quarters",
+        "identity_clp_m",
+        "reported_clp_m",
+        "correlation",
+        "mean_ratio",
+        "reading"
+      ],
+      "properties": {
+        "portfolio": {
+          "type": "string",
+          "enum": [
+            "commercial",
+            "consumer",
+            "housing"
+          ]
+        },
+        "first_quarter": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "An ISO date."
+        },
+        "last_quarter": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "An ISO date."
+        },
+        "n_quarters": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "quarters": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+            "description": "An ISO date."
+          },
+          "minItems": 1
+        },
+        "identity_clp_m": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        },
+        "reported_clp_m": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        },
+        "correlation": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "mean_ratio": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reading": {
+          "$ref": "../common/text.schema.json"
+        }
+      }
+    },
+    "c18ChileOutputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "currency",
+        "units",
+        "label",
+        "scope",
+        "sample",
+        "series",
+        "cmf_accounts",
+        "cmf_banks",
+        "data_checks",
+        "panel",
+        "equations",
+        "conventions",
+        "divergences",
+        "scenario",
+        "projection",
+        "panel_quantile",
+        "cross_check"
+      ],
+      "properties": {
+        "kind": {
+          "const": "chile"
+        },
+        "currency": {
+          "const": "CLP"
+        },
+        "units": {
+          "$ref": "#/$defs/c18ChileUnits"
+        },
+        "label": {
+          "const": "chilean-calibration",
+          "description": "The satellites are fitted on Chilean public data (BCCh BDE, CMF): a Chilean calibration, never the US-calibrated adaptation."
+        },
+        "scope": {
+          "$ref": "../common/text.schema.json"
+        },
+        "sample": {
+          "$ref": "#/$defs/c18ChileSample"
+        },
+        "series": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/c18ChileSeries"
+          },
+          "minItems": 1
+        },
+        "cmf_accounts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/c18ChileAccount"
+          },
+          "minItems": 12,
+          "maxItems": 12
+        },
+        "cmf_banks": {
+          "$ref": "#/$defs/c18ChileBanks"
+        },
+        "data_checks": {
+          "$ref": "#/$defs/c18ChileChecks"
+        },
+        "panel": {
+          "$ref": "#/$defs/c18ChilePanel"
+        },
+        "equations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/c18ChileEquation"
+          },
+          "minItems": 9,
+          "maxItems": 9
+        },
+        "conventions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/c18ChileConvention"
+          },
+          "minItems": 1
+        },
+        "divergences": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/c18ChileDivergence"
+          },
+          "minItems": 1
+        },
+        "scenario": {
+          "$ref": "#/$defs/c18ChileScenario"
+        },
+        "projection": {
+          "$ref": "#/$defs/c18ChileProjection"
+        },
+        "panel_quantile": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/c18ChilePanelQuantile"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "cross_check": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/c18ChileCrossCheck"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "description": "C18 outputs of the Chilean credit-risk satellites variant."
+    }
+  }
+}

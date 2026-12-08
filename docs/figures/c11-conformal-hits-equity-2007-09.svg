@@ -57,41 +57,69 @@
   <line class="gr" x1="74" y1="350" x2="696" y2="350"/>
   <text class="tk" x="66" y="353.5" text-anchor="end">0</text>
   <line class="gr" x1="74" y1="275" x2="696" y2="275"/>
-  <text class="tk" x="66" y="278.5" text-anchor="end">10</text>
+  <text class="tk" x="66" y="278.5" text-anchor="end">20</text>
   <line class="gr" x1="74" y1="200" x2="696" y2="200"/>
-  <text class="tk" x="66" y="203.5" text-anchor="end">20</text>
+  <text class="tk" x="66" y="203.5" text-anchor="end">40</text>
   <line class="gr" x1="74" y1="125" x2="696" y2="125"/>
-  <text class="tk" x="66" y="128.5" text-anchor="end">30</text>
+  <text class="tk" x="66" y="128.5" text-anchor="end">60</text>
   <line class="gr" x1="74" y1="50" x2="696" y2="50"/>
-  <text class="tk" x="66" y="53.5" text-anchor="end">40</text>
+  <text class="tk" x="66" y="53.5" text-anchor="end">80</text>
   <line class="gr" x1="74" y1="50" x2="74" y2="350"/>
   <text class="tk" x="74" y="366" text-anchor="middle">0</text>
   <line class="gr" x1="229.5" y1="50" x2="229.5" y2="350"/>
-  <text class="tk" x="229.5" y="366" text-anchor="middle">10</text>
+  <text class="tk" x="229.5" y="366" text-anchor="middle">20</text>
   <line class="gr" x1="385" y1="50" x2="385" y2="350"/>
-  <text class="tk" x="385" y="366" text-anchor="middle">20</text>
+  <text class="tk" x="385" y="366" text-anchor="middle">40</text>
   <line class="gr" x1="540.5" y1="50" x2="540.5" y2="350"/>
-  <text class="tk" x="540.5" y="366" text-anchor="middle">30</text>
+  <text class="tk" x="540.5" y="366" text-anchor="middle">60</text>
   <line class="gr" x1="696" y1="50" x2="696" y2="350"/>
-  <text class="tk" x="696" y="366" text-anchor="middle">40</text>
+  <text class="tk" x="696" y="366" text-anchor="middle">80</text>
   <line class="ax" x1="74" y1="50" x2="74" y2="350"/>
   <line class="ax" x1="74" y1="350" x2="696" y2="350"/>
   <text class="lb" x="385" y="388" text-anchor="middle">Expected exceedances</text>
   <text class="lb" x="16" y="200" text-anchor="middle" transform="rotate(-90 16 200)">Observed exceedances</text>
   <g clip-path="url(#pl)">
   <path class="rf" d="M74 350 L696 50"/>
-  <circle class="fs0" cx="152.37" cy="207.5" r="4.2"/>
-  <circle class="fs0" cx="269.93" cy="80" r="4.2"/>
-  <circle class="fs0" cx="152.37" cy="230" r="4.2"/>
-  <circle class="fs0" cx="269.93" cy="117.5" r="4.2"/>
-  <circle class="fs0" cx="152.37" cy="252.5" r="4.2"/>
-  <circle class="fs0" cx="269.93" cy="170" r="4.2"/>
-  <rect class="fs1" x="148.17" y="263.3" width="8.4" height="8.4"/>
-  <rect class="fs1" x="265.73" y="218.3" width="8.4" height="8.4"/>
-  <rect class="fs1" x="148.17" y="300.8" width="8.4" height="8.4"/>
-  <rect class="fs1" x="265.73" y="240.8" width="8.4" height="8.4"/>
-  <rect class="fs1" x="148.17" y="293.3" width="8.4" height="8.4"/>
-  <rect class="fs1" x="265.73" y="240.8" width="8.4" height="8.4"/>
+  <circle class="fs0" cx="113.19" cy="278.75" r="4.2"/>
+  <circle class="fs0" cx="171.97" cy="215" r="4.2"/>
+  <circle class="fs0" cx="113.19" cy="290" r="4.2"/>
+  <circle class="fs0" cx="171.97" cy="233.75" r="4.2"/>
+  <circle class="fs0" cx="113.19" cy="301.25" r="4.2"/>
+  <circle class="fs0" cx="171.97" cy="260" r="4.2"/>
+  <circle class="fs0" cx="113.19" cy="248.75" r="4.2"/>
+  <circle class="fs0" cx="171.97" cy="173.75" r="4.2"/>
+  <circle class="fs0" cx="113.19" cy="290" r="4.2"/>
+  <circle class="fs0" cx="171.97" cy="267.5" r="4.2"/>
+  <circle class="fs0" cx="113.19" cy="136.25" r="4.2"/>
+  <circle class="fs0" cx="171.97" cy="61.25" r="4.2"/>
+  <circle class="fs0" cx="113.19" cy="290" r="4.2"/>
+  <circle class="fs0" cx="171.97" cy="252.5" r="4.2"/>
+  <circle class="fs0" cx="113.19" cy="297.5" r="4.2"/>
+  <circle class="fs0" cx="171.97" cy="237.5" r="4.2"/>
+  <circle class="fs0" cx="113.19" cy="275" r="4.2"/>
+  <circle class="fs0" cx="171.97" cy="218.75" r="4.2"/>
+  <circle class="fs0" cx="113.19" cy="301.25" r="4.2"/>
+  <circle class="fs0" cx="171.97" cy="252.5" r="4.2"/>
+  <rect class="fs1" x="108.99" y="304.55" width="8.4" height="8.4"/>
+  <rect class="fs1" x="167.77" y="282.05" width="8.4" height="8.4"/>
+  <rect class="fs1" x="108.99" y="323.3" width="8.4" height="8.4"/>
+  <rect class="fs1" x="167.77" y="293.3" width="8.4" height="8.4"/>
+  <rect class="fs1" x="108.99" y="319.55" width="8.4" height="8.4"/>
+  <rect class="fs1" x="167.77" y="293.3" width="8.4" height="8.4"/>
+  <rect class="fs1" x="108.99" y="304.55" width="8.4" height="8.4"/>
+  <rect class="fs1" x="167.77" y="278.3" width="8.4" height="8.4"/>
+  <rect class="fs1" x="108.99" y="304.55" width="8.4" height="8.4"/>
+  <rect class="fs1" x="167.77" y="285.8" width="8.4" height="8.4"/>
+  <rect class="fs1" x="108.99" y="203.3" width="8.4" height="8.4"/>
+  <rect class="fs1" x="167.77" y="192.05" width="8.4" height="8.4"/>
+  <rect class="fs1" x="108.99" y="319.55" width="8.4" height="8.4"/>
+  <rect class="fs1" x="167.77" y="293.3" width="8.4" height="8.4"/>
+  <rect class="fs1" x="108.99" y="323.3" width="8.4" height="8.4"/>
+  <rect class="fs1" x="167.77" y="289.55" width="8.4" height="8.4"/>
+  <rect class="fs1" x="108.99" y="312.05" width="8.4" height="8.4"/>
+  <rect class="fs1" x="167.77" y="278.3" width="8.4" height="8.4"/>
+  <rect class="fs1" x="108.99" y="323.3" width="8.4" height="8.4"/>
+  <rect class="fs1" x="167.77" y="293.3" width="8.4" height="8.4"/>
   </g>
   <circle class="fs0" cx="85" cy="402" r="4.2"/>
   <text class="lb lg" x="102" y="406">Unwrapped</text>
@@ -99,5 +127,5 @@
   <text class="lb lg" x="211.4" y="406">Wrapped</text>
   <line class="rf" x1="279.6" y1="402" x2="301.6" y2="402"/>
   <text class="lb lg" x="307.6" y="406">Count equals expected</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C11/equity-2007-09.json, sha256 96a9cdf790a5</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C11/equity-2007-09.json, sha256 c2359187608e</text>
 </svg>

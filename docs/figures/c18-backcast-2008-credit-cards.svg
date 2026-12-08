@@ -121,5 +121,5 @@
   <text class="lb lg" x="204.8" y="406">OLS satellite</text>
   <line class="ls2" stroke-width="2" stroke-dasharray="2 3" x1="312.6" y1="402" x2="334.6" y2="402"/>
   <text class="lb lg" x="340.6" y="406">VAR conditional forecast</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C18/models-banco-andino.json, sha256 bd58144f5962</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C18/models-banco-andino.json, sha256 3d321b8aa70b</text>
 </svg>

@@ -164,12 +164,13 @@ def bake_all(output_root: Path, data_root: Path, cache_dir: Path, *, workers: in
     ports = {w.window_id: pf.build(w.window_id, series) for w in windows}
     jobs = {wid: (p.returns, pf.forecast_positions(p, limit)) for wid, p in ports.items()}
     runs = fc.forecast_windows(jobs, hp, Path(cache_dir), ENGINE_PIN, model_ids, workers, _log, net)
-    # BS-16: the three wrapped models in every window, when the bake has the whole ladder to compare with (a partial bake leaves the key out)
+    # BS-16: the three wrapped models of the plan in every window, when the bake has the whole ladder to compare with (a partial bake leaves the
+    # key out), and with them the seven other models that answer a VaR and an ES at any level (unit E10), the ones the bake runs
     wrapped = None
     full = len(windows) == len(WINDOWS) and (model_ids is None or all(m in model_ids for m in cf.WRAPPED))
     if full:
         wrapped = cf.wrap_windows({wid: (ports[wid].returns, pf.forecast_positions(ports[wid], limit)) for wid in ports}, hp, Path(cache_dir),
-                                  ENGINE_PIN, cf.WRAPPED, workers, _log)
+                                  ENGINE_PIN, tuple(m for m in cf.ALL if model_ids is None or m in model_ids), workers, _log)
     lineage = _lineage(series, seed)
     root = Path(output_root)
     entries: list[dict[str, Any]] = []

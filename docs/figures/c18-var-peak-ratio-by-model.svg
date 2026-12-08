@@ -104,5 +104,5 @@
   <text class="lb lg" x="360.4" y="406">VAR peak equals the realised peak</text>
   <line class="rf" style="stroke-dasharray: 9 3" x1="74" y1="420" x2="96" y2="420"/>
   <text class="lb lg" x="102" y="424">OLS peak equals the realised peak</text>
-  <text class="cp" x="74" y="461">Source: data/derived/C18/models-banco-andino.json, sha256 bd58144f5962</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C18/models-banco-andino.json, sha256 3d321b8aa70b</text>
 </svg>

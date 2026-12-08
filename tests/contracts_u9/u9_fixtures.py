@@ -249,6 +249,75 @@ def label(en: str, es: str) -> dict:
     return txt(en, es)
 
 
+def sa_cva_block(ba: dict, cva_amount: float) -> dict:
+    """The SA-CVA block of a fixture: sensitivities invented for the contract (not measured), each CVA after a bump derived from them
+    so that s = (CVA bumped - CVA) / bump holds on the stored numbers, K and the capital from the checker's own formulas."""
+    ir_s = [-16534.08, -32259.25, -984897.35, 2105968.77, 0.0]
+    ccs_s = [-24033.0, -91459.83, -212816.48, 637824.11, 1004754.5]
+    vega_s = 5197.71
+    spec = [("ir", "delta", f, float(f[:-1]), 1e-4, v, w) for f, v, w in zip(sm.C12_SA_IR_FACTORS, ir_s, sm.C12_SA_IR_RW)]
+    spec += [("ccs", "delta", str(t), t, 1e-4, v, sm.C12_SA_CCS_RW_BUCKET2_IG) for t, v in zip(sm.C12_SA_CCS_TENORS, ccs_s)]
+    spec += [("ir", "vega", "ir_vol", None, 0.01, vega_s, sm.C12_SA_VEGA_RW)]
+    rows = []
+    for rc, kind, factor, tenor, bump, s_target, rw in spec:
+        bumped = cva_amount + bump * s_target
+        s_rec = (bumped - cva_amount) / bump
+        rows.append({"risk_class": rc, "kind": kind, "factor": factor, "tenor_years": tenor, "bump": bump,
+                     "cva_bumped": {"amount": bumped, "currency": USD}, "s_cva": s_rec, "s_hdg": 0.0, "risk_weight": rw,
+                     "weighted_sensitivity": rw * s_rec})
+    ws_ir, ws_ccs = [x["weighted_sensitivity"] for x in rows[:5]], [x["weighted_sensitivity"] for x in rows[5:10]]
+    k_ir = sm.c12_sa_k(ws_ir, sm.c12_sa_ir_rho())
+    k_ccs = sm.c12_sa_k(ws_ccs, sm.c12_sa_ccs_rho())
+    k_vega = abs(rows[10]["weighted_sensitivity"])
+    ks = {("delta", "ir"): k_ir, ("delta", "ccs"): k_ccs, ("vega", "ir"): k_vega}
+    sums = {("delta", "ir"): sum(ws_ir), ("delta", "ccs"): sum(ws_ccs), ("vega", "ir"): rows[10]["weighted_sensitivity"]}
+    buckets = {("delta", "ir"): "USD", ("delta", "ccs"): "2", ("vega", "ir"): "USD"}
+    why = txt("The book has no such risk.", "La cartera no tiene ese riesgo.")
+    classes = []
+    for kind, rc in sm.C12_SA_CLASS_ORDER:
+        if (kind, rc) in ks:
+            k = ks[(kind, rc)]
+            classes.append({"risk_class": rc, "kind": kind, "status": "computed", "k": k, "reason": None,
+                            "buckets": [{"bucket": buckets[(kind, rc)], "k_b": k, "s_b": max(-k, min(sums[(kind, rc)], k))}]})
+        else:
+            classes.append({"risk_class": rc, "kind": kind, "status": "not-applicable", "k": None, "reason": why, "buckets": []})
+    k_delta, k_v = k_ir + k_ccs, k_vega
+    cap = k_delta + k_v
+    red_k = ba["k_reduced"]
+    full_k = 0.25 * red_k + 0.75 * red_k
+    ba_red_cap = ba["capital"]
+    approval = txt("The SA-CVA needs the supervisor's approval (MAR50.7): a bank uses the BA-CVA unless it receives it.",
+                   "El SA-CVA requiere la aprobacion del supervisor (MAR50.7): un banco usa el BA-CVA a menos que la reciba.")
+    return {
+        "paragraph": "MAR50.27 to MAR50.77", "in_force_date": "2023-01-01", "reporting_currency": USD,
+        "approval": {"paragraph": "MAR50.7", "required": True, "text": approval},
+        "parameters": {"m_cva": 1.0, "m_cva_paragraph": "MAR50.41", "hedging_disallowance": 0.01, "rwa_factor": 12.5},
+        "conventions": {
+            "ir_delta_bump": {"value": 1e-4, "unit": "absolute change of the zero rate at a tenor (1 basis point)", "paragraph": "MAR50.56", "label": "convention"},
+            "ccs_delta_bump": {"value": 1e-4, "unit": "absolute change of the credit spread at a tenor (1 basis point)", "paragraph": "MAR50.65", "label": "convention"},
+            "ir_vega_bump": {"value": 0.01, "unit": "relative change of the Hull-White sigma", "paragraph": "MAR50.58", "label": "convention"},
+            "stability_factors": {"value": [0.5, 2.0], "unit": "multiples of every bump", "paragraph": "MAR50.47", "label": "convention"},
+            "ir_tenors_years": {"value": [1.0, 2.0, 5.0, 10.0, 30.0], "unit": "years", "paragraph": "MAR50.56", "label": "convention"},
+            "ccs_tenors_years": {"value": [0.5, 1.0, 3.0, 5.0, 10.0], "unit": "years", "paragraph": "MAR50.65", "label": "convention"}},
+        "counterparty": {"counterparty_id": "CPTY-1", "bucket": "2", "sector": ba["counterparties"][0]["sector"], "investment_grade": True,
+                         "paragraph": "MAR50.63 Table 5 and MAR50.65 Table 7"},
+        "cva_basis": {"amount": cva_amount, "currency": USD}, "hedges": txt("none", "ninguna"), "sensitivities": rows,
+        "factors_not_applicable": [{"risk_class": "ir", "kind": "delta", "factor": "inflation", "reason": why},
+                                   {"risk_class": "ir", "kind": "vega", "factor": "inflation_vol", "reason": why}],
+        "risk_classes": classes, "k_delta": k_delta, "k_vega": k_v, "capital": {"amount": cap, "currency": USD},
+        "rwa": {"amount": 12.5 * cap, "currency": USD},
+        "comparison": {
+            "ba_cva_reduced": {"paragraph": "MAR50.14 to MAR50.16", "k": red_k, "capital": ba_red_cap,
+                               "rwa": {"amount": 12.5 * ba_red_cap["amount"], "currency": USD}},
+            "ba_cva_full": {"paragraph": "MAR50.20 to MAR50.25", "beta": 0.25, "hedges": txt("none", "ninguna"), "k_hedged": red_k,
+                            "k_full": full_k, "capital": {"amount": 0.65 * full_k, "currency": USD},
+                            "reading": txt("No hedge: the full BA-CVA equals the reduced one.", "Sin cobertura: el BA-CVA completo es igual al reducido."),
+                            "rwa": {"amount": 12.5 * 0.65 * full_k, "currency": USD}},
+            "sa_cva": {"paragraph": "MAR50.42", "capital": {"amount": cap, "currency": USD}, "rwa": {"amount": 12.5 * cap, "currency": USD}},
+            "reading": approval},
+        "limit": txt("The sensitivities are a fixture, not measured.", "Las sensibilidades son un fixture, no medidas.")}
+
+
 def variant(name: str) -> dict:
     multi = name != "single-swap"
     trades = TRADES if multi else TRADES[:1]
@@ -393,7 +462,7 @@ def variant(name: str) -> dict:
         "named_parameters": named(), "book": {"netting_set_id": "NS-1", "currency": USD, "trades": [trade_block(t) for t in trades]},
         "curve": curve_block(), "calibration_used": cal, "exposure": exposure, "netting_benefit": netting,
         "collateral": collateral, "initial_margin": im, "cva_dva": cva, "wrong_way_risk": wwr, "sa_ccr": sa, "ba_cva": ba,
-        "regulatory_comparison": reg, "girr": girr_block(), "backtest": backtest_block(), "calibration_sensitivity": sens,
+        "sa_cva": sa_cva_block(ba, cva["cva"]["amount"]), "regulatory_comparison": reg, "girr": girr_block(), "backtest": backtest_block(), "calibration_sensitivity": sens,
         "ore_reconciliation": ore,
     }
     return {
@@ -606,6 +675,9 @@ def regulatory_doc() -> dict:
                  [V("rwa_floored", "RWA_floor", 95, "index points", "RBC90.2")], [P("rwa_floored", 95, "index points", "none", "RBC90.2")]),
     ]
     inv = invariants(u)
+    faq, derived = e8a_entries()
+    ex.append(faq)
+    inv += derived
     return {
         "schema": "contraste.regulatory/v1", "case_id": "REGULATORY", "document_id": "fixture-regulatory-calculators",
         "engine": {"name": "riskvalidation", "version": "fixture"},
@@ -674,6 +746,90 @@ def invariants(u: str) -> list[dict]:
     return out
 
 
+def _e8a_inputs() -> dict:
+    """The inputs, titles and statements of the E8A cases: the bake's inputs file holds them and no output; the outputs are written below."""
+    return json.loads((ROOT / "data-pipeline" / "pipeline" / "regulatory" / "inputs.json").read_text(encoding="utf-8"))
+
+
+def _e8a_outputs(eid: str, i: dict) -> dict:
+    """The outputs of the E8A cases from the formulas of semantics.py (typed there from the paragraphs), never from the engine."""
+    k_ws = lambda cva, hdg, rho: sm.sa_cva_bucket_k(cva, hdg, rho, i.get("r", sm.SA_CVA_R))  # noqa: E731
+    if eid == "sa-cva-single-factor":
+        k = k_ws(i["ws_cva"], i["ws_hdg"], None)
+        s = sm.sa_cva_bucket_s(i["ws_cva"], k)
+        return {"k_b": k, "s_b": s, "k": sm.sa_cva_class_k([k], [s], 0.0, i["m_cva"])}
+    if eid == "sa-cva-perfect-hedge":
+        ws = [a - b for a, b in zip(i["ws_cva"], i["ws_hdg"])]
+        k = k_ws(i["ws_cva"], i["ws_hdg"], None)
+        return {"ws": ws, "k_b": k, "s_b": sm.sa_cva_bucket_s(ws, k)}
+    if eid == "sa-cva-correlated-factors":
+        return {"k_b_unhedged": k_ws(i["ws_cva"], [0.0] * len(i["ws_cva"]), i["rho"]), "k_b_hedged": k_ws(i["ws_cva"], i["ws_hdg"], i["rho"])}
+    if eid == "sa-cva-from-sensitivities":
+        cva = [w * a for w, a in zip(i["rw"], i["s_cva"])]
+        hdg = [w * h for w, h in zip(i["rw"], i["s_hdg"])]
+        k = k_ws(cva, hdg, i["rho"])
+        s = sm.sa_cva_bucket_s([a - b for a, b in zip(cva, hdg)], k)
+        return {"ws_cva": cva, "k_b": k, "s_b": s, "k_delta": k, "capital": k, "rwa": i["rwa_factor"] * k}
+    if eid == "sa-cva-cross-bucket":
+        return {"k": sm.sa_cva_class_k(i["k_b"], i["s_b"], i["gamma"], i["m_cva"])}
+    if eid == "sa-cva-cap-and-floor":
+        ks = [k_ws(i[f"ws_cva_{b}"], i[f"ws_hdg_{b}"], i["rho"]) for b in (1, 2)]
+        ss = [sm.sa_cva_bucket_s([x - y for x, y in zip(i[f"ws_cva_{b}"], i[f"ws_hdg_{b}"])], ks[b - 1]) for b in (1, 2)]
+        return {"k_b_1": ks[0], "s_b_1": ss[0], "k_b_2": ks[1], "s_b_2": ss[1], "k": sm.sa_cva_class_k(ks, ss, i["gamma"], i["m_cva"])}
+    if eid == "drc-basel-faq-mar22-15":
+        jf = sm.drc_gross_jtd("short", i["notional_future"], i["pnl"], i["lgd_equity"], i["maturity_future_years"])
+        je = sm.drc_gross_jtd("long", i["notional_equity"], i["pnl"], i["lgd_equity"], i["maturity_equity_years"])
+        nl, ns = sm.drc_net(sm.DRC_SENIORITY[i["seniority"]], je, sm.DRC_SENIORITY[i["seniority"]], jf)
+        return {"jtd_future": jf, "jtd_equity": je, "net_long": nl + 0.0, "net_short": ns + 0.0, "net_jtd": nl + ns + 0.0}
+    if eid == "drc-seniority-and-maturity":
+        n, p, ls, le = i["notional_senior"], i["pnl"], i["lgd_senior"], i["lgd_equity"]
+        one = sm.drc_gross_jtd("long", n, p, ls, i["maturity_one_year"])
+        a = sm.drc_net(sm.DRC_SENIORITY["senior_debt"], one, sm.DRC_SENIORITY["equity"], sm.drc_gross_jtd("short", -n, p, le, i["maturity_one_year"]))
+        b = sm.drc_net(sm.DRC_SENIORITY["equity"], sm.drc_gross_jtd("long", n, p, le, i["maturity_one_year"]), sm.DRC_SENIORITY["senior_debt"],
+                       sm.drc_gross_jtd("short", -n, p, ls, i["maturity_one_year"]))
+        return {"jtd_senior_one_year": one, "jtd_senior_half_year": sm.drc_gross_jtd("long", n, p, ls, i["maturity_half_year"]),
+                "net_long_equity_short": a[0] + 0.0, "net_short_equity_short": a[1] + 0.0, "net_long_senior_short": b[0] + 0.0, "net_short_senior_short": b[1] + 0.0}
+    if eid in ("drc-bucket-hedge-benefit", "drc-floor-at-zero"):
+        long_name = "net_long_bbb" if "net_long_bbb" in i else "net_long_aaa"
+        short_name = "net_short_bb" if "net_short_bb" in i else "net_short_ccc"
+        hbr, charge = sm.drc_bucket_charge({long_name.split("_")[-1].upper(): i[long_name]}, {short_name.split("_")[-1].upper(): i[short_name]})
+        return {"hedge_benefit_ratio": hbr, "drc_bucket": charge}
+    if eid == "drc-three-buckets-plain-sum":
+        _, one = sm.drc_bucket_charge({"BBB": i["net_long_bbb"]}, {"BB": i["net_short_bb"]})
+        return {"drc_corporates": one, "drc_sovereigns": one, "drc_local_governments": one, "drc": 3 * one}
+    if eid == "rrao-simple-sum":
+        e, o, t = sm.rrao_charge(i["exotic_gross_notionals"], i["other_gross_notionals"])
+        return {"exotic_charge": e, "other_charge": o, "charge": t}
+    if eid == "rrao-exclusions":
+        return {n: sm.rrao_category(*(bool(x) for x in i[k])) for k, n in (
+            ("flags_back_to_back", "category_back_to_back"), ("flags_listed_other", "category_listed_other"),
+            ("flags_listed_exotic", "category_listed_exotic"), ("flags_other", "category_other"))}
+    if eid == "rrao-no-offsetting":
+        _, _, t = sm.rrao_charge(i["exotic_gross_notionals"], [])
+        return {"exotic_notional": float(sum(i["exotic_gross_notionals"])), "charge": t,
+                "refusal_negative_notional": f"exotic_gross_notionals must be at least 0, got {i['negative_notional']}"}
+    raise ValueError(eid)
+
+
+def e8a_entries() -> tuple[dict, list[dict]]:
+    """The DRC official example (the Basel FAQ) and the derived cases of the SA-CVA, the DRC and the RRAO, as the document carries them."""
+    data = _e8a_inputs()
+    ids = {e["id"]: e for e in data["official_examples"] + data["invariant_cases"]}
+    new = ["drc-basel-faq-mar22-15", "sa-cva-single-factor", "sa-cva-perfect-hedge", "sa-cva-correlated-factors", "sa-cva-from-sensitivities",
+           "sa-cva-cross-bucket", "sa-cva-cap-and-floor", "drc-seniority-and-maturity", "drc-bucket-hedge-benefit", "drc-floor-at-zero",
+           "drc-three-buckets-plain-sum", "rrao-simple-sum", "rrao-exclusions", "rrao-no-offsetting"]
+    built = {}
+    for eid in new:
+        e = ids[eid]
+        got = _e8a_outputs(eid, {v["name"]: v["value"] for v in e["inputs"]})
+        outs = [{**spec, "value": got[spec["name"]]} for spec in e["output_specs"]]
+        built[eid] = {"id": eid, "calculator": e["calculator"], "title": e["title"], "kind": e["kind"], "paragraph": e["paragraph"],
+                      "paragraph_range": e["paragraph_range"], "in_force_date": e["in_force_date"], "published_date": e["published_date"],
+                      "source": e["source"], "trades": [], "inputs": e["inputs"], "outputs": outs, "published": e["published"],
+                      "statement": e["statement"], "holds": True if e["kind"] == "invariant" else None, "tolerance_relative": 1e-9}
+    return built[new[0]], [built[i] for i in new[1:]]
+
+
 def sbm_case(eid, title, ws1, rho1, ws2, rho2, gamma, u, en, es) -> dict:
     c = "constructed"
     ws, rhos = [ws1, ws2], [rho1, rho2]
@@ -707,6 +863,22 @@ def parameter_tables() -> list[dict]:
            for k, row in sm.BA_CVA_RW.items() for n, v in zip(("risk_weight_investment_grade", "risk_weight_high_yield_or_not_rated"), row)]
     t33_12 = [{"key": k, "parameter": "liquidity_horizon_days", "value": v, "unit": "days"} for k, v in sm.MAR33_12.items()]
     t33_4 = [{"key": k, "parameter": "liquidity_horizon_days", "value": v, "unit": "days"} for k, v in sm.MAR33_4.items()]
+    heads = {h["id"]: h for h in _e8a_inputs()["parameter_tables"]}
+
+    def e8a(tid: str, table: str, paragraph: str, rows: list[tuple[str, str, float, str]]) -> dict:
+        h = heads[tid]
+        return {"id": tid, "title": h["title"], "calculator": h["calculator"], "table": table, "paragraph": paragraph, "in_force_date": u,
+                "source": h["source"], "rows": [{"key": k, "parameter": n, "value": v, "unit": unit} for k, n, v, unit in rows]}
+
+    new = [
+        e8a("mar50-56-table-3", "MAR50.56 Table 3", "MAR50.56", [(k, "risk_weight", v, "decimal") for k, v in sm.SA_CVA_IR_RW.items()]),
+        e8a("mar50-56-table-4", "MAR50.56 Table 4", "MAR50.56", [(k, "correlation", v, "decimal") for k, v in sm.SA_CVA_IR_CORR.items()]),
+        e8a("mar22-12-lgd", "MAR22.12", "MAR22.12", [(k, "lgd", v, "decimal") for k, v in sm.DRC_LGD.items()]),
+        e8a("mar22-15-maturity-weight", heads["mar22-15-maturity-weight"]["table"], "MAR22.15", [(k, "years", v, "years") for k, v in sm.DRC_MATURITY.items()]),
+        e8a("mar22-19-seniority", heads["mar22-19-seniority"]["table"], "MAR22.19", [(k, "rank", v, "rank") for k, v in sm.DRC_SENIORITY.items()]),
+        e8a("mar22-24-table-2", "MAR22.24 Table 2", "MAR22.24", [(k, "risk_weight", v, "decimal") for k, v in sm.DRC_RW.items()]),
+        e8a("mar23-8-risk-weights", "MAR23.8", "MAR23.8", [(k, "risk_weight", v, "decimal") for k, v in sm.RRAO_RW.items()]),
+    ]
     return [
         {"id": "cre52-72-table-2", "title": txt("SA-CCR supervisory parameters", "Parametros supervisores SA-CCR"), "calculator": "sa-ccr",
          "table": "CRE52.72 Table 2", "paragraph": "CRE52.72", "in_force_date": u, "source": "dossier 01 E.2", "rows": t52},
@@ -718,6 +890,7 @@ def parameter_tables() -> list[dict]:
         {"id": "mar33-4-table-1", "title": txt("Liquidity horizons of the cascade", "Horizontes de liquidez de la cascada"),
          "calculator": "frtb-liquidity-cascade", "table": "MAR33.4 Table 1", "paragraph": "MAR33.4", "in_force_date": u,
          "source": "dossier 01 D.3", "rows": t33_4},
+        *new,
     ]
 
 

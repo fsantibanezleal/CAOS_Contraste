@@ -259,7 +259,7 @@ def planted(built, mutate):
     return schema_findings("data/derived/C10/credit-cards.json", doc)
 
 
-def test_the_schema_accepts_the_list_and_a_document_without_it(built) -> None:
+def test_the_schema_accepts_the_list_and_refuses_a_document_without_it(built) -> None:
     import copy
 
     doc = built["variants"]["credit-cards"]
@@ -268,7 +268,8 @@ def test_the_schema_accepts_the_list_and_a_document_without_it(built) -> None:
     for r in old["outputs"]["rungs"]:
         if r["distribution"] is not None:
             r["distribution"].pop("exceedance", None)
-    assert schema_findings("data/derived/C10/credit-cards.json", old) == []       # the committed documents stay valid
+    # c10-outputs 3.0.0 (the major step, E13-C10b) makes the list required: a document without it no longer validates
+    assert schema_findings("data/derived/C10/credit-cards.json", old) != []
 
 
 @pytest.mark.parametrize("mutate", [

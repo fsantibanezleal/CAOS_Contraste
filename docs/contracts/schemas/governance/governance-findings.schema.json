@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://contraste.fasl-work.com/contracts/governance/governance-findings.schema.json",
   "title": "Governance findings register",
-  "description": "Catalog row governance-findings 1.0.0: the findings register across cases (data/derived/governance/findings.json): one row per case_id/variant_id/id with the product severity and its ECB F equivalent, the mapped B.7 status, the evidence, the anchor, the owner role, the raised and due dates, the ageing, the overdue flag, the remediation and the risk acceptance, with the counts.",
+  "description": "Catalog row governance-findings 1.1.0: the findings register across cases (data/derived/governance/findings.json): one row per case_id/variant_id/id with the product severity and its ECB F equivalent, the mapped B.7 status, the evidence, the anchor, the owner role, the raised and due dates, the ageing, the overdue flag, the remediation and the risk acceptance, with the counts.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -356,6 +356,23 @@
               "maxItems": 3
             }
           }
+        },
+        "watch_rows": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "text"
+          ],
+          "properties": {
+            "label": {
+              "const": "convention"
+            },
+            "text": {
+              "$ref": "../common/text.schema.json"
+            }
+          },
+          "description": "The policy on amber test rows: a red row opens a finding, an amber row is a watch item and opens none. Optional (governance-findings 1.1.0)."
         }
       }
     },

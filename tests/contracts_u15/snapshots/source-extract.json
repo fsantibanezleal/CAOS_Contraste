@@ -1,11 +1,11 @@
 {
- "engine_commit": "8885b7ad7b29baebdbf54edd74e13f797aad209b",
+ "engine_commit": "b3d33e146381700c0a5b19f29e947930f05c9450",
  "cases": {
   "C01": {
    "fit_id": "german",
    "manifest": {
     "path": "data/derived/manifests/C01.json",
-    "sha256": "1a8627b46ebf1375fc4eb957d04acdf2890c2349565d383b40d33756511c58eb",
+    "sha256": "5843ab0b71026744a29eabf7294feab074bc6ad0747cf8afe9680e97ab87ad9c",
     "title": {
      "en": "Retail cards PD: champion vs challenger",
      "es": "PD de tarjetas: campeón vs retador"
@@ -26,8 +26,8 @@
    },
    "models_document": {
     "path": "data/derived/C01/models-german.json",
-    "sha256": "e57a117cb50cb82f62996c9af51a45dc32e045e73f841797c03baba3cb710f93",
-    "code_version": "1.01.001",
+    "sha256": "58be5307346a2c6f35a3015e1616877fdbe713af9d8198e9e4a81a3b2eb5070e",
+    "code_version": "1.02.000",
     "riskvalidation_version": "1.5.1",
     "truth_status": "real-outcomes",
     "models": [
@@ -118,8 +118,8 @@
     {
      "variant_id": "german-twin",
      "path": "data/derived/C01/german-twin.json",
-     "sha256": "95c576c3fe446121dacf9ef0d9365e93f8c0df456b25772b7ce9055245284b87",
-     "code_version": "1.01.001",
+     "sha256": "9db031fb6d4053a21f46f3f4813c69a000addc7faee247061a9ed6e642253d22",
+     "code_version": "1.02.000",
      "riskvalidation_version": "1.5.1",
      "sources": [
       "uci-german"
@@ -3385,7 +3385,7 @@
     "data/derived/C01/models-german.json#/model/7/engine": "tabpfn",
     "data/derived/C01/models-german.json#/model/7/family": "pd-scoring",
     "data/derived/C01/models-german.json#/model/7/rung": "P5",
-    "data/derived/C01/models-german.json#/provenance/code_version": "1.01.001",
+    "data/derived/C01/models-german.json#/provenance/code_version": "1.02.000",
     "data/derived/C01/models-german.json#/provenance/generators": [],
     "data/derived/C01/models-german.json#/provenance/riskvalidation_version": "1.5.1",
     "data/derived/manifests/C01.json#/question": {
@@ -4764,7 +4764,7 @@
    "fit_id": "banco-andino",
    "manifest": {
     "path": "data/derived/manifests/C18.json",
-    "sha256": "9dac2840dec83947afc415ec56a4820a4687cab9dfce316c8329abf5a0524c2b",
+    "sha256": "c31aad8dde2b6e060af971bf18e68f771dd2dd02bbc851dd58c381226a14c6ee",
     "title": {
      "en": "ICAAP and IAPE capital aggregation under macro scenarios",
      "es": "Agregación de capital ICAAP e IAPE bajo escenarios macro"
@@ -4780,16 +4780,18 @@
     "sources": [
      "fed-stress-tests",
      "fed-chargeoff",
+     "chicago-fed-nfci",
      "eba-esrb-stress-2025",
      "ngfs-phase-v",
-     "bcch-bde"
+     "bcch-bde",
+     "cmf-web"
     ],
     "seed": 42
    },
    "models_document": {
     "path": "data/derived/C18/models-banco-andino.json",
-    "sha256": "bd58144f5962c53ddba7824c813d150d469e4f9de1f64e262ade700ca11b038e",
-    "code_version": "1.01.001",
+    "sha256": "3d321b8aa70b7d0a1bbaae30f2850c388c7794482b38f7c506dd8d117aeaf608",
+    "code_version": "1.02.000",
     "riskvalidation_version": "1.5.1",
     "truth_status": "synthetic-calibrated",
     "models": [
@@ -4839,8 +4841,18 @@
       "rung": "growth-at-risk-quantile",
       "engine": "riskvalidation",
       "title": {
-       "en": "Growth-at-risk quantile satellite of the four-quarter real GDP growth, scored on rolling origins through 2008 to 2009 and 2020",
-       "es": "Satélite de cuantiles de crecimiento en riesgo del crecimiento del PIB real a cuatro trimestres, evaluado en orígenes móviles por 2008 a 2009 y 2020"
+       "en": "Growth-at-risk quantile satellite of the four-quarter real GDP growth on the Chicago Fed National Financial Conditions Index, scored on rolling origins through 2008 to 2009 and 2020",
+       "es": "Satélite de cuantiles de crecimiento en riesgo del crecimiento del PIB real a cuatro trimestres sobre el Índice Nacional de Condiciones Financieras de la Fed de Chicago, evaluado en orígenes móviles por 2008 a 2009 y 2020"
+      }
+     },
+     {
+      "id": "c18-bvar-minnesota",
+      "family": "stress",
+      "rung": "bvar-minnesota",
+      "engine": "riskvalidation",
+      "title": {
+       "en": "Minnesota Bayesian VAR conditional forecast of the net charge-off rates, back-cast through 2008 to 2009 and 2020, beside the OLS VAR",
+       "es": "Pronóstico condicional del VAR bayesiano de Minnesota de las tasas de castigo netas, retroproyectado por 2008 a 2009 y 2020, junto al VAR MCO"
       }
      }
     ]
@@ -4850,12 +4862,13 @@
     {
      "variant_id": "baseline",
      "path": "data/derived/C18/baseline.json",
-     "sha256": "a85caaf10a34f821e1486e5756a27f2aaa0ee26a7f528b0f3982c93bfa5468ba",
-     "code_version": "1.01.001",
+     "sha256": "2701b0c9156e6040b5ff5e8764e82bc4d63a19f217577fc4a3a2457d669e3906",
+     "code_version": "1.02.000",
      "riskvalidation_version": "1.5.1",
      "sources": [
       "fed-stress-tests",
       "fed-chargeoff",
+      "chicago-fed-nfci",
       "bcch-bde",
       "eba-esrb-stress-2025",
       "ngfs-phase-v"
@@ -5217,12 +5230,13 @@
     {
      "variant_id": "eba-2025-adverse",
      "path": "data/derived/C18/eba-2025-adverse.json",
-     "sha256": "3aa984a67417838311f765485f311f85b58a766ac9aa80f51521aa96b9dc5071",
-     "code_version": "1.01.001",
+     "sha256": "898f7a9b53e604853b59cb2a5e28e02527700af09ec095656f5cf3bb313eed67",
+     "code_version": "1.02.000",
      "riskvalidation_version": "1.5.1",
      "sources": [
       "fed-stress-tests",
       "fed-chargeoff",
+      "chicago-fed-nfci",
       "bcch-bde",
       "eba-esrb-stress-2025",
       "ngfs-phase-v"
@@ -5472,12 +5486,13 @@
     {
      "variant_id": "fed-2026-severely-adverse",
      "path": "data/derived/C18/fed-2026-severely-adverse.json",
-     "sha256": "6f15587d422e0eaa26b50596d35c7192f34d66d9f544c39a7f4a982d3b12a8bc",
-     "code_version": "1.01.001",
+     "sha256": "473dab556fb8dab09113f49a9098ce1b32f6729224df79b43f1733d83a941318",
+     "code_version": "1.02.000",
      "riskvalidation_version": "1.5.1",
      "sources": [
       "fed-stress-tests",
       "fed-chargeoff",
+      "chicago-fed-nfci",
       "bcch-bde",
       "eba-esrb-stress-2025",
       "ngfs-phase-v"
@@ -5727,12 +5742,13 @@
     {
      "variant_id": "ngfs-delayed-transition",
      "path": "data/derived/C18/ngfs-delayed-transition.json",
-     "sha256": "5a8cc40aaa7a2add281fd804b587b719ac368c58c33d39c540e0eb28aa6eddfa",
-     "code_version": "1.01.001",
+     "sha256": "f27909a63e627d6a6a3d799aea3211f688eb1029fd7b1dc6129b554b5cd39179",
+     "code_version": "1.02.000",
      "riskvalidation_version": "1.5.1",
      "sources": [
       "fed-stress-tests",
       "fed-chargeoff",
+      "chicago-fed-nfci",
       "bcch-bde",
       "eba-esrb-stress-2025",
       "ngfs-phase-v"
@@ -5979,12 +5995,13 @@
     {
      "variant_id": "reverse-stress",
      "path": "data/derived/C18/reverse-stress.json",
-     "sha256": "cb0d9e5e0a0f1e16ffc0355a16fa002fec1a9f730b25f584ef1c91dc0497293f",
-     "code_version": "1.01.001",
+     "sha256": "b7553bdc0d64dbba751dfc69039f6c1523799db0d1fbe62729166945d003248c",
+     "code_version": "1.02.000",
      "riskvalidation_version": "1.5.1",
      "sources": [
       "fed-stress-tests",
       "fed-chargeoff",
+      "chicago-fed-nfci",
       "bcch-bde",
       "eba-esrb-stress-2025",
       "ngfs-phase-v"
@@ -6018,12 +6035,13 @@
     {
      "variant_id": "t-copula-baseline",
      "path": "data/derived/C18/t-copula-baseline.json",
-     "sha256": "4fdd9cb9855dcc8734a192826f4f5028bf9a7a496ae0b07d7228a70478c6adc9",
-     "code_version": "1.01.001",
+     "sha256": "454119935cd66af665046236e2b347048d05d815a62950dc2288538e1d9124cb",
+     "code_version": "1.02.000",
      "riskvalidation_version": "1.5.1",
      "sources": [
       "fed-stress-tests",
       "fed-chargeoff",
+      "chicago-fed-nfci",
       "bcch-bde",
       "eba-esrb-stress-2025",
       "ngfs-phase-v"
@@ -6181,6 +6199,9 @@
     "data/derived/C18/models-banco-andino.json#/model/4/engine",
     "data/derived/C18/models-banco-andino.json#/model/4/family",
     "data/derived/C18/models-banco-andino.json#/model/4/rung",
+    "data/derived/C18/models-banco-andino.json#/model/5/engine",
+    "data/derived/C18/models-banco-andino.json#/model/5/family",
+    "data/derived/C18/models-banco-andino.json#/model/5/rung",
     "data/derived/C18/models-banco-andino.json#/provenance/code_version",
     "data/derived/C18/models-banco-andino.json#/provenance/generators",
     "data/derived/C18/models-banco-andino.json#/provenance/riskvalidation_version",
@@ -6216,7 +6237,10 @@
     "data/derived/C18/models-banco-andino.json#/model/4/engine": "riskvalidation",
     "data/derived/C18/models-banco-andino.json#/model/4/family": "stress",
     "data/derived/C18/models-banco-andino.json#/model/4/rung": "growth-at-risk-quantile",
-    "data/derived/C18/models-banco-andino.json#/provenance/code_version": "1.01.001",
+    "data/derived/C18/models-banco-andino.json#/model/5/engine": "riskvalidation",
+    "data/derived/C18/models-banco-andino.json#/model/5/family": "stress",
+    "data/derived/C18/models-banco-andino.json#/model/5/rung": "bvar-minnesota",
+    "data/derived/C18/models-banco-andino.json#/provenance/code_version": "1.02.000",
     "data/derived/C18/models-banco-andino.json#/provenance/generators": [],
     "data/derived/C18/models-banco-andino.json#/provenance/riskvalidation_version": "1.5.1",
     "data/derived/manifests/C18.json#/question": {
@@ -6226,9 +6250,11 @@
     "data/derived/manifests/C18.json#/sources": [
      "fed-stress-tests",
      "fed-chargeoff",
+     "chicago-fed-nfci",
      "eba-esrb-stress-2025",
      "ngfs-phase-v",
-     "bcch-bde"
+     "bcch-bde",
+     "cmf-web"
     ],
     "data/derived/manifests/C18.json#/title": {
      "en": "ICAAP and IAPE capital aggregation under macro scenarios",
@@ -6356,7 +6382,7 @@
    "fit_id": "generators",
    "manifest": {
     "path": "data/derived/manifests/C22.json",
-    "sha256": "357d22057e9ea7f92c05ff1786614ccb8fc71a586d6aee6c255f5fd6082a65c7",
+    "sha256": "6ac6df7a8be80b0040883dd239649ba9952664ac282e48077fab7bc85339cb19",
     "title": {
      "en": "Validating the validator: size and power of every test",
      "es": "Validar al validador: tamaño y potencia de cada prueba"
@@ -6377,8 +6403,8 @@
    },
    "models_document": {
     "path": "data/derived/C22/models-generators.json",
-    "sha256": "dc7f6318ab7e90c11a42a7aa1f801aead6ea00e1e9a6a928c846fd5b072b9ea7",
-    "code_version": "1.01.001",
+    "sha256": "a7eb07c4797a77064b80c80bb04046a5e55ae4e90752a7113c83b04383630807",
+    "code_version": "1.02.000",
     "riskvalidation_version": "1.5.1",
     "truth_status": "synthetic-known-truth",
     "models": [
@@ -6609,8 +6635,8 @@
     {
      "variant_id": "broken-monotonicity",
      "path": "data/derived/C22/broken-monotonicity.json",
-     "sha256": "881a26809b9863bf098e4eabcb1201cc44d077bada590a956d5937050baf8313",
-     "code_version": "1.01.001",
+     "sha256": "fc028cd41e1bcd7e07f1e8b56883ad46793f6917ef0b9f19186c6b6767fc34c1",
+     "code_version": "1.02.000",
      "riskvalidation_version": "1.5.1",
      "sources": [],
      "findings": [
@@ -6652,8 +6678,8 @@
     {
      "variant_id": "clustering",
      "path": "data/derived/C22/clustering.json",
-     "sha256": "eb8dfb8ee0990f62fa936376c039a5e9f7624eef08875cdf1e4592c629441f01",
-     "code_version": "1.01.001",
+     "sha256": "cde644ebcb9818953adcb8701fac6120853b39eb9a4aea4cf35e2ff6d7f25440",
+     "code_version": "1.02.000",
      "riskvalidation_version": "1.5.1",
      "sources": [
       "bcbs-wp14"
@@ -6711,8 +6737,8 @@
     {
      "variant_id": "concentration",
      "path": "data/derived/C22/concentration.json",
-     "sha256": "e3bd32a0b53c9b97254015152fce2cfc258cf1c8cd0ac1581362682149530067",
-     "code_version": "1.01.001",
+     "sha256": "37d5f98e4bdf3810fc855b6c5ff018c61b5e7257462cba593965012219bc2bda",
+     "code_version": "1.02.000",
      "riskvalidation_version": "1.5.1",
      "sources": [],
      "findings": [
@@ -6754,8 +6780,8 @@
     {
      "variant_id": "discrimination-decay",
      "path": "data/derived/C22/discrimination-decay.json",
-     "sha256": "35dea09464db66d6bc39128211d22c0f1b89194fa302dbcfda1bf87b3dc2715c",
-     "code_version": "1.01.001",
+     "sha256": "9100b3be6a6543157b373d37a785352d9907282a72ef2b5f432e9e2ceca2c1d1",
+     "code_version": "1.02.000",
      "riskvalidation_version": "1.5.1",
      "sources": [],
      "findings": [
@@ -6810,8 +6836,8 @@
     {
      "variant_id": "drift",
      "path": "data/derived/C22/drift.json",
-     "sha256": "a74dbeca3e92b9113fc446bda938b7b22a5273d3ad93a4fd0350bb774c0451b5",
-     "code_version": "1.01.001",
+     "sha256": "a245f3c21e3aa8c81e8a428e6f4fbe00c03405de3e2832b537973b7f4ae6f48e",
+     "code_version": "1.02.000",
      "riskvalidation_version": "1.5.1",
      "sources": [
       "yurdakul-naranjo-2020"
@@ -6870,8 +6896,8 @@
     {
      "variant_id": "leakage",
      "path": "data/derived/C22/leakage.json",
-     "sha256": "be84da6b3841c8f1648ff4286c8c456c57a82211621a995b0d8a30afb3e84776",
-     "code_version": "1.01.001",
+     "sha256": "4c43c61d37341c526676da2e5f8444a8e43eb5d67f1904045f3d8c7ee90fe431",
+     "code_version": "1.02.000",
      "riskvalidation_version": "1.5.1",
      "sources": [],
      "findings": [
@@ -6926,8 +6952,8 @@
     {
      "variant_id": "miscalibration",
      "path": "data/derived/C22/miscalibration.json",
-     "sha256": "00ae66ea3954e8b15aed0b9b44c228c8b2edf6c00caa07d024e51c740f3e1f9d",
-     "code_version": "1.01.001",
+     "sha256": "38d01cae2aee0f7cc6dab8efe4fbf1dea56d14d76630a70635aeb0fb26eef540",
+     "code_version": "1.02.000",
      "riskvalidation_version": "1.5.1",
      "sources": [],
      "findings": [
@@ -7000,8 +7026,8 @@
     {
      "variant_id": "null",
      "path": "data/derived/C22/null.json",
-     "sha256": "93fab352e6e42d8f08ed8d7f5b6386e966a9172ef9b248511a3ac039e7d4be36",
-     "code_version": "1.01.001",
+     "sha256": "84943bc51baed8e4aec95d66800be6d7fd23abca2654cb413fb40aee30836fd5",
+     "code_version": "1.02.000",
      "riskvalidation_version": "1.5.1",
      "sources": [],
      "findings": [
@@ -7422,7 +7448,7 @@
     "data/derived/C22/models-generators.json#/model/9/engine": "riskvalidation.generators.credit.StageTransitions",
     "data/derived/C22/models-generators.json#/model/9/family": "generator",
     "data/derived/C22/models-generators.json#/model/9/rung": "dgp",
-    "data/derived/C22/models-generators.json#/provenance/code_version": "1.01.001",
+    "data/derived/C22/models-generators.json#/provenance/code_version": "1.02.000",
     "data/derived/C22/models-generators.json#/provenance/generators": [
      "DefaultCounts",
      "BinormalScores",

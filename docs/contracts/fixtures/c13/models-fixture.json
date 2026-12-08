@@ -176,6 +176,116 @@
    "n_replications": 1000,
    "seed_base": 13000,
    "seed_rule": "seed_base+replication_index"
+  },
+  "size_transfer": {
+   "plan_id": "BS-13",
+   "engine_function": "riskvalidation.market.pla_complement",
+   "case_seed": 23,
+   "n_replications": 1000,
+   "window_days": 20,
+   "size": 0.01,
+   "correction": "bonferroni",
+   "thresholds_family": {
+    "wald": 10.0,
+    "spearman_abs": 0.1,
+    "spearman_roll": 0.2
+   },
+   "desks": [
+    {
+     "id": "pricing-noise-0.30",
+     "label": {
+      "en": "Pricing noise 30 %",
+      "es": "Ruido de valoracion 30 %"
+     },
+     "parameter": "residual_share",
+     "value": 0.3,
+     "calibration_value": 0.1,
+     "flags": {
+      "per_statistic": {
+       "wald": {
+        "k": 1,
+        "n": 1000,
+        "rate": 0.001,
+        "ci_low": 0.0,
+        "ci_high": 0.051000000000000004
+       },
+       "spearman_abs": {
+        "k": 0,
+        "n": 1000,
+        "rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.05
+       },
+       "spearman_roll": {
+        "k": 2,
+        "n": 1000,
+        "rate": 0.002,
+        "ci_low": 0.0,
+        "ci_high": 0.052000000000000005
+       },
+       "any": {
+        "k": 3,
+        "n": 1000,
+        "rate": 0.003,
+        "ci_low": 0.0,
+        "ci_high": 0.053000000000000005
+       }
+      },
+      "family": {
+       "wald": {
+        "k": 1,
+        "n": 1000,
+        "rate": 0.001,
+        "ci_low": 0.0,
+        "ci_high": 0.051000000000000004
+       },
+       "spearman_abs": {
+        "k": 0,
+        "n": 1000,
+        "rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.05
+       },
+       "spearman_roll": {
+        "k": 2,
+        "n": 1000,
+        "rate": 0.002,
+        "ci_low": 0.0,
+        "ci_high": 0.052000000000000005
+       },
+       "any": {
+        "k": 3,
+        "n": 1000,
+        "rate": 0.003,
+        "ci_low": 0.0,
+        "ci_high": 0.053000000000000005
+       }
+      },
+      "pla_amber_or_red": {
+       "k": 0,
+       "n": 1000,
+       "rate": 0.0,
+       "ci_low": 0.0,
+       "ci_high": 0.05
+      },
+      "family_with_pla": {
+       "k": 3,
+       "n": 1000,
+       "rate": 0.003,
+       "ci_low": 0.0,
+       "ci_high": 0.053000000000000005
+      }
+     }
+    }
+   ],
+   "largest": {
+    "desk_id": "pricing-noise-0.30",
+    "rate": 0.003
+   },
+   "reading": {
+    "en": "Fixture: one desk with a pricing noise of 30 percent.",
+    "es": "Ejemplo: una mesa con ruido de valoracion de 30 por ciento."
+   }
   }
  },
  "provenance": {

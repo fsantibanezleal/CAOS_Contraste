@@ -498,15 +498,21 @@ def build_gar() -> None:
         macro("GarRateHigh" + wk, f(c95["rate"], 2), s + ".coverage[-1].rate")
         macro("GarRateUpper" + wk, f(w["coverage"][3]["rate"], 2), s + ".coverage[3].rate")
         sk = w["skewed_t_at_first_origin"]
-        # the text reports both fits, the first at the bound of the degrees of freedom (the engine 1.5.1 no longer overflows there)
+        # the text reports both fits and says, from the flag the engine's fit carries, which sits at the bound of the degrees of freedom
         assert sk["status"] == "fitted", "the text reports the skewed t fit of both windows"
         assert sk["nu"] <= 1000.0, "the degrees of freedom stay inside the engine's bound of 1000"
-        if wk == "Gfc":
-            assert sk["nu"] == 1000.0, "the text says the first fit sits at the upper bound of the degrees of freedom"
-            assert sk["distance"] > 10 * g["windows"][1]["skewed_t_at_first_origin"]["distance"], \
-                "the text says the first distance is more than ten times the second"
-        else:
-            assert sk["nu"] < 1000.0, "the text says the second fit is inside the bound"
+        assert sk["nu_at_upper_bound"] == (sk["nu"] == 1000.0), "the document's flag agrees with the degrees of freedom"
+        macro("SkewAtBound" + wk, "at" if sk["nu_at_upper_bound"] else "inside", s + ".skewed_t_at_first_origin.nu_at_upper_bound")
+        so = w["stand_in"]
+        macro("GarSpreadRatio" + wk, f(so["mean_pinball_ratio"], 3), s + ".stand_in.mean_pinball_ratio")
+        macro("GarSpreadHitsLow" + wk, str(so["coverage"][0]["hits"]), s + ".stand_in.coverage[0].hits")
+        macro("GarSpreadCross" + wk, str(so["crossing_origins"]), s + ".stand_in.crossing_origins")
+        macro("GarSpreadFirstQ" + wk, f(so["first_origin"]["growth_at_risk_5"], 2), s + ".stand_in.first_origin.growth_at_risk_5")
+        macro("GarSpreadSkewNu" + wk, f(so["skewed_t_at_first_origin"]["nu"], 1), s + ".stand_in.skewed_t_at_first_origin.nu")
+        macro("GarSpreadSkewDist" + wk, f(so["skewed_t_at_first_origin"]["distance"], 3), s + ".stand_in.skewed_t_at_first_origin.distance")
+        macro("GarWrongSigns" + wk, str(sum(c["sign_check"]["wrong_signs"] for c in w["coefficients"])), s + ".coefficients[*].sign_check.wrong_signs")
+        macro("GarBetaNfciLow" + wk, f(w["coefficients"][0]["terms"][2]["estimate"], 2), s + ".coefficients[tau 0.05].terms[financial_conditions].estimate")
+        macro("GarBetaNfciHigh" + wk, f(w["coefficients"][-1]["terms"][2]["estimate"], 2), s + ".coefficients[tau 0.95].terms[financial_conditions].estimate")
         macro("SkewMu" + wk, f(sk["mu"], 2), s + ".skewed_t_at_first_origin.mu")
         macro("SkewSigma" + wk, f(sk["sigma"], 2), s + ".skewed_t_at_first_origin.sigma")
         macro("SkewAlpha" + wk, f(sk["alpha"], 2), s + ".skewed_t_at_first_origin.alpha")
@@ -514,8 +520,15 @@ def build_gar() -> None:
         macro("SkewDist" + wk, f(sk["distance"], 3), s + ".skewed_t_at_first_origin.distance")
         coef = w["coefficients"][0]["terms"]
         macro("GarBetaGdp" + wk, f(coef[1]["estimate"], 2), s + ".coefficients[tau 0.05].terms[real_gdp_growth].estimate")
-        macro("GarBetaSpread" + wk, f(coef[2]["estimate"], 2), s + ".coefficients[tau 0.05].terms[term_spread].estimate")
-    macro("GarRegressors", " and ".join({"real_gdp_growth": "real GDP growth", "term_spread": "the spread of the ten-year Treasury yield over the prime rate"}[x] for x in g["regressors"]), f"{MOD_SRC} model[c18-growth-at-risk].details.growth_at_risk.regressors")
+        assert coef[2]["name"] == "financial_conditions", "the third term of the regression is the financial conditions index"
+    macro("GarRegressors", " and ".join({"real_gdp_growth": "real GDP growth", "financial_conditions": "the Chicago Fed National Financial Conditions Index"}[x] for x in g["regressors"]), f"{MOD_SRC} model[c18-growth-at-risk].details.growth_at_risk.regressors")
+    fc = g["financial_conditions"]
+    macro("NfciFirst", fc["first_quarter"][:4] + "Q1", f"{MOD_SRC} ...growth_at_risk.financial_conditions.first_quarter")
+    macro("NfciLast", fc["last_quarter"][:4] + "Q4", f"{MOD_SRC} ...growth_at_risk.financial_conditions.last_quarter")
+    macro("NfciQuarters", str(len(fc["quarters"])), f"{MOD_SRC} ...growth_at_risk.financial_conditions.quarters")
+    macro("NfciRetrieved", fc["retrieved"], f"{MOD_SRC} ...growth_at_risk.financial_conditions.retrieved")
+    macro("NfciBytes", f"{fc['bytes']:,}", f"{MOD_SRC} ...growth_at_risk.financial_conditions.bytes")
+    macro("NfciDropped", str(len(fc["incomplete_quarters_dropped"])), f"{MOD_SRC} ...growth_at_risk.financial_conditions.incomplete_quarters_dropped")
     macro("GarUncond", f(g["windows"][0]["unconditional_quantiles"][0], 2), f"{MOD_SRC} ...windows[gfc-2008-09].unconditional_quantiles[0]")
 
 

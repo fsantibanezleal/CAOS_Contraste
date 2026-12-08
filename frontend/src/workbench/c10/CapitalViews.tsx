@@ -1,15 +1,17 @@
-// C10's Capital group: the loss distribution of the illustrative portfolio by rung, with the expected loss, the VaR and
-// the expected shortfall marked and their Monte Carlo error beside them and the large homogeneous portfolio drawn over
-// it as the infinitely granular approximation; the rungs side by side; the Euler contributions of the groups; and the
+// C10's Capital group: the exceedance curve of the illustrative portfolio by rung (the tail, from the exceedance list of the document) and its
+// loss density cut at the 95th percentile (the body), each with the expected loss, the VaR and the expected shortfall marked and the large
+// homogeneous portfolio drawn over it as the infinitely granular approximation; the rungs side by side; the Euler contributions of the groups; and the
 // granularity adjustment against the number of names. The portfolio is illustrative and says so on every view; a rung
 // that did not run says why and draws no number.
 import { BarChart, PlotCard, ViewsRow, formatNumber, pick, useShellLang, type BiText } from '@fasl-work/caos-app-shell';
 import { UPlotChart } from '@fasl-work/caos-app-shell/chart';
 import { ChartOverTable, alignTo, unionX, barTight } from '../c06/format';
+import { useMedia } from '../../lib/useMedia';
 import { Pending } from '../Pending';
 import { useCard, type Bi } from '../c03/U6Shared';
 import { noteText } from '../c08/notes';
 import { C10TestsTable, NoticeFlow } from './C10Common';
+import { DENSITY_CUT_PROBABILITY, NARROW_QUERY, densityCut, exceedanceDrawing, exceedanceList, lossMarksOf, nullReason, probabilityText, type Mark } from './exceedance';
 import { fullMoney, moneyAxis } from './format';
 import {
   DIAGNOSTIC_TEXT, ESTIMATOR_KIND_TEXT, EULER_METHOD_TEXT, VAR_METHOD_TEXT, eulerLevelOf, eulerOf, groupLabel, levelBi, measureOf, outputsOf, referenceNote, rungOf, text, measureText,
@@ -18,58 +20,29 @@ import {
 
 const count = (v: number, lang: 'en' | 'es') => formatNumber(v, lang, { decimals: 0 });
 
-export interface LossMark {
-  kind: 'el' | 'var' | 'es';
-  x: number;
-  label: Bi;
-}
+export type LossMark = Mark;
 
-/** The markers of a rung at a level: EL, VaR and ES in money, the VaR and ES with their Monte Carlo error when sampled. */
-export function lossMarks(rung: C10Rung | undefined, level: number, currency: string): LossMark[] {
-  const m = measureOf(rung, level);
-  if (!rung || !rung.evaluated || !m) return [];
-  const both = (build: (lang: 'en' | 'es') => string): Bi => ({ en: build('en'), es: build('es') });
-  const lv = levelBi(level);
-  // one unit for the three markers, chosen by the largest, so 0.14 m and 0.87 m and 1.04 m read side by side
-  const { div, unit } = moneyAxis(Math.max(m.el, m.var, m.es ?? 0), currency);
-  const amount = (v: number, lang: 'en' | 'es') => `${formatNumber(v / div, lang, { digits: 4 })} ${unit[lang]}`;
-  const err = (lang: 'en' | 'es', se: number | null) => (se === null ? '' : ` ± ${formatNumber(se / div, lang, { digits: 3 })}`);
-  const marks: LossMark[] = [
-    { kind: 'el', x: m.el, label: both((l) => `${l === 'en' ? 'EL' : 'PE'} ${amount(m.el, l)}`) },
-    { kind: 'var', x: m.var, label: both((l) => `VaR ${lv[l]} ${amount(m.var, l)}${err(l, m.var_se)}`) },
-  ];
-  if (m.es !== null) marks.push({ kind: 'es', x: m.es, label: both((l) => `ES ${lv[l]} ${amount(m.es as number, l)}${err(l, m.es_se)}`) });
-  return marks;
-}
-
-/** The quantile at which the loss density's axis ends (E13 ruling 7, R4 C19, C28): the 99.99th percentile of the widest model drawn. */
-export const LOSS_AXIS_QUANTILE = 0.9999;
-
-/** The first grid loss of a curve at which its distribution function reaches p (a point of the document), null when it never does. */
-function lossAtQuantile(c: { loss: readonly number[]; cdf: readonly number[] }, p: number): number | null {
-  const i = c.cdf.findIndex((v) => v >= p);
-  return i < 0 ? null : c.loss[i];
-}
+/** The markers of a rung at a level: EL, VaR and ES in money, the VaR and ES with their Monte Carlo error when sampled; `narrow` (under 760 px) keeps the measure and its value only. */
+export const lossMarks = (rung: C10Rung | undefined, level: number, currency: string, narrow = false): LossMark[] => lossMarksOf(rung, level, currency, narrow);
 
 /**
  * The x grid of the loss density and where it ends. The grid spans the rung in focus (the LHP overlay only where the rung has support, U16-R2
- * b05 m1) and is cut at the 99.99th percentile of the widest model drawn (the far tail of a wider model is not drawn). A rung whose tail marks
- * sit far beyond its body still draws the body as a narrow peak: the cut does not change that. A curve whose distribution function does not reach the quantile on its grid ends where its grid ends. The
- * document keeps the whole grid: only the drawing is cut, and `truncated` says whether it was.
+ * b05 m1) and is cut at `cut`, the loss of the rung's exceedance list at the probability 0.05 (CT-1127: read from the list, never from the money
+ * grid); a null cut, or one beyond the rung's grid, leaves the whole grid. The document keeps the whole grid: only the drawing is cut, and
+ * `truncated` says whether it was. The cut itself is a point of the axis, so the line ends exactly there (on the straight segment of the document).
  */
 export function lossAxis(
   own: { loss: readonly number[]; cdf: readonly number[] },
   overlay: { loss: readonly number[]; cdf: readonly number[] } | null,
+  cut: number | null,
 ): { grid: number[]; end: number; truncated: boolean } {
   const own0 = own.loss[0] ?? 0;
   const own1 = own.loss[own.loss.length - 1] ?? 0;
   const whole = unionX(own.loss, (overlay?.loss ?? []).filter((x) => x >= own0 && x <= own1));
-  const ends = [lossAtQuantile(own, LOSS_AXIS_QUANTILE) ?? own1];
-  // the overlay is drawn only inside the rung's support, so its end never passes the rung's
-  if (overlay) ends.push(Math.min(lossAtQuantile(overlay, LOSS_AXIS_QUANTILE) ?? Number.POSITIVE_INFINITY, own1));
-  const end = Math.max(...ends);
+  const end = cut === null ? own1 : Math.min(Math.max(cut, own0), own1);
   const grid = whole.filter((x) => x <= end);
-  return { grid, end, truncated: grid.length < whole.length };
+  if (grid[grid.length - 1] !== end) grid.push(end);
+  return { grid, end, truncated: end < own1 };
 }
 
 function NoRung({ sel, reason }: { sel: C10Sel; reason: string }) {
@@ -87,28 +60,13 @@ function NoRung({ sel, reason }: { sel: C10Sel; reason: string }) {
   );
 }
 
-/** The loss density of the rung in focus with EL, VaR and ES marked, and the LHP density over it. */
-export function LossView({ sel }: { sel: C10Sel | null }) {
+/** The measures of the rung at the level under a drawing of the loss: the table and the line that says how the rung was run (shared by the two sub-views). */
+function MeasuresBlock({ rung, lhp, level, ccy }: { rung: C10Rung; lhp: C10Rung | undefined; level: number; ccy: string }) {
   const lang = useShellLang();
-  const card = useCard(sel?.data.variant);
-  const o = outputsOf(sel);
-  if (!sel || !o) return <Pending />;
-  const rung = rungOf(o, sel.rung);
-  if (!rung || !rung.evaluated || !rung.distribution) return <NoRung sel={sel} reason={rung?.reason ?? ''} />;
-  const ccy = o.currency;
-  const lhp = rung.id === 'c1-lhp' ? undefined : rungOf(o, 'c1-lhp');
-  const overlay = lhp?.evaluated && lhp.distribution ? lhp.distribution : null;
-  const d = rung.distribution;
-  // the axis spans the rung in focus up to the stated quantile (E13 ruling 7)
-  const { grid, truncated } = lossAxis(d, overlay);
-  const { div, unit } = moneyAxis(grid[grid.length - 1] ?? 0, ccy);
-  const pct = (lang: 'en' | 'es') => formatNumber(LOSS_AXIS_QUANTILE * 100, lang, { decimals: 2 });
-  const own = alignTo(d.loss, d.density, grid).map((v) => (v === null ? null : v * div));
-  const lhpLine = overlay ? alignTo(overlay.loss, overlay.density, grid).map((v) => (v === null ? null : v * div)) : null;
-  const marks = lossMarks(rung, sel.level, ccy);
-  const m = measureOf(rung, sel.level);
-  const lhpM = lhp ? measureOf(lhp, sel.level) : null;
-  const lv = levelBi(sel.level);
+  const overlay = rung.id !== 'c1-lhp' && Boolean(lhp?.evaluated && lhp.distribution);
+  const m = measureOf(rung, level);
+  const lhpM = lhp ? measureOf(lhp, level) : null;
+  const lv = levelBi(level);
   const sampled = rung.estimator === 'monte-carlo';
   const row = (key: string, label: BiText, v: number | null, se: number | null | undefined) => (
     <tr key={key} data-marker={key}>
@@ -118,66 +76,235 @@ export function LossView({ sel }: { sel: C10Sel | null }) {
     </tr>
   );
   return (
+    <>
+      <table className="caos-table ct-wrap-head" data-table="c10-measures" data-rung={rung.id} data-overlay={overlay ? 'lhp' : 'none'}>
+        <thead>
+          <tr>
+            <th className="ct-text">{pick({ en: `Measure at ${lv.en}, ${ccy}`, es: `Medida al ${lv.es}, ${ccy}` }, lang)}</th>
+            <th>{pick({ en: 'Value', es: 'Valor' }, lang)}</th>
+            <th>{pick({ en: 'Monte Carlo error', es: 'Error de Monte Carlo' }, lang)}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {row('el', { en: 'Expected loss', es: 'Pérdida esperada' }, m?.el ?? null, null)}
+          {row('var', { en: 'VaR', es: 'VaR' }, m?.var ?? null, m?.var_se)}
+          {m && m.es === null ? (
+            <tr data-marker="es" data-na="true">
+              <td className="ct-text">{pick({ en: 'Expected shortfall', es: 'Déficit esperado' }, lang)}</td>
+              <td colSpan={2}>{`${formatNumber(null, lang)} (${noteText(m.es_reason, lang)})`}</td>
+            </tr>
+          ) : (
+            row('es', { en: 'Expected shortfall', es: 'Déficit esperado' }, m?.es ?? null, m?.es_se)
+          )}
+          {row('ec', { en: 'Economic capital: VaR less expected loss', es: 'Capital económico: VaR menos pérdida esperada' }, m?.ec ?? null, null)}
+          {overlay ? row('lhp-var', { en: 'VaR of the LHP, infinitely granular', es: 'VaR de la LHP, infinitamente granular' }, lhpM?.var ?? null, null) : null}
+        </tbody>
+      </table>
+      <p className="ct-note" data-simulation={sampled ? 'sampled' : 'analytic'}>
+        {rung.simulation
+          ? pick(
+              {
+                en: `${count(rung.simulation.n_scenarios, 'en')} scenarios, seed ${rung.simulation.seed}, chunks of ${count(rung.simulation.chunk_size, 'en')}.`,
+                es: `${count(rung.simulation.n_scenarios, 'es')} escenarios, semilla ${rung.simulation.seed}, bloques de ${count(rung.simulation.chunk_size, 'es')}.`,
+              },
+              lang,
+            )
+          : pick({ en: 'An analytic rung: no scenarios, no sampling error.', es: 'Un peldaño analítico: sin escenarios y sin error de muestreo.' }, lang)}
+      </p>
+    </>
+  );
+}
+
+/** The sub-view names the two views of the loss point each other to. */
+const EXCEEDANCE_NAME: Bi = { en: 'Loss distribution', es: 'Distribución de pérdidas' };
+
+/** What the rung's list holds before and after its curve: where it starts, where it ends and why (CT-1126), and the tied losses. */
+function CurveNotes({ own }: { own: NonNullable<ReturnType<typeof exceedanceDrawing>>['own'] }) {
+  const lang = useShellLang();
+  const first = own.points[0];
+  const lastLoss = own.points[own.points.length - 1];
+  const probs = (list: Array<{ probability: number }>) => list.map((e) => probabilityText(e.probability, lang)).join(', ');
+  return (
+    <>
+      {own.leading.length > 0 ? (
+        <p className="ct-note" data-curve-start={first.probability}>
+          {pick(
+            {
+              en: `The list holds no loss at the probabilities ${probs(own.leading)}: ${nullReason(own.leading[own.leading.length - 1]).en}. The curve starts at ${probabilityText(first.probability, 'en')}.`,
+              es: `La lista no trae pérdida en las probabilidades ${probs(own.leading)}: ${nullReason(own.leading[own.leading.length - 1]).es}. La curva empieza en ${probabilityText(first.probability, 'es')}.`,
+            },
+            lang,
+          )}
+        </p>
+      ) : null}
+      {own.trailing.length > 0 ? (
+        <p className="ct-note" data-curve-end={lastLoss.probability}>
+          {pick(
+            {
+              en: `The curve ends at the probability ${probabilityText(lastLoss.probability, 'en')}: at ${probabilityText(own.trailing[0].probability, 'en')}, ${nullReason(own.trailing[0]).en}.`,
+              es: `La curva termina en la probabilidad ${probabilityText(lastLoss.probability, 'es')}: en ${probabilityText(own.trailing[0].probability, 'es')}, ${nullReason(own.trailing[0]).es}.`,
+            },
+            lang,
+          )}
+        </p>
+      ) : null}
+      {own.tied > 0 ? (
+        <p className="ct-note" data-tied="true">
+          {pick(
+            {
+              en: 'Where several probabilities have the same loss the curve is drawn at the lowest of them, the exceedance probability of that loss.',
+              es: 'Donde varias probabilidades tienen la misma pérdida, la curva se dibuja en la más baja de ellas, la probabilidad de excedencia de esa pérdida.',
+            },
+            lang,
+          )}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
+/** The exceedance curve of the rung in focus: the probability of a loss above each amount against the loss, the VaR as the crossing of the curve and the line at one minus the level. */
+export function ExceedanceView({ sel }: { sel: C10Sel | null }) {
+  const lang = useShellLang();
+  const card = useCard(sel?.data.variant);
+  const narrow = useMedia(NARROW_QUERY);
+  const o = outputsOf(sel);
+  if (!sel || !o) return <Pending />;
+  const rung = rungOf(o, sel.rung);
+  if (!rung || !rung.evaluated || !rung.distribution) return <NoRung sel={sel} reason={rung?.reason ?? ''} />;
+  const ccy = o.currency;
+  const lhp = rung.id === 'c1-lhp' ? undefined : rungOf(o, 'c1-lhp');
+  const drawing = exceedanceDrawing(rung, lhp?.evaluated ? lhp : undefined, sel.level, ccy, narrow);
+  const lv = levelBi(sel.level);
+  const title = { en: 'The tail of the loss distribution', es: 'La cola de la distribución de pérdidas' };
+  if (!drawing) {
+    return (
+      <ViewsRow>
+        <PlotCard fill title={title} {...card}>
+          <p className="caos-pending" data-state="unavailable">
+            {pick({ en: 'The document holds no exceedance list for this rung, so the curve is not drawn and no number stands in for it.', es: 'El documento no trae una lista de excedencias para este peldaño, así que la curva no se dibuja y ningún número la reemplaza.' }, lang)}
+          </p>
+        </PlotCard>
+      </ViewsRow>
+    );
+  }
+  const { div, unit, own, overlay } = drawing;
+  const line = (l: 'en' | 'es') => probabilityText(drawing.levelLine, l);
+  const lineLabel: BiText = narrow ? { en: line('en'), es: line('es') } : { en: `Exceedance probability ${line('en')}`, es: `Probabilidad de excedencia ${line('es')}` };
+  return (
     <ViewsRow>
       <PlotCard
         fill
-        title={{ en: 'The loss distribution of the portfolio', es: 'La distribución de pérdidas de la cartera' }}
+        title={title}
         {...card}
         note={{
-          en: `${rung.label.en}: the density of the one-year portfolio loss in ${unit.en}, with the expected loss, the VaR and the expected shortfall at ${lv.en} marked and, for a sampled rung, their Monte Carlo standard error. The dashed curve is the large homogeneous portfolio of the first rung: the infinitely granular approximation, which has no name concentration, never the true loss distribution of this portfolio.${truncated ? ` The axis ends at the ${pct('en')}th percentile of the widest model drawn; the document keeps the whole grid.` : ''}`,
-          es: `${rung.label.es}: la densidad de la pérdida de la cartera en un año en ${unit.es}, con la pérdida esperada, el VaR y el déficit esperado al ${lv.es} marcados y, para un peldaño muestreado, su error estándar de Monte Carlo. La curva punteada es la cartera homogénea grande del primer peldaño: la aproximación infinitamente granular, que no tiene concentración por nombre, nunca la distribución de pérdidas verdadera de esta cartera.${truncated ? ` El eje termina en el percentil ${pct('es')} del modelo más ancho dibujado; el documento conserva toda la grilla.` : ''}`,
+          en: `${rung.label.en}: the probability that the loss of the one-year portfolio exceeds each amount, on a logarithmic axis, against the loss in ${unit.en}. The expected loss, the VaR and the expected shortfall at ${lv.en} are marked, and the horizontal line sits at ${line('en')}, one minus the level: the VaR is where the curve crosses it. Every point is a loss the document lists at one of its exceedance probabilities, and the line between two points is straight.${overlay ? ' The dashed curve is the large homogeneous portfolio of the first rung: the infinitely granular approximation, never the true loss distribution of this portfolio.' : ''}${rung.id === 'c5-granularity' ? ' The curve of this rung is the adjusted one: the quantile of the large homogeneous portfolio plus the granularity adjustment at each probability.' : ''}`,
+          es: `${rung.label.es}: la probabilidad de que la pérdida de la cartera en un año supere cada monto, en un eje logarítmico, contra la pérdida en ${unit.es}. La pérdida esperada, el VaR y el déficit esperado al ${lv.es} están marcados, y la línea horizontal está en ${line('es')}, uno menos el nivel: el VaR es donde la curva la cruza. Cada punto es una pérdida que el documento lista en una de sus probabilidades de excedencia, y la línea entre dos puntos es recta.${overlay ? ' La curva punteada es la cartera homogénea grande del primer peldaño: la aproximación infinitamente granular, nunca la distribución de pérdidas verdadera de esta cartera.' : ''}${rung.id === 'c5-granularity' ? ' La curva de este peldaño es la ajustada: el cuantil de la cartera homogénea grande más el ajuste por granularidad en cada probabilidad.' : ''}`,
         }}
       >
         <NoticeFlow notice={o.portfolio.notice}>
-        <ChartOverTable
-          chart={
-            <UPlotChart
-              height="fill"
-              x={{ values: grid.map((v) => v / div), label: { en: `Portfolio loss (${unit.en})`, es: `Pérdida de la cartera (${unit.es})` }, format: { decimals: div > 1 ? 2 : 0 } }}
-              y={{ label: { en: `Density per ${unit.en}`, es: `Densidad por ${unit.es}` }, format: { decimals: 1 } }}
-              series={[
-                { label: { en: rung.label.en, es: rung.label.es }, values: own, color: '--color-accent', width: 2.4 },
-                ...(lhpLine ? [{ label: { en: 'LHP: the infinitely granular approximation', es: 'LHP: la aproximación infinitamente granular' }, values: lhpLine, color: '--color-magenta' as const, width: 1.8, dash: [6, 4] }] : []),
-              ]}
-              marks={marks.map((k) => ({ x: k.x / div, label: k.label }))}
-            />
-          }
-        >
-          <table className="caos-table ct-wrap-head" data-table="c10-measures" data-rung={rung.id} data-overlay={overlay ? 'lhp' : 'none'}>
-            <thead>
-              <tr>
-                <th className="ct-text">{pick({ en: `Measure at ${lv.en}, ${ccy}`, es: `Medida al ${lv.es}, ${ccy}` }, lang)}</th>
-                <th>{pick({ en: 'Value', es: 'Valor' }, lang)}</th>
-                <th>{pick({ en: 'Monte Carlo error', es: 'Error de Monte Carlo' }, lang)}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {row('el', { en: 'Expected loss', es: 'Pérdida esperada' }, m?.el ?? null, null)}
-              {row('var', { en: 'VaR', es: 'VaR' }, m?.var ?? null, m?.var_se)}
-              {m && m.es === null ? (
-                <tr data-marker="es" data-na="true">
-                  <td className="ct-text">{pick({ en: 'Expected shortfall', es: 'Déficit esperado' }, lang)}</td>
-                  <td colSpan={2}>{`${formatNumber(null, lang)} (${noteText(m.es_reason, lang)})`}</td>
-                </tr>
-              ) : (
-                row('es', { en: 'Expected shortfall', es: 'Déficit esperado' }, m?.es ?? null, m?.es_se)
-              )}
-              {row('ec', { en: 'Economic capital: VaR less expected loss', es: 'Capital económico: VaR menos pérdida esperada' }, m?.ec ?? null, null)}
-              {overlay ? row('lhp-var', { en: 'VaR of the LHP, infinitely granular', es: 'VaR de la LHP, infinitamente granular' }, lhpM?.var ?? null, null) : null}
-            </tbody>
-          </table>
-          <p className="ct-note" data-simulation={sampled ? 'sampled' : 'analytic'}>
-            {rung.simulation
-              ? pick(
-                  {
-                    en: `${count(rung.simulation.n_scenarios, 'en')} scenarios, seed ${rung.simulation.seed}, chunks of ${count(rung.simulation.chunk_size, 'en')}.`,
-                    es: `${count(rung.simulation.n_scenarios, 'es')} escenarios, semilla ${rung.simulation.seed}, bloques de ${count(rung.simulation.chunk_size, 'es')}.`,
-                  },
-                  lang,
-                )
-              : pick({ en: 'An analytic rung: no scenarios, no sampling error.', es: 'Un peldaño analítico: sin escenarios y sin error de muestreo.' }, lang)}
-          </p>
-        </ChartOverTable>
+          <ChartOverTable
+            chart={
+              <UPlotChart
+                height="fill"
+                x={{ values: drawing.x, range: drawing.xRange, label: { en: `Portfolio loss (${unit.en})`, es: `Pérdida de la cartera (${unit.es})` }, format: { decimals: div > 1 ? 2 : 0 } }}
+                y={{ log: true, range: drawing.yRange, label: { en: 'Probability that the loss exceeds x', es: 'Probabilidad de que la pérdida supere x' }, format: { percent: true, decimals: 2 } }}
+                series={[
+                  { id: rung.id, label: { en: rung.label.en, es: rung.label.es }, values: drawing.series[0].values, color: '--color-accent', width: 2.4, dots: own.points.length === 1 },
+                  ...(drawing.series[1] ? [{ id: 'c1-lhp', label: { en: 'LHP: the infinitely granular approximation', es: 'LHP: la aproximación infinitamente granular' }, values: drawing.series[1].values, color: '--color-magenta' as const, width: 1.8, dash: drawing.series[1].dash, dots: (overlay?.points.length ?? 0) === 1 }] : []),
+                ]}
+                marks={drawing.marks.map((k) => ({ x: k.x / div, label: k.label }))}
+                yMarks={[{ y: drawing.levelLine, label: lineLabel, tone: 'neutral' }]}
+              />
+            }
+          >
+            <MeasuresBlock rung={rung} lhp={lhp} level={sel.level} ccy={ccy} />
+            <CurveNotes own={own} />
+          </ChartOverTable>
+        </NoticeFlow>
+      </PlotCard>
+    </ViewsRow>
+  );
+}
+
+/** The loss density of the rung in focus, cut at the 95th percentile read from its exceedance list, with EL, VaR and ES marked where they fall inside, and the LHP density over it. */
+export function LossView({ sel }: { sel: C10Sel | null }) {
+  const card = useCard(sel?.data.variant);
+  const narrow = useMedia(NARROW_QUERY);
+  const o = outputsOf(sel);
+  if (!sel || !o) return <Pending />;
+  const rung = rungOf(o, sel.rung);
+  if (!rung || !rung.evaluated || !rung.distribution) return <NoRung sel={sel} reason={rung?.reason ?? ''} />;
+  const ccy = o.currency;
+  const lhp = rung.id === 'c1-lhp' ? undefined : rungOf(o, 'c1-lhp');
+  const overlay = lhp?.evaluated && lhp.distribution ? lhp.distribution : null;
+  const d = rung.distribution;
+  // the axis spans the rung in focus up to the loss of its exceedance list at the probability 0.05 (CT-1127), never a quantile read from the money grid
+  const cut = densityCut(exceedanceList(rung));
+  const { grid, end, truncated } = lossAxis(d, overlay, cut?.loss ?? null);
+  const { div, unit } = moneyAxis(grid[grid.length - 1] ?? 0, ccy);
+  const own = alignTo(d.loss, d.density, grid).map((v) => (v === null ? null : v * div));
+  const lhpLine = overlay ? alignTo(overlay.loss, overlay.density, grid).map((v) => (v === null ? null : v * div)) : null;
+  const all = lossMarks(rung, sel.level, ccy, false);
+  const marks = lossMarks(rung, sel.level, ccy, narrow);
+  // a mark beyond the cut is not drawn: it is named in the note with its value, and the first sub-view shows it
+  const drawn = (k: LossMark) => !truncated || k.x <= end;
+  const beyond = all.filter((k) => !drawn(k));
+  const lv = levelBi(sel.level);
+  const pctile = (l: 'en' | 'es') => formatNumber(Math.round((1 - (cut?.probability ?? DENSITY_CUT_PROBABILITY)) * 1e6) / 1e4, l, { decimals: 0 });
+  const cutAmount = (l: 'en' | 'es') => `${formatNumber((cut?.loss ?? 0) / div, l, { digits: 4 })} ${unit[l]}`;
+  const noLoss = cut && cut.probability !== DENSITY_CUT_PROBABILITY ? exceedanceList(rung)?.find((e) => e.probability === DENSITY_CUT_PROBABILITY) : undefined;
+  const share = d.cdf[0] ?? 0;
+  const stated = share > DENSITY_CUT_PROBABILITY;
+  const cutNote = (l: 'en' | 'es'): string => {
+    if (!cut) return l === 'en' ? ' The document holds no exceedance list for this rung, so the whole grid is drawn.' : ' El documento no trae una lista de excedencias para este peldaño, así que se dibuja toda la grilla.';
+    if (!truncated) return '';
+    const why = noLoss ? (l === 'en' ? ` The list holds no loss at ${probabilityText(DENSITY_CUT_PROBABILITY, l)}: ${nullReason(noLoss).en}.` : ` La lista no trae pérdida en ${probabilityText(DENSITY_CUT_PROBABILITY, l)}: ${nullReason(noLoss).es}.`) : '';
+    return l === 'en'
+      ? ` The axis ends at the ${pctile(l)}th percentile of this rung (the exceedance probability ${probabilityText(cut.probability, l)}), ${cutAmount(l)}, read from its exceedance list; the document keeps the whole grid.${why}`
+      : ` El eje termina en el percentil ${pctile(l)} de este peldaño (la probabilidad de excedencia ${probabilityText(cut.probability, l)}), ${cutAmount(l)}, leído de su lista de excedencias; el documento conserva toda la grilla.${why}`;
+  };
+  const beyondNote = (l: 'en' | 'es'): string =>
+    beyond.length === 0
+      ? ''
+      : l === 'en'
+        ? ` Not drawn, beyond the axis: ${beyond.map((k) => k.label.en).join('; ')}. The ${EXCEEDANCE_NAME.en} view shows them.`
+        : ` No se dibuja, más allá del eje: ${beyond.map((k) => k.label.es).join('; ')}. La vista ${EXCEEDANCE_NAME.es} los muestra.`;
+  const shareNote = (l: 'en' | 'es'): string => {
+    if (!stated) return '';
+    const s = formatNumber(share, l, { percent: true, decimals: 1 });
+    return l === 'en'
+      ? ` ${s} of the probability sits at the first loss of the grid, ${fullMoney(d.loss[0], l)} ${ccy}: a density cannot show a mass, so the share is stated here.`
+      : ` El ${s} de la probabilidad está en la primera pérdida de la grilla, ${fullMoney(d.loss[0], l)} ${ccy}: una densidad no puede mostrar una masa, así que la parte se dice aquí.`;
+  };
+  return (
+    <ViewsRow>
+      <PlotCard
+        fill
+        title={{ en: 'The loss density of the portfolio', es: 'La densidad de pérdidas de la cartera' }}
+        {...card}
+        note={{
+          en: `${rung.label.en}: the density of the one-year portfolio loss in ${unit.en}, with the expected loss, the VaR and the expected shortfall at ${lv.en} marked and, for a sampled rung, their Monte Carlo standard error. The dashed curve is the large homogeneous portfolio of the first rung: the infinitely granular approximation, never the true loss distribution of this portfolio.${cutNote('en')}${beyondNote('en')}${shareNote('en')}`,
+          es: `${rung.label.es}: la densidad de la pérdida de la cartera en un año en ${unit.es}, con la pérdida esperada, el VaR y el déficit esperado al ${lv.es} marcados y, para un peldaño muestreado, su error estándar de Monte Carlo. La curva punteada es la cartera homogénea grande del primer peldaño: la aproximación infinitamente granular, que no tiene concentración por nombre, nunca la distribución de pérdidas verdadera de esta cartera.${cutNote('es')}${beyondNote('es')}${shareNote('es')}`,
+        }}
+      >
+        <NoticeFlow notice={o.portfolio.notice}>
+          <ChartOverTable
+            chart={
+              <UPlotChart
+                height="fill"
+                x={{ values: grid.map((v) => v / div), label: { en: `Portfolio loss (${unit.en})`, es: `Pérdida de la cartera (${unit.es})` }, format: { decimals: div > 1 ? 2 : 0 } }}
+                y={{ label: { en: `Density per ${unit.en}`, es: `Densidad por ${unit.es}` }, format: { decimals: 1 } }}
+                series={[
+                  { label: { en: rung.label.en, es: rung.label.es }, values: own, color: '--color-accent', width: 2.4 },
+                  ...(lhpLine ? [{ label: { en: 'LHP: the infinitely granular approximation', es: 'LHP: la aproximación infinitamente granular' }, values: lhpLine, color: '--color-magenta' as const, width: 1.8, dash: [6, 4] }] : []),
+                ]}
+                marks={marks.filter(drawn).map((k) => ({ x: k.x / div, label: k.label }))}
+              />
+            }
+          >
+            <MeasuresBlock rung={rung} lhp={lhp} level={sel.level} ccy={ccy} />
+          </ChartOverTable>
         </NoticeFlow>
       </PlotCard>
     </ViewsRow>

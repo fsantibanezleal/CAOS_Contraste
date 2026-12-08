@@ -11,6 +11,8 @@ from typing import Any
 BEGIN = "<!-- c18-results:begin -->"
 END = "<!-- c18-results:end -->"
 SCENARIO_ORDER = ("baseline", "eba-2025-adverse", "fed-2026-severely-adverse", "ngfs-delayed-transition")
+#: the attribution lines of the two sources of the Chilean block, as the source registry (data-pipeline/config/sources.json) states them; a test compares them
+ATTRIBUTION = {"bcch-bde": "Fuente: Banco Central de Chile, Base de Datos Estadísticos", "cmf-web": "Fuente: Comisión para el Mercado Financiero (CMF), Chile"}
 TITLES = {"baseline": "Fed 2026 baseline", "eba-2025-adverse": "EBA/ESRB 2025 adverse", "fed-2026-severely-adverse": "Fed 2026 severely adverse",
           "ngfs-delayed-transition": "NGFS Phase 5 Delayed transition"}
 
@@ -59,17 +61,129 @@ def rungs_lines(models: dict[str, Any]) -> list[str]:
     out.append(f"Sign checks: {acc['var_wrong_signs']} of {acc['var_sign_checks']} VAR fits and {acc['gar_wrong_signs']} of {acc['gar_sign_checks']} growth-at-risk quantile fits carry a "
                "coefficient of the wrong sign; the expected signs were declared before the fits.")
     out.append("")
-    out.append("Growth-at-risk: quantile regressions of the average real GDP growth over the next four quarters on the current growth and the term spread (10-year Treasury yield "
-               "less the prime rate, standing in for the Chicago Fed financial conditions index, which is not one of the case's agency series), scored on rolling origins "
-               "beside the unconditional quantiles of the same fit span.")
+    fc = g["financial_conditions"]
+    out.append("Growth-at-risk: quantile regressions of the average real GDP growth over the next four quarters on the current growth and the Chicago Fed National Financial Conditions "
+               f"Index (the weekly index averaged within each quarter by the Friday that ends each week, {fc['first_quarter']} to {fc['last_quarter']}, file retrieved {fc['retrieved']}, "
+               "a current-vintage series and not a real-time one), scored on rolling origins beside the unconditional quantiles of the same fit span. The 10-year Treasury yield "
+               "less the prime rate, which stood in for the index before it was registered, is run beside it as a comparison.")
     out.append("")
-    out.append("| Window | Origins | Mean pinball loss over the unconditional | Below the 5 percent quantile | Below the median | Below the 95 percent quantile | First origin: 5 percent quantile | Realised | Below it |")
-    out.append("|---|---:|---:|---:|---:|---:|---:|---:|---|")
+    out.append("| Window | Origins | Mean pinball loss over the unconditional | With the term spread | Below the 5 percent quantile | Below the median | Below the 95 percent quantile | First origin: 5 percent quantile | Realised | Below it | Skewed t at the first origin |")
+    out.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|")
     for w in g["windows"]:
         cv = {c["tau"]: c for c in w["coverage"]}
         fo = w["first_origin"]
-        out.append(f"| {w['window_id']} | {len(w['origins'])} | {w['mean_pinball_ratio']:.2f} | {cv[0.05]['hits']} of {cv[0.05]['n']} | {cv[0.5]['hits']} of {cv[0.5]['n']} | "
-                   f"{cv[0.95]['hits']} of {cv[0.95]['n']} | {fo['growth_at_risk_5']:.2f} | {fo['realised']:.2f} | {'yes' if fo['below_growth_at_risk'] else 'no'} |")
+        st = w["skewed_t_at_first_origin"]
+        skew = "not fitted" if st["status"] != "fitted" else ("fitted, degrees of freedom at the engine's upper bound" if st["nu_at_upper_bound"] else "fitted")
+        out.append(f"| {w['window_id']} | {len(w['origins'])} | {w['mean_pinball_ratio']:.2f} | {w['stand_in']['mean_pinball_ratio']:.2f} | {cv[0.05]['hits']} of {cv[0.05]['n']} | "
+                   f"{cv[0.5]['hits']} of {cv[0.5]['n']} | {cv[0.95]['hits']} of {cv[0.95]['n']} | {fo['growth_at_risk_5']:.2f} | {fo['realised']:.2f} | "
+                   f"{'yes' if fo['below_growth_at_risk'] else 'no'} | {skew} |")
+    out.append("")
+    return out
+
+
+def bvar_lines(models: dict[str, Any]) -> list[str]:
+    """The Minnesota BVAR beside the OLS VAR and the OLS satellite (BL-078): every figure is read from the details of its model record."""
+    rec = _record(models, "c18-bvar-minnesota")
+    if rec is None:
+        return []
+    b = rec["details"]["bvar"]
+    c = b["conventions"]
+    out = ["### The Minnesota BVAR beside the OLS VAR and the OLS satellite", ""]
+    out.append(f"{rec['details']['statement']['en']} Conventions, each labelled as a convention: lambda {c['lambda']['value']:g}, cross-variable tightness {c['cross_variable_tightness']['value']:g}, "
+               f"sum-of-coefficients weight {c['sum_of_coefficients']['tau']:g}. {c['degrees_of_freedom']['statement']['en']}")
+    out.append("")
+    out.append("| Window | Fed loan type | RMSE BVAR | BVAR over VAR | BVAR over OLS | Closest | Posterior degrees of freedom | Wrong BVAR signs |")
+    out.append("|---|---|---:|---:|---:|---|---:|---:|")
+    for w in b["windows"]:
+        for r in w["per_loan_type"]:
+            if r["status"] != "fitted":
+                out.append(f"| {w['window_id']} | {r['fed_loan_type']} | not fitted | | | | | |")
+                continue
+            mt = r["metrics"]
+            out.append(f"| {w['window_id']} | {r['fed_loan_type']} | {pct(mt['bvar']['rmse'], 3)} | {mt['rmse_ratio_bvar_over_var']:.2f} | {mt['rmse_ratio_bvar_over_ols']:.2f} | "
+                       f"{r['closer']} | {r['posterior']['degrees_of_freedom']:.0f} | {r['sign_check']['wrong_signs']} of {len(r['coefficients'])} |")
+    out.append("")
+    return out
+
+
+def extension_lines(a: dict[str, Any]) -> list[str]:
+    """The two information-only rows beside the dependence band (Clayton survival copula and vine), read from the aggregation block."""
+    e = a["aggregation"].get("band_extension")
+    if e is None:
+        return []
+    cl, vi = e["clayton"], e["vine"]
+    c = cl["copula"]
+    out = ["Beside the band, two rows that are information and never capital:", ""]
+    out.append("| Method | Capital | Share of the simple sum | Status |")
+    out.append("|---|---:|---:|---|")
+    out.append(f"| {cl['method']} | {m(cl['capital_clp_m'])} | {pct(cl['diversification_factor'], 1)} percent | {cl['status']} |")
+    if vi["computed"] == "computed":
+        out.append(f"| {vi['method']} | {m(vi['capital_clp_m'])} | {pct(vi['diversification_factor'], 1)} percent | {vi['status']} |")
+    else:
+        out.append(f"| {vi['method']} | not computed | | {vi['status']} |")
+    out.append("")
+    out.append(f"The Clayton copula is the survival copula (dependence in the large-loss tail), matched to the mean pairwise Kendall tau {c['kendall_tau']:.4f} "
+               f"(theta {c['theta']:.4f}). {c['tail_statement']['en']}")
+    if vi["computed"] != "computed":
+        out.append("")
+        out.append(f"The vine row is not computed: {vi['reason']['en']}")
+    out.append("")
+    return out
+
+
+def chile_lines(v: dict[str, Any]) -> list[str]:
+    """The Chilean satellites section, read from the committed variant: the configuration, each divergence from the paper, the equations and their samples, the stress
+    paths, the projection and the panel quantile satellite, with the sources and their attribution."""
+    o = v["outputs"]
+    out: list[str] = ["### The Chilean credit-risk satellites (BCCh and CMF data, beside the United States calibration)", ""]
+    sm = o["sample"]
+    out.append(f"The block stands beside the United States calibrated satellites and feeds no figure of Banco Andino. It follows the configuration of WP 801 (Banco Central de Chile) "
+               f"Tables 4 to 7 less the loan-to-value row and the terms of trade: nine equations, quarterly, ordinary least squares equation by equation, the own lag of one quarter "
+               f"(the BIC over one to four quarters is a sensitivity only), the macro regressors contemporaneous. The CMF reports provisions and write-offs by portfolio from "
+               f"{sm['cmf_portfolio_first_quarter']}, so the equations start there (the brief's 2002 start is not reachable); the sample ends {sm['last_quarter']}.")
+    out.append("")
+    out.append("**Divergences from the paper, each stated:**")
+    out.append("")
+    for d in o["divergences"]:
+        out.append(f"- {d['statement']['en']}")
+    out.append("")
+    out.append("| Equation | Table | Sample | Observations | R squared | Wrong signs | Hold-out RMSE (equation / no change) | Lowest BIC own lag |")
+    out.append("|---|---:|---|---:|---:|---|---|---:|")
+    for e in o["equations"]:
+        h = e["holdout"]
+        low = next(b["own_lag"] for b in e["bic_by_own_lag"] if b["lowest"])
+        off = ", ".join(e["sign_check"]["offending"]) or "none"
+        r2 = "n/a" if e["r_squared"] is None else f"{e['r_squared']:.3f}"
+        out.append(f"| {e['equation_id']} | {e['table']} | {e['sample']['first_quarter']} to {e['sample']['last_quarter']} | {e['sample']['n_obs']} | {r2} | {off} | "
+                   f"{h['rmse']:.5f} / {h['rmse_no_change']:.5f} ({h['closer']}) | {low} |")
+    out.append("")
+    sc = o["scenario"]
+    out.append(f"The stress paths ({sc['title']['en']}) start at the last observed values of {sc['jump_off']['quarter_end']}: " +
+               "; ".join(f"{p['regressor']}: {p['rule']['en']}" for p in sc["paths"] if p["regressor"] in ("d_imacec_a", "stir", "ltir", "d_fx_a", "unemployment")) + ".")
+    out.append("")
+    pj = o["projection"]
+    out.append("The credit-risk figure is the provisions expense accumulated over the eight quarters (CLP million), the stress path beside the base path:")
+    out.append("")
+    out.append("| Portfolio | Loans at the jump-off | Base | Stress | Stress over base | Base over loans |")
+    out.append("|---|---:|---:|---:|---:|---:|")
+    for p in pj["portfolios"]:
+        c = p["cumulative"]
+        out.append(f"| {p['portfolio']} | {m(p['loans_start_clp_m'])} | {m(c['base_clp_m'])} | {m(c['stress_clp_m'])} | {c['stress_over_base']:.3f} | {pct(c['base_over_loans'], 2)} percent |")
+    t = pj["total"]
+    out.append(f"| system | {m(t['loans_start_clp_m'])} | {m(t['base_clp_m'])} | {m(t['stress_clp_m'])} | {t['stress_over_base']:.3f} | {pct(t['base_over_loans'], 2)} percent |")
+    out.append("")
+    out.append("The panel quantile satellite (Canay two-step, entity bootstrap) of the net provisions rate across the banks, with the cumulative eight-quarter rate at the median beside the "
+               "system OLS baseline rung (the aggregate is a loan-weighted mean of the banks' quantiles: heuristic):")
+    out.append("")
+    out.append("| Portfolio | Banks | Observations | n over T | Wide panel | Bootstrap interval | Crossings | OLS base | OLS stress | Panel median base | Panel median stress |")
+    out.append("|---|---:|---:|---:|---|---|---:|---:|---:|---:|---:|")
+    for q in o["panel_quantile"]:
+        b, r = q["bootstrap"], q["baseline_rung"]["cumulative_net_provisions_rate"]
+        lab = "heuristic" if b["heuristic"] else "bootstrap"
+        out.append(f"| {q['portfolio']} | {q['n_banks']} | {q['n_obs']} | {q['n_over_t']:.2f} | {'yes' if q['wide_panel'] else 'no'} | {lab} ({b['level'] * 100:.0f} percent, {b['n_boot']} replications) | "
+                   f"{q['projection']['crossings']} | {r['ols_base']:.5f} | {r['ols_stress']:.5f} | {r['panel_median_base']:.5f} | {r['panel_median_stress']:.5f} |")
+    out.append("")
+    out.append(f"Sources: {ATTRIBUTION['bcch-bde']}; {ATTRIBUTION['cmf-web']}. The series and the CMF files are read from the cached raw files; the document records their hashes.")
     out.append("")
     return out
 
@@ -102,6 +216,8 @@ def results_block(variants: dict[str, dict[str, Any]], models: dict[str, Any]) -
             nu = "" if r["nu"] is None else f"{r['nu']:g}"
             w(f"| {r['method']} | {nu} | {m(r['capital_clp_m'])} | {pct(r['diversification_factor'], 1)} percent | {r['status']} |")
         w("")
+        for line in extension_lines(a):
+            w(line)
         s = a["correlation_stress"]["aggregation"]
         g0 = next(r for r in a["aggregation"]["band"] if r["method"] == "gaussian-copula")["capital_clp_m"]
         g1 = next(r for r in s["band"] if r["method"] == "gaussian-copula")["capital_clp_m"]
@@ -154,6 +270,8 @@ def results_block(variants: dict[str, dict[str, Any]], models: dict[str, Any]) -
     w("")
     for line in rungs_lines(models):
         w(line)
+    for line in bvar_lines(models):
+        w(line)
     w("### Reverse stress")
     w("")
     if "reverse-stress" in variants:
@@ -165,6 +283,9 @@ def results_block(variants: dict[str, dict[str, Any]], models: dict[str, Any]) -
           f"a distance of {sol['mahalanobis_distance']:.2f} and a chi-square tail probability of {pct(sol['plausibility']['tail_probability'], 1)} percent; the loss it "
           f"causes is {m(sol['loss_at_z_star_clp_m'])} against the threshold {m(sol['loss_threshold_clp_m'])}.")
         w("")
+    if "chile-satellites" in variants:
+        for line in chile_lines(variants["chile-satellites"]):
+            w(line)
     w("### Annex 3 summary under the Fed 2026 severely adverse scenario (percent of RWA, CLP million)")
     w("")
     w("| Row | Label | A | B | C | D |")
@@ -191,7 +312,7 @@ def results_block(variants: dict[str, dict[str, Any]], models: dict[str, Any]) -
     w("")
     w("| Variant | Test | Segment | Light |")
     w("|---|---|---|---|")
-    for vid in [*scen, *(v for v in ("t-copula-baseline", "reverse-stress") if v in variants)]:
+    for vid in [*scen, *(v for v in ("t-copula-baseline", "reverse-stress", "chile-satellites") if v in variants)]:
         for tr in variants[vid]["tests"]:
             w(f"| {vid} | {tr['test_id']} | {tr['segment'] or ''} | {tr['light']} |")
     return "\n".join(lines) + "\n"
@@ -202,3 +323,20 @@ def write_page(page: Path, variants: dict[str, dict[str, Any]], models: dict[str
     head, rest = text.split(BEGIN, 1)
     tail = rest.split(END, 1)[1]
     page.write_text(f"{head}{BEGIN}\n{results_block(variants, models)}{END}{tail}", encoding="utf-8", newline="\n")
+
+
+def main() -> None:
+    """Rewrite the results block of docs/cases/C18.md from the committed documents."""
+    import json
+
+    repo = Path(__file__).resolve().parents[4]
+    derived = repo / "data" / "derived" / "C18"
+    variants = {v: json.loads((derived / f"{v}.json").read_text(encoding="utf-8")) for v in (*SCENARIO_ORDER, "t-copula-baseline", "reverse-stress")}
+    if (derived / "chile-satellites.json").exists():
+        variants["chile-satellites"] = json.loads((derived / "chile-satellites.json").read_text(encoding="utf-8"))
+    models = json.loads((derived / "models-banco-andino.json").read_text(encoding="utf-8"))
+    write_page(repo / "docs" / "cases" / "C18.md", variants, models)
+
+
+if __name__ == "__main__":
+    main()

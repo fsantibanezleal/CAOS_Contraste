@@ -114,6 +114,18 @@ def results_block(lcr: dict, adv: dict, ext: dict, fast: dict, htm: dict, rev: d
         w(f"| {b['label']['en']} | {sp(b['base_survival'])} | {b['max_rate_below_one']:.6f} | {b['max_multiplier']:.2f} | "
           f"{s['multiplier'] if s['multiplier'] is not None else 'refused'} | {s['survival_at_multiplier'] if s['survival_at_multiplier'] is not None else s['refusal_reason']['en']} |")
     w("")
+    lr = rev["outputs"]["labelled_run"]
+    ls, lt = lr["solved"], lr["survival_threshold"]
+    if ls["status"] == "solved":
+        w(f"The multiplier of the labelled run: scaling every rate of the 2023 fast-run base by one multiplier until it runs off {lr['observed_share']:.2f} of its deposit "
+          f"base in {lr['event_horizon_days']} days (the share the Board review states for 9 and 10 March 2023, a label and never a forecast) takes {ls['multiplier']:.4f}, "
+          f"against {lr['max_multiplier']:.2f} at the cap. The base alone runs off {lr['modelled_share_at_base']:.4f} in that horizon. "
+          + (f"The multiplier that merely brings the survival period to {lt['target_days']} days is {lt['multiplier']}, so the labelled run lies "
+             f"{lr['ratio_to_survival_threshold']:.2f} times further." if lt["status"] == "solved" else
+             f"The survival period target of {lt['target_days']} days is refused: {lt['refusal_reason']['en']}"))
+    else:
+        w(f"The multiplier of the labelled run is refused: {ls['refusal_reason']['en']}")
+    w("")
     w("### As the held-to-maturity losses grew")
     w("")
     w("| Date | HTM unrealised loss | CBC, amortised cost | CBC, fair value | LiST Adverse survival | LiST Extreme survival | LCR |")

@@ -121,3 +121,26 @@ describe('the dependency map has the rubric interactions (R3 c23 M4)', () => {
     }
   });
 });
+
+describe('the policy on amber test rows, from the register (E7, ruling 6 of the E13 round)', () => {
+  afterEach(() => setLang('en'));
+
+  it('is the register document\'s text in both languages, shown in the register view and beside the report\'s test rows', () => {
+    const watch = findings.conventions.watch_rows;
+    expect(watch, 'the register states the policy').toBeTruthy();
+    for (const lang of LANGS) {
+      setLang(lang);
+      const register = text(html(<RegisterSection findings={findings} />));
+      expect(register, lang).toContain(watch!.text[lang]);
+      const report = html(<ReportDocument report={german} findings={findings} />);
+      const s6 = report.slice(report.indexOf('data-section="6"'), report.indexOf('data-section="7"'));
+      expect(text(s6), lang).toContain(watch!.text[lang]);
+    }
+  });
+
+  it('is not shown when the document does not state it (a 1.0.0 register): nothing is written by the view', () => {
+    const old = { ...findings, conventions: { ...findings.conventions } } as GovFindings;
+    delete (old.conventions as { watch_rows?: unknown }).watch_rows;
+    expect(html(<RegisterSection findings={old} />)).not.toContain('data-watch-policy');
+  });
+});

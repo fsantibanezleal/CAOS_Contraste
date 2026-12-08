@@ -9,6 +9,7 @@ import type { TestRow, VariantArtifact } from '../../lib/contract.types';
 import { LIGHT_TEXT } from '../../lib/policy';
 import { FindingsCard, FixtureNotice } from '../c06/C06Common';
 import { ChartOverTable, compactMoney } from '../c06/format';
+import { TableBox } from '../TableBox';
 import { Pending } from '../Pending';
 import { adjustmentText, noteText, seriesText } from '../c08/notes';
 import { WHOLE_PORTFOLIO } from '../c08/words';
@@ -275,6 +276,7 @@ export function C10VariantsTable({ variants, onPick, current }: { variants: Arra
             es: 'El tamaño exacto de la prueba de correlación en el simulador con cada largo de serie. Elija una fila para cargarla.',
           }}
         >
+          <TableBox>
           <table className="caos-table ct-wrap-head" data-table="variants-c10-grids">
             <thead>
               <tr>
@@ -299,6 +301,7 @@ export function C10VariantsTable({ variants, onPick, current }: { variants: Arra
               })}
             </tbody>
           </table>
+          </TableBox>
         </PlotCard>
       ) : null}
     </ViewsRow>

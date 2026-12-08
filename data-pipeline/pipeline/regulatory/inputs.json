@@ -2578,6 +2578,156 @@
     }
    ],
    "statement": null
+  },
+  {
+   "id": "drc-basel-faq-mar22-15",
+   "calculator": "drc",
+   "title": {
+    "en": "Basel FAQ under MAR22.15 and MAR22.16: a hedged equity index future",
+    "es": "Pregunta frecuente de Basilea bajo MAR22.15 y MAR22.16: un futuro de índice accionario cubierto"
+   },
+   "kind": "official-example",
+   "paragraph": "MAR22.15",
+   "paragraph_range": "MAR22.15 and MAR22.16",
+   "in_force_date": "2023-01-01",
+   "published_date": "2020-03-27",
+   "source": "Basel Framework MAR22, the FAQ under MAR22.15 and MAR22.16 (equity index futures with one month to maturity and a market value of minus EUR 10 million, hedged by the underlying equity positions of plus EUR 10 million, both treated as three months; the FAQ prints the expression 1/4 x 10 - 1/4 x 10 = 0, whose two terms are the published weighted jump-to-default positions)",
+   "trades": [],
+   "inputs": [
+    {
+     "name": "notional_future",
+     "symbol": "N_future",
+     "value": -10,
+     "unit": "EUR million",
+     "basis": "transcribed",
+     "paragraph": "MAR22.15"
+    },
+    {
+     "name": "maturity_future_years",
+     "symbol": "M_future",
+     "value": 0.08333333333333333,
+     "unit": "years",
+     "basis": "transcribed",
+     "paragraph": "MAR22.15"
+    },
+    {
+     "name": "notional_equity",
+     "symbol": "N_equity",
+     "value": 10,
+     "unit": "EUR million",
+     "basis": "transcribed",
+     "paragraph": "MAR22.16"
+    },
+    {
+     "name": "maturity_equity_years",
+     "symbol": "M_equity",
+     "value": 0.25,
+     "unit": "years",
+     "basis": "transcribed",
+     "paragraph": "MAR22.16"
+    },
+    {
+     "name": "pnl",
+     "symbol": "P&L",
+     "value": 0,
+     "unit": "EUR million",
+     "basis": "constructed",
+     "paragraph": "MAR22.13"
+    },
+    {
+     "name": "lgd_equity",
+     "symbol": "LGD",
+     "value": 1.0,
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR22.12"
+    },
+    {
+     "name": "seniority",
+     "symbol": "seniority",
+     "value": "equity",
+     "unit": "class",
+     "basis": "constructed",
+     "paragraph": "MAR22.19"
+    },
+    {
+     "name": "bucket",
+     "symbol": "bucket",
+     "value": "corporates",
+     "unit": "class",
+     "basis": "constructed",
+     "paragraph": "MAR22.22"
+    },
+    {
+     "name": "rating",
+     "symbol": "rating",
+     "value": "BBB",
+     "unit": "class",
+     "basis": "constructed",
+     "paragraph": "MAR22.24"
+    }
+   ],
+   "output_specs": [
+    {
+     "name": "jtd_future",
+     "symbol": "JTD_future",
+     "unit": "EUR million",
+     "basis": "recomputed",
+     "paragraph": "MAR22.15"
+    },
+    {
+     "name": "jtd_equity",
+     "symbol": "JTD_equity",
+     "unit": "EUR million",
+     "basis": "recomputed",
+     "paragraph": "MAR22.15"
+    },
+    {
+     "name": "net_long",
+     "symbol": "net JTD long",
+     "unit": "EUR million",
+     "basis": "recomputed",
+     "paragraph": "MAR22.19"
+    },
+    {
+     "name": "net_short",
+     "symbol": "net JTD short",
+     "unit": "EUR million",
+     "basis": "recomputed",
+     "paragraph": "MAR22.19"
+    },
+    {
+     "name": "net_jtd",
+     "symbol": "net JTD",
+     "unit": "EUR million",
+     "basis": "recomputed",
+     "paragraph": "MAR22.16"
+    }
+   ],
+   "published": [
+    {
+     "name": "jtd_equity",
+     "value": 2.5,
+     "unit": "EUR million",
+     "rounding": "none",
+     "paragraph": "MAR22.15"
+    },
+    {
+     "name": "jtd_future",
+     "value": -2.5,
+     "unit": "EUR million",
+     "rounding": "none",
+     "paragraph": "MAR22.15"
+    },
+    {
+     "name": "net_jtd",
+     "value": 0,
+     "unit": "EUR million",
+     "rounding": "none",
+     "paragraph": "MAR22.16"
+    }
+   ],
+   "statement": null
   }
  ],
  "invariant_cases": [
@@ -3336,6 +3486,1213 @@
     "en": "The headline charge divides the MAR21.42 risk weights by sqrt(2) for a specified currency such as USD (MAR21.44; a named parameter, label: convention, the bank's discretion); the charge of the undivided weights is written beside it and equals the headline times sqrt(2). With one non-zero tenor the charge is |RW s| under every scenario.",
     "es": "El cargo principal divide los ponderadores de MAR21.42 por √2 para una moneda especificada como USD (MAR21.44; parámetro nombrado, etiqueta: convención, a discreción del banco); el cargo con los ponderadores sin dividir se escribe al lado y es el principal por √2. Con un solo plazo distinto de cero el cargo es |RW s| bajo todo escenario."
    }
+  },
+  {
+   "id": "sa-cva-single-factor",
+   "calculator": "sa-cva",
+   "title": {
+    "en": "SA-A: one risk factor, no hedge",
+    "es": "SA-A: un factor de riesgo, sin cobertura"
+   },
+   "kind": "invariant",
+   "paragraph": "MAR50.53",
+   "paragraph_range": "MAR50.51 to MAR50.53",
+   "in_force_date": "2023-01-01",
+   "published_date": "2020-07-08",
+   "source": "DERIVED invariant: computed from the transcription of MAR50.51 to MAR50.53 and of the tables of MAR50.55 and MAR50.56 (the Basel text holds no numerical example of the SA-CVA, so this case is not published by the Basel Committee; the inputs are constructed)",
+   "trades": [],
+   "inputs": [
+    {
+     "name": "ws_cva",
+     "symbol": "WS^CVA",
+     "value": [
+      100
+     ],
+     "unit": "USD",
+     "basis": "constructed",
+     "paragraph": "MAR50.51"
+    },
+    {
+     "name": "ws_hdg",
+     "symbol": "WS^Hdg",
+     "value": [
+      0
+     ],
+     "unit": "USD",
+     "basis": "constructed",
+     "paragraph": "MAR50.52"
+    },
+    {
+     "name": "r",
+     "symbol": "R",
+     "value": 0.01,
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR50.53"
+    },
+    {
+     "name": "m_cva",
+     "symbol": "m_CVA",
+     "value": 1,
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR50.41"
+    }
+   ],
+   "output_specs": [
+    {
+     "name": "k_b",
+     "symbol": "K_b",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR50.53"
+    },
+    {
+     "name": "s_b",
+     "symbol": "S_b",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR50.53"
+    },
+    {
+     "name": "k",
+     "symbol": "K",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR50.53"
+    }
+   ],
+   "published": [],
+   "statement": {
+    "en": "With one risk factor and no hedge the bucket charge is the absolute weighted sensitivity, K_b = |WS| = 100, S_b = 100 and K = m_CVA x 100 = 100; the hedging disallowance R plays no role without a hedge.",
+    "es": "Con un factor de riesgo y sin cobertura el cargo del tramo es el valor absoluto de la sensibilidad ponderada, K_b = |WS| = 100, S_b = 100 y K = m_CVA x 100 = 100; el castigo a la cobertura R no interviene sin cobertura."
+   }
+  },
+  {
+   "id": "sa-cva-perfect-hedge",
+   "calculator": "sa-cva",
+   "title": {
+    "en": "SA-B: a perfect hedge leaves the hedging disallowance",
+    "es": "SA-B: una cobertura perfecta deja el castigo a la cobertura"
+   },
+   "kind": "invariant",
+   "paragraph": "MAR50.53",
+   "paragraph_range": "MAR50.51 to MAR50.53",
+   "in_force_date": "2023-01-01",
+   "published_date": "2020-07-08",
+   "source": "DERIVED invariant: computed from the transcription of MAR50.51 to MAR50.53 and of the tables of MAR50.55 and MAR50.56 (the Basel text holds no numerical example of the SA-CVA, so this case is not published by the Basel Committee; the inputs are constructed)",
+   "trades": [],
+   "inputs": [
+    {
+     "name": "ws_cva",
+     "symbol": "WS^CVA",
+     "value": [
+      100
+     ],
+     "unit": "USD",
+     "basis": "constructed",
+     "paragraph": "MAR50.51"
+    },
+    {
+     "name": "ws_hdg",
+     "symbol": "WS^Hdg",
+     "value": [
+      100
+     ],
+     "unit": "USD",
+     "basis": "constructed",
+     "paragraph": "MAR50.52"
+    },
+    {
+     "name": "r",
+     "symbol": "R",
+     "value": 0.01,
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR50.53"
+    }
+   ],
+   "output_specs": [
+    {
+     "name": "ws",
+     "symbol": "WS",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR50.52"
+    },
+    {
+     "name": "k_b",
+     "symbol": "K_b",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR50.53"
+    },
+    {
+     "name": "s_b",
+     "symbol": "S_b",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR50.53"
+    }
+   ],
+   "published": [],
+   "statement": {
+    "en": "A hedge equal to the CVA sensitivity nets the weighted sensitivity to zero, WS = 0, yet K_b = sqrt(R x 100^2) = 10 and not 0: the hedging disallowance R = 0.01 sits inside the square root (MAR50.53).",
+    "es": "Una cobertura igual a la sensibilidad del CVA deja la sensibilidad ponderada en cero, WS = 0, pero K_b = raíz(R x 100^2) = 10 y no 0: el castigo a la cobertura R = 0,01 está dentro de la raíz cuadrada (MAR50.53)."
+   }
+  },
+  {
+   "id": "sa-cva-correlated-factors",
+   "calculator": "sa-cva",
+   "title": {
+    "en": "SA-C: two correlated factors, with and without a hedge",
+    "es": "SA-C: dos factores correlacionados, con y sin cobertura"
+   },
+   "kind": "invariant",
+   "paragraph": "MAR50.53",
+   "paragraph_range": "MAR50.53 and MAR50.56 Table 4",
+   "in_force_date": "2023-01-01",
+   "published_date": "2020-07-08",
+   "source": "DERIVED invariant: computed from the transcription of MAR50.51 to MAR50.53 and of the tables of MAR50.55 and MAR50.56 (the Basel text holds no numerical example of the SA-CVA, so this case is not published by the Basel Committee; the inputs are constructed)",
+   "trades": [],
+   "inputs": [
+    {
+     "name": "ws_cva",
+     "symbol": "WS^CVA",
+     "value": [
+      100,
+      50
+     ],
+     "unit": "USD",
+     "basis": "constructed",
+     "paragraph": "MAR50.51"
+    },
+    {
+     "name": "ws_hdg",
+     "symbol": "WS^Hdg",
+     "value": [
+      0,
+      30
+     ],
+     "unit": "USD",
+     "basis": "constructed",
+     "paragraph": "MAR50.52"
+    },
+    {
+     "name": "rho",
+     "symbol": "rho",
+     "value": [
+      1,
+      0.91,
+      0.91,
+      1
+     ],
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR50.56"
+    },
+    {
+     "name": "r",
+     "symbol": "R",
+     "value": 0.01,
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR50.53"
+    }
+   ],
+   "output_specs": [
+    {
+     "name": "k_b_unhedged",
+     "symbol": "K_b",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR50.53"
+    },
+    {
+     "name": "k_b_hedged",
+     "symbol": "K_b",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR50.53"
+    }
+   ],
+   "published": [],
+   "statement": {
+    "en": "Two interest rate factors of one currency with the correlation 0.91 of the 1 year and 2 year tenors (Table 4): unhedged K_b = sqrt(100^2 + 50^2 + 2 x 0.91 x 5,000) = 146.969; with a hedge of 30 on the second factor WS = (100, 20) and K_b = sqrt(10,000 + 400 + 2 x 0.91 x 2,000 + 0.01 x 900) = 118.528.",
+    "es": "Dos factores de tasa de una moneda con la correlación 0,91 de los plazos de 1 y 2 años (Tabla 4): sin cobertura K_b = raíz(100^2 + 50^2 + 2 x 0,91 x 5.000) = 146,969; con una cobertura de 30 en el segundo factor WS = (100, 20) y K_b = raíz(10.000 + 400 + 2 x 0,91 x 2.000 + 0,01 x 900) = 118,528."
+   }
+  },
+  {
+   "id": "sa-cva-from-sensitivities",
+   "calculator": "sa-cva",
+   "title": {
+    "en": "SA-D: from the CVA sensitivities of a EUR book to the capital",
+    "es": "SA-D: de las sensibilidades del CVA de una cartera en EUR al capital"
+   },
+   "kind": "invariant",
+   "paragraph": "MAR50.53",
+   "paragraph_range": "MAR50.42 to MAR50.56",
+   "in_force_date": "2023-01-01",
+   "published_date": "2020-07-08",
+   "source": "DERIVED invariant: computed from the transcription of MAR50.51 to MAR50.53 and of the tables of MAR50.55 and MAR50.56 (the Basel text holds no numerical example of the SA-CVA, so this case is not published by the Basel Committee; the inputs are constructed)",
+   "trades": [],
+   "inputs": [
+    {
+     "name": "reporting_currency",
+     "symbol": "currency",
+     "value": "EUR",
+     "unit": "currency",
+     "basis": "constructed",
+     "paragraph": "MAR50.56"
+    },
+    {
+     "name": "factor_1",
+     "symbol": "tenor_1",
+     "value": "1y",
+     "unit": "tenor",
+     "basis": "constructed",
+     "paragraph": "MAR50.56"
+    },
+    {
+     "name": "factor_2",
+     "symbol": "tenor_2",
+     "value": "2y",
+     "unit": "tenor",
+     "basis": "constructed",
+     "paragraph": "MAR50.56"
+    },
+    {
+     "name": "s_cva",
+     "symbol": "s^CVA",
+     "value": [
+      2000000,
+      1000000
+     ],
+     "unit": "EUR",
+     "basis": "constructed",
+     "paragraph": "MAR50.47"
+    },
+    {
+     "name": "s_hdg",
+     "symbol": "s^Hdg",
+     "value": [
+      0,
+      0
+     ],
+     "unit": "EUR",
+     "basis": "constructed",
+     "paragraph": "MAR50.47"
+    },
+    {
+     "name": "rw",
+     "symbol": "RW",
+     "value": [
+      0.0111,
+      0.0093
+     ],
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR50.56"
+    },
+    {
+     "name": "rho",
+     "symbol": "rho",
+     "value": [
+      1,
+      0.91,
+      0.91,
+      1
+     ],
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR50.56"
+    },
+    {
+     "name": "r",
+     "symbol": "R",
+     "value": 0.01,
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR50.53"
+    },
+    {
+     "name": "rwa_factor",
+     "symbol": "12.5",
+     "value": 12.5,
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR50.1"
+    }
+   ],
+   "output_specs": [
+    {
+     "name": "ws_cva",
+     "symbol": "WS^CVA",
+     "unit": "EUR",
+     "basis": "recomputed",
+     "paragraph": "MAR50.51"
+    },
+    {
+     "name": "k_b",
+     "symbol": "K_b",
+     "unit": "EUR",
+     "basis": "recomputed",
+     "paragraph": "MAR50.53"
+    },
+    {
+     "name": "s_b",
+     "symbol": "S_b",
+     "unit": "EUR",
+     "basis": "recomputed",
+     "paragraph": "MAR50.53"
+    },
+    {
+     "name": "k_delta",
+     "symbol": "K_delta",
+     "unit": "EUR",
+     "basis": "recomputed",
+     "paragraph": "MAR50.43"
+    },
+    {
+     "name": "capital",
+     "symbol": "K_SA-CVA",
+     "unit": "EUR",
+     "basis": "recomputed",
+     "paragraph": "MAR50.42"
+    },
+    {
+     "name": "rwa",
+     "symbol": "RWA",
+     "unit": "EUR",
+     "basis": "recomputed",
+     "paragraph": "MAR50.1"
+    }
+   ],
+   "published": [],
+   "statement": {
+    "en": "A EUR book with CVA sensitivities of 2,000,000 and 1,000,000 at the 1 year and 2 year tenors: WS = (22,200; 9,300), K_b = 30,904.485 with the correlation 0.91, and the sum of the weighted sensitivities, 31,500, exceeds K_b, so S_b is capped at K_b; the capital is K_delta alone and the risk-weighted assets are 12.5 times it.",
+    "es": "Una cartera en EUR con sensibilidades del CVA de 2.000.000 y 1.000.000 en los plazos de 1 y 2 años: WS = (22.200; 9.300), K_b = 30.904,485 con la correlación 0,91, y la suma de las sensibilidades ponderadas, 31.500, supera K_b, así que S_b se acota en K_b; el capital es solo K_delta y los activos ponderados por riesgo son 12,5 veces su valor."
+   }
+  },
+  {
+   "id": "sa-cva-cross-bucket",
+   "calculator": "sa-cva",
+   "title": {
+    "en": "SA-E: aggregation across two buckets",
+    "es": "SA-E: agregación entre dos tramos"
+   },
+   "kind": "invariant",
+   "paragraph": "MAR50.53",
+   "paragraph_range": "MAR50.53 and MAR50.55",
+   "in_force_date": "2023-01-01",
+   "published_date": "2020-07-08",
+   "source": "DERIVED invariant: computed from the transcription of MAR50.51 to MAR50.53 and of the tables of MAR50.55 and MAR50.56 (the Basel text holds no numerical example of the SA-CVA, so this case is not published by the Basel Committee; the inputs are constructed)",
+   "trades": [],
+   "inputs": [
+    {
+     "name": "k_b",
+     "symbol": "K_b",
+     "value": [
+      100,
+      60
+     ],
+     "unit": "USD",
+     "basis": "constructed",
+     "paragraph": "MAR50.53"
+    },
+    {
+     "name": "s_b",
+     "symbol": "S_b",
+     "value": [
+      100,
+      -60
+     ],
+     "unit": "USD",
+     "basis": "constructed",
+     "paragraph": "MAR50.53"
+    },
+    {
+     "name": "gamma",
+     "symbol": "gamma",
+     "value": 0.5,
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR50.55"
+    },
+    {
+     "name": "m_cva",
+     "symbol": "m_CVA",
+     "value": 1,
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR50.41"
+    }
+   ],
+   "output_specs": [
+    {
+     "name": "k",
+     "symbol": "K",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR50.53"
+    }
+   ],
+   "published": [],
+   "statement": {
+    "en": "Two currency buckets with K_b = (100, 60), S_b = (100, -60) and the interest rate gamma of 0.5: K = sqrt(100^2 + 60^2 + 2 x 0.5 x 100 x (-60)) = 87.178; the offsetting signs of S_b lower the charge below the plain sum of the K_b.",
+    "es": "Dos tramos de moneda con K_b = (100, 60), S_b = (100, -60) y la gamma de tasa de 0,5: K = raíz(100^2 + 60^2 + 2 x 0,5 x 100 x (-60)) = 87,178; los signos opuestos de S_b bajan el cargo bajo la suma simple de los K_b."
+   }
+  },
+  {
+   "id": "sa-cva-cap-and-floor",
+   "calculator": "sa-cva",
+   "title": {
+    "en": "SA-F: S_b is capped and floored by K_b",
+    "es": "SA-F: S_b se acota por arriba y por abajo con K_b"
+   },
+   "kind": "invariant",
+   "paragraph": "MAR50.53",
+   "paragraph_range": "MAR50.53 and MAR50.55",
+   "in_force_date": "2023-01-01",
+   "published_date": "2020-07-08",
+   "source": "DERIVED invariant: computed from the transcription of MAR50.51 to MAR50.53 and of the tables of MAR50.55 and MAR50.56 (the Basel text holds no numerical example of the SA-CVA, so this case is not published by the Basel Committee; the inputs are constructed)",
+   "trades": [],
+   "inputs": [
+    {
+     "name": "ws_cva_1",
+     "symbol": "WS^CVA_1",
+     "value": [
+      100,
+      50
+     ],
+     "unit": "USD",
+     "basis": "constructed",
+     "paragraph": "MAR50.51"
+    },
+    {
+     "name": "ws_hdg_1",
+     "symbol": "WS^Hdg_1",
+     "value": [
+      0,
+      0
+     ],
+     "unit": "USD",
+     "basis": "constructed",
+     "paragraph": "MAR50.52"
+    },
+    {
+     "name": "ws_cva_2",
+     "symbol": "WS^CVA_2",
+     "value": [
+      -100,
+      -50
+     ],
+     "unit": "USD",
+     "basis": "constructed",
+     "paragraph": "MAR50.51"
+    },
+    {
+     "name": "ws_hdg_2",
+     "symbol": "WS^Hdg_2",
+     "value": [
+      0,
+      0
+     ],
+     "unit": "USD",
+     "basis": "constructed",
+     "paragraph": "MAR50.52"
+    },
+    {
+     "name": "rho",
+     "symbol": "rho",
+     "value": [
+      1,
+      0.91,
+      0.91,
+      1
+     ],
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR50.56"
+    },
+    {
+     "name": "gamma",
+     "symbol": "gamma",
+     "value": 0.5,
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR50.55"
+    },
+    {
+     "name": "r",
+     "symbol": "R",
+     "value": 0.01,
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR50.53"
+    },
+    {
+     "name": "m_cva",
+     "symbol": "m_CVA",
+     "value": 1,
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR50.41"
+    }
+   ],
+   "output_specs": [
+    {
+     "name": "k_b_1",
+     "symbol": "K_b1",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR50.53"
+    },
+    {
+     "name": "s_b_1",
+     "symbol": "S_b1",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR50.53"
+    },
+    {
+     "name": "k_b_2",
+     "symbol": "K_b2",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR50.53"
+    },
+    {
+     "name": "s_b_2",
+     "symbol": "S_b2",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR50.53"
+    },
+    {
+     "name": "k",
+     "symbol": "K",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR50.53"
+    }
+   ],
+   "published": [],
+   "statement": {
+    "en": "Two buckets of two correlated factors with weighted sensitivities of 100 and 50 and of -100 and -50: each K_b is 146.969 but the sums of WS are 150 and -150, so S_b is capped at K_b in the first bucket and floored at -K_b in the second (MAR50.53 (3)); the aggregation then gives K = 146.969.",
+    "es": "Dos tramos de dos factores correlacionados con sensibilidades ponderadas de 100 y 50 y de -100 y -50: cada K_b es 146,969 pero las sumas de WS son 150 y -150, así que S_b se acota en K_b en el primer tramo y en -K_b en el segundo (MAR50.53 (3)); la agregación da entonces K = 146,969."
+   }
+  },
+  {
+   "id": "drc-seniority-and-maturity",
+   "calculator": "drc",
+   "title": {
+    "en": "DRC-B: the maturity weight and the offsetting rule by seniority",
+    "es": "DRC-B: el peso por vencimiento y la regla de compensación por prelación"
+   },
+   "kind": "invariant",
+   "paragraph": "MAR22.19",
+   "paragraph_range": "MAR22.11 to MAR22.19",
+   "in_force_date": "2023-01-01",
+   "published_date": "2020-03-27",
+   "source": "DERIVED invariant: computed from the transcription of MAR22.11 to MAR22.26 (the Basel text holds no numerical example of the bucket formula, so this case is not published by the Basel Committee; the inputs are constructed)",
+   "trades": [],
+   "inputs": [
+    {
+     "name": "notional_senior",
+     "symbol": "N",
+     "value": 100,
+     "unit": "USD",
+     "basis": "constructed",
+     "paragraph": "MAR22.13"
+    },
+    {
+     "name": "pnl",
+     "symbol": "P&L",
+     "value": 0,
+     "unit": "USD",
+     "basis": "constructed",
+     "paragraph": "MAR22.13"
+    },
+    {
+     "name": "lgd_senior",
+     "symbol": "LGD_senior",
+     "value": 0.75,
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR22.12"
+    },
+    {
+     "name": "lgd_equity",
+     "symbol": "LGD_equity",
+     "value": 1.0,
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR22.12"
+    },
+    {
+     "name": "maturity_one_year",
+     "symbol": "M",
+     "value": 1.0,
+     "unit": "years",
+     "basis": "constructed",
+     "paragraph": "MAR22.15"
+    },
+    {
+     "name": "maturity_half_year",
+     "symbol": "M",
+     "value": 0.5,
+     "unit": "years",
+     "basis": "constructed",
+     "paragraph": "MAR22.18"
+    },
+    {
+     "name": "bucket",
+     "symbol": "bucket",
+     "value": "corporates",
+     "unit": "class",
+     "basis": "constructed",
+     "paragraph": "MAR22.22"
+    },
+    {
+     "name": "rating",
+     "symbol": "rating",
+     "value": "BBB",
+     "unit": "class",
+     "basis": "constructed",
+     "paragraph": "MAR22.24"
+    }
+   ],
+   "output_specs": [
+    {
+     "name": "jtd_senior_one_year",
+     "symbol": "JTD",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR22.11"
+    },
+    {
+     "name": "jtd_senior_half_year",
+     "symbol": "JTD",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR22.18"
+    },
+    {
+     "name": "net_long_equity_short",
+     "symbol": "net long",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR22.19"
+    },
+    {
+     "name": "net_short_equity_short",
+     "symbol": "net short",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR22.19"
+    },
+    {
+     "name": "net_long_senior_short",
+     "symbol": "net long",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR22.19"
+    },
+    {
+     "name": "net_short_senior_short",
+     "symbol": "net short",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR22.19"
+    }
+   ],
+   "published": [],
+   "statement": {
+    "en": "A long senior bond of 100 weighs LGD 0.75 x 100 = 75 over a year and 37.5 over six months. A short in the equity of the same obligor offsets a long in the senior bond (net long 0, net short -25), but a short in the senior bond cannot offset a long in the equity (net long 100, net short -75): a short offsets only a long of the same or higher seniority (MAR22.19).",
+    "es": "Un bono preferente largo de 100 pesa LGD 0,75 x 100 = 75 en un año y 37,5 en seis meses. Una posición corta en la acción del mismo emisor compensa una larga en el bono preferente (neto largo 0, neto corto -25), pero una corta en el bono preferente no puede compensar una larga en la acción (neto largo 100, neto corto -75): una corta solo compensa una larga de igual o mayor prelación (MAR22.19)."
+   }
+  },
+  {
+   "id": "drc-bucket-hedge-benefit",
+   "calculator": "drc",
+   "title": {
+    "en": "DRC-C: the hedge benefit ratio in one bucket",
+    "es": "DRC-C: la razón de beneficio de cobertura en un tramo"
+   },
+   "kind": "invariant",
+   "paragraph": "MAR22.25",
+   "paragraph_range": "MAR22.23 to MAR22.25",
+   "in_force_date": "2023-01-01",
+   "published_date": "2020-03-27",
+   "source": "DERIVED invariant: computed from the transcription of MAR22.11 to MAR22.26 (the Basel text holds no numerical example of the bucket formula, so this case is not published by the Basel Committee; the inputs are constructed)",
+   "trades": [],
+   "inputs": [
+    {
+     "name": "net_long_bbb",
+     "symbol": "net long BBB",
+     "value": 100,
+     "unit": "USD",
+     "basis": "constructed",
+     "paragraph": "MAR22.25"
+    },
+    {
+     "name": "net_short_bb",
+     "symbol": "net short BB",
+     "value": -50,
+     "unit": "USD",
+     "basis": "constructed",
+     "paragraph": "MAR22.25"
+    },
+    {
+     "name": "rw_bbb",
+     "symbol": "RW_BBB",
+     "value": 0.06,
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR22.24"
+    },
+    {
+     "name": "rw_bb",
+     "symbol": "RW_BB",
+     "value": 0.15,
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR22.24"
+    }
+   ],
+   "output_specs": [
+    {
+     "name": "hedge_benefit_ratio",
+     "symbol": "HBR",
+     "unit": "decimal",
+     "basis": "recomputed",
+     "paragraph": "MAR22.23"
+    },
+    {
+     "name": "drc_bucket",
+     "symbol": "DRC_b",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR22.25"
+    }
+   ],
+   "published": [],
+   "statement": {
+    "en": "One bucket with a net long of 100 at BBB (6 percent) and a net short of -50 at BB (15 percent): HBR = 100 / (100 + 50) = 2/3 and DRC_b = max(100 x 0.06 - 2/3 x 50 x 0.15, 0) = max(6 - 5, 0) = 1.",
+    "es": "Un tramo con un neto largo de 100 en BBB (6 por ciento) y un neto corto de -50 en BB (15 por ciento): HBR = 100 / (100 + 50) = 2/3 y DRC_b = max(100 x 0,06 - 2/3 x 50 x 0,15, 0) = max(6 - 5, 0) = 1."
+   }
+  },
+  {
+   "id": "drc-floor-at-zero",
+   "calculator": "drc",
+   "title": {
+    "en": "DRC-D: the bucket requirement is floored at zero",
+    "es": "DRC-D: el requerimiento del tramo tiene piso en cero"
+   },
+   "kind": "invariant",
+   "paragraph": "MAR22.25",
+   "paragraph_range": "MAR22.23 to MAR22.25",
+   "in_force_date": "2023-01-01",
+   "published_date": "2020-03-27",
+   "source": "DERIVED invariant: computed from the transcription of MAR22.11 to MAR22.26 (the Basel text holds no numerical example of the bucket formula, so this case is not published by the Basel Committee; the inputs are constructed)",
+   "trades": [],
+   "inputs": [
+    {
+     "name": "net_long_aaa",
+     "symbol": "net long AAA",
+     "value": 10,
+     "unit": "USD",
+     "basis": "constructed",
+     "paragraph": "MAR22.25"
+    },
+    {
+     "name": "net_short_ccc",
+     "symbol": "net short CCC",
+     "value": -100,
+     "unit": "USD",
+     "basis": "constructed",
+     "paragraph": "MAR22.25"
+    },
+    {
+     "name": "rw_aaa",
+     "symbol": "RW_AAA",
+     "value": 0.005,
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR22.24"
+    },
+    {
+     "name": "rw_ccc",
+     "symbol": "RW_CCC",
+     "value": 0.5,
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR22.24"
+    }
+   ],
+   "output_specs": [
+    {
+     "name": "hedge_benefit_ratio",
+     "symbol": "HBR",
+     "unit": "decimal",
+     "basis": "recomputed",
+     "paragraph": "MAR22.23"
+    },
+    {
+     "name": "drc_bucket",
+     "symbol": "DRC_b",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR22.25"
+    }
+   ],
+   "published": [],
+   "statement": {
+    "en": "A small net long of 10 at AAA (0.5 percent) against a large net short of -100 at CCC (50 percent): HBR = 10 / 110 and the weighted long, 0.05, less HBR x 50 is negative, so DRC_b = max(., 0) = 0.",
+    "es": "Un neto largo pequeño de 10 en AAA (0,5 por ciento) contra un neto corto grande de -100 en CCC (50 por ciento): HBR = 10 / 110 y la larga ponderada, 0,05, menos HBR x 50 es negativa, así que DRC_b = max(., 0) = 0."
+   }
+  },
+  {
+   "id": "drc-three-buckets-plain-sum",
+   "calculator": "drc",
+   "title": {
+    "en": "DRC-E: the three buckets add as a plain sum",
+    "es": "DRC-E: los tres tramos se suman de forma simple"
+   },
+   "kind": "invariant",
+   "paragraph": "MAR22.26",
+   "paragraph_range": "MAR22.22 to MAR22.26",
+   "in_force_date": "2023-01-01",
+   "published_date": "2020-03-27",
+   "source": "DERIVED invariant: computed from the transcription of MAR22.11 to MAR22.26 (the Basel text holds no numerical example of the bucket formula, so this case is not published by the Basel Committee; the inputs are constructed)",
+   "trades": [],
+   "inputs": [
+    {
+     "name": "net_long_bbb",
+     "symbol": "net long BBB",
+     "value": 100,
+     "unit": "USD",
+     "basis": "constructed",
+     "paragraph": "MAR22.25"
+    },
+    {
+     "name": "net_short_bb",
+     "symbol": "net short BB",
+     "value": -50,
+     "unit": "USD",
+     "basis": "constructed",
+     "paragraph": "MAR22.25"
+    },
+    {
+     "name": "rw_bbb",
+     "symbol": "RW_BBB",
+     "value": 0.06,
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR22.24"
+    },
+    {
+     "name": "rw_bb",
+     "symbol": "RW_BB",
+     "value": 0.15,
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR22.24"
+    }
+   ],
+   "output_specs": [
+    {
+     "name": "drc_corporates",
+     "symbol": "DRC_corporates",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR22.25"
+    },
+    {
+     "name": "drc_sovereigns",
+     "symbol": "DRC_sovereigns",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR22.25"
+    },
+    {
+     "name": "drc_local_governments",
+     "symbol": "DRC_local",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR22.25"
+    },
+    {
+     "name": "drc",
+     "symbol": "DRC",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR22.26"
+    }
+   ],
+   "published": [],
+   "statement": {
+    "en": "The position of DRC-C in each of the three buckets of MAR22.22, corporates, sovereigns and local governments, gives a requirement of 1 in each; the total is their plain sum, 3, with no hedging between buckets (MAR22.26).",
+    "es": "La posición de DRC-C en cada uno de los tres tramos de MAR22.22, empresas, soberanos y gobiernos locales, da un requerimiento de 1 en cada uno; el total es su suma simple, 3, sin cobertura entre tramos (MAR22.26)."
+   }
+  },
+  {
+   "id": "rrao-simple-sum",
+   "calculator": "rrao",
+   "title": {
+    "en": "RRAO-A: the simple sum of gross notionals times the risk weight",
+    "es": "RRAO-A: la suma simple de nocionales brutos por el ponderador"
+   },
+   "kind": "invariant",
+   "paragraph": "MAR23.8",
+   "paragraph_range": "MAR23.3, MAR23.4 and MAR23.8",
+   "in_force_date": "2023-01-01",
+   "published_date": "2020-03-27",
+   "source": "DERIVED invariant: computed from the transcription of MAR23.7 and MAR23.8 (the Basel text holds no numerical example of the RRAO, so this case is not published by the Basel Committee; the inputs are constructed)",
+   "trades": [],
+   "inputs": [
+    {
+     "name": "exotic_gross_notionals",
+     "symbol": "N_exotic",
+     "value": [
+      200
+     ],
+     "unit": "USD",
+     "basis": "constructed",
+     "paragraph": "MAR23.3"
+    },
+    {
+     "name": "other_gross_notionals",
+     "symbol": "N_other",
+     "value": [
+      1000
+     ],
+     "unit": "USD",
+     "basis": "constructed",
+     "paragraph": "MAR23.4"
+    },
+    {
+     "name": "rw_exotic",
+     "symbol": "RW_exotic",
+     "value": 0.01,
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR23.8"
+    },
+    {
+     "name": "rw_other",
+     "symbol": "RW_other",
+     "value": 0.001,
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR23.8"
+    }
+   ],
+   "output_specs": [
+    {
+     "name": "exotic_charge",
+     "symbol": "RRAO_exotic",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR23.8"
+    },
+    {
+     "name": "other_charge",
+     "symbol": "RRAO_other",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR23.8"
+    },
+    {
+     "name": "charge",
+     "symbol": "RRAO",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR23.8"
+    }
+   ],
+   "published": [],
+   "statement": {
+    "en": "A gross notional of 200 with an exotic underlying weighs 1.0 percent, 2.0, and a gross notional of 1,000 bearing other residual risks weighs 0.1 percent, 1.0; the add-on is their sum, 3.0.",
+    "es": "Un nocional bruto de 200 con subyacente exótico pesa 1,0 por ciento, 2,0, y un nocional bruto de 1.000 con otros riesgos residuales pesa 0,1 por ciento, 1,0; el recargo es su suma, 3,0."
+   }
+  },
+  {
+   "id": "rrao-exclusions",
+   "calculator": "rrao",
+   "title": {
+    "en": "RRAO-B: back-to-back and listed instruments are excluded",
+    "es": "RRAO-B: los instrumentos espejo y los listados se excluyen"
+   },
+   "kind": "invariant",
+   "paragraph": "MAR23.7",
+   "paragraph_range": "MAR23.7",
+   "in_force_date": "2023-01-01",
+   "published_date": "2020-03-27",
+   "source": "DERIVED invariant: computed from the transcription of MAR23.7 and MAR23.8 (the Basel text holds no numerical example of the RRAO, so this case is not published by the Basel Committee; the inputs are constructed)",
+   "trades": [],
+   "inputs": [
+    {
+     "name": "flags_back_to_back",
+     "symbol": "flags",
+     "value": [
+      0,
+      1,
+      1,
+      0
+     ],
+     "unit": "flags",
+     "basis": "constructed",
+     "paragraph": "MAR23.7"
+    },
+    {
+     "name": "flags_listed_other",
+     "symbol": "flags",
+     "value": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "unit": "flags",
+     "basis": "constructed",
+     "paragraph": "MAR23.7"
+    },
+    {
+     "name": "flags_listed_exotic",
+     "symbol": "flags",
+     "value": [
+      1,
+      0,
+      0,
+      1
+     ],
+     "unit": "flags",
+     "basis": "constructed",
+     "paragraph": "MAR23.7"
+    },
+    {
+     "name": "flags_other",
+     "symbol": "flags",
+     "value": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "unit": "flags",
+     "basis": "constructed",
+     "paragraph": "MAR23.7"
+    }
+   ],
+   "output_specs": [
+    {
+     "name": "category_back_to_back",
+     "symbol": "category",
+     "unit": "category",
+     "basis": "recomputed",
+     "paragraph": "MAR23.7"
+    },
+    {
+     "name": "category_listed_other",
+     "symbol": "category",
+     "unit": "category",
+     "basis": "recomputed",
+     "paragraph": "MAR23.7"
+    },
+    {
+     "name": "category_listed_exotic",
+     "symbol": "category",
+     "unit": "category",
+     "basis": "recomputed",
+     "paragraph": "MAR23.7"
+    },
+    {
+     "name": "category_other",
+     "symbol": "category",
+     "unit": "category",
+     "basis": "recomputed",
+     "paragraph": "MAR23.7"
+    }
+   ],
+   "published": [],
+   "statement": {
+    "en": "Each instrument is described by four flags in this order: exotic underlying, other residual risk, back-to-back, listed or centrally cleared. A back-to-back transaction is excluded, a listed instrument with other residual risk is excluded, a listed instrument with an exotic underlying is included as exotic, and an unlisted instrument with other residual risk is included as other (MAR23.7).",
+    "es": "Cada instrumento se describe con cuatro indicadores en este orden: subyacente exótico, otro riesgo residual, espejo, listado o compensado centralmente. Una operación espejo se excluye, un instrumento listado con otro riesgo residual se excluye, un instrumento listado con subyacente exótico se incluye como exótico y un instrumento no listado con otro riesgo residual se incluye como otro (MAR23.7)."
+   }
+  },
+  {
+   "id": "rrao-no-offsetting",
+   "calculator": "rrao",
+   "title": {
+    "en": "RRAO-C: no offsetting of a long against a short",
+    "es": "RRAO-C: sin compensación de una posición larga contra una corta"
+   },
+   "kind": "invariant",
+   "paragraph": "MAR23.8",
+   "paragraph_range": "MAR23.8",
+   "in_force_date": "2023-01-01",
+   "published_date": "2020-03-27",
+   "source": "DERIVED invariant: computed from the transcription of MAR23.7 and MAR23.8 (the Basel text holds no numerical example of the RRAO, so this case is not published by the Basel Committee; the inputs are constructed)",
+   "trades": [],
+   "inputs": [
+    {
+     "name": "exotic_gross_notionals",
+     "symbol": "N_exotic",
+     "value": [
+      150,
+      150
+     ],
+     "unit": "USD",
+     "basis": "constructed",
+     "paragraph": "MAR23.3"
+    },
+    {
+     "name": "rw_exotic",
+     "symbol": "RW_exotic",
+     "value": 0.01,
+     "unit": "decimal",
+     "basis": "transcribed",
+     "paragraph": "MAR23.8"
+    },
+    {
+     "name": "negative_notional",
+     "symbol": "N",
+     "value": -150,
+     "unit": "USD",
+     "basis": "constructed",
+     "paragraph": "MAR23.8"
+    }
+   ],
+   "output_specs": [
+    {
+     "name": "exotic_notional",
+     "symbol": "N_exotic",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR23.8"
+    },
+    {
+     "name": "charge",
+     "symbol": "RRAO",
+     "unit": "USD",
+     "basis": "recomputed",
+     "paragraph": "MAR23.8"
+    },
+    {
+     "name": "refusal_negative_notional",
+     "symbol": "refusal",
+     "unit": "message",
+     "basis": "recomputed",
+     "paragraph": "MAR23.8"
+    }
+   ],
+   "published": [],
+   "statement": {
+    "en": "A long and a short of the same exotic underlying, each of gross notional 150, add up to 300 and weigh 3.0: there is no offsetting (MAR23.8). A negative notional is a net amount, not a gross one, and the engine refuses it with a message the document records.",
+    "es": "Una posición larga y una corta del mismo subyacente exótico, cada una de nocional bruto 150, suman 300 y pesan 3,0: no hay compensación (MAR23.8). Un nocional negativo es un monto neto y no uno bruto, y el motor lo rechaza con un mensaje que el documento registra."
+   }
   }
  ],
  "cre20_grid_keys": [
@@ -4016,6 +5373,83 @@
    "table": "MAR33.4 Table 1",
    "paragraph": "MAR33.4",
    "source": "dossier 01 D.3"
+  },
+  {
+   "id": "mar50-56-table-3",
+   "title": {
+    "en": "SA-CVA interest rate delta risk weights",
+    "es": "Ponderadores de delta de tasa de SA-CVA"
+   },
+   "calculator": "sa-cva",
+   "table": "MAR50.56 Table 3",
+   "paragraph": "MAR50.56",
+   "source": "Basel Framework MAR50.56, Table 3 (the reporting currency and USD, EUR, GBP, AUD, CAD, SEK and JPY)"
+  },
+  {
+   "id": "mar50-56-table-4",
+   "title": {
+    "en": "SA-CVA interest rate delta correlations",
+    "es": "Correlaciones de delta de tasa de SA-CVA"
+   },
+   "calculator": "sa-cva",
+   "table": "MAR50.56 Table 4",
+   "paragraph": "MAR50.56",
+   "source": "Basel Framework MAR50.56, Table 4 (the upper triangle; the table is symmetric)"
+  },
+  {
+   "id": "mar22-12-lgd",
+   "title": {
+    "en": "DRC loss given default by instrument class",
+    "es": "Pérdida dado el incumplimiento del DRC por clase de instrumento"
+   },
+   "calculator": "drc",
+   "table": "MAR22.12",
+   "paragraph": "MAR22.12",
+   "source": "Basel Framework MAR22.12"
+  },
+  {
+   "id": "mar22-19-seniority",
+   "title": {
+    "en": "DRC seniority ladder",
+    "es": "Escala de prelación del DRC"
+   },
+   "calculator": "drc",
+   "table": "MAR22.19 (the engine's ordering of the instrument classes of MAR22.12, the most junior first)",
+   "paragraph": "MAR22.19",
+   "source": "Basel Framework MAR22.19; the ranks are the engine's reading of the seniority the paragraph names"
+  },
+  {
+   "id": "mar22-15-maturity-weight",
+   "title": {
+    "en": "DRC maturity weighting",
+    "es": "Ponderación por vencimiento del DRC"
+   },
+   "calculator": "drc",
+   "table": "MAR22.15 (the horizon of one year) and MAR22.18 (the floor of three months)",
+   "paragraph": "MAR22.15",
+   "source": "Basel Framework MAR22.15 and MAR22.18"
+  },
+  {
+   "id": "mar22-24-table-2",
+   "title": {
+    "en": "DRC default risk weights",
+    "es": "Ponderadores de riesgo de incumplimiento del DRC"
+   },
+   "calculator": "drc",
+   "table": "MAR22.24 Table 2",
+   "paragraph": "MAR22.24",
+   "source": "Basel Framework MAR22.24, Table 2"
+  },
+  {
+   "id": "mar23-8-risk-weights",
+   "title": {
+    "en": "RRAO risk weights",
+    "es": "Ponderadores del RRAO"
+   },
+   "calculator": "rrao",
+   "table": "MAR23.8",
+   "paragraph": "MAR23.8",
+   "source": "Basel Framework MAR23.8"
   }
  ]
 }

@@ -466,89 +466,6 @@ approaches exist: a spectral-measure back-test \citep{market:costanzinocurran201
 test of the ES \citep{market:kratzlokmcneil2018}. The plain asymptotic versions ignore parameter estimation uncertainty. The size and power of every test
 of the section, measured on data with a known truth, are in \cref{tab:market-sizepower}.
 
-\subsubsection{The published e-backtests of value at risk and expected shortfall}
-\label{sec:m39}
-The tests of the preceding subsubsections are read once, on a window fixed in advance. A desk reads a back-test every morning, and a test read
-every day on a growing or a sliding window rejects a correct model far more often than its level; the proposed monitor of \cref{sec:bs15}
-removes that inflation with an e-process, and the published construction it is compared with is the e-backtest of \citet{proposed:wang2022}.
-The paper defines a backtest e-statistic as a function of the forecast and of the realised loss whose expectation does not exceed one when the
-forecast is correct, characterises such statistics for value at risk and for expected shortfall, and builds e-processes from them with a betting
-process that is estimated from the past. It is model-free and valid at any stopping time.
-
-For the exceedance $h_t=\indic\{\ell_t>\mathrm{VaR}_t\}$ of a value at risk with tail probability $\alpha$, the e-statistic is the exceedance
-indicator divided by the tail probability, which has conditional expectation one given the past when the VaR is correct,
-\begin{equation}
-e_t=\frac{h_t}{\alpha},\qquad \mathbb E\left[e_t\mid\mathcal F_{t-1}\right]=1,\qquad
-M_t=\prod_{s=1}^{t}\bigl(1-\lambda_s+\lambda_s\,e_s\bigr),\quad 0\le\lambda_s\le\gamma,
-\label{eq:mk-ebt}
-\end{equation}
-where the betting fraction $\lambda_s$ is decided before day $s$ from the days before it and $\gamma=\tfrac12$ is the cap. A factor is at least
-$1-\gamma$ because $e_s\ge0$, so $M_t$ is a non-negative supermartingale with $M_0=1$ under the one-sided null of \cref{eq:mk-ebt-null} (a martingale when the value at risk is exact), and by Ville's inequality
-$\mathbb P(\sup_tM_t\ge1/a)\le a$ \citep{proposed:ramdas2023}: the monitor that rejects on the first day with $M_t\ge1/a=\pxFifteenThreshold{}$ has
-size at most $a=\pxFifteenAlpha{}\,\%$ however often it is read and whenever the analyst stops. The betting process of the product's implementation
-is the growth-rate rule of the paper estimated on all past days. With $H_{t-1}$ the number of exceedances before day $t$,
-\begin{equation}
-\lambda_t=\min\!\left\{\gamma,\ \max\!\left\{0,\ \frac{H_{t-1}/\alpha-(t-1)}{H_{t-1}\left(1/\alpha-1\right)^{2}+\left(t-1-H_{t-1}\right)}\right\}\right\},
-\label{eq:mk-ebt-lambda}
-\end{equation}
-the ratio of the sum of $e_s-1$ over the past days to the sum of its square (the numerator is $H_{t-1}/\alpha-(t-1)$ and the denominator
-$H_{t-1}(1/\alpha-1)^2+(t-1-H_{t-1})$, because $e_s-1$ is $1/\alpha-1$ on an exceedance day and $-1$ otherwise); the experiment code of the
-monitors manuscript implements this rule and checks the bet against the closed form of its source. The same paper gives statistics for expected
-shortfall, and it completes the description of the method. The forecaster reports before day $t$ a value at risk $\mathrm{VaR}_t$ and an expected shortfall $\mathrm{ES}_t$ at the same tail probability $\alpha$, with losses positive and $\mathrm{ES}_t>\mathrm{VaR}_t$. Write $\mathrm{VaR}^{*}_t$ and $\mathrm{ES}^{*}_t$ for the value at risk and the expected shortfall of the loss $\ell_t$ at tail probability $\alpha$ given the past $\mathcal F_{t-1}$. The paper tests the one-sided null that the forecast does not understate the risk, with no model for the losses, no independence and no stationarity (its equations~(8) and~(9)),
-\begin{equation}
-H_0^{\mathrm{VaR}}:\ \mathrm{VaR}_t\ge\mathrm{VaR}^{*}_t,\qquad
-H_0^{\mathrm{ES}}:\ \mathrm{ES}_t\ge\mathrm{ES}^{*}_t\ \text{ with }\ \mathrm{VaR}_t=\mathrm{VaR}^{*}_t,\qquad t\ge1,
-\label{eq:mk-ebt-null}
-\end{equation}
-and its backtest e-statistic for the expected shortfall (its equation~(3)) is the excess of the loss over the forecast value at risk, divided by the tail probability and by the gap between the two forecasts,
-\begin{align}
-e^{\mathrm{ES}}_t&=\frac{(\ell_t-\mathrm{VaR}_t)_{+}}{\alpha\,(\mathrm{ES}_t-\mathrm{VaR}_t)},\label{eq:mk-ebt-es}\\
-\text{if }\mathrm{VaR}_t=\mathrm{VaR}^{*}_t:\quad
-\mathbb E\!\left[e^{\mathrm{ES}}_t\mid\mathcal F_{t-1}\right]&=\frac{\mathrm{ES}^{*}_t-\mathrm{VaR}^{*}_t}{\mathrm{ES}_t-\mathrm{VaR}_t},\qquad
-\text{and }\le1\ \text{when }\mathrm{ES}_t\ge\mathrm{ES}^{*}_t.\notag
-\end{align}
-where $(x)_{+}=\max\{x,0\}$. The identity holds under the condition that the value at risk forecast is exact, and the bound when the expected shortfall forecast is not below the true one; it is Theorem~1 of the paper and follows from the representation of the expected shortfall as the minimum over $z$ of $z+\mathbb E[(\ell-z)_{+}]/\alpha$, attained at the value at risk, so that $\mathbb E[(\ell_t-\mathrm{VaR}^{*}_t)_{+}\mid\mathcal F_{t-1}]=\alpha\,(\mathrm{ES}^{*}_t-\mathrm{VaR}^{*}_t)$. Under $H_0^{\mathrm{ES}}$ the statistic of \cref{eq:mk-ebt-es} has conditional mean at most one, so the product of \cref{eq:mk-ebt} with $e^{\mathrm{ES}}_s$ in place of $e_s$ is a non-negative supermartingale and Ville's inequality applies as for the value at risk \citep{proposed:wang2022}. The paper shows that, among the one-sided e-statistics, the exceedance statistic of \cref{eq:mk-ebt} and the statistic of \cref{eq:mk-ebt-es} are essentially the only useful ones. What the product runs is the value-at-risk statistic only: the comparison of this subsubsection and of the monitors manuscript uses the exceedance statistic of \cref{eq:mk-ebt} through the reference function \texttt{wwz\_log\_e} of \texttt{manuscripts/e-process-sequential-monitors/experiments/common.py}, and the expected shortfall statistic is not run, so no measured result in this report depends on \cref{eq:mk-ebt-es}.
-
-The guarantee has a cost that equation~\eqref{eq:mk-ebt-lambda} shows. The bet is positive only when $H_{t-1}>\alpha(t-1)$, that is only when the
-past exceedances outnumber those expected, and the first day bets nothing. While the betting process is learned the process does not move, and a
-bet estimated from few exceedances stays small; at a level of 1\,\% a model with a few exceedances in its first hundreds of days starts to
-accumulate evidence late. Two limits follow from the statistic itself. It reads the exceedance indicator and not the size of the loss beyond the VaR,
-and the process has no term for the clustering of exceedances, which the monitor of \cref{sec:bs15} adds. The implementation compared here is one:
-only the growth-rate betting rule on all past days is run, not the other betting rules or the rolling window the paper also proposes.
-
-\Cref{tab:mk-ebacktest} gives the measured behaviour on the generator of known truth of the monitors manuscript (\pxPpFifteenReps{} streams per
-point, a VaR level of 1\,\%, read every day, the rejection threshold $\pxFifteenThreshold{}$ for both processes), next to the rate e-process of
-\cref{sec:bs15}. Read every day over 1{,}000 days the e-backtest rejects a correct model in \pxPpFifteenWwzNull{}\,\% of the streams, and in
-\pxPpFifteenWwzEnd{}\,\% by day \pxPpFifteenHorizonDays{}: it keeps its size, and it is conservative. At a hit rate three times the nominal its
-median first-rejection day is \pxPpFifteenWwzThreeMed{} and \pxPpFifteenWwzFourMed{} at four times, against \pxPpFifteenEThreeMed{} and
-\pxPpFifteenEFourMed{} for the rate e-process, \pxPpFifteenWwzGapThree{} and \pxPpFifteenWwzGapFour{} days later. By day 250 it has rejected
-\pxPpFifteenWwzThreeBy{}\,\% of the streams at three times and \pxPpFifteenWwzFourBy{}\,\% at four times, against \pxPpFifteenEThreeBy{}\,\% and
-\pxPpFifteenEFourBy{}\,\%; within the 1{,}000 days it rejects \pxPpFifteenWwzThreeEver{}\,\% and \pxPpFifteenWwzFourEver{}\,\%. The e-backtest
-therefore has the size guarantee and loses on delay and on power to a monitor whose bets are fixed in advance on a grid of alternatives, which is
-the third difference the monitors manuscript draws: what each process knows before the first exceedance.
-
-\begin{table}[htbp]
-\centering
-\footnotesize
-\caption{The e-backtest of Wang, Wang and Ziegel and the rate e-process of the proposed monitors on the same hit streams (a VaR level of 1\,\%, \pxPpFifteenReps{} streams per row, read every day): the share of correct models rejected over 1{,}000 days, the median first-rejection day and the share rejected by day 250 at a hit rate three and four times the nominal. Every value is read from the number file of the monitors manuscript through \texttt{tables/make\_proposed.py}.}
-\label{tab:mk-ebacktest}
-\begin{tabular}{lrrrrr}
-\toprule
-Process & Size (\%) & Median day, $3\times$ & Median day, $4\times$ & By day 250, $3\times$ (\%) & By day 250, $4\times$ (\%) \\
-\midrule
-E-backtest & \pxPpFifteenWwzNull & \pxPpFifteenWwzThreeMed & \pxPpFifteenWwzFourMed & \pxPpFifteenWwzThreeBy & \pxPpFifteenWwzFourBy \\
-Rate e-process & \pxPpFifteenENull & \pxPpFifteenEThreeMed & \pxPpFifteenEFourMed & \pxPpFifteenEThreeBy & \pxPpFifteenEFourBy \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-On the real exceedances of case C11 at the 99\,\% level the e-backtest flags \pxPpFifteenWwzEquity{} of the models in the equity crisis of 2007 to
-2009 at a median day of \pxPpFifteenWwzEquityMed{}, \pxPpFifteenWwzFx{} models in the foreign-exchange window of 2008 at a median day of
-\pxPpFifteenWwzFxMed{}, and \pxPpFifteenWwzCalm{} model in the calm window of 2004 to 2006 (median day \pxPpFifteenWwzCalmMed{}). No truth is known in
-those windows, so the counts are counts and not a power. The size and the delay of the test of \citet{proposed:wang2022} are properties of the
-betting process; the monitors of \cref{sec:bs15} do not replace the e-statistic of that paper but compare with it, and the extension of the
-construction to expected shortfall is a stated next step of the monitors manuscript.
-
 \subsubsection{Comparison, eligibility and the champion}
 The comparative evidence is the average FZ0 loss of equation~\eqref{eq:mk-fz0} over the forecast days, a lower value meaning a better forecast of the pair.
 The difference of the losses of two models, $d_t=L_t^{A}-L_t^{B}$, is tested by the statistic of \citet{market:dieboldmariano1995} with a
@@ -676,6 +593,90 @@ is reproduced to two decimals (\cref{fig:market-binomial}), that the Kupiec and 
 model; the size and power of the tests on data with a known truth are the evidence that each test behaves as its theory says.
 
 \input{tables/market-sizepower}
+
+% ----------------------------------------------------------------------------------------------------------------------------------
+\subsection{The published e-backtests of value at risk and expected shortfall}
+\label{sec:m39}
+The tests of \cref{sec:m19} are read once, on a window fixed in advance. A desk reads a back-test every morning, and a test read
+every day on a growing or a sliding window rejects a correct model far more often than its level; the proposed monitor of \cref{sec:bs15}
+removes that inflation with an e-process, and the published construction it is compared with is the e-backtest of \citet{proposed:wang2022}.
+The paper defines a backtest e-statistic as a function of the forecast and of the realised loss whose expectation does not exceed one when the
+forecast is correct, characterises such statistics for value at risk and for expected shortfall, and builds e-processes from them with a betting
+process that is estimated from the past. It is model-free and valid at any stopping time.
+
+For the exceedance $h_t=\indic\{\ell_t>\mathrm{VaR}_t\}$ of a value at risk with tail probability $\alpha$, the e-statistic is the exceedance
+indicator divided by the tail probability, which has conditional expectation one given the past when the VaR is correct,
+\begin{equation}
+e_t=\frac{h_t}{\alpha},\qquad \mathbb E\left[e_t\mid\mathcal F_{t-1}\right]=1,\qquad
+M_t=\prod_{s=1}^{t}\bigl(1-\lambda_s+\lambda_s\,e_s\bigr),\quad 0\le\lambda_s\le\gamma,
+\label{eq:mk-ebt}
+\end{equation}
+where the betting fraction $\lambda_s$ is decided before day $s$ from the days before it and $\gamma=\tfrac12$ is the cap. A factor is at least
+$1-\gamma$ because $e_s\ge0$, so $M_t$ is a non-negative supermartingale with $M_0=1$ under the one-sided null of \cref{eq:mk-ebt-null} (a martingale when the value at risk is exact), and by Ville's inequality
+$\mathbb P(\sup_tM_t\ge1/a)\le a$ \citep{proposed:ramdas2023}: the monitor that rejects on the first day with $M_t\ge1/a=\pxFifteenThreshold{}$ has
+size at most $a=\pxFifteenAlpha{}\,\%$ however often it is read and whenever the analyst stops. The betting process of the product's implementation
+is the growth-rate rule of the paper estimated on all past days. With $H_{t-1}$ the number of exceedances before day $t$,
+\begin{equation}
+\lambda_t=\min\!\left\{\gamma,\ \max\!\left\{0,\ \frac{H_{t-1}/\alpha-(t-1)}{H_{t-1}\left(1/\alpha-1\right)^{2}+\left(t-1-H_{t-1}\right)}\right\}\right\},
+\label{eq:mk-ebt-lambda}
+\end{equation}
+the ratio of the sum of $e_s-1$ over the past days to the sum of its square (the numerator is $H_{t-1}/\alpha-(t-1)$ and the denominator
+$H_{t-1}(1/\alpha-1)^2+(t-1-H_{t-1})$, because $e_s-1$ is $1/\alpha-1$ on an exceedance day and $-1$ otherwise); the experiment code of the
+monitors manuscript implements this rule and checks the bet against the closed form of its source. The same paper gives statistics for expected
+shortfall, and it completes the description of the method. The forecaster reports before day $t$ a value at risk $\mathrm{VaR}_t$ and an expected shortfall $\mathrm{ES}_t$ at the same tail probability $\alpha$, with losses positive and $\mathrm{ES}_t>\mathrm{VaR}_t$. Write $\mathrm{VaR}^{*}_t$ and $\mathrm{ES}^{*}_t$ for the value at risk and the expected shortfall of the loss $\ell_t$ at tail probability $\alpha$ given the past $\mathcal F_{t-1}$. The paper tests the one-sided null that the forecast does not understate the risk, with no model for the losses, no independence and no stationarity (its equations~(8) and~(9)),
+\begin{equation}
+H_0^{\mathrm{VaR}}:\ \mathrm{VaR}_t\ge\mathrm{VaR}^{*}_t,\qquad
+H_0^{\mathrm{ES}}:\ \mathrm{ES}_t\ge\mathrm{ES}^{*}_t\ \text{ with }\ \mathrm{VaR}_t=\mathrm{VaR}^{*}_t,\qquad t\ge1,
+\label{eq:mk-ebt-null}
+\end{equation}
+and its backtest e-statistic for the expected shortfall (its equation~(3)) is the excess of the loss over the forecast value at risk, divided by the tail probability and by the gap between the two forecasts,
+\begin{align}
+e^{\mathrm{ES}}_t&=\frac{(\ell_t-\mathrm{VaR}_t)_{+}}{\alpha\,(\mathrm{ES}_t-\mathrm{VaR}_t)},\label{eq:mk-ebt-es}\\
+\text{if }\mathrm{VaR}_t=\mathrm{VaR}^{*}_t:\quad
+\mathbb E\!\left[e^{\mathrm{ES}}_t\mid\mathcal F_{t-1}\right]&=\frac{\mathrm{ES}^{*}_t-\mathrm{VaR}^{*}_t}{\mathrm{ES}_t-\mathrm{VaR}_t},\qquad
+\text{and }\le1\ \text{when }\mathrm{ES}_t\ge\mathrm{ES}^{*}_t.\notag
+\end{align}
+where $(x)_{+}=\max\{x,0\}$. The identity holds under the condition that the value at risk forecast is exact, and the bound when the expected shortfall forecast is not below the true one; it is Theorem~1 of the paper and follows from the representation of the expected shortfall as the minimum over $z$ of $z+\mathbb E[(\ell-z)_{+}]/\alpha$, attained at the value at risk, so that $\mathbb E[(\ell_t-\mathrm{VaR}^{*}_t)_{+}\mid\mathcal F_{t-1}]=\alpha\,(\mathrm{ES}^{*}_t-\mathrm{VaR}^{*}_t)$. Under $H_0^{\mathrm{ES}}$ the statistic of \cref{eq:mk-ebt-es} has conditional mean at most one, so the product of \cref{eq:mk-ebt} with $e^{\mathrm{ES}}_s$ in place of $e_s$ is a non-negative supermartingale and Ville's inequality applies as for the value at risk \citep{proposed:wang2022}. The paper shows that, among the one-sided e-statistics, the exceedance statistic of \cref{eq:mk-ebt} and the statistic of \cref{eq:mk-ebt-es} are essentially the only useful ones. What the product runs is the value-at-risk statistic only: the comparison of this subsubsection and of the monitors manuscript uses the exceedance statistic of \cref{eq:mk-ebt} through the reference function \texttt{wwz\_log\_e} of \texttt{manuscripts/e-process-sequential-monitors/experiments/common.py}, and the expected shortfall statistic is not run, so no measured result in this report depends on \cref{eq:mk-ebt-es}.
+
+The guarantee has a cost that equation~\eqref{eq:mk-ebt-lambda} shows. The bet is positive only when $H_{t-1}>\alpha(t-1)$, that is only when the
+past exceedances outnumber those expected, and the first day bets nothing. While the betting process is learned the process does not move, and a
+bet estimated from few exceedances stays small; at a level of 1\,\% a model with a few exceedances in its first hundreds of days starts to
+accumulate evidence late. Two limits follow from the statistic itself. It reads the exceedance indicator and not the size of the loss beyond the VaR,
+and the process has no term for the clustering of exceedances, which the monitor of \cref{sec:bs15} adds. The implementation compared here is one:
+only the growth-rate betting rule on all past days is run, not the other betting rules or the rolling window the paper also proposes.
+
+\Cref{tab:mk-ebacktest} gives the measured behaviour on the generator of known truth of the monitors manuscript (\pxPpFifteenReps{} streams per
+point, a VaR level of 1\,\%, read every day, the rejection threshold $\pxFifteenThreshold{}$ for both processes), next to the rate e-process of
+\cref{sec:bs15}. Read every day over 1{,}000 days the e-backtest rejects a correct model in \pxPpFifteenWwzNull{}\,\% of the streams, and in
+\pxPpFifteenWwzEnd{}\,\% by day \pxPpFifteenHorizonDays{}: it keeps its size, and it is conservative. At a hit rate three times the nominal its
+median first-rejection day is \pxPpFifteenWwzThreeMed{} and \pxPpFifteenWwzFourMed{} at four times, against \pxPpFifteenEThreeMed{} and
+\pxPpFifteenEFourMed{} for the rate e-process, \pxPpFifteenWwzGapThree{} and \pxPpFifteenWwzGapFour{} days later. By day 250 it has rejected
+\pxPpFifteenWwzThreeBy{}\,\% of the streams at three times and \pxPpFifteenWwzFourBy{}\,\% at four times, against \pxPpFifteenEThreeBy{}\,\% and
+\pxPpFifteenEFourBy{}\,\%; within the 1{,}000 days it rejects \pxPpFifteenWwzThreeEver{}\,\% and \pxPpFifteenWwzFourEver{}\,\%. The e-backtest
+therefore has the size guarantee and loses on delay and on power to a monitor whose bets are fixed in advance on a grid of alternatives, which is
+the third difference the monitors manuscript draws: what each process knows before the first exceedance.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{The e-backtest of Wang, Wang and Ziegel and the rate e-process of the proposed monitors on the same hit streams (a VaR level of 1\,\%, \pxPpFifteenReps{} streams per row, read every day): the share of correct models rejected over 1{,}000 days, the median first-rejection day and the share rejected by day 250 at a hit rate three and four times the nominal. Every value is read from the number file of the monitors manuscript through \texttt{tables/make\_proposed.py}.}
+\label{tab:mk-ebacktest}
+\begin{tabular}{lrrrrr}
+\toprule
+Process & Size (\%) & Median day, $3\times$ & Median day, $4\times$ & By day 250, $3\times$ (\%) & By day 250, $4\times$ (\%) \\
+\midrule
+E-backtest & \pxPpFifteenWwzNull & \pxPpFifteenWwzThreeMed & \pxPpFifteenWwzFourMed & \pxPpFifteenWwzThreeBy & \pxPpFifteenWwzFourBy \\
+Rate e-process & \pxPpFifteenENull & \pxPpFifteenEThreeMed & \pxPpFifteenEFourMed & \pxPpFifteenEThreeBy & \pxPpFifteenEFourBy \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the real exceedances of case C11 at the 99\,\% level the e-backtest flags \pxPpFifteenWwzEquity{} of the models in the equity crisis of 2007 to
+2009 at a median day of \pxPpFifteenWwzEquityMed{}, \pxPpFifteenWwzFx{} models in the foreign-exchange window of 2008 at a median day of
+\pxPpFifteenWwzFxMed{}, and \pxPpFifteenWwzCalm{} model in the calm window of 2004 to 2006 (median day \pxPpFifteenWwzCalmMed{}). No truth is known in
+those windows, so the counts are counts and not a power. The size and the delay of the test of \citet{proposed:wang2022} are properties of the
+betting process; the monitors of \cref{sec:bs15} do not replace the e-statistic of that paper but compare with it, and the extension of the
+construction to expected shortfall is a stated next step of the monitors manuscript; the window documents of case C11 run the published statistic for both measures on every model, and \cref{sec:market-window-documents} reads them.
 
 % ----------------------------------------------------------------------------------------------------------------------------------
 \subsection{Quantile network trained on the FZ0 loss}
@@ -920,3 +921,74 @@ the percentage.}
 \Cref{fig:market-detection} puts the three statistics side by side. No statistic dominates: the Spearman statistic is the only one that catches a one-day misalignment, the distance is the only one of the two attribution statistics that catches an overstated correlation, and the desk back-test catches the
 overstated correlation and part of the missing basis (\mkDeskFlagMissingBasis{} percent) but almost none of the omitted factor (\mkDeskFlagOmittedFactor{} percent) or of the stale volatility (\mkDeskFlagStaleVolatility{} percent). The joint attribution zone flags four of the five deficiencies in at least \mkAmbOmittedFactor{} percent of
 replications, the lowest of the four being the omitted factor, and the fifth, the stale volatility, in none of them; the desk back-test adds almost nothing for that one. The reading is conditional on the strengths that the generator plants, which are choices of the case and not estimates from any bank.
+
+\subsubsection{The e-backtests, the sequential monitors and the conformal wrapper in the window documents}
+\label{sec:market-window-documents}
+The subsubsection on the published e-backtests (\cref{sec:m39}) states the statistic and measures it on a generator of known truth. The window documents of case C11
+run it on every model of the six real windows, for the value at risk and for the expected shortfall, and the same documents carry the product's own monitors beside
+the fixed-sample rules and the conformal wrapper on ten models; this subsubsection reads what the documents state, and nothing in them is a measurement of power, because no truth is known in
+a real window.
+
+\paragraph{The e-backtest and its data contract.}
+For a model that forecasts a value at risk and an expected shortfall at the tail probability $\alpha$, the document computes the two e-processes of
+\cref{eq:mk-ebt,eq:mk-ebt-es} with the betting rule recorded in \texttt{outputs.e\_backtests.method.betting}: the method \rrEbMethod{}, the solver \texttt{\rrEbSolver{}}, equal weights, all past days
+(no window), and the cap $\gamma=\rrEbGamma$ of \cref{eq:mk-ebt}. A hit is a loss strictly above the forecast value at risk, a day with no bet contributes a factor of one, and the first day bets nothing.
+The anytime-valid p-value of a path is the reciprocal of its largest e-value, by Ville's inequality,
+\begin{equation}
+p^{\mathrm{any}}_t=\min\Bigl\{1,\ \Bigl(\max_{s\le t}M_s\Bigr)^{-1}\Bigr\},\qquad
+t^{\ast}_c=\min\{t:\ M_t\ge c\},\quad c\in\{\rrEbThresholds\},
+\label{eq:r103-anytime}
+\end{equation}
+where $M_t$ is the e-process of \cref{eq:mk-ebt}, $c$ a threshold, which corresponds to the level $1/c\in\{\rrEbAlphaLevels\}$, and $t^{\ast}_c$ the first day on which the process reaches it. The
+document names the threshold of \rrEbThreshold{} as the decision threshold (a level of \rrEbDecisionLevel{} percent) and the other thresholds as grades of evidence. The reading is the one-sided null of
+\cref{eq:mk-ebt-null}: a model that forecasts too low a risk is the alternative, and a model that is too conservative is never rejected. The block \texttt{outputs.e\_backtests} of
+every window document has four members. \texttt{method} states the betting rule, the conventions, the null of each measure in both languages, the source, the thresholds with their levels and the engine
+test identifiers \texttt{sequential.e\_backtest\_var} and \texttt{sequential.e\_backtest\_es}. \texttt{paths} states whether the daily path is included or, for the windows whose realised loss is withheld because the source
+is derived-only, written as \texttt{withheld-derived-only} with its reason: the bets and the e-statistics are functions of the loss, so a window that withholds the loss commits the readings and no path
+(\rrEbWithheld{} of the \rrEbWindows{} windows). \texttt{rows} holds one entry per model, measure and tail level (\rrEbRows{} entries in all) with the number of days, of bet days and of hits, the day
+from which the model bets, the final and the largest e-value and the day of the largest, the anytime-valid p-value, the first day each threshold was crossed with its date, and the status. An infinite e-value
+is written as the kind \texttt{infinite} and never as a number (\rrEbInfinite{} rows), and a model with no expected shortfall forecast has no expected shortfall e-backtest and says so (\rrEbNotEvaluated{} rows).
+\texttt{summary} counts, for each measure, level and threshold, the models evaluated, the models that reached the threshold and the median first day. The contract is \texttt{c11-outputs} 4.0.0, where the block is required,
+and the two test rows sit beside the classical back-tests in \texttt{outputs.tests}.
+
+\input{tables/r103-ebt}
+
+\Cref{tab:r103-ebt} reads the decision threshold on the six windows. In the equity crisis of 2007 to 2009 the models of the ladder that reach it are \rrEbEqVarOne{} for the value at risk at the 1 percent level
+(median day \rrEbEqVarOneDay{}) and \rrEbEqVarTwo{} at 2.5 percent (median day \rrEbEqVarTwoDay{}), and \rrEbEqEsOne{} and \rrEbEqEsTwo{} for the expected shortfall of the models that forecast one; the foreign exchange window of 2008 and
+the equity window of 2020 flag a minority, the rates window of 2022 flags \rrEbRatesVarOne{} at the 1 percent level and \rrEbRatesVarTwo{} at 2.5 percent, the calm window flags \rrEbCalmVarOne{} for the value at risk at 1 percent, and
+the mixed window of 2023 \rrEbMixedVarOne{}. As an example, the historical simulation on 250 days at the 1 percent level of the first window has {\rrEbHsHits} hits in {\rrEbHsDays} days, bets from day {\rrEbHsBetFrom}, ends at an e-value of
+{\rrEbHsFinal} after a largest value of {\rrEbHsMax} on day {\rrEbHsMaxDay}, and has an anytime-valid p-value of {\rrEbHsP}, the reciprocal of the largest value.
+The counts are the product of a window's severity and of its models' errors, and they are not a power: in the calm window they show how rarely a model that is mostly adequate is rejected, and in the crisis how many are not. The
+e-backtest rejects late where the exceedances are few, because the bet is learned from the hits, which is the cost the construction states.
+
+\paragraph{The sequential monitors beside the fixed-sample rules.}
+The same windows are read day by day, at the level of {\rrSqAlpha} percent, by \rrSqRules{} rules: the \rrSqMonitors{} monitors of the product, the rate, the clustering and the battery e-processes of \cref{sec:bs15} with the threshold
+\rrSqThreshold{} and a first look at day \rrSqFirstLook{}, and four comparators that a desk already runs: the Kupiec test on all days so far, the Kupiec test on the trailing \rrSqWindow{} days, the Basel traffic light and the Christoffersen
+independence test on the trailing sample. The block \texttt{outputs.sequential} carries \texttt{method} (the rules with their kind, label and source), \texttt{rows} (per model and level, the days, the exceedances and one reading per rule with
+its status, the first day it fires, the date and, where it does not apply, the reason) and \texttt{summary} (per level and rule, the models flagged and the median first day). A rule that does not apply to a window is stated with its reason and
+counts no model: the trailing rules need \rrSqWindow{} days, so they do not apply to \rrSqNaWindows{} of the six windows.
+
+\input{tables/r103-seq-real}
+
+\Cref{tab:r103-seq-real} gives the summary at the 1 percent level. In the equity crisis of 2007 to 2009 the rate e-process flags \rrSqEqRate{} models at a median day of \rrSqEqRateDay{}, the cumulative Kupiec test at day \rrSqEqKupiecDay{} and the traffic
+light at day \rrSqEqLightDay{}, because the trailing rules cannot fire before their sample is full, and the clustering e-process flags \rrSqEqCluster{}, so that in that window the rate monitor and not the clustering monitor carries the signal. In the mixed window of 2023 no rule flags any model (\rrSqMixedFlagged{} flags in all). The table shows when each rule fires and not whether the firing is right, because the window has no known truth; the generator
+runs of the case C22, where the truth is planted, are the place where the delay and the power of the same rules are measured (\cref{sec:results-methods-compared}).
+
+\paragraph{The conformal wrapper on ten models.}
+The adaptive conformal recalibration of \cref{sec:bs16} wraps the three models of the plan and seven further ones that answer a value at risk and an expected shortfall at any level (the 500-day historical
+simulation, the age-weighted simulation, Dowd and Nelson, the exponentially weighted average, GJR-$t$, EGARCH-$t$ and the extreme value model), each row marked \texttt{hypothesis} or \texttt{extension}; the plan's criterion is judged on its three
+models alone (\rrCfHypHolds{} cells hold). The step is $\gamma=\rrCfGamma$, the working level is clipped to $[\rrCfLevelMin,\rrCfLevelMax]$, and a forecast that is not finite at a deep working level holds the previous day's and is counted
+(\rrCfFallback{} fallback days in the stress windows). \Cref{tab:r103-conformal-ext} counts the stress windows in which coverage passes before and after the wrapper: over the \rrCfCells{} model, level and window cells the unwrapped forecasts pass in
+\rrCfPassU{} and the wrapped ones in \rrCfPassW{}. The wrapper therefore raises the number of cells that pass for the extension models as it does for the three of the plan. The table does not say that the
+wrapped forecasts are good: the back-tests of the wrapped runs accept too easily, which is the finding of \cref{sec:bs16}, and a pass is then weaker evidence than for an unwrapped model.
+
+\input{tables/r103-conformal-ext}
+
+\paragraph{The scale-and-level complement on desks unlike the calibration desk.}
+The thresholds of the complement to the attribution test of case C13 are calibrated on the committed null at the size of \rrStSize{} percent, with the family correction \rrStCorrection{} over the three statistics (the mean Spearman correlation of the absolute and
+of the rolling series, thresholds \rrStThrAbs{} and \rrStThrRoll{}, and the Wald statistic, threshold \rrStThrWald{}, over a window of \rrStWindow{} days). The document block \texttt{fit.size\_transfer} of the models document runs the complement on \rrStDesks{} desks that satisfy the
+null exactly but differ from the calibration desk in one parameter (volatility persistence, volatility dispersion or the pricing noise), with \rrStReps{} replications each. \Cref{tab:r103-size-transfer} gives the false-alarm rate: it runs from \rrStMin{} to \rrStMax{} percent
+against the size of \rrStSize{}, and it is above the size on \rrStNAbove{} of the six desks, the highest being the desk with \rrStLargest{}. The size does not transfer across desks: the thresholds are calibrated on one desk, and the false-alarm rate on another is above the size on \rrStNAbove{} of the six, reaching \rrStMax{} percent for the desk whose pricing noise is \rrStLargestValue{}
+against \rrStLargestCalib{} at the calibration desk. The attribution test of the standard never exceeds \rrStPlaMax{} percent on these desks. The generator takes the three parameters for the exact-model variant only, and its default path is unchanged.
+
+\input{tables/r103-size-transfer}

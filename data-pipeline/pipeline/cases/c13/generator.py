@@ -65,29 +65,44 @@ class Replication:
         return -self.hpl
 
 
-def replicate(did: str, index: int, case_seed: int = params.CASE_SEED, *, vol_lag_days: float | None = None) -> Replication:
+def replicate(did: str, index: int, case_seed: int = params.CASE_SEED, *, vol_lag_days: float | None = None,
+              vol_persistence: float | None = None, vol_sd: float | None = None, residual_share: float | None = None) -> Replication:
     """Replication ``index`` of deficiency ``did``: seed ``seed_base(did, case_seed) + index``.
 
     ``vol_lag_days`` replaces the planted lag of the ``stale-volatility`` variant (the lag ladder of the BS-13 evaluation); the
     draws, and so the desk, are the same whatever the lag. Left out, the variant is the committed one; any other variant refuses it.
+
+    ``vol_persistence``, ``vol_sd`` and ``residual_share`` replace the desk's own parameters (``params.VOL_PHI``, ``VOL_SD`` and
+    ``RESIDUAL_SHARE``) for the exact-model variant ``none`` alone: a desk unlike the one the complement was calibrated on (the size transfer
+    of the BS-13 evaluation, ``size_transfer``). The draws are the same whatever the parameters; left out, the desk is the committed one to the
+    last digit, and any other variant refuses them.
     """
     if did not in params.IDS:
         raise ValueError(f"unknown deficiency {did!r}; known: {list(params.IDS)}")
     if vol_lag_days is not None and did != "stale-volatility":
         raise ValueError(f"a volatility lag applies to stale-volatility only, not {did!r}")
+    desk = {"vol_persistence": vol_persistence, "vol_sd": vol_sd, "residual_share": residual_share}
+    if did != "none" and any(v is not None for v in desk.values()):
+        raise ValueError(f"a desk parameter applies to the exact-model variant none only, not {did!r}")
+    phi = VOL_PHI if vol_persistence is None else float(vol_persistence)
+    sd = VOL_SD if vol_sd is None else float(vol_sd)
+    res = RESIDUAL_SHARE if residual_share is None else float(residual_share)
+    if not 0.0 <= phi < 1.0 or sd <= 0.0 or res < 0.0:
+        raise ValueError(f"desk parameters out of range: persistence {phi} (0 to under 1), dispersion {sd} (above 0), pricing noise {res} (0 or more)")
+    mu, eta = (_MU, _ETA) if vol_persistence is None and vol_sd is None else (-sd ** 2, sd * np.sqrt(1.0 - phi ** 2))
     seed = params.seed_of(did, index, case_seed)
     rng = np.random.default_rng(seed)
     n = BURN_DAYS + WINDOW_DAYS
     e, w, u, b = rng.standard_normal(n), rng.standard_normal((n, 3)), rng.standard_normal(n), rng.standard_normal(n)
-    g = lfilter([_ETA], [1.0, -VOL_PHI], e)
-    sigma = np.exp(_MU + np.concatenate(([0.0], g[:-1])))                    # known at the start of the day
+    g = lfilter([eta], [1.0, -phi], e)
+    sigma = np.exp(mu + np.concatenate(([0.0], g[:-1])))                    # known at the start of the day
     rho_m = RHO_TRUE + (params.value(did, "correlation_error") if did == "wrong-correlation" else 0.0)
     sigma_m = sigma
     if did == "stale-volatility":
         lag = int(params.value(did, "vol_lag_days") if vol_lag_days is None else vol_lag_days)
         sigma_m = np.concatenate((np.full(lag, sigma[0]), sigma[:-lag]))
     x_true, x_model = w[:, :2] @ chol(RHO_TRUE).T, w[:, :2] @ chol(rho_m).T
-    hpl = sigma * (x_true @ _L) + RESIDUAL_SHARE * np.sqrt(factor_variance()) * u
+    hpl = sigma * (x_true @ _L) + res * np.sqrt(factor_variance()) * u
     rtpl = sigma_m * (x_model @ _L)
     if did == "missing-basis":
         hpl = hpl + share_scale(params.value(did, "basis_sd_share")) * b

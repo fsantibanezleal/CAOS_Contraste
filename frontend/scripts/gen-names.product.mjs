@@ -36,10 +36,23 @@ export const VIEW_KIND_TEXT = {
   },
 };
 
-/** { models, rates, variants, sources }: the first three { case: { id: { en, es } } }, sources { id: name }, from the committed
- * documents under `root`. */
+/** The governance bake's own names file: the one source of the fits' names (the bake writes them into the `names` block of each inventory
+ * entry, and the engine's report prints them), read here so the views never keep a copy (E7, BL-097). */
+export const GOVERNANCE_NAMES = join(repo, 'data-pipeline', 'pipeline', 'governance', 'names.json');
+
+/** { models, rates, variants, sources, fits, sourcesEs }: the first three { case: { id: { en, es } } }, sources { id: name }, fits { 'C01/german': { en, es } }
+ * and sourcesEs { id: name } (from the governance names file), from the committed documents under `root`. */
 export function collectModelNames(root = join(repo, 'data', 'derived')) {
-  const out = { models: {}, rates: {}, variants: {}, sources: {} };
+  const out = { models: {}, rates: {}, variants: {}, sources: {}, fits: {}, sourcesEs: {} };
+  const gov = JSON.parse(readFileSync(GOVERNANCE_NAMES, 'utf8'));
+  for (const [key, name] of Object.entries(gov.fits ?? {})) {
+    const t = text(name);
+    if (t) out.fits[key] = t;
+  }
+  out.fits = sorted(out.fits);
+  // the Spanish form of a source title where the Spanish page writes it differently (the bake prints it in the Spanish report)
+  for (const [id, n] of Object.entries(gov.sources ?? {})) if (typeof n?.es === 'string' && n.es) out.sourcesEs[id] = n.es;
+  out.sourcesEs = sorted(out.sourcesEs);
   const cases = readdirSync(root).filter((d) => /^C\d\d$/.test(d)).sort();
   for (const c of cases) {
     const names = {};

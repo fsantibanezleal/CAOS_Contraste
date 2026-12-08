@@ -112,9 +112,9 @@
   <text class="lb lg" x="102" y="424">CET1 ratio at the jump-off</text>
   <line class="rf" style="stroke-dasharray: 9 3" x1="295.6" y1="420" x2="317.6" y2="420"/>
   <text class="lb lg" x="323.6" y="424">Legal minimum stack</text>
-  <text class="cp" x="74" y="461">Source: data/derived/C18/baseline.json, sha256 a85caaf10a34</text>
-  <text class="cp" x="74" y="475">Source: data/derived/C18/ngfs-delayed-transition.json, sha256 5a8cc40aaa7a</text>
-  <text class="cp" x="74" y="489">Source: data/derived/C18/eba-2025-adverse.json, sha256 3aa984a67417</text>
-  <text class="cp" x="74" y="503">Source: data/derived/C18/fed-2026-severely-adverse.json, sha256 6f15587d422e</text>
-  <text class="cp" x="74" y="517">Source: data/derived/C18/reverse-stress.json, sha256 cb0d9e5e0a0f</text>
+  <text class="cp" x="74" y="461">Source: data/derived/C18/baseline.json, sha256 2701b0c9156e</text>
+  <text class="cp" x="74" y="475">Source: data/derived/C18/ngfs-delayed-transition.json, sha256 f27909a63e62</text>
+  <text class="cp" x="74" y="489">Source: data/derived/C18/eba-2025-adverse.json, sha256 898f7a9b53e6</text>
+  <text class="cp" x="74" y="503">Source: data/derived/C18/fed-2026-severely-adverse.json, sha256 473dab556fb8</text>
+  <text class="cp" x="74" y="517">Source: data/derived/C18/reverse-stress.json, sha256 b7553bdc0d64</text>
 </svg>

@@ -88,10 +88,10 @@
   </g>
   <rect class="fs0" x="74" y="398" width="22" height="9"/>
   <text class="lb lg" x="102" y="406">Non-linearity index</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C06/rd-2006-12.json, sha256 b6af9435f0c7</text>
-  <text class="cp" x="74" y="457">Source: data/derived/C06/rd-2008-12.json, sha256 c8c073f81145</text>
-  <text class="cp" x="74" y="471">Source: data/derived/C06/rd-2010-12.json, sha256 9da2f3ea2f5e</text>
-  <text class="cp" x="74" y="485">Source: data/derived/C06/rd-2019-12.json, sha256 36f76d94b3da</text>
-  <text class="cp" x="74" y="499">Source: data/derived/C06/rd-2020-06.json, sha256 a1b71d177225</text>
-  <text class="cp" x="74" y="513">Source: data/derived/C06/rd-2023-06.json, sha256 e0f443b39b6d</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C06/rd-2006-12.json, sha256 391e2053f693</text>
+  <text class="cp" x="74" y="457">Source: data/derived/C06/rd-2008-12.json, sha256 c8b994cb7233</text>
+  <text class="cp" x="74" y="471">Source: data/derived/C06/rd-2010-12.json, sha256 f3869bf1c1cf</text>
+  <text class="cp" x="74" y="485">Source: data/derived/C06/rd-2019-12.json, sha256 56d69a5f5359</text>
+  <text class="cp" x="74" y="499">Source: data/derived/C06/rd-2020-06.json, sha256 6ee55d0c0519</text>
+  <text class="cp" x="74" y="513">Source: data/derived/C06/rd-2023-06.json, sha256 366391e7c48a</text>
 </svg>

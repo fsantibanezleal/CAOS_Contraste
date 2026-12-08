@@ -92,5 +92,5 @@
   <text class="lb lg" x="102" y="406">Anderson-Darling statistic of the book value</text>
   <rect class="fs1" x="414.4" y="398" width="22" height="9"/>
   <text class="lb lg" x="442.4" y="406">Critical value at 5%, simulated</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C12/netting-set.json, sha256 f310d252f53f</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C12/netting-set.json, sha256 86982ea8cf72</text>
 </svg>

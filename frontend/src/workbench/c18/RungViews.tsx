@@ -18,6 +18,7 @@ type Bi = { en: string; es: string };
 
 export const VAR_MODEL_ID = 'c18-var-conditional-forecast';
 export const GAR_MODEL_ID = 'c18-growth-at-risk';
+export const BVAR_MODEL_ID = 'c18-bvar-minnesota';
 
 interface SignCheck { wrong_signs: number; offending: string[]; light: string }
 interface Peak { rmse: number; peak_predicted: number; peak_predicted_quarter: string; peak_realised: number; peak_realised_quarter: string; peak_timing_error_quarters: number; light: string }
@@ -40,8 +41,9 @@ export interface VarDetails {
   acceptance: { leak_free: boolean; complete: boolean; met: boolean; var_wrong_signs: number; var_sign_checks: number; gar_wrong_signs: number; gar_sign_checks: number };
   var: { lags: number; windows: VarWindow[]; summary: Array<{ window_id: string; loan_types: number; var_closer: number; ols_closer: number; sign_checks_red: number }> };
 }
-export interface GarWindow {
+export interface GarCore {
   window_id: string;
+  variable: string;
   fit_end: string;
   train_origins: { first: string; last: string; n: number };
   coefficients: Array<{ tau: number; terms: Array<{ name: string; estimate: number; expected_sign: string }>; sign_check: SignCheck }>;
@@ -51,12 +53,52 @@ export interface GarWindow {
   pinball: Array<{ tau: number; conditional: number; unconditional: number; ratio: number }>;
   mean_pinball_ratio: number;
   crossing_origins: number;
-  skewed_t_at_first_origin: { status: string; mu?: number; sigma?: number; alpha?: number; nu?: number; distance?: number; reason?: string };
+  skewed_t_at_first_origin: { status: string; mu?: number; sigma?: number; alpha?: number; nu?: number; distance?: number; nu_at_upper_bound?: boolean; reason?: string };
   first_origin: { origin: string; realised: number; growth_at_risk_5: number; below_growth_at_risk: boolean };
+}
+/** A window of the rung: the run on the financial conditions index, with the run on the term spread that stood in for it beside it. */
+export interface GarWindow extends GarCore {
+  stand_in: GarCore;
+}
+export interface GarSeries {
+  source: string;
+  name: Bi;
+  retrieved: string;
+  aggregation: Bi;
+  vintage: Bi;
+  first_quarter: string;
+  last_quarter: string;
+  quarters: Array<{ quarter_end: string; value: number; weeks: number }>;
 }
 export interface GarDetails {
   tier: string;
-  growth_at_risk: { horizon_quarters: number; taus: number[]; windows: GarWindow[]; summary: Array<{ window_id: string; origins: number; mean_pinball_ratio: number; better_than_unconditional: boolean }> };
+  growth_at_risk: {
+    horizon_quarters: number;
+    taus: number[];
+    financial_conditions: GarSeries;
+    windows: GarWindow[];
+    summary: Array<{ window_id: string; origins: number; mean_pinball_ratio: number; better_than_unconditional: boolean; stand_in_mean_pinball_ratio: number }>;
+  };
+}
+
+export interface BvarRow {
+  fed_loan_type: string;
+  status: 'fitted' | 'not-fitted';
+  reason: string | null;
+  posterior: { degrees_of_freedom: number; n_rows: number; n_dummy: number; mean_degrees_of_freedom: number; proper: boolean } | null;
+  quarters: Array<{ quarter_end: string; bvar: number; realised: number }>;
+  metrics: { bvar: Peak; rmse_ratio_bvar_over_var: number; rmse_ratio_bvar_over_ols: number } | null;
+  closer: 'bvar' | 'var' | 'ols' | 'tie' | null;
+}
+interface BvarConvention { label: string; basis: Bi; value?: number; tau?: number; values?: number[]; statement?: Bi }
+export interface BvarDetails {
+  tier: string;
+  statement: Bi;
+  bvar: {
+    conventions: { lambda: BvarConvention; cross_variable_tightness: BvarConvention; sum_of_coefficients: BvarConvention; delta: BvarConvention; degrees_of_freedom: BvarConvention };
+    windows: Array<{ window_id: string; label: Bi; per_loan_type: BvarRow[] }>;
+    summary: Array<{ window_id: string; loan_types: number; fitted: number; bvar_closer_than_var: number; bvar_closer_than_ols: number; sign_checks_red: number }>;
+  };
 }
 
 interface ModelRecord { id: string; title: Bi; short_title: Bi; details?: unknown }
@@ -89,6 +131,7 @@ const CLOSER_TEXT: Record<string, Bi> = {
   var: { en: 'VAR', es: 'VAR' },
   ols: { en: 'OLS satellite', es: 'Satélite MCO' },
   tie: { en: 'Tie', es: 'Empate' },
+  bvar: { en: 'Minnesota BVAR', es: 'BVAR de Minnesota' },
 };
 const VAR_TERM: Record<string, Bi> = {
   intercept: { en: 'Intercept', es: 'Constante' },
@@ -99,6 +142,7 @@ const VAR_TERM: Record<string, Bi> = {
 const GAR_TERM: Record<string, Bi> = {
   intercept: { en: 'Intercept', es: 'Constante' },
   real_gdp_growth: REGRESSOR_TEXT.real_gdp_growth ?? { en: 'Real GDP growth', es: 'Crecimiento del PIB real' },
+  financial_conditions: { en: 'Chicago Fed National Financial Conditions Index', es: 'Índice Nacional de Condiciones Financieras de la Fed de Chicago' },
   term_spread: { en: 'Term spread (10-year Treasury less prime)', es: 'Pendiente (Tesoro a 10 años menos tasa preferencial)' },
 };
 const NOT_THERE: BiText = {
@@ -131,6 +175,9 @@ export function VarRungView({ sel }: { sel: C18Sel | null }) {
   const rows = windows.map((w) => w.per_loan_type.find((r) => r.fed_loan_type === sel.loan));
   if (rows.some((r) => !r)) return <UnavailableCard sel={sel} title={title} reason={{ en: 'Not available: the record has no back-cast for this loan type.', es: 'No disponible: el registro no trae prueba retrospectiva para este tipo de préstamo.' }} />;
   const per = rows as VarRow[];
+  const bvarFound = detailsOf<BvarDetails>(sel, BVAR_MODEL_ID);
+  const bvarRows = windows.map((w) => bvarFound?.details.bvar.windows.find((x) => x.window_id === w.window_id)?.per_loan_type.find((r) => r.fed_loan_type === sel.loan));
+  const bvar = bvarFound && bvarRows.every((r) => r && r.status === 'fitted') ? (bvarRows as BvarRow[]) : null;
   const loanName = text(LOAN_TEXT, sel.loan);
   const n = per.map((r) => r.quarters.length);
   const markAt = (i: number) => 1 + n.slice(0, i).reduce((a, b) => a + b + 1, 0);
@@ -156,6 +203,7 @@ export function VarRungView({ sel }: { sel: C18Sel | null }) {
               series={[
                 { label: { en: 'OLS satellite', es: 'Satélite MCO' }, values: joinWindows(per.map((r) => r.quarters.map((q) => q.ols))), color: '--color-accent', width: 2.2 },
                 { label: { en: 'VAR conditional forecast', es: 'Pronóstico condicional VAR' }, values: joinWindows(per.map((r) => r.quarters.map((q) => q.var))), color: '--color-good', width: 2.6 },
+                ...(bvar ? [{ label: { en: 'Minnesota BVAR conditional forecast', es: 'Pronóstico condicional del BVAR de Minnesota' }, values: joinWindows(bvar.map((r) => r.quarters.map((q) => q.bvar))), color: '--color-warn' as const, width: 2.4 }] : []),
                 { label: { en: 'Realised', es: 'Realizada' }, values: joinWindows(per.map((r) => r.quarters.map((q) => q.realised))), color: '--color-bad', width: 2.2, dash: [5, 3] },
               ]}
               yMarks={[{ y: 0, label: { en: 'Zero: below it a net recovery', es: 'Cero: bajo él, una recuperación neta' }, tone: 'neutral' }]}
@@ -211,6 +259,51 @@ export function VarRungView({ sel }: { sel: C18Sel | null }) {
               ))}
             </tbody>
           </table>
+          {bvar && bvarFound ? (
+            <>
+              <h3 className="ct-sub">{pick({ en: 'The Minnesota BVAR beside the VAR', es: 'El BVAR de Minnesota junto al VAR' }, lang)}</h3>
+              <table className="caos-table ct-wrap-head" data-table="c18-bvar-windows" data-loan={sel.loan}>
+                <thead>
+                  <tr>
+                    <th className="ct-text">{pick({ en: 'Episode', es: 'Episodio' }, lang)}</th>
+                    <th>{pick({ en: 'Error of the VAR', es: 'Error del VAR' }, lang)}</th>
+                    <th>{pick({ en: 'Error of the BVAR', es: 'Error del BVAR' }, lang)}</th>
+                    <th>{pick({ en: 'BVAR over VAR', es: 'BVAR sobre VAR' }, lang)}</th>
+                    <th>{pick({ en: 'BVAR over OLS', es: 'BVAR sobre MCO' }, lang)}</th>
+                    <th className="ct-text">{pick({ en: 'Closest of the three', es: 'La más cercana de las tres' }, lang)}</th>
+                    <th>{pick({ en: 'Posterior degrees of freedom', es: 'Grados de libertad del posterior' }, lang)}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {windows.map((w, i) => (
+                    <tr key={w.window_id} data-bvar-window={w.window_id} data-bvar-closest={bvar[i].closer ?? undefined}>
+                      <td className="ct-text">{pick(w.label, lang)}</td>
+                      <td>{RATE(per[i].metrics.var.rmse, lang)}</td>
+                      <td>{RATE(bvar[i].metrics?.bvar.rmse, lang)}</td>
+                      <td>{RATIO(bvar[i].metrics?.rmse_ratio_bvar_over_var, lang)}</td>
+                      <td>{RATIO(bvar[i].metrics?.rmse_ratio_bvar_over_ols, lang)}</td>
+                      <td className="ct-text">{pick(text(CLOSER_TEXT, bvar[i].closer ?? 'tie'), lang)}</td>
+                      <td>{formatNumber(bvar[i].posterior?.degrees_of_freedom, lang, { decimals: 0 })}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <Defs data-table="c18-bvar-conventions">
+                <dt>{pick({ en: 'Overall tightness, lambda', es: 'Estrechez global, lambda' }, lang)}</dt>
+                <dd data-convention="lambda">{`${formatNumber(bvarFound.details.bvar.conventions.lambda.value, lang, { digits: 3 })}. ${pick(bvarFound.details.bvar.conventions.lambda.basis, lang)}`}</dd>
+                <dt>{pick({ en: 'Cross-variable tightness, theta', es: 'Estrechez entre variables, theta' }, lang)}</dt>
+                <dd data-convention="theta">{`${formatNumber(bvarFound.details.bvar.conventions.cross_variable_tightness.value, lang, { digits: 3 })}. ${pick(bvarFound.details.bvar.conventions.cross_variable_tightness.basis, lang)}`}</dd>
+                <dt>{pick({ en: 'Sum of coefficients', es: 'Suma de coeficientes' }, lang)}</dt>
+                <dd data-convention="sum-of-coefficients">{`${formatNumber(bvarFound.details.bvar.conventions.sum_of_coefficients.tau, lang, { digits: 3 })}. ${pick(bvarFound.details.bvar.conventions.sum_of_coefficients.basis, lang)}`}</dd>
+                <dt>{pick({ en: 'Prior mean of the first own lag', es: 'Media a priori del primer rezago propio' }, lang)}</dt>
+                <dd data-convention="delta">{`${(bvarFound.details.bvar.conventions.delta.values ?? []).map((v) => formatNumber(v, lang, { decimals: 0 })).join(', ')}. ${pick(bvarFound.details.bvar.conventions.delta.basis, lang)}`}</dd>
+                <dt>{pick({ en: 'Posterior degrees of freedom', es: 'Grados de libertad del posterior' }, lang)}</dt>
+                <dd data-convention="degrees-of-freedom">{pick(bvarFound.details.bvar.conventions.degrees_of_freedom.basis, lang)}</dd>
+                <dt>{pick({ en: 'Reading', es: 'Lectura' }, lang)}</dt>
+                <dd>{pick(bvarFound.details.statement, lang)}</dd>
+              </Defs>
+            </>
+          ) : null}
           <h3 className="ct-sub">{pick({ en: 'The rate equation of the VAR and its expected signs', es: 'La ecuación de la tasa del VAR y sus signos esperados' }, lang)}</h3>
           <table className="caos-table ct-wrap-head" data-table="c18-var-coefficients" data-loan={sel.loan}>
             <thead>
@@ -274,8 +367,8 @@ export function GarRungView({ sel }: { sel: C18Sel | null }) {
         title={title}
         {...card}
         note={{
-          en: 'The average real GDP growth over the next four quarters, by quantile regression on the current growth and the term spread (the 10-year Treasury yield less the prime rate; the Chicago Fed financial conditions index of the original is not one of the case\'s agency series). The coefficients are fixed at the end of each fit span and every origin from there on is scored against what happened, beside the unconditional quantiles of the same span. Growth is annualised, in percent.',
-          es: 'El crecimiento promedio del PIB real en los cuatro trimestres siguientes, por regresión cuantílica sobre el crecimiento actual y la pendiente de la curva (el rendimiento del Tesoro a 10 años menos la tasa preferencial; el índice de condiciones financieras de la Fed de Chicago del original no es una de las series de agencia del caso). Los coeficientes se fijan al final de cada tramo de ajuste y cada origen desde ahí se evalúa contra lo ocurrido, junto a los cuantiles incondicionales del mismo tramo. El crecimiento está anualizado, en por ciento.',
+          en: `The average real GDP growth over the next four quarters, by quantile regression on the current growth and the ${pick(text(GAR_TERM, 'financial_conditions'), 'en')} (the weekly index averaged within each quarter by the Friday that ends each week, ${quarterText(g.financial_conditions.first_quarter, 'en')} to ${quarterText(g.financial_conditions.last_quarter, 'en')}; a current-vintage series retrieved ${g.financial_conditions.retrieved}, not a real-time one). The coefficients are fixed at the end of each fit span and every origin from there on is scored against what happened, beside the unconditional quantiles of the same span. The term spread that stood in for the index before it was registered is run beside it as a comparison. Growth is annualised, in percent. Source: Federal Reserve Bank of Chicago, Chicago Fed National Financial Conditions Index, quarterly averages by Contraste.`,
+          es: `El crecimiento promedio del PIB real en los cuatro trimestres siguientes, por regresión cuantílica sobre el crecimiento actual y el ${pick(text(GAR_TERM, 'financial_conditions'), 'es')} (el índice semanal promediado dentro de cada trimestre por el viernes que termina cada semana, ${quarterText(g.financial_conditions.first_quarter, 'es')} a ${quarterText(g.financial_conditions.last_quarter, 'es')}; una serie de la vintage vigente recuperada el ${g.financial_conditions.retrieved}, no en tiempo real). Los coeficientes se fijan al final de cada tramo de ajuste y cada origen desde ahí se evalúa contra lo ocurrido, junto a los cuantiles incondicionales del mismo tramo. El diferencial de tasas que reemplazaba al índice antes de registrarlo se corre al lado como comparación. El crecimiento está anualizado, en por ciento. Fuente: Federal Reserve Bank of Chicago, Chicago Fed National Financial Conditions Index, promedios trimestrales de Contraste.`,
         }}
       >
         <ChartOverTable
@@ -305,6 +398,7 @@ export function GarRungView({ sel }: { sel: C18Sel | null }) {
                   <th key={t}>{`${pick({ en: 'Below quantile', es: 'Bajo el cuantil' }, lang)} ${formatNumber(t, lang, { percent: true, decimals: 0 })}`}</th>
                 ))}
                 <th>{pick({ en: 'Pinball loss over the unconditional quantile', es: 'Pérdida pinball sobre el cuantil incondicional' }, lang)}</th>
+                <th>{pick({ en: 'The same with the term spread that stood in for the index', es: 'Lo mismo con el diferencial de tasas que reemplazaba al índice' }, lang)}</th>
               </tr>
             </thead>
             <tbody>
@@ -316,6 +410,7 @@ export function GarRungView({ sel }: { sel: C18Sel | null }) {
                     <td key={c.tau} data-tau={c.tau}>{`${formatNumber(c.hits, lang, { decimals: 0 })} ${pick({ en: 'of', es: 'de' }, lang)} ${formatNumber(c.n, lang, { decimals: 0 })}`}</td>
                   ))}
                   <td>{RATIO(w.mean_pinball_ratio, lang)}</td>
+                  <td data-stand-in-ratio={w.stand_in.mean_pinball_ratio}>{RATIO(w.stand_in.mean_pinball_ratio, lang)}</td>
                 </tr>
               ))}
             </tbody>
@@ -326,7 +421,7 @@ export function GarRungView({ sel }: { sel: C18Sel | null }) {
               <tr>
                 <th className="ct-text">{pick({ en: 'Episode', es: 'Episodio' }, lang)}</th>
                 <th>{pick({ en: 'Quantile', es: 'Cuantil' }, lang)}</th>
-                {['intercept', 'real_gdp_growth', 'term_spread'].map((t) => (
+                {['intercept', 'real_gdp_growth', 'financial_conditions'].map((t) => (
                   <th key={t}>{pick(text(GAR_TERM, t), lang)}</th>
                 ))}
                 <th className="ct-text">{pick({ en: 'Signs', es: 'Signos' }, lang)}</th>
@@ -354,8 +449,8 @@ export function GarRungView({ sel }: { sel: C18Sel | null }) {
                 <dd data-below={String(w.first_origin.below_growth_at_risk)}>
                   {pick(
                     {
-                      en: `At the first origin (${quarterText(w.first_origin.origin, 'en')}) the 5 percent quantile was ${GROWTH(w.first_origin.growth_at_risk_5, 'en')} and the realised four-quarter growth ${GROWTH(w.first_origin.realised, 'en')}: ${w.first_origin.below_growth_at_risk ? 'below it' : 'not below it'}. The skewed t fitted to the five quantiles ${w.skewed_t_at_first_origin.status === 'fitted' ? `has a degrees-of-freedom parameter of ${GROWTH(w.skewed_t_at_first_origin.nu, 'en')}` : 'was not fitted (the engine search did not converge on these quantiles)'}.`,
-                      es: `En el primer origen (${quarterText(w.first_origin.origin, 'es')}) el cuantil de 5 por ciento era ${GROWTH(w.first_origin.growth_at_risk_5, 'es')} y el crecimiento realizado a cuatro trimestres ${GROWTH(w.first_origin.realised, 'es')}: ${w.first_origin.below_growth_at_risk ? 'bajo él' : 'no bajo él'}. La t asimétrica ajustada a los cinco cuantiles ${w.skewed_t_at_first_origin.status === 'fitted' ? `tiene un parámetro de grados de libertad de ${GROWTH(w.skewed_t_at_first_origin.nu, 'es')}` : 'no se ajustó (la búsqueda del motor no convergió con estos cuantiles)'}.`,
+                      en: `At the first origin (${quarterText(w.first_origin.origin, 'en')}) the 5 percent quantile was ${GROWTH(w.first_origin.growth_at_risk_5, 'en')} and the realised four-quarter growth ${GROWTH(w.first_origin.realised, 'en')}: ${w.first_origin.below_growth_at_risk ? 'below it' : 'not below it'}. The skewed t fitted to the five quantiles ${w.skewed_t_at_first_origin.status === 'fitted' ? `has a degrees-of-freedom parameter of ${GROWTH(w.skewed_t_at_first_origin.nu, 'en')}${w.skewed_t_at_first_origin.nu_at_upper_bound ? ' (the search ended at the engine\'s upper bound: the quantiles are close to those of a normal)' : ''}` : 'was not fitted (the engine search did not converge on these quantiles)'}.`,
+                      es: `En el primer origen (${quarterText(w.first_origin.origin, 'es')}) el cuantil de 5 por ciento era ${GROWTH(w.first_origin.growth_at_risk_5, 'es')} y el crecimiento realizado a cuatro trimestres ${GROWTH(w.first_origin.realised, 'es')}: ${w.first_origin.below_growth_at_risk ? 'bajo él' : 'no bajo él'}. La t asimétrica ajustada a los cinco cuantiles ${w.skewed_t_at_first_origin.status === 'fitted' ? `tiene un parámetro de grados de libertad de ${GROWTH(w.skewed_t_at_first_origin.nu, 'es')}${w.skewed_t_at_first_origin.nu_at_upper_bound ? ' (la búsqueda terminó en el límite superior del motor: los cuantiles son cercanos a los de una normal)' : ''}` : 'no se ajustó (la búsqueda del motor no convergió con estos cuantiles)'}.`,
                     },
                     lang,
                   )}

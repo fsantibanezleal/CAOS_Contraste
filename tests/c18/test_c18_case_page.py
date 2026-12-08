@@ -10,7 +10,7 @@ from pipeline.cases.c18 import page
 
 PAGE = ROOT / "docs" / "cases" / "C18.md"
 NAMES = {"baseline": "baseline", "eba-2025-adverse": "eba-2025-adverse", "fed-2026-severely-adverse": "fed-2026-severely-adverse",
-         "ngfs-delayed-transition": "ngfs-delayed-transition", "t-copula-baseline": "t-copula-baseline", "reverse-stress": "reverse-stress"}
+         "ngfs-delayed-transition": "ngfs-delayed-transition", "t-copula-baseline": "t-copula-baseline", "reverse-stress": "reverse-stress", "chile-satellites": "chile-satellites"}
 
 
 def load(p: Path) -> dict:
