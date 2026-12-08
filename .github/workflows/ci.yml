@@ -101,8 +101,9 @@ jobs:
 
   product-plants:
     runs-on: ubuntu-latest
-    # the base guards plant their defects in copies of the whole product tree: about 25 minutes on Contraste, not the 10 of the template example
-    timeout-minutes: 30
+    # the base guards plant their defects in copies of the whole product tree: about 25 minutes on Contraste, not the 10 of the template example;
+    # 45, since a slower runner cancelled the 1.03.001 main run at 71 % after 30 minutes with no test failed
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
