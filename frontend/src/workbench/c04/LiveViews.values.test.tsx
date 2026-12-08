@@ -126,11 +126,12 @@ describe('what the C04 live views draw', () => {
         const l = o.lra[def]!;
         const [chart, widths] = drawn(<IntervalsView sel={makeSel(d, { level, rho, definition: def, grade: 6 })} />);
         const at = (f: (g: number) => number) => GRADES.map((_, g) => onLog(f(g)));
+        // the intervals chart draws the grades on the axis range, one value a grade (release 1.03.001, G20): no padded end points to slice off
         const what = `${def} ${level} ${rho}`;
-        close(inner(series(chart, 'Wald, upper')), at((g) => pdWald(l.defaults[g], l.n[g], { level, rho }).upper), `${what} Wald upper`);
-        close(inner(series(chart, 'Agresti-Coull, lower')), at((g) => pdAgrestiCoull(l.defaults[g], l.n[g], { level, rho }).lower), `${what} AC lower`);
-        close(inner(series(chart, 'Jeffreys, upper')), at((g) => pdJeffreys(l.defaults[g], l.n[g], { level }).upper), `${what} Jeffreys upper`);
-        close(inner(series(chart, 'Observed D / N')), at((g) => l.defaults[g] / l.n[g]), `${what} observed`);
+        close(series(chart, 'Wald, upper'), at((g) => pdWald(l.defaults[g], l.n[g], { level, rho }).upper), `${what} Wald upper`);
+        close(series(chart, 'Agresti-Coull, lower'), at((g) => pdAgrestiCoull(l.defaults[g], l.n[g], { level, rho }).lower), `${what} AC lower`);
+        close(series(chart, 'Jeffreys, upper'), at((g) => pdJeffreys(l.defaults[g], l.n[g], { level }).upper), `${what} Jeffreys upper`);
+        close(series(chart, 'Observed D / N'), at((g) => l.defaults[g] / l.n[g]), `${what} observed`);
         // the tall screen's widths of CCC-C along the correlation, at the rail's level
         close(series(widths, 'Wald width'), RHO_GRID.map((r) => onLog(pdWald(l.defaults[6], l.n[6], { level, rho: r }).length)), `${what} Wald width`);
         close(series(widths, 'Jeffreys width, no correlation'), RHO_GRID.map(() => onLog(pdJeffreys(l.defaults[6], l.n[6], { level }).length)), `${what} Jeffreys width`);

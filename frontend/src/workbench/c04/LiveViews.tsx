@@ -595,9 +595,12 @@ export function IntervalsView({ sel }: { sel: C04Sel | null }) {
       >
         <UPlotChart
           height="fill"
-          x={{ values: padded(GRADES.length), label: GRADE_AXIS, format: { decimals: 0 } }}
+          // the grades 1 to n with half a grade of room on each side given to the axis range, never by an empty first and last point: the
+          // gate's keyboard walk (G20) reads Home and then ArrowRight, and a padded first point named the grade of the second ('0.5' is written
+          // '1') with no value of its own, so a grade with no bound read the same twice
+          x={{ values: GRADES.map((_, i) => i + 1), range: [0.5, GRADES.length + 0.5], label: GRADE_AXIS, format: { decimals: 0 } }}
           y={{ label: { en: 'PD bound (log scale)', es: 'Cota de la PD (escala log.)' }, log: true, format: { percent: true, digits: 2 } }}
-          series={drawn.map(pad)}
+          series={drawn}
           marks={[{ x: sel.grade + 1, label: G }]}
         />
       </PlotCard>
