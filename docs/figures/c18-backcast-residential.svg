@@ -138,5 +138,5 @@
   <text class="lb lg" x="102" y="406">Predicted by the satellite</text>
   <line class="ls1" stroke-width="2" stroke-dasharray="7 4" x1="295.6" y1="402" x2="317.6" y2="402"/>
   <text class="lb lg" x="323.6" y="406">Realised</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C18/baseline.json, sha256 36a482f1d62d</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C18/baseline.json, sha256 2701b0c9156e</text>
 </svg>

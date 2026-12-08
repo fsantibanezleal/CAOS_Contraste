@@ -62,7 +62,7 @@ describe('M-39, the e-backtest view', () => {
       expect(lines.length).toBe(0);
       expect(markup).toContain('data-state="unavailable"');
       expect(markup).toContain(lang === 'en' ? 'forecasts no expected shortfall' : 'no pronostica la pérdida esperada');
-      expect(markup).not.toMatch(/NaN|Infinity/);
+      expect(markup).not.toMatch(/NaN|\bInfinity\b/);
     }
   });
 

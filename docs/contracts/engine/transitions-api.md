@@ -174,7 +174,7 @@ The embedding problem: is a one-year transition matrix the exponential of a gene
 def log_series(p: Sequence[Sequence[float]], *, tol: float = 1e-14, max_terms: int = 2000) -> dict[str, Any]: ...
 ```
 
-Theorem 1's series for $`\log P`$ (the report's paragraph "From a matrix to a generator"), summed until a term's largest entry falls below `tol`; it converges when $`S<1`$:
+Theorem 1's series for $`\log P`$ (the report's paragraph "From a matrix to a generator"), summed until a term's largest entry falls below `tol`; it converges when $`S\lt 1`$:
 
 ```math
 \tilde Q=(P-I)-\frac{(P-I)^2}{2}+\frac{(P-I)^3}{3}-\cdots,\qquad S=\max\{(a-1)^2+b^2:\ a+bi\ \text{an eigenvalue of }P\}
@@ -280,7 +280,7 @@ def pd_wald(defaults: Any, n: Any, *, level: float = 0.95, rho: float = 0.0, tri
 The Wald interval, equation (2.2) of Schuermann and Hanson, on $`D`$ defaults in $`N`$ firm-years or obligors, $`N`$ replaced by the effective number $`N^{\dagger}`$ of equation (3.4) when `rho` is above 0 (the report states $`N^{\dagger}`$ in the paragraph "The long-run PD of a grade" and has no equation for the Wald interval, which it replaces by the Jeffreys interval):
 
 ```math
-\mathrm{CI}_W=\widehat{\mathrm{PD}}\pm\kappa\sqrt{\frac{\widehat{\mathrm{PD}}\,(1-\widehat{\mathrm{PD}})}{N^{\dagger}}},\qquad \widehat{\mathrm{PD}}=\frac{D}{N},\qquad N^{\dagger}=\Big[\frac1N+\frac{2}{N^{2}}\sum_{i<j}\sqrt{N_iN_j}\,\rho_{ij}\Big]^{-1}
+\mathrm{CI}_W=\widehat{\mathrm{PD}}\pm\kappa\sqrt{\frac{\widehat{\mathrm{PD}}\,(1-\widehat{\mathrm{PD}})}{N^{\dagger}}},\qquad \widehat{\mathrm{PD}}=\frac{D}{N},\qquad N^{\dagger}=\Big[\frac1N+\frac{2}{N^{2}}\sum_{i\lt j}\sqrt{N_iN_j}\,\rho_{ij}\Big]^{-1}
 ```
 
 Symbols and their parameters: $`D`$ is `defaults`, $`N`$ is `n`, $`\kappa`$ is the standard normal quantile of $`0.5+\text{level}/2`$, $`\rho_{ij}`$ is the single `rho` between every pair, $`N_i`$ is `trials[i]` (without `trials` each obligor is one trial and $`N^{\dagger}=N/(1+(N-1)\rho)`$), $`N^{\dagger}`$ is `n_effective`, $`\widehat{\mathrm{PD}}`$ is `estimate`; `rule_of_thumb` is whether $`\widehat{\mathrm{PD}}\,N\ge10`$.
@@ -447,7 +447,7 @@ with $`I_w`$ the identity whose last diagonal entry is 0 and $`V_w=(0,\dots,0,1)
 def ttc_portfolio(transition: Any, origination: Any, *, atol: float = 0.001, tol: float = 1e-14, max_iter: int = 1000000) -> dict[str, Any]: ...
 ```
 
-Engelmann's through-the-cycle portfolio: equation (9) iterated with the unstressed matrix from the uniform performing portfolio at unit balance until the L1 change is below `tol`. If the performing block $`T_p=(p_{ij})_{i,j<n}`$ is primitive and $`o_n=0`$ (Theorem 1) the fixed point is unique, reached from any start (the report's paragraph "The portfolio a matrix implies"):
+Engelmann's through-the-cycle portfolio: equation (9) iterated with the unstressed matrix from the uniform performing portfolio at unit balance until the L1 change is below `tol`. If the performing block $`T_p=(p_{ij})_{i,j\lt n}`$ is primitive and $`o_n=0`$ (Theorem 1) the fixed point is unique, reached from any start (the report's paragraph "The portfolio a matrix implies"):
 
 ```math
 W_{ttc}'=W_{ttc}'\,T\,I_w+\big(W_{ttc}'\,T\,V_w\big)O',\qquad \mathrm{PD}_{ttc}=W_{ttc}'\,T\,V_w=\sum_i w_i\,T_{in}
@@ -509,7 +509,7 @@ Returned (arrays have one entry per grade, in order): `grades`, `defaults`, `sur
 
 ## Module `riskvalidation/validation/transitions.py`
 
-The registered tests on rating transitions (Anderson and Goodman 1957 and dos Reis, Pfeuffer and Smith 2020): time homogeneity, a matrix against a reference and rating momentum. Each is a `@register`ed function returning a `TestResult`; the test of the order of the chain, `rating_markov_order`, is not called by the pipeline (last section). The asymptotics of Anderson and Goodman assume every $`p_{ij}>0`$ and rating tables are sparse: each row's degrees of freedom count only the columns with a positive pooled (or reference) probability and only the periods (or first states) in which the row was observed, and both forms of each statistic are in `extras`. The report has no equation for these tests; each section states the formula the code implements.
+The registered tests on rating transitions (Anderson and Goodman 1957 and dos Reis, Pfeuffer and Smith 2020): time homogeneity, a matrix against a reference and rating momentum. Each is a `@register`ed function returning a `TestResult`; the test of the order of the chain, `rating_markov_order`, is not called by the pipeline (last section). The asymptotics of Anderson and Goodman assume every $`p_{ij}\gt 0`$ and rating tables are sparse: each row's degrees of freedom count only the columns with a positive pooled (or reference) probability and only the periods (or first states) in which the row was observed, and both forms of each statistic are in `extras`. The report has no equation for these tests; each section states the formula the code implements.
 
 ### `riskvalidation.validation.transitions.rating_time_homogeneity`
 
@@ -539,7 +539,7 @@ def rating_matrix_reference(counts: Sequence[Sequence[float]], reference: Sequen
 The test of a migration matrix against a reference matrix (Anderson and Goodman, section 3.1): by default the likelihood ratio, the analogue of equation (3.1); with `form="chi2"` equation (3.1) itself; both over the reference's positive cells and both in `extras`:
 
 ```math
-G^{2}=2\sum_{i}\sum_{j:\,p^{0}_{ij}>0}n_{ij}\log\frac{\hat p_{ij}}{p^{0}_{ij}},\qquad \chi^{2}=\sum_{i}\sum_{j:\,p^{0}_{ij}>0}n_i\frac{\big(\hat p_{ij}-p^{0}_{ij}\big)^{2}}{p^{0}_{ij}},\qquad \text{dof}=\sum_{i}\big(\#\{j:p^{0}_{ij}>0\}-1\big)
+G^{2}=2\sum_{i}\sum_{j:\,p^{0}_{ij}\gt 0}n_{ij}\log\frac{\hat p_{ij}}{p^{0}_{ij}},\qquad \chi^{2}=\sum_{i}\sum_{j:\,p^{0}_{ij}\gt 0}n_i\frac{\big(\hat p_{ij}-p^{0}_{ij}\big)^{2}}{p^{0}_{ij}},\qquad \text{dof}=\sum_{i}\big(\#\{j:p^{0}_{ij}\gt 0\}-1\big)
 ```
 
 Symbols and their parameters: $`n_{ij}`$ is `counts[i][j]`, $`n_i=\sum_jn_{ij}`$, $`\hat p_{ij}=n_{ij}/n_i`$, $`p^{0}_{ij}`$ is `reference[i][j]`; the sums run over the rows with data other than the default row; `statistic` is $`G^2`$ (or $`\chi^2`$ with `form="chi2"`), `p_value` its upper tail with $`\text{dof}`$ degrees of freedom; `extras` carries `dof`, `form`, `lr`, `chi2`, `chi2_p_value` and `impossible_moves` (the pairs `(i, j)` observed that the reference makes impossible).

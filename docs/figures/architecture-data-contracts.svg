@@ -40,7 +40,7 @@
   <text class="ttl" x="20" y="30">Data in, artifacts out: every byte with its licence</text>
   <rect class="bx" x="20" y="52" width="270" height="106" rx="8" />
   <text class="mono" x="32" y="74">data-pipeline/config/sources.json</text>
-  <text class="sub" x="32" y="94">58 sources, each with the verbatim fragment</text>
+  <text class="sub" x="32" y="94">59 sources, each with the verbatim fragment</text>
   <text class="sub" x="32" y="110">of its licence, its class and its cases;</text>
   <text class="bad" x="32" y="130">a link-only or unusable source is never read</text>
   <path class="ar" d="M292 104 H328" />

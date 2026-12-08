@@ -86,5 +86,5 @@
   <text class="lb lg" x="102" y="406">Euler contribution</text>
   <rect class="fs1" x="242.8" y="398" width="22" height="9"/>
   <text class="lb lg" x="270.8" y="406">Standalone shortfall</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C18/baseline.json, sha256 36a482f1d62d</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C18/baseline.json, sha256 2701b0c9156e</text>
 </svg>
