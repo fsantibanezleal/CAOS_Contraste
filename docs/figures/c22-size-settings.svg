@@ -100,5 +100,5 @@
   <text class="lb lg" x="282" y="278">Nominal level 0.05</text>
   <line class="rf" style="stroke-dasharray: 9 3" x1="422.8" y1="274" x2="444.8" y2="274"/>
   <text class="lb lg" x="450.8" y="278">Size bound at 5 percent</text>
-  <text class="cp" x="254" y="315">Source: data/derived/C22/null.json, sha256 93fab352e6e4</text>
+  <text class="cp" x="254" y="315">Source: data/derived/C22/null.json, sha256 84943bc51bae</text>
 </svg>

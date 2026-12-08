@@ -93,5 +93,5 @@
   <text class="lb lg" x="102" y="432">Controlled estimate, 95 percent interval</text>
   <line class="rf" x1="388" y1="428" x2="410" y2="428"/>
   <text class="lb lg" x="416" y="432">No gap (odds ratio 1)</text>
-  <text class="cp" x="74" y="469">Source: data/derived/C21/pair-2023-24.json, sha256 a7915ef49864</text>
+  <text class="cp" x="74" y="469">Source: data/derived/C21/pair-2023-24.json, sha256 ea614f53da8c</text>
 </svg>

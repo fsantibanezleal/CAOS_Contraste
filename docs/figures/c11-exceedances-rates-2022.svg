@@ -126,5 +126,5 @@
   <text class="lb lg" x="102" y="453">Observed</text>
   <rect class="fs1" x="176.8" y="445" width="22" height="9"/>
   <text class="lb lg" x="204.8" y="453">Expected under correct coverage</text>
-  <text class="cp" x="74" y="490">Source: data/derived/C11/rates-2022.json, sha256 9a3c72c1ec5c</text>
+  <text class="cp" x="74" y="490">Source: data/derived/C11/rates-2022.json, sha256 d43c265d9e5c</text>
 </svg>

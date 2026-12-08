@@ -992,7 +992,7 @@ The population stability index of `B` fixed bins with development proportions $`
 equation of the report's paragraph "Stability and rating structure"):
 
 ```math
-\text{reject}\iff \mathrm{PSI}>\Bigl(\frac1n+\frac1m\Bigr)\chi^2_{1-\alpha,\,B-1},\qquad p=\Pr\Bigl(\chi^2_{B-1}\ge\frac{\mathrm{PSI}}{1/n+1/m}\Bigr)
+\text{reject}\iff \mathrm{PSI}\gt \Bigl(\frac1n+\frac1m\Bigr)\chi^2_{1-\alpha,\,B-1},\qquad p=\Pr\Bigl(\chi^2_{B-1}\ge\frac{\mathrm{PSI}}{1/n+1/m}\Bigr)
 ```
 
 An empty bin would make the logarithm infinite and is floored at half an observation of its sample (`extras["empty_bins_floored"]` counts them). Symbols and their parameters: $`e_i`$ is `expected_counts` over their sum $`n`$, $`a_i`$ is `actual_counts` over their sum $`m`$, $`B`$ is the number of bins; `statistic` and `metric` are the PSI, `p_value` is $`p`$, `n` is $`m`$; `extras` carries `n`, `m`, `bins`,

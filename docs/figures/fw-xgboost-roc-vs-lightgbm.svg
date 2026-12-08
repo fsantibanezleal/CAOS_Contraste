@@ -93,5 +93,5 @@
   <text class="lb lg" x="224.6" y="406">P4 XGBoost</text>
   <line class="rf" x1="312.6" y1="402" x2="334.6" y2="402"/>
   <text class="lb lg" x="340.6" y="406">No discrimination</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C01/holdout.json, sha256 bc27ea2c75ba</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C01/holdout.json, sha256 a51c26cf2381</text>
 </svg>

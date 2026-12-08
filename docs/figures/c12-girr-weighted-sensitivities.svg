@@ -92,5 +92,5 @@
   </g>
   <rect class="fs0" x="74" y="398" width="22" height="9"/>
   <text class="lb lg" x="102" y="406">Netting set, weights divided by the square root of 2</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C12/netting-set.json, sha256 f310d252f53f</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C12/netting-set.json, sha256 86982ea8cf72</text>
 </svg>

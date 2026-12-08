@@ -96,10 +96,10 @@
   <text class="lb lg" x="102" y="406">Black or African American against White, 95 percent interval</text>
   <line class="rf" x1="520" y1="402" x2="542" y2="402"/>
   <text class="lb lg" x="548" y="406">No gap (odds ratio 1)</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C21/pair-2018-19.json, sha256 91d8b67af091</text>
-  <text class="cp" x="74" y="457">Source: data/derived/C21/pair-2019-20.json, sha256 0c357c808b36</text>
-  <text class="cp" x="74" y="471">Source: data/derived/C21/pair-2020-21.json, sha256 3d39a8ae561b</text>
-  <text class="cp" x="74" y="485">Source: data/derived/C21/pair-2021-22.json, sha256 6da0a1eda47e</text>
-  <text class="cp" x="74" y="499">Source: data/derived/C21/pair-2022-23.json, sha256 263ff1c30da5</text>
-  <text class="cp" x="74" y="513">Source: data/derived/C21/pair-2023-24.json, sha256 a7915ef49864</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C21/pair-2018-19.json, sha256 3e4a7dcd2fc3</text>
+  <text class="cp" x="74" y="457">Source: data/derived/C21/pair-2019-20.json, sha256 812ed6a11cd0</text>
+  <text class="cp" x="74" y="471">Source: data/derived/C21/pair-2020-21.json, sha256 bc12b0ac602d</text>
+  <text class="cp" x="74" y="485">Source: data/derived/C21/pair-2021-22.json, sha256 44a4eafa37c2</text>
+  <text class="cp" x="74" y="499">Source: data/derived/C21/pair-2022-23.json, sha256 55a11b234cca</text>
+  <text class="cp" x="74" y="513">Source: data/derived/C21/pair-2023-24.json, sha256 ea614f53da8c</text>
 </svg>

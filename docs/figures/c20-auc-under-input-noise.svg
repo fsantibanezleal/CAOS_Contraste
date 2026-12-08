@@ -98,5 +98,5 @@
   <text class="lb lg" x="102" y="406">P4 LightGBM, Taiwan holdout</text>
   <line class="ls1" stroke-width="2" stroke-dasharray="7 4" x1="302.2" y1="402" x2="324.2" y2="402"/>
   <text class="lb lg" x="330.2" y="406">Control: exact zeros kept at zero</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C20/perturbation-grid.json, sha256 c069d49b4ab2</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C20/perturbation-grid.json, sha256 bb504d966010</text>
 </svg>

@@ -91,5 +91,5 @@
   <text class="lb lg" x="102" y="406">CVA</text>
   <line class="rf" x1="143.8" y1="402" x2="165.8" y2="402"/>
   <text class="lb lg" x="171.8" y="406">Independent exposure and default</text>
-  <text class="cp" x="74" y="443">Source: data/derived/C12/wrong-way-risk.json, sha256 c80a590cc19b</text>
+  <text class="cp" x="74" y="443">Source: data/derived/C12/wrong-way-risk.json, sha256 d3e173722bfc</text>
 </svg>
