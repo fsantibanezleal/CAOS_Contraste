@@ -11,6 +11,34 @@ import { fitOf, levelLabel, outputsOf, type C13Sel } from './selection';
 
 const count = (v: number, lang: 'en' | 'es') => formatNumber(v, lang, { decimals: 0 });
 
+type DeskLevel = NonNullable<ReturnType<typeof outputsOf>>['desk_backtest'][number];
+
+/** The desk's exception count across the replications at one level, against the limit: the drawing of the Desk back-test view, and the
+ * one the Tests view draws over the row it prints (the row is the replication with the median count of these). */
+export function ExceptionBars({ level }: { level: DeskLevel }) {
+  const e = level.exceptions;
+  const bars = [
+    // short labels a 390 px chart writes whole ("5th perce...", R3 c14 m10); the hint names the percentile
+    { id: 'min', label: { en: 'Fewest', es: 'Mínimo' }, value: e.min, tone: 'accent' as const },
+    { id: 'q05', label: { en: 'P5', es: 'P5' }, hint: { en: '5th percentile', es: 'Percentil 5' }, value: e.q05, tone: 'accent' as const },
+    { id: 'q50', label: { en: 'Median', es: 'Mediana' }, value: e.q50, tone: 'accent' as const },
+    // the mean with the decimal of the table (R3 c14 m2: a bar "22" beside 22.2)
+    { id: 'mean', label: { en: 'Mean', es: 'Media' }, value: e.mean, tone: 'accent' as const, format: { decimals: 1 } },
+    { id: 'q95', label: { en: 'P95', es: 'P95' }, hint: { en: '95th percentile', es: 'Percentil 95' }, value: e.q95, tone: 'accent' as const },
+    { id: 'max', label: { en: 'Most', es: 'Máximo' }, value: e.max, tone: 'accent' as const },
+    { id: 'limit', label: { en: 'Limit', es: 'Límite' }, value: level.limit_exceptions, tone: 'bad' as const },
+  ];
+  return (
+    <BarChart
+      title={{ en: 'Exceptions in 250 days across the replications', es: 'Excepciones en 250 días entre las replicaciones' }}
+      height="fill"
+      orientation="vertical"
+      data={bars}
+      axis={{ label: { en: 'Exceptions', es: 'Excepciones' }, format: { decimals: 0 } }}
+    />
+  );
+}
+
 export function DeskView({ sel }: { sel: C13Sel | null }) {
   const lang = useShellLang();
   const card = useCard(sel?.data.variant);
@@ -29,18 +57,6 @@ export function DeskView({ sel }: { sel: C13Sel | null }) {
       </ViewsRow>
     );
   }
-  const e = lvl.exceptions;
-  const bars = [
-    // short labels a 390 px chart writes whole ("5th perce...", R3 c14 m10); the hint names the percentile
-    { id: 'min', label: { en: 'Fewest', es: 'Mínimo' }, value: e.min, tone: 'accent' as const },
-    { id: 'q05', label: { en: 'P5', es: 'P5' }, hint: { en: '5th percentile', es: 'Percentil 5' }, value: e.q05, tone: 'accent' as const },
-    { id: 'q50', label: { en: 'Median', es: 'Mediana' }, value: e.q50, tone: 'accent' as const },
-    // the mean with the decimal of the table (R3 c14 m2: a bar "22" beside 22.2)
-    { id: 'mean', label: { en: 'Mean', es: 'Media' }, value: e.mean, tone: 'accent' as const, format: { decimals: 1 } },
-    { id: 'q95', label: { en: 'P95', es: 'P95' }, hint: { en: '95th percentile', es: 'Percentil 95' }, value: e.q95, tone: 'accent' as const },
-    { id: 'max', label: { en: 'Most', es: 'Máximo' }, value: e.max, tone: 'accent' as const },
-    { id: 'limit', label: { en: 'Limit', es: 'Límite' }, value: lvl.limit_exceptions, tone: 'bad' as const },
-  ];
   return (
     <ViewsRow>
       <PlotCard
@@ -52,18 +68,7 @@ export function DeskView({ sel }: { sel: C13Sel | null }) {
           es: `Excepciones del ${lvl.basis} frente al VaR de la mesa en ${count(lvl.n_days, 'es')} días, entre las replicaciones. Más de ${count(lvl.limit_exceptions, 'es')} pasa la mesa al método estandarizado.`,
         }}
       >
-        <ChartOverTable
-          chartMin="14rem"
-          chart={
-            <BarChart
-              title={{ en: 'Exceptions in 250 days across the replications', es: 'Excepciones en 250 días entre las replicaciones' }}
-              height="fill"
-              orientation="vertical"
-              data={bars}
-              axis={{ label: { en: 'Exceptions', es: 'Excepciones' }, format: { decimals: 0 } }}
-            />
-          }
-        >
+        <ChartOverTable chartMin="14rem" chart={<ExceptionBars level={lvl} />}>
           <div data-level={lvl.alpha}>
             <table className="caos-table ct-wrap-head" data-table="c13-desk">
               <caption className="ct-note">{rangeText(reference, lang)}</caption>
