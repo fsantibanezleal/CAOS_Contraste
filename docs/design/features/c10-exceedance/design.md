@@ -1,6 +1,6 @@
 # Design: the exceedance curve of case C10
 
-Status: planned
+Status: live
 
 Requirements: [`requirements.md`](requirements.md). Written by the main session on 2026-11-30 from the capture pass of
 release 1.01.001 (`wip/contraste/capture-pass-2026-11-30.md`, row F3-3), its rulings

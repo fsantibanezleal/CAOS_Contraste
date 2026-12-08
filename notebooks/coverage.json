@@ -25,6 +25,7 @@
    "03-ratings-and-calibration/06-low-default-portfolios-the-most-prudent-estimate.ipynb"
   ],
   "M-8": [
+   "06-portfolio-capital/08-the-default-correlation-estimated-from-a-panel-of-default-counts.ipynb",
    "03-ratings-and-calibration/07-from-a-pd-to-capital.ipynb"
   ],
   "M-9": [
@@ -51,6 +52,7 @@
    "05-lgd-and-ead/06-ead-backtest-and-the-lgd-and-ead-battery.ipynb"
   ],
   "M-16": [
+   "05-lgd-and-ead/08-the-lgd-input-floors-in-the-irb-capital.ipynb",
    "06-portfolio-capital/02-fitting-the-asset-correlation-to-charge-off-rates.ipynb"
   ],
   "M-17": [
@@ -80,15 +82,15 @@
    "11-operational-risk/07-why-the-ama-was-removed-and-the-heavy-tail-instability.ipynb"
   ],
   "M-25": [
-   "12-capital-and-stress/08-supervisory-models-and-model-risk.ipynb"
+   "12-capital-and-stress/10-supervisory-models-and-model-risk.ipynb"
   ],
   "M-26": [
    "12-capital-and-stress/04-macro-paths-satellites-and-skewed-t.ipynb",
    "12-capital-and-stress/07-validating-aggregation-and-stress.ipynb"
   ],
   "M-27": [
-   "12-capital-and-stress/08-supervisory-models-and-model-risk.ipynb",
-   "12-capital-and-stress/09-the-dependence-band-and-an-honest-verdict.ipynb"
+   "12-capital-and-stress/10-supervisory-models-and-model-risk.ipynb",
+   "12-capital-and-stress/11-the-dependence-band-and-an-honest-verdict.ipynb"
   ],
   "M-28": [
    "14-validating-the-validator/02-the-null-family-does-every-test-hold-its-size.ipynb",
@@ -104,7 +106,7 @@
    "07-market-risk/07-dynamic-semiparametric-es.ipynb"
   ],
   "M-31": [
-   "12-capital-and-stress/08-supervisory-models-and-model-risk.ipynb"
+   "12-capital-and-stress/10-supervisory-models-and-model-risk.ipynb"
   ],
   "M-32": [
    "11-operational-risk/07-why-the-ama-was-removed-and-the-heavy-tail-instability.ipynb"
@@ -127,13 +129,16 @@
   "M-38": [
    "07-market-risk/07-dynamic-semiparametric-es.ipynb"
   ],
+  "M-39": [
+   "07-market-risk/08-the-published-e-backtests-of-var-and-es.ipynb"
+  ],
   "BS-1": [
    "13-ml-and-ai-risk/09-measured-size-and-power-of-the-corrected-tests.ipynb",
    "14-validating-the-validator/09-the-size-and-power-of-every-test-measured-on-planted-defects.ipynb"
   ],
   "BS-2": [
    "03-ratings-and-calibration/11-the-reconciliations-against-printed-answers.ipynb",
-   "08-counterparty-and-regulatory-calculators/08-exposure-reconciled-to-a-reference-engine.ipynb"
+   "08-counterparty-and-regulatory-calculators/12-exposure-reconciled-to-a-reference-engine.ipynb"
   ],
   "BS-3": [
    "02-credit-scoring/07-the-leakage-safe-protocol-per-case-with-gates.ipynb"
@@ -145,7 +150,7 @@
    "04-provisions/08-reconciliation-overlays-and-three-regimes.ipynb"
   ],
   "BS-6": [
-   "06-portfolio-capital/08-an-engine-reconciled-to-its-anchors.ipynb"
+   "06-portfolio-capital/09-an-engine-reconciled-to-its-anchors.ipynb"
   ],
   "BS-7": [
    "09-irrbb/08-the-uf-and-the-breach-test.ipynb"
@@ -154,7 +159,7 @@
    "09-irrbb/08-the-uf-and-the-breach-test.ipynb"
   ],
   "BS-9": [
-   "12-capital-and-stress/09-the-dependence-band-and-an-honest-verdict.ipynb"
+   "12-capital-and-stress/11-the-dependence-band-and-an-honest-verdict.ipynb"
   ],
   "BS-10": [
    "13-ml-and-ai-risk/09-measured-size-and-power-of-the-corrected-tests.ipynb"
@@ -166,7 +171,7 @@
    "11-operational-risk/08-capital-stability-measured-on-independent-histories-of-known-truth.ipynb"
   ],
   "BS-13": [
-   "07-market-risk/08-a-scale-and-level-complement-to-the-pla-test.ipynb"
+   "07-market-risk/09-a-scale-and-level-complement-to-the-pla-test.ipynb"
   ],
   "BS-14": [
    "03-ratings-and-calibration/12-an-anchored-pd-under-informative-withdrawals.ipynb"
@@ -175,17 +180,17 @@
    "14-validating-the-validator/10-sequential-monitors-that-keep-their-size-when-read-every-day.ipynb"
   ],
   "BS-16": [
-   "07-market-risk/09-adaptive-conformal-recalibration-of-the-var.ipynb"
+   "07-market-risk/10-adaptive-conformal-recalibration-of-the-var.ipynb"
   ]
  },
  "contracts": {
   "case-index": [
    "01-getting-started/01-install-the-engine-and-open-an-artifact.ipynb",
-   "12-capital-and-stress/09-the-dependence-band-and-an-honest-verdict.ipynb"
+   "12-capital-and-stress/11-the-dependence-band-and-an-honest-verdict.ipynb"
   ],
   "case-manifest": [
    "01-getting-started/01-install-the-engine-and-open-an-artifact.ipynb",
-   "12-capital-and-stress/09-the-dependence-band-and-an-honest-verdict.ipynb"
+   "12-capital-and-stress/11-the-dependence-band-and-an-honest-verdict.ipynb"
   ],
   "variant-envelope": [
    "14-validating-the-validator/01-why-measure-a-test-size-power-and-monte-carlo-error.ipynb",
@@ -211,7 +216,8 @@
    "02-credit-scoring/03-the-validation-battery-on-a-ladder-of-models.ipynb",
    "02-credit-scoring/06-challengers-against-the-scorecard.ipynb",
    "02-credit-scoring/07-the-leakage-safe-protocol-per-case-with-gates.ipynb",
-   "03-ratings-and-calibration/07-from-a-pd-to-capital.ipynb"
+   "03-ratings-and-calibration/07-from-a-pd-to-capital.ipynb",
+   "05-lgd-and-ead/08-the-lgd-input-floors-in-the-irb-capital.ipynb"
   ],
   "c01-models": [
    "01-getting-started/01-install-the-engine-and-open-an-artifact.ipynb",
@@ -229,7 +235,8 @@
    "03-ratings-and-calibration/07-from-a-pd-to-capital.ipynb",
    "03-ratings-and-calibration/08-transition-estimators.ipynb",
    "03-ratings-and-calibration/10-the-default-definition-withdrawals-and-thin-grades.ipynb",
-   "03-ratings-and-calibration/12-an-anchored-pd-under-informative-withdrawals.ipynb"
+   "03-ratings-and-calibration/12-an-anchored-pd-under-informative-withdrawals.ipynb",
+   "06-portfolio-capital/08-the-default-correlation-estimated-from-a-panel-of-default-counts.ipynb"
   ],
   "c04-family": [
    "01-getting-started/07-the-methods-compared-on-one-protocol.ipynb",
@@ -300,7 +307,7 @@
   ],
   "api": [
    "01-getting-started/01-install-the-engine-and-open-an-artifact.ipynb",
-   "12-capital-and-stress/09-the-dependence-band-and-an-honest-verdict.ipynb"
+   "12-capital-and-stress/11-the-dependence-band-and-an-honest-verdict.ipynb"
   ],
   "readiness": [
    "01-getting-started/01-install-the-engine-and-open-an-artifact.ipynb",
@@ -342,6 +349,7 @@
    "05-lgd-and-ead/05-ccf-estimators-on-a-generator-with-known-truth.ipynb",
    "05-lgd-and-ead/06-ead-backtest-and-the-lgd-and-ead-battery.ipynb",
    "05-lgd-and-ead/07-lgd-and-ead-benchmarks.ipynb",
+   "05-lgd-and-ead/08-the-lgd-input-floors-in-the-irb-capital.ipynb",
    "06-portfolio-capital/01-the-vasicek-loss-distribution-of-a-large-portfolio.ipynb",
    "06-portfolio-capital/02-fitting-the-asset-correlation-to-charge-off-rates.ipynb",
    "06-portfolio-capital/03-copula-monte-carlo-and-its-errors.ipynb",
@@ -349,7 +357,8 @@
    "06-portfolio-capital/05-euler-contributions-concentration-and-importance-sampling.ipynb",
    "06-portfolio-capital/06-the-portfolio-validation-battery.ipynb",
    "06-portfolio-capital/07-portfolio-credit-models.ipynb",
-   "06-portfolio-capital/08-an-engine-reconciled-to-its-anchors.ipynb",
+   "06-portfolio-capital/08-the-default-correlation-estimated-from-a-panel-of-default-counts.ipynb",
+   "06-portfolio-capital/09-an-engine-reconciled-to-its-anchors.ipynb",
    "07-market-risk/01-var-and-es-sign-convention-and-a-first-exceedance-count.ipynb",
    "07-market-risk/02-the-estimator-ladder.ipynb",
    "07-market-risk/03-backtests-kupiec-christoffersen-duration-dynamic-quantile-and-the-basel-light.ipynb",
@@ -357,8 +366,9 @@
    "07-market-risk/05-comparing-models-under-consistent-scoring.ipynb",
    "07-market-risk/06-frtb-desk-eligibility-pla-and-desk-backtest.ipynb",
    "07-market-risk/07-dynamic-semiparametric-es.ipynb",
-   "07-market-risk/08-a-scale-and-level-complement-to-the-pla-test.ipynb",
-   "07-market-risk/09-adaptive-conformal-recalibration-of-the-var.ipynb",
+   "07-market-risk/08-the-published-e-backtests-of-var-and-es.ipynb",
+   "07-market-risk/09-a-scale-and-level-complement-to-the-pla-test.ipynb",
+   "07-market-risk/10-adaptive-conformal-recalibration-of-the-var.ipynb",
    "08-counterparty-and-regulatory-calculators/01-the-exposure-of-one-swap.ipynb",
    "08-counterparty-and-regulatory-calculators/02-collateral-the-margin-period-of-risk-and-initial-margin.ipynb",
    "08-counterparty-and-regulatory-calculators/03-cva-dva-and-wrong-way-risk.ipynb",
@@ -366,7 +376,11 @@
    "08-counterparty-and-regulatory-calculators/05-the-other-regulatory-calculators.ipynb",
    "08-counterparty-and-regulatory-calculators/06-validating-an-exposure-engine.ipynb",
    "08-counterparty-and-regulatory-calculators/07-the-reference-engine-ore-quantlib.ipynb",
-   "08-counterparty-and-regulatory-calculators/08-exposure-reconciled-to-a-reference-engine.ipynb",
+   "08-counterparty-and-regulatory-calculators/08-the-standardised-approach-to-cva-risk-from-sensitivities-to-capital.ipynb",
+   "08-counterparty-and-regulatory-calculators/09-the-cva-sensitivities-of-a-swap-book-by-bumping-and-the-sa-cva-beside-the-ba-cva.ipynb",
+   "08-counterparty-and-regulatory-calculators/10-the-default-risk-charge-for-non-securitisations.ipynb",
+   "08-counterparty-and-regulatory-calculators/11-the-residual-risk-add-on.ipynb",
+   "08-counterparty-and-regulatory-calculators/12-exposure-reconciled-to-a-reference-engine.ipynb",
    "09-irrbb/01-a-balance-sheet-in-19-time-bands.ipynb",
    "09-irrbb/02-the-six-bcbs-shocks-step-by-step.ipynb",
    "09-irrbb/03-eve-with-behavioural-assumptions.ipynb",
@@ -398,8 +412,10 @@
    "12-capital-and-stress/05-capital-plan-cet1-path-and-chilean-stack.ipynb",
    "12-capital-and-stress/06-reverse-stress-testing.ipynb",
    "12-capital-and-stress/07-validating-aggregation-and-stress.ipynb",
-   "12-capital-and-stress/08-supervisory-models-and-model-risk.ipynb",
-   "12-capital-and-stress/09-the-dependence-band-and-an-honest-verdict.ipynb",
+   "12-capital-and-stress/08-the-clayton-and-vine-copulas-beside-the-dependence-band.ipynb",
+   "12-capital-and-stress/09-the-minnesota-bayesian-var-beside-the-var-and-the-ols-satellite.ipynb",
+   "12-capital-and-stress/10-supervisory-models-and-model-risk.ipynb",
+   "12-capital-and-stress/11-the-dependence-band-and-an-honest-verdict.ipynb",
    "13-ml-and-ai-risk/01-is-the-sample-fit-to-validate.ipynb",
    "13-ml-and-ai-risk/02-robustness-resilience-and-overfitting.ipynb",
    "13-ml-and-ai-risk/03-explanations-that-stay-put.ipynb",
@@ -546,18 +562,18 @@
    "06-portfolio-capital/05-euler-contributions-concentration-and-importance-sampling.ipynb",
    "06-portfolio-capital/06-the-portfolio-validation-battery.ipynb",
    "06-portfolio-capital/07-portfolio-credit-models.ipynb",
-   "06-portfolio-capital/08-an-engine-reconciled-to-its-anchors.ipynb"
+   "06-portfolio-capital/09-an-engine-reconciled-to-its-anchors.ipynb"
   ],
   "c10-outputs-grid": [
    "06-portfolio-capital/06-the-portfolio-validation-battery.ipynb",
    "06-portfolio-capital/07-portfolio-credit-models.ipynb",
-   "06-portfolio-capital/08-an-engine-reconciled-to-its-anchors.ipynb"
+   "06-portfolio-capital/09-an-engine-reconciled-to-its-anchors.ipynb"
   ],
   "c10-models": [
    "06-portfolio-capital/07-portfolio-credit-models.ipynb"
   ],
   "engine-portfolio-api": [
-   "06-portfolio-capital/08-an-engine-reconciled-to-its-anchors.ipynb"
+   "06-portfolio-capital/09-an-engine-reconciled-to-its-anchors.ipynb"
   ],
   "c11-outputs": [
    "01-getting-started/07-the-methods-compared-on-one-protocol.ipynb",
@@ -568,7 +584,8 @@
    "07-market-risk/05-comparing-models-under-consistent-scoring.ipynb",
    "07-market-risk/06-frtb-desk-eligibility-pla-and-desk-backtest.ipynb",
    "07-market-risk/07-dynamic-semiparametric-es.ipynb",
-   "07-market-risk/09-adaptive-conformal-recalibration-of-the-var.ipynb",
+   "07-market-risk/08-the-published-e-backtests-of-var-and-es.ipynb",
+   "07-market-risk/10-adaptive-conformal-recalibration-of-the-var.ipynb",
    "14-validating-the-validator/10-sequential-monitors-that-keep-their-size-when-read-every-day.ipynb"
   ],
   "c11-models": [
@@ -577,7 +594,7 @@
   ],
   "c13-outputs": [
    "07-market-risk/06-frtb-desk-eligibility-pla-and-desk-backtest.ipynb",
-   "07-market-risk/08-a-scale-and-level-complement-to-the-pla-test.ipynb"
+   "07-market-risk/09-a-scale-and-level-complement-to-the-pla-test.ipynb"
   ],
   "c13-models": [
    "07-market-risk/06-frtb-desk-eligibility-pla-and-desk-backtest.ipynb"
@@ -662,16 +679,17 @@
    "12-capital-and-stress/05-capital-plan-cet1-path-and-chilean-stack.ipynb",
    "12-capital-and-stress/06-reverse-stress-testing.ipynb",
    "12-capital-and-stress/07-validating-aggregation-and-stress.ipynb",
-   "12-capital-and-stress/08-supervisory-models-and-model-risk.ipynb",
-   "12-capital-and-stress/09-the-dependence-band-and-an-honest-verdict.ipynb"
+   "12-capital-and-stress/08-the-clayton-and-vine-copulas-beside-the-dependence-band.ipynb",
+   "12-capital-and-stress/10-supervisory-models-and-model-risk.ipynb",
+   "12-capital-and-stress/11-the-dependence-band-and-an-honest-verdict.ipynb"
   ],
   "c18-outputs-aggregation": [
    "12-capital-and-stress/01-adding-risks-sum-and-variance-covariance.ipynb",
    "12-capital-and-stress/02-copula-aggregation-tail-dependence-and-euler.ipynb",
    "12-capital-and-stress/03-dependence-band-and-worst-case-var-bounds.ipynb",
    "12-capital-and-stress/07-validating-aggregation-and-stress.ipynb",
-   "12-capital-and-stress/08-supervisory-models-and-model-risk.ipynb",
-   "12-capital-and-stress/09-the-dependence-band-and-an-honest-verdict.ipynb"
+   "12-capital-and-stress/10-supervisory-models-and-model-risk.ipynb",
+   "12-capital-and-stress/11-the-dependence-band-and-an-honest-verdict.ipynb"
   ],
   "c18-outputs-reverse": [
    "12-capital-and-stress/05-capital-plan-cet1-path-and-chilean-stack.ipynb",
@@ -684,7 +702,9 @@
    "12-capital-and-stress/05-capital-plan-cet1-path-and-chilean-stack.ipynb",
    "12-capital-and-stress/06-reverse-stress-testing.ipynb",
    "12-capital-and-stress/07-validating-aggregation-and-stress.ipynb",
-   "12-capital-and-stress/08-supervisory-models-and-model-risk.ipynb"
+   "12-capital-and-stress/08-the-clayton-and-vine-copulas-beside-the-dependence-band.ipynb",
+   "12-capital-and-stress/09-the-minnesota-bayesian-var-beside-the-var-and-the-ols-satellite.ipynb",
+   "12-capital-and-stress/10-supervisory-models-and-model-risk.ipynb"
   ],
   "engine-aggregation-api": [
    "12-capital-and-stress/03-dependence-band-and-worst-case-var-bounds.ipynb"
@@ -702,14 +722,18 @@
    "08-counterparty-and-regulatory-calculators/05-the-other-regulatory-calculators.ipynb",
    "08-counterparty-and-regulatory-calculators/06-validating-an-exposure-engine.ipynb",
    "08-counterparty-and-regulatory-calculators/07-the-reference-engine-ore-quantlib.ipynb",
-   "08-counterparty-and-regulatory-calculators/08-exposure-reconciled-to-a-reference-engine.ipynb"
+   "08-counterparty-and-regulatory-calculators/09-the-cva-sensitivities-of-a-swap-book-by-bumping-and-the-sa-cva-beside-the-ba-cva.ipynb",
+   "08-counterparty-and-regulatory-calculators/12-exposure-reconciled-to-a-reference-engine.ipynb"
   ],
   "c12-models": [
    "08-counterparty-and-regulatory-calculators/06-validating-an-exposure-engine.ipynb"
   ],
   "regulatory-calculators": [
    "08-counterparty-and-regulatory-calculators/04-sa-ccr-on-the-five-official-netting-sets.ipynb",
-   "08-counterparty-and-regulatory-calculators/05-the-other-regulatory-calculators.ipynb"
+   "08-counterparty-and-regulatory-calculators/05-the-other-regulatory-calculators.ipynb",
+   "08-counterparty-and-regulatory-calculators/08-the-standardised-approach-to-cva-risk-from-sensitivities-to-capital.ipynb",
+   "08-counterparty-and-regulatory-calculators/10-the-default-risk-charge-for-non-securitisations.ipynb",
+   "08-counterparty-and-regulatory-calculators/11-the-residual-risk-add-on.ipynb"
   ],
   "engine-regulatory-api": [
    "08-counterparty-and-regulatory-calculators/02-collateral-the-margin-period-of-risk-and-initial-margin.ipynb",
@@ -717,7 +741,7 @@
    "08-counterparty-and-regulatory-calculators/04-sa-ccr-on-the-five-official-netting-sets.ipynb",
    "08-counterparty-and-regulatory-calculators/05-the-other-regulatory-calculators.ipynb",
    "08-counterparty-and-regulatory-calculators/06-validating-an-exposure-engine.ipynb",
-   "08-counterparty-and-regulatory-calculators/08-exposure-reconciled-to-a-reference-engine.ipynb"
+   "08-counterparty-and-regulatory-calculators/12-exposure-reconciled-to-a-reference-engine.ipynb"
   ],
   "engine-ccr-api": [
    "08-counterparty-and-regulatory-calculators/02-collateral-the-margin-period-of-risk-and-initial-margin.ipynb",
@@ -725,7 +749,7 @@
    "08-counterparty-and-regulatory-calculators/04-sa-ccr-on-the-five-official-netting-sets.ipynb",
    "08-counterparty-and-regulatory-calculators/05-the-other-regulatory-calculators.ipynb",
    "08-counterparty-and-regulatory-calculators/06-validating-an-exposure-engine.ipynb",
-   "08-counterparty-and-regulatory-calculators/08-exposure-reconciled-to-a-reference-engine.ipynb"
+   "08-counterparty-and-regulatory-calculators/12-exposure-reconciled-to-a-reference-engine.ipynb"
   ],
   "governance-inventory": [
    "14-validating-the-validator/07-from-test-results-to-risk-classes-deadlines-opinions-and-appetite.ipynb"
@@ -807,6 +831,7 @@
    "05-lgd-and-ead/05-ccf-estimators-on-a-generator-with-known-truth.ipynb",
    "05-lgd-and-ead/06-ead-backtest-and-the-lgd-and-ead-battery.ipynb",
    "05-lgd-and-ead/07-lgd-and-ead-benchmarks.ipynb",
+   "05-lgd-and-ead/08-the-lgd-input-floors-in-the-irb-capital.ipynb",
    "06-portfolio-capital/01-the-vasicek-loss-distribution-of-a-large-portfolio.ipynb",
    "06-portfolio-capital/02-fitting-the-asset-correlation-to-charge-off-rates.ipynb",
    "06-portfolio-capital/03-copula-monte-carlo-and-its-errors.ipynb",
@@ -814,7 +839,8 @@
    "06-portfolio-capital/05-euler-contributions-concentration-and-importance-sampling.ipynb",
    "06-portfolio-capital/06-the-portfolio-validation-battery.ipynb",
    "06-portfolio-capital/07-portfolio-credit-models.ipynb",
-   "06-portfolio-capital/08-an-engine-reconciled-to-its-anchors.ipynb",
+   "06-portfolio-capital/08-the-default-correlation-estimated-from-a-panel-of-default-counts.ipynb",
+   "06-portfolio-capital/09-an-engine-reconciled-to-its-anchors.ipynb",
    "07-market-risk/01-var-and-es-sign-convention-and-a-first-exceedance-count.ipynb",
    "07-market-risk/02-the-estimator-ladder.ipynb",
    "07-market-risk/03-backtests-kupiec-christoffersen-duration-dynamic-quantile-and-the-basel-light.ipynb",
@@ -822,8 +848,9 @@
    "07-market-risk/05-comparing-models-under-consistent-scoring.ipynb",
    "07-market-risk/06-frtb-desk-eligibility-pla-and-desk-backtest.ipynb",
    "07-market-risk/07-dynamic-semiparametric-es.ipynb",
-   "07-market-risk/08-a-scale-and-level-complement-to-the-pla-test.ipynb",
-   "07-market-risk/09-adaptive-conformal-recalibration-of-the-var.ipynb",
+   "07-market-risk/08-the-published-e-backtests-of-var-and-es.ipynb",
+   "07-market-risk/09-a-scale-and-level-complement-to-the-pla-test.ipynb",
+   "07-market-risk/10-adaptive-conformal-recalibration-of-the-var.ipynb",
    "08-counterparty-and-regulatory-calculators/01-the-exposure-of-one-swap.ipynb",
    "08-counterparty-and-regulatory-calculators/02-collateral-the-margin-period-of-risk-and-initial-margin.ipynb",
    "08-counterparty-and-regulatory-calculators/03-cva-dva-and-wrong-way-risk.ipynb",
@@ -831,7 +858,11 @@
    "08-counterparty-and-regulatory-calculators/05-the-other-regulatory-calculators.ipynb",
    "08-counterparty-and-regulatory-calculators/06-validating-an-exposure-engine.ipynb",
    "08-counterparty-and-regulatory-calculators/07-the-reference-engine-ore-quantlib.ipynb",
-   "08-counterparty-and-regulatory-calculators/08-exposure-reconciled-to-a-reference-engine.ipynb",
+   "08-counterparty-and-regulatory-calculators/08-the-standardised-approach-to-cva-risk-from-sensitivities-to-capital.ipynb",
+   "08-counterparty-and-regulatory-calculators/09-the-cva-sensitivities-of-a-swap-book-by-bumping-and-the-sa-cva-beside-the-ba-cva.ipynb",
+   "08-counterparty-and-regulatory-calculators/10-the-default-risk-charge-for-non-securitisations.ipynb",
+   "08-counterparty-and-regulatory-calculators/11-the-residual-risk-add-on.ipynb",
+   "08-counterparty-and-regulatory-calculators/12-exposure-reconciled-to-a-reference-engine.ipynb",
    "09-irrbb/01-a-balance-sheet-in-19-time-bands.ipynb",
    "09-irrbb/02-the-six-bcbs-shocks-step-by-step.ipynb",
    "09-irrbb/03-eve-with-behavioural-assumptions.ipynb",
@@ -863,8 +894,10 @@
    "12-capital-and-stress/05-capital-plan-cet1-path-and-chilean-stack.ipynb",
    "12-capital-and-stress/06-reverse-stress-testing.ipynb",
    "12-capital-and-stress/07-validating-aggregation-and-stress.ipynb",
-   "12-capital-and-stress/08-supervisory-models-and-model-risk.ipynb",
-   "12-capital-and-stress/09-the-dependence-band-and-an-honest-verdict.ipynb",
+   "12-capital-and-stress/08-the-clayton-and-vine-copulas-beside-the-dependence-band.ipynb",
+   "12-capital-and-stress/09-the-minnesota-bayesian-var-beside-the-var-and-the-ols-satellite.ipynb",
+   "12-capital-and-stress/10-supervisory-models-and-model-risk.ipynb",
+   "12-capital-and-stress/11-the-dependence-band-and-an-honest-verdict.ipynb",
    "13-ml-and-ai-risk/01-is-the-sample-fit-to-validate.ipynb",
    "13-ml-and-ai-risk/02-robustness-resilience-and-overfitting.ipynb",
    "13-ml-and-ai-risk/03-explanations-that-stay-put.ipynb",

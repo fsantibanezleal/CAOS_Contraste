@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://contraste.fasl-work.com/contracts/c16/variant-reverse.schema.json",
   "title": "C16 reverse-stress variant",
-  "description": "Catalog row c16-outputs-reverse 1.0.0: the reverse liquidity stress of the liquidity case, per base scenario (outputs.kind reverse-stress).",
+  "description": "Catalog row c16-outputs-reverse 2.0.0: the reverse liquidity stress of the liquidity case, per base scenario (outputs.kind reverse-stress).",
   "allOf": [
     {
       "$ref": "../common/variant-envelope.schema.json"
@@ -1152,6 +1152,193 @@
       },
       "description": "The reverse stress of one base scenario (Q9): the multiplier applied to every segment's daily rate, capped so that each rate stays below 1 (max_multiplier = 1 / max_rate_below_one), the SP(m) curve and the solved multiplier."
     },
+    "c16ShareSolved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "multiplier",
+        "share_at_multiplier",
+        "round_trip_error",
+        "survival_at_multiplier",
+        "refusal_reason"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "solved",
+            "refused"
+          ]
+        },
+        "multiplier": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "share_at_multiplier": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "A share or a rate in [0, 1]."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "round_trip_error": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "survival_at_multiplier": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/c16Survival"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "refusal_reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/c16Label"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "description": "The multiplier at which the base reproduces the labelled share in the event horizon: the engine's threshold multiplier for a flat capacity equal to that share of the base, bracketed between 1 and the cap (K-8 of the benchmark of methods compared); the round trip is the share reached less the share asked, never negative; a share that is not bracketed (the base already reaches it, no multiplier under the cap does, the event horizon beyond the ladder, or no rate below one) is refused with the reason, never a number.",
+      "oneOf": [
+        {
+          "properties": {
+            "status": {
+              "const": "solved"
+            },
+            "multiplier": {
+              "type": "number"
+            },
+            "share_at_multiplier": {
+              "type": "number"
+            },
+            "round_trip_error": {
+              "type": "number"
+            },
+            "survival_at_multiplier": {
+              "type": "object"
+            },
+            "refusal_reason": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "properties": {
+            "status": {
+              "const": "refused"
+            },
+            "multiplier": {
+              "type": "null"
+            },
+            "share_at_multiplier": {
+              "type": "null"
+            },
+            "round_trip_error": {
+              "type": "null"
+            },
+            "survival_at_multiplier": {
+              "type": "null"
+            },
+            "refusal_reason": {
+              "$ref": "#/$defs/c16Label"
+            }
+          }
+        }
+      ]
+    },
+    "c16LabelledRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base_id",
+        "anchor_id",
+        "observed_share",
+        "event_horizon_days",
+        "statement",
+        "modelled_share_at_base",
+        "max_multiplier",
+        "solved",
+        "survival_threshold",
+        "ratio_to_survival_threshold"
+      ],
+      "properties": {
+        "base_id": {
+          "const": "fast-run"
+        },
+        "anchor_id": {
+          "const": "board-stated-share"
+        },
+        "observed_share": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "A share or a rate in [0, 1]."
+        },
+        "event_horizon_days": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "statement": {
+          "$ref": "../common/text.schema.json"
+        },
+        "modelled_share_at_base": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "A share or a rate in [0, 1]."
+        },
+        "max_multiplier": {
+          "type": "number",
+          "exclusiveMinimum": 1
+        },
+        "solved": {
+          "$ref": "#/$defs/c16ShareSolved"
+        },
+        "survival_threshold": {
+          "$ref": "#/$defs/c16Solved"
+        },
+        "ratio_to_survival_threshold": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "description": "The run-off multiplier at which the calibrated fast-run base reproduces the labelled run (K-8): the multiplier of the share the Board review states for 9 and 10 March 2023, beside the multiplier that brings the survival period to the event horizon and the ratio of the two. The share is a label, never a forecast; the multiplier is a threshold on the base, not a score."
+    },
     "c16ReverseOutputs": {
       "type": "object",
       "additionalProperties": false,
@@ -1164,7 +1351,8 @@
         "conventions",
         "target",
         "cap_rule",
-        "bases"
+        "bases",
+        "labelled_run"
       ],
       "properties": {
         "kind": {
@@ -1261,6 +1449,9 @@
           "items": false,
           "minItems": 3,
           "maxItems": 3
+        },
+        "labelled_run": {
+          "$ref": "#/$defs/c16LabelledRun"
         }
       },
       "description": "C16 reverse-stress outputs (outputs.kind reverse-stress): the run-off multiplier at which the survival period falls to the target, per base scenario (LiST Adverse, LiST Extreme, the fast run)."

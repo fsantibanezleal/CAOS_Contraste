@@ -50,18 +50,18 @@ describe('U16-F13e C18', () => {
 
   it('c25 n3: the tests card is titled for what the variant runs', () => {
     expect(textOf(render(<C18TestsView sel={selOf('reverse-stress')} />, 'en'))).toContain('The test of the reverse stress');
-    expect(textOf(render(<C18TestsView sel={selOf('reverse-stress')} />, 'es'))).toContain('La prueba de la tensión inversa');
+    expect(textOf(render(<C18TestsView sel={selOf('reverse-stress')} />, 'es'))).toContain('La prueba del estrés inverso');
     expect(textOf(render(<C18TestsView sel={selOf('t-copula-baseline')} />, 'en'))).toContain('The tests of the aggregation');
     expect(textOf(render(<C18TestsView sel={selOf('t-copula-baseline')} />, 'en'))).not.toContain('and the stress');
     expect(textOf(render(<C18TestsView sel={selOf('baseline')} />, 'en'))).toContain('The tests of the aggregation and the stress');
   });
 
-  it('c24 n1: the Spanish names the reverse stress "tensión inversa", never "estrés inverso"', () => {
-    expect((NOT_REVERSE as { es: string }).es).toContain('tensión inversa');
+  it('c24 n1: the Spanish names the reverse stress "estrés inverso" (the site writes "estrés" for stress; E13-F4), never "tensión inversa"', () => {
+    expect((NOT_REVERSE as { es: string }).es).toContain('estrés inverso');
     const variants = SCENARIOS.map((id) => ({ id, title: { en: id, es: id }, v: doc(id) as never }));
     const html = render(<C18VariantsTable variants={variants} aggregation={doc('t-copula-baseline') as never} reverse={doc('reverse-stress') as never} onPick={() => undefined} current="baseline" />, 'es');
-    expect(textOf(html)).not.toContain('estrés inverso');
-    expect(textOf(html)).toContain('de tensión inversa tienen sus propias medidas');
+    expect(textOf(html)).not.toContain('tensión inversa');
+    expect(textOf(html)).toContain('de estrés inverso tienen sus propias medidas');
   });
 
   it('c24 n4: the reverse note sits under the Variants box, as a part of the stack, not as a cut line inside it', () => {
@@ -127,6 +127,6 @@ describe('U16-F13e C18', () => {
     const en = textOf(render(<C18ContextView sel={selOf('reverse-stress')} />, 'en'));
     expect(en).toContain('not available: the reverse stress runs no aggregation band; its headline capital is the simple sum of the four marginals');
     const es = textOf(render(<C18ContextView sel={selOf('reverse-stress')} />, 'es'));
-    expect(es).toContain('no disponible: la tensión inversa no corre una agregación por bandas; su capital principal es la suma simple de las cuatro marginales');
+    expect(es).toContain('no disponible: el estrés inverso no corre una agregación por bandas; su capital principal es la suma simple de las cuatro marginales');
   });
 });

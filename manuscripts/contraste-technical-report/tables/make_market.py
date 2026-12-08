@@ -468,7 +468,6 @@ def t_pla(D: dict) -> None:
         o = D["c13"][v]["outputs"]
         z = o["pla"]["zones"]["overall"]
         det = o["detection"]
-        n = det["n_replications"]
         sp, ks = o["pla"]["spearman"], o["pla"]["ks"]
         rows.append([VLABEL[v], f"{fixed(sp['mean'], 3)} ({fixed(sp['sd'], 3)})", f"{fixed(ks['mean'], 3)} ({fixed(ks['sd'], 3)})", f"{z['green']}", f"{z['amber']}",
                      f"{z['red']}", f"{percent(det['share_amber_or_red'], 1)} [{percent(det['ci_low'], 1)}, {percent(det['ci_high'], 1)}]"])
@@ -487,7 +486,6 @@ def t_desk(D: dict) -> None:
     for v in VARIANTS:
         o = D["c13"][v]["outputs"]
         det = o["detection"]["by_test"]
-        n = o["detection"]["n_replications"]
         d99 = next(r for r in o["desk_backtest"] if abs(r["alpha"] - 0.01) < 1e-12)
         d975 = next(r for r in o["desk_backtest"] if abs(r["alpha"] - 0.025) < 1e-12)
         rows.append([VLABEL[v], f"{fixed(d99['exceptions']['mean'], 1)} ({fixed(d99['exceptions']['sd'], 1)})", f"{percent(d99['share_over_limit'], 1)}",
@@ -709,7 +707,7 @@ def numbers(D: dict) -> None:
         put(f"OverNF{st}", pct(d975["share_over_limit"]), f"data/derived/C13/{v}.json outputs.desk_backtest[0.025].share_over_limit (percent)")
         put(f"DeskExcNN{st}", d99["exceptions"]["mean"], f"data/derived/C13/{v}.json outputs.desk_backtest[0.01].exceptions.mean", 1)
         put(f"DeskExcNF{st}", d975["exceptions"]["mean"], f"data/derived/C13/{v}.json outputs.desk_backtest[0.025].exceptions.mean", 1)
-        put(f"Pearson{st}", known_pearson(D, v), f"data/derived/C13/models-generator.json (closed form, script)", 3)
+        put(f"Pearson{st}", known_pearson(D, v), "data/derived/C13/models-generator.json (closed form, script)", 3)
     put("DeskLimitNN", D["c13"]["none"]["outputs"]["desk_backtest"][1]["limit_exceptions"], "data/derived/C13/none.json outputs.desk_backtest[0.01].limit_exceptions")
     put("DeskLimitNF", D["c13"]["none"]["outputs"]["desk_backtest"][0]["limit_exceptions"], "data/derived/C13/none.json outputs.desk_backtest[0.025].limit_exceptions")
     thr = D["c13"]["none"]["outputs"]["pla"]["thresholds"]

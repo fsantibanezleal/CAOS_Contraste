@@ -1,6 +1,7 @@
 # The two data contracts, the sources and their licences
 
-Contraste is real only if its data flows through two enforced contracts and every input carries its licence.
+Contraste is real only if its data flows through two enforced contracts and every input carries its licence. A third gate, contract 3
+(and 3b), holds what neither contract sees: that a method's answer is in the units of its question (sections below).
 The design is section 2 of [the SDD](../design/SDD.md); the requirements and their gates are in
 [`../design/features/contracts/requirements.md`](../design/features/contracts/requirements.md).
 
@@ -76,6 +77,78 @@ source never fetched (no hashes vouch for it), and checks every block: test rows
 a reference, an H0 and a policy version; findings cite tests present in the artifact; impacts are finite with a unit
 and a bilingual label. The provenance block is written from the same lineage object that was checked.
 
+## Contract 3, units (the runtime gate)
+
+Contracts 1 and 2 ask whether the data may enter and whether the artifact is well formed. Contract 3 asks the question neither asks: is a
+method's answer in the units of the question it was asked. A PD written in percent (22 for 0.22) or a capital written in thousands passes both
+schemas; it does not pass this gate. It is the binding rule `units-gate` of the product line, in the product as the feature
+[`../design/features/units/`](../design/features/units/requirements.md), and it is never an accuracy gate: a method may be badly wrong and be
+reported as badly wrong.
+
+`data-pipeline/pipeline/stages/unit_gate.py` imports the standard library only, so the bake and `scripts/check_units.py` (which loads the file by
+path) judge with one function. A **pair** of `data-pipeline/config/unit_pairs.json` names a prediction path and a target path in a document of a
+case (`outputs.rungs.<m>.reliability[].pd`: `[]` walks an array, `<m>` walks a map and names the method in every message) with the **kind** of
+target and the unit in words.
+
+| Kind | Target | Range a prediction must reach |
+|---|---|---|
+| `series` | an observed series | the series widened by its full span on each side, `[lo - k span, hi + k span]` |
+| `binary` | a 0/1 outcome reported as bin or cohort rates | the label's domain widened by its span, `[-1, 2]` |
+| `scalar` | one known truth `t` | `[t - k abs(t), t + k abs(t)]`, and `[-k zero_scale, k zero_scale]` where `t` is 0 |
+| `bound` | a prediction that is not an estimate of its target | not compared with a target: finite and inside the declared `domain` (with a `reason`) |
+
+`k` is 1 (`RANGE_SLACK`) unless a `series` or `scalar` pair declares a `slack` between 1 and 10 with its `slack_reason` (C03 sequential defaults 9,
+C18 Rosenberg and Schuermann 2). A pair whose observable is bounded by its definition (a probability, a rate, a share, a coverage: `[0, 1]`; a count
+or an exposure: `[0, null]`) declares its `domain` with a one-sentence `domain_reason`. An entry of the specification is one of `pairs`, `bake_only`
+(the predictions never reach an artifact beside their target: the hook that judges them), `withheld` (pairs judged in memory because the target may
+not be published) or `not_applicable` (one sentence on why nothing is predicted and scored).
+
+| Class | Meaning | Effect |
+|---|---|---|
+| `non_finite_prediction` | a prediction is NaN or infinite | blocking |
+| `non_finite_target` | a value of a target is NaN or infinite (an absent target is a `None` the case writes on purpose) | blocking |
+| `prediction_outside_observable` | every nonzero prediction lies outside the target's widened range (an exact 0 is the same number in every unit and is not judged) | blocking |
+| `prediction_outside_domain` | any prediction of a pair with a `domain` lies outside it, element by element | blocking |
+| `degenerate_constant_prediction` | the prediction is constant while the target varies | advisory, recorded |
+| `method_without_prediction` | a key at a method position that no pair of its file reads and that states no reason for its absence | advisory, recorded |
+| `missing_prediction` | a prediction is null, or a container on the way to it is an explicit null (a pair may declare `absent_ok` for the whole prediction) | advisory, recorded |
+
+**Where it runs.** (1) In the bake, at the one choke point: `stages/export.py::write_artifact` (38 call sites in the 21 case modules and the
+regulatory calculators) judges the document as the case built it, before `compact` writes NaN as null, before the schema and before a byte is
+written; a blocking violation raises `UnitGateError` naming the case, the file, the pair, the method and both ranges, and a bake that fails for any
+reason restores the case folder from a snapshot. (2) In memory, with the same function, where a prediction never reaches an artifact beside its
+target: the C13 desk VaR per replication (`cases/c13/measure.py::check_units`), every C20 PD scored against labels (`cases/c20/fits.py::judge`)
+and the C11 windows whose realised loss is withheld (`cases/c11/documents.py::check_withheld`, which records the verdict only, never a range, a
+minimum or a maximum of the series). (3) Over the committed documents: `scripts/check_units.py`, in `ci.yml`, `deploy-pages.yml` and
+`scripts/smoke.sh` and `scripts/smoke.ps1`, without installing the pipeline.
+
+**The verdict is in the manifest.** `contract.units` of `data/derived/manifests/<case>.json` states `files_checked` (the artifacts with at least one
+pair judged), `files_written` (every artifact written through the gate), `pairs_checked`, `blocking` (always 0: a blocking violation stops the bake
+before there is a verdict), the advisories as class, pair, method and file, and apart the `withheld` and `bake_only` verdicts. The block is
+required since `case-manifest` 3.0.0: every case was re-baked through the gate, a manifest without it no longer validates and
+`scripts/check_units.py` fails on it. `data/derived/manifests/index.json` is the index (`case-index`), not a case manifest, and holds no block. The case pages
+state what the gate checks for their case in a section generated from the specification (`scripts/make_unit_sections.py`).
+
+## Contract 3b, constants (at author time)
+
+`scripts/check_unit_constants.py` (standard library only) walks every float literal of the reviewed modules under `data-pipeline/pipeline/` and asks
+that each declares its unit.
+
+- **The module lists.** `scripts/unit_constants_modules.json` holds three reviewed lists: `method` (modules that fit or apply a method), `parameter`
+  (named constants with their sources) and `outside` (pages, readers, fetchers and infrastructure, each with its one-sentence reason). The first two
+  are walked. A module under the pipeline root in none of the lists fails, and so does a module in two lists or a listed module that is gone, so a
+  new module cannot escape review.
+- **The exemptions.** `0.0`, `1.0`, `0.5`, `2.0`, `10.0` and any literal of absolute value under `1e-5`. `100.0` and `1000.0` are walked: in this
+  product they are percent and thousand conversions, and the conversion is where a unit is declared. Integer literals are not walked.
+- **The baseline.** `scripts/unit_constants_baseline.json` has one entry per literal keyed `module::qualname::value::ordinal`, with a `class` from the
+  closed list (`probability`, `ratio`, `relative-tolerance`, `training-hyperparameter`, `single-observable-limit`, `unit-conversion`,
+  `source-cited-input`, `stated-assumption`, `run-budget`), a `unit` in words and a `reason`. A literal without an entry fails and is named at its
+  line; an entry whose class, unit or reason is `TODO` or empty fails; an entry whose literal is gone fails. The rule's defect class (a literal
+  comparable to a measured quantity in a path more than one observable can reach) has no class: such a literal is rewritten against a quantity,
+  never baselined.
+- **Where it runs.** `ci.yml`, `scripts/smoke.sh` and `scripts/smoke.ps1`; `--update` adds new literals as `TODO` and drops the entries whose literal
+  is gone, so the diff of the baseline is the review.
+
 ## How they are held
 
 | Guard | Where it runs | What fails it |
@@ -84,6 +157,9 @@ and a bilingual label. The provenance block is written from the same lineage obj
 | `tests/test_sources.py` | locally | a registry entry without a class or licence text, a case reading a link-only source, a fetch without a manifest row, a data root inside the repository, a changed hash accepted silently |
 | `tests/test_licence_lineage.py`, `tests/test_manifest.py` | locally | an artifact written from a non-publishable lineage, or with a malformed block |
 | `scripts/check_artifacts.py` | CI | the index, manifests and artifacts disagree, byte sizes included |
+| `scripts/check_units.py`, `tests/test_unit_gate.py` | CI, smoke, before a Pages deploy; locally | a committed artifact whose prediction is not in the units of its target, a manifest without its `contract.units` block, a specification that does not cover a built case |
+| `scripts/check_unit_constants.py`, `tests/test_unit_constants.py` | CI, smoke | a float literal of a method or parameter module without a reviewed baseline entry, a module in none of the lists |
+| `scripts/make_unit_sections.py --check` | locally (`tests/test_unit_gate.py`) | a case page whose units gate section differs from what the specification generates |
 | `scripts/check_provenance.py` | CI | an artifact without true provenance |
 | `scripts/check_data_classes.py` | CI | raw rows of a non-mirror source anywhere in the tree, by path or by hash |
 | `scripts/check_licences.py` | CI (`--installed` locally) | a requirement without a verified licence, or an AGPL, GPL or BSL package |

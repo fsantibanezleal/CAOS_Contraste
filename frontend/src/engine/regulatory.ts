@@ -346,3 +346,321 @@ export function liquidityCascadeEs(esT: number, esByJ: number[], lhs: number[], 
 export function subsetMembership(lhs: number[], factorLh: number): number[] {
   return lhs.flatMap((lh, i) => (lh <= factorLh ? [i + 1] : []));
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// reading a parameter table of the document by key (MAR50.56 Tables 3 and 4, MAR22.12, MAR22.15, MAR22.19, MAR22.24, MAR23.8)
+
+/** The values of one parameter of a table by key; a table or a parameter the document lacks throws, so no view draws a guess. */
+export function tableMap(doc: RegulatoryDoc, id: ParameterTable['id'], parameter: string): Record<string, number> {
+  const t = parameterTable(doc, id);
+  if (!t) throw new Error(`${id}: the document does not carry this parameter table`);
+  const rows = t.rows.filter((r) => r.parameter === parameter);
+  if (rows.length === 0) throw new Error(`${id}: the table has no parameter ${parameter}`);
+  return Object.fromEntries(rows.map((r) => [r.key, r.value]));
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// SA-CVA (MAR50.51 to MAR50.53; riskvalidation.regulatory.sa_cva): the CVA sensitivities are the caller's, never computed here
+
+function finiteOf(name: string, x: number): number {
+  if (!Number.isFinite(x)) throw new Error(`${name} must be finite, got ${x}`);
+  return x;
+}
+
+function nonNegative(name: string, x: number): number {
+  if (finiteOf(name, x) < 0) throw new Error(`${name} must be at least 0, got ${x}`);
+  return x;
+}
+
+/** MAR50.51 and MAR50.52: WS^CVA = RW s^CVA, WS^Hdg = RW s^Hdg and WS = WS^CVA - WS^Hdg. */
+export function weightedSensitivity(rw: number, sCva: number, sHdg: number): { cva: number; hdg: number; ws: number } {
+  nonNegative('rw', rw);
+  finiteOf('s_cva', sCva);
+  finiteOf('s_hdg', sHdg);
+  const cva = rw * sCva;
+  const hdg = rw * sHdg;
+  return { cva, hdg, ws: cva - hdg };
+}
+
+/** MAR50.53 (1): K_b = sqrt(max(0, sum WS^2 + sum_{k != l} rho_kl WS_k WS_l + R sum (WS^Hdg)^2)); `rho` row-major and n by n, or null for one factor. */
+export function saCvaBucketK(wsCva: number[], wsHdg: number[], rho: number[] | null, r: number): number {
+  if (wsCva.length !== wsHdg.length) throw new Error(`ws_hdg must have the same length as ws_cva (${wsCva.length}), got ${wsHdg.length}`);
+  nonNegative('r', r);
+  const n = wsCva.length;
+  if (n === 0) return 0;
+  if (rho === null && n > 1) throw new Error(`rho is required for a bucket of ${n} risk factors`);
+  if (rho !== null && rho.length !== n * n) throw new Error(`rho must be ${n} by ${n}, got ${rho.length} values`);
+  const ws = wsCva.map((c, i) => finiteOf('ws_cva', c) - finiteOf('ws_hdg', wsHdg[i]));
+  let total = 0;
+  for (let k = 0; k < n; k++) for (let l = 0; l < n; l++) total += k === l ? ws[k] * ws[k] : (rho as number[])[k * n + l] * ws[k] * ws[l];
+  const hdg2 = wsHdg.reduce((a, x) => a + x * x, 0);
+  return Math.sqrt(Math.max(0, total + r * hdg2));
+}
+
+/** MAR50.53 (3): S_b = max(-K_b, min(sum WS, K_b)), always capped and floored by K_b. */
+export function saCvaBucketS(ws: number[], kb: number): number {
+  nonNegative('k_b', kb);
+  return Math.max(-kb, Math.min(ws.reduce((a, x) => a + finiteOf('ws', x), 0), kb));
+}
+
+/** MAR50.53 (2): K = m_CVA sqrt(max(0, sum K_b^2 + sum_{b != c} gamma_bc S_b S_c)); `gamma` is one value between every two buckets or the n by n matrix, row-major. */
+export function saCvaClassK(kb: number[], sb: number[], gamma: number | number[], m: number): number {
+  if (kb.some((k) => k < 0)) throw new Error(`k_b must be at least 0, got ${kb.join(', ')}`);
+  if (kb.length !== sb.length) throw new Error(`s_b must have the same length as k_b (${kb.length}), got ${sb.length}`);
+  finiteOf('m_cva', m);
+  const n = kb.length;
+  if (n === 0) return 0;
+  if (Array.isArray(gamma) && gamma.length !== n * n) throw new Error(`gamma must be ${n} by ${n}, got ${gamma.length} values`);
+  let total = kb.reduce((a, k) => a + k * k, 0);
+  for (let b = 0; b < n; b++) for (let c = 0; c < n; c++) if (b !== c) total += (Array.isArray(gamma) ? gamma[b * n + c] : gamma) * sb[b] * sb[c];
+  return m * Math.sqrt(Math.max(0, total));
+}
+
+/** The interest rate delta risk weights of one specified currency by factor (MAR50.56 Table 3), in the table's order. */
+export function saCvaIrWeights(doc: RegulatoryDoc): Record<string, number> {
+  return tableMap(doc, 'mar50-56-table-3', 'risk_weight');
+}
+
+/** The within-bucket correlation of the interest rate delta factors (MAR50.56 Table 4) as a symmetric row-major matrix: the document holds each pair once, `a|b`, and the diagonal is 1. */
+export function saCvaIrCorrelation(doc: RegulatoryDoc): { factors: string[]; matrix: number[] } {
+  const factors = Object.keys(saCvaIrWeights(doc));
+  const pairs = tableMap(doc, 'mar50-56-table-4', 'correlation');
+  const n = factors.length;
+  const matrix = new Array<number>(n * n).fill(0);
+  for (let i = 0; i < n; i++) {
+    matrix[i * n + i] = 1;
+    for (let j = i + 1; j < n; j++) {
+      const v = pairs[`${factors[i]}|${factors[j]}`];
+      if (v === undefined) throw new Error(`mar50-56-table-4: no correlation for ${factors[i]}|${factors[j]}`);
+      matrix[i * n + j] = v;
+      matrix[j * n + i] = v;
+    }
+  }
+  return { factors, matrix };
+}
+
+export interface IrNet {
+  /** The tenor label of Table 3: 1y, 2y, 5y, 10y, 30y or inflation. */
+  factor: string;
+  sCva: number;
+  sHdg: number;
+}
+
+export interface IrDeltaResult {
+  factors: string[];
+  wsCva: number[];
+  wsHdg: number[];
+  kb: number;
+  sb: number;
+  /** K of the interest rate delta class with one bucket: m_CVA is 1 here, so it is K_b. */
+  kDelta: number;
+  capital: number;
+  rwa: number;
+}
+
+/** The SA-CVA capital of an interest rate delta book in one specified currency (MAR50.56): the sensitivities of one factor are summed first, then weighted, then aggregated with Table 4; `rwaFactor` is MAR50.1's. */
+export function saCvaIrDelta(doc: RegulatoryDoc, nets: IrNet[], r: number, rwaFactor: number): IrDeltaResult {
+  const weights = saCvaIrWeights(doc);
+  const { factors: all, matrix } = saCvaIrCorrelation(doc);
+  const merged = new Map<string, { sCva: number; sHdg: number }>();
+  for (const n of nets) {
+    if (!(n.factor in weights)) throw new Error(`factor ${n.factor} is not an interest rate delta risk factor: ${all.join(', ')} (MAR50.56)`);
+    const have = merged.get(n.factor) ?? { sCva: 0, sHdg: 0 };
+    merged.set(n.factor, { sCva: have.sCva + n.sCva, sHdg: have.sHdg + n.sHdg });
+  }
+  const factors = all.filter((f) => merged.has(f));
+  const idx = factors.map((f) => all.indexOf(f));
+  const ws = factors.map((f) => weightedSensitivity(weights[f], merged.get(f)!.sCva, merged.get(f)!.sHdg));
+  const k = factors.length;
+  const rho = k > 1 ? idx.flatMap((a) => idx.map((b) => matrix[a * all.length + b])) : null;
+  const kb = saCvaBucketK(ws.map((w) => w.cva), ws.map((w) => w.hdg), rho, r);
+  const sb = saCvaBucketS(ws.map((w) => w.ws), kb);
+  const kDelta = saCvaClassK([kb], [sb], 0, 1);
+  return { factors, wsCva: ws.map((w) => w.cva), wsHdg: ws.map((w) => w.hdg), kb, sb, kDelta, capital: kDelta, rwa: rwaFactor * kDelta };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// DRC for non-securitisations (MAR22.11 to MAR22.26; riskvalidation.regulatory.drc)
+
+export interface DrcMaturity {
+  horizon: number;
+  floor: number;
+}
+
+/** The capital horizon and the maturity floor of MAR22.15 and MAR22.18, in years. */
+export function drcMaturity(doc: RegulatoryDoc): DrcMaturity {
+  const m = tableMap(doc, 'mar22-15-maturity-weight', 'years');
+  return { horizon: m['horizon_years'], floor: m['floor_years'] };
+}
+
+/** The integer rank of each seniority class for the offsetting of MAR22.19, a higher rank being the more senior. */
+export function drcRanks(doc: RegulatoryDoc): Record<string, number> {
+  return tableMap(doc, 'mar22-19-seniority', 'rank');
+}
+
+export interface GrossJtdOptions {
+  /** MAR22.12: false when the price is not linked to the recovery rate, so the notional is not multiplied by the LGD. */
+  recoveryLinked?: boolean;
+  /** MAR22.13: true when the legal terms allow unwinding with no exposure to default risk, so the JTD is zero. */
+  unwindAllowed?: boolean;
+}
+
+/** MAR22.15 and MAR22.18: min(horizon, max(floor, maturity in years)). */
+export function drcMaturityWeight(years: number, m: DrcMaturity): number {
+  return Math.min(m.horizon, Math.max(m.floor, nonNegative('maturity_years', years)));
+}
+
+/** MAR22.11 to MAR22.18: the gross JTD of one exposure, weighted by its maturity: a long max(LGD x notional + P&L, 0), a short min(., 0). */
+export function drcGrossJtd(direction: 'long' | 'short', notional: number, pnl: number, lgd: number, maturityYears: number, m: DrcMaturity, o: GrossJtdOptions = {}): number {
+  const n = finiteOf('notional', notional);
+  if (direction === 'long' && n < 0) throw new Error(`notional must be at least 0 for a long exposure (MAR22.13), got ${notional}`);
+  if (direction === 'short' && n > 0) throw new Error(`notional must be at most 0 for a short exposure (MAR22.13), got ${notional}`);
+  const p = finiteOf('pnl', pnl);
+  if (!(finiteOf('lgd', lgd) >= 0 && lgd <= 1)) throw new Error(`lgd must lie in [0, 1], got ${lgd}`);
+  const weight = drcMaturityWeight(maturityYears, m);
+  if (o.unwindAllowed) return 0;
+  const raw = (o.recoveryLinked === false ? 1 : lgd) * n + p;
+  return (direction === 'long' ? Math.max(raw, 0) : Math.min(raw, 0)) * weight;
+}
+
+export interface DrcExposure {
+  obligor: string;
+  bucket: string;
+  rating: string;
+  rank: number;
+  /** The signed gross JTD, positive long and negative short, already weighted by the maturity. */
+  jtd: number;
+}
+
+export interface NetJtd {
+  obligor: string;
+  bucket: string;
+  rating: string;
+  netLong: number;
+  netShort: number;
+}
+
+/** MAR22.19 to MAR22.21: offset per obligor, a short only against a long of the same or higher seniority; the shorts go from the most senior to the most junior, each against the most junior longs it may offset. */
+export function netJtd(exposures: DrcExposure[]): NetJtd[] {
+  const order: string[] = [];
+  const seen = new Map<string, { bucket: string; rating: string }>();
+  const longs = new Map<string, Array<{ rank: number; amount: number }>>();
+  const shorts = new Map<string, Array<{ rank: number; amount: number }>>();
+  for (const e of exposures) {
+    const amount = finiteOf('jtd', e.jtd);
+    const have = seen.get(e.obligor);
+    if (!have) {
+      seen.set(e.obligor, { bucket: e.bucket, rating: e.rating });
+      order.push(e.obligor);
+      longs.set(e.obligor, []);
+      shorts.set(e.obligor, []);
+    } else if (have.bucket !== e.bucket || have.rating !== e.rating) {
+      throw new Error(`obligor ${e.obligor} appears with two buckets or ratings: one obligor has one bucket and one rating category`);
+    }
+    if (amount > 0) longs.get(e.obligor)!.push({ rank: e.rank, amount });
+    else if (amount < 0) shorts.get(e.obligor)!.push({ rank: e.rank, amount: -amount });
+  }
+  return order.map((obligor) => {
+    const longList = [...longs.get(obligor)!].sort((a, b) => a.rank - b.rank);
+    let leftShort = 0;
+    for (const s of [...shorts.get(obligor)!].sort((a, b) => b.rank - a.rank)) {
+      let remaining = s.amount;
+      for (const l of longList) {
+        if (remaining <= 0) break;
+        if (l.rank >= s.rank && l.amount > 0) {
+          const take = Math.min(remaining, l.amount);
+          l.amount -= take;
+          remaining -= take;
+        }
+      }
+      leftShort += remaining;
+    }
+    const { bucket, rating } = seen.get(obligor)!;
+    return { obligor, bucket, rating, netLong: longList.reduce((a, l) => a + l.amount, 0), netShort: -leftShort };
+  });
+}
+
+/** MAR22.23: the net long sum over the net long sum plus the absolute net short sum; 0 when both are 0 (the text leaves that case undefined). */
+export function hedgeBenefitRatio(netLongSum: number, netShortAbsSum: number): number {
+  const total = nonNegative('net_long_sum', netLongSum) + nonNegative('net_short_abs_sum', netShortAbsSum);
+  return total > 0 ? netLongSum / total : 0;
+}
+
+function weightedSide(name: string, byRating: Record<string, number>, rw: Record<string, number>, short: boolean): { total: number; weighted: number } {
+  let total = 0;
+  let weighted = 0;
+  for (const [rating, amount] of Object.entries(byRating)) {
+    if (!(rating in rw)) throw new Error(`rating ${rating} is not one of ${Object.keys(rw).join(', ')} (MAR22.24 Table 2)`);
+    const v = finiteOf(name, amount);
+    if (short && v > 0) throw new Error(`${name} must be at most 0 (a net short JTD is negative), got ${amount} for ${rating}`);
+    if (!short && v < 0) throw new Error(`${name} must be at least 0 (a net long JTD is positive), got ${amount} for ${rating}`);
+    total += Math.abs(v);
+    weighted += rw[rating] * Math.abs(v);
+  }
+  return { total, weighted };
+}
+
+/** MAR22.25: DRC_b = max(sum RW x net long - HBR x sum RW x |net short|, 0); the hedge benefit ratio comes with it. */
+export function bucketDrcDetail(longByRating: Record<string, number>, shortByRating: Record<string, number>, rw: Record<string, number>): { charge: number; hbr: number } {
+  const l = weightedSide('long_by_rating', longByRating, rw, false);
+  const s = weightedSide('short_by_rating', shortByRating, rw, true);
+  const hbr = hedgeBenefitRatio(l.total, s.total);
+  return { charge: Math.max(l.weighted - hbr * s.weighted, 0), hbr };
+}
+
+export function bucketDrc(longByRating: Record<string, number>, shortByRating: Record<string, number>, rw: Record<string, number>): number {
+  return bucketDrcDetail(longByRating, shortByRating, rw).charge;
+}
+
+/** MAR22.26: the plain sum of the bucket requirements, no hedging between buckets. */
+export function drcNonSecuritisation(buckets: Record<string, [Record<string, number>, Record<string, number>]>, rw: Record<string, number>): { charges: Record<string, number>; ratios: Record<string, number>; charge: number } {
+  const charges: Record<string, number> = {};
+  const ratios: Record<string, number> = {};
+  for (const [name, [long, short]] of Object.entries(buckets)) {
+    const d = bucketDrcDetail(long, short, rw);
+    charges[name] = d.charge;
+    ratios[name] = d.hbr;
+  }
+  return { charges, ratios, charge: Object.values(charges).reduce((a, x) => a + x, 0) };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// RRAO (MAR23.7, MAR23.8; riskvalidation.regulatory.rrao)
+
+export interface RraoWeights {
+  exotic: number;
+  other: number;
+}
+
+/** The two risk weights of MAR23.8 (2). */
+export function rraoWeights(doc: RegulatoryDoc): RraoWeights {
+  const w = tableMap(doc, 'mar23-8-risk-weights', 'risk_weight');
+  return { exotic: w['exotic-underlying'], other: w['other-residual-risks'] };
+}
+
+export interface RraoResult {
+  exoticNotional: number;
+  otherNotional: number;
+  exoticCharge: number;
+  otherCharge: number;
+  charge: number;
+}
+
+/** MAR23.8: the weight of the exotic underlyings times the simple sum of their gross notionals, plus the other weight times the sum of the others; no offsetting, a negative notional is refused. */
+export function rrao(exoticGrossNotionals: number[], otherGrossNotionals: number[], w: RraoWeights): RraoResult {
+  const exoticNotional = exoticGrossNotionals.reduce((a, x) => a + nonNegative('exotic_gross_notionals', x), 0);
+  const otherNotional = otherGrossNotionals.reduce((a, x) => a + nonNegative('other_gross_notionals', x), 0);
+  const exoticCharge = w.exotic * exoticNotional;
+  const otherCharge = w.other * otherNotional;
+  return { exoticNotional, otherNotional, exoticCharge, otherCharge, charge: exoticCharge + otherCharge };
+}
+
+export type RraoCategory = 'exotic' | 'other' | 'excluded';
+
+/** MAR23.7: a back-to-back transaction is excluded; a listed or cleared instrument is excluded from the other residual risks and included when its underlying is exotic. The flags are the caller's judgement of MAR23.3 to MAR23.6. */
+export function classifyInstrument(f: { exoticUnderlying: boolean; otherResidualRisk: boolean; backToBack: boolean; listedOrCleared: boolean }): RraoCategory {
+  if (f.backToBack) return 'excluded';
+  if (f.exoticUnderlying) return 'exotic';
+  if (f.otherResidualRisk && !f.listedOrCleared) return 'other';
+  return 'excluded';
+}

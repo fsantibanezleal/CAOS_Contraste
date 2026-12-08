@@ -23,7 +23,7 @@ def _load_checker(path: Path, name: str):
     return module
 
 
-for _p in (HERE, ROOT / "tests" / "contracts", ROOT / "tests" / "contracts_u10"):
+for _p in (HERE, ROOT / "tests" / "contracts", ROOT / "tests" / "contracts_u10", ROOT / "tests" / "contracts_e10c"):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 #: the cross-field checker of contracts_u10, loaded from its file under a name of its own: several contract folders ship a

@@ -223,6 +223,41 @@ def ref_row(band: list[dict], ref: dict) -> dict | None:
     return None
 
 
+def extension_violations(agg: dict, where: str, total: float, matrix: list[list[float]], lower: list[dict], worst: list[dict]) -> list[str]:
+    """The rows beside the band (the Clayton copula and the vine): information, theta the inverse of the matched tau, the capital the diversification over the simple
+    sum, and a figure between the bounds of the band; a vine that is computed has its structure, its sample and its package version, and one that is not has its reason."""
+    out: list[str] = []
+    ext = agg["band_extension"]
+    if ext["reference"] != {"method": "gaussian-copula", "nu": None}:
+        out.append(f"{where}: the extension is not referenced to the Gaussian row")
+    c, v = ext["clayton"], ext["vine"]
+    n = len(matrix)
+    taus = [2.0 / math.pi * math.asin(matrix[i][j]) for i in range(n) for j in range(i + 1, n)]
+    tau = sum(taus) / len(taus)
+    cp = c["copula"]
+    if not close(cp["kendall_tau"], tau, 1e-9, 1e-12):
+        out.append(f"{where}: the Clayton matched tau {cp['kendall_tau']} is not the average pairwise tau {tau} of the correlation")
+    if not close(cp["theta"], 2.0 * cp["kendall_tau"] / (1.0 - cp["kendall_tau"]), 1e-9, 1e-12):
+        out.append(f"{where}: the Clayton theta {cp['theta']} is not 2 tau / (1 - tau) at its tau {cp['kendall_tau']}")
+    if not close(cp["upper_tail_dependence"], 2.0 ** (-1.0 / cp["theta"]), 1e-9, 1e-12):
+        out.append(f"{where}: the Clayton tail dependence {cp['upper_tail_dependence']} is not 2^(-1 / theta)")
+    rows = [("clayton", c)] + ([("vine", v)] if v["computed"] == "computed" else [])
+    for name, r in rows:
+        if total > 0 and not close(r["diversification_factor"], r["capital_clp_m"] / total):
+            out.append(f"{where}: the {name} row's diversification_factor {r['diversification_factor']} is not capital / simple sum")
+        if lower and r["capital_clp_m"] < lower[0]["capital_clp_m"] - 1e-6:
+            out.append(f"{where}: the {name} row is below the lower bound of the band")
+        if worst and r["capital_clp_m"] > worst[0]["capital_clp_m"] + 1e-6:
+            out.append(f"{where}: the {name} row is above the worst case of the band")
+    if v["computed"] == "computed":
+        st = v["structure"]
+        if st["dim"] != len(RISKS) or [len(t) for t in st["trees"]] != list(range(st["dim"] - 1, 0, -1)):
+            out.append(f"{where}: the vine has {st['dim']} variables and trees of sizes {[len(t) for t in st['trees']]}, not one tree per level of the four marginals")
+        if st["n_obs"] != v["joint_sample"]["n_obs"]:
+            out.append(f"{where}: the vine was fitted to {st['n_obs']} rows, its joint sample has {v['joint_sample']['n_obs']}")
+    return out
+
+
 def aggregation_violations(agg: dict, where: str) -> list[str]:
     out: list[str] = []
     marg = agg["marginals"]
@@ -275,6 +310,7 @@ def aggregation_violations(agg: dict, where: str) -> list[str]:
         out.append(f"{where}: the worst case is below another row of the band")
     if lower and worst and lower[0]["capital_clp_m"] > worst[0]["capital_clp_m"] + 1e-6:
         out.append(f"{where}: the lower bound is above the worst case")
+    out += extension_violations(agg, where, total, corr["matrix"], lower, worst)
     # model risk (06 l.692-698)
     mr = agg["model_risk"]
     x0 = ref_row(band, mr["reference_model"])
@@ -948,12 +984,109 @@ def models_violations(doc: dict) -> list[str]:
     return out
 
 
+def chile_violations(doc: dict) -> list[str]:
+    """The identities the schema cannot state in the Chilean satellites variant: the expense is the sum of its quarters, the total the sum of the portfolios, the
+    sign check counts the coefficients against their declared signs, the hold-out error is the error of its quarters, the paths and the panel have one length."""
+    o = doc["outputs"]
+    out: list[str] = []
+    h = o["projection"]["horizon_quarters"]
+    ids = [e["equation_id"] for e in o["equations"]]
+    if len(set(ids)) != len(ids):
+        out.append("equations: an equation id is repeated")
+    segs = sorted(t["segment"] for t in doc["tests"] if t["test_id"] == "stress.sensitivity_monotonicity")
+    if segs != sorted(ids):
+        out.append("tests: there is not one sign check per equation")
+    for e in o["equations"]:
+        k = e["equation_id"]
+        wrong = [c["name"] for c in e["coefficients"] if (c["expected_sign"] == "positive" and c["estimate"] < 0) or (c["expected_sign"] == "negative" and c["estimate"] > 0)]
+        if e["sign_check"]["wrong_signs"] != len(wrong) or sorted(e["sign_check"]["offending"]) != sorted(wrong):
+            out.append(f"{k}: the sign check does not count the coefficients against their declared signs ({wrong})")
+        hq = e["holdout"]["quarters"]
+        rmse = math.sqrt(sum((q["predicted"] - q["realised"]) ** 2 for q in hq) / len(hq))
+        rn = math.sqrt(sum((q["no_change"] - q["realised"]) ** 2 for q in hq) / len(hq))
+        if not close(e["holdout"]["rmse"], rmse, 1e-9, 1e-12) or not close(e["holdout"]["rmse_no_change"], rn, 1e-9, 1e-12):
+            out.append(f"{k}: the hold-out error is not the root mean square of its quarters")
+        if (e["holdout"]["closer"] == "equation") != (rmse < rn):
+            out.append(f"{k}: the hold-out verdict is not the comparison of the two errors")
+        if sum(1 for b in e["bic_by_own_lag"] if b["lowest"]) != 1 or min(e["bic_by_own_lag"], key=lambda b: b["bic"])["lowest"] is not True:
+            out.append(f"{k}: the lowest BIC is not marked once on the lag that has it")
+        if e["sample"]["n_obs"] < len(e["coefficients"]):
+            out.append(f"{k}: fewer observations than coefficients")
+    pf = o["projection"]["portfolios"]
+    for p in pf:
+        for side in ("base", "stress"):
+            t = p[side]
+            if any(len(t[f]) != h for f in ("net_provisions_rate", "write_off_rate", "loan_growth", "loans_clp_m", "provisions_stock_clp_m", "provisions_expense_clp_m")):
+                out.append(f"projection {p['portfolio']} {side}: a path is not {h} quarters long")
+            elif not close(t["cumulative_expense_clp_m"], sum(t["provisions_expense_clp_m"]), 1e-9, 1e-6):
+                out.append(f"projection {p['portfolio']} {side}: the cumulative expense is not the sum of the quarters")
+        c = p["cumulative"]
+        if not close(c["base_clp_m"], p["base"]["cumulative_expense_clp_m"], 1e-9, 1e-6) or not close(c["stress_clp_m"], p["stress"]["cumulative_expense_clp_m"], 1e-9, 1e-6):
+            out.append(f"projection {p['portfolio']}: the cumulative block is not the cumulative expense of the paths")
+        if not close(c["difference_clp_m"], c["stress_clp_m"] - c["base_clp_m"], 1e-9, 1e-6):
+            out.append(f"projection {p['portfolio']}: the difference is not stress less base")
+    t = o["projection"]["total"]
+    for key, f in (("base_clp_m", "base"), ("stress_clp_m", "stress")):
+        if not close(t[key], sum(p["cumulative"][key] for p in pf), 1e-9, 1e-6):
+            out.append(f"projection total: {key} is not the sum of the portfolios")
+    if not close(t["loans_start_clp_m"], sum(p["loans_start_clp_m"] for p in pf), 1e-9, 1e-6):
+        out.append("projection total: loans_start is not the sum of the portfolios")
+    if not close(t["stress_over_base"], t["stress_clp_m"] / t["base_clp_m"], 1e-9, 1e-9):
+        out.append("projection total: stress_over_base is not stress over base")
+    sc = o["scenario"]
+    if any(len(p["base"]) != h or len(p["stress"]) != h for p in sc["paths"]) or len(sc["quarters"]) != h:
+        out.append(f"scenario: a path is not {h} quarters long")
+    if sc["quarters"] != o["projection"]["quarters"]:
+        out.append("scenario: the quarters are not the projection's")
+    conv = {k["name"]: k["value"] for k in o["conventions"]}
+    for reg, name in (("stir", "short_rate_step"), ("ltir", "long_rate_step")):
+        path = next((p for p in sc["paths"] if p["regressor"] == reg), None)
+        if path is None or name not in conv:
+            out.append(f"scenario: the {reg} path or its step convention {name} is missing")
+        elif any(not close(s - b, conv[name], 1e-9, 1e-9) for b, s in zip(path["base"], path["stress"])):
+            out.append(f"scenario: the stress {reg} path is not the base path plus the {name} of {conv[name]}")
+    pn = o["panel"]
+    nq = len(pn["quarters"])
+    cols = [*pn["macro"].values(), *[v for port in pn["system"].values() for v in port.values()]]
+    if any(len(c) != nq for c in cols):
+        out.append("panel: a series is not as long as the quarters")
+    if pn["quarters"] != sorted(set(pn["quarters"])):
+        out.append("panel: the quarters are not strictly increasing")
+    for port, ser in pn["system"].items():
+        for t in range(1, nq):
+            if None in (ser["stock"][t], ser["stock"][t - 1], ser["loans"][t - 1], ser["prov"][t]):
+                continue
+            if not close(ser["prov"][t], (ser["stock"][t] - ser["stock"][t - 1]) / ser["loans"][t - 1], 1e-9, 1e-12):
+                out.append(f"panel {port}: the provisions variable of {pn['quarters'][t]} is not the change of the stock over the loans of the previous quarter")
+                break
+    for q in o["panel_quantile"]:
+        k = q["portfolio"]
+        if not close(sum(w["weight"] for w in q["weights"]), 1.0, 1e-9, 1e-9):
+            out.append(f"panel_quantile {k}: the weights do not sum to one")
+        if q["taus"] != sorted(q["taus"]) or [c["tau"] for c in q["coefficients"]] != q["taus"] or [c["tau"] for c in q["projection"]["quantiles"]] != q["taus"]:
+            out.append(f"panel_quantile {k}: the quantiles are not in increasing order")
+        if any(len(c["values"]) != len(q["regressors"]) or len(c["lower"]) != len(q["regressors"]) or len(c["upper"]) != len(q["regressors"]) for c in q["coefficients"]):
+            out.append(f"panel_quantile {k}: a coefficient row is not one per regressor")
+        for lo, v, hi in ((c["lower"][i], c["values"][i], c["upper"][i]) for c in q["coefficients"] for i in range(len(q["regressors"]))):
+            if not lo - 1e-12 <= v <= hi + 1e-12:
+                out.append(f"panel_quantile {k}: a coefficient lies outside its bootstrap interval")
+                break
+        qs = q["projection"]["quantiles"]
+        for a, b in zip(qs, qs[1:]):
+            if any(x > y + 1e-15 for x, y in zip(a["base"], b["base"])) or any(x > y + 1e-15 for x, y in zip(a["stress"], b["stress"])):
+                out.append(f"panel_quantile {k}: the projected quantiles cross")
+                break
+        if q["wide_panel"] and not (q["bootstrap"]["heuristic"] and q["projection"]["median_band"]["heuristic"]):
+            out.append(f"panel_quantile {k}: a wide panel's interval is not labelled heuristic")
+    return out
+
+
 def violations(doc: dict) -> list[str]:
     """Every cross-field problem of one C18 document (a variant or the models artifact); empty when it conforms."""
     if "fit" in doc:
         return models_violations(doc)
     kind = doc["outputs"]["kind"]
-    return {"scenario": scenario_violations, "aggregation": aggregation_variant_violations, "reverse": reverse_violations}[kind](doc)
+    return {"scenario": scenario_violations, "aggregation": aggregation_variant_violations, "reverse": reverse_violations, "chile": chile_violations}[kind](doc)
 
 
 # ------------------------------------------------------------------------------------------------ across documents

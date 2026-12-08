@@ -166,10 +166,10 @@ def test_every_grid_cell_phase_in_row_and_table_row_is_the_engines_with_its_para
 
 
 def test_every_entry_cites_its_paragraph_and_the_in_force_date_of_the_engines_chapter(built) -> None:
-    from riskvalidation.regulatory import ba_cva, frtb, output_floor, sa_ccr
+    from riskvalidation.regulatory import ba_cva, drc, frtb, output_floor, rrao, sa_ccr
 
     dates = {"CRE": sa_ccr.CRE52_IN_FORCE, "MAR50": ba_cva.MAR50_IN_FORCE, "MAR21": frtb.MAR21_IN_FORCE,
-             "MAR33": frtb.MAR33_IN_FORCE, "RBC": output_floor.RBC_IN_FORCE}
+             "MAR33": frtb.MAR33_IN_FORCE, "RBC": output_floor.RBC_IN_FORCE, "MAR22": drc.MAR22_IN_FORCE, "MAR23": rrao.MAR23_IN_FORCE}
     for e in built["official_examples"] + built["invariant_cases"]:
         assert e["paragraph"] and e["paragraph_range"] and e["in_force_date"] and e["published_date"]
         chapter = "CRE" if e["paragraph"].startswith("CRE") else e["paragraph"][:5] if e["paragraph"].startswith("MAR") else "RBC"

@@ -26,14 +26,14 @@ C10 & Portfolio credit capital: ASRF, Vasicek fit, copula MC & fed-chargeoff & m
 C11 & Do market VaR and expected shortfall models pass their backtests? & french-data-library, treasury-par-curve, fred-public-domain & derived-only, mirror-allowed & real outcomes & 6 \\
 C12 & How large is the counterparty exposure of a swap book, and what CVA does it imply? & treasury-par-curve, treasury-hqm & mirror-allowed & synthetic calibrated & 6 \\
 C13 & FRTB desk eligibility: PLA and desk backtesting & generator & generator & synthetic known truth & 6 \\
-C14 & IRRBB, six shocks on a USD balance sheet: the bank that failed in 2023 & fdic-bankfind, treasury-par-curve & mirror-allowed & synthetic calibrated & 3 \\
+C14 & IRRBB, six shocks on a USD balance sheet: the bank that failed in 2023 & fdic-bankfind, treasury-par-curve & mirror-allowed & synthetic calibrated, synthetic known truth & 4 \\
 C15 & IRRBB on a CLP and UF balance sheet: RAN 21-13 Annex 1 & bcch-bde & mirror-allowed & synthetic calibrated & 6 \\
 C16 & Liquidity stress, LCR and the March 2023 run & fdic-bankfind, fed-h8, fed-svb-review, treasury-par-curve & mirror-allowed & synthetic calibrated & 6 \\
 C17 & Operational risk: LDA vs SMA & generator & generator & synthetic known truth & 4 \\
-C18 & ICAAP and IAPE capital aggregation under macro scenarios & fed-stress-tests, fed-chargeoff, eba-esrb-stress-2025, ngfs-phase-v, bcch-bde & derived-only, mirror-allowed & synthetic calibrated & 6 \\
+C18 & ICAAP and IAPE capital aggregation under macro scenarios & fed-stress-tests, fed-chargeoff, chicago-fed-nfci, eba-esrb-stress-2025, ngfs-phase-v, bcch-bde, cmf-web & derived-only, mirror-allowed & synthetic calibrated & 7 \\
 C19 & Supervisory stress model replication (known answer) & published tables & -- & published answer & 0 \\
-C20 & ML model validation: drift, robustness, explanation stability & santanderai-sgcd, uci-taiwan, uci-polish, fed-stress-tests & mirror-allowed & real outcomes, synthetic known truth & 6 \\
-C21 & Fair-lending disparity testing & hmda & mirror-allowed & real outcomes & 6 \\
+C20 & ML model validation: drift, robustness, explanation stability & santanderai-sgcd, uci-taiwan, uci-polish, fed-stress-tests & mirror-allowed & real outcomes, synthetic known truth & 7 \\
+C21 & Fair-lending disparity testing & hmda & mirror-allowed & real outcomes, synthetic known truth & 7 \\
 C22 & Validating the validator: size and power of every test & bcbs-wp14, yurdakul-naranjo-2020 & derived-only & synthetic known truth & 9 \\
 \end{longtable}
 }

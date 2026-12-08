@@ -12,12 +12,18 @@ What it checks, per case of the specification
                   committed file is an error: the specification and the tree disagree; a path that resolves to nothing, a
                   value that is not a number or any other ``UnitGateError`` is a blocking finding, never a pass)
     withheld      the target is not published, so the pairs are not checkable from the shipped files; the verdict the bake
-                  recorded in the case manifest (``contract.units``, task T3) is read, and a verdict that records a blocking
-                  violation fails. Before T3 ships no manifest carries one: reported as "no verdict recorded", not a failure
+                  recorded in the case manifest (``contract.units.withheld``) is read, and a verdict that records a blocking
+                  violation fails; a manifest that records none fails too (the block is required since ``case-manifest`` 3.0.0)
     bake_only     predictions never reach an artifact with their target: reported as checked in the bake
     not_applicable  reported with its reason
 A case folder under ``data/derived/`` without an entry in the specification is an error (nothing is skipped silently), and so is
 an entry whose folder is missing.
+
+The case manifest of every case carries the verdict of its bake, ``contract.units`` (required since ``case-manifest`` 3.0.0, CT-2404): a
+manifest that is absent, has no block, a block that is not the object the schema describes (the counts ``files_checked``,
+``files_written`` and ``pairs_checked``, ``blocking`` 0, the ``advisories`` list) or one that records a blocking violation anywhere is a
+blocking finding. The regulatory calculators document is judged as a case but has no manifest, and ``manifests/index.json`` is the index,
+not a case manifest: neither is asked for a block.
 
 Output is ordered by case, file and pair. Exit 0 when nothing blocks, 1 on any blocking finding or specification error.
 Usage: python scripts/check_units.py [repo_root]
@@ -65,6 +71,29 @@ def recorded_violations(node, where: str):
     elif isinstance(node, list):
         for i, element in enumerate(node):
             yield from recorded_violations(element, f"{where}[{i}]")
+
+
+def is_count(value) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def block_problems(case: str, block) -> list[str]:
+    """What is wrong with the ``contract.units`` block of a case manifest (the shape the schema requires, read without it)."""
+    where = f"{case} manifest contract.units"
+    if not isinstance(block, dict):
+        return [f"{where}: the block is {'absent' if block is None else type(block).__name__}, and the unit gate's verdict of the bake is required "
+                f"(a manifest baked before the gate has none: re-bake the case)"]
+    out = [f"{where}.{key}: a count of at least 0 is required, got {block.get(key)!r}" for key in ("files_checked", "files_written", "pairs_checked")
+           if not is_count(block.get(key))]
+    if block.get("blocking") != 0 or isinstance(block.get("blocking"), bool):
+        out.append(f"{where}.blocking: must be 0 (a blocking violation stops the bake before a byte is written), got {block.get('blocking')!r}")
+    if not isinstance(block.get("advisories"), list):
+        out.append(f"{where}.advisories: a list is required, got {block.get('advisories')!r}")
+    for section in ("withheld", "bake_only"):
+        if section in block and not (isinstance(block[section], dict) and is_count(block[section].get("pairs_checked"))
+                                     and isinstance(block[section].get("advisories"), list)):
+            out.append(f"{where}.{section}: a verdict with pairs_checked and advisories is required, got {block[section]!r}")
+    return out
 
 
 def describe(violation: dict) -> str:
@@ -127,19 +156,26 @@ def main() -> int:
                 advisories += [describe(v) for v in result.advisories]
                 case_advisories += len(result.advisories)
             n_pairs += checked
-        extra = ""
-        if "withheld" in entry:
-            verdict = None
+        block = None
+        if re.fullmatch(r"C\d+", case):  # the regulatory calculators document is judged as a case and has no manifest
             manifest_path = MANIFESTS / f"{case}.json"
             if manifest_path.is_file():
-                units = (read_json(manifest_path).get("contract") or {}).get("units")
-                verdict = units.get("withheld") if isinstance(units, dict) else None
-            if verdict is None:
-                extra = f"; withheld {len(entry['withheld'])} pair(s): no verdict recorded in the manifest (a manifest baked before the gate has none; the release re-bake writes it)"
+                block = (read_json(manifest_path).get("contract") or {}).get("units")
+                problems += block_problems(case, block)
             else:
-                extra = f"; withheld {len(entry['withheld'])} pair(s): verdict recorded in the manifest"
-                for where, value in recorded_violations(verdict, f"{case} manifest contract.units.withheld"):
+                problems.append(f"{case} manifest: data/derived/manifests/{case}.json is absent, so the verdict of the bake is not recorded")
+        for section in ("withheld", "bake_only"):
+            if isinstance(block, dict) and section in block:
+                for where, value in recorded_violations(block[section], f"{case} manifest contract.units.{section}"):
                     problems.append(f"{where}: the recorded verdict holds blocking violation(s): {json.dumps(value, sort_keys=True)}")
+        extra = ""
+        if "withheld" in entry:
+            if isinstance(block, dict) and block.get("withheld") is not None:
+                extra = f"; withheld {len(entry['withheld'])} pair(s): verdict recorded in the manifest"
+            else:
+                problems.append(f"{case} manifest contract.units.withheld: no verdict is recorded; the target is not published, so the bake's verdict "
+                                f"of its {len(entry['withheld'])} withheld pair(s) is the only evidence and the case must be re-baked")
+                extra = f"; withheld {len(entry['withheld'])} pair(s): no verdict recorded in the manifest"
         if kind == "bake_only":
             extra = f"; bake_only: checked in the bake by {entry['bake_only']['hook']}"
         elif kind == "not_applicable":

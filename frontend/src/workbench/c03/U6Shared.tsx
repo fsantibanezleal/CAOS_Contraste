@@ -34,6 +34,9 @@ const ENGINE_NOTES: Array<[RegExp, (m: RegExpMatchArray, lang: 'en' | 'es') => s
   [/^asset correlation (\d+(?:\.\d+)?) is a modelling assumption$/, (m, lang) => `la correlación de activos ${formatNumber(Number(m[1]), lang)} es un supuesto de modelación`],
   [/^the development AUC's variance is added to the ECB statistic \(an extension of the ECB 2019 formula\): both AUCs are estimates on independent samples$/, () => 'la varianza del AUC de desarrollo se suma al estadístico del BCE (una extensión de la fórmula del BCE de 2019): ambos AUC son estimaciones sobre muestras independientes'],
   [/^conventional band: (significant|moderate|little) change \(0\.10\/0\.25 rule of thumb, no error control\)$/, (m) => `banda convencional: cambio ${({ significant: 'significativo', moderate: 'moderado', little: 'pequeño' } as Record<string, string>)[m[1]]} (regla práctica de 0,10/0,25, sin control del error)`],
+  // C13's two rows of the desk (the replication a median row is taken from, and its seed); a seed is an identifier, written whole
+  [/^The example replication (\d+) of (\d+), the one with the median Spearman statistic; seed (\d+)\. Statistic is Spearman, metric is KS\.$/, (m, lang) => `La réplica de ejemplo ${formatNumber(Number(m[1]), lang, { decimals: 0 })} de ${formatNumber(Number(m[2]), lang, { decimals: 0 })}, la del estadístico de Spearman mediano; semilla ${formatNumber(Number(m[3]), lang, { decimals: 0, grouping: false })}. El estadístico es el de Spearman y la métrica es la de Kolmogorov-Smirnov.`],
+  [/^Aggregate over (\d+) replications: the engine row of replication (\d+), the one with the median exception count \((\d+)\); seed (\d+)\.$/, (m, lang) => `Agregado sobre ${formatNumber(Number(m[1]), lang, { decimals: 0 })} réplicas: la fila del motor de la réplica ${formatNumber(Number(m[2]), lang, { decimals: 0 })}, la de la mediana del número de excepciones (${formatNumber(Number(m[3]), lang, { decimals: 0 })}); semilla ${formatNumber(Number(m[4]), lang, { decimals: 0, grouping: false })}.`],
 ];
 
 /**
@@ -178,11 +181,24 @@ export function statText(x: number, lang: 'en' | 'es'): string {
   return formatNumber(x, lang, { decimals: Math.max(0, 3 - Math.floor(Math.log10(a))) });
 }
 
-export function U6TestsTable({ variant, modelLabel, only }: { variant: VariantArtifact; modelLabel?: (id: string) => string; only?: (t: TestRow) => boolean }) {
+/** How a table words the scope of its rows. `none`: what a row of no segment is (the credit cases' default is the whole portfolio; null
+ * names nothing). `segment`: the case's own words for a segment (null falls back to the shared names). `focus`: the row the reader's
+ * selection is on; it carries `data-focus="true"` and no other row does (the case's words for it say so too, never colour alone). */
+export interface TestsScope {
+  none?: Bi | null;
+  segment?: (segment: string, t: TestRow) => Bi | null;
+  focus?: (t: TestRow) => boolean;
+}
+
+export function U6TestsTable({ variant, modelLabel, only, scope }: { variant: VariantArtifact; modelLabel?: (id: string) => string; only?: (t: TestRow) => boolean; scope?: TestsScope }) {
   const lang = useShellLang();
   const rows: TestRow[] = only ? variant.tests.filter(only) : variant.tests;
-  // every case that draws this table is a credit portfolio: a row of no segment is the whole portfolio (R5 ruling 2)
-  const segments = segmentLabels(rows, variant.case_id, WHOLE_PORTFOLIO);
+  // the credit cases read a row of no segment as the whole portfolio (R5 ruling 2); a case of another kind passes its own scope
+  const none = scope && 'none' in scope ? (scope.none ?? null) : WHOLE_PORTFOLIO;
+  const segments = segmentLabels(rows, variant.case_id, none).map((label, i) => {
+    const own = rows[i].segment && scope?.segment ? scope.segment(rows[i].segment, rows[i]) : null;
+    return own ?? label;
+  });
   const shared = sharedReference(rows, (t) => referenceText(t, lang));
   return (
     <div data-block="tests">
@@ -196,7 +212,7 @@ export function U6TestsTable({ variant, modelLabel, only }: { variant: VariantAr
         <table className="caos-table ct-wrap-head" data-table="tests">
           <thead>
             <tr>
-              <th className="ct-text">{pick({ en: 'Test', es: 'Prueba' }, lang)}</th>
+              <th className="ct-text ct-test-name">{pick({ en: 'Test', es: 'Prueba' }, lang)}</th>
               <th className="ct-text ct-wide-only">{pick({ en: 'Model', es: 'Modelo' }, lang)}</th>
               <th>{pick({ en: 'Statistic', es: 'Estadístico' }, lang)}</th>
               <th>p</th>
@@ -208,8 +224,8 @@ export function U6TestsTable({ variant, modelLabel, only }: { variant: VariantAr
             {rows.map((t, i) => {
               const ran = t.light !== 'not_evaluated' && t.light !== 'error';
               return (
-                <tr key={`${t.test_id}-${t.model_id}-${t.segment}-${i}`} data-test={t.test_id} data-light={t.light}>
-                  <td className="ct-text" title={t.test_id}>
+                <tr key={`${t.test_id}-${t.model_id}-${t.segment}-${i}`} data-test={t.test_id} data-light={t.light} data-focus={scope?.focus?.(t) ? 'true' : undefined}>
+                  <td className="ct-text ct-test-name" title={t.test_id}>
                     {markRefs(pick(TEST_TEXT[t.test_id] ?? testText(t.test_id), lang), lang)}
                     {segments[i] ? <span className="ct-row-detail" data-segment={t.segment ?? 'none'}>{pick(segments[i]!, lang)}</span> : null}
                   </td>

@@ -39,6 +39,9 @@
    the statistic and the p-value never break at their exponent or their decimal mark; the table scrolls sideways in its own box
    instead (R4 c11 m, c04 m5, c05 n6, c10 mn3, c11 m12) */
 @media (max-width: 760px) { .caos-table td.ct-num { white-space: nowrap; } }
+/* and the name of a test keeps a column a name can wrap in: the numbers and the light take what they need, the shell's table gave the
+   name about 90 px and a name ran over six lines (a row 170 px tall); the table scrolls sideways in its box for the room (E13-F4) */
+@media (max-width: 640px) { .caos-table .ct-test-name { min-width: 11rem; } }
 
 /* a variant name that loads it: a link in look, a button in behaviour */
 .ct-linkbutton {

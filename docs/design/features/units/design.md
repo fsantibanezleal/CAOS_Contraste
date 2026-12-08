@@ -1,6 +1,6 @@
 # Design: the units gates (unit M15, CONTRACT 3 and CONTRACT 3b)
 
-Status: planned. Written in CAOS_MANAGE on 2026-11-15 and brought into the product with task T1 of the 1.01.000 line, with
+Status: live. Written in CAOS_MANAGE on 2026-11-15 and brought into the product with task T1 of the 1.01.000 line, with
 `requirements.md`, `validation.md` and `tasks.md` of this folder. Sources: the binding rule `conventions/units-gate.md` (CAOS_MANAGE), its reference implementation
 in CAOS_RES_Fragua (the stage `fragua/stages/unit_gate.py` of its pipeline and its script `check_unit_constants.py`; the rule names both), the
 sizing `wip/contraste/m15-units-gate-sizing-2026-11-14.md` (accepted partial) and the decisions of 2026-11-14
@@ -158,7 +158,7 @@ advisories (unchanged).
 
 ### Where it runs
 
-1. In the bake, at the single choke point. `stages/export.py::write_artifact` (37 call sites in 21 case modules) calls
+1. In the bake, at the single choke point. `stages/export.py::write_artifact` (38 call sites in 22 case modules) calls
    `unit_gate.check_document(case, rel, doc, spec)` on the document AS THE CASE BUILT IT: before `compact` (which turns NaN and
    infinity into null, so a gate after it would read a failed computation as a stated missing value), before the schema validation
    and before anything is written (the first sentence of this item said "after the schema validation"; T3 corrected it, and a
@@ -528,3 +528,9 @@ documents. G1 (cases baked at the same time lost their staged manifests) is the 
 - **Counts of `scripts/check_units.py`**: before this unit 22 cases, 142 documents, 242 pair checks, 73 advisories, 0 blocking; after, 22 cases,
   142 documents, 241 pair checks (the two C18 pairs became one, and each judged the one file), 73 advisories (the three by-design ones among
   them), 0 blocking.
+
+## T7, the gate goes live (unit E12)
+
+- **The block is required.** Every committed case manifest carries `contract.units` (proved by `test_adversarial_ct2404_every_case_manifest_of_the_committed_tree_carries_its_block`), so the schema lists it under `contract.required`: `case-manifest` 3.0.0, `api` 50.0.0 (ADR-0080: a newly required key of a closed object is a major version). `scripts/check_units.py` fails on a manifest with no block, on a malformed block and on a withheld case with no withheld verdict; the regulatory document has no manifest and `data/derived/manifests/index.json` is not a case manifest.
+- **The case pages are generated.** The "Units gate" block of `docs/cases/<case>.md` is written from `data-pipeline/config/unit_pairs.json` by `scripts/make_unit_sections.py` (`--check` fails on drift), so a page cannot disagree with the specification. The specification holds 61 domains today (21 when T2b measured it).
+- **The plants.** `tests/product_plants/test_adv_units.py` (the plants that need the pipeline), `tests/adversarial/test_adv_units_shipped.py` and `tests/adversarial/test_adv_unit_constants.py` (standard library only) plant the defect of every requirement CT-2401 to CT-2430, with the guard removed, in a throwaway copy and run the gate on it; `validation.md` names each one.

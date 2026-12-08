@@ -1,4 +1,4 @@
-# Engine portfolio API contract: `engine-portfolio-api` 1.1.0
+# Engine portfolio API contract: `engine-portfolio-api` 1.2.0
 
 Owner: U7-S (unit sizing `plans/contraste/units/U7-sizing.md`, CAOS_MANAGE). Implemented by U7-E in `riskvalidation.portfolio` and
 `riskvalidation.validation.portfolio` (repository CAOS_RiskValidation, release 0.07.000 or the number the integrator serialises); called by
@@ -989,6 +989,86 @@ year implied by the fit is
 the inverse of the conditional default probability $`p(z)`$ written under `lhp_measures`, decreasing in the loss rate. Mapping: $`r_t`$ is `rates[t]`,
 $`\mathrm{PD}`$ is `pd`, $`\rho`$ is `rho` and $`\hat z_t`$ is the entry `t` of the return; the page's `z_t = (G(pd) - sqrt(1 - rho) G(rate_t)) / sqrt(rho)`
 is this equation with `G` for $`\Phi^{-1}`$.
+
+## Module `riskvalidation/portfolio/panel_fit.py`
+
+The default correlation of each rating grade from a panel of yearly default counts (BL-058; Gordy and Heitfield 2002, Frey and McNeil 2003). The data are two `T x G` arrays: the defaults `D[t, g]` of grade `g` in year `t` and the cohort `N[t, g]` at the start of the year, NaN where a grade-year has no obligors. Called by the C04 bake (`data-pipeline/pipeline/cases/c04_correlation.py`).
+
+### `riskvalidation.portfolio.panel_fit.PanelFitError`
+
+```python
+class PanelFitError(ValueError): ...
+```
+
+- Invariants: raised for malformed counts (shape mismatch, a negative or non-integer count, a default count above its cohort), for fewer than `MIN_YEARS` (3) usable years and when no grade has a default; the message says which. The bake writes it verbatim and no number.
+
+### `riskvalidation.portfolio.panel_fit.PanelFit`
+
+```python
+@dataclass(frozen=True)
+class PanelFit:
+    grades: tuple[int, ...]
+    dropped: tuple[tuple[int, str], ...]
+    pd: np.ndarray
+    gamma: np.ndarray
+    asset_correlation: float
+    loading: float
+    default_correlation: np.ndarray
+    log_likelihood: float
+    rho_interval: tuple[float, float] | None
+    level: float
+    converged: bool
+    flags: tuple[str, ...]
+    n_nodes: int
+    quadrature: str
+    quadrature_diff: float
+    n_years: int
+    n_cells: int
+    n_missing: int
+    n_small_cohort: int
+```
+
+- Units: decimals; the log-likelihood in nats; `grades` are the column indices used and `dropped` the `(column, reason)` pairs that were not (a grade without a default).
+- Invariants: `0 < pd < 1` per used grade; `asset_correlation = loading ** 2`; `default_correlation` is the joint default probability `Phi_2(gamma, gamma; asset_correlation)` less `pd ** 2`, over `pd (1 - pd)`, so it is never above the asset correlation's own joint-default reading and is not the asset correlation; `flags` name every boundary or caveat (`short_panel`, `asset_correlation_at_lower_bound`, `asset_correlation_at_upper_bound`, `quadrature_not_converged`, `optimiser_not_converged`, `grade_few_defaults`) and `converged` is True only when no flag but `short_panel` and `grade_few_defaults` is raised.
+
+### `riskvalidation.portfolio.panel_fit.fit_panel_asrf`
+
+```python
+def fit_panel_asrf(defaults: Any, cohort: Any, *, level: float = 0.95, interval: bool = True, n_nodes: int | None = None, quadrature: str = 'trapezoid') -> PanelFit: ...
+```
+
+- Units: `defaults` and `cohort` are `T x G` counts (obligors); `level` the coverage of the profile-likelihood interval of the asset correlation.
+- Invariants: Gordy and Heitfield's MLE3 (one systematic factor `X ~ N(0, 1)` per year, serially independent, one common loading `w`, a threshold per grade; the likelihood is the product over years of the integral over `X` of the binomial probabilities of the grades). Deterministic: fixed starts and a fixed quadrature. `n_nodes` None starts at `N_NODES` (401) and refines the rule up to `MAX_REFINEMENTS` (4) times until the log-likelihood moves by at most `QUADRATURE_TOL` (1e-6) when the nodes are doubled; an explicit `n_nodes` is used as given and `quadrature_diff` and the flag `quadrature_not_converged` report the check. `interval=False` skips the interval. Raises `PanelFitError` as above. A year with a NaN cell in either array is excluded and counted in `n_missing`, never filled.
+
+### `riskvalidation.portfolio.panel_fit.PanelMoments`
+
+```python
+@dataclass(frozen=True)
+class PanelMoments:
+    pd: np.ndarray
+    joint_default: np.ndarray
+    default_correlation: np.ndarray
+    asset_correlation: np.ndarray
+    status: tuple[str, ...]
+    n_years: tuple[int, ...]
+    n_cells: int
+    n_missing: int
+    n_small_cohort: int
+```
+
+- Units: decimals; arrays of length `G`, NaN where `status` says the grade is not identified.
+- Invariants: `status` per grade is `ok`, `no_excess_dispersion` (both correlations 0.0, the boundary), `fewer_than_two_defaults`, `too_few_years` or `second_moment_above_bound`; a not-identified grade is NaN, never a filled value.
+
+### `riskvalidation.portfolio.panel_fit.fit_panel_moments`
+
+```python
+def fit_panel_moments(defaults: Any, cohort: Any) -> PanelMoments: ...
+```
+
+- Units: as `fit_panel_asrf`.
+- Invariants: Frey and McNeil's moment estimator (2003, equation 20 with `k = 2`) of each grade: `pd` is the mean of `D / N` and `joint_default` the mean of `D (D - 1) / (N (N - 1))` over the usable years, `default_correlation = (joint_default - pd ** 2) / (pd - pd ** 2)`, and the asset correlation solves `Phi_2(G(pd), G(pd); rho) = joint_default`. A grade with fewer than two defaults or fewer than `MIN_YEARS` usable years is not identified; a grade with `joint_default <= pd ** 2` has both correlations 0.0 and the status `no_excess_dispersion`.
+
+Use in the document (`c04-agency` 2.1.0, `outputs.panel_correlation`): the default correlation, not the asset correlation, is what `transitions.intervals.effective_n` takes (Schuermann and Hanson 2004, equation 3.4); the document writes the asset correlation apart, with its interval, and never as a default correlation.
 
 ## Module `riskvalidation/validation/portfolio.py`
 

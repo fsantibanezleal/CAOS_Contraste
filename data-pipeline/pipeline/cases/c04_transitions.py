@@ -27,7 +27,7 @@ from ..core.manifest import build_artifact, build_case_manifest, build_models_ar
 from ..io import cerep
 from ..io.formats import write_json
 from ..stages.export import write_artifact
-from . import c04_agency, c04_families, c04_parity, c04_published
+from . import c04_agency, c04_correlation, c04_families, c04_parity, c04_published
 from .c01_ladder import _t, _v
 from .c05_ldp_calibration import IRB_ASSUMPTIONS, _irb_rw
 
@@ -527,6 +527,36 @@ def anchor_finding(name: str, out: dict[str, Any]) -> dict[str, Any] | None:
             "title": _t(en, es)}
 
 
+def panel_finding(name: str, out: dict[str, Any]) -> dict[str, Any] | None:
+    """CT-417's finding, from the baked numbers (BL-058): what the default correlation estimated from the agency's panel changes in the
+    intervals the case reads at independence. None where the fit has no numbers (the document says why)."""
+    c = c04_correlation.conclusion_changes(out)
+    if c is None:
+        return None
+    rows = [r for r in out["panel_correlation"]["by_grade"] if r["default_correlation"] is not None]
+    lo, hi = min(rows, key=lambda r: r["default_correlation"]), max(rows, key=lambda r: r["default_correlation"])
+    span_en = f"{_pct(lo['default_correlation'])[0]} for {GRADES[lo['grade']]} to {_pct(hi['default_correlation'])[0]} for {GRADES[hi['grade']]}"
+    span_es = f"{_pct(lo['default_correlation'])[1]} en {GRADES[lo['grade']]} a {_pct(hi['default_correlation'])[1]} en {GRADES[hi['grade']]}"
+    zero = [GRADES[z["grade"]] for z in c["wald_lower"] if z["estimated"] == 0]
+    joined = [(GRADES[x["grade"]], GRADES[x["neighbour"]]) for x in c["contains_neighbour"] if x["at_estimate"]]
+    if not zero and not joined:
+        en = (f"{name}: at the default correlation its own panel gives ({span_en}) no Wald lower bound reaches 0 and no Agresti-Coull interval "
+              "gains a neighbouring grade's pooled PD: the intervals at independence keep their conclusions")
+        es = (f"{name}: con la correlación de incumplimiento que da su propio panel ({span_es}) ninguna cota inferior de Wald llega a 0 y ningún "
+              "intervalo de Agresti-Coull incorpora la PD agrupada de un grado vecino: los intervalos con independencia mantienen sus conclusiones")
+    else:
+        bits_en = [f"the Wald lower bound of {', '.join(zero)} falls to 0"] if zero else []
+        bits_es = [f"la cota inferior de Wald de {', '.join(zero)} cae a 0"] if zero else []
+        if joined:
+            bits_en.append("an Agresti-Coull interval reaches the pooled PD of a neighbouring grade (" + "; ".join(f"{a} reaches {b}" for a, b in joined) + ")")
+            bits_es.append("un intervalo de Agresti-Coull alcanza la PD agrupada de un grado vecino (" + "; ".join(f"{a} alcanza {b}" for a, b in joined) + ")")
+        en = (f"{name}: at the default correlation its own panel gives ({span_en}), {' and '.join(bits_en)}; the intervals at independence overstate how "
+              "well these grades are told apart, and the effective number of obligors cannot exceed about 1 divided by the correlation, whatever the years pooled")
+        es = (f"{name}: con la correlación de incumplimiento que da su propio panel ({span_es}), {' y '.join(bits_es)}; los intervalos con independencia "
+              "sobrestiman cuánto se distinguen estos grados, y el número efectivo de deudores no puede superar aproximadamente 1 dividido por la correlación, sin importar los años agrupados")
+    return {"id": "F-PANEL-CORR", "severity": "S2", "status": "open", "evidence": ["design:panel_correlation"], "title": _t(en, es)}
+
+
 def agency_findings(v: dict[str, Any], out: dict[str, Any], tests: list[dict[str, Any]]) -> list[dict[str, Any]]:
     code, name = v["code"], v["short"]["en"]
     lra, f = out["lra"], []
@@ -624,6 +654,9 @@ def agency_findings(v: dict[str, Any], out: dict[str, Any], tests: list[dict[str
             f.append({"id": "F-COHORT-ZERO", "severity": "S3", "status": "accepted", "evidence": ["design:pd"],
                       "title": _t(f"{name}: the cohort PD of AAA is zero in {zero} of {len(top)} years{tail}",
                                   f"{name}: la PD de cohorte de AAA es cero en {zero} de {len(top)} años{tail_es}")})
+    panel = panel_finding(name, out)
+    if panel is not None:
+        f.append(panel)
     life = _lifetime_gap(out)
     if life is not None:
         f.append({"id": "F-LIFETIME", "severity": "S2", "status": "open", "evidence": ["design:lifetime"],

@@ -2,7 +2,7 @@
 // a VaR model is asked for after every day, so that the coverage a back-test asks for is restored in a stress window without
 // the model's FZ0 score worsening. Transcribed from the engine page docs/market/08_conformal-recalibration.md of riskvalidation
 // 1.1.0 (the method, the decisions D-1 to D-3 and the limits) and from notebook 09 of the market-risk topic
-// (notebooks/en/07-market-risk/09-adaptive-conformal-recalibration-of-the-var.ipynb), whose numbers are read from the committed
+// (notebooks/en/07-market-risk/10-adaptive-conformal-recalibration-of-the-var.ipynb), whose numbers are read from the committed
 // C11 documents and from the generator of the engine's study (seed 20261030); the numbers of the tables are the notebook's
 // printed outputs, which the C11 documents reproduce. Every display equation carries a caption that defines its symbols. The
 // figure draws the table of the phases of the crisis beside it. The registry mounts it as one tab of the market group.
@@ -14,7 +14,7 @@ import { methodologyMeta } from './market-conformal.meta';
 import { GroupedBars } from '../MethodFigures';
 
 const NB = 'https://github.com/fsantibanezleal/CAOS_Contraste/blob/main/notebooks';
-const NB_PATH = '07-market-risk/09-adaptive-conformal-recalibration-of-the-var.ipynb';
+const NB_PATH = '07-market-risk/10-adaptive-conformal-recalibration-of-the-var.ipynb';
 
 /** A small results table: a head row and the rows, the first column text and the others numbers. */
 function Tbl({ head, rows, id }: { head: ReactNode[]; rows: ReactNode[][]; id: string }) {

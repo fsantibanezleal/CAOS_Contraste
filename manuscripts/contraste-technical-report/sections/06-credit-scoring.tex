@@ -655,6 +655,25 @@ Section~\ref{sec:results-credit-scoring} reads them: H1 \csRjHoneHolds{}, H2 \cs
 H3 \csRjHthreeHolds{}.
 
 % ---------------------------------------------------------------------------------------------------------------------
+\subsection{The calibration slope of every rung and the retail capital at the floored loss given default}
+\label{sec:cs-slope-floors}
+
+Two measurements of case C01 sit beside the discrimination and the calibration by grade of the sections above. The first is a single number per rung that states whether the held-out probability of default is too spread out or too compressed; the second is the capital that the retail internal-ratings formula assigns when the loss given default is held at the floor the regime sets for the class.
+
+\paragraph{The calibration slope.} For the held-out probability $\hat p_i$ of account $i$ and its outcome $y_i\in\{0,1\}$, the logistic recalibration regresses the outcome on the logit of the probability,
+\begin{equation}
+\operatorname{logit}\Pr(y_i=1\mid\hat p_i)=\alpha+\beta\,\operatorname{logit}(\hat p_i),
+\label{eq:cs-slope}
+\end{equation}
+fitted by maximum likelihood, so that $\hat\beta$ is the calibration slope and $\hat\alpha$ the intercept, each with its standard error from the observed information. A probability that is calibrated at every level has $\beta=1$ and $\alpha=0$; $\beta<1$ means the predictions are too extreme, since a unit step on the logit scale of the prediction moves the outcome by less than a unit, and $\beta>1$ means they are too cautious. The slope and the intercept answer different questions: the slope is about the spread of the predictions around the outcome and the intercept about their level, so a rung whose level is right by a constant shift can still have a slope below one. The fields are \texttt{slope}, \texttt{slope\_se}, \texttt{intercept}, \texttt{intercept\_se} and \texttt{n} of \texttt{outputs.rungs.<rung>.calibration\_slope}; a constant probability, whose logit has no variation, and an outcome of one class carry the reason and no number (the variant contract \texttt{c01-variant} holds the key as an optional one). The slope is not a test: its standard error says how well the slope is measured on the \texttt{n} held-out accounts, and a slope within a standard error of one is not a proof of calibration at every level, since a single line summarises a curve. The question of case C01 it serves is which rung is least over-confident, and the rungs are ranked by the distance of the slope to one in both of its documents.
+
+\paragraph{The loss given default input floor.} The internal-ratings requirement of Equation~\ref{eq:cc-irb} takes the loss given default of the class, and the regimes put a floor under the own estimate of a retail exposure: Basel~III final (\citealp{credit-capital:basel-cre32}) and the European regulation (\citealp{credit-capital:crr3}) each state one value for the class, and Basel~II states none. With $\mathrm{LGD}$ the rail's value, the loss given default the capital uses is
+\begin{equation}
+\mathrm{LGD}_{\mathrm{used}}=\max\big(\mathrm{LGD},\ \mathrm{floor}_{\mathrm{regime,\,class}}\big),
+\label{eq:cs-lgd-floor}
+\end{equation}
+which is \texttt{apply\_lgd\_floor} of the engine (\texttt{lgd\_ead.}\allowbreak\texttt{floors}) applied by \texttt{regulatory.irb.}\allowbreak\texttt{capital\_requirement} through its \texttt{lgd\_floor} argument, and the call returns what it did (the floor, its source, the portfolio and collateral cell, the loss given default used). A regime with no floor returns a reason instead of a value and leaves the loss given default as given. The product keeps no floor table: the document stores, for each regime, \texttt{floor}, \texttt{source}, \texttt{portfolio} and \texttt{collateral} (or the engine's \texttt{reason}) in \texttt{outputs.irb.lgd\_floors}, the rail's default loss given default in \texttt{rail\_lgd\_default}, and every retail parity point carries the \texttt{floor} and the \texttt{lgd\_used} beside the risk weight. The cell the floor comes from is the one the document names; the floor of a partly secured exposure is a weighted combination of the cells of its secured and unsecured parts, which is the caller's to build and which the case does not use. The floor does not act on the probability of default, which has its own floor by regime (Section~\ref{sec:credit-capital}), and it raises the capital only where the rail's loss given default is below it; above it the floor changes nothing, so a rail set high enough hides the floor.
+
 \subsection{Results}
 \label{sec:results-credit-scoring}
 
@@ -867,3 +886,11 @@ it on others (Table~\ref{tab:cs-c03-auc}); and on the small Polish corporate sam
 and the structural checks both agree, as for the explainable boosting machine and LightGBM on the Taiwan holdout, and they do
 not where the sample is small, as on the German twin. Calibration, stability of the selected structure and the level of the
 estimate through a cycle are separate properties from ranking, and each needed its own measurement.
+
+\paragraph{The calibration slope and the floors of the retail capital.} Table~\ref{tab:r103-slope} gives the slope of every rung in the \rrSlNVariants{} variants. On the Taiwan holdout every rung with a slope has one below one (\rrSlHoBelow{}), from \rrSlHoLow{} for \rrSlHoLowName{} (standard error \rrSlHoLowSe{}) to \rrSlHoHigh{} for \rrSlHoHighName{}, on \rrSlHoN{} held-out accounts; the constant rung has no slope, because \rrSlConstReason{}. The two gradient-boosting rungs have the smallest slopes of the holdout. Under label noise \rrSlLnAllBelow{} is below one, down to \rrSlLnLow{}, and under a shift of the prior the slopes lie between \rrSlPsRange{}. On the German twin the slopes of the explainable boosting machine, LightGBM and TabPFN are \rrSlGtEbm{}, \rrSlGtLgb{} and \rrSlGtTab{} against \rrSlGtScore{} for the scorecard: on \rrSlGtN{} held-out accounts the flexible rungs are strongly over-confident. The slope describes one held-out sample, and the document stores the standard error of each beside it.
+
+\input{tables/r103-slope}
+
+Table~\ref{tab:r103-lgd-floors} gives the floors of the retail capital. Under Basel~III final (\rrLfSourceBasel{}) and the European regulation (\rrLfSourceCrr{}) the floor of the qualifying revolving class is \rrLfQrre{} and that of the other retail class \rrLfOther{}; Basel~II has none, so \rrLfNWith{} of the \rrLfNRegimes{} regimes carry a floor and \rrLfNWithout{} states that it sets none. The rail's default loss given default is \rrLfRailLgd{}. Of the \rrLfPoints{} parity points of the document, \rrLfFloored{} carry a floor and the floor raises the loss given default of \rrLfRaised{} of them; each raised point has the risk weight of the point whose own loss given default equals the floor at the same default probability (\rrLfPairs{} pairs, which agree), which is Equation~\ref{eq:cs-lgd-floor} at work. A reader who sets the rail at or above the floor sees no change in the capital, and a reader who sets it below sees the capital of the floor, so the view states beside each regime whether the floor binds.
+
+\input{tables/r103-lgd-floors}

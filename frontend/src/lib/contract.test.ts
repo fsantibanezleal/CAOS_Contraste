@@ -124,11 +124,11 @@ describe('CONTRACT 2: the unit verdict in the contract block of a manifest', () 
     expect(committed?.files_checked).toBeGreaterThan(0);
     expect(Object.keys(contractSources(base))).toEqual(Object.keys(base.contract).filter((k) => k !== 'units'));
     expect(conform(base, { object: MANIFEST })).toEqual([]);
-    // without the block the manifest still conforms (the block is optional in the schema until it is made required)
+    // without the block the manifest no longer conforms: the block is required since case-manifest 3.0.0 (the reader still returns null for one baked before)
     const { units: _units, ...sourcesOnly } = base.contract as Record<string, unknown>;
     void _units;
     expect(unitsVerdict({ ...base, contract: sourcesOnly } as unknown as CaseManifest)).toBeNull();
-    expect(conform({ ...base, contract: sourcesOnly }, { object: MANIFEST })).toEqual([]);
+    expect(conform({ ...base, contract: sourcesOnly }, { object: MANIFEST })).toEqual(['$.contract.units: missing']);
   });
   it('a well-formed block conforms in each of the four optional-key combinations', () => {
     for (const over of [{}, { withheld: verdict() }, { bake_only: verdict({ advisories: [] }) }, { withheld: verdict(), bake_only: verdict({ advisories: [advisoryNamed] }) }]) {
@@ -590,7 +590,7 @@ function walk2(shape: Shape, kind: Kind, path: string, ignore: string[] = []): s
   if ('array' in kind) return shape.k === 'array' ? walk2(shape.item, kind.array, `${path}[]`) : [`${path}: descriptor array, schema is ${shape.k}`];
   if ('map' in kind) {
     if (shape.k !== 'map') return [`${path}: descriptor map, schema is ${shape.k}`];
-    // the named keys of a map, in both directions: each is optional by nature, so the schema may not require one
+    // the named keys of a map, in both directions, and the ones the schema requires against the descriptor's `required`
     const named = shape.named ?? {};
     const declared = kind.named ?? {};
     const haveN = Object.keys(named);
@@ -599,7 +599,8 @@ function walk2(shape: Shape, kind: Kind, path: string, ignore: string[] = []): s
       ...walk2(shape.value, kind.map, `${path}{}`),
       ...haveN.filter((k) => !wantN.includes(k)).map((k) => `${path}.${k}: in the schema, not in the descriptor`),
       ...wantN.filter((k) => !haveN.includes(k)).map((k) => `${path}.${k}: in the descriptor, not in the schema`),
-      ...haveN.filter((k) => (shape.namedRequired ?? []).includes(k)).map((k) => `${path}.${k}: required by the schema, a named key of a map is optional`),
+      ...haveN.filter((k) => (shape.namedRequired ?? []).includes(k) && !(kind.required ?? []).includes(k)).map((k) => `${path}.${k}: required by the schema, not in the descriptor's required`),
+      ...(kind.required ?? []).filter((k) => !(shape.namedRequired ?? []).includes(k)).map((k) => `${path}.${k}: required by the descriptor, optional in the schema`),
       ...wantN.filter((k) => haveN.includes(k)).flatMap((k) => walk2(named[k], declared[k], `${path}.${k}`)),
     ];
   }
@@ -685,7 +686,10 @@ describe('descriptors against the schema files, at every nesting level', () => {
     const withContract = (contract: Kind) => ({ object: { ...MANIFEST, contract } as Record<string, Kind> }) as Kind;
     const units = (over: Partial<{ object: Record<string, Kind>; optional: readonly string[] }>): Kind => ({ object: CONTRACT_UNITS_FIELDS, optional: CONTRACT_UNITS_OPTIONAL, ...over }) as Kind;
     // the declared descriptor passes (the schema's block is a named key beside the source summaries)
-    expect(walk2(shape, withContract({ map: summaries, named: { units: CONTRACT_UNITS } }), '$')).toEqual([]);
+    expect(walk2(shape, withContract({ map: summaries, named: { units: CONTRACT_UNITS }, required: ['units'] }), '$')).toEqual([]);
+    // the block is required since 3.0.0: a descriptor that leaves it optional, or requires a key the schema does not, is reported
+    expect(walk2(shape, withContract({ map: summaries, named: { units: CONTRACT_UNITS } }), '$').join('\n')).toMatch(/\$\.contract\.units: required by the schema, not in the descriptor's required/);
+    expect(walk2(shape, withContract({ map: summaries, named: { units: CONTRACT_UNITS, planted: 'string' }, required: ['units', 'planted'] }), '$').join('\n')).toMatch(/\$\.contract\.planted: in the descriptor, not in the schema/);
     expect(walk2(shape, withContract({ map: summaries }), '$').join('\n')).toMatch(/\$\.contract\.units: in the schema, not in the descriptor/);
     expect(walk2(shape, withContract({ map: summaries, named: { units: CONTRACT_UNITS, planted: 'string' } }), '$').join('\n')).toMatch(/\$\.contract\.planted: in the descriptor, not in the schema/);
     expect(walk2(shape, withContract({ map: summaries, named: { units: 'string' } }), '$').join('\n')).toMatch(/\$\.contract\.units: descriptor 'string', schema is object/);

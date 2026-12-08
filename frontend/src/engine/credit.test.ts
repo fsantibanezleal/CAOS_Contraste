@@ -3,7 +3,7 @@
 // scaled), and the four case 1 calibrations of Tasche (2013) with their quasi moment matching.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { calibrate, irbCapital, mostPrudent, mostPrudentScaled, ncdf, nquantile, type Case1, type Quadrature, type Regime } from './credit';
+import { calibrate, irbCapital, lgdUsed, mostPrudent, mostPrudentScaled, ncdf, nquantile, type Case1, type Quadrature, type Regime } from './credit';
 
 const derived = new URL('../../../data/derived/', import.meta.url);
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -48,7 +48,16 @@ describe('the retail risk weight equals regulatory.irb on the points C01 exports
     expect(pts.length).toBeGreaterThan(100);
     for (const cls of ['qrre', 'other_retail']) expect(pts.some((p) => p.asset_class === cls)).toBe(true);
     expect(pts.some((p) => p.asset_class === 'qrre' && p.revolver) && pts.some((p) => p.asset_class === 'qrre' && !p.revolver)).toBe(true);
-    for (const p of pts) close(irbCapital(p.asset_class, p.pd, p.lgd, { regime: p.regime as Regime, revolver: p.revolver }).riskWeight, p.risk_weight);
+    for (const p of pts) close(irbCapital(p.asset_class, p.pd, p.lgd_used, { regime: p.regime as Regime, revolver: p.revolver }).riskWeight, p.risk_weight);
+  });
+  it('the floored points: the web applies the floor the engine reports and lands on the engine risk weight (CT-216)', () => {
+    const floored = pts.filter((p) => p.floor !== null);
+    expect(floored.length).toBeGreaterThan(40);
+    expect(floored.some((p) => p.lgd_used > p.lgd) && floored.some((p) => p.lgd === p.floor)).toBe(true);
+    for (const p of pts) {
+      close(lgdUsed(p.lgd, p.floor), p.lgd_used, 1e-15);
+      close(irbCapital(p.asset_class, p.pd, lgdUsed(p.lgd, p.floor), { regime: p.regime as Regime, revolver: p.revolver }).riskWeight, p.risk_weight);
+    }
   });
 });
 

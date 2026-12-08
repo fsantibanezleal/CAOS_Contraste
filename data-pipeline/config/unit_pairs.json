@@ -283,6 +283,201 @@
         "reason": "The agency history has no known truth, so each estimator's 1-year and 5-year PD vectors are checked only against the probability domain."
       },
       {
+        "id": "c04-sp-default-correlation",
+        "file": "sp.json",
+        "prediction": "outputs.panel_correlation.by_grade[].default_correlation",
+        "target": null,
+        "kind": "bound",
+        "unit": "correlation",
+        "domain": [
+          0,
+          1
+        ],
+        "reason": "A default correlation (the correlation of two default indicators of a grade, as the engine's default_correlation(pd, asset_correlation) returns it) lies in [0, 1] here: the estimator is the likelihood's, with the asset correlation bounded away from 0 and 1. The agency history has no known truth: only the domain is checked."
+      },
+      {
+        "id": "c04-sp-moment-correlation",
+        "file": "sp.json",
+        "prediction": "outputs.panel_correlation.by_grade[].default_correlation_moments",
+        "target": null,
+        "kind": "bound",
+        "unit": "correlation",
+        "domain": [
+          0,
+          1
+        ],
+        "reason": "The Frey and McNeil moment estimate of the default correlation is defined in [0, 1] by the engine (a negative moment is reported at the boundary 0 with its status). The agency history has no known truth: only the domain is checked."
+      },
+      {
+        "id": "c04-sp-asset-correlation",
+        "file": "sp.json",
+        "prediction": "outputs.panel_correlation.asset_correlation.estimate",
+        "target": null,
+        "kind": "bound",
+        "unit": "correlation",
+        "domain": [
+          0,
+          1
+        ],
+        "reason": "The asset correlation w squared of the one-factor model lies in [0, 1] by definition. The agency history has no known truth: only the domain is checked."
+      },
+      {
+        "id": "c04-sp-panel-wald",
+        "file": "sp.json",
+        "prediction": "outputs.panel_correlation.by_grade[].intervals[].wald.*",
+        "target": null,
+        "kind": "bound",
+        "unit": "probability",
+        "domain": [
+          0,
+          1
+        ],
+        "reason": "The Wald and Agresti-Coull bounds are bounded to [0, 1] by the engine: a probability. The agency history has no known truth: only the domain is checked."
+      },
+      {
+        "id": "c04-sp-panel-agresti-coull",
+        "file": "sp.json",
+        "prediction": "outputs.panel_correlation.by_grade[].intervals[].agresti_coull.*",
+        "target": null,
+        "kind": "bound",
+        "unit": "probability",
+        "domain": [
+          0,
+          1
+        ],
+        "reason": "The Wald and Agresti-Coull bounds are bounded to [0, 1] by the engine: a probability. The agency history has no known truth: only the domain is checked."
+      },
+      {
+        "id": "c04-fitch-default-correlation",
+        "file": "fitch.json",
+        "prediction": "outputs.panel_correlation.by_grade[].default_correlation",
+        "target": null,
+        "kind": "bound",
+        "unit": "correlation",
+        "domain": [
+          0,
+          1
+        ],
+        "reason": "A default correlation (the correlation of two default indicators of a grade, as the engine's default_correlation(pd, asset_correlation) returns it) lies in [0, 1] here: the estimator is the likelihood's, with the asset correlation bounded away from 0 and 1. The agency history has no known truth: only the domain is checked."
+      },
+      {
+        "id": "c04-fitch-moment-correlation",
+        "file": "fitch.json",
+        "prediction": "outputs.panel_correlation.by_grade[].default_correlation_moments",
+        "target": null,
+        "kind": "bound",
+        "unit": "correlation",
+        "domain": [
+          0,
+          1
+        ],
+        "reason": "The Frey and McNeil moment estimate of the default correlation is defined in [0, 1] by the engine (a negative moment is reported at the boundary 0 with its status). The agency history has no known truth: only the domain is checked."
+      },
+      {
+        "id": "c04-fitch-asset-correlation",
+        "file": "fitch.json",
+        "prediction": "outputs.panel_correlation.asset_correlation.estimate",
+        "target": null,
+        "kind": "bound",
+        "unit": "correlation",
+        "domain": [
+          0,
+          1
+        ],
+        "reason": "The asset correlation w squared of the one-factor model lies in [0, 1] by definition. The agency history has no known truth: only the domain is checked."
+      },
+      {
+        "id": "c04-fitch-panel-wald",
+        "file": "fitch.json",
+        "prediction": "outputs.panel_correlation.by_grade[].intervals[].wald.*",
+        "target": null,
+        "kind": "bound",
+        "unit": "probability",
+        "domain": [
+          0,
+          1
+        ],
+        "reason": "The Wald and Agresti-Coull bounds are bounded to [0, 1] by the engine: a probability. The agency history has no known truth: only the domain is checked."
+      },
+      {
+        "id": "c04-fitch-panel-agresti-coull",
+        "file": "fitch.json",
+        "prediction": "outputs.panel_correlation.by_grade[].intervals[].agresti_coull.*",
+        "target": null,
+        "kind": "bound",
+        "unit": "probability",
+        "domain": [
+          0,
+          1
+        ],
+        "reason": "The Wald and Agresti-Coull bounds are bounded to [0, 1] by the engine: a probability. The agency history has no known truth: only the domain is checked."
+      },
+      {
+        "id": "c04-moodys-default-correlation",
+        "file": "moodys.json",
+        "prediction": "outputs.panel_correlation.by_grade[].default_correlation",
+        "target": null,
+        "kind": "bound",
+        "unit": "correlation",
+        "domain": [
+          0,
+          1
+        ],
+        "reason": "A default correlation (the correlation of two default indicators of a grade, as the engine's default_correlation(pd, asset_correlation) returns it) lies in [0, 1] here: the estimator is the likelihood's, with the asset correlation bounded away from 0 and 1. The agency history has no known truth: only the domain is checked."
+      },
+      {
+        "id": "c04-moodys-moment-correlation",
+        "file": "moodys.json",
+        "prediction": "outputs.panel_correlation.by_grade[].default_correlation_moments",
+        "target": null,
+        "kind": "bound",
+        "unit": "correlation",
+        "domain": [
+          0,
+          1
+        ],
+        "reason": "The Frey and McNeil moment estimate of the default correlation is defined in [0, 1] by the engine (a negative moment is reported at the boundary 0 with its status). The agency history has no known truth: only the domain is checked."
+      },
+      {
+        "id": "c04-moodys-asset-correlation",
+        "file": "moodys.json",
+        "prediction": "outputs.panel_correlation.asset_correlation.estimate",
+        "target": null,
+        "kind": "bound",
+        "unit": "correlation",
+        "domain": [
+          0,
+          1
+        ],
+        "reason": "The asset correlation w squared of the one-factor model lies in [0, 1] by definition. The agency history has no known truth: only the domain is checked."
+      },
+      {
+        "id": "c04-moodys-panel-wald",
+        "file": "moodys.json",
+        "prediction": "outputs.panel_correlation.by_grade[].intervals[].wald.*",
+        "target": null,
+        "kind": "bound",
+        "unit": "probability",
+        "domain": [
+          0,
+          1
+        ],
+        "reason": "The Wald and Agresti-Coull bounds are bounded to [0, 1] by the engine: a probability. The agency history has no known truth: only the domain is checked."
+      },
+      {
+        "id": "c04-moodys-panel-agresti-coull",
+        "file": "moodys.json",
+        "prediction": "outputs.panel_correlation.by_grade[].intervals[].agresti_coull.*",
+        "target": null,
+        "kind": "bound",
+        "unit": "probability",
+        "domain": [
+          0,
+          1
+        ],
+        "reason": "The Wald and Agresti-Coull bounds are bounded to [0, 1] by the engine: a probability. The agency history has no known truth: only the domain is checked."
+      },
+      {
         "id": "c04-published-ttc-pd",
         "file": "published.json",
         "prediction": "outputs.engelmann.ttc_pd.recomputed",
@@ -923,6 +1118,38 @@
         "slack": 2,
         "slack_reason": "Scalar against the high end of the published range, not a bound: the case value estimates the quantity the paper prints as a range, and a value outside the range is a finding of the case, not a unit error. With a slack of 2 the range is [-0.4, 1.2]: a negative overestimate, which a heavy-tailed copula allows, and a value several times the published one are findings the case reports, while a value written in percent is two orders away.",
         "reason": "One pair against the high end of the published range (0.40): against the low end (0.30) a value above 0.6 or below 0 would be a unit error, which the range's own reason says it is not."
+      },
+      {
+        "id": "c18-growth-at-risk",
+        "file": "models-banco-andino.json",
+        "prediction": "model[].details.growth_at_risk.windows[].origins[].quantiles[]",
+        "target": "model[].details.growth_at_risk.windows[].origins[].realised",
+        "kind": "series",
+        "unit": "average real GDP growth over the next four quarters (percent, annualised)",
+        "group_by": "model[].details.growth_at_risk.windows[]",
+        "reason": "The conditional quantiles of the growth-at-risk rung (financial conditions index) predict the realised four-quarter growth of the same origins; the run on the term spread (stand_in) is a comparison and is not a pair. The records that carry no growth_at_risk block yield no walk."
+      },
+      {
+        "id": "c18-bvar-minnesota",
+        "file": "models-banco-andino.json",
+        "prediction": "model[].details.bvar.windows[].per_loan_type[].quarters[].bvar",
+        "target": "model[].details.bvar.windows[].per_loan_type[].quarters[].realised",
+        "kind": "series",
+        "unit": "quarterly loss rate (decimal)",
+        "group_by": "model[].details.bvar.windows[].per_loan_type[]",
+        "slack": 10,
+        "slack_reason": "The size of the miss is the case's own finding: for the pandemic window the realised residential net charge-off rate stays within a few hundredths of a percentage point of zero, while a forecast that is given only the GDP growth path and responds through the system predicts up to about 0.7 percent; the same miss is in the OLS VAR beside it. With a slack of 10 the range reaches ten spans on each side, and a rate written in percent (a hundred times larger) is two orders away.",
+        "reason": "The conditional forecast of the Minnesota BVAR, mapped back through the satellite's link, predicts the realised net charge-off rate of the same quarters; the VAR and the OLS satellite of the same quarters sit in their own records and are not a pair here. Records that carry no bvar block are skipped."
+      },
+      {
+        "id": "c18-chile-holdout",
+        "file": "chile-satellites.json",
+        "prediction": "outputs.equations[].holdout.quarters[].predicted",
+        "target": "outputs.equations[].holdout.quarters[].realised",
+        "kind": "series",
+        "unit": "the dependent variable of the equation: a decimal per quarter for the net provisions rate and the write-off rate, percent per quarter for the loan growth",
+        "group_by": "outputs.equations[]",
+        "reason": "The one-step-ahead prediction of each Chilean satellite equation, fitted on the quarters before the last eight, against the realised value of the same quarter (the no-change prediction sits beside them in the document and is not a pair). The nine equations are nine walks, each in its own unit."
       }
     ]
   },

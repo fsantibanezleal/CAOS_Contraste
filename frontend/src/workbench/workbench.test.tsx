@@ -12,7 +12,9 @@ import { ContextView } from './ContextView';
 import { FindingsView } from './FindingsView';
 import { CapitalView } from './CapitalView';
 import { ImpactView } from './ImpactView';
-import { defaultChallenger, type Selection } from './model';
+import { CHAMPION, defaultChallenger, interp, type Selection } from './model';
+import { formatNumber, useLangStore } from '@fasl-work/caos-app-shell';
+import { lgdUsed } from '../engine/credit';
 import { EbmView, GbmView, LadderView, PenalisedView, ScorecardView, binText, droppedReason } from './ModelViews';
 import { BatteryView, CalibrationView, DiscriminationView, GroupsView, StabilityView } from './ValidationViews';
 import { Workbench } from './Workbench';
@@ -110,15 +112,85 @@ describe('the App instrument', () => {
 
 describe('the capital view (CT-212 to CT-216)', () => {
   const all = selections();
-  it('flags a rail LGD below the Basel III input floor, and only then', () => {
-    for (const { label, sel } of all.filter((s) => s.label.endsWith('/holdout') || s.label.endsWith('/german-twin'))) {
-      const floor = sel.data.variant.outputs.irb.lgd_floor_basel3;
-      const below = html(<CapitalView sel={{ ...sel, lgd: floor - 0.1 }} />);
-      expect(below, `${label}: no flag below the floor`).toContain('data-lgd-floor="below"');
-      expect(below).toContain('d424');
-      const at = html(<CapitalView sel={{ ...sel, lgd: floor }} />);
-      expect(at, `${label}: a flag at the floor`).not.toContain('data-lgd-floor="below"');
+  const withLang = (lang: 'en' | 'es', fn: () => void) => {
+    // server rendering reads the store's initial state
+    (useLangStore.getInitialState() as { lang: string }).lang = lang;
+    useLangStore.setState({ lang });
+    try {
+      fn();
+    } finally {
+      (useLangStore.getInitialState() as { lang: string }).lang = 'en';
+      useLangStore.setState({ lang: 'en' });
     }
+  };
+  const books = all.filter((s) => s.label.endsWith('/holdout') || s.label.endsWith('/german-twin'));
+  /** The capital cells of a regime's row: the two models' "money (share)" texts. */
+  const rowCells = (markup: string, regime: string): string[] => {
+    const row = markup.split('data-regime-row="' + regime + '"')[1]?.split('</tr>')[0] ?? '';
+    return [...row.matchAll(/<td>([^<]*)<\/td>/g)].map((m) => m[1]);
+  };
+
+  it('applies the regime floor from the document: capital is unit capital times max(rail LGD, floor), per regime', () => {
+    for (const { label, sel } of books) {
+      const irb = sel.data.variant.outputs.irb;
+      const champ = sel.data.variant.outputs.rungs[CHAMPION].cutoff;
+      for (const rail of [0.1, 0.4, 0.9]) {
+        const markup = html(<CapitalView sel={{ ...sel, lgd: rail }} />);
+        for (const regime of irb.regimes) {
+          const floor = irb.lgd_floors[regime].floor;
+          const used = lgdUsed(rail, floor);
+          const unit = interp(champ.approval_rate, champ.capital_per_lgd[regime], [sel.approval])[0] as number;
+          const [ead] = interp(champ.approval_rate, champ.ead, [sel.approval]);
+          const want = `${formatNumber((unit * used) / 1e6, 'en', { digits: 3 })} (${formatNumber((unit * used) / (ead as number), 'en', { percent: true, decimals: 2 })})`;
+          expect(rowCells(markup, regime)[0], `${label} ${regime} at ${rail}`).toBe(want);
+        }
+      }
+    }
+  });
+
+  it('says when the regime floor binds, with the floor and its source from the document, in both languages, and only then', () => {
+    for (const { label, sel } of books) {
+      const irb = sel.data.variant.outputs.irb;
+      for (const regime of ['basel3', 'crr3']) {
+        const f = irb.lgd_floors[regime];
+        const below = { ...sel, lgd: (f.floor as number) - 0.1 };
+        const at = { ...sel, lgd: f.floor as number };
+        const above = { ...sel, lgd: (f.floor as number) + 0.1 };
+        for (const lang of ['en', 'es'] as const) {
+          withLang(lang, () => {
+            const pct = formatNumber(f.floor as number, lang, { percent: true, decimals: 0 });
+            const b = html(<CapitalView sel={below} />);
+            expect(b, `${label} ${regime} ${lang}: no message below the floor`).toContain(`data-lgd-floor="binding" data-regime="${regime}"`);
+            const note = b.split(`data-lgd-floor="binding" data-regime="${regime}"`)[1].split('</p>')[0];
+            expect(note).toContain(pct);
+            expect(note).toContain(f.source as string);
+            expect(note).toContain(lang === 'en' ? (regime === 'crr3' ? 'EU CRR3' : 'Basel III final') : regime === 'crr3' ? 'CRR3 de la UE' : 'Basilea III final');
+            expect(html(<CapitalView sel={at} />), `${label} ${regime} ${lang}: a message at the floor`).not.toContain(`data-lgd-floor="binding" data-regime="${regime}"`);
+            expect(html(<CapitalView sel={above} />), `${label} ${regime} ${lang}: a message above the floor`).not.toContain(`data-lgd-floor="binding" data-regime="${regime}"`);
+          });
+        }
+      }
+    }
+  });
+
+  it('says that Basel II sets no LGD input floor for the class and prints its capital at the rail LGD', () => {
+    for (const { label, sel } of books) {
+      for (const lang of ['en', 'es'] as const) {
+        withLang(lang, () => {
+          const markup = html(<CapitalView sel={{ ...sel, lgd: 0.1 }} />);
+          const note = markup.split('data-lgd-floor="none" data-regime="basel2"')[1]?.split('</p>')[0] ?? '';
+          expect(note, `${label} ${lang}`).toContain(lang === 'en' ? 'sets no LGD input floor' : 'no fija un piso de LGD');
+          expect(markup).not.toContain('data-lgd-floor="binding" data-regime="basel2"');
+        });
+      }
+    }
+  });
+
+  it('the rail default and every floor the view prints come from the document, never from a constant', () => {
+    const src = readFileSync(new URL('./Workbench.tsx', import.meta.url), 'utf8') + readFileSync(new URL('./CapitalView.tsx', import.meta.url), 'utf8');
+    expect(src).not.toMatch(/LGD_FLOOR\b/);
+    expect(src).not.toMatch(/CRE32\.5|Article 164/);
+    for (const { sel } of books) expect(sel.data.variant.outputs.irb.rail_lgd_default).toBe(0.5);
   });
 
   it('names the three regimes, and reports the transactors only for the cards', () => {

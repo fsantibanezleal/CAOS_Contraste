@@ -15,7 +15,7 @@ const variant = committedDoc<VariantArtifact>('C18', 'fed-2026-severely-adverse'
 const base = defaultSel(fixtureData('C18', variant, models, title)) as C18Sel;
 const sel = (loan: C18Sel['loan']): C18Sel => ({ ...base, loan });
 const LANGS = ['en', 'es'] as const;
-const IDS = ['commercial-industrial', 'commercial-real-estate', 'credit-cards', 'other-consumer', 'gfc-2008-09', 'pandemic-2020', 'real_gdp_growth', 'term_spread', 'unemployment_rate_lag1', 'c18-var-conditional-forecast'];
+const IDS = ['commercial-industrial', 'commercial-real-estate', 'credit-cards', 'other-consumer', 'gfc-2008-09', 'pandemic-2020', 'real_gdp_growth', 'term_spread', 'financial_conditions', 'chicago-fed-nfci', 'unemployment_rate_lag1', 'c18-var-conditional-forecast'];
 
 describe('S-2 C18 stress rungs', () => {
   afterEach(() => setLang('en'));
@@ -28,6 +28,8 @@ describe('S-2 C18 stress rungs', () => {
     expect(v.acceptance.met).toBe(true);
     expect(v.var.windows.map((w) => w.window_id)).toEqual(['gfc-2008-09', 'pandemic-2020']);
     expect(g.growth_at_risk.windows).toHaveLength(2);
+    expect(g.growth_at_risk.windows.map((w) => [w.variable, w.stand_in.variable])).toEqual([['financial_conditions', 'term_spread'], ['financial_conditions', 'term_spread']]);
+    expect(g.growth_at_risk.financial_conditions.source).toBe('chicago-fed-nfci');
   });
 
   it('the VAR view writes the two episodes of the loan type in focus, the error of each rung and the verdict, in both languages', () => {
@@ -60,7 +62,7 @@ describe('S-2 C18 stress rungs', () => {
     v.var.summary.forEach((s) => expect(textOf(table)).toContain(`${s.var_closer} of ${s.loan_types}`));
   });
 
-  it('the growth-at-risk view lists each episode with its origins, coverage and pinball ratio, and names the spread in words', () => {
+  it('the growth-at-risk view lists each episode with its origins, coverage and pinball ratio, names the financial conditions index in words and runs the term spread beside it as a comparison', () => {
     for (const lang of LANGS) {
       const html = render(<GarRungView sel={base} />, lang);
       const rows = [...html.matchAll(/<tr data-window="([^"]+)" data-pinball-ratio="([^"]+)"/g)];
@@ -69,7 +71,11 @@ describe('S-2 C18 stress rungs', () => {
       const coefRows = [...html.matchAll(/<tr data-window="[^"]+" data-tau="([^"]+)"/g)];
       expect(coefRows).toHaveLength(2 * 5);
       const t = textOf(html);
-      expect(t).toContain(lang === 'en' ? 'Term spread' : 'Pendiente');
+      expect(t).toContain(lang === 'en' ? 'Chicago Fed National Financial Conditions Index' : 'Índice Nacional de Condiciones Financieras de la Fed de Chicago');
+      expect(t).toContain(lang === 'en' ? 'The same with the term spread that stood in for the index' : 'Lo mismo con el diferencial de tasas que reemplazaba al índice');
+      expect(t).toContain(lang === 'en' ? 'a current-vintage series' : 'una serie de la vintage vigente');
+      const stand = [...html.matchAll(/data-stand-in-ratio="([^"]+)"/g)];
+      g.growth_at_risk.windows.forEach((w, i) => expect(Number(stand[i][1])).toBeCloseTo(w.stand_in.mean_pinball_ratio, 9));
       for (const id of IDS) expect(t, `${lang} shows the raw id ${id}`).not.toContain(id);
     }
   });

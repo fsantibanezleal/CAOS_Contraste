@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 CASE_ID = "C18"
-SOURCES = ("fed-stress-tests", "fed-chargeoff", "eba-esrb-stress-2025", "ngfs-phase-v", "bcch-bde")
+SOURCES = ("fed-stress-tests", "fed-chargeoff", "chicago-fed-nfci", "eba-esrb-stress-2025", "ngfs-phase-v", "bcch-bde", "cmf-web")
 
 
 #: why this case reads what it reads of other cases, keyed by the document or the module its producer names: ``depends_on`` refuses a list that differs

@@ -1,5 +1,5 @@
 """Plants for the requirements whose gate is a web test (vitest): CT-004, CT-104, CT-105, CT-112 to CT-114, CT-209,
-CT-210, CT-215, CT-216, CT-308, CT-309, CT-410 to CT-412, CT-2026, CT-2027, WB-022, WB-023, CT-524, CT-1826, CT-1314, CT-714. Each plants one defect in a copy (a committed artifact or a
+CT-210, CT-215, CT-216, CT-308, CT-309, CT-410 to CT-412, CT-420, CT-2026, CT-2027, WB-022, WB-023, CT-524, CT-1826, CT-1314, CT-714. Each plants one defect in a copy (a committed artifact or a
 source file of the frontend), runs the web test on the copy with the installed packages linked in, and asserts the clean
 copy passes and the planted one fails naming the check.
 
@@ -91,10 +91,29 @@ def test_ct215_a_retail_risk_weight_one_part_in_a_million_off_the_live_port_is_f
     refute_web(repo, "src/engine/credit.test.ts", _json("data/derived/C01/holdout.json", mutate), "retail risk weight equals regulatory.irb")
 
 
-def test_ct216_a_capital_view_that_does_not_flag_an_lgd_below_the_floor_is_found(repo: Path) -> None:
+def test_ct216_a_capital_view_that_does_not_say_a_floor_binds_is_found(repo: Path) -> None:
     refute_web(repo, "src/workbench/workbench.test.tsx",
-               lambda r: edit(r, "frontend/src/workbench/CapitalView.tsx", 'data-lgd-floor="below"', 'data-lgd-floor="ok"'),
-               "flags a rail LGD below the Basel III input floor")
+               lambda r: edit(r, "frontend/src/workbench/CapitalView.tsx", 'data-lgd-floor="binding"', 'data-lgd-floor="ok"'),
+               "says when the regime floor binds")
+
+
+def test_ct216_a_capital_view_that_ignores_the_regime_floor_is_found(repo: Path) -> None:
+    refute_web(repo, "src/workbench/workbench.test.tsx",
+               lambda r: edit(r, "frontend/src/workbench/CapitalView.tsx", "lgdUsed(sel.lgd, floors[r]?.floor ?? null)", "sel.lgd"),
+               "applies the regime floor from the document")
+
+
+def test_ct216_a_web_floor_that_is_not_the_engines_is_found(repo: Path) -> None:
+    refute_web(repo, "src/engine/credit.test.ts",
+               lambda r: edit(r, "frontend/src/engine/credit.ts", "Math.max(lgd, floor)", "lgd"),
+               "the floored points")
+
+
+def test_ct216_a_floored_parity_point_one_part_in_a_million_off_the_engine_is_found(repo: Path) -> None:
+    def mutate(d: dict) -> None:
+        next(p for p in d["outputs"]["irb"]["parity"] if p["floor"] is not None)["risk_weight"] *= 1.000001
+
+    refute_web(repo, "src/engine/credit.test.ts", _json("data/derived/C01/holdout.json", mutate), "retail risk weight equals regulatory.irb")
 
 
 def test_ct308_an_exact_rejection_probability_one_part_in_a_million_off_the_live_port_is_found(repo: Path) -> None:
@@ -137,6 +156,12 @@ def test_ct412_a_renamed_group_of_the_c04_instrument_is_found_by_the_order_test(
                lambda r: edit(r, "frontend/src/workbench/c04/instrument.tsx", "label: { en: 'Validation', es: 'Validación' }",
                               "label: { en: 'Checks', es: 'Validación' }"),
                "the groups are the six questions, in order")
+
+
+def test_ct420_a_rail_without_the_panel_estimate_position_is_found(repo: Path) -> None:
+    refute_web(repo, "src/workbench/c04/PanelCorrelation.test.tsx",
+               lambda r: edit(r, "frontend/src/workbench/c04/instrument.tsx", "{agency && panel && (", "{false && ("),
+               "gives the free knob and a Panel estimate position")
 
 
 def test_wb022_a_stack_that_never_scrolls_as_one_box_is_found(repo: Path) -> None:

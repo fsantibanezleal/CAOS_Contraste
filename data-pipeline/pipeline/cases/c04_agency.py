@@ -526,6 +526,8 @@ def agency_outputs(code: str, annual: list[Cohort], semesters: list[Cohort],
     spans = _checked(code, windows or [], "window")
     if not years:
         raise ValueError(f"{code}: an agency variant needs at least one annual cohort")
+    from .c04_correlation import panel_correlation  # imported here: that module reads this one's definitions
+
     tests: list[dict[str, Any]] = []
     rates = {key: _definition(years, key) for key in DEFINITION_KEYS}
     ex, st = _pooled(years)
@@ -557,5 +559,7 @@ def agency_outputs(code: str, annual: list[Cohort], semesters: list[Cohort],
         "lifetime": _lifetime(spans, years, p, fit["generator"], has_default),
         # BS-14: the default page as the anchor of the transition page's withdrawals (None without a default category)
         "withdrawal_bounds": real_bounds(years, has_default_column=has_default),
+        # CT-417: each grade's default correlation from the agency's own panel of yearly default counts, and the intervals at it
+        "panel_correlation": panel_correlation(years),
     }
     return outputs, tests

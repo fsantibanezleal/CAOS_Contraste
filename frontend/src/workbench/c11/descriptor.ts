@@ -1,5 +1,5 @@
 // The run-time descriptors of the C11 documents (outputs of a window variant, and the fit of the models artifact), one
-// key per key of the c11-outputs 3.0.0 and c11-models 1.0.0 schemas; contract.test.ts reads every committed document and the
+// key per key of the c11-outputs 4.0.0 and c11-models 1.0.0 schemas; contract.test.ts reads every committed document and the
 // schema files against them in both directions. `satisfies` ties the keys to the generated types, so a key added to a
 // schema and not here fails `tsc`. Kept beside the instrument that reads them; contract.types.ts composes the variant
 // and models descriptors from these (`variantKind`, `modelsKind`), the integrator's lines for the case.
@@ -73,11 +73,13 @@ const CONFORMAL: Kind = { object: {
     level_max: 'number',
     first_level: 'string',
     wrapped_models: { array: 'string' },
+    extended_models: { array: 'string' },
     description: 'text',
   } },
   rows: { array: { object: {
     model_id: 'string',
     rung: 'string',
+    role: 'string',
     alpha: 'number',
     n_days: 'integer',
     unwrapped: CONFORMAL_SCORE,
@@ -119,6 +121,67 @@ const CONFORMAL: Kind = { object: {
     holds: 'boolean',
     verdict: 'text',
   } },
+} };
+
+// M-39 (c11-outputs 4.0.0): the published e-backtests of the VaR and of the ES (Wang, Wang and Ziegel 2022) on every model, level and window.
+const EB_READING: Kind = { object: { e_value: nNum, log_e: nNum, kind: 'string' } };
+
+const EB_ROW: Kind = { object: {
+  model_id: 'string',
+  alpha: 'number',
+  measure: 'string',
+  status: 'string',
+  reason: { nullable: 'text' },
+  n_days: 'integer',
+  n_hits: { nullable: 'integer' },
+  bets_from_day: { nullable: 'integer' },
+  n_bet_days: { nullable: 'integer' },
+  final: { nullable: EB_READING },
+  maximum: { nullable: EB_READING },
+  maximum_day: { nullable: 'integer' },
+  anytime_p_value: nNum,
+  crossings: { array: { object: { threshold: 'integer', alpha_level: 'number', day: { nullable: 'integer' }, date: { nullable: 'string' }, reason: { nullable: 'text' } } } },
+  path: { nullable: { object: { log_e: { array: nNum }, n_infinite_days: 'integer' } } },
+} };
+
+const E_BACKTESTS: Kind = { object: {
+  method: { object: {
+    id: 'string',
+    title: 'text',
+    source: 'string',
+    engine_ids: { array: 'string' },
+    betting: { object: { method: 'string', solver: 'string', gamma: 'number', window: { nullable: 'integer' }, weights: 'string' } },
+    thresholds: { array: { object: { threshold: 'integer', alpha_level: 'number', label: 'text' } } },
+    decision_threshold: 'integer',
+    description: 'text',
+    conventions: 'text',
+    null: { object: { var: 'text', es: 'text' } },
+  } },
+  paths: { object: { status: 'string', reason: { nullable: 'text' } } },
+  summary: { array: { object: { measure: 'string', alpha: 'number', threshold: 'integer', n_models: 'integer', n_evaluated: 'integer', n_flagged: 'integer', median_first_day: nNum } } },
+  rows: { array: EB_ROW },
+} };
+
+// BL-119 K-3 (c11-outputs 5.0.0): the product's own e-process monitors beside the fixed-window rules, read on the window's real hit streams.
+const SEQUENTIAL: Kind = { object: {
+  method: { object: {
+    id: 'string',
+    engine: 'string',
+    alpha_level: 'number',
+    threshold: 'number',
+    first_look: 'integer',
+    window: 'integer',
+    rules: { array: { object: { id: 'string', kind: 'string', label: 'text' } } },
+    description: 'text',
+  } },
+  rows: { array: { object: {
+    model_id: 'string',
+    alpha: 'number',
+    n_days: 'integer',
+    n_exceedances: 'integer',
+    readings: { array: { object: { rule: 'string', status: 'string', first_day: { nullable: 'integer' }, date: { nullable: 'string' }, reason: { nullable: 'text' } } } },
+  } } },
+  summary: { array: { object: { alpha: 'number', rule: 'string', n_models: 'integer', n_evaluated: 'integer', n_flagged: 'integer', median_first_day: nNum, first_day_min: { nullable: 'integer' } } } },
 } };
 
 export const C11_OUTPUTS: Kind = { object: {
@@ -183,6 +246,8 @@ export const C11_OUTPUTS: Kind = { object: {
   } },
   es_backtests: { array: ES_NULL },
   conformal: { nullable: CONFORMAL },
+  e_backtests: E_BACKTESTS,
+  sequential: SEQUENTIAL,
 } } satisfies { object: Record<keyof components['schemas']['c11Outputs'], Kind> };
 
 export const C11_FIT: Kind = { object: {

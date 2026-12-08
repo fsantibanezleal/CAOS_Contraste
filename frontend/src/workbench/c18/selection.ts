@@ -11,6 +11,7 @@ import { compactMoney, axisScale } from '../c06/format';
 export type C18Outputs = components['schemas']['c18Outputs'];
 export type C18AggOutputs = components['schemas']['c18AggOutputs'];
 export type C18Reverse = components['schemas']['c18RevOutputs'];
+export type C18Chile = components['schemas']['c18ChileOutputs'];
 export type C18Fit = components['schemas']['c18Fit'];
 export type C18Aggregation = components['schemas']['c18Aggregation'];
 export type C18PlanCase = components['schemas']['c18PlanCase'];
@@ -29,6 +30,8 @@ export type MethodId = C18BandRow['method'];
 export const PLAN_ORDER: readonly PlanCaseId[] = ['base', 'stress-without-mitigation', 'stress-with-mitigation'];
 export const LOAN_ORDER: readonly LoanId[] = ['commercial-industrial', 'commercial-real-estate', 'residential', 'credit-cards', 'other-consumer'];
 export const RISK_ORDER: readonly RiskId[] = ['credit', 'market', 'irrbb', 'operational'];
+export type PortfolioId = 'commercial' | 'consumer' | 'housing';
+export const PORTFOLIO_ORDER: readonly PortfolioId[] = ['commercial', 'consumer', 'housing'];
 
 export interface C18Sel {
   data: CaseData;
@@ -48,6 +51,8 @@ export interface C18Sel {
   factor: number;
   /** The start of the reverse-stress search in focus. */
   start: string;
+  /** The portfolio of the Chilean satellites in focus. */
+  port: PortfolioId;
 }
 
 type Kinded = { data: CaseData } | null;
@@ -67,6 +72,11 @@ export function aggDocOf(sel: Kinded): C18AggOutputs | null {
 export function reverseOf(sel: Kinded): C18Reverse | null {
   const out = outputsRaw(sel);
   return out && out.kind === 'reverse' ? (out as C18Reverse) : null;
+}
+/** The outputs of the selected variant when it is the Chilean satellites document, else null. */
+export function chileOf(sel: Kinded): C18Chile | null {
+  const out = outputsRaw(sel);
+  return out && out.kind === 'chile' ? (out as C18Chile) : null;
 }
 /** The fit of the C18 models artifact, or null when the artifact carries none. */
 export function fitOf(sel: Kinded): C18Fit | null {
@@ -93,8 +103,9 @@ export function defaultSel(data: CaseData | null): C18Sel | null {
   const r = reverseOf({ data });
   const o = outputsOf({ data });
   const a = aggDocOf({ data });
-  if (!o && !a && !r) return null;
-  return { data, year: 1, path: 0, loan: 'commercial-industrial', risk: 'credit', matrix: 'base', row: 0, factor: 0, start: r?.starts[0]?.start_id ?? 'start-0' };
+  const c = chileOf({ data });
+  if (!o && !a && !r && !c) return null;
+  return { data, year: 1, path: 0, loan: 'commercial-industrial', risk: 'credit', matrix: 'base', row: 0, factor: 0, start: r?.starts[0]?.start_id ?? 'start-0', port: 'commercial' };
 }
 
 // --- the words -------------------------------------------------------------------------------------------------------
@@ -117,6 +128,11 @@ export const LOAN_TEXT: Record<string, Bi> = {
   residential: { en: 'Residential real estate', es: 'Inmobiliario residencial' },
   'credit-cards': { en: 'Credit cards', es: 'Tarjetas de crédito' },
   'other-consumer': { en: 'Other consumer', es: 'Otro consumo' },
+};
+export const PORTFOLIO_TEXT: Record<string, Bi> = {
+  commercial: { en: 'Commercial', es: 'Comercial' },
+  consumer: { en: 'Consumer', es: 'Consumo' },
+  housing: { en: 'Housing', es: 'Vivienda' },
 };
 export const CLASS_TEXT: Record<string, Bi> = {
   commercial: { en: 'Commercial', es: 'Comercial' },
@@ -226,6 +242,9 @@ export function axisOf(values: ReadonlyArray<number | null | undefined>, currenc
   const s = axisScale(max, currency);
   return { div: s.div / 1e6, unit: s.unit };
 }
+
+/** The rows whose Spanish name is the CMF's own wording and stays as published ('pruebas de tensión': the site writes 'estrés', a published name is not reworded), marked on the view. */
+export const ANNEX3_AS_PUBLISHED: ReadonlySet<string> = new Set(['10.1', '10.2']);
 
 /** The Spanish names of the rows of the summary table of Annex 3, with their accents (the CMF's own labels are written without them). */
 export const ANNEX3_ES: Record<string, string> = {

@@ -11,7 +11,7 @@ import type { CaseData } from '../../api/artifacts';
 import { provenanceOf } from '../model';
 import { RailSelect } from '../c06/RailSelect';
 import { C10ContextView, C10FindingsView, C10VariantsView, CellReadout, EstimatorReadout, GridEstimatorReadout, GroupReadout, LevelReadout, RungReadout } from './C10Common';
-import { ContributionsView, GranularityView, LossView, RungsView } from './CapitalViews';
+import { ContributionsView, ExceedanceView, GranularityView, LossView, RungsView } from './CapitalViews';
 import { BacktestView, CorrelationView, FittedView, IrbView } from './FitViews';
 import { EstimatorsView, LadderView, PortfolioView } from './ModelViews';
 import { EstimatesView, SizePowerView } from './SimulatorViews';
@@ -203,7 +203,8 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
   );
   const capital = tabs(
     [
-      { id: 'loss', label: { en: 'Loss distribution', es: 'Distribución de pérdidas' }, content: <LossView sel={sel} /> },
+      { id: 'exceedance', label: { en: 'Loss distribution', es: 'Distribución de pérdidas' }, content: <ExceedanceView sel={sel} /> },
+      { id: 'density', label: { en: 'Density', es: 'Densidad' }, content: <LossView sel={sel} /> },
       { id: 'rungs', label: { en: 'Rungs', es: 'Escalones' }, content: <RungsView sel={sel} /> },
       { id: 'contributions', label: { en: 'Contributions', es: 'Contribuciones' }, content: <ContributionsView sel={sel} /> },
       { id: 'granularity', label: { en: 'Granularity', es: 'Granularidad' }, content: <GranularityView sel={sel} /> },

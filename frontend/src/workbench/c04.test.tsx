@@ -115,7 +115,7 @@ describe('the C04 instrument', () => {
       const markup = html(<Groups data={c.data} />);
       expect(markup).toContain('Model|Validation|Impact|Findings|Variants');
       expect(markup, c.id).toContain(`rail:${rail[c.id] ?? 'grade,projection,interval'} `);
-      expect(markup).toContain('controls:grade,definition,estimator,cohort,mapScale,start,horizon,rho,level,lgd');
+      expect(markup).toContain('controls:grade,definition,estimator,cohort,mapScale,start,horizon,rho,rhoSource,level,lgd');
     }
   });
 

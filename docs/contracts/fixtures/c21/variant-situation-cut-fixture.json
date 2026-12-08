@@ -1,0 +1,218 @@
+{
+  "schema": "contraste.case/v1",
+  "case_id": "C21",
+  "variant_id": "fixture-situation-cut",
+  "model": [
+    {
+      "id": "hmda-situation-testing",
+      "family": "fairness",
+      "rung": "situation-testing",
+      "title": {
+        "en": "Situation testing, ceteris paribus comparator",
+        "es": "Prueba de situación, comparador ceteris paribus"
+      },
+      "short_title": {
+        "en": "Situation testing",
+        "es": "Prueba de situación"
+      },
+      "engine": "riskvalidation",
+      "engine_version": "1.5.1",
+      "licence": "MIT",
+      "calibration": null,
+      "parameters": {
+        "k": {
+          "value": 30.0,
+          "unit": "neighbours"
+        },
+        "alpha": {
+          "value": 0.05,
+          "unit": "probability"
+        },
+        "tau": {
+          "value": 0.0,
+          "unit": "share"
+        }
+      },
+      "checkpoint_sha256": null
+    }
+  ],
+  "outputs": {
+    "kind": "situation-cut",
+    "statement": {
+      "en": "The error rates of the situation-testing light against the cut points it corrects, measured on simulated datasets that the bake draws from known seeds with the engine plant of a threshold bias: the protected group is approved below a cut-off lower by a gap in log-odds, and the light reads the share of significant complainants against an amber cut. The cut of 0.20 and the cut of 0.10 are scored beside a binomial count rule and a Bonferroni rule on the same datasets; a rule is better when it rejects less with no gap and more with one.",
+      "es": "Las tasas de error del semáforo de la prueba de situación frente a los cortes que corrige, medidas sobre conjuntos de datos simulados que el proceso extrae con semillas conocidas de la planta del motor de un sesgo de umbral: el grupo protegido se aprueba bajo un umbral menor en una brecha de log-odds, y el semáforo lee la proporción de reclamantes significativos contra un corte ámbar. El corte de 0,20 y el corte de 0,10 se puntúan junto a una regla de conteo binomial y una regla de Bonferroni sobre los mismos conjuntos; una regla es mejor cuando rechaza menos sin brecha y más con una."
+    },
+    "design": {
+      "seed": 20261104,
+      "level": 0.05,
+      "neighbours": 30,
+      "applicants": [
+        400
+      ],
+      "gaps": [
+        0.0,
+        0.8
+      ],
+      "replications_no_gap": 12,
+      "replications_gap": 8,
+      "cuts": [
+        0.05,
+        0.075,
+        0.1,
+        0.15,
+        0.2,
+        0.25,
+        0.3
+      ],
+      "rules": [
+        "cut_0.05",
+        "cut_0.075",
+        "cut_0.1",
+        "cut_0.15",
+        "cut_0.2",
+        "cut_0.25",
+        "cut_0.3",
+        "count_binomial",
+        "bonferroni_any"
+      ]
+    },
+    "cells": [
+      {
+        "n": 400,
+        "gap": 0.0,
+        "reps": 12,
+        "mean_complainants": 197.33333333333334,
+        "mean_share": 0.02577130724444814,
+        "sd_share": 0.0217106302208343,
+        "q95_share": 0.06358333333333333,
+        "min_share": 0.005235602094240838,
+        "design_effect": 1.9581759090161104,
+        "mean_share_cases": 0.23396910205931146,
+        "rules": {
+          "cut_0.05": {
+            "rate": 0.16666666666666666,
+            "se": 0.10758287072798381,
+            "reps": 12
+          },
+          "cut_0.075": {
+            "rate": 0.0,
+            "se": 0.0,
+            "reps": 12
+          },
+          "cut_0.1": {
+            "rate": 0.0,
+            "se": 0.0,
+            "reps": 12
+          },
+          "cut_0.15": {
+            "rate": 0.0,
+            "se": 0.0,
+            "reps": 12
+          },
+          "cut_0.2": {
+            "rate": 0.0,
+            "se": 0.0,
+            "reps": 12
+          },
+          "cut_0.25": {
+            "rate": 0.0,
+            "se": 0.0,
+            "reps": 12
+          },
+          "cut_0.3": {
+            "rate": 0.0,
+            "se": 0.0,
+            "reps": 12
+          },
+          "count_binomial": {
+            "rate": 0.0,
+            "se": 0.0,
+            "reps": 12
+          },
+          "bonferroni_any": {
+            "rate": 0.08333333333333333,
+            "se": 0.07978559231302818,
+            "reps": 12
+          }
+        }
+      },
+      {
+        "n": 400,
+        "gap": 0.8,
+        "reps": 8,
+        "mean_complainants": 199.0,
+        "mean_share": 0.7284632540729903,
+        "sd_share": 0.027337643113985993,
+        "q95_share": 0.7531015742128936,
+        "min_share": 0.6666666666666666,
+        "design_effect": 3.1309894626211676,
+        "mean_share_cases": 0.8245440816326535,
+        "rules": {
+          "cut_0.05": {
+            "rate": 1.0,
+            "se": 0.0,
+            "reps": 8
+          },
+          "cut_0.075": {
+            "rate": 1.0,
+            "se": 0.0,
+            "reps": 8
+          },
+          "cut_0.1": {
+            "rate": 1.0,
+            "se": 0.0,
+            "reps": 8
+          },
+          "cut_0.15": {
+            "rate": 1.0,
+            "se": 0.0,
+            "reps": 8
+          },
+          "cut_0.2": {
+            "rate": 1.0,
+            "se": 0.0,
+            "reps": 8
+          },
+          "cut_0.25": {
+            "rate": 1.0,
+            "se": 0.0,
+            "reps": 8
+          },
+          "cut_0.3": {
+            "rate": 1.0,
+            "se": 0.0,
+            "reps": 8
+          },
+          "count_binomial": {
+            "rate": 1.0,
+            "se": 0.0,
+            "reps": 8
+          },
+          "bonferroni_any": {
+            "rate": 1.0,
+            "se": 0.0,
+            "reps": 8
+          }
+        }
+      }
+    ]
+  },
+  "tests": [],
+  "impact": {},
+  "findings": [],
+  "provenance": {
+    "truth_status": "synthetic-known-truth",
+    "inputs": [],
+    "licence_classes": {},
+    "generators": [
+      "fixture:e10c-contracts"
+    ],
+    "seed": 20261104,
+    "code_version": "1.02.000",
+    "riskvalidation_version": "1.5.1"
+  },
+  "lane": {
+    "lane": "precompute",
+    "reasons": []
+  }
+}

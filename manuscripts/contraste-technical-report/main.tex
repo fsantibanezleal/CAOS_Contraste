@@ -2,9 +2,9 @@
 
 % The four macros of the header standard; tools/zenodo/publish_revision.py patches them when it reserves the DOI.
 \newcommand{\doctype}{Technical report}
-\newcommand{\docversion}{v1.02.000}
-\newcommand{\docdate}{5 December 2026}
-\newcommand{\versiondoi}{10.5281/zenodo.24864778}
+\newcommand{\docversion}{v1.03.000}
+\newcommand{\docdate}{7 December 2026}
+\newcommand{\versiondoi}{10.5281/zenodo.24948899}
 \newcommand{\conceptdoi}{10.5281/zenodo.24053151}
 \newcommand{\docidentity}{CAOS\_Contraste, the validation of the risk models of a bank}
 % The release of the engine riskvalidation that the product runs on (the pip form of the pinned 1.05.001).
@@ -36,6 +36,8 @@
 % The numbers of the section on the product's own methods (tables/make_proposed.py), loaded here because the abstract and three
 % framing sections quote them.
 \input{tables/proposed-numbers}
+% The numbers of the methods that release 1.03.000 adds (tables/make_release-103.py), loaded here because the sections of several cases quote them.
+\input{tables/r103-numbers}
 
 \title{Contraste: validating bank risk models on twenty-one public and synthetic cases, with the size of the validation tests measured under the null and their power on planted defects}
 \author{Felipe Santib\'a\~nez-Leal~\orcidlink{0000-0002-0150-3246}\\
@@ -43,6 +45,8 @@
 \small \texttt{fsantibanez@gmail.com}}
 \date{\docdate}
 
+% long code names in running text get room to break instead of running into the margin (1.03.000)
+\setlength{\emergencystretch}{2em}
 \begin{document}
 \maketitle
 \headerblock

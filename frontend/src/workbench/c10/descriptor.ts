@@ -32,6 +32,19 @@ const GROUP: Kind = { object: {
 const LEVELS: Kind = 'json';
 
 const ANNUAL_RATE: Kind = 'json';
+
+// The loss distribution of a rung and its exceedance list (c10-outputs 3.0.0, CT-1129): the fields the two Capital sub-views read. A rung is a
+// row the schema composes by a rule (a oneOf on a rung that ran, analytic or sampled, and one that did not), so it is declared 'json' like the
+// other composed rows and its distribution, the one field a view reads in depth, is declared here; c10.test.tsx reads it on every rung of the five
+// committed loan types. A null loss carries its reason, a loss carries none.
+export const C10_EXCEEDANCE_ENTRY: Kind = { object: { probability: 'number', loss: { nullable: 'number' }, reason: 'string' }, optional: ['reason'] } satisfies { object: Record<keyof components['schemas']['c10ExceedanceEntry'], Kind>; optional: readonly string[] };
+export const C10_LOSS_CURVE: Kind = { object: {
+  currency: 'string',
+  loss: { array: 'number' },
+  cdf: { array: 'number' },
+  density: { array: 'number' },
+  exceedance: { array: C10_EXCEEDANCE_ENTRY },
+} } satisfies { object: Record<keyof components['schemas']['c10LossCurve'], Kind> };
 const RUNG: Kind = 'json';
 const EULER_LEVEL: Kind = 'json';
 const IRB_REFERENCE: Kind = 'json';

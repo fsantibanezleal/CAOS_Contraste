@@ -12,7 +12,7 @@ const ids = CASES.map((c) => c.id);
 const shown = ids.filter((id) => !(id in NO_BENCHMARK));
 // the cases whose tab holds only the methods-compared section of their question (C06 left the list of cases with no benchmark)
 const BUILT_SHOWN = ['C01', 'C02', 'C03', 'C04', 'C05', 'C08', 'C09', 'C10', 'C11', 'C12', 'C13', 'C17', 'C18', 'C20', 'C22'];
-const QUESTIONS = ['Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6', 'Q7', 'Q8', 'Q9', 'Q10', 'Q11', 'Q12'];
+const QUESTIONS = ['Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6', 'Q7', 'Q8', 'Q9', 'Q10', 'Q11', 'Q12', 'Q15', 'Q16']; // 6bca07dd added Q15 and Q16
 
 describe('the Benchmark groups of tabs', () => {
   const plan = benchmarkPlan(shown, true, true);
@@ -41,7 +41,7 @@ describe('the Benchmark groups of tabs', () => {
     expect(pick(plan[0].tabs[3].label, 'es')).toBe('Métodos comparados');
   });
   it('gives each built case a tab of its own, in the group of its question family, its questions after its comparison', () => {
-    const withQuestions: Record<string, string[]> = { C01: ['Q5', 'Q12'], C04: ['Q4'], C08: ['Q7'], C11: ['Q1'], C13: ['Q3'], C17: ['Q8'], C20: ['Q11'], C22: ['Q2'] };
+    const withQuestions: Record<string, string[]> = { C01: ['Q5', 'Q12'], C04: ['Q4'], C08: ['Q7'], C09: ['Q16'], C11: ['Q1'], C13: ['Q3'], C17: ['Q8'], C18: ['Q15'], C20: ['Q11'], C22: ['Q2'] };
     for (const c of BUILT_SHOWN) {
       const g = plan.find((x) => x.tabs.some((t) => t.sections.includes(`case:${c}`)));
       expect(g?.id, c).toBe(benchGroupOf(c));
@@ -60,7 +60,7 @@ describe('the Benchmark groups of tabs', () => {
     expect(g.tabs.find((t) => t.id === 'case-c16')?.sections).toEqual(['methods:Q10']);
     expect('C14' in NO_BENCHMARK && 'C16' in NO_BENCHMARK).toBe(true);
   });
-  it('reaches every question: each of the twelve is a section of exactly one tab, in the tab of its home case', () => {
+  it('reaches every question: each of the fourteen is a section of exactly one tab, in the tab of its home case', () => {
     for (const q of QUESTIONS) {
       const home = tabs.filter((t) => t.sections.includes(`methods:${q}`));
       expect(home.length, q).toBe(1);

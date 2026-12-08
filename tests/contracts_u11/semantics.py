@@ -124,7 +124,40 @@ def check_cross_document(docs: list[dict]) -> list[str]:
             below = [q for seg in sc["outputs"]["path"]["ladder"]["segments"] if seg["daily_rates"] for q in seg["daily_rates"] if q < 1.0]
             rep.need(bool(below) and abs(b["max_rate_below_one"] - max(below)) <= 1e-12,
                      f"reverse base {b['base_id']}: max_rate_below_one is not the largest daily rate below 1 of the scenario document")
+        sc = scenarios.get("fast-run")
+        if sc is not None:
+            _labelled_run_against_scenario(d["outputs"]["labelled_run"], sc["outputs"], rep)
     return rep
+
+
+def _run_share(segments: list[dict], multiplier: float, days: int) -> float:
+    """The share of the opening balance run off in ``days`` days with every rate scaled to ``min(m q, 1)``: opening * (1 - prod(1 - q_t))."""
+    total = sum(s["opening_balance"] for s in segments)
+    out = 0.0
+    for s in segments:
+        left = 1.0
+        for t in range(days):
+            q = 1.0 if s["daily_rates"] is None else s["daily_rates"][t]
+            left *= 1.0 - min(multiplier * q, 1.0)
+        out += s["opening_balance"] * (1.0 - left)
+    return out / total
+
+
+def _labelled_run_against_scenario(lr: dict, sc_outputs: dict, rep: "Report") -> None:
+    """The labelled run read against the fast-run scenario document: the observed share and the base share are the scoring's, and the share at
+    the solved multiplier is recomputed from the ladder's own segments, rates and balances."""
+    scoring = sc_outputs["scoring"]
+    den = next(x for x in scoring["denominators"] if x["id"] == lr["anchor_id"])
+    rep.need(lr["observed_share"] == den["realised_share"], "labelled run: the observed share is not the fast-run scoring's labelled anchor")
+    at_ev = scoring["modelled_outflow"]["at_event_horizon"]
+    rep.need(at_ev is not None and at_ev["horizon_days"] == lr["event_horizon_days"] and close(lr["modelled_share_at_base"], at_ev["share_of_model_base"], rel=1e-9, tol=1e-12),
+             "labelled run: the share at the base is not the fast-run scoring's modelled share at the event horizon")
+    segs = sc_outputs["path"]["ladder"]["segments"]
+    days = lr["event_horizon_days"]
+    rep.need(close(_run_share(segs, 1.0, days), lr["modelled_share_at_base"], rel=1e-9, tol=1e-12), "labelled run: the share at multiplier 1 is not the ladder's")
+    if lr["solved"]["status"] == "solved":
+        rep.need(close(_run_share(segs, lr["solved"]["multiplier"], days), lr["observed_share"], rel=0.0, tol=1e-6),
+                 "labelled run: the ladder at the solved multiplier does not run off the observed share")
 
 
 def survival_key(s: dict) -> float:
@@ -643,7 +676,35 @@ def check_reverse(doc: dict) -> list[str]:
         got = doc["impact"][name]["value"]
         rep.need((got is None and want is None) or (got is not None and want is not None and close(got, want, tol=1e-9)),
                  f"impact {name} does not follow the solved multiplier")
+    check_labelled_run(o, rep)
     return rep
+
+
+def check_labelled_run(o: dict, rep: "Report") -> None:
+    """K-8: the labelled-run block of the reverse-stress outputs follows its own rules (what it says of itself; the scenario document the
+    share is recomputed from is read in ``check_cross_document``)."""
+    lr = o["labelled_run"]
+    conv = o["conventions"]
+    fast = next(b for b in o["bases"] if b["base_id"] == "fast-run")
+    rep.need(lr["event_horizon_days"] == conv["event_horizon_days"]["value"], "labelled run: the event horizon is not the convention event_horizon_days")
+    rep.need(close(lr["max_multiplier"], fast["max_multiplier"], rel=1e-12, tol=1e-12), "labelled run: max_multiplier is not the fast-run base's cap")
+    sol, thr = lr["solved"], lr["survival_threshold"]
+    rep.need(thr["target_days"] == lr["event_horizon_days"], "labelled run: the survival threshold is not solved at the event horizon")
+    if sol["status"] == "solved":
+        rep.need(lr["modelled_share_at_base"] < lr["observed_share"], "labelled run: solved although the base already reaches the observed share")
+        rep.need(1.0 < sol["multiplier"] <= lr["max_multiplier"] + 1e-6, "labelled run: the solved multiplier is outside (1, cap]")
+        rep.need(close(sol["share_at_multiplier"], lr["observed_share"], rel=0.0, tol=1e-6), "labelled run: the share at the multiplier is not the observed share")
+        rep.need(sol["round_trip_error"] >= -1e-12, "labelled run: the share at the threshold multiplier is below the observed share")
+        rep.need(close(sol["round_trip_error"], sol["share_at_multiplier"] - lr["observed_share"], rel=0.0, tol=1e-12),
+                 "labelled run: round_trip_error is not the share reached less the observed share")
+        rep.need(sol["survival_at_multiplier"] is not None, "labelled run: solved without the survival period at the multiplier")
+    else:
+        rep.need(sol["refusal_reason"] is not None and sol["multiplier"] is None, "labelled run: refused without its reason and with a number")
+    both = sol["status"] == "solved" and thr["status"] == "solved"
+    rep.need((lr["ratio_to_survival_threshold"] is not None) == both, "labelled run: the ratio is present only when both multipliers are solved")
+    if both:
+        rep.need(close(lr["ratio_to_survival_threshold"], sol["multiplier"] / thr["multiplier"], rel=1e-12, tol=0.0),
+                 "labelled run: the ratio is not the labelled multiplier over the survival-threshold multiplier")
 
 
 # ------------------------------------------------------------------------------------------------ models

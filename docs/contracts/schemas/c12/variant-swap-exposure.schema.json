@@ -1492,6 +1492,652 @@
       },
       "description": "The BA-CVA reduced block: sector, rating, EAD, M, DF, SCVA, K_reduced and the capital DS x K_reduced. No official numeric example is verified (B8); the limit says so."
     },
+    "c12SaCvaConv": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "unit",
+        "paragraph",
+        "label"
+      ],
+      "properties": {
+        "value": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "paragraph": {
+          "type": "string",
+          "pattern": "^MAR50\\.\\d+$"
+        },
+        "label": {
+          "const": "convention"
+        }
+      },
+      "description": "A bump size of the SA-CVA with its unit, its paragraph and the label convention."
+    },
+    "c12SaCvaConvList": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "unit",
+        "paragraph",
+        "label"
+      ],
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "minItems": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "paragraph": {
+          "type": "string",
+          "pattern": "^MAR50\\.\\d+$"
+        },
+        "label": {
+          "const": "convention"
+        }
+      },
+      "description": "A list of conventions of the SA-CVA (tenors, multiples of the bump) with its unit, its paragraph and the label convention."
+    },
+    "c12SaCvaConventions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ir_delta_bump",
+        "ccs_delta_bump",
+        "ir_vega_bump",
+        "stability_factors",
+        "ir_tenors_years",
+        "ccs_tenors_years"
+      ],
+      "properties": {
+        "ir_delta_bump": {
+          "$ref": "#/$defs/c12SaCvaConv"
+        },
+        "ccs_delta_bump": {
+          "$ref": "#/$defs/c12SaCvaConv"
+        },
+        "ir_vega_bump": {
+          "$ref": "#/$defs/c12SaCvaConv"
+        },
+        "stability_factors": {
+          "$ref": "#/$defs/c12SaCvaConvList"
+        },
+        "ir_tenors_years": {
+          "$ref": "#/$defs/c12SaCvaConvList"
+        },
+        "ccs_tenors_years": {
+          "$ref": "#/$defs/c12SaCvaConvList"
+        }
+      },
+      "description": "The named conventions of the CVA sensitivities: the bump of each risk factor with its unit, the multiples at which stability is tested and the tenors of the risk factors."
+    },
+    "c12SaCvaSensitivity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "risk_class",
+        "kind",
+        "factor",
+        "tenor_years",
+        "bump",
+        "cva_bumped",
+        "s_cva",
+        "s_hdg",
+        "risk_weight",
+        "weighted_sensitivity"
+      ],
+      "properties": {
+        "risk_class": {
+          "type": "string",
+          "enum": [
+            "ir",
+            "ccs"
+          ]
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "delta",
+            "vega"
+          ]
+        },
+        "factor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tenor_years": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bump": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "cva_bumped": {
+          "$ref": "#/$defs/c12Money"
+        },
+        "s_cva": {
+          "type": "number"
+        },
+        "s_hdg": {
+          "const": 0.0
+        },
+        "risk_weight": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "weighted_sensitivity": {
+          "type": "number"
+        }
+      },
+      "description": "One measured sensitivity (MAR50.47): the factor, the bump, the CVA after it, s = (CVA bumped - CVA) / bump, the hedge sensitivity (zero: the book holds no eligible hedge), the risk weight and the weighted sensitivity RW x s (MAR50.51)."
+    },
+    "c12SaCvaFactorNa": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "risk_class",
+        "kind",
+        "factor",
+        "reason"
+      ],
+      "properties": {
+        "risk_class": {
+          "const": "ir"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "delta",
+            "vega"
+          ]
+        },
+        "factor": {
+          "type": "string",
+          "enum": [
+            "inflation",
+            "inflation_vol"
+          ]
+        },
+        "reason": {
+          "$ref": "#/$defs/c12Label"
+        }
+      },
+      "description": "A risk factor of a computed class that the book does not have, with its reason."
+    },
+    "c12SaCvaBucket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bucket",
+        "k_b",
+        "s_b"
+      ],
+      "properties": {
+        "bucket": {
+          "type": "string",
+          "minLength": 1
+        },
+        "k_b": {
+          "type": "number",
+          "minimum": 0
+        },
+        "s_b": {
+          "type": "number"
+        }
+      },
+      "description": "A bucket of a computed risk class: its capital K_b and its signed sum S_b (MAR50.53)."
+    },
+    "c12SaCvaClass": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "risk_class",
+        "kind",
+        "status",
+        "k",
+        "reason",
+        "buckets"
+      ],
+      "properties": {
+        "risk_class": {
+          "type": "string",
+          "enum": [
+            "ir",
+            "fx",
+            "ccs",
+            "rcs",
+            "eq",
+            "com"
+          ]
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "delta",
+            "vega"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "computed",
+            "not-applicable"
+          ]
+        },
+        "k": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/c12Label"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "buckets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/c12SaCvaBucket"
+          }
+        }
+      },
+      "description": "The capital K of one risk class and kind with its buckets (MAR50.53), or the statement that the book has no such risk with the reason; a risk class the book lacks never carries a number.",
+      "if": {
+        "properties": {
+          "status": {
+            "const": "computed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "computed"
+          },
+          "k": {
+            "type": "number",
+            "minimum": 0
+          },
+          "reason": {
+            "type": "null"
+          },
+          "buckets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/c12SaCvaBucket"
+            },
+            "minItems": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "status": {
+            "const": "not-applicable"
+          },
+          "k": {
+            "type": "null"
+          },
+          "reason": {
+            "$ref": "#/$defs/c12Label"
+          },
+          "buckets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/c12SaCvaBucket"
+            },
+            "minItems": 0,
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    "c12SaCvaApproval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "paragraph",
+        "required",
+        "text"
+      ],
+      "properties": {
+        "paragraph": {
+          "const": "MAR50.7"
+        },
+        "required": {
+          "const": true
+        },
+        "text": {
+          "$ref": "#/$defs/c12Label"
+        }
+      },
+      "description": "The supervisory approval the SA-CVA needs (MAR50.7), with the reading."
+    },
+    "c12SaCvaParameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "m_cva",
+        "m_cva_paragraph",
+        "hedging_disallowance",
+        "rwa_factor"
+      ],
+      "properties": {
+        "m_cva": {
+          "type": "number",
+          "minimum": 1
+        },
+        "m_cva_paragraph": {
+          "const": "MAR50.41"
+        },
+        "hedging_disallowance": {
+          "const": 0.01
+        },
+        "rwa_factor": {
+          "const": 12.5
+        }
+      },
+      "description": "The multiplier m_CVA (MAR50.41), the hedging disallowance R (MAR50.53) and the RWA factor (MAR50.1)."
+    },
+    "c12SaCvaCounterparty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "counterparty_id",
+        "bucket",
+        "sector",
+        "investment_grade",
+        "paragraph"
+      ],
+      "properties": {
+        "counterparty_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bucket": {
+          "type": "string",
+          "enum": [
+            "1a",
+            "1b",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ]
+        },
+        "sector": {
+          "type": "string",
+          "enum": [
+            "sovereigns-central-banks-mdbs",
+            "local-government-public",
+            "financials",
+            "basic-materials-energy-industrials",
+            "consumer-transport-administrative",
+            "technology-telecoms",
+            "health-care-utilities-professional",
+            "other"
+          ]
+        },
+        "investment_grade": {
+          "type": "boolean"
+        },
+        "paragraph": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "description": "The counterparty of the netting set as the SA-CVA buckets it (MAR50.63 Table 5) and weights it (MAR50.65 Table 7)."
+    },
+    "c12SaCvaBaFull": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "paragraph",
+        "beta",
+        "hedges",
+        "k_hedged",
+        "k_full",
+        "capital",
+        "reading",
+        "rwa"
+      ],
+      "properties": {
+        "paragraph": {
+          "const": "MAR50.20 to MAR50.25"
+        },
+        "beta": {
+          "const": 0.25
+        },
+        "hedges": {
+          "$ref": "#/$defs/c12Label"
+        },
+        "k_hedged": {
+          "type": "number",
+          "minimum": 0
+        },
+        "k_full": {
+          "type": "number",
+          "minimum": 0
+        },
+        "capital": {
+          "$ref": "#/$defs/c12Money"
+        },
+        "reading": {
+          "$ref": "#/$defs/c12Label"
+        },
+        "rwa": {
+          "$ref": "#/$defs/c12Money"
+        }
+      },
+      "description": "The full BA-CVA of the counterparty with no CVA hedge: K_hedged, K_full = beta K_reduced + (1 - beta) K_hedged and the capital."
+    },
+    "c12SaCvaBaReduced": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "paragraph",
+        "k",
+        "capital",
+        "rwa"
+      ],
+      "properties": {
+        "paragraph": {
+          "const": "MAR50.14 to MAR50.16"
+        },
+        "k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "capital": {
+          "$ref": "#/$defs/c12Money"
+        },
+        "rwa": {
+          "$ref": "#/$defs/c12Money"
+        }
+      },
+      "description": "The reduced BA-CVA of the same block, repeated beside the other two approaches."
+    },
+    "c12SaCvaOwn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "paragraph",
+        "capital",
+        "rwa"
+      ],
+      "properties": {
+        "paragraph": {
+          "const": "MAR50.42"
+        },
+        "capital": {
+          "$ref": "#/$defs/c12Money"
+        },
+        "rwa": {
+          "$ref": "#/$defs/c12Money"
+        }
+      },
+      "description": "The SA-CVA capital and its risk-weighted assets, repeated beside the other two approaches."
+    },
+    "c12SaCvaComparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ba_cva_reduced",
+        "ba_cva_full",
+        "sa_cva",
+        "reading"
+      ],
+      "properties": {
+        "ba_cva_reduced": {
+          "$ref": "#/$defs/c12SaCvaBaReduced"
+        },
+        "ba_cva_full": {
+          "$ref": "#/$defs/c12SaCvaBaFull"
+        },
+        "sa_cva": {
+          "$ref": "#/$defs/c12SaCvaOwn"
+        },
+        "reading": {
+          "$ref": "#/$defs/c12Label"
+        }
+      },
+      "description": "The reduced and the full BA-CVA and the SA-CVA side by side, with the reading that the SA-CVA needs supervisory approval."
+    },
+    "c12SaCva": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "paragraph",
+        "in_force_date",
+        "reporting_currency",
+        "approval",
+        "parameters",
+        "conventions",
+        "counterparty",
+        "cva_basis",
+        "hedges",
+        "sensitivities",
+        "factors_not_applicable",
+        "risk_classes",
+        "k_delta",
+        "k_vega",
+        "capital",
+        "rwa",
+        "comparison",
+        "limit"
+      ],
+      "properties": {
+        "paragraph": {
+          "const": "MAR50.27 to MAR50.77"
+        },
+        "in_force_date": {
+          "const": "2023-01-01"
+        },
+        "reporting_currency": {
+          "const": "USD"
+        },
+        "approval": {
+          "$ref": "#/$defs/c12SaCvaApproval"
+        },
+        "parameters": {
+          "$ref": "#/$defs/c12SaCvaParameters"
+        },
+        "conventions": {
+          "$ref": "#/$defs/c12SaCvaConventions"
+        },
+        "counterparty": {
+          "$ref": "#/$defs/c12SaCvaCounterparty"
+        },
+        "cva_basis": {
+          "$ref": "#/$defs/c12Money"
+        },
+        "hedges": {
+          "$ref": "#/$defs/c12Label"
+        },
+        "sensitivities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/c12SaCvaSensitivity"
+          },
+          "minItems": 11,
+          "maxItems": 11
+        },
+        "factors_not_applicable": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/c12SaCvaFactorNa"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "risk_classes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/c12SaCvaClass"
+          },
+          "minItems": 12,
+          "maxItems": 12
+        },
+        "k_delta": {
+          "type": "number",
+          "minimum": 0
+        },
+        "k_vega": {
+          "type": "number",
+          "minimum": 0
+        },
+        "capital": {
+          "$ref": "#/$defs/c12Money"
+        },
+        "rwa": {
+          "$ref": "#/$defs/c12Money"
+        },
+        "comparison": {
+          "$ref": "#/$defs/c12SaCvaComparison"
+        },
+        "limit": {
+          "$ref": "#/$defs/c12Label"
+        }
+      },
+      "description": "The SA-CVA of the swap book (MAR50.27 to MAR50.77): CVA sensitivities measured by bumping the curve, the counterparty credit spread and the model's volatility and recomputing the CVA, the engine's capital by risk class, and the comparison with the reduced and the full BA-CVA. The risk classes the book lacks are stated not applicable with their reason. It needs the supervisor's approval (MAR50.7); no compliance claim is made."
+    },
     "c12StressedEpe": {
       "type": "object",
       "additionalProperties": false,
@@ -2411,6 +3057,7 @@
         "wrong_way_risk",
         "sa_ccr",
         "ba_cva",
+        "sa_cva",
         "regulatory_comparison",
         "girr",
         "backtest",
@@ -2494,6 +3141,9 @@
         },
         "ba_cva": {
           "$ref": "#/$defs/c12BaCva"
+        },
+        "sa_cva": {
+          "$ref": "#/$defs/c12SaCva"
         },
         "regulatory_comparison": {
           "$ref": "#/$defs/c12Regulatory"

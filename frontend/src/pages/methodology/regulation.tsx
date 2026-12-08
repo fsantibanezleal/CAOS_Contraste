@@ -1,10 +1,12 @@
 // The Methodology section on the regulation map (U9-W2): the Basel calculators that belong to no case, each as theory and as a
-// live calculator on the regulatory-calculators document. Five parts, as sub-tabs of one `method` section (ADR-0017 section
+// live calculator on the regulatory-calculators document. Six parts, as sub-tabs of one `method` section (ADR-0017 section
 // 2.1): the standardised credit risk weights of CRE20 with the LTV step charts (dossier 01, C); the output floor with the
 // RBC90.1 phase-in (C.1); the sensitivities-based method of the FRTB standardised approach with its three correlation
 // scenarios and the MAR21.4(5)(b) fallback (D.2, and the U9 research addendum R7 for the GIRR parameters); the
 // liquidity-horizon cascade of the internal models approach (D.3); and SA-CCR and BA-CVA with the parameter tables of
-// CRE52.72 and MAR50.16 and the five CRE99 worked examples (E.1, E.2). Every constant and formula is transcribed from those
+// CRE52.72 and MAR50.16 and the five CRE99 worked examples (E.1, E.2); and, from regulatory-calculators 2.0.0, the standardised
+// approach to CVA risk (SA-CVA, MAR50.27 to MAR50.77), the default risk charge for non-securitisations (DRC, MAR22) and the
+// residual risk add-on (RRAO, MAR23), each beside its parameter tables. Every constant and formula is transcribed from those
 // files, each read at its BIS page on 2026-10-04 or 2026-10-17 and 2026-10-18; what they mark UNVERIFIED stays marked in the
 // callout. Every display equation carries a caption that defines its symbols. Each calculator is a TypeScript port
 // (engine/regulatory.ts) held to the document at 1e-9 relative by engine/regulatory.test.ts; every parameter it shows
@@ -18,8 +20,14 @@ import { Equation, Im, P, Ref, T, Tx, useT } from '../../content/bi';
 import {
   SCENARIOS,
   adjustForCurrencyMismatch,
+  bucketDrcDetail,
   cascadeTerms,
+  classifyInstrument,
   creditEquivalentRwa,
+  drcGrossJtd,
+  drcMaturity,
+  drcMaturityWeight,
+  drcRanks,
   entryById,
   findCell,
   floorBreakdown,
@@ -28,18 +36,27 @@ import {
   ltvRow,
   ltvSteps,
   matrixOf,
+  netJtd,
   numberOf,
   parameterTable,
   phaseInRow,
+  rrao,
+  rraoWeights,
+  saCvaBucketK,
+  saCvaIrDelta,
+  saCvaIrWeights,
   sbmAggregate,
   scenarioRho,
   subsetMembership,
+  tableMap,
   vectorOf,
+  type DrcMaturity,
   type ExposureClass,
   type GridRow,
   type ParameterTable,
   type RegulatoryDoc,
   type RegulatoryEntry,
+  type RraoWeights,
   type Scenario,
 } from '../../engine/regulatory';
 import { loadReadiness, unavailableRow } from '../../readiness/readiness';
@@ -169,7 +186,11 @@ const humanize = (id: string) => {
 };
 
 /** The table name in the page's language: "CRE20 Table 11" reads "CRE20 Tabla 11" in Spanish. */
-const tableText = (table: string, lang: 'en' | 'es') => (lang === 'es' ? table.replace(/\bTable\b/, 'Tabla') : table);
+const tableText = (table: string, lang: 'en' | 'es') => {
+  // a note the engine keeps in brackets after the paragraph ("MAR22.19 (the engine's ordering ...)") is English only: the table is named by its paragraph
+  const name = table.replace(/\s*\([^)]*\)/g, '');
+  return lang === 'es' ? name.replace(/\bTable\b/, 'Tabla').replace(/\band\b/g, 'y') : name;
+};
 
 const UNIT_TEXT: Record<string, BiText> = {
   'USD thousands': bi('USD thousands', 'miles de USD'),
@@ -783,6 +804,20 @@ const FACTOR_TEXT: Record<string, BiText> = {
   'technology-telecoms': bi('Technology, telecoms', 'Tecnología, telecomunicaciones'),
   'health-care-utilities-professional': bi('Health care, utilities, professional', 'Salud, servicios públicos, servicios profesionales'),
   other: bi('Other', 'Otros'),
+  // SA-CVA (MAR50.56 Tables 3 and 4), DRC (MAR22) and RRAO (MAR23.8)
+  inflation: bi('Inflation', 'Inflación'),
+  equity_or_non_senior: bi('Equity and non-senior debt', 'Acciones y deuda subordinada'),
+  senior: bi('Senior debt', 'Deuda preferente'),
+  covered_bond: bi('Covered bonds', 'Bonos garantizados'),
+  equity: bi('Equity', 'Acciones'),
+  non_senior_debt: bi('Non-senior debt', 'Deuda subordinada'),
+  senior_debt: bi('Senior debt', 'Deuda preferente'),
+  horizon_years: bi('Capital horizon', 'Horizonte de capital'),
+  floor_years: bi('Maturity floor', 'Piso de vencimiento'),
+  unrated: bi('Unrated', 'Sin calificación'),
+  defaulted: bi('Defaulted', 'En incumplimiento'),
+  'exotic-underlying': bi('Exotic underlying', 'Subyacente exótico'),
+  'other-residual-risks': bi('Other residual risks', 'Otros riesgos residuales'),
 };
 
 function factorText(key: string, lang: 'en' | 'es'): string {
@@ -790,6 +825,10 @@ function factorText(key: string, lang: 'en' | 'es'): string {
   if (credit) return lang === 'es' ? `Crédito, entidad individual, ${credit[1]}` : `Credit, single name, ${credit[1]}`;
   const horizon = key.match(/^j(\d+)$/);
   if (horizon) return `j = ${horizon[1]}`;
+  const tenor = key.match(/^(\d+)y$/);
+  if (tenor) return lang === 'es' ? `${tenor[1]} ${tenor[1] === '1' ? 'año' : 'años'}` : `${tenor[1]} ${tenor[1] === '1' ? 'year' : 'years'}`;
+  const pair = key.match(/^([^|]+)\|([^|]+)$/);
+  if (pair) return lang === 'es' ? `${factorText(pair[1], lang)} con ${factorText(pair[2], lang)}` : `${factorText(pair[1], lang)} with ${factorText(pair[2], lang)}`;
   return FACTOR_TEXT[key] ? pick(FACTOR_TEXT[key], lang) : humanize(key);
 }
 
@@ -800,6 +839,10 @@ const PARAMETER_TEXT: Record<string, BiText> = {
   risk_weight_investment_grade: bi('Investment grade', 'Grado de inversión'),
   risk_weight_high_yield_or_not_rated: bi('High yield or not rated', 'Alto rendimiento o sin calificación'),
   liquidity_horizon_days: bi('Liquidity horizon', 'Horizonte de liquidez'),
+  risk_weight: bi('Risk weight', 'Ponderador de riesgo'),
+  lgd: bi('Loss given default', 'Pérdida dado el incumplimiento'),
+  rank: bi('Seniority rank', 'Rango de prelación'),
+  years: bi('Years', 'Años'),
 };
 
 /** A parameter table of the document as a table: one row per key, one column per parameter, every row with its paragraph and in-force date. */
@@ -813,7 +856,7 @@ export function ParameterCard({ doc, reason, id, lhs }: DocProps & { id: Paramet
   const params = [...new Set(table.rows.map((r) => r.parameter))];
   const keys = [...new Set(table.rows.map((r) => r.key))];
   const unitOf = (p: string) => table.rows.find((r) => r.parameter === p)?.unit ?? '';
-  const cell = (p: string, v: number) => (unitOf(p) === 'decimal' ? pc(lang, v) : unitOf(p) === 'days' ? `${formatNumber(v, lang)} ${t('days', 'días')}` : formatNumber(v, lang));
+  const cell = (p: string, v: number) => (unitOf(p) === 'decimal' ? pc(lang, v) : unitOf(p) === 'days' ? `${formatNumber(v, lang)} ${t('days', 'días')}` : unitOf(p) === 'years' ? `${formatNumber(v, lang)} ${t('years', 'años')}` : formatNumber(v, lang));
   const horizon = (k: string) => table.rows.find((r) => r.key === k && r.parameter === 'liquidity_horizon_days')?.value;
   return (
     <div data-view="parameters" data-state="ready" data-table-id={id}>
@@ -1164,12 +1207,13 @@ function SbmFigure() {
 function CascadeFigure() {
   const lang = useShellLang();
   const t = useT();
+  // each box lies inside the one before with a margin of 10 units on every side (the bottoms differ too), and every title carries its unit
   const boxes = [
-    { j: 1, lh: 10, x: 20, y: 8, w: 440, h: 244, w1: null as number | null },
-    { j: 2, lh: 20, x: 60, y: 52, w: 360, h: 200, w1: 1 },
-    { j: 3, lh: 40, x: 100, y: 96, w: 280, h: 156, w1: 2 },
-    { j: 4, lh: 60, x: 140, y: 140, w: 200, h: 112, w1: 2 },
-    { j: 5, lh: 120, x: 180, y: 184, w: 120, h: 68, w1: 6 },
+    { j: 1, lh: 10, x: 10, y: 4, w: 460, h: 254, w1: null as number | null },
+    { j: 2, lh: 20, x: 36, y: 46, w: 408, h: 202, w1: 1 },
+    { j: 3, lh: 40, x: 62, y: 88, w: 356, h: 150, w1: 2 },
+    { j: 4, lh: 60, x: 88, y: 130, w: 304, h: 98, w1: 2 },
+    { j: 5, lh: 120, x: 114, y: 172, w: 252, h: 46, w1: 6 },
   ];
   return (
     <svg className="ct-docfig" viewBox={`0 0 ${FW} ${FH}`} role="img" aria-label={t('Five nested boxes: all risk factors with a liquidity horizon of at least 10 days, then the subsets with at least 20, 40, 60 and 120 days, each inside the one before; the subsets after the first enter the expected shortfall with the weights square root of 1, 2, 2 and 6 for a base horizon of 10 days', 'Cinco cajas anidadas: todos los factores de riesgo con horizonte de liquidez de al menos 10 días, luego los subconjuntos con al menos 20, 40, 60 y 120 días, cada uno dentro del anterior; los subconjuntos posteriores al primero entran al déficit esperado con los pesos raíz de 1, 2, 2 y 6 para un horizonte base de 10 días')}>
@@ -1177,7 +1221,7 @@ function CascadeFigure() {
         <g key={b.j}>
           <rect className={b.j === 1 ? 'dg-box' : 'dg-box accent'} x={b.x} y={b.y} width={b.w} height={b.h} rx={8} />
           <text className="dg-box-title" x={b.x + 10} y={b.y + 17}>
-            {b.j === 1 ? t('P: every factor, LH at least 10 days', 'P: todo factor, LH de al menos 10 días') : `Q${b.j}: LH ≥ ${b.lh}${b.w >= 200 ? ` ${t('days', 'días')}` : ''}`}
+            {b.j === 1 ? t('P: every factor, LH at least 10 days', 'P: todo factor, LH de al menos 10 días') : `Q${b.j}: LH ≥ ${b.lh} ${t('days', 'días')}`}
           </text>
           <text className="dg-box-sub" x={b.x + 10} y={b.y + 33}>
             ES
@@ -1400,8 +1444,8 @@ export function CcrPart({ doc, reason }: DocProps) {
         caption={<T en={<>The interest rate offset and the credit, equity and commodity aggregation (dossier 01, E.2; <Ref>CRE52.57</Ref>, <Ref>CRE52.61</Ref>, <Ref>CRE52.66</Ref> and <Ref>CRE52.70</Ref>): D<sup>B1</sup>, D<sup>B2</sup> and D<sup>B3</sup> the effective notionals of the three maturity buckets of a hedging set, EN<sub>HS</sub> the effective notional with offset (the sum of the absolute values is the alternative without offset), AddOn<sub>e</sub> the add-on of entity or hedging set e and ρ<sub>e</sub> its correlation from the table, the systematic part first and the idiosyncratic part second.</>} es={<>La compensación de tasa de interés y la agregación de crédito, acciones y materias primas (dossier 01, E.2; <Ref>CRE52.57</Ref>, <Ref>CRE52.61</Ref>, <Ref>CRE52.66</Ref> y <Ref>CRE52.70</Ref>): D<sup>B1</sup>, D<sup>B2</sup> y D<sup>B3</sup> los nocionales efectivos de los tres tramos de vencimiento de un conjunto de cobertura, EN<sub>HS</sub> el nocional efectivo con compensación (la suma de los valores absolutos es la alternativa sin compensación), AddOn<sub>e</sub> el recargo de la entidad o conjunto de cobertura e y ρ<sub>e</sub> su correlación de la tabla, primero la parte sistemática y después la idiosincrática.</>} />}
       />
       <P
-        en={<>The basic approach to credit valuation adjustment risk, BA-CVA, prices the counterparty credit spread risk that SA-CCR ignores. A bank with aggregate non-centrally cleared derivatives of at most EUR 100 billion in notional may set the CVA capital equal to its counterparty credit risk capital (<Ref>MAR50.9</Ref>) <Cite id="regmar50" />. Otherwise the reduced version has the capital DS times <Im tex={String.raw`K_{\mathrm{reduced}}`} />, with DS = 0.65, a correlation ρ of 50 percent, the discount factor (1 - exp(-0.05 M)) / (0.05 M) and the alpha of 1.4, and the counterparty risk weights of <Ref>MAR50.16</Ref> Table 1 by sector and credit quality, shown below (<Ref>MAR50.14</Ref> to <Ref>MAR50.16</Ref>). The full version blends <Im tex={String.raw`K_{\mathrm{reduced}}`} /> with a hedged capital <Im tex={String.raw`K_{\mathrm{hedged}}`} />, giving <Im tex={String.raw`\beta = 0.25`} /> to the reduced capital as the equation below shows, and recognises only single-name CDS, single-name contingent CDS and index CDS as hedges (<Ref>MAR50.18</Ref> and <Ref>MAR50.20</Ref> to <Ref>MAR50.25</Ref>). No official numerical example of BA-CVA was found, so its tests rest on invariants: with ρ = 1 the reduced capital is the sum of the counterparty terms, and hedges never take <Im tex={String.raw`K_{\mathrm{full }}`} /> below <Im tex={String.raw`\beta K_{\mathrm{reduced}}`} />.</>}
-        es={<>El enfoque básico del riesgo de ajuste de valoración del crédito, BA-CVA, pone precio al riesgo de diferencial de crédito de la contraparte que SA-CCR ignora. Un banco con derivados no compensados centralmente de a lo más EUR 100.000 millones en nocional agregado puede fijar el capital por CVA igual a su capital por riesgo de crédito de contraparte (<Ref>MAR50.9</Ref>) <Cite id="regmar50" />. En otro caso la versión reducida tiene el capital DS por K<sub>reducido</sub>, con DS = 0,65, una correlación ρ de 50 por ciento, el factor de descuento (1 - exp(-0,05 M)) / (0,05 M) y el alfa de 1,4, y los ponderadores de riesgo de contraparte de <Ref>MAR50.16</Ref> Tabla 1 por sector y calidad crediticia, mostrados abajo (<Ref>MAR50.14</Ref> a <Ref>MAR50.16</Ref>). La versión completa mezcla K<sub>reducido</sub> con un capital con coberturas, K<sub>completo</sub> = beta K<sub>reducido</sub> + (1 - beta) K<sub>cubierto</sub> con beta = 0,25, y reconoce como coberturas solo los CDS de nombre único, los CDS contingentes de nombre único y los CDS de índice (<Ref>MAR50.18</Ref> y <Ref>MAR50.20</Ref> a <Ref>MAR50.25</Ref>). No se encontró un ejemplo numérico oficial de BA-CVA, así que sus pruebas se apoyan en invariantes: con ρ = 1 el capital reducido es la suma de los términos de las contrapartes, y las coberturas nunca llevan K<sub>completo</sub> bajo beta K<sub>reducido</sub>.</>}
+        en={<>The basic approach to credit valuation adjustment risk, BA-CVA, prices the counterparty credit spread risk that SA-CCR ignores. A bank with aggregate non-centrally cleared derivatives of at most 100 billion EUR in notional may set the CVA capital equal to its counterparty credit risk capital (<Ref>MAR50.9</Ref>) <Cite id="regmar50" />. Otherwise the reduced version has the capital DS times <Im tex={String.raw`K_{\mathrm{reduced}}`} />, with DS = 0.65, a correlation ρ of 50 percent, the discount factor (1 - exp(-0.05 M)) / (0.05 M) and the alpha of 1.4, and the counterparty risk weights of <Ref>MAR50.16</Ref> Table 1 by sector and credit quality, shown below (<Ref>MAR50.14</Ref> to <Ref>MAR50.16</Ref>). The full version blends <Im tex={String.raw`K_{\mathrm{reduced}}`} /> with a hedged capital <Im tex={String.raw`K_{\mathrm{hedged}}`} />, giving <Im tex={String.raw`\beta = 0.25`} /> to the reduced capital as the equation below shows, and recognises only single-name CDS, single-name contingent CDS and index CDS as hedges (<Ref>MAR50.18</Ref> and <Ref>MAR50.20</Ref> to <Ref>MAR50.25</Ref>). No official numerical example of BA-CVA was found, so its tests rest on invariants: with ρ = 1 the reduced capital is the sum of the counterparty terms, and hedges never take <Im tex={String.raw`K_{\mathrm{full }}`} /> below <Im tex={String.raw`\beta K_{\mathrm{reduced}}`} />.</>}
+        es={<>El enfoque básico del riesgo de ajuste de valoración del crédito, BA-CVA, pone precio al riesgo de diferencial de crédito de la contraparte que SA-CCR ignora. Un banco con derivados no compensados centralmente de a lo más 100.000 millones EUR en nocional agregado puede fijar el capital por CVA igual a su capital por riesgo de crédito de contraparte (<Ref>MAR50.9</Ref>) <Cite id="regmar50" />. En otro caso la versión reducida tiene el capital DS por K<sub>reducido</sub>, con DS = 0,65, una correlación ρ de 50 por ciento, el factor de descuento (1 - exp(-0,05 M)) / (0,05 M) y el alfa de 1,4, y los ponderadores de riesgo de contraparte de <Ref>MAR50.16</Ref> Tabla 1 por sector y calidad crediticia, mostrados abajo (<Ref>MAR50.14</Ref> a <Ref>MAR50.16</Ref>). La versión completa mezcla K<sub>reducido</sub> con un capital con coberturas, K<sub>completo</sub> = beta K<sub>reducido</sub> + (1 - beta) K<sub>cubierto</sub> con beta = 0,25, y reconoce como coberturas solo los CDS de nombre único, los CDS contingentes de nombre único y los CDS de índice (<Ref>MAR50.18</Ref> y <Ref>MAR50.20</Ref> a <Ref>MAR50.25</Ref>). No se encontró un ejemplo numérico oficial de BA-CVA, así que sus pruebas se apoyan en invariantes: con ρ = 1 el capital reducido es la suma de los términos de las contrapartes, y las coberturas nunca llevan K<sub>completo</sub> bajo beta K<sub>reducido</sub>.</>}
       />
       <Equation
         tex={String.raw`K_{\mathrm{reduced}} = \sqrt{\Bigl(\rho\sum_c \mathrm{SCVA}_c\Bigr)^2 + (1-\rho^2)\sum_c \mathrm{SCVA}_c^2}, \quad \mathrm{SCVA}_c = \tfrac{1}{\alpha}\,RW_c\sum_{NS} M_{NS}\,\mathrm{EAD}_{NS}\,DF_{NS}, \quad K_{\mathrm{full }} = \beta K_{\mathrm{reduced}} + (1-\beta)K_{\mathrm{hedged}}`}
@@ -1423,6 +1467,501 @@ export function CcrPart({ doc, reason }: DocProps) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+// SA-CVA, DRC and RRAO: the three requirements the engine computes beside the sensitivities-based method (MAR50, MAR22, MAR23)
+
+const CVA_CALCULATORS = ['sa-cva', 'drc', 'rrao'];
+
+const LGD_TEXT: Record<string, BiText> = {
+  equity_or_non_senior: bi('Equity and non-senior debt', 'Acciones y deuda subordinada'),
+  senior: bi('Senior debt', 'Deuda preferente'),
+  covered_bond: bi('Covered bonds', 'Bonos garantizados'),
+};
+
+const RANK_TEXT: Record<string, BiText> = {
+  equity: bi('Equity', 'Acciones'),
+  non_senior_debt: bi('Non-senior debt', 'Deuda subordinada'),
+  senior_debt: bi('Senior debt', 'Deuda preferente'),
+  covered_bond: bi('Covered bond', 'Bono garantizado'),
+};
+
+const RATING_TEXT: Record<string, BiText> = {
+  unrated: bi('Unrated', 'Sin calificación'),
+  defaulted: bi('Defaulted', 'En incumplimiento'),
+};
+
+const ratingOption = (k: string): RailSelectOption => ({ id: k, label: RATING_TEXT[k] ?? bi(k, k) });
+
+/** The inputs a derived case prints as text (a tenor, a currency), never as a number. */
+const textInput = (e: RegulatoryEntry, name: string): string => String(e.inputs.find((v) => v.name === name)?.value ?? '');
+
+const sum = (v: number[]) => v.reduce((a, x) => a + x, 0);
+
+export interface CvaInit {
+  s1?: number;
+  s2?: number;
+  hedge?: number;
+}
+
+export function SaCvaCard({ doc, reason, initial }: DocProps & { initial?: CvaInit }) {
+  return (
+    <LiveCard view="sa-cva" title={bi('The standardised CVA capital of an interest rate book', 'El capital estandarizado por CVA de una cartera de tasa de interés')} doc={doc} reason={reason}>
+      {(d) => <SaCvaBody doc={d} initial={initial} />}
+    </LiveCard>
+  );
+}
+
+function SaCvaBody({ doc, initial }: { doc: RegulatoryDoc; initial?: CvaInit }) {
+  const lang = useShellLang();
+  const t = useT();
+  const entry = entryById(doc, 'sa-cva-from-sensitivities');
+  const base = entry ? vectorOf(entry.inputs, 's_cva') : [0, 0];
+  const [s1, setS1] = useState(initial?.s1 ?? base[0]);
+  const [s2, setS2] = useState(initial?.s2 ?? base[1]);
+  const [hedge, setHedge] = useState(initial?.hedge ?? 0);
+  const missing = () => gap('Not available: the document lacks the SA-CVA case or the tables of MAR50.56, so no capital is drawn.', 'No disponible: el documento no trae el caso de SA-CVA o las tablas de MAR50.56, así que no se dibuja ningún capital.');
+  if (!entry) return missing();
+  const f1 = textInput(entry, 'factor_1');
+  const f2 = textInput(entry, 'factor_2');
+  const currency = textInput(entry, 'reporting_currency');
+  const r = numberOf(entry.inputs, 'r');
+  const rwaFactor = numberOf(entry.inputs, 'rwa_factor');
+  const book = (share: number) => [
+    { factor: f1, sCva: s1, sHdg: share * s1 },
+    { factor: f2, sCva: s2, sHdg: share * s2 },
+  ];
+  let res: ReturnType<typeof saCvaIrDelta>;
+  let plain: ReturnType<typeof saCvaIrDelta>;
+  let weights: Record<string, number>;
+  let floorK: number;
+  try {
+    weights = saCvaIrWeights(doc);
+    res = saCvaIrDelta(doc, book(hedge), r, rwaFactor);
+    plain = saCvaIrDelta(doc, book(0), r, rwaFactor);
+    floorK = saCvaBucketK(res.wsHdg, res.wsHdg, new Array<number>(res.wsHdg.length ** 2).fill(0), r);
+  } catch {
+    return missing();
+  }
+  const same = s1 === base[0] && s2 === base[1] && hedge === 0;
+  const out = (name: string) => numberOf(entry.outputs, name);
+  const rows = res.factors.map((f, i) => ({ f, rw: weights[f], s: i === 0 ? s1 : s2, h: i === 0 ? hedge * s1 : hedge * s2, ws: res.wsCva[i] - res.wsHdg[i] }));
+  const money = (v: number) => `${formatNumber(v, lang, { decimals: 0 })} ${currency}`;
+  return (
+    <>
+      <div className="ct-grid6">
+        <Knob id="reg-cva-s1" label={bi(`Sensitivity at the ${factorText(f1, 'en')} tenor`, `Sensibilidad en el plazo de ${factorText(f1, 'es')}`)} value={s1} min={-5_000_000} max={5_000_000} step={100_000} format={{ decimals: 0 }} hint={bi('The net CVA sensitivity as MAR50.47 defines it: the change in the regulatory CVA for the prescribed shift, divided by the shift', 'La sensibilidad neta del CVA como la define MAR50.47: el cambio del CVA regulatorio para el choque prescrito, dividido por el choque')} onChange={setS1} />
+        <Knob id="reg-cva-s2" label={bi(`Sensitivity at the ${factorText(f2, 'en')} tenor`, `Sensibilidad en el plazo de ${factorText(f2, 'es')}`)} value={s2} min={-5_000_000} max={5_000_000} step={100_000} format={{ decimals: 0 }} hint={bi('The same, at the second tenor', 'Lo mismo, en el segundo plazo')} onChange={setS2} />
+        <Knob id="reg-cva-hedge" label={bi('Share of each sensitivity hedged', 'Parte de cada sensibilidad cubierta')} value={hedge} min={0} max={1.5} step={0.05} format={{ percent: true, decimals: 0 }} hint={bi('The eligible hedge as a share of the CVA sensitivity at each tenor: 100 percent is a perfect hedge, more is an over-hedge', 'La cobertura elegible como parte de la sensibilidad del CVA en cada plazo: 100 por ciento es una cobertura perfecta, más es una sobrecobertura')} onChange={setHedge} />
+      </div>
+      <table className="caos-table ct-wrap-head" data-table="sa-cva-factors">
+        <thead>
+          <tr>
+            <th className="caos-col-text">{t('Risk factor', 'Factor de riesgo')}</th>
+            <th>{t('Risk weight (Table 3)', 'Ponderador (Tabla 3)')}</th>
+            <th>{t('CVA sensitivity', 'Sensibilidad del CVA')}</th>
+            <th>{t('Hedge sensitivity', 'Sensibilidad de la cobertura')}</th>
+            <th>{t('Weighted sensitivity', 'Sensibilidad ponderada')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((x) => (
+            <tr key={x.f} data-factor={x.f} data-rw={String(x.rw)} data-ws={String(x.ws)}>
+              <td className="caos-col-text">{factorText(x.f, lang)}</td>
+              <td>{pc(lang, x.rw, 2)}</td>
+              <td>{money(x.s)}</td>
+              <td>{money(x.h)}</td>
+              <td>{money(x.ws)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <Facts data-result="sa-cva" data-kb={String(res.kb)} data-sb={String(res.sb)} data-capital={String(res.capital)} data-rwa={String(res.rwa)} data-unhedged-kb={String(plain.kb)} data-paragraph="MAR50.53" data-in-force={entry.in_force_date} {...(same ? { 'data-example': entry.id, 'data-example-kb': String(out('k_b')) } : {})} rows={[
+          [<>{t('Bucket charge K_b', 'Cargo del tramo K_b')}</>, <>{money(res.kb)}</>],
+          [<>{t('Signed sum S_b, capped at K_b and floored at -K_b', 'Suma con signo S_b, acotada por K_b y -K_b')}</>, <>{money(res.sb)}</>],
+          [<>{t('Capital of the class, the delta requirement', 'Capital de la clase, el requerimiento de delta')}</>, <>{money(res.capital)}</>],
+          [<>{t('Risk-weighted assets, 12.5 times the capital', 'Activos ponderados por riesgo, 12,5 veces el capital')}</>, <>{money(res.rwa)}</>],
+          [<>{t('Paragraph', 'Párrafo')}</>, <><Ref>MAR50.53</Ref> ({t('in force since', 'vigente desde')} {entry.in_force_date})</>],
+        ]} />
+      <BarChart
+        title={bi('The bucket charge with and without the hedge', 'El cargo del tramo con y sin la cobertura')}
+        orientation="horizontal"
+        data={[
+          { id: 'plain', label: bi('Without the hedge', 'Sin la cobertura'), value: plain.kb, tone: 'neutral' as Tone },
+          { id: 'hedged', label: bi('With the hedge', 'Con la cobertura'), value: res.kb, tone: 'accent' as Tone, highlight: true },
+          { id: 'floor', label: bi('The hedging disallowance alone', 'La no admisión de cobertura sola'), value: floorK, tone: 'warn' as Tone, hint: bi('The root of R times the squared weighted hedge: what a perfect hedge leaves', 'La raíz de R por la sensibilidad ponderada de la cobertura al cuadrado: lo que deja una cobertura perfecta') },
+        ]}
+        axis={{ label: bi('Bucket charge', 'Cargo del tramo'), unit: currency, format: { digits: 5 } }}
+      />
+    </>
+  );
+}
+
+export interface DrcInit {
+  notional?: number;
+  maturity?: number;
+  lgd?: string;
+  long?: number;
+  short?: number;
+  longRating?: string;
+  shortRating?: string;
+  longClass?: string;
+  shortClass?: string;
+}
+
+export function DrcCard({ doc, reason, initial }: DocProps & { initial?: DrcInit }) {
+  return (
+    <LiveCard view="drc" title={bi('The default risk charge: exposure, offsetting and bucket', 'El cargo por riesgo de incumplimiento: exposición, compensación y tramo')} doc={doc} reason={reason}>
+      {(d) => <DrcBody doc={d} initial={initial} />}
+    </LiveCard>
+  );
+}
+
+function DrcBody({ doc, initial }: { doc: RegulatoryDoc; initial?: DrcInit }) {
+  const lang = useShellLang();
+  const t = useT();
+  const bucketCase = entryById(doc, 'drc-bucket-hedge-benefit');
+  let tables: { lgd: Record<string, number>; ranks: Record<string, number>; rw: Record<string, number>; m: DrcMaturity } | null = null;
+  try {
+    tables = { lgd: tableMap(doc, 'mar22-12-lgd', 'lgd'), ranks: drcRanks(doc), rw: tableMap(doc, 'mar22-24-table-2', 'risk_weight'), m: drcMaturity(doc) };
+  } catch {
+    tables = null;
+  }
+  const [notional, setNotional] = useState(initial?.notional ?? 100);
+  const [pnl, setPnl] = useState(0);
+  const [maturity, setMaturity] = useState(initial?.maturity ?? 0.5);
+  const [lgdKey, setLgdKey] = useState(initial?.lgd ?? 'senior');
+  const [longClass, setLongClass] = useState(initial?.longClass ?? 'senior_debt');
+  const [shortClass, setShortClass] = useState(initial?.shortClass ?? 'equity');
+  const [longJtd, setLongJtd] = useState(75);
+  const [shortJtd, setShortJtd] = useState(100);
+  const [long, setLong] = useState(initial?.long ?? (bucketCase ? numberOf(bucketCase.inputs, 'net_long_bbb') : 100));
+  const [short, setShort] = useState(initial?.short ?? (bucketCase ? Math.abs(numberOf(bucketCase.inputs, 'net_short_bb')) : 50));
+  const [longRating, setLongRating] = useState(initial?.longRating ?? 'BBB');
+  const [shortRating, setShortRating] = useState(initial?.shortRating ?? 'BB');
+  if (!tables) return gap('Not available: the document lacks the tables of MAR22, so no default risk charge is drawn.', 'No disponible: el documento no trae las tablas de MAR22, así que no se dibuja ningún cargo por riesgo de incumplimiento.');
+  const { lgd, ranks, rw, m } = tables;
+  const lgdNow = lgd[lgdKey] ?? Object.values(lgd)[0];
+  const weight = drcMaturityWeight(maturity, m);
+  const jtdLong = drcGrossJtd('long', notional, pnl, lgdNow, maturity, m);
+  const jtdShort = drcGrossJtd('short', -notional, pnl, lgdNow, maturity, m);
+  const net = netJtd([
+    { obligor: 'X', bucket: 'corporates', rating: 'BBB', rank: ranks[longClass] ?? 0, jtd: longJtd },
+    { obligor: 'X', bucket: 'corporates', rating: 'BBB', rank: ranks[shortClass] ?? 0, jtd: -shortJtd },
+  ])[0];
+  const allowed = (ranks[longClass] ?? 0) >= (ranks[shortClass] ?? 0);
+  const ratingNow = (k: string) => (k in rw ? k : Object.keys(rw)[0]);
+  const bucket = bucketDrcDetail({ [ratingNow(longRating)]: long }, { [ratingNow(shortRating)]: -short }, rw);
+  const weightedLong = rw[ratingNow(longRating)] * long;
+  const weightedShort = rw[ratingNow(shortRating)] * short;
+  const unit = t('currency units', 'unidades monetarias');
+  const ratingOptions = Object.keys(rw).map(ratingOption);
+  const classOptions = (map: Record<string, BiText>, keys: string[]): RailSelectOption[] => keys.map((k) => ({ id: k, label: map[k] ?? bi(humanize(k), humanize(k)) }));
+  const num = (v: number, decimals = 2) => formatNumber(v, lang, { decimals });
+  return (
+    <>
+      <h4 className="ct-sub">{t('One exposure: the gross jump to default (MAR22.11 to MAR22.18)', 'Una exposición: la pérdida bruta por incumplimiento (MAR22.11 a MAR22.18)')}</h4>
+      <div className="ct-grid6">
+        <DocSelect id="reg-drc-lgd" label={bi('Instrument class', 'Clase de instrumento')} options={classOptions(LGD_TEXT, Object.keys(lgd))} value={lgdKey in lgd ? lgdKey : Object.keys(lgd)[0]} onChange={setLgdKey} />
+        <Knob id="reg-drc-notional" label={bi('Notional of the long', 'Nocional de la posición larga')} value={notional} min={0} max={200} step={5} format={{ decimals: 0 }} hint={bi('A short of the same size carries the notional with a negative sign', 'Una posición corta del mismo tamaño lleva el nocional con signo negativo')} onChange={setNotional} />
+        <Knob id="reg-drc-maturity" label={bi('Maturity in years', 'Vencimiento en años')} value={maturity} min={0} max={2} step={0.05} format={{ decimals: 2 }} hint={bi('Weighted by min(1, max(0.25, maturity)): under three months counts as three months, over a year as a year', 'Se pondera por min(1, max(0,25, vencimiento)): menos de tres meses cuenta como tres meses, más de un año como un año')} onChange={setMaturity} />
+        <Knob id="reg-drc-pnl" label={bi('Result already taken', 'Resultado ya registrado')} value={pnl} min={-50} max={50} step={5} format={{ decimals: 0 }} hint={bi('The cumulative mark-to-market result: a loss is negative (MAR22.13)', 'El resultado acumulado a valor de mercado: una pérdida es negativa (MAR22.13)')} onChange={setPnl} />
+      </div>
+      <Facts data-result="drc-exposure" data-weight={String(weight)} data-jtd-long={String(jtdLong)} data-jtd-short={String(jtdShort)} data-lgd={String(lgdNow)} data-paragraph="MAR22.15" data-in-force={bucketCase?.in_force_date ?? ''} rows={[
+          [<>{t('Loss given default', 'Pérdida dada el incumplimiento')}</>, <>{pc(lang, lgdNow, 0)}</>],
+          [<>{t('Maturity weight', 'Ponderación por vencimiento')}</>, <>{num(weight)}</>],
+          [<>{t('Gross jump to default of the long', 'Pérdida bruta por incumplimiento de la posición larga')}</>, <>{`${num(jtdLong)} ${unit}`}</>],
+          [<>{t('Gross jump to default of the short', 'Pérdida bruta por incumplimiento de la posición corta')}</>, <>{`${num(jtdShort)} ${unit}`}</>],
+        ]} />
+      <h4 className="ct-sub">{t('Offsetting by seniority (MAR22.19)', 'Compensación por prelación (MAR22.19)')}</h4>
+      <div className="ct-grid6">
+        <DocSelect id="reg-drc-long-class" label={bi('Class of the long', 'Clase de la posición larga')} options={classOptions(RANK_TEXT, Object.keys(ranks))} value={longClass in ranks ? longClass : Object.keys(ranks)[0]} onChange={setLongClass} />
+        <DocSelect id="reg-drc-short-class" label={bi('Class of the short', 'Clase de la posición corta')} options={classOptions(RANK_TEXT, Object.keys(ranks))} value={shortClass in ranks ? shortClass : Object.keys(ranks)[0]} onChange={setShortClass} />
+        <Knob id="reg-drc-long-jtd" label={bi('Jump to default of the long', 'Pérdida por incumplimiento de la posición larga')} value={longJtd} min={0} max={200} step={5} format={{ decimals: 0 }} onChange={setLongJtd} />
+        <Knob id="reg-drc-short-jtd" label={bi('Jump to default of the short', 'Pérdida por incumplimiento de la posición corta')} value={shortJtd} min={0} max={200} step={5} format={{ decimals: 0 }} onChange={setShortJtd} />
+      </div>
+      <Facts data-result="drc-net" data-net-long={String(net.netLong)} data-net-short={String(net.netShort)} data-offset-allowed={String(allowed)} data-paragraph="MAR22.19" rows={[
+          [<>{t('The short may offset the long', 'La posición corta puede compensar a la larga')}</>, <>{allowed ? t('yes: the short is of the same or lower seniority', 'sí: la corta es de igual o menor prelación') : t('no: the short is more senior than the long', 'no: la corta es de mayor prelación que la larga')}</>],
+          [<>{t('Net long', 'Larga neta')}</>, <>{`${num(net.netLong)} ${unit}`}</>],
+          [<>{t('Net short', 'Corta neta')}</>, <>{`${num(net.netShort)} ${unit}`}</>],
+        ]} />
+      <h4 className="ct-sub">{t('One bucket: the hedge benefit ratio and the requirement (MAR22.23 to MAR22.25)', 'Un tramo: la razón de beneficio de cobertura y el requerimiento (MAR22.23 a MAR22.25)')}</h4>
+      <div className="ct-grid6">
+        <Knob id="reg-drc-long" label={bi('Net long of the bucket', 'Larga neta del tramo')} value={long} min={0} max={200} step={5} format={{ decimals: 0 }} onChange={setLong} />
+        <DocSelect id="reg-drc-long-rating" label={bi('Credit quality of the long', 'Calidad crediticia de la larga')} options={ratingOptions} value={ratingNow(longRating)} onChange={setLongRating} />
+        <Knob id="reg-drc-short" label={bi('Absolute net short of the bucket', 'Corta neta absoluta del tramo')} value={short} min={0} max={200} step={5} format={{ decimals: 0 }} onChange={setShort} />
+        <DocSelect id="reg-drc-short-rating" label={bi('Credit quality of the short', 'Calidad crediticia de la corta')} options={ratingOptions} value={ratingNow(shortRating)} onChange={setShortRating} />
+      </div>
+      <Facts data-result="drc-bucket" data-hbr={String(bucket.hbr)} data-charge={String(bucket.charge)} data-paragraph="MAR22.25" data-in-force={bucketCase?.in_force_date ?? ''} rows={[
+          [<>{t('Hedge benefit ratio', 'Razón de beneficio de cobertura')}</>, <>{pc(lang, bucket.hbr, 1)}</>],
+          [<>{t('Weighted net long', 'Larga neta ponderada')}</>, <>{`${num(weightedLong)} ${unit}`}</>],
+          [<>{t('Weighted absolute net short', 'Corta neta absoluta ponderada')}</>, <>{`${num(weightedShort)} ${unit}`}</>],
+          [<>{t('Bucket requirement, floored at zero', 'Requerimiento del tramo, con piso en cero')}</>, <>{`${num(bucket.charge)} ${unit}`}</>],
+          [<>{t('Paragraph', 'Párrafo')}</>, <><Ref>MAR22.25</Ref></>],
+        ]} />
+      <BarChart
+        title={bi('From the weighted positions to the bucket requirement', 'De las posiciones ponderadas al requerimiento del tramo')}
+        orientation="horizontal"
+        data={[
+          { id: 'long', label: bi('Weighted net long', 'Larga neta ponderada'), value: weightedLong, tone: 'neutral' as Tone },
+          { id: 'hedge', label: bi('Hedge benefit, ratio times weighted short', 'Beneficio de cobertura, razón por corta ponderada'), value: bucket.hbr * weightedShort, tone: 'warn' as Tone },
+          { id: 'charge', label: bi('Bucket requirement', 'Requerimiento del tramo'), value: bucket.charge, tone: 'accent' as Tone, highlight: true },
+        ]}
+        axis={{ label: bi('Weighted amount', 'Monto ponderado'), unit, format: { digits: 4 } }}
+      />
+    </>
+  );
+}
+
+export interface RraoInit {
+  exotic?: number;
+  other?: number;
+  flags?: [boolean, boolean, boolean, boolean];
+}
+
+export function RraoCard({ doc, reason, initial }: DocProps & { initial?: RraoInit }) {
+  return (
+    <LiveCard view="rrao" title={bi('The residual risk add-on', 'El recargo por riesgo residual')} doc={doc} reason={reason}>
+      {(d) => <RraoBody doc={d} initial={initial} />}
+    </LiveCard>
+  );
+}
+
+function RraoBody({ doc, initial }: { doc: RegulatoryDoc; initial?: RraoInit }) {
+  const lang = useShellLang();
+  const t = useT();
+  const sumCase = entryById(doc, 'rrao-simple-sum');
+  let weights: RraoWeights | null = null;
+  try {
+    weights = rraoWeights(doc);
+  } catch {
+    weights = null;
+  }
+  const [exotic, setExotic] = useState(initial?.exotic ?? (sumCase ? sum(vectorOf(sumCase.inputs, 'exotic_gross_notionals')) : 200));
+  const [other, setOther] = useState(initial?.other ?? (sumCase ? sum(vectorOf(sumCase.inputs, 'other_gross_notionals')) : 1000));
+  const [flags, setFlags] = useState<[boolean, boolean, boolean, boolean]>(initial?.flags ?? [false, true, false, false]);
+  if (!weights || !sumCase) return gap('Not available: the document lacks the risk weights of MAR23.8, so no add-on is drawn.', 'No disponible: el documento no trae los ponderadores de MAR23.8, así que no se dibuja ningún recargo.');
+  const res = rrao([exotic], [other], weights);
+  const category = classifyInstrument({ exoticUnderlying: flags[0], otherResidualRisk: flags[1], backToBack: flags[2], listedOrCleared: flags[3] });
+  const unit = t('currency units', 'unidades monetarias');
+  const num = (v: number) => `${formatNumber(v, lang, { decimals: 2 })} ${unit}`;
+  const FLAGS: Array<[string, BiText]> = [
+    ['exotic', bi('Exotic underlying', 'Subyacente exótico')],
+    ['other', bi('Bears other residual risks', 'Tiene otros riesgos residuales')],
+    ['back', bi('Back-to-back transaction', 'Operación espejo')],
+    ['listed', bi('Listed or eligible for central clearing', 'Listado o elegible para compensación central')],
+  ];
+  const CATEGORY_TEXT: Record<string, BiText> = {
+    exotic: bi('Included at the exotic underlying weight', 'Incluido al ponderador de subyacente exótico'),
+    other: bi('Included at the other residual risks weight', 'Incluido al ponderador de otros riesgos residuales'),
+    excluded: bi('Excluded from the add-on', 'Excluido del recargo'),
+  };
+  return (
+    <>
+      <div className="ct-grid6">
+        <Knob id="reg-rrao-exotic" label={bi('Gross notional with an exotic underlying', 'Nocional bruto con subyacente exótico')} value={exotic} min={0} max={2000} step={50} format={{ decimals: 0 }} hint={bi('A plain sum of gross amounts: a long and a short of the same underlying add up and are never netted (MAR23.8)', 'Una suma simple de montos brutos: una larga y una corta del mismo subyacente se suman y nunca se netean (MAR23.8)')} onChange={setExotic} />
+        <Knob id="reg-rrao-other" label={bi('Gross notional bearing other residual risks', 'Nocional bruto con otros riesgos residuales')} value={other} min={0} max={2000} step={50} format={{ decimals: 0 }} onChange={setOther} />
+      </div>
+      <Facts data-result="rrao" data-charge={String(res.charge)} data-exotic-charge={String(res.exoticCharge)} data-other-charge={String(res.otherCharge)} data-paragraph="MAR23.8" data-in-force={sumCase.in_force_date} rows={[
+          [<>{t('Weight of an exotic underlying', 'Ponderador de un subyacente exótico')}</>, <>{pc(lang, weights.exotic, 1)}</>],
+          [<>{t('Weight of other residual risks', 'Ponderador de otros riesgos residuales')}</>, <>{pc(lang, weights.other, 1)}</>],
+          [<>{t('Add-on of the exotic underlyings', 'Recargo de los subyacentes exóticos')}</>, <>{num(res.exoticCharge)}</>],
+          [<>{t('Add-on of the other residual risks', 'Recargo de los otros riesgos residuales')}</>, <>{num(res.otherCharge)}</>],
+          [<>{t('Residual risk add-on', 'Recargo por riesgo residual')}</>, <>{num(res.charge)}</>],
+          [<>{t('Paragraph', 'Párrafo')}</>, <><Ref>MAR23.8</Ref> ({t('in force since', 'vigente desde')} {sumCase.in_force_date})</>],
+        ]} />
+      <h4 className="ct-sub">{t('One instrument: the exclusions of MAR23.7', 'Un instrumento: las exclusiones de MAR23.7')}</h4>
+      <div className="ct-grid6">
+        {FLAGS.map(([id, label], i) => (
+          <ChipGroup key={id} id={`reg-rrao-${id}`} label={label} options={YES_NO} value={flags[i] ? 'yes' : 'no'} onChange={(v) => setFlags(flags.map((x, j) => (j === i ? v === 'yes' : x)) as [boolean, boolean, boolean, boolean])} />
+        ))}
+      </div>
+      <Facts data-result="rrao-category" data-category={category} data-paragraph="MAR23.7" rows={[
+          [<>{t('Treatment of the instrument', 'Tratamiento del instrumento')}</>, <>{pick(CATEGORY_TEXT[category], lang)}</>],
+          [<>{t('Paragraph', 'Párrafo')}</>, <><Ref>MAR23.7</Ref></>],
+        ]} />
+    </>
+  );
+}
+
+/** The cases of SA-CVA, DRC and RRAO the document holds, each labelled as published by the framework or as derived by the product, and the published values beside the recomputed ones. */
+export function CvaCasesCard({ doc, reason }: DocProps) {
+  const lang = useShellLang();
+  const t = useT();
+  if (doc === undefined) return <Pending label={LOADING} />;
+  if (doc === null) return <Unavailable reason={reason ?? NOT_PUBLISHED} />;
+  const entries = [...doc.official_examples, ...doc.invariant_cases].filter((e) => CVA_CALCULATORS.includes(e.calculator));
+  if (entries.length === 0) return gap('Not available: the document has no SA-CVA, DRC or RRAO cases, so none is listed.', 'No disponible: el documento no tiene casos de SA-CVA, DRC ni RRAO, así que no se lista ninguno.');
+  const official = entries.filter((e) => e.kind === 'official-example');
+  const derived = entries.length - official.length;
+  const outv = (e: RegulatoryEntry, name: string) => e.outputs.find((o) => o.name === name)?.value;
+  const NAME: Record<string, BiText> = {
+    jtd_future: bi('Jump to default of the future', 'Pérdida por incumplimiento del futuro'),
+    jtd_equity: bi('Jump to default of the equity', 'Pérdida por incumplimiento de las acciones'),
+    net_jtd: bi('Net jump to default', 'Pérdida neta por incumplimiento'),
+  };
+  return (
+    <div data-view="cva-cases" data-state="ready" data-derived={String(derived)} data-official={String(official.length)}>
+      <h4 className="ct-sub">{t('The published example and the cases derived by the product', 'El ejemplo publicado y los casos derivados por el producto')}</h4>
+      <p className="ct-note">
+        {t(
+          `Of the ${entries.length} cases below, ${official.length} is a value the framework publishes and ${derived} are derived by the product from the transcribed paragraphs, because the framework holds no numerical example of them; each says which it is, and each is recomputed by the engine and by an independent implementation in the contract test.`,
+          `De los ${entries.length} casos de abajo, ${official.length} es un valor que publica el marco y ${derived} los deriva el producto desde los párrafos transcritos, porque el marco no tiene un ejemplo numérico de ellos; cada uno dice cuál es, y cada uno lo recalcula el motor y una implementación independiente en la prueba de contrato.`,
+        )}
+      </p>
+      {official.map((e) => (
+        <table key={e.id} className="caos-table ct-wrap-head" data-table="cva-published" data-example={e.id} data-paragraph={e.paragraph} data-in-force={e.in_force_date}>
+          <caption>{pick(docText(e.title), lang)}</caption>
+          <thead>
+            <tr>
+              <th className="caos-col-text">{t('Quantity', 'Magnitud')}</th>
+              <th>{t('Published', 'Publicado')}</th>
+              <th>{t('Recomputed', 'Recalculado')}</th>
+              <th className="caos-col-text">{t('Paragraph', 'Párrafo')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {e.published.map((p) => {
+              const v = outv(e, p.name);
+              return (
+                <tr key={p.name} data-published={String(p.value)} data-recomputed={String(typeof v === 'number' ? v : '')}>
+                  <td className="caos-col-text">{NAME[p.name] ? pick(NAME[p.name], lang) : humanize(p.name)}</td>
+                  <td>{formatNumber(p.value, lang, { decimals: 2 })}</td>
+                  <td>{formatNumber(typeof v === 'number' ? v : null, lang, { decimals: 2 })}</td>
+                  <td className="caos-col-text">
+                    <Ref>{p.paragraph}</Ref>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      ))}
+      <table className="caos-table ct-wrap-head" data-table="cva-cases">
+        <thead>
+          <tr>
+            <th className="caos-col-text">{t('Case', 'Caso')}</th>
+            <th className="caos-col-text">{t('Origin', 'Origen')}</th>
+            <th className="caos-col-text">{t('Statement', 'Enunciado')}</th>
+            <th className="caos-col-text">{t('Paragraphs', 'Párrafos')}</th>
+            <th>{t('In force', 'Vigente')}</th>
+            <th className="caos-col-text">{t('Holds', 'Se cumple')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {entries.map((e) => (
+            <tr key={e.id} data-case={e.id} data-origin={e.kind} data-paragraph={e.paragraph} data-in-force={e.in_force_date}>
+              <td className="caos-col-text">{pick(docText(e.title), lang)}</td>
+              <td className="caos-col-text">{e.kind === 'official-example' ? t('Published by the framework', 'Publicado por el marco') : t('Derived by the product, not published', 'Derivado por el producto, no publicado')}</td>
+              <td className="caos-col-text">{e.statement ? withSubscripts(pick(docText(e.statement), lang)) : formatNumber(null, lang)}</td>
+              <td className="caos-col-text">
+                <Ref>{rangeText(e.paragraph_range, lang)}</Ref>
+              </td>
+              <td>{e.in_force_date}</td>
+              <td className="caos-col-text">{e.holds === null ? formatNumber(null, lang) : e.holds ? t('yes', 'sí') : t('no', 'no')}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** The three requirements as three short chains of computation, from the inputs to the requirement. */
+function CvaFigure() {
+  const t = useT();
+  const xs = [14, 132, 250, 368];
+  const box = (x: number, y: number, label: string, key: string) => (
+    <g key={key}>
+      <rect className="dg-box" x={x} y={y} width={98} height={34} rx={5} />
+      <text className="dg-node-label" x={x + 49} y={y + 21} textAnchor="middle">{label}</text>
+    </g>
+  );
+  const row = (y: number, labels: string[]) => (
+    <g key={y}>
+      {labels.slice(0, -1).map((_, i) => (
+        <line key={i} className="dg-edge" x1={xs[i] + 98} y1={y + 17} x2={xs[i + 1]} y2={y + 17} />
+      ))}
+      {labels.map((l, i) => box(xs[i], y, l, `${y}-${i}`))}
+    </g>
+  );
+  return (
+    <svg className="ct-docfig" viewBox={`0 0 ${FW} ${FH}`} role="img" aria-label={t('Three chains. SA-CVA: the weighted sensitivities of the CVA and of the hedges aggregate into the bucket charge, the buckets into the class charge, and the capital is multiplied by 12.5 for the risk-weighted assets. The default risk charge: the gross jump to default of each exposure, offset by seniority into a net long and a net short per obligor, then the hedge benefit ratio and the requirement of each bucket, and the buckets add. The residual risk add-on: the gross notionals, the exclusions, and the weights of 1.0 and 0.1 percent', 'Tres cadenas. SA-CVA: las sensibilidades ponderadas del CVA y de las coberturas se agregan en el cargo del tramo, los tramos en el cargo de la clase, y el capital se multiplica por 12,5 para los activos ponderados por riesgo. El cargo por riesgo de incumplimiento: la pérdida bruta por incumplimiento de cada exposición, compensada por prelación en una larga y una corta netas por emisor, luego la razón de beneficio de cobertura y el requerimiento de cada tramo, y los tramos se suman. El recargo por riesgo residual: los nocionales brutos, las exclusiones y los ponderadores de 1,0 y 0,1 por ciento')}>
+      <text className="dg-node-label" x={14} y={18}>SA-CVA</text>
+      {row(26, ['WS = RW (s - h)', t('K, S of a bucket', 'K, S del tramo'), t('K per class', 'K por clase'), t('RWA = 12.5 K', 'RWA = 12,5 K')])}
+      <text className="dg-node-label" x={14} y={96}>DRC</text>
+      {row(104, [t('gross JTD', 'JTD bruta'), t('net per obligor', 'neta por emisor'), 'HBR', t('sum of buckets', 'suma de tramos')])}
+      <text className="dg-node-label" x={14} y={174}>RRAO</text>
+      {row(182, [t('gross notional', 'nocional bruto'), t('exclusions', 'exclusiones'), t('x 1.0 % or 0.1 %', 'x 1,0 % o 0,1 %'), t('sum', 'suma')])}
+    </svg>
+  );
+}
+
+export function CvaPart({ doc, reason }: DocProps) {
+  return (
+    <>
+      <P
+        en={<>The standardised approach to credit valuation adjustment risk, SA-CVA, measures the sensitivity of the bank&apos;s regulatory CVA to its risk factors and aggregates the weighted sensitivities, together with those of the eligible hedges, into one capital number (<Ref>MAR50.42</Ref>) <Cite id="regmar50" />. The capital is the sum of a delta requirement over six risk classes (interest rate, foreign exchange, counterparty credit spread, reference credit spread, equity and commodity) and a vega requirement over five, the same without counterparty credit spread, which has no vega (<Ref>MAR50.43</Ref> and <Ref>MAR50.45</Ref>); there is no curvature and no default risk charge in it, and the risk-weighted assets are 12.5 times the capital (<Ref>MAR50.1</Ref>). Each net sensitivity is multiplied by the risk weight of its risk factor, the weighted sensitivities of a bucket aggregate with the correlation between its factors, and the buckets of a risk class aggregate with the correlation between buckets.</>}
+        es={<>El enfoque estandarizado del riesgo de ajuste de valoración del crédito, SA-CVA, mide la sensibilidad del CVA regulatorio del banco a sus factores de riesgo y agrega las sensibilidades ponderadas, junto con las de las coberturas elegibles, en un solo número de capital (<Ref>MAR50.42</Ref>) <Cite id="regmar50" />. El capital es la suma de un requerimiento de delta sobre seis clases de riesgo (tasa de interés, tipo de cambio, diferencial de crédito de la contraparte, diferencial de crédito de referencia, acciones y materias primas) y uno de vega sobre cinco, las mismas sin el diferencial de crédito de la contraparte, que no tiene vega (<Ref>MAR50.43</Ref> y <Ref>MAR50.45</Ref>); no incluye curvatura ni cargo por incumplimiento, y los activos ponderados por riesgo son 12,5 veces el capital (<Ref>MAR50.1</Ref>). Cada sensibilidad neta se multiplica por el ponderador de su factor de riesgo, las sensibilidades ponderadas de un tramo se agregan con la correlación entre sus factores, y los tramos de una clase de riesgo se agregan con la correlación entre tramos.</>}
+      />
+      <Equation
+        tex={String.raw`K_b = \sqrt{\max\Bigl(0,\ \sum_k \mathrm{WS}_k^2 + \sum_{k\ne l}\rho_{kl}\,\mathrm{WS}_k\,\mathrm{WS}_l + R\sum_k \bigl(\mathrm{WS}^{\mathrm{Hdg}}_k\bigr)^2\Bigr)}, \qquad \mathrm{WS}_k = RW_k\,\bigl(s^{\mathrm{CVA}}_k - s^{\mathrm{Hdg}}_k\bigr)`}
+        caption={<T en={<>The bucket charge of SA-CVA (<Ref>MAR50.51</Ref> to <Ref>MAR50.53</Ref>): k and l the risk factors of the bucket, RW<sub>k</sub> the risk weight of factor k, s<sup>CVA</sup><sub>k</sub> and s<sup>Hdg</sup><sub>k</sub> the net sensitivities of the CVA and of the eligible hedges, ρ<sub>kl</sub> the correlation of the two factors and R the hedging disallowance parameter of 1 percent, which sits inside the root. A perfect hedge makes WS zero and leaves K<sub>b</sub> equal to the root of R times the sum of the squared weighted hedges, not zero.</>} es={<>El cargo del tramo de SA-CVA (<Ref>MAR50.51</Ref> a <Ref>MAR50.53</Ref>): k y l los factores de riesgo del tramo, RW<sub>k</sub> el ponderador del factor k, s<sup>CVA</sup><sub>k</sub> y s<sup>Hdg</sup><sub>k</sub> las sensibilidades netas del CVA y de las coberturas elegibles, ρ<sub>kl</sub> la correlación de los dos factores y R el parámetro de no admisión de cobertura de 1 por ciento, que está dentro de la raíz. Una cobertura perfecta deja WS en cero y K<sub>b</sub> igual a la raíz de R por la suma de las coberturas ponderadas al cuadrado, no cero.</>} />}
+      />
+      <P
+        en={<>Two rules of <Ref>MAR50.53</Ref> differ from the sensitivities-based method of <Ref>MAR21.4</Ref>. The hedging disallowance puts R times the squared weighted hedge sensitivities under the root, so hedging reduces the charge but never removes it. And the signed sum of the weighted sensitivities of a bucket, S<sub>b</sub>, is always capped at K<sub>b</sub> and floored at -K<sub>b</sub>, not only when the radicand is negative. For the interest rate delta of a currency the engine reads the six weights of <Ref>MAR50.56</Ref> Table 3, 1.11, 0.93, 0.74, 0.74, 0.74 and 1.11 percent for the one, two, five, ten and thirty year tenors and inflation, and the correlations of Table 4, 91 percent between the one and two year tenors, both shown below with their paragraph and date. The calculator draws the interest rate delta of one currency, whose class has a single bucket, so the step across buckets reduces to K<sub>b</sub>.</>}
+        es={<>Dos reglas de <Ref>MAR50.53</Ref> difieren del método de sensibilidades de <Ref>MAR21.4</Ref>. La no admisión de cobertura pone R por las sensibilidades ponderadas de la cobertura al cuadrado bajo la raíz, así que cubrir reduce el cargo pero nunca lo elimina. Y la suma con signo de las sensibilidades ponderadas de un tramo, S<sub>b</sub>, siempre se acota por K<sub>b</sub> y -K<sub>b</sub>, no solo cuando el radicando es negativo. Para el delta de tasa de interés de una moneda el motor lee los seis ponderadores de <Ref>MAR50.56</Ref> Tabla 3, 1,11, 0,93, 0,74, 0,74, 0,74 y 1,11 por ciento para los plazos de uno, dos, cinco, diez y treinta años y la inflación, y las correlaciones de la Tabla 4, 91 por ciento entre los plazos de uno y dos años, ambas mostradas abajo con su párrafo y fecha. La calculadora dibuja el delta de tasa de interés de una moneda, cuya clase tiene un único tramo, así que el paso entre tramos se reduce a K<sub>b</sub>.</>}
+      />
+      <Equation
+        tex={String.raw`S_b = \max\Bigl(-K_b,\ \min\bigl(\textstyle\sum_{k\in b}\mathrm{WS}_k,\ K_b\bigr)\Bigr), \qquad K = m_{\mathrm{CVA}}\sqrt{\max\Bigl(0,\ \sum_b K_b^2 + \sum_{b\ne c}\gamma_{bc}\,S_b\,S_c\Bigr)}, \qquad \mathrm{RWA} = 12.5\,(K_\Delta + K_V)`}
+        caption={<T en={<>The aggregation across buckets and the capital (<Ref>MAR50.53</Ref>, <Ref>MAR50.41</Ref> and <Ref>MAR50.1</Ref>): b and c the buckets of a risk class, γ<sub>bc</sub> their correlation (50 percent between interest rate buckets, <Ref>MAR50.55</Ref>), m<sub>CVA</sub> the multiplier of at least 1 that the supervisor may set, K<sub>Δ</sub> and K<sub>V</sub> the sums over the risk classes of the delta and of the vega requirements, and RWA the risk-weighted assets.</>} es={<>La agregación entre tramos y el capital (<Ref>MAR50.53</Ref>, <Ref>MAR50.41</Ref> y <Ref>MAR50.1</Ref>): b y c los tramos de una clase de riesgo, γ<sub>bc</sub> su correlación (50 por ciento entre tramos de tasa de interés, <Ref>MAR50.55</Ref>), m<sub>CVA</sub> el multiplicador de al menos 1 que puede fijar el supervisor, K<sub>Δ</sub> y K<sub>V</sub> las sumas sobre las clases de riesgo de los requerimientos de delta y de vega, y RWA los activos ponderados por riesgo.</>} />}
+      />
+      <P
+        en={<>The framework publishes no numerical example of the SA-CVA, so its six cases in the document, SA-A to SA-F, are derived by the product from the transcribed paragraphs and say so: one factor gives the absolute weighted sensitivity, a perfect hedge leaves the disallowance, two factors of correlation 0.91 give their charge with and without a hedge, a EUR book of 2,000,000 and 1,000,000 at the one and two year tenors gives a bucket charge of 30,904.485 and a capital equal to it, two buckets of 100 and 60 give 87.178, and S<sub>b</sub> is capped and floored by K<sub>b</sub>. The CVA sensitivities themselves, computed from exposure models and the regulatory CVA (<Ref>MAR50.31</Ref> to <Ref>MAR50.36</Ref>), the look-through of indices (<Ref>MAR50.49</Ref> and <Ref>MAR50.50</Ref>), the eligibility of a hedge (<Ref>MAR50.37</Ref> to <Ref>MAR50.39</Ref>) and a supervisor multiplier above 1 are the bank&apos;s: the calculator takes the sensitivities as inputs and does not compute them.</>}
+        es={<>El marco no publica un ejemplo numérico de SA-CVA, así que sus seis casos del documento, SA-A a SA-F, los deriva el producto desde los párrafos transcritos y lo dicen: un factor da el valor absoluto de la sensibilidad ponderada, una cobertura perfecta deja la no admisión, dos factores de correlación 0,91 dan su cargo con y sin cobertura, una cartera en EUR de 2.000.000 y 1.000.000 en los plazos de uno y dos años da un cargo del tramo de 30.904,485 y un capital igual a él, dos tramos de 100 y 60 dan 87,178, y S<sub>b</sub> se acota por K<sub>b</sub> y -K<sub>b</sub>. Las sensibilidades del CVA mismas, calculadas desde modelos de exposición y el CVA regulatorio (<Ref>MAR50.31</Ref> a <Ref>MAR50.36</Ref>), la transparencia de los índices (<Ref>MAR50.49</Ref> y <Ref>MAR50.50</Ref>), la elegibilidad de una cobertura (<Ref>MAR50.37</Ref> a <Ref>MAR50.39</Ref>) y un multiplicador del supervisor sobre 1 son del banco: la calculadora toma las sensibilidades como entradas y no las calcula.</>}
+      />
+      <P
+        en={<>The default risk charge for non-securitisations, DRC, captures the jump to default of the trading book positions over a one year horizon (<Ref>MAR22.1</Ref>) <Cite id="regmar22" />. The gross jump to default of an exposure is the loss given default times the notional plus the result already taken, floored at zero for a long and capped at zero for a short, with a loss given default of 100 percent for equity and non-senior debt, 75 percent for senior debt and 25 percent for covered bonds (<Ref>MAR22.12</Ref>). It is scaled by the fraction of the year, the maturity in years limited to the range from 0.25 to 1, so an instrument under three months counts as three months (<Ref>MAR22.15</Ref> and <Ref>MAR22.18</Ref>). The one published example the document carries is the Basel FAQ under <Ref>MAR22.15</Ref> and <Ref>MAR22.16</Ref>: an equity index future with one month to maturity and a market value of minus 10 million EUR, hedged by the underlying equity of plus 10 million, both weighed as three months, gives minus 2.5 and plus 2.5 million and a net of zero.</>}
+        es={<>El cargo por riesgo de incumplimiento de no titulizaciones, DRC, capta la pérdida por incumplimiento de las posiciones de la cartera de negociación en un horizonte de un año (<Ref>MAR22.1</Ref>) <Cite id="regmar22" />. La pérdida bruta por incumplimiento de una exposición es la pérdida dado el incumplimiento por el nocional más el resultado ya registrado, con piso en cero para una posición larga y tope en cero para una corta, con una pérdida dado el incumplimiento de 100 por ciento para acciones y deuda subordinada, 75 por ciento para deuda preferente y 25 por ciento para bonos garantizados (<Ref>MAR22.12</Ref>). Se escala por la fracción del año, el vencimiento en años limitado al rango de 0,25 a 1, de modo que un instrumento de menos de tres meses cuenta como tres meses (<Ref>MAR22.15</Ref> y <Ref>MAR22.18</Ref>). El único ejemplo publicado que trae el documento es la pregunta frecuente de Basilea bajo <Ref>MAR22.15</Ref> y <Ref>MAR22.16</Ref>: un futuro de índice accionario a un mes del vencimiento y con valor de mercado de menos 10 millones de EUR, cubierto por las acciones subyacentes de más 10 millones, ambos ponderados como tres meses, da menos 2,5 y más 2,5 millones y un neto de cero.</>}
+      />
+      <Equation
+        tex={String.raw`\mathrm{JTD}^{\mathrm{long}} = w\,\max(\mathrm{LGD}\cdot N + P,\ 0), \quad \mathrm{JTD}^{\mathrm{short}} = w\,\min(\mathrm{LGD}\cdot N + P,\ 0), \qquad w = \min\bigl(1,\ \max(0.25,\ M)\bigr)`}
+        caption={<T en={<>The gross jump to default of one exposure (<Ref>MAR22.11</Ref> to <Ref>MAR22.18</Ref>): N the notional, positive for a long and negative for a short, P the cumulative result already taken, a loss being negative, LGD the loss given default of the instrument class, M the maturity in years and w the fraction of the one year horizon. For the FAQ future, N of -10, LGD of 1, P of 0 and M of 1/12 give w of 0.25 and a jump to default of -2.5.</>} es={<>La pérdida bruta por incumplimiento de una exposición (<Ref>MAR22.11</Ref> a <Ref>MAR22.18</Ref>): N el nocional, positivo para una larga y negativo para una corta, P el resultado acumulado ya registrado, una pérdida siendo negativa, LGD la pérdida dado el incumplimiento de la clase de instrumento, M el vencimiento en años y w la fracción del horizonte de un año. Para el futuro de la pregunta frecuente, N de -10, LGD de 1, P de 0 y M de 1/12 dan w de 0,25 y una pérdida por incumplimiento de -2,5.</>} />}
+      />
+      <P
+        en={<>Exposures to the same obligor offset when the short has the same or lower seniority than the long (<Ref>MAR22.19</Ref>): a short in the equity of an obligor offsets a long in its senior bond, and a short in the senior bond does not offset a long in the equity. What remains is a net long and a net short per obligor, assigned to one of three buckets, corporates, sovereigns and local governments (<Ref>MAR22.22</Ref>), and weighted by the credit quality category of <Ref>MAR22.24</Ref> Table 2, from 0.5 percent for AAA to 100 percent for a defaulted obligor. In each bucket the hedge benefit ratio is the net long over the net long plus the absolute net short (<Ref>MAR22.23</Ref>), the bucket requirement is the weighted net long less the ratio times the weighted absolute net short, floored at zero (<Ref>MAR22.25</Ref>), and the buckets add with no hedging between them (<Ref>MAR22.26</Ref>). The text leaves the ratio undefined when both sums are zero; the engine defines it as 0, which gives the bucket a charge of 0, and the order of seniority behind the offsetting is the engine&apos;s ordering of the four instrument classes, a reading stated with its table.</>}
+        es={<>Las exposiciones al mismo emisor se compensan cuando la corta tiene igual o menor prelación que la larga (<Ref>MAR22.19</Ref>): una corta en las acciones de un emisor compensa una larga en su bono preferente, y una corta en el bono preferente no compensa una larga en las acciones. Lo que queda es una larga neta y una corta neta por emisor, asignadas a uno de tres tramos, empresas, soberanos y gobiernos locales (<Ref>MAR22.22</Ref>), y ponderadas por la categoría de calidad crediticia de <Ref>MAR22.24</Ref> Tabla 2, desde 0,5 por ciento para AAA hasta 100 por ciento para un emisor en incumplimiento. En cada tramo la razón de beneficio de cobertura es la larga neta sobre la larga neta más la corta neta absoluta (<Ref>MAR22.23</Ref>), el requerimiento del tramo es la larga neta ponderada menos la razón por la corta neta absoluta ponderada, con piso en cero (<Ref>MAR22.25</Ref>), y los tramos se suman sin cobertura entre ellos (<Ref>MAR22.26</Ref>). El texto deja la razón indefinida cuando ambas sumas son cero; el motor la define como 0, lo que da al tramo un cargo de 0, y el orden de prelación tras la compensación es el ordenamiento del motor de las cuatro clases de instrumento, una lectura declarada junto con su tabla.</>}
+      />
+      <Equation
+        tex={String.raw`\mathrm{HBR} = \frac{\sum \mathrm{net\ long}}{\sum \mathrm{net\ long} + \sum \lvert \mathrm{net\ short}\rvert}, \qquad \mathrm{DRC}_b = \max\Bigl(\sum RW\cdot\mathrm{net\ long} - \mathrm{HBR}\sum RW\cdot\lvert\mathrm{net\ short}\rvert,\ 0\Bigr), \qquad \mathrm{DRC} = \sum_b \mathrm{DRC}_b`}
+        caption={<T en={<>The hedge benefit ratio and the requirement of a bucket (<Ref>MAR22.23</Ref> to <Ref>MAR22.26</Ref>): the sums run over the net positions of the bucket, RW is the default risk weight of the credit quality category of the position and the three bucket requirements add with no diversification. A net long of 100 at BBB (6 percent) against a net short of 50 at BB (15 percent) gives a ratio of 2/3 and a requirement of 6 - 2/3 x 7.5 = 1.</>} es={<>La razón de beneficio de cobertura y el requerimiento de un tramo (<Ref>MAR22.23</Ref> a <Ref>MAR22.26</Ref>): las sumas recorren las posiciones netas del tramo, RW es el ponderador de incumplimiento de la categoría de calidad crediticia de la posición y los tres requerimientos de tramo se suman sin diversificación. Una larga neta de 100 en BBB (6 por ciento) contra una corta neta de 50 en BB (15 por ciento) da una razón de 2/3 y un requerimiento de 6 - 2/3 x 7,5 = 1.</>} />}
+      />
+      <P
+        en={<>The residual risk add-on, RRAO, is calculated in addition to the other components of the standardised approach (<Ref>MAR23.1</Ref>) <Cite id="regmar23" />. It is the simple sum of the gross notional amounts of the instruments bearing residual risks times a risk weight, 1.0 percent for an exotic underlying (<Ref>MAR23.3</Ref>) and 0.1 percent for other residual risks (<Ref>MAR23.4</Ref>), so a long and a short of the same underlying, each of 150, add up to 300 and are never netted, and a negative notional is refused because a net notional is not a gross one (<Ref>MAR23.8</Ref>). The exclusions of <Ref>MAR23.7</Ref> are the only classification the engine encodes: a back-to-back transaction is excluded, and an instrument that is listed or eligible for central clearing is excluded from the other residual risks and included when its underlying is exotic. Whether an underlying is exotic and whether a pay-off bears gap, correlation or behavioural risk (<Ref>MAR23.5</Ref> and <Ref>MAR23.6</Ref>) is the bank&apos;s judgement and enters as a flag. The default risk of securitisations and of the correlation trading portfolio (<Ref>MAR22.27</Ref> to <Ref>MAR22.45</Ref>) is outside these calculators, and none of them states a compliance claim.</>}
+        es={<>El recargo por riesgo residual, RRAO, se calcula además de los demás componentes del enfoque estandarizado (<Ref>MAR23.1</Ref>) <Cite id="regmar23" />. Es la suma simple de los montos nocionales brutos de los instrumentos con riesgos residuales por un ponderador, 1,0 por ciento para un subyacente exótico (<Ref>MAR23.3</Ref>) y 0,1 por ciento para otros riesgos residuales (<Ref>MAR23.4</Ref>), de modo que una larga y una corta del mismo subyacente, cada una de 150, suman 300 y nunca se netean, y un nocional negativo se rechaza porque un nocional neto no es uno bruto (<Ref>MAR23.8</Ref>). Las exclusiones de <Ref>MAR23.7</Ref> son la única clasificación que codifica el motor: una operación espejo se excluye, y un instrumento listado o elegible para compensación central se excluye de los otros riesgos residuales y se incluye cuando su subyacente es exótico. Si un subyacente es exótico y si un pago tiene riesgo de brecha, de correlación o de comportamiento (<Ref>MAR23.5</Ref> y <Ref>MAR23.6</Ref>) es un juicio del banco y entra como una marca. El riesgo de incumplimiento de las titulizaciones y de la cartera de negociación de correlación (<Ref>MAR22.27</Ref> a <Ref>MAR22.45</Ref>) queda fuera de estas calculadoras, y ninguna afirma cumplimiento.</>}
+      />
+      <Equation
+        tex={String.raw`\mathrm{RRAO} = 1.0\,\%\sum_{i\,\in\,\mathrm{exotic}} N_i^{\mathrm{gross}} \;+\; 0.1\,\%\sum_{i\,\in\,\mathrm{other}} N_i^{\mathrm{gross}}, \qquad N_i^{\mathrm{gross}} \ge 0`}
+        caption={<T en={<>The residual risk add-on (<Ref>MAR23.8</Ref>): N<sup>gross</sup><sub>i</sub> the gross notional of instrument i, the first sum over the instruments with an exotic underlying and the second over those bearing other residual risks, with no offsetting of a long against a short. A gross notional of 200 with an exotic underlying and one of 1,000 with other residual risks give 2.0 + 1.0 = 3.0.</>} es={<>El recargo por riesgo residual (<Ref>MAR23.8</Ref>): N<sup>bruto</sup><sub>i</sub> el nocional bruto del instrumento i, la primera suma sobre los instrumentos con subyacente exótico y la segunda sobre los que tienen otros riesgos residuales, sin compensar una larga contra una corta. Un nocional bruto de 200 con subyacente exótico y uno de 1.000 con otros riesgos residuales dan 2,0 + 1,0 = 3,0.</>} />}
+      />
+      <Figure caption={<T en="The three requirements as three short chains from the inputs to the requirement. SA-CVA: the weighted sensitivities, the bucket charge, the class charge and the risk-weighted assets. The default risk charge: the gross jump to default, the net positions per obligor, the hedge benefit ratio and the sum of the buckets. The residual risk add-on: the gross notionals, the exclusions of MAR23.7, the two weights and their sum. A schematic with no values." es="Los tres requerimientos como tres cadenas cortas desde las entradas hasta el requerimiento. SA-CVA: las sensibilidades ponderadas, el cargo del tramo, el cargo de la clase y los activos ponderados por riesgo. El cargo por riesgo de incumplimiento: la pérdida bruta por incumplimiento, las posiciones netas por emisor, la razón de beneficio de cobertura y la suma de los tramos. El recargo por riesgo residual: los nocionales brutos, las exclusiones de MAR23.7, los dos ponderadores y su suma. Un esquema sin valores." />}>
+        <CvaFigure />
+      </Figure>
+      <FixtureNote doc={doc} />
+      <SaCvaCard doc={doc} reason={reason} />
+      <ParameterCard doc={doc} reason={reason} id="mar50-56-table-3" />
+      <ParameterCard doc={doc} reason={reason} id="mar50-56-table-4" />
+      <DrcCard doc={doc} reason={reason} />
+      <ParameterCard doc={doc} reason={reason} id="mar22-12-lgd" />
+      <ParameterCard doc={doc} reason={reason} id="mar22-15-maturity-weight" />
+      <ParameterCard doc={doc} reason={reason} id="mar22-19-seniority" />
+      <ParameterCard doc={doc} reason={reason} id="mar22-24-table-2" />
+      <RraoCard doc={doc} reason={reason} />
+      <ParameterCard doc={doc} reason={reason} id="mar23-8-risk-weights" />
+      <CvaCasesCard doc={doc} reason={reason} />
+    </>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
 // the section
 
 export function RegulationBody({ doc, reason }: DocProps) {
@@ -1433,7 +1972,7 @@ export function RegulationBody({ doc, reason }: DocProps) {
       area="method"
       kind="classical"
       title={{ en: 'The regulation map: Basel calculators and their parameters', es: 'El mapa regulatorio: calculadoras de Basilea y sus parámetros' }}
-      refs={['regcre20', 'regrbc20', 'regrbc90', 'regmar21', 'regmar33', 'regcre52', 'regcre99', 'regmar50']}
+      refs={['regcre20', 'regrbc20', 'regrbc90', 'regmar21', 'regmar33', 'regcre52', 'regcre99', 'regmar50', 'regmar22', 'regmar23']}
     >
       <SubTabs
         ariaLabel={t('Parts of the topic', 'Partes del tema')}
@@ -1443,12 +1982,13 @@ export function RegulationBody({ doc, reason }: DocProps) {
           { id: 'sbm', label: t('FRTB sensitivities (MAR21)', 'Sensibilidades FRTB (MAR21)'), content: <SbmPart {...props} /> },
           { id: 'cascade', label: t('Liquidity horizons (MAR33)', 'Horizontes de liquidez (MAR33)'), content: <CascadePart {...props} /> },
           { id: 'ccr', label: t('SA-CCR and BA-CVA', 'SA-CCR y BA-CVA'), content: <CcrPart {...props} /> },
+          { id: 'cva', label: t('SA-CVA, DRC and RRAO', 'SA-CVA, DRC y RRAO'), content: <CvaPart {...props} /> },
         ]}
       />
       <Callout variant="honest" title={t('What is exact, what is a choice and what these calculators are not', 'Qué es exacto, qué es una decisión y qué no son estas calculadoras')}>
         <T
-          en={<>The tables, factors, horizons and formulas on this tab are published values of the Basel Framework in the chapter versions in force since 2023-01-01, transcribed with their paragraph and checked by the browser implementations against the regulatory calculators document within 10⁻⁹ relative: the five CRE99 SA-CCR examples round exactly to their published exposures at default of 569, 381, 5,406, 936 and 1,879, and the <Ref>RBC20.13</Ref> example gives 101.5 and, with the optional cap, 95. They reproduce published formulas and nothing more. They do not claim regulatory approval, compliance or equivalence to any bank&apos;s approved model, and a result of a calculator is not a bank&apos;s capital requirement. Three choices are named: the output-floor factor is the BCBS schedule and not any jurisdiction&apos;s; the weights of the GIRR delta may be divided by the square root of 2 for a specified currency at the bank&apos;s discretion, and the curvature shock stays undivided; and the correlation of the GIRR matrix is the published table, whose footnote formula is reconstructed and agrees with all 100 entries. Several items stay unverified: the text of the FAQ of 2026-03-23 on flooring credit spread curvature factors, any numerical BA-CVA example, the row of commodity volatility of the liquidity horizons, and the entry into force of the 2026 European relief for the FRTB. The dates on which the European Union, the United Kingdom and the United States apply the framework are not stated here as adopted.</>}
-          es={<>Las tablas, factores, horizontes y fórmulas de esta pestaña son valores publicados del Marco de Basilea en las versiones de los capítulos vigentes desde 2023-01-01, transcritos con su párrafo y verificados por las implementaciones en vivo contra el documento de calculadoras regulatorias dentro de 10⁻⁹ relativo: los cinco ejemplos de SA-CCR de CRE99 se redondean exactamente a sus exposiciones en incumplimiento publicadas de 569, 381, 5.406, 936 y 1.879, y el ejemplo de <Ref>RBC20.13</Ref> da 101,5 y, con el tope opcional, 95. Reproducen fórmulas publicadas y nada más. No afirman aprobación regulatoria, cumplimiento ni equivalencia con el modelo aprobado de ningún banco, y el resultado de una calculadora no es el requerimiento de capital de un banco. Se nombran tres decisiones: el factor del piso de salida es el calendario del BCBS y no el de ninguna jurisdicción; los ponderadores de delta de GIRR pueden dividirse por la raíz de 2 para una moneda especificada a discreción del banco, y el choque de curvatura se deja sin dividir; y la correlación de la matriz de GIRR es la tabla publicada, cuya fórmula de nota al pie se reconstruye y coincide con las 100 entradas. Varios puntos quedan sin verificar: el texto de las preguntas frecuentes del 2026-03-23 sobre acotar en cero los factores de curvatura de diferencial de crédito, cualquier ejemplo numérico de BA-CVA, la fila de volatilidad de materias primas de los horizontes de liquidez y la entrada en vigor del alivio europeo de 2026 para el FRTB. Las fechas en que la Unión Europea, el Reino Unido y Estados Unidos aplican el marco no se dan aquí como adoptadas.</>}
+          en={<>The tables, factors, horizons and formulas on this tab are published values of the Basel Framework in the chapter versions in force since 2023-01-01, transcribed with their paragraph and checked by the browser implementations against the regulatory calculators document within 10⁻⁹ relative: the five CRE99 SA-CCR examples round exactly to their published exposures at default of 569, 381, 5,406, 936 and 1,879, and the <Ref>RBC20.13</Ref> example gives 101.5 and, with the optional cap, 95. They reproduce published formulas and nothing more. They do not claim regulatory approval, compliance or equivalence to any bank&apos;s approved model, and a result of a calculator is not a bank&apos;s capital requirement. Three choices are named: the output-floor factor is the BCBS schedule and not any jurisdiction&apos;s; the weights of the GIRR delta may be divided by the square root of 2 for a specified currency at the bank&apos;s discretion, and the curvature shock stays undivided; and the correlation of the GIRR matrix is the published table, whose footnote formula is reconstructed and agrees with all 100 entries. Several items stay unverified: the text of the FAQ of 2026-03-23 on flooring credit spread curvature factors, any numerical BA-CVA example, the row of commodity volatility of the liquidity horizons, and the entry into force of the 2026 European relief for the FRTB. The SA-CVA, DRC and RRAO calculators take the CVA sensitivities, the look-through of indices, the seniority and credit quality of each exposure and the instrument-level judgements of MAR23 as the reader&apos;s inputs, compute no securitisation or correlation trading requirement, and carry one published example, the Basel FAQ under MAR22.15; their other cases are derived by the product and labelled so. The dates on which the European Union, the United Kingdom and the United States apply the framework are not stated here as adopted.</>}
+          es={<>Las tablas, factores, horizontes y fórmulas de esta pestaña son valores publicados del Marco de Basilea en las versiones de los capítulos vigentes desde 2023-01-01, transcritos con su párrafo y verificados por las implementaciones en vivo contra el documento de calculadoras regulatorias dentro de 10⁻⁹ relativo: los cinco ejemplos de SA-CCR de CRE99 se redondean exactamente a sus exposiciones en incumplimiento publicadas de 569, 381, 5.406, 936 y 1.879, y el ejemplo de <Ref>RBC20.13</Ref> da 101,5 y, con el tope opcional, 95. Reproducen fórmulas publicadas y nada más. No afirman aprobación regulatoria, cumplimiento ni equivalencia con el modelo aprobado de ningún banco, y el resultado de una calculadora no es el requerimiento de capital de un banco. Se nombran tres decisiones: el factor del piso de salida es el calendario del BCBS y no el de ninguna jurisdicción; los ponderadores de delta de GIRR pueden dividirse por la raíz de 2 para una moneda especificada a discreción del banco, y el choque de curvatura se deja sin dividir; y la correlación de la matriz de GIRR es la tabla publicada, cuya fórmula de nota al pie se reconstruye y coincide con las 100 entradas. Varios puntos quedan sin verificar: el texto de las preguntas frecuentes del 2026-03-23 sobre acotar en cero los factores de curvatura de diferencial de crédito, cualquier ejemplo numérico de BA-CVA, la fila de volatilidad de materias primas de los horizontes de liquidez y la entrada en vigor del alivio europeo de 2026 para el FRTB. Las calculadoras de SA-CVA, DRC y RRAO toman como entradas del lector las sensibilidades del CVA, la transparencia de los índices, la prelación y la calidad crediticia de cada exposición y los juicios por instrumento de MAR23, no calculan ningún requerimiento de titulizaciones ni de cartera de negociación de correlación, y traen un ejemplo publicado, la pregunta frecuente de Basilea bajo MAR22.15; sus otros casos los deriva el producto y lo dicen. Las fechas en que la Unión Europea, el Reino Unido y Estados Unidos aplican el marco no se dan aquí como adoptadas.</>}
         />
       </Callout>
     </DocSection>

@@ -17,25 +17,43 @@ import {
   SCENARIOS,
   adjustForCurrencyMismatch,
   bucketCharge,
+  bucketDrc,
   cascadeTerms,
+  classifyInstrument,
   creditEquivalentRwa,
+  drcGrossJtd,
+  drcMaturity,
+  drcNonSecuritisation,
+  drcRanks,
   crossBucketCharge,
   entryById,
   findCell,
   floorBreakdown,
   flooredRwa,
   gridRows,
+  hedgeBenefitRatio,
   liquidityCascadeEs,
   ltvRow,
   ltvSteps,
   matrixOf,
+  netJtd,
   numberOf,
   parameterTable,
   phaseInRow,
+  rrao,
+  rraoWeights,
+  saCvaBucketK,
+  saCvaBucketS,
+  saCvaClassK,
+  saCvaIrCorrelation,
+  saCvaIrDelta,
+  saCvaIrWeights,
   sbmAggregate,
   scenarioRho,
   subsetMembership,
+  tableMap,
   vectorOf,
+  weightedSensitivity,
   type RegulatoryDoc,
 } from './regulatory';
 import { REGISTERED_SECTIONS } from '../pages/methodologyRegistry';
@@ -43,12 +61,17 @@ import {
   CascadeCard,
   CascadePart,
   CcrPart,
+  CvaCasesCard,
+  CvaPart,
   Cre20Card,
   CreditPart,
+  DrcCard,
   FloorCard,
   FloorPart,
   ParameterCard,
   RegulationBody,
+  RraoCard,
+  SaCvaCard,
   SbmCard,
   SbmPart,
   WorkedExamplesCard,
@@ -571,19 +594,387 @@ describe('the parameter tables and the worked examples', () => {
   });
 });
 
+// ---------------------------------------------------------------------------------------------------------------------
+// SA-CVA (MAR50.27 to MAR50.77), DRC (MAR22) and RRAO (MAR23): the ports held to the document at 1e-9 relative
+
+const entryInputs = (id: string, doc: RegulatoryDoc) => entryById(doc, id)!.inputs;
+const str = (id: string, name: string, doc: RegulatoryDoc): string => entryById(doc, id)!.inputs.find((v) => v.name === name)!.value as string;
+
+describe('the SA-CVA ports equal MAR50.51 to MAR50.53', () => {
+  for (const [name, doc] of documents) {
+    it(`gives K_b, S_b and K of one factor, and the weighted sensitivities, from ${name}`, () => {
+      const id = 'sa-cva-single-factor';
+      const kb = saCvaBucketK(vectorOf(entryInputs(id, doc), 'ws_cva'), vectorOf(entryInputs(id, doc), 'ws_hdg'), null, inp(id, 'r', doc));
+      close(kb, out(id, 'k_b', doc));
+      close(saCvaBucketS(vectorOf(entryInputs(id, doc), 'ws_cva'), kb), out(id, 's_b', doc));
+      close(saCvaClassK([kb], [out(id, 's_b', doc)], 0.5, inp(id, 'm_cva', doc)), out(id, 'k', doc));
+      const w = weightedSensitivity(0.0111, 2e6, 5e5);
+      close(w.cva, 0.0111 * 2e6);
+      close(w.hdg, 0.0111 * 5e5);
+      close(w.ws, 0.0111 * 1.5e6);
+    });
+    it(`keeps the hedging disallowance inside the root: a perfect hedge leaves K_b = sqrt(R) |WS hedge|, from ${name}`, () => {
+      const id = 'sa-cva-perfect-hedge';
+      const cva = vectorOf(entryInputs(id, doc), 'ws_cva');
+      const hdg = vectorOf(entryInputs(id, doc), 'ws_hdg');
+      const kb = saCvaBucketK(cva, hdg, null, inp(id, 'r', doc));
+      close(kb, out(id, 'k_b', doc));
+      expect(kb).toBeGreaterThan(0);
+      close(saCvaBucketS(vectorOf(entryById(doc, id)!.outputs, 'ws'), kb), out(id, 's_b', doc));
+    });
+    it(`takes the correlation of the document and falls with the hedge, from ${name}`, () => {
+      const id = 'sa-cva-correlated-factors';
+      const ins = entryInputs(id, doc);
+      const rho = vectorOf(ins, 'rho');
+      const zero = vectorOf(ins, 'ws_cva').map(() => 0);
+      close(saCvaBucketK(vectorOf(ins, 'ws_cva'), zero, rho, inp(id, 'r', doc)), out(id, 'k_b_unhedged', doc));
+      const hedged = saCvaBucketK(vectorOf(ins, 'ws_cva'), vectorOf(ins, 'ws_hdg'), rho, inp(id, 'r', doc));
+      close(hedged, out(id, 'k_b_hedged', doc));
+      expect(hedged).toBeLessThan(out(id, 'k_b_unhedged', doc));
+    });
+    it(`aggregates across buckets with gamma and m_CVA, from ${name}`, () => {
+      const id = 'sa-cva-cross-bucket';
+      close(saCvaClassK(vectorOf(entryInputs(id, doc), 'k_b'), vectorOf(entryInputs(id, doc), 's_b'), inp(id, 'gamma', doc), inp(id, 'm_cva', doc)), out(id, 'k', doc));
+    });
+    it(`caps S_b at K_b and floors it at -K_b, always, from ${name}`, () => {
+      const id = 'sa-cva-cap-and-floor';
+      const ins = entryInputs(id, doc);
+      const rho = vectorOf(ins, 'rho');
+      const r = inp(id, 'r', doc);
+      const ws = (c: string, hd: string) => vectorOf(ins, c).map((x, i) => x - vectorOf(ins, hd)[i]);
+      const k1 = saCvaBucketK(vectorOf(ins, 'ws_cva_1'), vectorOf(ins, 'ws_hdg_1'), rho, r);
+      const k2 = saCvaBucketK(vectorOf(ins, 'ws_cva_2'), vectorOf(ins, 'ws_hdg_2'), rho, r);
+      const s1 = saCvaBucketS(ws('ws_cva_1', 'ws_hdg_1'), k1);
+      const s2 = saCvaBucketS(ws('ws_cva_2', 'ws_hdg_2'), k2);
+      close(k1, out(id, 'k_b_1', doc));
+      close(k2, out(id, 'k_b_2', doc));
+      close(s1, out(id, 's_b_1', doc));
+      close(s2, out(id, 's_b_2', doc));
+      expect(s1).toBe(k1);
+      expect(s2).toBe(-k2);
+      close(saCvaClassK([k1, k2], [s1, s2], inp(id, 'gamma', doc), inp(id, 'm_cva', doc)), out(id, 'k', doc));
+    });
+    it(`computes the interest rate delta from Tables 3 and 4 of the document, from ${name}`, () => {
+      const id = 'sa-cva-from-sensitivities';
+      const ins = entryInputs(id, doc);
+      const nets = [str(id, 'factor_1', doc), str(id, 'factor_2', doc)].map((factor, i) => ({ factor, sCva: vectorOf(ins, 's_cva')[i], sHdg: vectorOf(ins, 's_hdg')[i] }));
+      const res = saCvaIrDelta(doc, nets, inp(id, 'r', doc), inp(id, 'rwa_factor', doc));
+      close(res.kb, out(id, 'k_b', doc));
+      close(res.sb, out(id, 's_b', doc));
+      close(res.kDelta, out(id, 'k_delta', doc));
+      close(res.capital, out(id, 'capital', doc));
+      close(res.rwa, out(id, 'rwa', doc));
+      res.wsCva.forEach((x, i) => close(x, vectorOf(entryById(doc, id)!.outputs, 'ws_cva')[i]));
+      // the inputs the entry prints are the table's own values
+      const w = saCvaIrWeights(doc);
+      vectorOf(ins, 'rw').forEach((x, i) => close(x, w[nets[i].factor]));
+      const c = saCvaIrCorrelation(doc);
+      expect(c.factors).toEqual(['1y', '2y', '5y', '10y', '30y', 'inflation']);
+      close(c.matrix[0 * 6 + 1], vectorOf(ins, 'rho')[1]);
+      close(c.matrix[1 * 6 + 0], vectorOf(ins, 'rho')[2]);
+    });
+  }
+  it('merges two sensitivities of the same factor before it weights them', () => {
+    const one = saCvaIrDelta(fixture, [{ factor: '5y', sCva: 3e6, sHdg: 0 }], 0.01, 12.5);
+    const two = saCvaIrDelta(fixture, [{ factor: '5y', sCva: 1e6, sHdg: 0 }, { factor: '5y', sCva: 2e6, sHdg: 0 }], 0.01, 12.5);
+    close(two.capital, one.capital);
+  });
+  it('refuses a negative disallowance, a missing correlation, a negative K_b, a short hedge vector and an unknown factor, naming them', () => {
+    expect(() => saCvaBucketK([1], [0], null, -0.01)).toThrow(/r must be at least 0/);
+    expect(() => saCvaBucketK([1, 2], [0, 0], null, 0.01)).toThrow(/rho is required for a bucket of 2 risk factors/);
+    expect(() => saCvaBucketK([1, 2], [0], [1, 0, 0, 1], 0.01)).toThrow(/ws_hdg must have the same length/);
+    expect(() => saCvaBucketS([1], -1)).toThrow(/k_b must be at least 0/);
+    expect(() => saCvaClassK([1, 2], [1], 0.5, 1)).toThrow(/s_b must have the same length/);
+    expect(() => saCvaClassK([1], [1], 0.5, Number.NaN)).toThrow(/m_cva must be finite/);
+    expect(() => weightedSensitivity(-0.1, 1, 0)).toThrow(/rw must be at least 0/);
+    expect(() => saCvaIrDelta(fixture, [{ factor: '3y', sCva: 1, sHdg: 0 }], 0.01, 12.5)).toThrow(/3y/);
+    expect(saCvaBucketK([], [], null, 0.01)).toBe(0);
+  });
+  it('adversarial: a changed Table 3 weight or Table 4 correlation changes the capital, so no value is typed in the port', () => {
+    const base = saCvaIrDelta(fixture, [{ factor: '1y', sCva: 2e6, sHdg: 0 }, { factor: '2y', sCva: 1e6, sHdg: 0 }], 0.01, 12.5);
+    const w = clone(fixture);
+    parameterTable(w, 'mar50-56-table-3')!.rows.find((r) => r.key === '1y')!.value = 0.02;
+    expect(saCvaIrDelta(w, [{ factor: '1y', sCva: 2e6, sHdg: 0 }, { factor: '2y', sCva: 1e6, sHdg: 0 }], 0.01, 12.5).capital).not.toBeCloseTo(base.capital, 3);
+    const c = clone(fixture);
+    parameterTable(c, 'mar50-56-table-4')!.rows.find((r) => r.key === '1y|2y')!.value = 0.2;
+    expect(saCvaIrDelta(c, [{ factor: '1y', sCva: 2e6, sHdg: 0 }, { factor: '2y', sCva: 1e6, sHdg: 0 }], 0.01, 12.5).capital).toBeLessThan(base.capital);
+    const gone = clone(fixture);
+    gone.parameter_tables = gone.parameter_tables.filter((t) => t.id !== 'mar50-56-table-3');
+    expect(() => saCvaIrWeights(gone)).toThrow(/mar50-56-table-3/);
+  });
+});
+
+describe('no regulatory parameter is typed in the new ports', () => {
+  it('adversarial: every parameter the three ports use is read from the document, so an emptied table refuses and never falls back to a typed value', () => {
+    const empty = clone(fixture);
+    for (const t of empty.parameter_tables) if (['mar50-56-table-3', 'mar50-56-table-4', 'mar22-12-lgd', 'mar22-15-maturity-weight', 'mar22-19-seniority', 'mar22-24-table-2', 'mar23-8-risk-weights'].includes(t.id)) t.rows = [];
+    expect(() => saCvaIrWeights(empty)).toThrow(/no parameter/);
+    expect(() => saCvaIrCorrelation(empty)).toThrow();
+    expect(() => drcMaturity(empty)).toThrow(/no parameter/);
+    expect(() => drcRanks(empty)).toThrow(/no parameter/);
+    expect(() => tableMap(empty, 'mar22-24-table-2', 'risk_weight')).toThrow(/no parameter/);
+    expect(() => rraoWeights(empty)).toThrow(/no parameter/);
+  });
+});
+
+describe('the DRC ports equal MAR22.11 to MAR22.26', () => {
+  for (const [name, doc] of documents) {
+    const lgd = (key: string) => tableMap(doc, 'mar22-12-lgd', 'lgd')[key];
+    const horizon = drcMaturity(doc);
+    it(`reproduces the Basel FAQ example of MAR22.15: the two JTDs and the net of 0, from ${name}`, () => {
+      const id = 'drc-basel-faq-mar22-15';
+      const future = drcGrossJtd('short', inp(id, 'notional_future', doc), inp(id, 'pnl', doc), lgd('equity_or_non_senior'), inp(id, 'maturity_future_years', doc), horizon);
+      const equity = drcGrossJtd('long', inp(id, 'notional_equity', doc), inp(id, 'pnl', doc), lgd('equity_or_non_senior'), inp(id, 'maturity_equity_years', doc), horizon);
+      close(future, out(id, 'jtd_future', doc));
+      close(equity, out(id, 'jtd_equity', doc));
+      const rank = drcRanks(doc)[str(id, 'seniority', doc)];
+      const [net] = netJtd([
+        { obligor: 'X', bucket: str(id, 'bucket', doc), rating: str(id, 'rating', doc), rank, jtd: future },
+        { obligor: 'X', bucket: str(id, 'bucket', doc), rating: str(id, 'rating', doc), rank, jtd: equity },
+      ]);
+      expect(Math.abs(net.netLong)).toBe(0);
+      expect(Math.abs(net.netShort)).toBe(0);
+      close(net.netLong + net.netShort, out(id, 'net_jtd', doc));
+    });
+    it(`weights by the maturity (floor at 3 months, cap at 1 year) and offsets only a short of the same or lower seniority, from ${name}`, () => {
+      const id = 'drc-seniority-and-maturity';
+      const n = inp(id, 'notional_senior', doc);
+      const p = inp(id, 'pnl', doc);
+      const one = drcGrossJtd('long', n, p, lgd('senior'), inp(id, 'maturity_one_year', doc), horizon);
+      const half = drcGrossJtd('long', n, p, lgd('senior'), inp(id, 'maturity_half_year', doc), horizon);
+      close(one, out(id, 'jtd_senior_one_year', doc));
+      close(half, out(id, 'jtd_senior_half_year', doc));
+      const ranks = drcRanks(doc);
+      const b = str(id, 'bucket', doc);
+      const rt = str(id, 'rating', doc);
+      const year = inp(id, 'maturity_one_year', doc);
+      const a = netJtd([
+        { obligor: 'O', bucket: b, rating: rt, rank: ranks.senior_debt, jtd: one },
+        { obligor: 'O', bucket: b, rating: rt, rank: ranks.equity, jtd: drcGrossJtd('short', -n, p, lgd('equity_or_non_senior'), year, horizon) },
+      ])[0];
+      close(a.netLong + 0, out(id, 'net_long_equity_short', doc));
+      close(a.netShort, out(id, 'net_short_equity_short', doc));
+      const r = netJtd([
+        { obligor: 'O', bucket: b, rating: rt, rank: ranks.equity, jtd: drcGrossJtd('long', n, p, lgd('equity_or_non_senior'), year, horizon) },
+        { obligor: 'O', bucket: b, rating: rt, rank: ranks.senior_debt, jtd: drcGrossJtd('short', -n, p, lgd('senior'), year, horizon) },
+      ])[0];
+      close(r.netLong, out(id, 'net_long_senior_short', doc));
+      close(r.netShort, out(id, 'net_short_senior_short', doc));
+    });
+    it(`gives the hedge benefit ratio and the bucket charge, floored at zero, from ${name}`, () => {
+      const rw = tableMap(doc, 'mar22-24-table-2', 'risk_weight');
+      for (const [id, l, s, lr, sr] of [['drc-bucket-hedge-benefit', 'net_long_bbb', 'net_short_bb', 'BBB', 'BB'], ['drc-floor-at-zero', 'net_long_aaa', 'net_short_ccc', 'AAA', 'CCC']] as const) {
+        const long = inp(id, l, doc);
+        const short = inp(id, s, doc);
+        close(hedgeBenefitRatio(long, Math.abs(short)), out(id, 'hedge_benefit_ratio', doc));
+        close(bucketDrc({ [lr]: long }, { [sr]: short }, rw), out(id, 'drc_bucket', doc));
+      }
+      expect(bucketDrc({ AAA: 10 }, { CCC: -100 }, rw)).toBe(0);
+    });
+    it(`sums three buckets plainly, from ${name}`, () => {
+      const id = 'drc-three-buckets-plain-sum';
+      const rw = tableMap(doc, 'mar22-24-table-2', 'risk_weight');
+      const pos: [Record<string, number>, Record<string, number>] = [{ BBB: inp(id, 'net_long_bbb', doc) }, { BB: inp(id, 'net_short_bb', doc) }];
+      const res = drcNonSecuritisation({ corporates: pos, sovereigns: pos, local_governments: pos }, rw);
+      close(res.charges.corporates, out(id, 'drc_corporates', doc));
+      close(res.charge, out(id, 'drc', doc));
+    });
+    it(`reads the table of the document: LGD, ranks, maturity and Table 2 equal the transcription, from ${name}`, () => {
+      expect(lgd('senior')).toBe(0.75);
+      expect(drcRanks(doc).covered_bond).toBeGreaterThan(drcRanks(doc).senior_debt);
+      expect(horizon).toEqual({ horizon: 1, floor: 0.25 });
+      expect(tableMap(doc, 'mar22-24-table-2', 'risk_weight').defaulted).toBe(1);
+    });
+  }
+  it('defines the hedge benefit ratio as 0 when both sums are 0, and gives a bucket with no position a charge of 0', () => {
+    expect(hedgeBenefitRatio(0, 0)).toBe(0);
+    expect(bucketDrc({}, {}, {})).toBe(0);
+  });
+  it('refuses a short with a positive notional, a long with a negative one, an unwound or unlinked LGD only as stated, and a wrong sign in a bucket', () => {
+    const horizon = drcMaturity(fixture);
+    expect(() => drcGrossJtd('long', -1, 0, 1, 1, horizon)).toThrow(/notional must be at least 0 for a long exposure/);
+    expect(() => drcGrossJtd('short', 1, 0, 1, 1, horizon)).toThrow(/notional must be at most 0 for a short exposure/);
+    expect(() => drcGrossJtd('long', 1, 0, 1.5, 1, horizon)).toThrow(/lgd must lie in \[0, 1\]/);
+    expect(drcGrossJtd('long', 100, 0, 0.75, 1, horizon, { unwindAllowed: true })).toBe(0);
+    close(drcGrossJtd('long', 100, 0, 0.75, 1, horizon, { recoveryLinked: false }), 100);
+    expect(() => bucketDrc({ BBB: -1 }, {}, { BBB: 0.06 })).toThrow(/long_by_rating must be at least 0/);
+    expect(() => bucketDrc({}, { BBB: 1 }, { BBB: 0.06 })).toThrow(/short_by_rating must be at most 0/);
+    expect(() => bucketDrc({ XX: 1 }, {}, { BBB: 0.06 })).toThrow(/XX/);
+    expect(() => netJtd([{ obligor: 'O', bucket: 'corporates', rating: 'BBB', rank: 0, jtd: 1 }, { obligor: 'O', bucket: 'sovereigns', rating: 'BBB', rank: 0, jtd: 1 }])).toThrow(/one obligor has one bucket/);
+  });
+  it('adversarial: a changed Table 2 weight or LGD changes the charge, so no value is typed in the port', () => {
+    const doc = clone(fixture);
+    parameterTable(doc, 'mar22-24-table-2')!.rows.find((r) => r.key === 'BBB')!.value = 0.1;
+    const base = bucketDrc({ BBB: 100 }, { BB: -50 }, tableMap(fixture, 'mar22-24-table-2', 'risk_weight'));
+    expect(bucketDrc({ BBB: 100 }, { BB: -50 }, tableMap(doc, 'mar22-24-table-2', 'risk_weight'))).toBeGreaterThan(base);
+    parameterTable(doc, 'mar22-15-maturity-weight')!.rows.find((r) => r.key === 'floor_years')!.value = 0.5;
+    expect(drcMaturity(doc).floor).toBe(0.5);
+  });
+});
+
+describe('the RRAO ports equal MAR23.8 and MAR23.7', () => {
+  for (const [name, doc] of documents) {
+    it(`sums gross notionals plainly with the two weights of the document, from ${name}`, () => {
+      const id = 'rrao-simple-sum';
+      const w = rraoWeights(doc);
+      const res = rrao(vectorOf(entryInputs(id, doc), 'exotic_gross_notionals'), vectorOf(entryInputs(id, doc), 'other_gross_notionals'), w);
+      close(res.exoticCharge, out(id, 'exotic_charge', doc));
+      close(res.otherCharge, out(id, 'other_charge', doc));
+      close(res.charge, out(id, 'charge', doc));
+      close(w.exotic, inp(id, 'rw_exotic', doc));
+      close(w.other, inp(id, 'rw_other', doc));
+    });
+    it(`classifies by the exclusions of MAR23.7 and refuses a negative notional in the engine's words, from ${name}`, () => {
+      const id = 'rrao-exclusions';
+      for (const [key, cat] of [['flags_back_to_back', 'category_back_to_back'], ['flags_listed_other', 'category_listed_other'], ['flags_listed_exotic', 'category_listed_exotic'], ['flags_other', 'category_other']] as const) {
+        const [exotic, other, backToBack, listedOrCleared] = vectorOf(entryInputs(id, doc), key).map((x) => x === 1);
+        const want = entryById(doc, id)!.outputs.find((o) => o.name === cat)!.value;
+        expect(classifyInstrument({ exoticUnderlying: exotic, otherResidualRisk: other, backToBack, listedOrCleared }), cat).toBe(want);
+      }
+      const nid = 'rrao-no-offsetting';
+      const w = rraoWeights(doc);
+      const res = rrao(vectorOf(entryInputs(nid, doc), 'exotic_gross_notionals'), [], w);
+      close(res.exoticNotional, out(nid, 'exotic_notional', doc));
+      close(res.charge, out(nid, 'charge', doc));
+      const refusal = entryById(doc, nid)!.outputs.find((o) => o.name === 'refusal_negative_notional')!.value;
+      expect(() => rrao([inp(nid, 'negative_notional', doc)], [], w)).toThrow(String(refusal));
+    });
+  }
+  it('lets an exotic underlying override the other flag, and excludes a back-to-back whatever else it is', () => {
+    expect(classifyInstrument({ exoticUnderlying: true, otherResidualRisk: true, backToBack: false, listedOrCleared: false })).toBe('exotic');
+    expect(classifyInstrument({ exoticUnderlying: true, otherResidualRisk: true, backToBack: true, listedOrCleared: false })).toBe('excluded');
+    expect(classifyInstrument({ exoticUnderlying: false, otherResidualRisk: false, backToBack: false, listedOrCleared: false })).toBe('excluded');
+  });
+  it('adversarial: a changed weight changes the charge, and a long against a short never offsets', () => {
+    const doc = clone(fixture);
+    parameterTable(doc, 'mar23-8-risk-weights')!.rows.find((r) => r.key === 'exotic-underlying')!.value = 0.02;
+    expect(rrao([100], [], rraoWeights(doc)).charge).toBeCloseTo(2, 12);
+    expect(rrao([150, 150], [], rraoWeights(fixture)).exoticNotional).toBe(300);
+  });
+});
+
+describe('the SA-CVA, DRC and RRAO views', () => {
+  const tag = (m: string, name: string) => m.match(new RegExp(`<[^>]*${name}[^>]*>`))![0];
+  for (const [name, doc] of documents) {
+    it(`opens the SA-CVA card on the document's EUR book and shows its capital with the paragraph, from ${name}`, () => {
+      const m = markup(h(SaCvaCard, { doc }));
+      const r = tag(m, 'data-result="sa-cva"');
+      close(Number(attr(r, 'data-capital')), out('sa-cva-from-sensitivities', 'capital', doc));
+      close(Number(attr(r, 'data-rwa')), out('sa-cva-from-sensitivities', 'rwa', doc));
+      expect(attr(r, 'data-example')).toBe('sa-cva-from-sensitivities');
+      expect(attr(r, 'data-paragraph')).toBe('MAR50.53');
+      expect(attr(r, 'data-in-force')).toBe('2023-01-01');
+      expect([...m.matchAll(/<tr[^>]*data-factor="([^"]+)"/g)].map((x) => x[1])).toEqual(['1y', '2y']);
+    });
+    it(`prints the hedged charge below the unhedged one, and the disallowance a perfect hedge leaves, from ${name}`, () => {
+      const m = markup(h(SaCvaCard, { doc, initial: { hedge: 1 } }));
+      const r = tag(m, 'data-result="sa-cva"');
+      expect(Number(attr(r, 'data-kb'))).toBeLessThan(Number(attr(r, 'data-unhedged-kb')));
+      expect(Number(attr(r, 'data-kb'))).toBeGreaterThan(0);
+      expect(r).not.toContain('data-example');
+    });
+    it(`gives the DRC bucket of the document, ratio 2/3 and requirement 1, and the offsetting rule, from ${name}`, () => {
+      const m = markup(h(DrcCard, { doc }));
+      const b = tag(m, 'data-result="drc-bucket"');
+      close(Number(attr(b, 'data-hbr')), out('drc-bucket-hedge-benefit', 'hedge_benefit_ratio', doc));
+      close(Number(attr(b, 'data-charge')), out('drc-bucket-hedge-benefit', 'drc_bucket', doc));
+      // a short in the equity against a long in the senior bond offsets it; the reverse does not
+      const n = tag(m, 'data-result="drc-net"');
+      expect(attr(n, 'data-offset-allowed')).toBe('true');
+      expect(Number(attr(n, 'data-net-long'))).toBe(0);
+      close(Number(attr(n, 'data-net-short')), -25);
+      const rev = tag(markup(h(DrcCard, { doc, initial: { longClass: 'equity', shortClass: 'senior_debt' } })), 'data-result="drc-net"');
+      expect(attr(rev, 'data-offset-allowed')).toBe('false');
+      close(Number(attr(rev, 'data-net-long')), 75);
+      close(Number(attr(rev, 'data-net-short')), -100);
+    });
+    it(`gives the RRAO of the document and the treatment of an instrument, from ${name}`, () => {
+      const m = markup(h(RraoCard, { doc }));
+      close(Number(attr(tag(m, 'data-result="rrao"'), 'data-charge')), out('rrao-simple-sum', 'charge', doc));
+      expect(attr(tag(m, 'data-result="rrao-category"'), 'data-category')).toBe('other');
+      const back = markup(h(RraoCard, { doc, initial: { flags: [true, true, true, false] } }));
+      expect(attr(tag(back, 'data-result="rrao-category"'), 'data-category')).toBe('excluded');
+    });
+  }
+  it('lists the one published example beside the recomputed values, and says which cases are derived', () => {
+    const m = markup(h(CvaCasesCard, { doc: fixture }));
+    expect(attr(tag(m, 'data-view="cva-cases"'), 'data-official')).toBe('1');
+    expect(attr(tag(m, 'data-view="cva-cases"'), 'data-derived')).toBe('13');
+    const rows = [...m.matchAll(/<tr[^>]*data-case="([^"]+)"[^>]*data-origin="([^"]+)"/g)];
+    expect(rows).toHaveLength(14);
+    expect(rows.filter((x) => x[2] === 'official-example').map((x) => x[1])).toEqual(['drc-basel-faq-mar22-15']);
+    expect(m).toContain('Derived by the product, not published');
+    for (const x of [...m.matchAll(/<tr[^>]*data-published="([^"]+)" data-recomputed="([^"]+)"/g)]) close(Number(x[2]), Number(x[1]));
+    expect([...m.matchAll(/data-published="/g)]).toHaveLength(3);
+  });
+  it('shows the seven new parameter tables, each row with its paragraph and in-force date, and the values of the document', () => {
+    for (const [id, keys] of [['mar50-56-table-3', 6], ['mar50-56-table-4', 15], ['mar22-12-lgd', 3], ['mar22-15-maturity-weight', 2], ['mar22-19-seniority', 4], ['mar22-24-table-2', 9], ['mar23-8-risk-weights', 2]] as const) {
+      const m = markup(h(ParameterCard, { doc: fixture, id }));
+      const found = [...m.matchAll(/<tr[^>]*data-parameter-row="([^"]+)"[^>]*>/g)];
+      expect(found, id).toHaveLength(keys);
+      const t = parameterTable(fixture, id)!;
+      for (const x of found) {
+        expect(attr(x[0], 'data-paragraph')).toBe(t.paragraph);
+        expect(attr(x[0], 'data-in-force')).toBe(t.in_force_date);
+      }
+      for (const r of t.rows) expect(attr(m.match(new RegExp(`<tr[^>]*data-parameter-row="${r.key.replace('|', '\\|')}"[^>]*>`))![0], `data-v-${r.parameter}`), `${id} ${r.key}`).toBe(String(r.value));
+    }
+  });
+  it('names the tables in words and never prints an internal id or an English note in Spanish', () => {
+    for (const id of ['mar50-56-table-4', 'mar22-19-seniority', 'mar22-15-maturity-weight', 'mar22-12-lgd'] as const) {
+      const es = visibleText(markup(h(ParameterCard, { doc: fixture, id }), 'es'));
+      expect(es, id).not.toMatch(/engine|ordering|the horizon|_/);
+      expect(decimalPoints(es), id).toEqual([]);
+    }
+    expect(visibleText(markup(h(ParameterCard, { doc: fixture, id: 'mar50-56-table-4' }), 'es'))).toContain('1 año con 2 años');
+  });
+  it('writes no decimal point in Spanish and no raw id in any of the new views', () => {
+    for (const el of [h(SaCvaCard, { doc: fixture }), h(DrcCard, { doc: fixture }), h(RraoCard, { doc: fixture }), h(CvaCasesCard, { doc: fixture })]) {
+      const es = visibleText(markup(el, 'es'));
+      expect(decimalPoints(es)).toEqual([]);
+      expect(es).not.toMatch(/sa-cva-|drc-|rrao-simple|equity_or|senior_debt/);
+    }
+  });
+  it('says "not available" with its reason when the document or its cases are absent, and loading while it is on its way', () => {
+    type Card = (p: { doc: RegulatoryDoc | null | undefined; reason?: { en: string; es: string } }) => ReactElement;
+    for (const C of [SaCvaCard, DrcCard, RraoCard, CvaCasesCard] as Card[]) {
+      expect(markup(h(C, { doc: null, reason: { en: 'no bake', es: 'sin proceso' } }))).toContain('data-state="unavailable"');
+      expect(markup(h(C, { doc: undefined }))).toContain('data-state="loading"');
+    }
+    const doc = clone(fixture);
+    doc.invariant_cases = doc.invariant_cases.filter((e) => !['sa-cva', 'drc', 'rrao'].includes(e.calculator));
+    doc.official_examples = doc.official_examples.filter((e) => !['sa-cva', 'drc', 'rrao'].includes(e.calculator));
+    for (const C of [SaCvaCard, RraoCard, CvaCasesCard] as Card[]) expect(markup(h(C, { doc })), C.name).toContain('data-state="unavailable"');
+    const noTable = clone(fixture);
+    noTable.parameter_tables = noTable.parameter_tables.filter((t) => t.id !== 'mar22-24-table-2');
+    expect(markup(h(DrcCard, { doc: noTable }))).toContain('data-state="unavailable"');
+  });
+  it('adversarial: a changed document value changes the markup of each calculator', () => {
+    const w = clone(fixture);
+    parameterTable(w, 'mar50-56-table-3')!.rows.find((r) => r.key === '1y')!.value = 0.02;
+    expect(markup(h(SaCvaCard, { doc: w }))).not.toEqual(markup(h(SaCvaCard, { doc: fixture })));
+    const d = clone(fixture);
+    parameterTable(d, 'mar22-24-table-2')!.rows.find((r) => r.key === 'BBB')!.value = 0.1;
+    expect(markup(h(DrcCard, { doc: d }))).not.toEqual(markup(h(DrcCard, { doc: fixture })));
+    const r = clone(fixture);
+    parameterTable(r, 'mar23-8-risk-weights')!.rows.find((x) => x.key === 'exotic-underlying')!.value = 0.02;
+    expect(markup(h(RraoCard, { doc: r }))).not.toEqual(markup(h(RraoCard, { doc: fixture })));
+  });
+});
+
 describe('the Methodology section', () => {
   const words = (p: string) => p.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
   const dense = (m: string) => [...m.matchAll(/<p>(.*?)<\/p>/gs)].map((x) => x[1]).filter((p) => words(p) >= 40);
-  const parts = [['credit', CreditPart], ['floor', FloorPart], ['sbm', SbmPart], ['cascade', CascadePart], ['ccr', CcrPart]] as const;
+  const parts = [['credit', CreditPart], ['floor', FloorPart], ['sbm', SbmPart], ['cascade', CascadePart], ['ccr', CcrPart], ['cva', CvaPart]] as const;
 
-  it('is one method section of the capital group, registered, with five sub-tabs', () => {
+  it('is one method section of the capital group, registered, with six sub-tabs', () => {
     expect(methodologySection.id).toBe('regulation');
     expect(methodologySection.group).toBe('capital');
     expect(REGISTERED_SECTIONS.map((s) => s.id)).toContain('regulation');
     const m = markup(h(RegulationBody, { doc: fixture }));
     expect(m).toContain('data-area="method"');
     expect(m).toContain('data-method-kind="classical"');
-    expect((m.match(/role="tab"/g) ?? []).length).toBe(5);
+    expect((m.match(/role="tab"/g) ?? []).length).toBe(6);
   });
   it('has exactly one honest callout, and opens with dense paragraphs, a captioned equation and a figure, in both languages', () => {
     for (const lang of LANGS) {

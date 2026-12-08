@@ -593,27 +593,27 @@ export function C16ContextView({ sel }: { sel: C16Sel | null }) {
         <p>
           <strong>{pick(m.title, lang)}</strong>. {pick(m.question, lang)}
         </p>
-        <dl className="ct-defs" data-table="c16-bank" data-bank-aggregates={base.bank.aggregates} data-bank-behaviour={base.bank.behaviour} data-bank-deposits={base.bank.deposits}>
+        <dl className="ct-defs ct-defs-stack" data-table="c16-bank" data-bank-aggregates={base.bank.aggregates} data-bank-behaviour={base.bank.behaviour} data-bank-deposits={base.bank.deposits}>
           <dt>{pick({ en: 'Bank', es: 'Banco' }, lang)}</dt>
           <dd>{bankName(base.bank.name, lang)}</dd>
-          <dt>{pick({ en: 'What is real and what is synthetic', es: 'Qué es real y qué es sintético' }, lang)}</dt>
-          <dd>{pick({ en: 'The balance-sheet aggregates are real, from the FDIC call reports; the behaviour of the depositors and the deposits are synthetic, from a generator with a known truth.', es: 'Los agregados del balance son reales, de los Call Reports de la FDIC (informes consolidados de situación y resultados); el comportamiento de los depositantes y los depósitos son sintéticos, de un generador con verdad conocida.' }, lang)}</dd>
-          <dt>{pick({ en: 'Notice of the document', es: 'Aviso del documento' }, lang)}</dt>
-          <dd>{pick(base.bank.notice, lang)}</dd>
-          <dt>{pick({ en: 'The LCR', es: 'El LCR' }, lang)}</dt>
-          <dd>{pick({ en: 'A Basel formula applied to call-report aggregates with stated assumptions, never the bank\'s reported or regulatory LCR.', es: 'Una fórmula de Basilea aplicada a agregados del Call Report con supuestos declarados, nunca el LCR reportado ni regulatorio del banco.' }, lang)}</dd>
+          <dt className="ct-long">{pick({ en: 'What is real and what is synthetic', es: 'Qué es real y qué es sintético' }, lang)}</dt>
+          <dd className="ct-long">{pick({ en: 'The balance-sheet aggregates are real, from the FDIC call reports; the behaviour of the depositors and the deposits are synthetic, from a generator with a known truth.', es: 'Los agregados del balance son reales, de los Call Reports de la FDIC (informes consolidados de situación y resultados); el comportamiento de los depositantes y los depósitos son sintéticos, de un generador con verdad conocida.' }, lang)}</dd>
+          <dt className="ct-long">{pick({ en: 'Notice of the document', es: 'Aviso del documento' }, lang)}</dt>
+          <dd className="ct-long">{pick(base.bank.notice, lang)}</dd>
+          <dt className="ct-long">{pick({ en: 'The LCR', es: 'El LCR' }, lang)}</dt>
+          <dd className="ct-long">{pick({ en: 'A Basel formula applied to call-report aggregates with stated assumptions, never the bank\'s reported or regulatory LCR.', es: 'Una fórmula de Basilea aplicada a agregados del Call Report con supuestos declarados, nunca el LCR reportado ni regulatorio del banco.' }, lang)}</dd>
           <dt>{pick({ en: 'Valuation date and money', es: 'Fecha de valoración y dinero' }, lang)}</dt>
           <dd>{`${base.valuation_date}; ${pick(MONEY_UNIT, lang)}`}</dd>
           {o ? (
             <>
-              <dt>{pick({ en: 'Variant', es: 'Variante' }, lang)}</dt>
-              <dd data-variant-id={o.variant.id}>{`${pick(o.variant.label, lang)}. ${pick(o.variant.description, lang)}`}</dd>
+              <dt className="ct-long">{pick({ en: 'Variant', es: 'Variante' }, lang)}</dt>
+              <dd className="ct-long" data-variant-id={o.variant.id}>{`${pick(o.variant.label, lang)}. ${pick(o.variant.description, lang)}`}</dd>
               <dt>{pick({ en: 'Scenario', es: 'Escenario' }, lang)}</dt>
               <dd>{`${scenarioPhrase(o.variant.scenario_family, o.variant.phase, lang)}, ${o.variant.horizon_days} ${pick({ en: 'days', es: 'días' }, lang)}`}</dd>
               <dt>{pick({ en: 'Call reports read', es: 'Call Reports leídos' }, lang)}</dt>
               <dd>{`${o.data.call_reports.map((c) => c.report_date).sort().join(', ')}; ${pick({ en: 'data cut-off', es: 'corte de datos' }, lang)} ${o.data.data_cutoff}`}</dd>
-              <dt>{pick({ en: 'Dating rule', es: 'Regla de fechas' }, lang)}</dt>
-              <dd>{pick(o.data.rule, lang)}</dd>
+              <dt className="ct-long">{pick({ en: 'Dating rule', es: 'Regla de fechas' }, lang)}</dt>
+              <dd className="ct-long">{pick(o.data.rule, lang)}</dd>
             </>
           ) : null}
         </dl>

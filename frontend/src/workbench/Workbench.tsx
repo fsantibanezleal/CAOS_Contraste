@@ -43,7 +43,7 @@ import { ReadinessNote } from '../readiness/ReadinessNote';
 import { isPlanned, rowsForCase, entryFor } from '../readiness/readiness';
 import { useReadiness } from '../readiness/useReadiness';
 
-const LGD_FLOOR = 0.5; // CRE32.58: the Basel III LGD input floor for QRRE, the default assumption
+const LGD_MIN = 0.1; // the rail's lower bound, and its value until the case's document gives the default (CT-216)
 
 function DecisionReadout({ sel }: { sel: Selection | null }) {
   const stateKey = useWorkbenchState()?.stateKey;
@@ -171,8 +171,11 @@ export function Workbench() {
   const [challenger, setChallenger] = useState<string | null>(null);
   const [alphas, setAlphas] = useState<PolicyAlphas>(COMMITTED);
   const [approval, setApproval] = useState(0.8);
-  const [lgd, setLgd] = useState(LGD_FLOOR);
+  // the rail's LGD: what the reader set, else the default the document takes from the engine (rail_lgd_default)
+  const [lgdSet, setLgd] = useState<number | null>(null);
   const [applicant, setApplicant] = useState(0);
+
+  const lgd = lgdSet ?? (data?.manifest.case_id === 'C01' ? data.variant.outputs.irb.rail_lgd_default : LGD_MIN);
 
   // a challenger that the variant does not have (the German twin has TabPFN, Taiwan has XGBoost) falls back
   const options = data ? challengers(data.variant) : [];
@@ -264,9 +267,9 @@ export function Workbench() {
           <Knob
             id="lgd"
             label={{ en: 'LGD', es: 'LGD' }}
-            hint={{ en: 'Loss given default, assumed for every approved account; 50 % is the Basel III input floor for QRRE (CRE32.58).', es: 'Pérdida dado el incumplimiento, supuesta para toda cuenta aprobada; 50 % es el piso de Basilea III para QRRE (CRE32.58).' }}
+            hint={{ en: 'Loss given default, assumed for every approved account; each regime computes its capital at this value raised to its own input floor, and the Capital view says where that binds.', es: 'Pérdida dado el incumplimiento, supuesta para toda cuenta aprobada; cada régimen calcula su capital con este valor subido a su propio piso de entrada, y la vista de Capital dice dónde rige.' }}
             value={lgd}
-            min={0.1}
+            min={LGD_MIN}
             max={1}
             step={0.05}
             format={{ percent: true, decimals: 0 }}

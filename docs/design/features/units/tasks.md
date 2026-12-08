@@ -1,5 +1,7 @@
 # Tasks: M15, the units gates
 
+Status: live. T1 to T7 are done: T7 (unit E12) wrote the plants, the schema flip (`contract.units` required, `case-manifest` 3.0.0), contract 3 and 3b in `docs/architecture/08_data-contracts.md` and the generated case-page sections (`scripts/make_unit_sections.py`).
+
 Order and owners for the 1.01.000 line (after M0, the base adoption, and BL-107). Each task is one implementer brief from the main
 session, test first; the reviewer reads T3 and T6 (the specification and the baseline are what the gates rest on).
 
@@ -18,8 +20,7 @@ session, test first; the reviewer reads T3 and T6 (the specification and the bas
 
 The verdict of this feature is generated, never written by hand: every requirement of [`requirements.md`](requirements.md) has its
 row, with its gate and the gate's result in the release run, in [`../release-1-0/verdict.md`](../release-1-0/verdict.md) (filter the
-`feature` column by `units`). While the folder says `Status: planned`, its gates read absent and the verdict is NOT CONVERGED, so the
-folder enters the product with T1 and is live by the 1.01.000 release run.
+`feature` column by `units`). The folder is `Status: live` since T7, so its gates are read by the 1.01.000 release run.
 
 ## Follow-up of the reviews
 

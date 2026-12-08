@@ -37,13 +37,23 @@ cost.
 | PD floor, QRRE revolvers | 0.1% (d424 IRB paragraph 121; CRE32.58) | 0.1% (Articles 160 and 163) | 0.03% (old CRE32.51) |
 | PD floor, QRRE transactors and other retail | 0.05% (same) | 0.05% | 0.03% |
 | Scaling factor | none (CRE31.5) | none (Article 153(1)) | 1.06 (old CRE30.4) |
-| LGD input floor, QRRE | 50% (d424 IRB paragraph 121 and its table; CRE32.58) | Article 164(4), not read: EUR-Lex was unavailable on 2026-10-05 | none |
-| LGD input floor, unsecured other retail | 30% (same; CRE32.59) | as above | none |
+| LGD input floor, QRRE | 50% (CRE32.58) | 50% (Article 164(4)) | none |
+| LGD input floor, unsecured other retail | 30% (CRE32.58) | 30% (Article 164(4)) | none |
 
-The engine holds the PD floors and the scaling factor as regime data; it takes the LGD as given. The capital view uses
-the rail's LGD (default 50%, the QRRE floor) and says when it lies below the Basel III input floor (CT-216); for CRR3
-it states no number until Article 164(4) is read (Contraste dossier 11). Moving the input floors into the engine's
-regimes is backlog work.
+The engine holds the PD floors and the scaling factor as regime data, and since riskvalidation 1.2.0 the LGD input
+floors too (`lgd_ead.floors.lgd_floor`, CRE32.16, CRE32.17, CRE32.58 and CRE32.59 for Basel III final; Articles 161(4)
+to (6) and 164(4) to (4a) for CRR3). The bake calls `capital_requirement(..., lgd_floor=LGDFloorInput())` for the class
+under each regime and writes what the engine answers in `lgd_floor_applied` (the floor, its source, the portfolio and
+collateral cell) as `outputs.irb.lgd_floors`; Basel II has no floor, the engine refuses the call there, and the block
+carries the engine's reason. The product holds no floor table: the view reads the document (CT-216).
+
+**The LGD of a regime's capital.** A regime's capital is a regulatory number, so the view computes it at
+$`\max(LGD_{rail},\ F_r)`$, the rail's LGD raised to the regime's floor $`F_r`$ for the class (no floor: the rail's LGD).
+Retail capital is linear in the LGD, so the web multiplies the committed capital at unit LGD by that value. When the
+rail lies below $`F_r`$ the view says so beside that regime, with the floor and its source as the document gives them;
+at the floor it says nothing; for a regime with no floor it says the regime sets none. The rail's default LGD is the
+engine's Basel III QRRE floor (`outputs.irb.rail_lgd_default`, 50%), for both books. The parity grid (CT-215) holds
+points computed with `lgd_floor`, below, at and above the floor, each with the floor and the LGD the engine used.
 
 **EAD**, as in the decision view: the current bill (`BILL_AMT1`, floored at 0) for the cards and the credit amount for
 the German loans. It is the drawn amount only: an undrawn limit would add a conversion factor times the undrawn line

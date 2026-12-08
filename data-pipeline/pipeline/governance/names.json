@@ -1,0 +1,31 @@
+{
+  "about": "The display names the governance bake writes into the `names` block of every inventory entry (the engine's report prints them where it cites the fit and the sources). The one source of these names: the frontend reads `fits` through frontend/scripts/gen-names.product.mjs (src/workbench/names/models.gen.json), never a copy of its own. A fit that is a variant of its case (C06, C08) takes the variant's title in the case manifest; a source takes the published name of the manifests' `source_details` in English, and in Spanish the name below when the Spanish page writes it differently (the UCI title with Taiwán; the Spanish description of a title whose English words the Spanish text check refuses), else the published name.",
+  "fits": {
+    "C01/german": {"en": "German Credit", "es": "German Credit"},
+    "C01/taiwan": {"en": "Taiwan", "es": "Taiwán"},
+    "C01/taiwan-small": {"en": "Taiwan small-sample", "es": "Taiwán de muestra pequeña"},
+    "C02/polish-horizons": {"en": "Polish horizons", "es": "Horizontes polacos"},
+    "C03/sba-7a": {"en": "SBA 7(a)", "es": "SBA 7(a)"},
+    "C04/transitions": {"en": "Rating transitions", "es": "Transiciones de calificación"},
+    "C05/ldp": {"en": "Low-default portfolios", "es": "Carteras de bajo incumplimiento"},
+    "C05/sp2009": {"en": "S&P 2009", "es": "S&P 2009"},
+    "C07/banco-andino": {"en": "Banco Andino", "es": "Banco Andino"},
+    "C09/generator": {"en": "Generator", "es": "Generador"},
+    "C10/c10": {"en": "Portfolio model ladder", "es": "Escalera de modelos de cartera"},
+    "C11/ladder": {"en": "VaR and ES ladder", "es": "Escalera de VaR y ES"},
+    "C12/hw1f-treasury-2000-2025": {"en": "Hull-White, Treasury 2000 to 2025", "es": "Hull-White, Tesoro 2000 a 2025"},
+    "C13/generator": {"en": "Generator", "es": "Generador"},
+    "C14/svb-2021-2022": {"en": "SVB, 2021 to 2022", "es": "SVB, 2021 a 2022"},
+    "C15/banco-andino-2026-09": {"en": "Banco Andino, September 2026", "es": "Banco Andino, septiembre de 2026"},
+    "C16/svb-liquidity": {"en": "SVB liquidity", "es": "Liquidez de SVB"},
+    "C17/generator": {"en": "Generator", "es": "Generador"},
+    "C18/banco-andino": {"en": "Banco Andino", "es": "Banco Andino"},
+    "C20/c20-ladder": {"en": "ML model ladder", "es": "Escalera de modelos de ML"},
+    "C21/hmda-de-2018-2023": {"en": "HMDA Delaware, 2018 to 2023", "es": "HMDA Delaware, 2018 a 2023"},
+    "C22/generators": {"en": "Generators", "es": "Generadores"}
+  },
+  "sources": {
+    "uci-taiwan": {"es": "Default of Credit Card Clients (Taiwán)"},
+    "treasury-hqm": {"es": "la curva de rendimientos de bonos corporativos de alta calidad (HQM) del Tesoro de Estados Unidos, tasas al contado de fin de mes"}
+  }
+}

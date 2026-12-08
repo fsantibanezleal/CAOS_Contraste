@@ -27,12 +27,13 @@ from ...io import sources as registry
 from ...io.formats import write_json
 from ...stages.export import write_artifact
 from . import estimates as est
-from . import fetch, findings, legal, models, reader
+from . import fetch, findings, legal, models, reader, situation
 from .legal import t
 
 CASE_ID = "C21"
 SOURCES = ("hmda",)
 FIT_ID = "hmda-de-2018-2023"
+SITUATION_ID = "situation-cut"
 MODELS_REL = f"{CASE_ID}/models-{FIT_ID}.json"
 SUMS_REL = f"{CASE_ID}/SHA256SUMS.txt"
 RAW_REL = f"{CASE_ID}/raw-sources.txt"
@@ -208,11 +209,38 @@ def build(seed: int, data_root: Path | str | None, *, k: int = est.SITUATION_K, 
 def _check_and_write(root: Path, rel: str, doc: dict[str, Any]) -> dict[str, Any]:
     """Schema, then the semantic checks, then the write; any finding refuses the document."""
     validate_document(f"data/derived/{rel}", doc)
-    if doc.get("case_id") == CASE_ID and "pair_id" in doc.get("outputs", {}):
+    if doc.get("outputs", {}).get("kind") == "situation-cut":
+        found = _e10c_semantics().check_situation(doc)
+        if found:
+            raise ValueError(f"{rel}: check_situation refuses the document: {found[:5]}")
+    elif doc.get("case_id") == CASE_ID and "pair_id" in doc.get("outputs", {}):
         found = check(doc)
         if found:
             raise ValueError(f"{rel}: check_c21 refuses the document: {found[:5]}")
     return write_artifact(root, rel, doc, exact=EXACT, engines=ENGINES, run_ms=RUN_MS)
+
+
+def _e10c_semantics():
+    path = str(Path(__file__).resolve().parents[4] / "tests" / "contracts_e10c")
+    if path not in sys.path:
+        sys.path.insert(0, path)
+    import e10c_semantics
+
+    return e10c_semantics
+
+
+def situation_variant(reps_null: int = situation.REPS_NULL, reps_gap: int = situation.REPS_GAP, workers: int | None = None, seed: int = situation.BASE_SEED,
+                      ns: tuple[int, ...] = situation.NS, gaps: tuple[float, ...] = situation.GAPS) -> dict[str, Any]:
+    """K-12: the ``situation-cut`` variant, computed from known seeds (no raw file): the error rates of the situation-testing light at each cut point
+    against a binomial count rule and a Bonferroni rule, on datasets of the engine's threshold-bias plant."""
+    ev = engine_version()
+    lineage = lin.build(CASE_ID, sources=[], truth_status="synthetic-known-truth", seed=seed, code_version=__version__, riskvalidation_version=ev,
+                        generators=("contraste:c21-situation-replications",))
+    cells = situation.run(seed, reps_null, reps_gap, workers, ns, gaps)
+    out = situation.outputs(cells, reps_null, reps_gap, seed)
+    out["design"]["applicants"], out["design"]["gaps"] = list(ns), list(gaps)
+    return build_artifact(case_id=CASE_ID, variant_id=SITUATION_ID, model=[m for m in model_summaries(ev, situation.K) if m["id"] == est.MODEL_SITUATION],
+                          outputs=out, tests=[], impact={}, findings=[], lineage=lineage, lane={"lane": "precompute", "reasons": []})
 
 
 def _sum(root: Path, rel: str) -> str:
@@ -225,7 +253,8 @@ def _source_details() -> dict[str, dict[str, str]]:
                 "class": reg[i].klass, "attribution": reg[i].attribution} for i in SOURCES}
 
 
-def bake_case(seed: int, paths: Any, data_root: Path | str | None) -> dict[str, Any]:
+def bake_case(seed: int, paths: Any, data_root: Path | str | None, *, experiments: bool = True) -> dict[str, Any]:
+    """``experiments=False`` leaves out the ``situation-cut`` variant (the replications of K-12 take minutes): the tests of the real-data variants."""
     built = build(seed, data_root)
     root = Path(paths.root)
     entries, sums = [], []
@@ -246,6 +275,18 @@ def bake_case(seed: int, paths: Any, data_root: Path | str | None) -> dict[str, 
                         "title": t(f"Fitted on {o['fit_year']}, confirmed on {o['confirm_year']}", f"Ajustado en {o['fit_year']}, confirmado en {o['confirm_year']}"),
                         "short_title": t(o["pair_id"], o["pair_id"]), "regime": regime, "models_ref": MODELS_REL, **e})
         _log(f"{vid}: {e['bytes']:,} bytes")
+    if experiments:
+        sdoc = situation_variant()
+        rel = f"{CASE_ID}/{SITUATION_ID}.json"
+        e = _check_and_write(root, rel, sdoc)
+        sums.append(_sum(root, rel))
+        entries.append({"role": "variant", "variant_id": SITUATION_ID, "truth_status": "synthetic-known-truth",
+                    "title": t("Error rates of the situation-testing light", "Tasas de error del semáforo de la prueba de situación"),
+                    "short_title": t("Situation cut", "Corte de situación"),
+                    "regime": t("The situation-testing light at each cut point against a binomial count rule and a Bonferroni rule, on simulated datasets of a threshold bias.",
+                                "El semáforo de la prueba de situación en cada corte frente a una regla de conteo binomial y una de Bonferroni, sobre conjuntos simulados de un sesgo de umbral."),
+                    "models_ref": MODELS_REL, **e})
+        _log(f"{SITUATION_ID}: {e['bytes']:,} bytes")
     write_json(root / RAW_REL, built.raw_sources)
     sums.append(_sum(root, RAW_REL))
     (root / SUMS_REL).write_text("\n".join(sums) + "\n", encoding="utf-8", newline="\n")

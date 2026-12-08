@@ -313,3 +313,130 @@ def test_the_bounds_use_their_own_draws_so_the_existing_rung_numbers_do_not_move
     for r in with_bounds["rungs"]:
         seeds = {d["seed_key"] for d in r["bounds"]["designs"]}
         assert r["seed_key"] not in seeds
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# K-4: the transition estimators of ladder row M-9 on the withdrawals design
+
+ESTIMATORS = ("duration", "em", "diagonal", "weighted", "jlt")
+
+
+def _observed(informative: float, seed: int, reps: int, years: int = fam.YEARS):
+    """The observed paths of each repetition, drawn as the study draws them (the repetition's child of the seed)."""
+    gen = fam._paths(Q, OBLIGORS, withdrawal_rate=fam.WITHDRAWAL_RATE, informative=informative, window=fam.WINDOW)
+    return [gen.draw(np.random.default_rng(ch)) for ch in np.random.SeedSequence(seed).spawn(reps)]
+
+
+def test_each_design_carries_the_five_estimators_beside_the_treatments(study):
+    for d in study["designs"]:
+        assert [t["id"] for t in d["treatments"]] == list(TREATMENTS)
+        est = d["transition_estimators"]
+        assert [e["id"] for e in est] == list(ESTIMATORS)
+        for e in est:
+            assert set(e) == {"id", "interval", "coverage", "mean_width", "relative_bias", "undefined", "reason"}
+            assert len(e["relative_bias"]) == K and len(e["undefined"]) == K
+            assert all(b is None or math.isfinite(b) for b in e["relative_bias"])
+    assert _plain(study)
+
+
+def test_only_the_duration_estimator_has_an_interval_and_the_others_say_why(study):
+    for d in study["designs"]:
+        by = {e["id"]: e for e in d["transition_estimators"]}
+        dur = by["duration"]
+        assert dur["interval"] == "bootstrap_resample" and dur["reason"] is None
+        assert len(dur["coverage"]) == K and len(dur["mean_width"]) == K
+        for r in dur["coverage"]:
+            assert set(r) == RATE_KEYS and r["n"] == REPS and 0 <= r["rate"] <= 1
+        assert all(w is None or w > 0 for w in dur["mean_width"])
+        for name in ("em", "diagonal", "weighted", "jlt"):
+            e = by[name]
+            assert e["interval"] is None and e["coverage"] is None and e["mean_width"] is None
+            assert "point value" in e["reason"]["en"] and e["reason"]["es"]
+
+
+def test_the_duration_bias_is_the_engines_estimator_on_the_observed_paths(study):
+    # first year: the stays cut at one year, a withdrawal a censored stay; the PD is exp(Q) of the engine's duration generator
+    from riskvalidation.transitions.estimators import CENSORED_END, duration_generator
+    from scipy.linalg import expm
+
+    truth = np.asarray(study["truth"])
+    for design, years in (("first_year", 1), ("pooled", 5)):
+        pts = []
+        for obs in _observed(9.0, 11, REPS):
+            seg = {k: np.asarray(obs["segments"][k]) for k in ("obligor", "start", "stop", "state", "to")}
+            keep = seg["start"] < years
+            cut = {k: v[keep] for k, v in seg.items()}
+            cut["to"] = np.where(cut["stop"] > years, CENSORED_END, cut["to"])
+            cut["stop"] = np.minimum(cut["stop"], years)
+            pts.append(expm(duration_generator(cut, 8)["generator"])[:7, 7])
+        want = (np.mean(pts, axis=0) / truth - 1.0).tolist()
+        got = next(d for d in study["designs"] if d["id"] == design)["transition_estimators"][0]["relative_bias"]
+        assert got == pytest.approx(want, rel=1e-9)
+
+
+def test_the_matrix_estimators_are_the_engines_on_the_pooled_counts_with_the_withdrawn_removed(study):
+    from riskvalidation.transitions import embedding
+    from riskvalidation.transitions.estimators import pooled_cohort
+    from scipy.linalg import expm
+
+    truth = np.asarray(study["truth"])
+    draws = _observed(9.0, 11, REPS)
+    for design, n_steps in (("first_year", 1), ("pooled", 5)):
+        by = {e["id"]: e for e in next(d for d in study["designs"] if d["id"] == design)["transition_estimators"]}
+        for method in ("diagonal", "weighted", "jlt"):
+            pts = []
+            for obs in draws:
+                p = pooled_cohort([s["counts"] for s in obs["steps"][:n_steps]],
+                                  [s["withdrawn"] for s in obs["steps"][:n_steps]], treatment="exclude")["matrix"]
+                try:
+                    pts.append(expm(embedding.generator(p, method=method)["generator"])[:7, 7])
+                except ValueError:
+                    pts.append(np.full(7, np.nan))
+            want = np.nanmean(pts, axis=0) / truth - 1.0
+            got = np.array([np.nan if b is None else b for b in by[method]["relative_bias"]])
+            assert got == pytest.approx(want, rel=1e-9, nan_ok=True)
+            assert by[method]["undefined"] == [int(np.isnan(np.array(pts)[:, i]).sum()) for i in range(7)]
+
+
+def test_the_second_source_does_not_enter_the_estimators_so_capture70_repeats_first_year(study):
+    by = {d["id"]: d["transition_estimators"] for d in study["designs"]}
+    assert by["capture70"] == by["first_year"]
+
+
+def test_the_estimators_do_not_move_any_other_number_of_the_study(study):
+    plain = bnd.bounds_rung(fam._paths, Q, OBLIGORS, seed=11, scale_seed=12, reps=REPS, informative=9.0,
+                            withdrawal_rate=fam.WITHDRAWAL_RATE, window=fam.WINDOW, estimators=False)
+    assert all("transition_estimators" not in d for d in plain["designs"])
+    kept = {"level": study["level"], "truth": study["truth"],
+            "designs": [{k: v for k, v in d.items() if k != "transition_estimators"} for d in study["designs"]]}
+    assert json.dumps(kept) == json.dumps(plain)
+
+
+def test_the_estimators_are_deterministic_and_follow_the_seed(study):
+    again = _study()
+    assert json.dumps(again["designs"][0]["transition_estimators"]) == json.dumps(study["designs"][0]["transition_estimators"])
+    other = _study(seed=12)
+    assert json.dumps(other["designs"][0]["transition_estimators"]) != json.dumps(study["designs"][0]["transition_estimators"])
+
+
+def test_the_bootstrap_repetitions_are_capped_and_the_rate_says_how_many():
+    s = _study(reps=bnd.ESTIMATOR_BOOT_REPS_SCALED + 3)
+    n = {d["id"]: d["transition_estimators"][0]["coverage"][0]["n"] for d in s["designs"]}
+    assert n == {"first_year": bnd.ESTIMATOR_BOOT_REPS_SCALED + 3, "pooled": bnd.ESTIMATOR_BOOT_REPS_SCALED + 3,
+                 "capture70": bnd.ESTIMATOR_BOOT_REPS_SCALED + 3, "first_year_x10": bnd.ESTIMATOR_BOOT_REPS_SCALED}
+
+
+def test_the_coverage_clause_study_stays_without_estimators(monkeypatch):
+    calls = []
+    real = fam.bounds_rung
+
+    def spy(*args, **kwargs):
+        calls.append(kwargs.get("estimators", True))
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(fam, "bounds_rung", spy)
+    out = fam.family_outputs("withdrawals", Q, OBLIGORS, 20261006, reps=3, source="hand-made")
+    # the four rungs carry the estimators, the clause study (a thousand repetitions in the bake) does not need them
+    assert calls == [True] * len(fam.INFORMATIVE) + [False]
+    for r in out["rungs"]:
+        assert all("transition_estimators" in d for d in r["bounds"]["designs"])

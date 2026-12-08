@@ -9,6 +9,7 @@
 | 5 | The Capital sub-view of the Impact group: the three regimes, both models, money and share of EAD, the difference, the sensitivity, the Basel III LGD floor flag, the curve against the approval rate | CT-215, CT-216 | done |
 | 6 | Docs: the C01 case page and design, the SDD map, the framework card, the changelog | - | done |
 | 7 | The canonical bake, the measured gate over the whole matrix, screenshots read in light and dark | CT-217 | done |
+| 8 | Read the LGD input floors from the engine (riskvalidation 1.2.0): the block `outputs.irb.lgd_floors`, the regime's floor applied in the view with its message, the default LGD from the document, the floored parity points (1.03.000 E4, BL-053) | CT-215, CT-216 | done |
 
 ## Convergence verdict
 
@@ -26,5 +27,5 @@ The first gate failed 26 states on the new view: a capital card that filled the 
 (a three-row table beside long notes), and the notes once squeezed the table out of a scrolling card altogether. The
 numbers now sit at their own height across the instrument and the curve fills the rest, as the Decision view does.
 
-Open: CRR3's LGD input floors (Article 164(4)) are not read, since EUR-Lex was unavailable; the floors belong in the
-engine's regime data (BL-053). The EAD is the drawn balance only.
+Closed in 1.03.000 (E4, BL-053): the LGD input floors, CRR3's among them, come from the engine and the view applies them.
+Open: the EAD is the drawn balance only.

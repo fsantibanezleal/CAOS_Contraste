@@ -14,6 +14,9 @@ export type C14Scenario = components['schemas']['c14Scenario'];
 export type C14Shock = components['schemas']['c14ShockResult'];
 export type C14NmdModel = components['schemas']['c14NmdModel'];
 export type C14Segment = components['schemas']['c14NmdSegment'];
+export type C14Planted = components['schemas']['c14PlantedOutputs'];
+export type C14PlantedCell = components['schemas']['c14PlantedCell'];
+export type PlantedRuleId = components['schemas']['c14PlantedRule']['id'];
 
 export type Calibration = '2024' | '2016';
 export type NmdAssumption = 'behavioural' | 'contractual';
@@ -30,6 +33,8 @@ export interface C14Sel {
   shock: ShockId;
   /** The non-maturity deposit category whose replicating portfolio is in focus. */
   category: NmdCategory;
+  /** The cell of the planted-histories variant in focus, as its index in the document's cells (0 for a valuation-date variant). */
+  cell: number;
 }
 
 /** The outputs of the selected variant, or null when it is not a valuation-date document. */
@@ -37,6 +42,15 @@ export function outputsOf(sel: Pick<C14Sel, 'data'> | null): C14Outputs | null {
   const out = (sel?.data.variant as { outputs?: { kind?: string } } | undefined)?.outputs;
   return out && out.kind === 'valuation-date' ? (out as C14Outputs) : null;
 }
+
+/** The outputs of the selected variant when it is the planted-histories document, else null. */
+export function plantedOf(sel: Pick<C14Sel, 'data'> | null): C14Planted | null {
+  const out = (sel?.data.variant as { outputs?: { kind?: string } } | undefined)?.outputs;
+  return out && out.kind === 'planted-histories' ? (out as C14Planted) : null;
+}
+
+/** The planted cell in focus, or the first one the document carries. */
+export const plantedCellOf = (sel: C14Sel | null): C14PlantedCell | null => plantedOf(sel)?.cells[sel?.cell ?? 0] ?? plantedOf(sel)?.cells[0] ?? null;
 
 /** The fit of the C14 models artifact, or null when the artifact carries none. */
 export function fitOf(sel: Pick<C14Sel, 'data'> | null): C14Fit | null {
@@ -141,11 +155,14 @@ export function nmdModelOf(fit: C14Fit | null, category: string, valuationDate: 
 /** The selection a variant opens on: the 2024 calibration, behavioural NMD, the first shock and the first category. */
 export function defaultSel(data: CaseData | null): C14Sel | null {
   if (!data || data.manifest.case_id !== 'C14') return null;
+  const planted = plantedOf({ data });
   const o = outputsOf({ data });
+  if (!o && planted) return { data, calibration: '2024', nmd: 'behavioural', shock: 'parallel-up', category: 'wholesale', cell: 0 };
   if (!o) return null;
   const fit = fitOf({ data });
   return {
     data,
+    cell: 0,
     calibration: o.scenarios[0]?.calibration ?? '2024',
     nmd: 'behavioural',
     shock: o.scenarios[0]?.shocks[0]?.shock ?? 'parallel-up',

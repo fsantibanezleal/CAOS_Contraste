@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://contraste.fasl-work.com/contracts/regulatory/calculators.schema.json",
   "title": "Regulatory calculators",
-  "description": "The official worked examples (the five CRE99 SA-CCR netting sets from their trades, the RBC20.13 output floor) and the invariant cases (BA-CVA, the FRTB SBM aggregation with its cross-bucket fallback, the liquidity-horizon cascade) of the regulatory calculators run through the engine, the output-floor phase-in, the parameter tables and a CRE20 lookup grid, each with its paragraph and in-force date. The live ports of the regulation page are held to this document at 1e-9 relative.",
+  "description": "The official worked examples (the five CRE99 SA-CCR netting sets from their trades, the RBC20.13 output floor, the Basel FAQ of the default risk charge under MAR22.15 and MAR22.16) and the invariant cases (BA-CVA, the FRTB SBM aggregation with its cross-bucket fallback, the liquidity-horizon cascade, and the derived cases of the standardised approach to CVA risk, the default risk charge and the residual risk add-on) of the regulatory calculators run through the engine, the output-floor phase-in, the parameter tables and a CRE20 lookup grid, each with its paragraph and in-force date. The live ports of the regulation page are held to this document at 1e-9 relative.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -41,14 +41,14 @@
       "items": {
         "$ref": "#/$defs/regulatoryEntry"
       },
-      "minItems": 7
+      "minItems": 8
     },
     "invariant_cases": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/regulatoryEntry"
       },
-      "minItems": 7
+      "minItems": 20
     },
     "output_floor_phase_in": {
       "type": "array",
@@ -63,8 +63,8 @@
       "items": {
         "$ref": "#/$defs/regulatoryParameterTable"
       },
-      "minItems": 4,
-      "maxItems": 4
+      "minItems": 11,
+      "maxItems": 11
     },
     "cre20_grid": {
       "type": "array",
@@ -236,7 +236,10 @@
             "sa-ccr",
             "ba-cva",
             "frtb-sbm",
-            "frtb-liquidity-cascade"
+            "frtb-liquidity-cascade",
+            "sa-cva",
+            "drc",
+            "rrao"
           ]
         },
         "title": {
@@ -569,7 +572,14 @@
             "cre52-72-table-2",
             "mar50-16-table-1",
             "mar33-12-table-2",
-            "mar33-4-table-1"
+            "mar33-4-table-1",
+            "mar50-56-table-3",
+            "mar50-56-table-4",
+            "mar22-12-lgd",
+            "mar22-15-maturity-weight",
+            "mar22-19-seniority",
+            "mar22-24-table-2",
+            "mar23-8-risk-weights"
           ]
         },
         "title": {
@@ -583,7 +593,10 @@
             "sa-ccr",
             "ba-cva",
             "frtb-sbm",
-            "frtb-liquidity-cascade"
+            "frtb-liquidity-cascade",
+            "sa-cva",
+            "drc",
+            "rrao"
           ]
         },
         "table": {
@@ -610,7 +623,7 @@
           "minItems": 1
         }
       },
-      "description": "A parameter table the live ports display (CRE52.72 Table 2, MAR50.16 Table 1, MAR33.4 Table 1, MAR33.12 Table 2), with its paragraph and the in-force date of the chapter."
+      "description": "A parameter table the live ports read and display (CRE52.72 Table 2, MAR50.16 Table 1, MAR33.4 Table 1, MAR33.12 Table 2, the SA-CVA interest rate delta Tables 3 and 4 of MAR50.56, the DRC tables of MAR22.12, MAR22.15, MAR22.19 and MAR22.24 and the RRAO weights of MAR23.8), with its paragraph and the in-force date of the chapter."
     },
     "regulatoryEngine": {
       "type": "object",

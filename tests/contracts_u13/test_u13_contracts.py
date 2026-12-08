@@ -41,6 +41,7 @@ CHANGES = ROOT / "changes" / "U13-S.md"
 THIS = Path(__file__)
 
 SC, AG, RV, MD = "c18/variant-scenario", "c18/variant-aggregation", "c18/variant-reverse", "c18/models"
+CH = "c18/variant-chile"  # BL-077 (contract c18-outputs-chile 1.0.0), added after the U13-S fragment: the catalog row is its own
 FILES = {
     "baseline": (SC, FIX / "variant-scenario-baseline-fixture.json"),
     "eba": (SC, FIX / "variant-scenario-eba-2025-adverse-fixture.json"),
@@ -48,12 +49,13 @@ FILES = {
     "ngfs": (SC, FIX / "variant-scenario-ngfs-delayed-transition-fixture.json"),
     "aggregation": (AG, FIX / "variant-aggregation-fixture.json"),
     "reverse": (RV, FIX / "variant-reverse-fixture.json"),
+    "chile": (CH, FIX / "variant-chile-fixture.json"),
     "models": (MD, FIX / "models-fixture.json"),
 }
 SCENARIO_KEYS = ["baseline", "eba", "fed", "ngfs"]
-VARIANT_KEYS = SCENARIO_KEYS + ["aggregation", "reverse"]
+VARIANT_KEYS = SCENARIO_KEYS + ["aggregation", "reverse", "chile"]
 ALL = list(FILES)
-KINDS = {SC: "scenario", AG: "aggregation", RV: "reverse"}
+KINDS = {SC: "scenario", AG: "aggregation", RV: "reverse", CH: "chile"}
 SCENARIO_IDS = {"baseline": "baseline", "eba": "eba-2025-adverse", "fed": "fed-2026-severely-adverse", "ngfs": "ngfs-delayed-transition"}
 RISKS = ["credit", "market", "irrbb", "operational"]
 FED_TYPES = ["commercial-industrial", "commercial-real-estate", "residential", "credit-cards", "other-consumer"]
@@ -152,7 +154,7 @@ def released_fragment(path: Path) -> str:
 def test_every_u13_schema_is_case_folder_conformant_and_case_prefixed() -> None:
     assert cs.case_folder_violations() == []
     files = sorted((SCHEMAS / "c18").glob("*.schema.json"))
-    assert {p.relative_to(SCHEMAS).as_posix() for p in files} == {f"{r}.schema.json" for r in (SC, AG, RV, MD)}
+    assert {p.relative_to(SCHEMAS).as_posix() for p in files} == {f"{r}.schema.json" for r in (SC, AG, RV, CH, MD)}
     for p in files:
         for name in cs.load_json(p).get("$defs", {}):
             assert name.startswith("c18"), f"{p.name}: $defs name {name!r} is not prefixed 'c18'"
@@ -222,7 +224,7 @@ def closed_objects(key: str) -> list[tuple[tuple, dict]]:
     return list(objects(doc[root_of(ref)], (root_of(ref),)))
 
 
-GROUPS = {"scenario": SCENARIO_KEYS, "aggregation": ["aggregation"], "reverse": ["reverse"], "models": ["models"]}
+GROUPS = {"scenario": SCENARIO_KEYS, "aggregation": ["aggregation"], "reverse": ["reverse"], "chile": ["chile"], "models": ["models"]}
 
 
 def distinct_targets(keys: list[str]) -> list[tuple[str, tuple, str]]:
@@ -250,7 +252,7 @@ def test_a_key_removed_from_any_object_fails(group: str) -> None:
         bad = load(key)
         del get(bad, p)[k]
         assert cs.errors(ref, bad) != [], f"{path.name}: removing {'/'.join(map(str, p))}/{k} still validates"
-    assert len(targets) > {"scenario": 300, "aggregation": 150, "reverse": 60, "models": 150}[group]
+    assert len(targets) > {"scenario": 300, "aggregation": 150, "reverse": 60, "chile": 150, "models": 150}[group]
 
 
 @pytest.mark.parametrize("group", GROUPS)
@@ -1095,8 +1097,10 @@ AGG_MODULES = {
     "aggregation.simple": ["simple_sum", "check_correlation", "variance_covariance", "hybrid_quantile", "diversification_factor",
                            "euler_diversification_benefit", "std_contributions"],
     "aggregation.copulas": ["marginal_ppf_sample", "marginal_ppf_pmf", "simulate_copula_uniforms", "simulate_component_losses",
-                            "t_tail_dependence", "clayton_copula", "clayton_lower_tail_dependence", "CopulaAggregate", "copula_aggregate"],
+                            "t_tail_dependence", "clayton_copula", "clayton_lower_tail_dependence", "CopulaAggregate", "copula_aggregate",
+                            "clayton_theta_from_tau", "ClaytonAggregate", "clayton_aggregate"],  # 1.03.000 (E8c): the Clayton survival rung
     "aggregation.bounds": ["comonotonic_var", "rearrangement_algorithm", "VarBounds", "worst_var_bounds"],
+    "aggregation.vines": ["VineFit", "fit_vine", "VineAggregate", "vine_aggregate"],  # 1.03.000 (E8c): the vine rung
     "aggregation.band": ["BandRow", "Band", "dependence_band"],
     "aggregation.model_risk": ["ModelRisk", "barrieu_scandolo", "GlassermanXu", "glasserman_xu_worst_case"],
     "validation.aggregation": ["simple_sum_and_variance_covariance", "copula_choice_sensitivity", "worst_case_bracket", "correlation_stress",
@@ -1110,12 +1114,13 @@ STRESS_MODULES = {
                        "capital_plan", "PlanYear", "p2g_proxy", "annex3_summary", "eba_static_balance_sheet"],
     "stress.reverse": ["ReverseSolution", "reverse_stress_linear", "reverse_stress", "plausibility"],
     "stress.scenario_models": ["VarFit", "fit_var", "var_conditional_forecast", "skewed_t_pdf", "SkewedTFit", "gar_quantile_regressions",
-                               "fit_skewed_t_to_quantiles"],
+                               "fit_skewed_t_to_quantiles", "BvarPosterior", "bvar_posterior"],  # BVAR since 1.03.000 (E8c)
     "validation.stress": ["satellite_backcast", "sensitivity_monotonicity", "static_balance_sheet_rules", "bottom_up_vs_top_down",
                           "scenario_severity", "reverse_solution_check"],
 }
 RESULT_TYPES = {"CopulaAggregate", "VarBounds", "BandRow", "Band", "ModelRisk", "GlassermanXu", "SatelliteFit", "SatelliteProjection",
-                "PpnrRow", "InternalTarget", "PlanYear", "ReverseSolution", "VarFit", "SkewedTFit"}
+                "PpnrRow", "InternalTarget", "PlanYear", "ReverseSolution", "VarFit", "SkewedTFit",
+                "ClaytonAggregate", "VineAggregate", "BvarPosterior"}
 REUSED = ["portfolio.euler.es_contributions", "portfolio.euler.var_contributions_kernel", "portfolio.portfolio.var_from_sample",
           "portfolio.portfolio.es_from_sample", "portfolio.portfolio.measures_from_sample", "portfolio.portfolio.LossMeasures",
           "portfolio.copula.mc_standard_errors", "validation.portfolio.euler_additivity", "engines.vasicek.conditional_pd",
@@ -1171,7 +1176,8 @@ def test_every_function_has_a_signature_units_and_a_golden_value_or_an_invariant
             assert re.search(r"^- (Golden|Invariants):", body, flags=re.M), f"{name}: no golden value or invariant"
             assert re.search(r"^- Units:", body, flags=re.M), f"{name}: no units line"
             if name in RESULT_TYPES:
-                assert "@dataclass(frozen=True)" in body, f"{name}: result types are frozen dataclasses"
+                # frozen, with or without more options: BvarPosterior is frozen with eq=False (it holds arrays), since 1.03.000
+                assert re.search(r"@dataclass\(frozen=True[,)]", body), f"{name}: result types are frozen dataclasses"
             if module.startswith("validation."):
                 assert "-> TestResult" in body, name
                 assert re.search(r"^- Light:", body, flags=re.M), name

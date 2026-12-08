@@ -1036,6 +1036,13 @@ export function C04ContextView({ sel }: { sel: C04Sel | null }) {
   const fit = (sel.data.models as unknown as ModelsArtifact<C04Fit>).fit;
   const gen = fit?.generator;
   const entries = m.artifacts.filter((a) => a.role === 'variant');
+  const generatorName = pick({ en: "riskvalidation's rating-path generator (Contraste's own)", es: 'Generador de trayectorias de calificación de riskvalidation (de Contraste)' }, lang);
+  const generatorLicence = pick({ en: 'MIT; its generator is derived from mirror-allowed CEREP counts', es: 'MIT; su generador se deriva de conteos de CEREP con espejo permitido' }, lang);
+  const generatorAttribution = gen
+    ? lang === 'es'
+      ? `Trayectorias generadas desde ${GENERATOR_TEXT.es}; cohortes de ${gen.obligors.map((n) => formatNumber(n, 'es')).join('; ')} deudores por grado. ${attributionIn(ATTRIBUTION_FALLBACK, 'es')}.`
+      : `Paths drawn from ${GENERATOR_TEXT.en}; cohorts of ${gen.obligors.map((n) => formatNumber(n, 'en')).join(', ')} obligors by grade. ${ATTRIBUTION_FALLBACK}.`
+    : attributionIn(ATTRIBUTION_FALLBACK, lang);
   return (
     <div className="ct-context" data-case={m.case_id}>
       <PlotCard title={{ en: 'The case', es: 'El caso' }} lane={REPLAY} provenance={prov} dataKey={stateKey}>
@@ -1045,6 +1052,7 @@ export function C04ContextView({ sel }: { sel: C04Sel | null }) {
         <p className="ct-note" data-statement="esma">
           {pick(ESMA_DEFINITIONS, lang)}
         </p>
+        <div className="ct-table-box">
         <table className="caos-table" data-table="definitions">
           <thead>
             <tr>
@@ -1061,12 +1069,14 @@ export function C04ContextView({ sel }: { sel: C04Sel | null }) {
             ))}
           </tbody>
         </table>
+        </div>
+        <div className="ct-table-box">
         <table className="caos-table" data-sources={m.sources.join(' ')}>
           <thead>
             <tr>
               <th className="caos-col-text">{pick({ en: 'Source', es: 'Fuente' }, lang)}</th>
-              <th className="caos-col-text">{pick({ en: 'Licence and class', es: 'Licencia y clase' }, lang)}</th>
-              <th className="caos-col-text">{pick({ en: 'Attribution', es: 'Atribución' }, lang)}</th>
+              <th className="caos-col-text ct-wide-only ct-repeated">{pick({ en: 'Licence and class', es: 'Licencia y clase' }, lang)}</th>
+              <th className="caos-col-text ct-wide-only ct-repeated">{pick({ en: 'Attribution', es: 'Atribución' }, lang)}</th>
             </tr>
           </thead>
           <tbody>
@@ -1080,29 +1090,34 @@ export function C04ContextView({ sel }: { sel: C04Sel | null }) {
                       {sourceTextIn(s.name, lang)}
                     </a>
                     {` (${sourceTextIn(s.publisher, lang)})`}
+                    {/* a phone has no room for three columns: the licence and the attribution sit under the source, and their columns are for wider screens */}
+                    <span className="ct-narrow-only" data-repeats="licence">
+                      {lang === 'es' && LICENCE_ES[s.licence] ? LICENCE_ES[s.licence] : s.licence} <em>({pick(CLASS_TEXT[s.class] ?? { en: s.class, es: s.class }, lang)})</em>
+                    </span>
+                    <span className="ct-narrow-only" data-repeats="attribution" translate="no">{attributionIn(s.attribution, lang)}</span>
                   </td>
-                  <td className="caos-col-text">
+                  <td className="caos-col-text ct-wide-only ct-repeated" data-column="licence">
                     {lang === 'es' && LICENCE_ES[s.licence] ? LICENCE_ES[s.licence] : s.licence} <em>({pick(CLASS_TEXT[s.class] ?? { en: s.class, es: s.class }, lang)})</em>
                   </td>
-                  <td className="caos-col-text">
+                  <td className="caos-col-text ct-wide-only ct-repeated" data-column="attribution">
                     <span translate="no">{attributionIn(s.attribution, lang)}</span>
                   </td>
                 </tr>
               );
             })}
             <tr data-licence-class="generator">
-              <td className="caos-col-text">{pick({ en: "riskvalidation's rating-path generator (Contraste's own)", es: 'Generador de trayectorias de calificación de riskvalidation (de Contraste)' }, lang)}</td>
-              <td className="caos-col-text">{pick({ en: 'MIT; its generator is derived from mirror-allowed CEREP counts', es: 'MIT; su generador se deriva de conteos de CEREP con espejo permitido' }, lang)}</td>
               <td className="caos-col-text">
-                {gen
-                  ? lang === 'es'
-                    ? `Trayectorias generadas desde ${GENERATOR_TEXT.es}; cohortes de ${gen.obligors.map((n) => formatNumber(n, 'es')).join('; ')} deudores por grado. ${attributionIn(ATTRIBUTION_FALLBACK, 'es')}.`
-                    : `Paths drawn from ${GENERATOR_TEXT.en}; cohorts of ${gen.obligors.map((n) => formatNumber(n, 'en')).join(', ')} obligors by grade. ${ATTRIBUTION_FALLBACK}.`
-                  : attributionIn(ATTRIBUTION_FALLBACK, lang)}
+                {generatorName}
+                <span className="ct-narrow-only" data-repeats="licence">{generatorLicence}</span>
+                <span className="ct-narrow-only" data-repeats="attribution">{generatorAttribution}</span>
               </td>
+              <td className="caos-col-text ct-wide-only ct-repeated" data-column="licence">{generatorLicence}</td>
+              <td className="caos-col-text ct-wide-only ct-repeated" data-column="attribution">{generatorAttribution}</td>
             </tr>
           </tbody>
         </table>
+        </div>
+        <div className="ct-table-box">
         <table className="caos-table" data-table="truth">
           <thead>
             <tr>
@@ -1123,6 +1138,7 @@ export function C04ContextView({ sel }: { sel: C04Sel | null }) {
             ))}
           </tbody>
         </table>
+        </div>
         <p className="ct-note">
           {pick(
             {

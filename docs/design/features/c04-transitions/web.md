@@ -48,6 +48,12 @@ the Drift view draws its composition over the horizon.
 3. **Interval.** A default-correlation knob (0 to 5%) and a level chip group (90%, 95%, 99%). Read-out: for the chosen
    grade's pooled counts, the effective number of obligors (Schuermann and Hanson (3.4)) and the widths of the Wald,
    Agresti-Coull and Jeffreys intervals.
+   Agency variants add a chip group "Correlation position" (Free setting, Panel estimate; CT-420): the free knob stays, and
+   the estimated position gives every grade its own default correlation from the agency's panel (CT-417), disabled where
+   the document carries no number. A note under the chips gives the chosen grade's estimate by likelihood and by moments and
+   the engine's flags, and says when the estimate lies above the knob's 5%, which is never stretched. The Validation group
+   gains a Correlation tab (`PanelCorrelationViews.tsx`): the asset correlation named apart and, by grade, the default
+   correlation by both estimators with the Wald and Agresti-Coull intervals at it.
 
 ## The groups
 

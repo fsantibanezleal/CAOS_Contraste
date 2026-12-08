@@ -77,6 +77,7 @@ export const OUTPUT_BLOCKS: Record<string, BiText> = {
   'cohorts.counts': { en: "the transition page's counts by year, its default column (Validation group)", es: 'los conteos de la página de transiciones por año, su columna de incumplimiento (grupo Validación)' },
   embedding: { en: "the embedding diagnostics: Israel et al.'s Theorem 3 and stochastic monotonicity (Model group)", es: 'los diagnósticos de inclusión: el Teorema 3 de Israel et al. y la monotonía estocástica (grupo Modelo)' },
   generators: { en: "the generators' L1 distances to the pooled matrix (Model group)", es: 'las distancias L1 de los generadores a la matriz agrupada (grupo Modelo)' },
+  panel_correlation: { en: "each grade's default correlation estimated from the agency's own panel of yearly default counts (Validation group, Correlation)", es: 'la correlación de incumplimiento de cada grado estimada con el panel propio de conteos anuales de la agencia (grupo Validación, Correlación)' },
   lra: { en: 'the long-run averages and their Jeffreys intervals (Validation group)', es: 'los promedios de largo plazo y sus intervalos de Jeffreys (grupo Validación)' },
   pd: { en: 'the one-year PDs by cohort and grade (Validation group)', es: 'las PD anuales por cohorte y grado (grupo Validación)' },
   lifetime: { en: 'the five-year windows: observed against the chained one-year matrices (Validation group)', es: 'las ventanas de cinco años: lo observado contra las matrices anuales encadenadas (grupo Validación)' },
@@ -98,6 +99,10 @@ export const OUTPUT_BLOCKS: Record<string, BiText> = {
   engelmann: { en: "Engelmann's TTC portfolio and projections, printed against recomputed (Validation group)", es: 'la cartera TTC y las proyecciones de Engelmann, impresas contra recalculadas (grupo Validación)' },
   // C18 (data-pipeline/pipeline/cases/c18/): the capital plan and the CET1 path of the scenario
   'outputs.capital_plan': { en: "the scenario's capital plan: the PE ratio against the internal target (Capital group)", es: 'el plan de capital del escenario: la razón de PE contra la meta interna (grupo Capital)' },
+  // C18 Chilean satellites (data-pipeline/pipeline/cases/c18/chile_document.py, 1.03.000): the blocks its findings are computed from
+  'outputs.projection': { en: 'the provisions expense of the Chilean banking system on the base and stress paths, by portfolio (Chilean satellites, Projection view)', es: 'el gasto en provisiones del sistema bancario chileno en las trayectorias base y de estrés, por cartera (satélites chilenos, vista de proyección)' },
+  'outputs.equations': { en: 'the nine satellite equations and their one-step hold-out against no change (Chilean satellites, Equations view)', es: 'las nueve ecuaciones satélite y su prueba fuera de muestra a un paso contra el no cambio (satélites chilenos, vista de ecuaciones)' },
+  'outputs.panel_quantile': { en: 'the panel quantile satellite by portfolio, with its bootstrap intervals (Chilean satellites, Banks view)', es: 'el satélite de cuantiles en panel por cartera, con sus intervalos de remuestreo (satélites chilenos, vista Bancos)' },
   // C15 (U16-F12d, R4 c18 n2): the floors block a finding cites since the re-bake
   'floors.distances': { en: 'the distance of each leg and shock to its post-shock floor (Floors view)', es: 'la distancia de cada tramo y choque a su piso posterior al choque (vista de pisos)' },
   'outputs.headline_cet1': { en: "the scenario's CET1 path on losses only (Capital group)", es: 'la trayectoria del CET1 del escenario solo con pérdidas (grupo Capital)' },

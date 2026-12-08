@@ -191,6 +191,8 @@ The topic 07 notebooks (market risk, cases C11 and C13) also cite the following,
 - Kupiec (1995), https://doi.org/10.3905/jod.1995.407942; Christoffersen (1998), https://doi.org/10.2307/2527341; Christoffersen and
   Pelletier (2004), https://doi.org/10.1093/jjfinec/nbh004; Engle and Manganelli (2004), https://doi.org/10.1198/073500104000000370;
 - Basel Committee (1996), the backtesting framework, https://www.bis.org/publ/bcbs22.htm;
+- Wang, Wang and Ziegel (2022), E-backtesting, https://arxiv.org/abs/2209.00991 (the e-statistics of the VaR and of the expected shortfall, Ville's inequality and the
+  thresholds of minor, substantial and strong evidence); Ramdas, Grunwald, Vovk and Shafer (2023), https://arxiv.org/abs/2210.01948;
 - Du and Escanciano (2017), https://doi.org/10.1287/mnsc.2015.2342; McNeil and Frey (2000), https://doi.org/10.1016/S0927-5398(00)00012-8;
   Moldenhauer and Pitera on the Acerbi-Szekely reference point, https://arxiv.org/abs/1709.01337;
 - Patton, Ziegel and Chen (2019), https://doi.org/10.1016/j.jeconom.2018.10.008 and https://arxiv.org/abs/1707.05108; Taylor (2019),
@@ -484,6 +486,7 @@ the ones the dossiers and `docs/frameworks/` record.
 | engine | numpy | 2.4.6 | arrays, the generators and every estimator | none: the base of the stack (2.5.4 is current and was not adopted in 0.07.000) |
 | engine | scipy | 1.18.1 | distributions and special functions; the reference for every test statistic | none recorded |
 | pipeline | networkx | 3.7 | the layered layout of the governance dependency map (`topological_generations`, `multipartite_layout`; U15-P); BSD-3-Clause, pipeline only, never an engine dependency; https://pypi.org/pypi/networkx/json read on 2026-10-20 | a hand-written layering, rejected: the library's layout is tested and the map is not a method of the product |
+| pipeline | pyvinecopulib | 1.0.1 | the vine row of C18's band extension (BL-078): the engine's `vine` extra (`riskvalidation.aggregation.vines`) fits a regular vine to the pseudo-observations of a joint sample with the sequential selection of Dissmann et al. and simulates it; MIT (verified on its package metadata), Python 3.11 or later, pipeline only, never in CI; a bake without it writes the row as not computed with that reason | the vine selection written in the product (rejected: the engine owns the estimators, ADR-0069) |
 | data | pandas | 3.0.6 | tabular reading, the splits and the case frames | none recorded |
 | data | xlrd | 2.0.2 | reading the legacy Excel files of the UCI Taiwan dataset | none recorded |
 | models | scikit-learn | 1.9.1 | penalised logistic regression, splits, isotonic and Platt calibration | none recorded |
@@ -604,7 +607,7 @@ counted from the ruling of 2026-11-15, see `## Beyond the state of the art`). Th
 | M-8 | classical | TTC/PIT Z-factor (E) | implied Z reproduces the LHP relation; PIT PDs average back to TTC over the cycle on the generator. | `tests/test_c04.py` |
 | M-9 | sota | Transition estimators (E) | rows sum to 1; generator rows to 0; equality with the transitionMatrix cohort estimator on the same data; regularised generator distance reported. | `tests/test_c04.py` |
 | M-10 | classical | Lifetime PD rungs (P) | cumulative PD monotone; calibration at 12, 24, 36 months against Aalen-Johansen per decile; C-index and integrated Brier for Cox rungs. | `tests/c06/` |
-| M-11 | sota | IFRS 9 ECL engine (E) | reconciliation identities close within 1e-6; weighted ECL >= average-scenario ECL in the convex regime (property test); the non-linearity example 2.68% vs 1.80% reproduced; overlays reported as separate lines. | `tests/c06/` |
+| M-11 | sota | IFRS 9 ECL engine (E) | reconciliation identities close within 1e-6; weighted ECL >= average-scenario ECL in the convex regime (property test); the non-linearity example 2.68% vs 1.80% reproduced; overlays reported as separate lines; the comparator is the incurred-loss allowance (IAS 39), computed on the same book in `outputs.incurred_loss` (BL-119, K-9): a loss is recognised only for an event that has occurred, so no forward-looking scenario and no lifetime horizon enter (IAS 39.59: losses expected as a result of future events are not recognised); accounts with no evidence of impairment are assessed as a group (IAS 39.64) from the rung's own loss experience at current conditions (AG89), including the losses incurred but not yet reported (AG90), at the original effective interest rate (63, AG84) and with the time value of money (AG92): the engine's `ecl_scenario` over the loss emergence period of the rung's term structure with the macro held at the last observed quarter; the emergence period is a declared parameter, 12 months for the base and 6 months for its sensitivity (it is not a number of the standard); accounts charged off in the window carry the amount charged off (IAS 39.58-59, 63), the roll-forward's write-off line. | `tests/c06/` |
 | M-12 | classical | CMF B-1 (E) | PE = PI x PDI / 100 for every transcribed cell; the consumer matrix lookup reproduces the 16 cells; the 0.50% minimum enforced. | `tests/c07/` |
 | M-13 | classical | BdE Annex 9 (E) | coverage tables reproduced as transcribed; the category-to-stage mapping exposed. | `tests/c07/` |
 | M-14 | classical | LGD rungs (P) | predictions inside [0,1]; out-of-time calibration by bucket; endpoint sensitivity reported for beta rungs. | `tests/c08/` |
@@ -632,6 +635,7 @@ counted from the ruling of 2026-11-15, see `## Beyond the state of the art`). Th
 | M-36 | sota | PD curve calibration carried to a new period: Tasche's (2013) approaches compared, the 2009 curve rebuilt by quasi moment matching and carried by the scaled PD, the scaled likelihood ratio and their robust variants (E) | each approach's forecast PD and implied default profile against S&P's observed 2010 and 2011, with the IRB capital it implies; Tasche (2013) Table 1 reproduced | `tests/test_c05.py` |
 | M-37 | sota | The published size and power studies of the validation tests rerun: BCBS Working Paper 14 Tables 7 and 8, Yurdakul and Naranjo (2020) Table 4, Demler, Pencina and D'Agostino (2012), by exact enumeration and simulation (E) | each published cell agrees with the rerun within the pooled two-sample bound (the absolute z at most 3.29, `harness.rates.agrees_with_published`) or the disagreement is stated: WP14 143 of 144 cells, Yurdakul and Naranjo at least 48 of 54 with the systematic offset stated | `tests/test_c22.py` |
 | M-38 | sota | VaR/ES estimators that model the pair jointly: CAViaR (Engle and Manganelli 2004) and the GAS models under the FZ0 joint VaR-ES loss (Patton, Ziegel and Chen 2019) (E and P) | each rung run over the full rolling schedule with no look-ahead; the FZ0 loss computed for every rung that forecasts an expected shortfall, and none for the rungs that forecast a value at risk only. | `tests/c11/` |
+| M-39 | sota | The published e-backtests of the value at risk and of the expected shortfall (Wang, Wang and Ziegel 2022): the e-process of GREM bets with the closed-form taylor solver, cap 0.5 and all past days, run on every model, tail level and window, read against the thresholds 2, 5, 10 and 20 (E and P) | each e-process recomputed from the stored loss and forecasts by independent loops within 1e-7 in log e, the VaR and ES readings equal to the committed paths, no ES e-backtest for a model with no expected shortfall, no path where the loss is withheld, an infinite reading carried as the kind infinite | `tests/c11/test_c11_ebacktests.py` |
 | BS-1 | beyond | Measurement: The measured size and power of the validation tests on planted defects | its committed evidence, as `## Beyond the state of the art` states it | the evidence and tests that section lists for BS-1 |
 | BS-2 | beyond | Reconciliation: The reconciliations against reference engines that exist today | its committed evidence, as `## Beyond the state of the art` states it | the evidence and tests that section lists for BS-2 |
 | BS-3 | beyond | Protocol: The leakage-safe protocol per case, with gates | its committed evidence, as `## Beyond the state of the art` states it | the evidence and tests that section lists for BS-3 |
@@ -878,7 +882,7 @@ no claim is stated before its demonstration exists. Each claim is stated only as
   Beyond: toolkits ship the estimators and leave the reconciliation to the user; the persisted research (dossier 05) lists ORE and
   QuantLib as reference engines whose numbers Contraste must not claim as validated beyond the reconciliations actually run.
   Demonstrated by: `notebooks/en/03-ratings-and-calibration/11-the-reconciliations-against-printed-answers.ipynb` and
-  `notebooks/en/08-counterparty-and-regulatory-calculators/08-exposure-reconciled-to-a-reference-engine.ipynb`, with their
+  `notebooks/en/08-counterparty-and-regulatory-calculators/12-exposure-reconciled-to-a-reference-engine.ipynb`, with their
   Spanish counterparts.
   Outcome (the reconciliation manuscript, `manuscripts/reconciliation-against-reference-engines/`, sections 7 and 12; its six hypotheses
   quote this item and restate evidence committed before the experiments were designed, so they test whether committed claims reproduce
@@ -986,7 +990,7 @@ no claim is stated before its demonstration exists. Each claim is stated only as
   are demonstrated by the units of their own topics.
   Evidence: `docs/frameworks/01_riskvalidation/riskvalidation.md`, `data/derived/C01/holdout.json`, `data/derived/C10/grid-22.json`,
   `data/derived/C10/grid-40.json`, `data/derived/C10/commercial-industrial.json`, `data/derived/C10/credit-cards.json`,
-  `data/derived/C14/vd-2022-q2.json`, `notebooks/en/06-portfolio-capital/08-an-engine-reconciled-to-its-anchors.ipynb`.
+  `data/derived/C14/vd-2022-q2.json`, `notebooks/en/06-portfolio-capital/09-an-engine-reconciled-to-its-anchors.ipynb`.
   Beyond: the research dossiers 04, 05 and 06 record no maintained permissive implementation of these families. Scope of the
   record: for the portfolio engines, dossier 04 section H.8 records a search of 2026-10-04 on CRAN and GitHub (archived CRAN
   packages, a GPL-2 CRAN package, a GPL-2.0 repository and small educational repositories), and the search of GitHub and PyPI is
@@ -1044,7 +1048,7 @@ no claim is stated before its demonstration exists. Each claim is stated only as
   and `data/derived/C18/ngfs-delayed-transition.json` (`outputs.aggregation.band`, eight rows in each), `data/derived/C18/t-copula-baseline.json`
   (the band again and the band under the market-credit correlation stress), `docs/design/features/c18/requirements.md` (CT-1811 and
   CT-1812, each with its gate), and the engine's `riskvalidation.aggregation.band.dependence_band`, which returns the whole band and
-  never a scalar. Notebook 09 of topic 12 checks the structure and recomputes the closed-form rows of the two distinct committed
+  never a scalar. Notebook 11 of topic 12 checks the structure and recomputes the closed-form rows of the two distinct committed
   aggregates (the five documents carry one and the same aggregation block, shown by its hash, and the market-credit 0.8 stress is the
   second); notebook 03 reproduces the engine's published worst-case example (the rearrangement bounds of eight Pareto marginals) and
   runs the band on the marginals rebuilt from the committed quantile grids (`data/derived/C18/models-banco-andino.json`,

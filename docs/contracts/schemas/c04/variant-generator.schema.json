@@ -606,7 +606,37 @@
             "q95": {"type": "array", "items": {"type": ["number","null"]}},
             "share_infinite": {"type": "array", "items": {"type": "number"}}
           }
+        },
+        "transition_estimators": {
+          "description": "K-4 (ladder row M-9): the duration estimator of the generator from the observed paths (withdrawals censored) and the EM, diagonal, weighted and JLT estimators of the annual counts (withdrawn ratings removed), scored on this design's own repetitions and truth. Optional: a document baked before 1.03.000 has none. The second source of capture70 does not enter them, so that design repeats first_year's records.",
+          "type": "array",
+          "items": {"$ref": "#/$defs/c04TransitionEstimator"}
         }
+      }
+    },
+    "c04TransitionEstimator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id","interval","coverage","mean_width","relative_bias","undefined","reason"],
+      "properties": {
+        "id": {"type": "string", "enum": ["duration","em","diagonal","weighted","jlt"]},
+        "interval": {"type": ["string","null"], "enum": ["bootstrap_resample", null], "description": "The interval the engine states for the estimator; null for a point estimator."},
+        "coverage": {
+          "description": "By grade, the coverage of the true one-year PD by the estimator's interval over the first repetitions of the design (the Rate's `n` says how many: 100, or 20 for the ten-fold cohort, capped by the design's repetitions); null where the estimator has no interval.",
+          "anyOf": [
+            {"type": "array", "items": {"$ref": "#/$defs/c04Rate"}},
+            {"type": "null"}
+          ]
+        },
+        "mean_width": {
+          "anyOf": [
+            {"type": "array", "items": {"type": ["number","null"]}},
+            {"type": "null"}
+          ]
+        },
+        "relative_bias": {"type": "array", "items": {"type": ["number","null"]}, "description": "By grade, the mean point estimate over the design's repetitions divided by the true PD, minus one; a repetition where the estimator is undefined is left out."},
+        "undefined": {"type": "array", "items": {"type": "integer", "minimum": 0}, "description": "By grade, the repetitions in which the estimator is undefined (the log series of the cohort matrix diverges, a grade has no time at risk)."},
+        "reason": {"anyOf": [{"$ref": "../common/text.schema.json"}, {"type": "null"}]}
       }
     },
     "c04BoundsTreatment": {

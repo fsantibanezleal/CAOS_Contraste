@@ -59,6 +59,53 @@ def window_findings(doc: dict[str, Any]) -> list[str]:
     return bad
 
 
+def exceedance_findings(doc: dict[str, Any]) -> list[str]:
+    """CT-1121 to CT-1123 on a loan-type document: every rung that ran carries the thirteen probabilities in order, the losses never
+    decrease as the probability falls, the losses at 0.01 and 0.001 are the VaR at 0.99 and 0.999 of the measures (the same number), the
+    entries are leading nulls, then losses, then trailing nulls, each null with its reason, a granularity loss is never clamped to zero and a list
+    is not a reading of the money grid."""
+    from pipeline.cases.c10 import params as P
+
+    bad: list[str] = []
+    for r in doc["outputs"]["rungs"]:
+        d, rid = r["distribution"], r["id"]
+        if not r["evaluated"]:
+            if d is not None and d.get("exceedance") is not None:
+                bad.append(f"{rid}: a rung that did not run carries a list")
+            continue
+        ex = None if d is None else d.get("exceedance")
+        if ex is None:
+            bad.append(f"{rid}: a rung that ran has no exceedance list")
+            continue
+        if [e["probability"] for e in ex] != list(P.EXCEEDANCE_PROBABILITIES):
+            bad.append(f"{rid}: the list does not hold the thirteen probabilities in order")
+            continue
+        has_loss = [e["loss"] is not None for e in ex]
+        if not any(has_loss):
+            bad.append(f"{rid}: a list with no loss at all")
+            continue
+        first, last = has_loss.index(True), len(has_loss) - 1 - has_loss[::-1].index(True)
+        if not all(has_loss[first:last + 1]):
+            bad.append(f"{rid}: a null stands between two losses")
+        if any(e["loss"] is None and not e.get("reason") for e in ex):
+            bad.append(f"{rid}: a null loss without its reason")
+        if any(e["loss"] is None and i > last and not any(ch.isdigit() for ch in e.get("reason", "")) for i, e in enumerate(ex)):
+            bad.append(f"{rid}: a trailing null whose reason names no count")
+        losses = [e["loss"] for e in ex if e["loss"] is not None]
+        if losses != sorted(losses):
+            bad.append(f"{rid}: the losses decrease as the probability falls")
+        for level in (0.99, 0.999):
+            at = next(e for e in ex if abs(e["probability"] - (1 - level)) < 1e-12)
+            var = next(m["var"] for m in r["measures"] if m["level"] == level)
+            if at["loss"] != var:
+                bad.append(f"{rid}: the loss at {1 - level:g} is not the VaR at {level} of the measures")
+        if rid == "c5-granularity" and any(x == 0 for x in losses):
+            bad.append(f"{rid}: a loss clamped to zero where the adjusted loss is negative")
+        if len(losses) > 1 and all(x in set(d["loss"]) for x in losses):
+            bad.append(f"{rid}: the list reads the money grid, not the rung's own quantile")
+    return bad
+
+
 def hash_findings(root: Path, case_dir: str = "C10") -> list[str]:
     """Every document under ``root/<case_dir>`` is listed by the checksum file with its digest, and by the manifest with its size."""
     bad = []

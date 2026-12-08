@@ -163,6 +163,9 @@
         },
         "decile_calibration": {
           "$ref": "#/$defs/c06DecileCalibration"
+        },
+        "incurred_loss": {
+          "$ref": "#/$defs/c06IncurredLoss"
         }
       },
       "description": "C06 reporting-date outputs (outputs.kind reporting-date): one reporting date of the lifetime PD, staging and ECL run. Money in `currency`; PD open (0, 1); horizons in months. A value the bake may lack is nullable with its reason. Staging parameters have one source, `settings` (the C06 models `staging_policy` repeats it field by field). Money identities of the reconciliation close by one tolerance basis (see `reconciliation`)."
@@ -1249,6 +1252,89 @@
               "type": "null"
             }
           ]
+        },
+        "decile_gap": {
+          "description": "K-7: the decile calibration gap of the rung on the accounts of the lifetime backtest (a full 36-month life): per predicted-risk decile the absolute gap between the mean predicted and the observed cumulative PD, averaged over the ten deciles at each horizon and then over the horizons observed, against Aalen-Johansen (prepayment competes) and against Kaplan-Meier (prepayment censors). Null for a rung that was not evaluated. Optional: a document baked before 1.03.000 has none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/c06DecileGap"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "c06DecileGap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "months",
+        "aalen_johansen",
+        "kaplan_meier",
+        "reason"
+      ],
+      "properties": {
+        "months": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "aalen_johansen": {
+          "$ref": "#/$defs/c06DecileGapEstimate"
+        },
+        "kaplan_meier": {
+          "$ref": "#/$defs/c06DecileGapEstimate"
+        },
+        "reason": {
+          "description": "Why a horizon has no gap (beyond the follow-up of the file, or a decile thinner than the accounts a cohort test needs); null when every horizon has one.",
+          "anyOf": [
+            {
+              "$ref": "../common/text.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "c06DecileGapEstimate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "per_horizon",
+        "mean"
+      ],
+      "properties": {
+        "per_horizon": {
+          "description": "The mean absolute decile gap at each horizon of `months` (a probability difference); null where the horizon has no usable decile.",
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "mean": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       }
     },
@@ -1489,6 +1575,218 @@
         }
       },
       "description": "Calibration at 12, 24 and 36 months per predicted-risk decile against the observed cumulative incidence (SDD row Lifetime PD rungs); an unobserved cell is null with its reason."
+    },
+    "c06IncurredLoss": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule",
+        "emergence",
+        "macro",
+        "currency",
+        "lines",
+        "defaulted",
+        "comparison"
+      ],
+      "description": "K-9: the incurred-loss allowance (IAS 39), the comparator of the expected-credit-loss lines on the same book. Optional (a contract minor): the performing accounts at the base and the sensitivity loss emergence period (the engine's ecl_scenario over that period of the rung's own term structure with the macro held at the last observed quarter: no scenario, no lifetime horizon), the charge-offs of the window, and the expected-credit-loss totals beside them. Money in `currency`.",
+      "properties": {
+        "rule": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "label",
+            "paragraphs",
+            "summary"
+          ],
+          "properties": {
+            "id": {
+              "const": "incurred-loss-ias39"
+            },
+            "label": {
+              "$ref": "../common/text.schema.json"
+            },
+            "paragraphs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            },
+            "summary": {
+              "$ref": "../common/text.schema.json"
+            }
+          }
+        },
+        "emergence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "base_months",
+            "sensitivity_months",
+            "declared"
+          ],
+          "properties": {
+            "base_months": {
+              "type": "integer",
+              "minimum": 3
+            },
+            "sensitivity_months": {
+              "type": "integer",
+              "minimum": 3
+            },
+            "declared": {
+              "const": true,
+              "description": "The loss emergence period is a declared parameter of the product, not a number of the standard."
+            }
+          }
+        },
+        "macro": {
+          "$ref": "../common/text.schema.json"
+        },
+        "currency": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 3
+        },
+        "lines": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "role",
+              "emergence_months",
+              "accounts",
+              "allowance",
+              "coverage"
+            ],
+            "properties": {
+              "role": {
+                "enum": [
+                  "base",
+                  "sensitivity"
+                ]
+              },
+              "emergence_months": {
+                "type": "integer",
+                "minimum": 3
+              },
+              "accounts": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "allowance": {
+                "type": "number",
+                "minimum": 0
+              },
+              "coverage": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "defaulted": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accounts",
+            "amount",
+            "from_date",
+            "to_date",
+            "basis"
+          ],
+          "properties": {
+            "accounts": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "amount": {
+              "type": "number",
+              "minimum": 0
+            },
+            "from_date": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "to_date": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "basis": {
+              "$ref": "../common/text.schema.json"
+            }
+          }
+        },
+        "comparison": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ecl_12_month",
+            "ecl_lifetime",
+            "ecl_staged",
+            "incurred_to_12_month",
+            "incurred_to_lifetime",
+            "incurred_to_staged"
+          ],
+          "properties": {
+            "ecl_12_month": {
+              "type": "number",
+              "minimum": 0
+            },
+            "ecl_lifetime": {
+              "type": "number",
+              "minimum": 0
+            },
+            "ecl_staged": {
+              "type": "number",
+              "minimum": 0
+            },
+            "incurred_to_12_month": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "incurred_to_lifetime": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "incurred_to_staged": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
     }
   }
 }

@@ -14,7 +14,8 @@ import { RailSelect } from '../c06/RailSelect';
 import { AttributeReadout, C21ContextView, C21FindingsView, C21VariantsView, GroupReadout } from './C21Common';
 import { ControlledView, RateSpreadView, ReplicationView, SituationView } from './EstimateViews';
 import { FourFifthsView, RatesView, TestsView } from './RateViews';
-import { FIELD_TEXT, attributeOf, defaultSel, groupBi, outputsOf, text, type C21Sel } from './selection';
+import { SituationCellReadout, SituationCellsView, SituationContextView, SituationFindingsView, SituationRatesView, SituationShareView, situationCellName } from './SituationViews';
+import { FIELD_TEXT, attributeOf, defaultSel, groupBi, outputsOf, situationOf, text, type C21Sel } from './selection';
 
 export interface C21Instrument {
   sel: C21Sel | null;
@@ -30,11 +31,13 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
   const base = useMemo(() => defaultSel(data), [data]);
   const [field, setField] = useState<string | null>(null);
   const [group, setGroup] = useState<string | null>(null);
+  const [cell, setCell] = useState<string | null>(null);
   const variantId = data?.variant.variant_id;
   // a new variant starts every control on its own defaults
   useEffect(() => {
     setField(null);
     setGroup(null);
+    setCell(null);
   }, [variantId]);
 
   const o = base ? outputsOf(base) : null;
@@ -45,6 +48,11 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
     const groups = a?.contrasts.map((c) => c.group) ?? [];
     return { ...base, field: f, group: group !== null && groups.includes(group) ? group : (groups[0] ?? base.group) };
   }, [base, o, field, group]);
+  const situation = base ? situationOf(base) : null;
+  if (base && situation && data) {
+    const at = cell !== null && Number.isInteger(Number(cell)) && Number(cell) >= 0 && Number(cell) < situation.cells.length ? Number(cell) : 0;
+    return situationInstrument({ ...base, cell: at }, setCell, onPick, lang);
+  }
   if (!sel || !o || !data) return null;
   const prov = provenanceOf(data.variant.provenance.truth_status);
   const a = attributeOf(o, sel.field);
@@ -111,6 +119,45 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
     compare: { label: { en: 'Year pairs', es: 'Pares de años' }, lane: 'replay', provenance: prov, content: <C21VariantsView sel={sel} onPick={onPick} /> },
     context: { content: <C21ContextView sel={sel} /> },
     controls: { attribute: sel.field, group: sel.group },
+  };
+}
+
+/** The instrument of a situation-cut variant: the cell of the design is the one control, the groups are the rates and the findings. */
+function situationInstrument(sel: C21Sel, setCell: (id: string) => void, onPick: (id: string) => void, lang: 'en' | 'es'): C21Instrument {
+  const o = situationOf(sel)!;
+  const prov = provenanceOf(sel.data.variant.provenance.truth_status);
+  const rates = (
+    <SubTabs
+      key="c21-situation"
+      ariaLabel={pick({ en: 'Views of the situation-testing light', es: 'Vistas del semáforo de la prueba de situación' }, lang)}
+      tabs={[
+        { id: 'cell', label: pick({ en: 'Cell in focus', es: 'Celda en foco' }, lang), content: <SituationRatesView sel={sel} /> },
+        { id: 'cells', label: pick({ en: 'All cells', es: 'Todas las celdas' }, lang), content: <SituationCellsView sel={sel} /> },
+        { id: 'share', label: pick({ en: 'Share of complainants', es: 'Parte de reclamantes' }, lang), content: <SituationShareView sel={sel} /> },
+      ]}
+    />
+  );
+  return {
+    sel,
+    rail: [
+      {
+        id: 'cell',
+        label: { en: 'Cell', es: 'Celda' },
+        content: (
+          <>
+            <RailSelect id="c21-cell" label={{ en: 'Cell of the design', es: 'Celda del diseño' }} options={o.cells.map((c, i) => ({ id: String(i), label: situationCellName(c) }))} value={String(sel.cell)} onChange={setCell} />
+            <SituationCellReadout sel={sel} />
+          </>
+        ),
+      },
+    ],
+    groups: [
+      { id: 'cuts', label: { en: 'Cut points', es: 'Puntos de corte' }, lane: 'replay', provenance: prov, content: rates },
+      { id: 'findings', label: { en: 'Findings', es: 'Hallazgos' }, lane: 'replay', provenance: prov, content: <SituationFindingsView sel={sel} /> },
+    ],
+    compare: { label: { en: 'Year pairs', es: 'Pares de años' }, lane: 'replay', provenance: prov, content: <C21VariantsView sel={sel} onPick={onPick} /> },
+    context: { content: <SituationContextView sel={sel} /> },
+    controls: { cell: sel.cell },
   };
 }
 

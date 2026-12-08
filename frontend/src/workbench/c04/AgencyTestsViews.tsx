@@ -637,7 +637,7 @@ export function MobilityView({ sel }: { sel: C04Sel | null }) {
                   en: `Each annual cohort's own matrix, withdrawals removed: Jafry and Schuermann's M_SVD (the mean singular value of P - I) and the trace index (n - tr P)/(n - 1), both 0 when nobody moves; beside them the speculative-grade default rate (BB, B and CCC-C pooled, ${pick(label, 'en')}) as a share of the cohort on the same axis (0.10 is 10%).`,
                   es: `La matriz propia de cada cohorte anual, sin retiros: la M_SVD de Jafry y Schuermann (el valor singular medio de P - I) y el índice de traza (n - tr P)/(n - 1), ambos 0 si nadie se mueve; junto a ellos la tasa de incumplimiento de grado especulativo (BB, B y CCC-C agrupados, ${pick(label, 'es')}) como fracción de la cohorte en el mismo eje (0,10 es 10 %).`,
                 },
-                stress('en') ? { en: `Dashed: the stress years ${stress('en')}.`, es: `Discontinuas: los años de tensión ${stress('es')}.` } : NONE,
+                stress('en') ? { en: `Dashed: the stress years ${stress('en')}.`, es: `Discontinuas: los años de estrés ${stress('es')}.` } : NONE,
                 credit(o, true),
               )
             : join({ en: 'No cohort has an index or a default rate to draw: the table gives what the artifact holds.', es: 'Ninguna cohorte tiene un índice ni una tasa de incumplimiento que dibujar: la tabla da lo que contiene el artefacto.' }, credit(o))
@@ -813,7 +813,7 @@ export function SemestersView({ sel }: { sel: C04Sel | null }) {
   };
   const marksText = (l: Lang) =>
     [
-      ...(built.years.some((r) => r.year === 2020) ? [l === 'en' ? '2020, a stress year' : '2020, un año de tensión'] : []),
+      ...(built.years.some((r) => r.year === 2020) ? [l === 'en' ? '2020, a stress year' : '2020, un año de estrés'] : []),
       ...(built.largest && built.largest.year !== 2020 ? [`${built.largest.year}, ${l === 'en' ? 'the largest distance' : 'la mayor distancia'}`] : []),
     ].join('; ');
   const l1Note = join(

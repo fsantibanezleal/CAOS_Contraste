@@ -305,3 +305,46 @@ export const C14_FIT = { object: {
   nmd_parameter_changes: { array: PARAM_CHANGE },
   outlier: OUTLIER_RULE,
 } } satisfies { object: Record<keyof components['schemas']['c14Fit'], Kind> };
+
+// --- the planted-histories variant (c14-outputs-planted 1.0.0, E10-W) ---
+const PLANTED_RATE: Kind = { object: { k: 'integer', rate: 'number', lo: 'number', hi: 'number', block_sd: 'number' } satisfies Record<keyof components['schemas']['c14PlantedRate'], Kind> };
+const PLANTED_AREA: Kind = { object: { auc: 'number', lo: 'number', hi: 'number' } satisfies Record<keyof components['schemas']['c14PlantedArea'], Kind> };
+const PLANTED_RULES = ['engine', 'any_change', 'fisher', 'mannwhitney', 'welch', 'shift', 'shift_at_breach'] as const;
+const perRule = (k: Kind): Kind => ({ object: Object.fromEntries(PLANTED_RULES.map((r) => [r, k])) });
+
+const PLANTED_CELL: Kind = { object: {
+  cell: 'integer',
+  lam: 'number',
+  prevalence: 'number',
+  pi_m: 'number',
+  n_per_arm: 'integer',
+  blocks: 'integer',
+  mean_breach_dates: 'number',
+  shift_delta: { object: { shift: 'number', shift_at_breach: 'number' } },
+  rates: { object: { null: perRule(PLANTED_RATE), alt: perRule(PLANTED_RATE) } },
+  auc: perRule(PLANTED_AREA),
+} satisfies Record<keyof components['schemas']['c14PlantedCell'], Kind> };
+
+export const C14_OUTPUTS_PLANTED = { object: {
+  kind: 'string',
+  statement: 'text',
+  design: { object: {
+    seed: 'integer',
+    quarters: 'integer',
+    alpha: 'number',
+    breach_persistence: 'number',
+    blocks: 'integer',
+    histories_per_block: 'integer',
+    histories_per_arm: 'integer',
+    calibration_histories: 'integer',
+    unrelated_change_rates: { array: 'number' },
+    breach_prevalences: { array: 'number' },
+    planted_probability: 'number',
+    planted_probability_sweep: { array: 'number' },
+    parameter_start_years: 'number',
+    parameter_floor_years: 'number',
+    auc_bootstrap_resamples: 'integer',
+  } satisfies Record<keyof components['schemas']['c14PlantedDesign'], Kind> },
+  rules: { array: { object: { id: 'string', label: 'text', reference: 'string' } satisfies Record<keyof components['schemas']['c14PlantedRule'], Kind> } },
+  cells: { array: PLANTED_CELL },
+} } satisfies { object: Record<keyof components['schemas']['c14PlantedOutputs'], Kind> };

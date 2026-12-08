@@ -18,7 +18,8 @@ describe('the live scorers reproduce the pipeline on every committed sample', ()
     for (const a of manifest.artifacts.filter((x) => x.role === 'variant')) {
       const variant = read<VariantArtifact>(a.path);
       const sample = variant.outputs.sample;
-      if (!sample) continue;
+      // a scored sample only: the `sample` of C18's Chile satellites is the description of a fitting window, a field of another kind with no scorer behind it
+      if (!sample || !('scorecard_points' in sample)) continue;
       const models = read<ModelsArtifact>(a.models_ref as string);
       const sc = models.model.find((m) => m.id === 'P1-scorecard')?.details as ScorecardDetails;
       const ebm = (models.model.find((m) => m.id === 'P3-ebm')?.details as { export: EbmExport }).export;

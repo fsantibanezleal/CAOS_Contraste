@@ -15,7 +15,10 @@ import { defaultSel, eulerOf, gridOf, outputsOf, rungOf, type C10Sel } from './s
 import { barTight } from '../c06/format';
 import { C10ContextView, C10FindingsView, C10VariantsTable, EstimatorReadout, GroupReadout, LevelReadout, RungReadout, CellReadout } from './C10Common';
 import { BacktestView, CorrelationView, FittedView, IrbView } from './FitViews';
-import { ContributionsView, GranularityView, LossView, RungsView, lossMarks } from './CapitalViews';
+import { ContributionsView, ExceedanceView, GranularityView, LossView, RungsView, lossMarks } from './CapitalViews';
+import { C10_LOSS_CURVE, C10_OUTPUTS_LOAN_TYPE } from './descriptor';
+import { conform } from '../../lib/contract.types';
+import { committed } from '../c08/spanish-testkit';
 import { EstimatesView, SizePowerView } from './SimulatorViews';
 import { EstimatorsView, LadderView, PortfolioView } from './ModelViews';
 
@@ -38,7 +41,7 @@ const NA = formatNumber(null, 'en');
 
 const LOAN_VIEWS: Array<[string, (p: { sel: C10Sel | null }) => ReactElement]> = [
   ['Fitted', FittedView], ['Correlation', CorrelationView], ['Back-test', BacktestView], ['IRB', IrbView],
-  ['Loss', LossView], ['Rungs', RungsView], ['Contributions', ContributionsView], ['Granularity', GranularityView],
+  ['Exceedance', ExceedanceView], ['Loss', LossView], ['Rungs', RungsView], ['Contributions', ContributionsView], ['Granularity', GranularityView],
   ['Ladder', LadderView], ['Portfolio', PortfolioView], ['Estimators', EstimatorsView],
   ['Findings', C10FindingsView], ['Context', C10ContextView],
 ];
@@ -487,5 +490,54 @@ describe('the C10 rail', () => {
     expect(markup).toContain(pct(e.rejection_rate, 1));
     expect(markup).toContain(pct(e.coverage, 1));
     expect(html(<CellReadout sel={{ ...base, cell: '0.999' }} />)).toContain(NA);
+  });
+});
+
+// E13-C10b, CT-1129: the descriptor declares the exceedance list the two Capital sub-views read, so the conformance of every committed rung covers it.
+describe('the descriptor of the exceedance list (CT-1129)', () => {
+  const LOANS = ['commercial-industrial', 'commercial-real-estate', 'credit-cards', 'other-consumer', 'residential'];
+  type Doc = { outputs: { rungs: Array<{ id: string; evaluated: boolean; distribution: Record<string, unknown> | null }> } };
+
+  it('every committed loan-type document conforms, and the distribution of every rung that ran conforms to the declared loss curve with its list', () => {
+    for (const v of LOANS) {
+      const doc = committed<Doc>('C10', `${v}.json`);
+      expect(conform(doc.outputs, C10_OUTPUTS_LOAN_TYPE), v).toEqual([]);
+      for (const r of doc.outputs.rungs.filter((x) => x.evaluated)) {
+        expect(conform(r.distribution, C10_LOSS_CURVE), `${v} ${r.id}`).toEqual([]);
+        expect(r.distribution?.exceedance, `${v} ${r.id}`).toHaveLength(13);
+      }
+    }
+  });
+
+  it('adversarial: a loss curve without its list, with an undeclared entry key or without a probability is a departure the descriptor reports', () => {
+    const doc = committed<Doc>('C10', 'residential.json');
+    const curve = () => structuredClone(doc.outputs.rungs[1].distribution!) as { exceedance?: Array<Record<string, unknown>> };
+    const none = curve();
+    delete none.exceedance;
+    expect(conform(none, C10_LOSS_CURVE).join('|')).toContain('$.exceedance: declared by the web, not written by the pipeline');
+    const extra = curve();
+    extra.exceedance![0].extra = 1;
+    expect(conform(extra, C10_LOSS_CURVE).join('|')).toContain('exceedance[0].extra: written by the pipeline, not declared by the web');
+    const text = curve();
+    delete text.exceedance![0].probability;
+    expect(conform(text, C10_LOSS_CURVE).join('|')).toContain('exceedance[0].probability: declared by the web, not written by the pipeline');
+  });
+});
+
+// E13-C10b, CT-1131 (the part a unit test reads): the Capital group opens on the exceedance sub-view and the density is second; the measured gate walks
+// the five sizes, both themes and both languages on the built site.
+describe('the sub-views of the Capital group (CT-1131)', () => {
+  function Capital() {
+    const inst = useInstrument(data, () => undefined);
+    return <div>{inst ? inst.groups[1].content : null}</div>;
+  }
+  const labels = (markup: string, names: string[]) => names.map((n) => [n, markup.indexOf(`>${n}<`)] as const).filter(([, at]) => at >= 0).sort((a, b) => a[1] - b[1]).map(([n]) => n);
+  const opensOnExceedance = (order: string[]) => order[0] === 'Loss distribution' && order[1] === 'Density';
+
+  it('adversarial: the capital group opens on the exceedance sub-view with the density second, and an order with the density first is found', () => {
+    const order = labels(html(<Capital />), ['Loss distribution', 'Density', 'Rungs', 'Contributions', 'Granularity']);
+    expect(order).toEqual(['Loss distribution', 'Density', 'Rungs', 'Contributions', 'Granularity']);
+    expect(opensOnExceedance(order)).toBe(true);
+    expect(opensOnExceedance(['Density', 'Loss distribution', 'Rungs'])).toBe(false);
   });
 });

@@ -82,7 +82,8 @@ def changelog_dates() -> dict[str, str]:
     return dict(re.findall(r"(?m)^## \[(\d\.\d\d\.\d\d\d)\], (\d{4}-\d\d-\d\d)$", CHANGELOG.read_text(encoding="utf-8")))
 
 
-TREE = ("data/derived", "CHANGELOG.md", "data-pipeline/pipeline/governance/inputs.json", "data-pipeline/pipeline/governance/edges.json")
+TREE = ("data/derived", "CHANGELOG.md", "data-pipeline/pipeline/governance/inputs.json", "data-pipeline/pipeline/governance/edges.json",
+        "data-pipeline/pipeline/governance/names.json")
 
 
 def copy_tree(dest: Path) -> Path:
@@ -104,3 +105,16 @@ def copied_texts():
     from pipeline.governance.readers import Reader, read_corpus
 
     return bake._copied_texts(read_corpus(Reader())[0])
+
+
+def published_titles() -> list[str]:
+    """The titles a Spanish sentence of the reports quotes as their publishers wrote them (E7): the ``source_details`` names of the case manifests and the
+    Spanish forms of ``names.json``; longest first, so that a title holding another is removed whole."""
+    titles: set[str] = set()
+    for path in (DERIVED / "manifests").glob("C*.json"):
+        for detail in (read(path.relative_to(ROOT).as_posix()).get("source_details") or {}).values():
+            if isinstance(detail, dict) and isinstance(detail.get("name"), str):
+                titles.add(detail["name"])
+    for entry in read("data-pipeline/pipeline/governance/names.json")["sources"].values():
+        titles.add(entry["es"])
+    return sorted(titles, key=len, reverse=True)

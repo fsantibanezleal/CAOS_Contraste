@@ -11,9 +11,10 @@ import { RailSelect } from '../c06/RailSelect';
 import { C14ContextView, C14FindingsView, C14VariantsView, CalibrationReadout, NmdReadout, SegmentReadout, ShockReadout } from './C14Common';
 import { CapsView, ChangesView, ReplicatingView, WithWithoutView } from './BehaviouralViews';
 import { DynamicNiiView, EarEvarView, GapView } from './NiiViews';
+import { PlantedAreaView, PlantedCellReadout, PlantedCellsView, PlantedContextView, PlantedRatesView, plantedCellName } from './PlantedViews';
 import { EveByShockView, OutlierView, ShapesView } from './ShockViews';
 import {
-  CALIBRATION_TEXT, CATEGORY_TEXT, NMD_LONG, NMD_TEXT, SHOCK_ORDER, SHOCK_TEXT, categoriesOf, defaultSel, fitOf, outputsOf, text,
+  CALIBRATION_TEXT, CATEGORY_TEXT, NMD_LONG, NMD_TEXT, SHOCK_ORDER, SHOCK_TEXT, categoriesOf, defaultSel, fitOf, outputsOf, plantedOf, text,
   type C14Sel, type Calibration, type NmdAssumption, type NmdCategory, type ShockId,
 } from './selection';
 
@@ -33,6 +34,7 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
   const [nmd, setNmd] = useState<string | null>(null);
   const [shock, setShock] = useState<string | null>(null);
   const [category, setCategory] = useState<string | null>(null);
+  const [cell, setCell] = useState<string | null>(null);
   const variantId = data?.variant.variant_id;
   // a new variant starts every control on its own defaults
   useEffect(() => {
@@ -40,6 +42,7 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
     setNmd(null);
     setShock(null);
     setCategory(null);
+    setCell(null);
   }, [variantId]);
 
   const o = base ? outputsOf(base) : null;
@@ -55,6 +58,12 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
       category: (category !== null && categories.includes(category as NmdCategory) ? category : base.category) as NmdCategory,
     };
   }, [base, o, calibration, nmd, shock, category, categories]);
+  const planted = base ? plantedOf(base) : null;
+  if (base && planted && data) {
+    // the planted-histories variant: one rail section (the cell of the design), the rates, the area and the cells as views
+    const at = cell !== null && planted.cells.some((c) => String(c.cell) === cell) ? planted.cells.findIndex((c) => String(c.cell) === cell) : 0;
+    return plantedInstrument({ ...base, cell: at }, planted.cells.map((c) => ({ id: String(c.cell), label: plantedCellName(c) })), setCell, onPick, lang);
+  }
   if (!sel || !o || !data) return null;
   const prov = provenanceOf(data.variant.provenance.truth_status);
   const calibrations = [...new Set(o.scenarios.map((s) => s.calibration))];
@@ -159,6 +168,47 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
     compare: { label: { en: 'Valuation dates', es: 'Fechas de valoración' }, lane: 'replay', provenance: prov, content: <C14VariantsView sel={sel} onPick={onPick} /> },
     context: { content: <C14ContextView sel={sel} /> },
     controls: { calibration: sel.calibration, nmd: sel.nmd, shock: sel.shock, segment: sel.category },
+  };
+}
+
+/** The instrument of a planted-histories variant: the cell of the design is the one control, the groups are the rates and the findings. */
+function plantedInstrument(sel: C14Sel, options: Array<{ id: string; label: BiText }>, setCell: (id: string) => void, onPick: (id: string) => void, lang: 'en' | 'es'): C14Instrument {
+  const prov = provenanceOf(sel.data.variant.provenance.truth_status);
+  const planted = plantedOf(sel);
+  const current = options[sel.cell]?.id ?? options[0]?.id ?? '0';
+  const rates = (
+    <SubTabs
+      key="c14-planted"
+      ariaLabel={pick({ en: 'Views of the planted histories', es: 'Vistas de las historias plantadas' }, lang)}
+      tabs={[
+        { id: 'false-flags', label: pick({ en: 'False flags', es: 'Falsas alertas' }, lang), content: <PlantedRatesView sel={sel} arm="null" /> },
+        { id: 'detection', label: pick({ en: 'Detection', es: 'Detección' }, lang), content: <PlantedRatesView sel={sel} arm="alt" /> },
+        { id: 'area', label: pick({ en: 'ROC area', es: 'Área ROC' }, lang), content: <PlantedAreaView sel={sel} /> },
+        { id: 'cells', label: pick({ en: 'All cells', es: 'Todas las celdas' }, lang), content: <PlantedCellsView sel={sel} /> },
+      ]}
+    />
+  );
+  return {
+    sel,
+    rail: [
+      {
+        id: 'cell',
+        label: { en: 'Cell', es: 'Celda' },
+        content: (
+          <>
+            {options.length > 1 && <RailSelect id="c14-cell" label={{ en: 'Cell of the design', es: 'Celda del diseño' }} options={options} value={current} onChange={setCell} />}
+            <PlantedCellReadout sel={sel} />
+          </>
+        ),
+      },
+    ],
+    groups: [
+      { id: 'rates', label: { en: 'Flag rates', es: 'Tasas de alerta' }, lane: 'replay', provenance: prov, content: rates },
+      { id: 'findings', label: { en: 'Findings', es: 'Hallazgos' }, lane: 'replay', provenance: prov, content: <C14FindingsView sel={sel} /> },
+    ],
+    compare: { label: { en: 'Valuation dates', es: 'Fechas de valoración' }, lane: 'replay', provenance: prov, content: <C14VariantsView sel={sel} onPick={onPick} /> },
+    context: { content: <PlantedContextView sel={sel} /> },
+    controls: { cell: planted?.cells[sel.cell]?.cell ?? 0 },
   };
 }
 

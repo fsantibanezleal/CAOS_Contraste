@@ -682,12 +682,36 @@ def reverse_defs() -> dict:
         "max_multiplier": N(exclusiveMinimum=1), "curve": A(R("c16CurvePoint"), 2), "solved": R("c16Solved"),
     }, "The reverse stress of one base scenario (Q9): the multiplier applied to every segment's daily rate, capped so that each rate "
        "stays below 1 (max_multiplier = 1 / max_rate_below_one), the SP(m) curve and the solved multiplier.")
+    d["c16ShareSolved"] = one_of(Ob({
+        "status": E("solved", "refused"), "multiplier": nullable(N(minimum=1)), "share_at_multiplier": nullable(UNIT),
+        "round_trip_error": nullable(N()), "survival_at_multiplier": nullable(R("c16Survival")), "refusal_reason": nullable(LABEL),
+    }, "The multiplier at which the base reproduces the labelled share in the event horizon: the engine's threshold multiplier for a flat capacity equal "
+       "to that share of the base, bracketed between 1 and the cap (K-8 of the benchmark of methods compared); the round trip is the share reached less "
+       "the share asked, never negative; "
+       "a share that is not bracketed (the base already reaches it, no multiplier under the cap does, the event horizon beyond the ladder, or "
+       "no rate below one) is refused with the reason, never a number."),
+        {"status": C("solved"), "multiplier": {"type": "number"}, "share_at_multiplier": {"type": "number"},
+         "round_trip_error": {"type": "number"}, "survival_at_multiplier": {"type": "object"}, "refusal_reason": {"type": "null"}},
+        {"status": C("refused"), "multiplier": {"type": "null"}, "share_at_multiplier": {"type": "null"},
+         "round_trip_error": {"type": "null"}, "survival_at_multiplier": {"type": "null"}, "refusal_reason": LABEL})
+    d["c16LabelledRun"] = Ob({
+        "base_id": C("fast-run"), "anchor_id": C("board-stated-share"), "observed_share": UNIT, "event_horizon_days": Int(1),
+        "statement": TXT,
+        "modelled_share_at_base": UNIT,
+        "max_multiplier": N(exclusiveMinimum=1),
+        "solved": R("c16ShareSolved"),
+        "survival_threshold": R("c16Solved"),
+        "ratio_to_survival_threshold": nullable(N(exclusiveMinimum=0)),
+    }, "The run-off multiplier at which the calibrated fast-run base reproduces the labelled run (K-8): the multiplier of the share the Board "
+       "review states for 9 and 10 March 2023, beside the multiplier that brings the survival period to the event horizon and the ratio of the "
+       "two. The share is a label, never a forecast; the multiplier is a threshold on the base, not a score.")
     d["c16ReverseOutputs"] = Ob({
         "kind": C("reverse-stress"), "valuation_date": C("2022-12-31"), "currency": {**CUR, "const": "USD"}, "units": R("c16Units"),
         "bank": R("c16Bank"), "conventions": R("c16Conventions"),
         "target": Ob({"days": Int(1), "statement": TXT}),
         "cap_rule": Ob({"each_rate_below_one": C(True), "statement": TXT}),
         "bases": ordered([pin("c16ReverseBase", base_id=b, parameter_set=b) for b in ("list-adverse", "list-extreme", "fast-run")]),
+        "labelled_run": R("c16LabelledRun"),
     }, "C16 reverse-stress outputs (outputs.kind reverse-stress): the run-off multiplier at which the survival period falls to the "
        "target, per base scenario (LiST Adverse, LiST Extreme, the fast run).")
     return d
@@ -780,7 +804,7 @@ def main() -> None:
                    "run-off, LiST adverse, LiST extreme, 2023 fast run, HTM losses in CBC) at 2022-12-31 (outputs.kind scenario).",
                    "c16Outputs", scenario_defs(), ["lcr", "survival_days"])
     variant_schema("variant-reverse", "reverse-stress", "C16 reverse-stress variant",
-                   "Catalog row c16-outputs-reverse 1.0.0: the reverse liquidity stress of the liquidity case, per base scenario "
+                   "Catalog row c16-outputs-reverse 2.0.0: the reverse liquidity stress of the liquidity case, per base scenario "
                    "(outputs.kind reverse-stress).", "c16ReverseOutputs", reverse_defs(),
                    ["multiplier_list_adverse", "multiplier_list_extreme", "multiplier_fast_run"])
     models_schema("C16 models",

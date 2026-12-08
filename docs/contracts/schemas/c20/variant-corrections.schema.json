@@ -1,0 +1,613 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contraste.fasl-work.com/contracts/c20/variant-corrections.schema.json",
+  "title": "C20 corrections variant",
+  "description": "Catalog row c20-outputs-corrections 1.0.0: the error rates of the Beta-Binomial coverage test and of the permutation-reference shift light against the rules they correct (outputs.kind corrections).",
+  "allOf": [
+    {
+      "$ref": "../common/variant-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "case_id": {
+          "const": "C20"
+        },
+        "outputs": {
+          "$ref": "#/$defs/c20CorrOutputs",
+          "properties": {
+            "kind": {
+              "const": "corrections"
+            }
+          }
+        }
+      },
+      "required": [
+        "case_id",
+        "outputs"
+      ]
+    },
+    {
+      "properties": {
+        "tests": {
+          "items": {
+            "if": {
+              "properties": {
+                "light": {
+                  "const": "not_evaluated"
+                }
+              },
+              "required": [
+                "light"
+              ]
+            },
+            "then": {
+              "properties": {
+                "statistic": {
+                  "type": "null"
+                },
+                "p_value": {
+                  "type": "null"
+                },
+                "metric": {
+                  "type": "null"
+                },
+                "notes": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "c20CorrRate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rate",
+        "se",
+        "reps"
+      ],
+      "properties": {
+        "rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "A share or an observed rate in [0, 1]."
+        },
+        "se": {
+          "type": "number",
+          "minimum": 0
+        },
+        "reps": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "description": "A rejection rate with its Monte Carlo standard error sqrt(r (1 - r) / R) over R replications."
+    },
+    "c20CorrCoverageCell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "m",
+        "b",
+        "ratio",
+        "k",
+        "reps",
+        "mean_coverage",
+        "engine_mismatches",
+        "oracle_threshold",
+        "rates",
+        "exact",
+        "normal_approx_binomial"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Calibration scores."
+        },
+        "m": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Test rows."
+        },
+        "b": {
+          "type": "number",
+          "minimum": 1,
+          "description": "The shape of the test scores U ** (1 / b): 1 is exchangeability."
+        },
+        "ratio": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "k": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Rank of the conformal quantile, ceil((n + 1)(1 - alpha))."
+        },
+        "reps": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "mean_coverage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "A share or an observed rate in [0, 1]."
+        },
+        "engine_mismatches": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Replications whose engine p-values differ from the exact tables by more than 1e-9."
+        },
+        "oracle_threshold": {
+          "type": "number",
+          "description": "The largest threshold of the binomial p-value whose exact size stays at the level, -1 when none does."
+        },
+        "rates": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bb",
+            "bin",
+            "bb_eqtail",
+            "z_inflated",
+            "bb_n_half",
+            "bb_n_double",
+            "bin_oracle"
+          ],
+          "properties": {
+            "bb": {
+              "$ref": "#/$defs/c20CorrRate"
+            },
+            "bin": {
+              "$ref": "#/$defs/c20CorrRate"
+            },
+            "bb_eqtail": {
+              "$ref": "#/$defs/c20CorrRate"
+            },
+            "z_inflated": {
+              "$ref": "#/$defs/c20CorrRate"
+            },
+            "bb_n_half": {
+              "$ref": "#/$defs/c20CorrRate"
+            },
+            "bb_n_double": {
+              "$ref": "#/$defs/c20CorrRate"
+            },
+            "bin_oracle": {
+              "$ref": "#/$defs/c20CorrRate"
+            }
+          }
+        },
+        "exact": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "bb",
+                "bin",
+                "bb_eqtail",
+                "z_inflated",
+                "bb_n_half",
+                "bb_n_double",
+                "bin_oracle"
+              ],
+              "properties": {
+                "bb": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "A share or an observed rate in [0, 1]."
+                },
+                "bin": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "A share or an observed rate in [0, 1]."
+                },
+                "bb_eqtail": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "A share or an observed rate in [0, 1]."
+                },
+                "z_inflated": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "A share or an observed rate in [0, 1]."
+                },
+                "bb_n_half": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "A share or an observed rate in [0, 1]."
+                },
+                "bb_n_double": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "A share or an observed rate in [0, 1]."
+                },
+                "bin_oracle": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "A share or an observed rate in [0, 1]."
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The exact size of each rule under exchangeability (null where b is above 1)."
+        },
+        "normal_approx_binomial": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "A share or an observed rate in [0, 1]."
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The normal approximation of the size of the binomial rule (null where b is above 1)."
+        }
+      },
+      "description": "One cell of the coverage design."
+    },
+    "c20CorrShiftCell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n_eval",
+        "n_dev",
+        "shift",
+        "n",
+        "skipped",
+        "undefined_draws",
+        "mean_drop",
+        "sd_drop",
+        "q95_drop",
+        "mean_null_mean",
+        "rules"
+      ],
+      "properties": {
+        "n_eval": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "n_dev": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "shift": {
+          "type": "number",
+          "minimum": 0
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Replications that gave a result."
+        },
+        "skipped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "undefined_draws": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mean_drop": {
+          "type": "number"
+        },
+        "sd_drop": {
+          "type": "number",
+          "minimum": 0
+        },
+        "q95_drop": {
+          "type": "number"
+        },
+        "mean_null_mean": {
+          "type": "number"
+        },
+        "rules": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fixed_0.05",
+            "fixed_0.10",
+            "z_rule",
+            "perm_19",
+            "perm_39",
+            "perm_99",
+            "perm_199"
+          ],
+          "properties": {
+            "fixed_0.05": {
+              "$ref": "#/$defs/c20CorrRate"
+            },
+            "fixed_0.10": {
+              "$ref": "#/$defs/c20CorrRate"
+            },
+            "z_rule": {
+              "$ref": "#/$defs/c20CorrRate"
+            },
+            "perm_19": {
+              "$ref": "#/$defs/c20CorrRate"
+            },
+            "perm_39": {
+              "$ref": "#/$defs/c20CorrRate"
+            },
+            "perm_99": {
+              "$ref": "#/$defs/c20CorrRate"
+            },
+            "perm_199": {
+              "$ref": "#/$defs/c20CorrRate"
+            }
+          }
+        }
+      },
+      "description": "One cell of the shift design: the area-under-the-curve drop of the worst subsample and the rejection rate of each rule."
+    },
+    "c20CorrCoverageDesign": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seed",
+        "level",
+        "conformal_alpha",
+        "replications",
+        "calibration_sizes",
+        "size_ratios",
+        "power_pairs",
+        "shapes",
+        "rules"
+      ],
+      "properties": {
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "level": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "A share or an observed rate in [0, 1]."
+        },
+        "conformal_alpha": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "A share or an observed rate in [0, 1]."
+        },
+        "replications": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "calibration_sizes": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 1
+        },
+        "size_ratios": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "minItems": 1
+        },
+        "power_pairs": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 1
+        },
+        "shapes": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 1
+          },
+          "minItems": 1
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "bb",
+              "bin",
+              "bb_eqtail",
+              "z_inflated",
+              "bb_n_half",
+              "bb_n_double",
+              "bin_oracle"
+            ]
+          },
+          "minItems": 7,
+          "maxItems": 7
+        }
+      },
+      "description": "The design of the coverage experiment."
+    },
+    "c20CorrShiftDesign": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seed",
+        "level",
+        "replications",
+        "evaluation_size",
+        "development_size_ratio",
+        "worst_share",
+        "permutation_draws",
+        "draw_grid",
+        "fixed_cuts",
+        "shifts",
+        "rules"
+      ],
+      "properties": {
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "level": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "A share or an observed rate in [0, 1]."
+        },
+        "replications": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "evaluation_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "development_size_ratio": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "worst_share": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "A share or an observed rate in [0, 1]."
+        },
+        "permutation_draws": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "draw_grid": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 1
+        },
+        "fixed_cuts": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "A share or an observed rate in [0, 1]."
+          },
+          "minItems": 1
+        },
+        "shifts": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 1
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "fixed_0.05",
+              "fixed_0.10",
+              "z_rule",
+              "perm_19",
+              "perm_39",
+              "perm_99",
+              "perm_199"
+            ]
+          },
+          "minItems": 7,
+          "maxItems": 7
+        }
+      },
+      "description": "The design of the shift experiment."
+    },
+    "c20CorrOutputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "statement",
+        "coverage",
+        "shift"
+      ],
+      "properties": {
+        "kind": {
+          "const": "corrections"
+        },
+        "statement": {
+          "$ref": "../common/text.schema.json"
+        },
+        "coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "design",
+            "cells"
+          ],
+          "properties": {
+            "design": {
+              "$ref": "#/$defs/c20CorrCoverageDesign"
+            },
+            "cells": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/c20CorrCoverageCell"
+              },
+              "minItems": 1
+            }
+          }
+        },
+        "shift": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "design",
+            "cells"
+          ],
+          "properties": {
+            "design": {
+              "$ref": "#/$defs/c20CorrShiftDesign"
+            },
+            "cells": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/c20CorrShiftCell"
+              },
+              "minItems": 1
+            }
+          }
+        }
+      },
+      "description": "C20 corrections outputs (outputs.kind corrections): the size and the power of the Beta-Binomial coverage test and of the permutation-reference shift light against the rules they correct, on simulated replications."
+    }
+  }
+}

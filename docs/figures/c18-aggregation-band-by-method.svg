@@ -100,6 +100,6 @@
   <text class="lb lg" x="102" y="495">Correlation of the case</text>
   <rect class="fs1" x="275.8" y="487" width="22" height="9"/>
   <text class="lb lg" x="303.8" y="495">Market-credit correlation 0.8</text>
-  <text class="cp" x="74" y="532">Source: data/derived/C18/baseline.json, sha256 a85caaf10a34</text>
-  <text class="cp" x="74" y="546">Source: data/derived/C18/t-copula-baseline.json, sha256 4fdd9cb9855d</text>
+  <text class="cp" x="74" y="532">Source: data/derived/C18/baseline.json, sha256 36a482f1d62d</text>
+  <text class="cp" x="74" y="546">Source: data/derived/C18/t-copula-baseline.json, sha256 08451aa42c03</text>
 </svg>

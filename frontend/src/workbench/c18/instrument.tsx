@@ -19,7 +19,8 @@ import { GarRungView, VarRungView } from './RungViews';
 import { BackcastView, LossesView, PathsView, SatellitesView, SeverityView } from './StressViews';
 import { BandView, EulerView, MarginalsView, SensitivityView } from './AggregationViews';
 import { ReverseSearchView, ReverseSolutionView } from './ReverseViews';
-import { LOAN_ORDER, LOAN_TEXT, REGRESSOR_TEXT, RISK_ORDER, RISK_TEXT, aggDocOf, aggOf, defaultSel, methodShort, outputsOf, reverseOf, text, type C18Sel, type LoanId, type RiskId } from './selection';
+import { ChileEquationsView, ChilePanelView, ChileProjectionView, ChileScenarioView } from './ChileViews';
+import { LOAN_ORDER, LOAN_TEXT, PORTFOLIO_ORDER, PORTFOLIO_TEXT, REGRESSOR_TEXT, RISK_ORDER, RISK_TEXT, aggDocOf, aggOf, chileOf, defaultSel, methodShort, outputsOf, reverseOf, text, type C18Sel, type LoanId, type PortfolioId, type RiskId } from './selection';
 
 export interface C18Instrument {
   sel: C18Sel | null;
@@ -41,6 +42,7 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
   const [row, setRow] = useState<string | null>(null);
   const [factor, setFactor] = useState<string | null>(null);
   const [start, setStart] = useState<string | null>(null);
+  const [port, setPort] = useState<string | null>(null);
   const variantId = data?.variant.variant_id;
   // a new variant starts every control on its own defaults
   useEffect(() => {
@@ -52,11 +54,13 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
     setRow(null);
     setFactor(null);
     setStart(null);
+    setPort(null);
   }, [variantId]);
 
   const o = base ? outputsOf(base) : null;
   const ad = base ? aggDocOf(base) : null;
   const r = base ? reverseOf(base) : null;
+  const ch = base ? chileOf(base) : null;
   const sel: C18Sel | null = useMemo(() => {
     if (!base) return null;
     const matrixId = matrix === 'stress' && ad ? 'stress' : 'base';
@@ -72,9 +76,10 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
       row: row !== null && Number(row) >= 0 && a && Number(row) < a.band.length ? Number(row) : 0,
       factor: factor !== null && r && Number(factor) >= 0 && Number(factor) < r.factor_space.factors.length ? Number(factor) : 0,
       start: start !== null && r?.starts.some((s) => s.start_id === start) ? start : base.start,
+      port: (port !== null && PORTFOLIO_ORDER.includes(port as PortfolioId) ? port : base.port) as PortfolioId,
     };
-  }, [base, o, ad, r, year, path, loan, risk, matrix, row, factor, start]);
-  if (!sel || !data || (!o && !ad && !r)) return null;
+  }, [base, o, ad, r, year, path, loan, risk, matrix, row, factor, start, port]);
+  if (!sel || !data || (!o && !ad && !r && !ch)) return null;
   const prov = provenanceOf(data.variant.provenance.truth_status);
 
   const tabs = (items: Array<{ id: string; label: BiText; content: ReactElement }>, aria: BiText, key: string) => (
@@ -106,6 +111,41 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
       </>
     ),
   };
+
+  if (ch) {
+    return {
+      sel,
+      rail: [
+        {
+          id: 'portfolio',
+          label: { en: 'Portfolio', es: 'Cartera' },
+          content: (
+            <RailSelect id="c18-portfolio" label={{ en: 'Portfolio of the Chilean satellites', es: 'Cartera de los satélites chilenos' }} options={PORTFOLIO_ORDER.map((id) => ({ id, label: text(PORTFOLIO_TEXT, id) }))} value={sel.port} onChange={setPort} />
+          ),
+        },
+      ],
+      groups: [
+        group(
+          'chile',
+          { en: 'Chilean satellites', es: 'Satélites chilenos' },
+          tabs(
+            [
+              { id: 'projection', label: { en: 'Projection', es: 'Proyección' }, content: <ChileProjectionView sel={sel} /> },
+              { id: 'equations', label: { en: 'Equations', es: 'Ecuaciones' }, content: <ChileEquationsView sel={sel} /> },
+              { id: 'scenario', label: { en: 'Stress paths', es: 'Trayectorias de estrés' }, content: <ChileScenarioView sel={sel} /> },
+              { id: 'panel', label: { en: 'Banks', es: 'Bancos' }, content: <ChilePanelView sel={sel} /> },
+            ],
+            { en: 'Views of the Chilean satellites', es: 'Vistas de los satélites chilenos' },
+            'c18-chile',
+          ),
+        ),
+        testsGroup,
+      ],
+      compare,
+      context,
+      controls: { portfolio: sel.port },
+    };
+  }
 
   if (r) {
     return {

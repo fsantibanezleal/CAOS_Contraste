@@ -49,6 +49,23 @@ def results_block(docs: dict[str, dict[str, Any]], models: dict[str, Any]) -> st
     lines += ["", "EEPE and the stressed EEPE are the first-year averages of the effective EE; the peak PFE is the largest 95 percent "
               "quantile of the exposure over the grid; the GIRR delta charge divides the weights by the square root of 2 (MAR21.44), the "
               "undivided charge is in the documents.", ""]
+    lines += ["### CVA risk: the reduced and the full BA-CVA and the SA-CVA (USD)", ""]
+    rows = []
+    for v in ORDER:
+        sc = o[v]["sa_cva"]
+        cm = sc["comparison"]
+        rows.append([NAMES[v], _usd(cm["ba_cva_reduced"]["capital"]["amount"]), _usd(cm["ba_cva_full"]["capital"]["amount"]),
+                     _usd(sc["k_delta"]), _usd(sc["k_vega"]), _usd(sc["capital"]["amount"]), _usd(sc["rwa"]["amount"])])
+    lines += _table(["Variant", "BA-CVA reduced", "BA-CVA full", "SA-CVA K delta", "SA-CVA K vega", "SA-CVA capital", "SA-CVA RWA"], rows)
+    sc = base["sa_cva"]
+    conv = sc["conventions"]
+    lines += ["", f"The SA-CVA (MAR50.27 to MAR50.77) is the engine's calculator on CVA sensitivities measured by bumping: the zero rate of "
+              f"each of {len(conv['ir_tenors_years']['value'])} tenors and the counterparty credit spread of each of "
+              f"{len(conv['ccs_tenors_years']['value'])} tenors by {conv['ir_delta_bump']['value'] * 1e4:g} basis point, and the Hull-White sigma "
+              f"by {conv['ir_vega_bump']['value']:.0%}, the swaps re-simulated with the base random numbers (each bump is a named convention). "
+              f"The risk classes the book lacks (FX, reference credit spread, equity, commodity and the vega of the counterparty credit "
+              f"spread) are not applicable and carry no number. The book holds no CVA hedge, so the full BA-CVA equals the reduced one. "
+              f"{sc['approval']['text']['en']}", ""]
     nb = base["netting_benefit"]
     k1 = base["exposure"]["time_grid_years"].index(1.0)
     lines += ["### What netting, collateral and initial margin remove", ""]

@@ -541,14 +541,22 @@ $T(\cdot;\nu)$ the Student $t$ density and distribution function. The target of 
 growth between $t$ and $t+h$; the two definitions coincide when growth is constant and differ when it changes sign inside the window,
 as it does in 2020, and the reading of 2020 under the paper's definition is not recomputed here. The authors' main finding is that the lower quantiles move
 strongly with financial conditions while the upper quantiles are stable \citep{aggregation-stress:abg2019}. A panel quantile
-satellite for bank outcomes is the alternative of \citet{aggregation-stress:covas2014}; neither it nor the Bayesian VAR is
-implemented in the engine.
+satellite for bank outcomes is the alternative of \citet{aggregation-stress:covas2014}; the engine implements its two-step form of
+\citet{aggregation-stress:canay2011}, which the Chilean block of Section~\ref{sec:chile-satellites} uses, and the Minnesota Bayesian
+VAR of Section~\ref{sec:bvar-minnesota}.
 
 \paragraph{Assumptions.}
 The VAR is a reduced-form association over the fit window and not a structural model. The quantile regressions assume that the
 coefficients fixed at the end of the training span hold on the later origins. The growth-at-risk regressors are real GDP growth
-and the spread of the ten-year Treasury yield over the prime rate, because the national financial conditions index of the
-original paper is not one of the series of agencies the case reads; it is a named substitution and not the paper's variable.
+and the Chicago Fed National Financial Conditions Index, the conditioning variable of the original paper
+\citep{aggregation-stress:abg2019}: the weekly index is averaged within each quarter, each week counted in the quarter of the Friday that ends
+it, the aggregation of that paper, and a quarter enters only when the file holds every Friday of it, so that {\agstNfciDropped} quarters
+of the file are dropped. The series is a current-vintage one and not a real-time one, because the publisher revises the history of the index
+from week to week by small amounts; the file is pinned by its retrieval date, {\agstNfciRetrieved}, and its SHA-256 in the licence manifest,
+and the models document commits only the {\agstNfciQuarters} quarterly averages the rung reads, from {\agstNfciFirst} to {\agstNfciLast}, under
+the source class derived-only. The spread of the ten-year Treasury yield over the prime rate, which stood in for the index before the index was
+registered, is kept as a labelled comparison on the same origins. The declared sign of the index is negative (tighter conditions, lower
+growth), and a quantile level whose coefficient has the other sign is reported as a wrong sign and not hidden.
 The skewed $t$ fit has four free parameters for the quantiles it matches, so it is exact only when the target is a skewed $t$,
 and a density near a normal one drives the degrees of freedom to their upper bound of 1000: the engine clips the search variable to
 its bounds before it is exponentiated (release 1.2.0 of the engine; the search overflowed there before and the fit was recorded as
@@ -605,6 +613,298 @@ through the pinball loss, $\mathrm{pinball}_\tau=\tfrac1n\sum_t\rho_\tau(y_t-q_t
 $(\tau-1)d$ otherwise, and the ratio of the two. The acceptance criterion of the design document of the product is that the VAR and the growth-at-risk regression back-cast through 2008 to
 2009 and 2020 on prior data beside the regression satellites, with the coefficient-sign checks. The results are reported
 whether either improves on the satellite or not.
+
+% methods added at release 1.03.000: the Clayton survival copula and the vine in the dependence band, the Minnesota BVAR, the Chilean satellites
+
+\subsection{The Clayton survival copula and the vine copula as information rows of the dependence band}
+\label{sec:band-extension}
+
+\paragraph{Theory.}
+The Gaussian and Student $t$ copulas of the dependence band are elliptical: their dependence is symmetric in the two tails and, for the
+Gaussian, absent in the limit. Capital is set by the joint large-loss tail, so a validator asks what the capital would be under a
+dependence that concentrates there. The first alternative is the Clayton copula, an Archimedean copula whose bivariate form, Kendall rank
+correlation and lower-tail dependence coefficient are
+\begin{equation}
+C_\theta(u,v)=\bigl(u^{-\theta}+v^{-\theta}-1\bigr)^{-1/\theta},\qquad
+\tau=\frac{\theta}{\theta+2},\qquad
+\theta=\frac{2\tau}{1-\tau},\qquad
+\lambda_L=2^{-1/\theta},
+\label{eq:clayton}
+\end{equation}
+where $u,v$ are the uniform margins, $\theta>0$ the dependence parameter, $\tau$ the Kendall rank correlation of the pair, and $\lambda_L$
+the probability that one margin is in its lowest tail given that the other is. The relation between $\tau$ and $\theta$ is the Archimedean
+integral of \citet{aggregation-stress:genest1986}. Losses are large when the uniforms are large, so the product uses the survival copula,
+$\tilde U_j=1-U_j$, whose dependence sits in the joint large-loss tail with the upper-tail coefficient $2^{-1/\theta}$; the Kendall
+rank correlation of a pair is the same either way. An exchangeable $K$-variate Clayton draw has a closed sampler, the frailty construction
+of \citet{aggregation-stress:marshall1988} in the form of \citet[Algorithm~1]{aggregation-stress:hofert2008},
+\begin{equation}
+\begin{gathered}
+V\sim\mathrm{Gamma}\!\left(\tfrac1\theta,1\right),\\
+U_j=\left(1-\frac{\ln X_j}{V}\right)^{-1/\theta},\qquad X_j\sim\mathrm{U}(0,1)\ \text{independent},\\
+\tilde U_j=1-U_j,
+\end{gathered}
+\label{eq:clayton-frailty}
+\end{equation}
+where $V$ is the common frailty and $X_j$ the independent uniform of risk $j$. The economic capital of the aggregate is the same
+quantity as in the other rows of the band, the value at risk of the total less the sum of the expected losses,
+\begin{equation}
+L=\sum_{j=1}^{K}F_j^{-1}\bigl(\tilde U_j\bigr),\qquad
+\mathrm{EC}=\operatorname{VaR}_q(L)-\sum_{j=1}^{K}\mathrm{EL}_j,
+\label{eq:clayton-capital}
+\end{equation}
+where $F_j^{-1}$ is the quantile function of the marginal loss of risk $j$, $q$ the confidence level and $\mathrm{EL}_j$ its expected loss.
+An exchangeable copula has one parameter, so it can match one number of the correlation matrix. The product matches the mean of the pairwise
+Kendall rank correlations of the Gaussian row, with $\tau_{jk}=\tfrac{2}{\pi}\arcsin\rho_{jk}$ for the correlation $\rho_{jk}$ of the pair,
+\begin{equation}
+\bar\tau=\frac{1}{\binom{K}{2}}\sum_{j<k}\frac{2}{\pi}\arcsin\rho_{jk},\qquad \theta=\frac{2\bar\tau}{1-\bar\tau},
+\label{eq:clayton-tau}
+\end{equation}
+which for the four risks of the case, with correlation $\rrClRhoHigh$ between credit, market and interest rate risk and $\rrClRhoLow$ between each of them and
+operational risk, averages three pairs at $\rrClTauHigh$ and three at $\rrClTauLow$.
+
+The second alternative is the regular vine copula, which does not fix the family of the dependence in advance. A vine decomposes a
+$d$-variate copula density into $d(d-1)/2$ pair-copula densities, each evaluated on the conditional distribution functions of its two
+arguments given a conditioning set \citep{aggregation-stress:aas2009}; a regular vine admits every tree structure that satisfies the
+proximity condition \citep{aggregation-stress:bedford2002}. With $E$ the set of edges of the vine, $i_e,j_e$ the conditioned pair of edge
+$e$ and $D_e$ its conditioning set, the density, the log-likelihood on $N$ pseudo-observations and the Akaike criterion that selects the
+families are
+\begin{equation}
+\begin{gathered}
+c(u_1,\dots,u_d)=\prod_{e\in E}c_{i_ej_e\mid D_e}\bigl(F(u_{i_e}\mid u_{D_e}),F(u_{j_e}\mid u_{D_e})\bigr),\\
+\ell=\sum_{n=1}^{N}\ln c(u_{n1},\dots,u_{nd}),\\
+\mathrm{AIC}=-2\ell+2k,
+\end{gathered}
+\label{eq:vine}
+\end{equation}
+where $k$ is the effective number of parameters. The structure is chosen tree by tree: the maximum spanning tree of the absolute Kendall
+rank correlation, then for each edge the family of smallest AIC, the sequential selection of \citet[Algorithm~3.1]{aggregation-stress:dissmann2013}.
+Two of the pair-copula terms are used by the tests of the engine and written here, the Gaussian and the Clayton log-densities of
+\citet[Appendix~B]{aggregation-stress:aas2009} with $z_i=\Phi^{-1}(u_i)$,
+\begin{equation}
+\begin{gathered}
+\ln c_{\mathrm G}(u_1,u_2;\rho)=-\tfrac12\ln(1-\rho^2)-\frac{\rho^2(z_1^2+z_2^2)-2\rho z_1z_2}{2(1-\rho^2)},\\
+\ln c_{\mathrm C}(u_1,u_2;\theta)=\ln(1+\theta)-(1+\theta)\ln(u_1u_2)-\Bigl(2+\tfrac1\theta\Bigr)\ln\bigl(u_1^{-\theta}+u_2^{-\theta}-1\bigr).
+\end{gathered}
+\label{eq:vine-pair}
+\end{equation}
+A draw from the fitted vine is the inverse Rosenblatt transform of independent uniforms, and the capital is again
+\cref{eq:clayton-capital} with the vine in place of the frailty.
+
+\paragraph{Assumptions.}
+The Clayton row assumes that the dependence of the four risks is exchangeable and Archimedean, which the correlation matrix of the case
+is not (the operational risk is less correlated than the other three), so it matches one summary of the matrix and not the matrix. Its
+marginals are the four marginals of the Gaussian row, so the rows differ only in the dependence. The vine assumes that its input is a joint
+sample of the risks, the pseudo-observations being the ranks of the sample over $N+1$. Neither row is capital: the document labels both
+as information and the headline capital stays the simple sum, because a figure under a dependence that is neither Gaussian nor $t$ is shown
+to the validator and is not a proposal for the requirement.
+
+\paragraph{Parameters.}
+The Clayton row uses $\theta=\rrClTheta$, the Kendall rank correlation $\bar\tau=\rrClTau$ of \cref{eq:clayton-tau} and the upper-tail
+dependence coefficient $\rrClUpper$, with $\rrClDraws$ draws, the seed $\rrClSeed$ and the Marshall and Olkin sampler with the survival
+transform, at the confidence level and the horizon of the band (\rrClLevel{} percent, \rrClHorizon{} year). The vine row has no parameters of its own: it is
+fitted to a joint sample when one exists, with the families, the truncation level and the selection criterion of the engine, and it is
+written as not computed, with its reason, when the joint sample is missing or the optional extra \texttt{vine} of the engine
+(pyvinecopulib \rrVineVersion) is not installed.
+
+\paragraph{Complexity.}
+The Clayton aggregate draws $K+1$ variates per row and sorts the $n$ totals, $O(nK+n\log n)$ operations and $O(n)$ memory when the draw is
+taken in blocks (the losses do not depend on the block size). The vine fit costs $O(d^2)$ pair-copula fits of $O(N)$ evaluations each for the
+selection of the structure, and the draw costs $O(nd^2)$ evaluations of the h-functions of the pair copulas.
+
+\begin{algorithm}[htbp]
+\caption{Capital of the Clayton survival copula aggregate of $K$ risks.}
+\label{alg:clayton-aggregate}
+\begin{algorithmic}[1]
+\Require quantile functions $F_1^{-1},\dots,F_K^{-1}$, the Kendall rank correlations $\tau_{jk}$, the expected losses $\mathrm{EL}_j$, the level $q$, the number of draws $n$, the seed
+\State $\bar\tau\gets\binom{K}{2}^{-1}\sum_{j<k}\tau_{jk}$ and $\theta\gets 2\bar\tau/(1-\bar\tau)$
+\For{$i=1,\dots,n$}
+  \State draw $V_i\sim\mathrm{Gamma}(1/\theta,1)$ and $X_{ij}\sim\mathrm U(0,1)$ for $j=1,\dots,K$
+  \State $\tilde U_{ij}\gets 1-\bigl(1-\ln X_{ij}/V_i\bigr)^{-1/\theta}$ and $L_i\gets\sum_jF_j^{-1}(\tilde U_{ij})$
+\EndFor
+\State \Return $\operatorname{VaR}_q(L_{1:n})-\sum_j\mathrm{EL}_j$ and its batch-means standard error
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Implementation.}
+The functions are \texttt{clayton\_\allowbreak theta\_\allowbreak from\_\allowbreak tau} and \texttt{clayton\_\allowbreak aggregate} of
+\texttt{riskvalidation.\allowbreak aggregation.\allowbreak copulas} and \texttt{fit\_\allowbreak vine} and \texttt{vine\_\allowbreak aggregate}
+of \texttt{riskvalidation.\allowbreak aggregation.\allowbreak vines} in the engine \enginerelease{}; the engine contract page
+\texttt{docs/\allowbreak contracts/\allowbreak engine/\allowbreak aggregation-api.md} (contract \texttt{engine-aggregation-api} 1.2.0) gives each signature,
+its refusals and a golden recomputed through the engine. The case writes the two rows in the block \texttt{outputs.aggregation.band\_extension}
+of every scenario document (\texttt{clayton} and \texttt{vine}, each with its \texttt{status}, \texttt{label}, \texttt{capital\_clp\_m},
+\texttt{mc\_se\_clp\_m}, \texttt{diversification\_factor}, \texttt{computed} and \texttt{reason}, and the \texttt{copula} object of the Clayton row
+with \texttt{theta}, \texttt{kendall\_tau}, \texttt{upper\_tail\_dependence}, \texttt{method}, \texttt{survival}, \texttt{n\_draws}, \texttt{seed} and
+the \texttt{tau\_basis} sentence), a block that never enters the headline capital or the band; the contracts \texttt{c18-outputs} and
+\texttt{c18-outputs-aggregation} are at 3.0.0 for it.
+
+\subsection{Minnesota Bayesian vector autoregression}
+\label{sec:bvar-minnesota}
+
+\paragraph{Theory.}
+The vector autoregression of Section~\ref{sec:m31} estimates $n(np+1)$ coefficients by least squares, and on the quarterly samples of the
+case, {\agstVarNMinGfc} to {\agstVarNMaxPan} observations for three variables, the estimate is noisy. The Minnesota prior of \citet{aggregation-stress:litterman1986}
+shrinks the coefficients toward the model in which each variable follows a random walk, or a white noise for a variable with no persistence,
+and is implemented in the form of dummy observations that \citet{aggregation-stress:banbura2010} use. With $y_t$ the $n$ variables,
+$p$ the lags and $k=np+1$ the regressors of an equation, the prior is a set of $T_d=np+n+1$ artificial rows $(Y_d,X_d)$ appended to the $T-p$
+regression rows,
+\begin{equation}
+Y_d=\begin{bmatrix}\operatorname{diag}(\delta_i\sigma_i)/\lambda\\ 0_{n(p-1)\times n}\\ \operatorname{diag}(\sigma_i)\\ 0_{1\times n}\end{bmatrix},\qquad
+X_d=\begin{bmatrix}J_p\otimes\operatorname{diag}(\sigma_i)/\lambda&0\\ 0&0\\ 0&\epsilon\end{bmatrix},\qquad
+J_p=\operatorname{diag}(1,\dots,p),
+\label{eq:bvar-dummy}
+\end{equation}
+where $\lambda$ is the overall tightness (0 gives the prior, infinity the least squares fit), $\delta_i$ the prior mean of the first own lag of
+variable $i$, $\sigma_i$ its scale (the residual standard deviation of a univariate autoregression of order $p$), $J_p$ the factor that tightens
+longer lags, and $\epsilon$ a near-uninformative prior on the intercept. The first block states the prior on the coefficients, the second the prior on the
+covariance and the third the prior on the intercept. The sum-of-coefficients rows add the belief that the own-lag coefficients of a variable sum to
+its prior mean,
+\begin{equation}
+Y_d^{\mathrm{sc}}=\operatorname{diag}(\delta_i\mu_i)/\tau,\qquad
+X_d^{\mathrm{sc}}=\bigl[\,\mathbf 1_p^{\top}\otimes\operatorname{diag}(\delta_i\mu_i)/\tau\ \ 0\,\bigr],
+\label{eq:bvar-sc}
+\end{equation}
+with $\mu_i$ the sample mean of variable $i$, $\tau$ the tightness of those rows (the product uses $\rrBvTauMult\lambda$) and $\mathbf 1_p$ a vector of $p$ ones.
+Stacking the dummy rows under the data gives $Y_*$ and $X_*$, and the posterior is the matricvariate normal inverse Wishart of
+\citet{aggregation-stress:karlsson2013},
+\begin{equation}
+\begin{gathered}
+\tilde B=(X_*^{\top}X_*)^{-1}X_*^{\top}Y_*,\\
+\tilde\Sigma=(Y_*-X_*\tilde B)^{\top}(Y_*-X_*\tilde B),\\
+\Psi\mid Y\sim\mathrm{iW}\bigl(\tilde\Sigma,\ \nu\bigr),\\
+\mathbb E[\Psi\mid Y]=\frac{\tilde\Sigma}{\nu-n-1},
+\end{gathered}
+\label{eq:bvar-posterior}
+\end{equation}
+where $\tilde B$ is the posterior mean of the coefficients $(A_1',\dots,A_p',c')'$, $\Psi$ the residual covariance, $\nu=(T-p)+T_d+2-k$ the
+degrees of freedom (the improper prior $|\Psi|^{-(n+3)/2}$ that makes the mean exist adds two to the proper-prior count of Karlsson, and the
+coefficients are the same in both), and $T_d$ becomes $np+2n+1$ when the sum-of-coefficients rows are used. The point fit that feeds the
+conditional forecast of \cref{eq:var-cond} takes the coefficients $\tilde B$ and the covariance $\tilde\Sigma/(\nu-n-1)$. As
+$\lambda\to\infty$ the point fit tends to the least squares fit, and as $\lambda\to0$ the first own lag tends to $\delta_i$ and the other
+coefficients to zero.
+
+\paragraph{Assumptions.}
+A single tightness applies to every coefficient, so the cross-variable tightness $\theta$ of the original prior is fixed at \rrBvTheta{} by the
+dummy-observation form, and the equation-by-equation variant is not available. The prior mean of the first own lag is
+$\delta=(\rrBvDelta)$ for real GDP growth, the unemployment rate and the linked loss rate: a white noise for the growth rate and a random walk for the
+two persistent series. The estimate is a reduced-form association, the conditioning is on the realised growth path of the scenario, and the case
+reports the coefficient-sign check on each loan type as it does for the other satellites.
+
+\paragraph{Parameters.}
+The lag order is {\rrBvLags}, as in the least squares VAR; the overall tightness is $\lambda=\rrBvLambda$, the value reported for the defaults of
+Litterman by \citet{aggregation-stress:karlsson2013}; the sum-of-coefficients tightness is $\tau=\rrBvTau$, loose at $\rrBvTauMult\lambda$; and the
+prior adds $T_d=\rrBvDummy$ dummy rows. Each value is a convention of the case, labelled as such in the document with its paragraph, and none is
+fitted to the back-cast it is scored on.
+
+\paragraph{Complexity.}
+The posterior mean solves one least squares system of $T-p+T_d$ rows and $k$ columns for $n$ right-hand sides, $O((T+T_d)k^2+k^3+nk^2)$
+operations; no random number is drawn, so the fit is deterministic. Algorithm~\ref{alg:bvar} states the posterior.
+
+\begin{algorithm}[htbp]
+\caption{Posterior of the Minnesota Bayesian vector autoregression in the dummy-observation form.}
+\label{alg:bvar}
+\begin{algorithmic}[1]
+\Require data $y\in\mathbb R^{T\times n}$, lags $p$, tightness $\lambda$, prior means $\delta$, optional $\tau$ and $\epsilon$
+\State $\sigma_i\gets$ residual standard deviation of the univariate autoregression of order $p$ of variable $i$
+\State build $(Y,X)$ from $y$ and $(Y_d,X_d)$ from \cref{eq:bvar-dummy}; append \cref{eq:bvar-sc} with $\mu_i=\bar y_i$ when $\tau$ is set
+\State $\tilde B\gets(X_*^{\top}X_*)^{-1}X_*^{\top}Y_*$ and $\tilde\Sigma\gets(Y_*-X_*\tilde B)^{\top}(Y_*-X_*\tilde B)$
+\State $\nu\gets(T-p)+T_d+2-k$ and $\hat\Sigma\gets\tilde\Sigma/(\nu-n-1)$
+\State \Return the point fit $(\tilde B,\hat\Sigma)$ for the conditional forecast of \cref{eq:var-cond}
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Implementation.}
+The function is \texttt{bvar\_\allowbreak posterior} with its record \texttt{BvarPosterior} in
+\texttt{riskvalidation.\allowbreak stress.\allowbreak scenario\_\allowbreak models} of the engine \enginerelease{} (contract \texttt{engine-stress-api}
+2.1.0, whose test recomputes the posterior from the stacked dummy observations with a least squares solve). The case writes the model record
+\texttt{c18-bvar-minnesota} in the models document, back-cast on the same two windows and the same loan types as the least squares VAR, with the
+conventions \texttt{lambda}, \texttt{cross\_variable\_tightness}, \texttt{sum\_of\_coefficients}, \texttt{delta} and \texttt{degrees\_of\_freedom},
+each with \texttt{label} \texttt{convention} and its \texttt{basis} in both languages, and per loan type the \texttt{posterior} (degrees of freedom,
+dummy rows), the coefficients, the \texttt{metrics} against the least squares satellite and VAR, the \texttt{sign\_check} and the quarterly path.
+
+\subsection{Chilean credit-risk satellites and the bank-level panel quantile satellite}
+\label{sec:chile-satellites}
+
+\paragraph{Theory.}
+The satellites of Section~\ref{sec:m26} are calibrated on United States data, and a Chilean bank is read through them as an adaptation that the
+document labels as such. The Chilean block estimates the same kind of satellite on Chilean public series: the working paper 801 of the Banco Central
+de Chile sets the grids of regressors of nine equations, provisions, write-offs and loan growth for the commercial, consumer and housing
+portfolios, and the case follows its Tables 5 to 7 less the loan-to-value row, which no public series supplies. For portfolio $j$ with loans
+$L$, stock of provisions $S$ and quarterly write-offs $W$, the three dependent variables and the common form of the equations are
+\begin{equation}
+y^{\mathrm{prov}}_{j,t}=\frac{S_{j,t}-S_{j,t-1}}{L_{j,t-1}},\qquad
+y^{\mathrm{wo}}_{j,t}=\frac{W_{j,t}}{L_{j,t-1}},\qquad
+y^{\mathrm{loans}}_{j,t}=100\,\frac{L_{j,t}-L_{j,t-1}}{L_{j,t-1}},
+\label{eq:chile-dep}
+\end{equation}
+\begin{equation}
+y_t=c+\rho\,y_{t-1}+\beta^{\top}x_t+\gamma\,z_{t-1}+\delta^{\top}d_t+\varepsilon_t,\qquad \hat\beta=\bigl(X^{\top}X\bigr)^{-1}X^{\top}y,
+\label{eq:chile-eq}
+\end{equation}
+where $x_t$ are the contemporaneous macroeconomic regressors of the grid (activity, the short, medium or long interest rate, the exchange rate,
+unemployment, house prices), $z_{t-1}$ the other financial variable of the grid lagged one quarter, so that the system is recursive and least squares
+equation by equation is consistent, $d_t$ the dummies (a level step from the first quarter of the IFRS~9 chart and a pulse at the change of the
+accounts of the stock of provisions), and $\rho$ the coefficient of the own lag. The provisions variable is the identity that the net expense of a
+quarter is the change of the stock plus the write-offs, written net of write-offs; the expense that the banks report is kept as a cross-check and not
+as the dependent variable. The credit-risk figure of a scenario is the provisions expense accumulated over $H=8$ quarters,
+\begin{equation}
+\mathrm{Exp}_{j}=\sum_{h=1}^{H}\bigl(\hat y^{\mathrm{prov}}_{j,t_0+h}+\hat y^{\mathrm{wo}}_{j,t_0+h}\bigr)\,L_{j,t_0+h-1},
+\label{eq:chile-expense}
+\end{equation}
+where $t_0$ is the jump-off quarter and $L$ is rolled forward by the loan-growth equation. The stress path is the reading of the paper's: activity
+follows the realised growth of the 2008 to 2009 episode as a deviation from its reference quarter added to the last observed value, the short
+rate rises by \rrChShortBp{} basis points and the long rate by \rrChLongBp{} as steps held for the eight quarters, the peso depreciates \rrChDepr{} percent at the first quarter, and
+unemployment follows its realised change on one consistent series; the base path holds the last observed values.
+
+The bank-level satellite fits the net provisions rate of each bank with a panel quantile regression in which the bank effect is a location shift common to all quantiles,
+$Q(\tau\mid x_{it})=\alpha_i+x_{it}^{\top}\beta(\tau)$. The two-step estimator of
+\citet{aggregation-stress:canay2011} first estimates the slope coefficients by the within estimator, takes the effect of each bank as the time mean of the
+residual, and then runs the pooled quantile regression of the corrected variable,
+\begin{equation}
+y_{it}=\alpha_i+x_{it}^{\top}\beta(\tau)+u_{it},\qquad
+\hat\alpha_i=\frac1{T_i}\sum_{t}\bigl(y_{it}-x_{it}^{\top}\hat\beta_{\mathrm{FE}}\bigr),\qquad
+\hat\beta(\tau)=\arg\min_{b}\sum_{i,t}\rho_\tau\bigl(y_{it}-\hat\alpha_i-x_{it}^{\top}b\bigr),
+\label{eq:panel-quantile}
+\end{equation}
+where $\hat\beta_{\mathrm{FE}}$ is the within estimator, $T_i$ the quarters of bank $i$, $\rho_\tau(u)=u(\tau-\mathbb 1\{u<0\})$ the check function and $\tau$ the quantile level. The
+estimator centres $\hat\alpha_i$ to a zero mean over the banks, and a column that does not vary within a bank, the constant, has no within estimate: it is left out of the
+first step and kept in the second. The theory of the two-step estimator needs the number of banks to be small against a power of the number of quarters, which the engine flags
+as a wide panel when the ratio $n/T$ is one or more; the slopes carry a bias of order $1/T$ that does not fall with the number of banks \citep{aggregation-stress:besstremyannaya2019},
+so the engine offers no analytic standard error. An interval for the estimate comes from resampling whole banks, an entity bootstrap that the document labels
+conjecture-based because its validity for the panel quantile estimators is not proved.
+
+\paragraph{Assumptions.}
+The equations are linear and estimated one at a time on quarterly data, with the own lag fixed at \rrChOwnLag{} quarter; the information criterion over one to
+four lags is reported as a sensitivity and never chooses, and the lowest value falls at one lag in all but \rrChBicNotOne{} of the \rrChNEq{} equations.
+The macroeconomic regressors enter contemporaneously. The paper's own text and its tables differ at points, and the case follows the tables as printed;
+the document lists \rrChNDiv{} divergences from the paper, each in both languages, among them that the loan-to-value ratio has no public series, that the
+paper's monthly frequency is quarterly here, that no macro module is estimated (the scenario supplies the paths), and that the medium rate and house
+prices are held at their base paths under the stress. The aggregate over the banks of the panel quantile is a loan-weighted mean of the banks' quantiles,
+not the quantile of the system, and the document labels it heuristic.
+
+\paragraph{Parameters.}
+The sample runs from \rrChFirst{} to \rrChLast{}, because the Comisi\'on para el Mercado Financiero reports provisions and write-offs by portfolio only
+from 2008; unemployment on the current methodology starts in \rrChUnempFirst{}, so the write-off and consumer equations start later. The level step of the
+accounts of \rrChIfrs{} and the pulse of \rrChBreak{} are dummies. The panel admits a bank-quarter whose loans of the portfolio at the previous
+quarter-end are at least \rrPqFloor{} percent of the system's, drops a net provisions rate beyond \rrPqMads{} median absolute deviations of the bank's median as a
+reporting break (listed in the document), uses the quantile levels $\tau\in\{\rrPqTaus\}$, and bootstraps \rrPqBoot{} entity resamples with the seed
+\rrPqSeed. The stress parameters are the \rrChShortBp{} and \rrChLongBp{} basis points, the depreciation of \rrChDepr{} percent and the horizon of \rrChHorizon{} quarters, each stored as
+a labelled convention.
+
+\paragraph{Complexity.}
+Each equation is one least squares problem of about 70 rows, $O(nk^2)$ operations with $k\le 9$ regressors, and the projection is linear in the number
+of quarters and portfolios. The panel quantile estimator solves one linear program per quantile level over the bank-quarters, and the bootstrap
+repeats the whole estimate \rrPqBoot{} times, which dominates the cost.
+
+\paragraph{Implementation.}
+The sources are the \rrChNSeries{} daily, monthly and quarterly series of the statistical database of the Banco Central de Chile and the monthly bank balance files of the
+Comisi\'on para el Mercado Financiero, fetched once into the device data root with a provenance record each; the bake reads only the cached files and, without
+them, writes no Chilean variant and names the reason. The variant \texttt{chile-satellites} (\texttt{outputs.kind} \texttt{chile}) has the contract
+\texttt{c18-outputs-chile} 1.0.0: the blocks \texttt{sample}, \texttt{series}, \texttt{cmf\_accounts}, \texttt{cmf\_banks}, \texttt{data\_checks},
+\texttt{panel}, \texttt{equations} (each with \texttt{coefficients}, \texttt{bic\_by\_own\_lag}, \texttt{r\_squared}, \texttt{residual\_sd}, \texttt{sign\_check} and
+\texttt{holdout}), \texttt{conventions}, \texttt{divergences}, \texttt{scenario}, \texttt{projection}, \texttt{panel\_quantile} and \texttt{cross\_check},
+with its \texttt{impact} keys written as not computed because the block feeds no figure of Banco Andino. The engine's panel quantile function is called through
+the pipeline module of the case, and the unit gate judges the hold-out of each equation (pair \texttt{c18-chile-holdout}).
+
 
 \subsection{Results}
 \label{sec:results-aggregation-stress}
@@ -732,26 +1032,34 @@ the satellite itself, with the gap of {\agstGapToOls} when both paths are given.
 \input{tables/aggregation-stress-var}
 
 \paragraph{Growth-at-risk.}
-Table~\ref{tab:aggregation-stress-gar} and Figure~\ref{fig:aggregation-stress-gar} score the quantile regressions. In the
+Table~\ref{tab:aggregation-stress-gar} and Figure~\ref{fig:aggregation-stress-gar} score the quantile regressions on the financial conditions
+index, and Table~\ref{tab:r103-gar-compare} sets them beside the labelled comparison on the term spread. In the
 2008 to 2009 window the mean pinball ratio to the unconditional quantile is {\agstGarRatioGfc} over {\agstGarOriginsGfc} origins,
-narrowly below one, and in the 2020 to 2025 window it is {\agstGarRatioPan} over {\agstGarOriginsPan} origins, so the regression
-is worse than the unconditional quantile there. At the first origin of the crisis, {\agstGarFirstDateGfc}, the 5 percent quantile
-is {\agstGarFirstQGfc} percent and the realised growth of the next four quarters is {\agstGarFirstRealGfc}, below it; at
-{\agstGarFirstDatePan} the quantile is {\agstGarFirstQPan} and the realised growth {\agstGarFirstRealPan}, not below it. In the
-crisis all {\agstGarHitsHighGfc} origins fall below every predicted quantile, so the regression did not foresee the collapse; in
-the second window {\agstGarHitsLowPan} of {\agstGarOriginsPan} fall below the 5 percent quantile, and the rates of
-{\agstGarRateUpperPan} and {\agstGarRateHighPan} at the 75 and 95 percent levels are close to nominal. The results do not
-show significance: the origins overlap, because consecutive origins share three of four target quarters, so the effective number
-of origins is smaller than the count, and five origins cannot distinguish the ratio of {\agstGarRatioGfc} from one. Crossing quantiles
-occur at {\agstGarCrossGfc} origin in the first window and {\agstGarCrossPan} in the second. The skewed $t$ density fitted to the five
+below one, against {\agstGarSpreadRatioGfc} on the term spread, and in the 2020 to 2025 window it is {\agstGarRatioPan} over
+{\agstGarOriginsPan} origins, against {\agstGarSpreadRatioPan}: neither regressor beats the unconditional quantile in the second window, and
+the index does not repair it. At the first origin of the crisis, {\agstGarFirstDateGfc}, the 5 percent quantile on the index
+is {\agstGarFirstQGfc} percent against {\agstGarSpreadFirstQGfc} on the spread, and the realised growth of the next four quarters is
+{\agstGarFirstRealGfc}, below both; at {\agstGarFirstDatePan} the quantile is {\agstGarFirstQPan} and the realised growth
+{\agstGarFirstRealPan}, not below it. In the crisis window {\agstGarHitsLowGfc} of {\agstGarOriginsGfc} origins fall below the 5 percent
+quantile (the spread: {\agstGarSpreadHitsLowGfc}) and all {\agstGarHitsHighGfc} fall below the 95 percent quantile, so the regression did not
+foresee the collapse; in the second window {\agstGarHitsLowPan} of {\agstGarOriginsPan} fall below the 5 percent quantile (the spread:
+{\agstGarSpreadHitsLowPan}) and {\agstGarHitsHighPan} below the 95 percent quantile, a rate of {\agstGarRateHighPan} against the nominal 0.95,
+and the rate of {\agstGarRateUpperPan} at the 75 percent level is the nearer to nominal. The coefficient of the index
+at the 5 percent quantile is {\agstGarBetaNfciLowGfc} in the first window and {\agstGarBetaNfciLowPan} in the second, of the declared negative
+sign; the 95 percent quantile carries the one wrong sign of each window ({\agstGarBetaNfciHighGfc} and {\agstGarBetaNfciHighPan}), so that
+{\agstGarWrongSignsGfc} of five levels is red in each window. The results do not show significance: the origins overlap, because
+consecutive origins share three of four target quarters, so the effective number of origins is smaller than the count, and five origins
+cannot distinguish the ratio of {\agstGarRatioGfc} from one. Crossing quantiles occur at {\agstGarCrossGfc} origins in the first window
+and {\agstGarCrossPan} in the second (the spread: {\agstGarSpreadCrossGfc} and {\agstGarSpreadCrossPan}). The skewed $t$ density fitted to the five
 quantiles of the first origin is fitted in both windows. In the first window it gives the location {\agstSkewMuGfc}, the scale
-{\agstSkewSigmaGfc}, the skewness {\agstSkewAlphaGfc} and {\agstSkewNuGfc} degrees of freedom, the upper bound of the search, at a quantile
-distance of {\agstSkewDistGfc}; in the second window it gives the location {\agstSkewMuPan}, the scale {\agstSkewSigmaPan}, the skewness
-{\agstSkewAlphaPan} and {\agstSkewNuPan} degrees of freedom, at a quantile distance of {\agstSkewDistPan}. The degrees of freedom of the first
-fit sit at their bound and its distance is more than ten times that of the second. By the theory above, a density near a normal one drives the
-degrees of freedom to their bound, and the fit has four parameters for five quantiles and is exact only for a skewed $t$ target, so the first fit
-is read as an approximation that the distance qualifies and not as an exact match of the five quantiles. The engine release that clips the
-search variable is the one named in the assumptions above, and the bake of the artifacts is described in \cref{sec:reproducibility}.
+{\agstSkewSigmaGfc}, the skewness {\agstSkewAlphaGfc} and {\agstSkewNuGfc} degrees of freedom, {\agstSkewAtBoundGfc} the upper bound of the
+search, at a quantile distance of {\agstSkewDistGfc}; in the second window it gives the location {\agstSkewMuPan}, the scale
+{\agstSkewSigmaPan}, the skewness {\agstSkewAlphaPan} and {\agstSkewNuPan} degrees of freedom, {\agstSkewAtBoundPan} the upper bound, at a
+quantile distance of {\agstSkewDistPan}. The engine states which fit sits at the bound (\texttt{nu\_\allowbreak at\_\allowbreak upper\_\allowbreak bound}), and
+the distance is the evidence of how far the five quantiles are from a skewed $t$: on the spread the first fit sits at the bound with a
+distance of {\agstGarSpreadSkewDistGfc}, so the index brings the first origin from a density the quantiles do not support to one they do.
+By the theory above a density near a normal one drives the degrees of freedom to their bound, the fit has four parameters for five
+quantiles and is exact only for a skewed $t$ target, and a fit at the bound is read as an approximation that the distance qualifies.
 
 \begin{figure}[htbp]
 \centering
@@ -787,6 +1095,58 @@ unemployment and in the loss of the second year ({\agstCreditLossYTwoEba} agains
 \end{figure}
 
 \input{tables/aggregation-stress-scenarios}
+
+\paragraph{The information rows of the dependence band.}
+Table~\ref{tab:r103-band-ext} adds the two rows that are information and not capital. The Clayton survival copula, matched to the mean pairwise
+Kendall rank correlation $\rrClTau$ ($\theta=\rrClTheta$, upper-tail dependence $\rrClUpper$, $\rrClDraws$ draws), gives a capital of \rrClCap{}
+billion with a Monte Carlo standard error of \rrClSe{}, a diversification factor of \rrClFactor{} and \rrClShareSum{} percent of the simple sum. The Gaussian
+row over the same marginals is \rrClGaussCap{} billion, so concentrating the dependence in the joint large-loss tail raises the capital by \rrClOverGauss{}
+percent, a gap of \rrClGapSe{} standard errors of the Clayton row, which the simulation noise does not explain. The two rows differ in the dependence and
+in nothing else, because the marginals are shared, and the row is \rrClSameAcross{} in the documents of the four scenarios. The figure stays below the worst case of the rearrangement bounds (\agstBandWorst{} billion) and above every
+elliptical row of the table, so that the Gaussian copula is not the most conservative row of the band. The table does not show a vine: the row is written as \rrVineStatus{}, and its reason is that the four marginals are simulated apart, so no
+draw of one is paired with a draw of another and no joint sample exists to give pseudo-observations. Fitting a vine to a pairing the models did not
+produce, or to draws of the Gaussian row's own copula, would restate an assumption as if it were data. What follows is that the extension answers the
+question of the shape of the dependence for one family, with one parameter and one summary of the matrix, and that a vine awaits a joint simulation of the risks.
+
+\input{tables/r103-band-ext}
+
+\paragraph{The Minnesota Bayesian vector autoregression.}
+Table~\ref{tab:r103-bvar} scores the Bayesian model on the same two episodes as the regression satellite and the vector autoregression, with
+$\lambda=\rrBvLambda$ and the sum-of-coefficients tightness $\rrBvTau$. In the 2008 to 2009 episode the Bayesian model is closer to the realised rates than the
+least squares VAR for \rrBvVarGfc{} of \rrBvFittedGfc{} loan types and closer than the regression satellite for \rrBvOlsGfc{}; in the 2020 to 2025 episode it is closer
+than the VAR for \rrBvVarPan{} and than the regression satellite for \rrBvOlsPan{} of \rrBvFittedPan{}. The prior therefore does not make a systematic gain over either model. The
+predicted peak is below the realised one for \rrBvNPeakBelowGfc{} of \rrBvFittedGfc{} loan types in the first episode (the ratio runs from \rrBvPeakMinGfc{} to
+\rrBvPeakMaxGfc{}), so the prior does not recover the 2009 peak, and it is above it for all but \rrBvNPeakBelowPan{} of \rrBvFittedPan{} in the second
+(\rrBvPeakMinPan{} to \rrBvPeakMaxPan{}), the largest ratio being a loan type whose realised peak is small. The coefficient-sign check is red for
+\rrBvRedGfc{} of \rrBvFittedGfc{} fits in the first episode and \rrBvRedPan{} of \rrBvFittedPan{} in the second, and the record of each loan type names the offending coefficient. The results are reported whether the Bayesian model improves on the others or not, and the
+table does not support the claim that it does.
+
+\input{tables/r103-bvar}
+
+\paragraph{The Chilean satellites.}
+Table~\ref{tab:r103-chile-eq} lists the nine equations, estimated on \rrChFirst{} to \rrChLast{} with the hold-out fitted to \rrChHoldFit{}. The equation is
+closer to the realised hold-out than the no-change forecast in \rrChCloser{} of \rrChNEq{}; the exceptions are the \rrChExceptions{}, where the ratio is above one. \rrChRed{} of the nine coefficient-sign checks are red: the equations are reduced-form associations on one
+macroeconomic episode of the sample, and a wrong sign is reported and not corrected. Table~\ref{tab:r103-chile-proj} carries them through the stress path: the
+credit-risk figure of the system, the provisions expense over \rrChHorizon{} quarters, is \rrChBaseOver{} percent of the loans on the base path and
+\rrChStressOver{} percent on the stress path, a ratio of \rrChStressOverBase{} and a difference of \rrChDiff{} billion; by portfolio the ratio of the stress to the
+base expense is \rrChRatioCommercial{} for the commercial, \rrChRatioConsumer{} for the consumer and \rrChRatioHousing{} for the housing portfolio. Table~\ref{tab:r103-chile-panel}
+shows the bank-level panel: \rrPqBanksCommercial{}, \rrPqBanksConsumer{} and \rrPqBanksHousing{} banks for the three portfolios with \rrPqObsCommercial{}, \rrPqObsConsumer{}
+and \rrPqObsHousing{} bank-quarters, \rrPqWide{} of them a wide panel by the engine's rule, and the table sets the eight-quarter cumulative net provisions rate of the system regression beside the loan-weighted panel median. The two rungs
+raise or lower the rate together for \rrPqAgree{} of the three portfolios: the system regression gives a lower cumulative rate on the stress path than on the
+base path for the \rrPqOlsDown{} portfolios, where the panel median rises, a disagreement that the case reports and does not resolve, because one rung is the
+system regression and the other a loan-weighted mean of the banks' quantiles. The cross-check of the stock identity against the expense the banks report, over \rrChXN{} quarters from \rrChXFirst{}, correlates at
+\rrChXCorrCommercial{}, \rrChXCorrConsumer{} and \rrChXCorrHousing{} for the three portfolios, with a mean ratio of \rrChXRatioCommercial{}, \rrChXRatioConsumer{} and
+\rrChXRatioHousing{}: the identity tracks the reported expense and does not reproduce it. The block feeds no figure of Banco Andino, and its credit-risk figures are not a
+forecast of the Chilean system.
+
+\input{tables/r103-chile-eq}
+\input{tables/r103-chile-proj}
+\input{tables/r103-chile-panel}
+
+\paragraph{Growth at risk on the index and on the spread.}
+Table~\ref{tab:r103-gar-compare} states the comparison that the paragraph on growth at risk above reads.
+
+\input{tables/r103-gar-compare}
 
 \paragraph{Supervisory replication.}
 Case C19 has no committed computation. Table~\ref{tab:aggregation-stress-fedkey} lists the published answer keys, the loss rates

@@ -159,3 +159,38 @@ export const C21_FIT = { object: {
   licence: LICENCE,
   data_notes: { array: NOTE },
 } } satisfies { object: Record<keyof components['schemas']['c21Fit'], Kind> };
+
+// --- the situation-cut variant (c21-outputs-situation 1.0.0, E10-W) ---
+const SIT_RATE: Kind = { object: { rate: 'number', se: 'number', reps: 'integer' } satisfies Record<keyof components['schemas']['c21SitRate'], Kind> };
+const SIT_RULES = ['cut_0.05', 'cut_0.075', 'cut_0.1', 'cut_0.15', 'cut_0.2', 'cut_0.25', 'cut_0.3', 'count_binomial', 'bonferroni_any'] as const;
+
+const SIT_CELL: Kind = { object: {
+  n: 'integer',
+  gap: 'number',
+  reps: 'integer',
+  mean_complainants: 'number',
+  mean_share: 'number',
+  sd_share: 'number',
+  q95_share: 'number',
+  min_share: 'number',
+  design_effect: 'number',
+  mean_share_cases: 'number',
+  rules: { object: Object.fromEntries(SIT_RULES.map((r) => [r, SIT_RATE])) },
+} satisfies Record<keyof components['schemas']['c21SitCell'], Kind> };
+
+export const C21_OUTPUTS_SITUATION = { object: {
+  kind: 'string',
+  statement: 'text',
+  design: { object: {
+    seed: 'integer',
+    level: 'number',
+    neighbours: 'integer',
+    applicants: { array: 'integer' },
+    gaps: { array: 'number' },
+    replications_no_gap: 'integer',
+    replications_gap: 'integer',
+    cuts: { array: 'number' },
+    rules: { array: 'string' },
+  } satisfies Record<keyof components['schemas']['c21SitDesign'], Kind> },
+  cells: { array: SIT_CELL },
+} } satisfies { object: Record<keyof components['schemas']['c21SitOutputs'], Kind> };

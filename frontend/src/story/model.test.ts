@@ -148,7 +148,12 @@ describe('V5: the recalibration is the conformal block of the document', () => {
       expect(r.rawExceptions).toBe(raw.exceedances.length);
       expect(r.tally!.final).toBe(r.trailing.at(-1));
     }
-    expect(recalibration(data, 'ewma')).toBeNull();
+    // 3bef5c60 (K-2): seven more models carry a conformal row (the extension), so a model with a row is recalibrated; one with none is not
+    const rowIds = new Set(o.conformal!.rows.map((x) => x.model_id));
+    const unwrapped = w.models.find((m) => !rowIds.has(m.id))!;
+    expect(unwrapped).toBeTruthy();
+    expect(recalibration(data, unwrapped.id)).toBeNull();
+    for (const id of o.conformal!.method.extended_models) expect(recalibration(data, id), id).not.toBeNull();
   });
 });
 

@@ -18,6 +18,7 @@ import { C12ContextView, C12FindingsView, C12TestsView, C12VariantsView, CaseRea
 import { CollateralView, NettingView, ProfileView, SensitivityView } from './ExposureViews';
 import { CvaView, WwrView } from './CreditViews';
 import { BaCvaView, ComparisonView, GirrView, SaCcrView } from './RegulatoryViews';
+import { SaCvaSensitivityView, SaCvaView } from './SaCvaViews';
 import { ExceedanceView, PitView } from './BacktestViews';
 import {
   CASE_ORDER, CASE_TEXT, HORIZONS, HORIZON_LONG, HORIZON_SHORT, RATING_SHORT, RATING_TEXT, SECTOR_TEXT, SUBJECT_LONG, SUBJECT_TEXT, VARIANT_TEXT,
@@ -252,6 +253,8 @@ export function useInstrument(data: CaseData | null, onPick: (id: string) => voi
             { id: 'saccr', label: { en: 'SA-CCR, live', es: 'SA-CCR en vivo' }, content: <SaCcrView sel={sel} /> },
             { id: 'bacva', label: { en: 'BA-CVA, live', es: 'BA-CVA en vivo' }, content: <BaCvaView sel={sel} /> },
             { id: 'girr', label: { en: 'GIRR delta', es: 'GIRR delta' }, content: <GirrView sel={sel} /> },
+            { id: 'sacva', label: { en: 'SA-CVA beside BA-CVA', es: 'SA-CVA junto a BA-CVA' }, content: <SaCvaView sel={sel} /> },
+            { id: 'sacva-sens', label: { en: 'CVA sensitivities', es: 'Sensibilidades del CVA' }, content: <SaCvaSensitivityView sel={sel} /> },
           ],
           { en: 'Views of the regulatory capital', es: 'Vistas del capital regulatorio' },
           'c12-regulatory',

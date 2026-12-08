@@ -1,0 +1,3343 @@
+{
+  "schema": "contraste.case/v1",
+  "case_id": "C18",
+  "variant_id": "fixture-chile-satellites",
+  "model": [
+    {
+      "id": "c18-satellites-us-calibrated",
+      "family": "stress",
+      "rung": "satellite-probit-ols",
+      "title": {
+        "en": "Fixture model c18-satellites-us-calibrated",
+        "es": "Modelo de ejemplo c18-satellites-us-calibrated"
+      },
+      "short_title": {
+        "en": "c18-satellites-us-calibrated",
+        "es": "c18-satellites-us-calibrated"
+      },
+      "engine": "riskvalidation",
+      "engine_version": "fixture",
+      "licence": "MIT",
+      "calibration": null,
+      "parameters": {},
+      "checkpoint_sha256": null
+    },
+    {
+      "id": "c18-aggregation-ladder",
+      "family": "aggregation",
+      "rung": "simple-sum-headline",
+      "title": {
+        "en": "Fixture model c18-aggregation-ladder",
+        "es": "Modelo de ejemplo c18-aggregation-ladder"
+      },
+      "short_title": {
+        "en": "c18-aggregation-ladder",
+        "es": "c18-aggregation-ladder"
+      },
+      "engine": "riskvalidation",
+      "engine_version": "fixture",
+      "licence": "MIT",
+      "calibration": null,
+      "parameters": {},
+      "checkpoint_sha256": null
+    },
+    {
+      "id": "c18-capital-engine",
+      "family": "stress",
+      "rung": "capital-engine-static",
+      "title": {
+        "en": "Fixture model c18-capital-engine",
+        "es": "Modelo de ejemplo c18-capital-engine"
+      },
+      "short_title": {
+        "en": "c18-capital-engine",
+        "es": "c18-capital-engine"
+      },
+      "engine": "riskvalidation",
+      "engine_version": "fixture",
+      "licence": "MIT",
+      "calibration": null,
+      "parameters": {},
+      "checkpoint_sha256": null
+    }
+  ],
+  "outputs": {
+    "kind": "chile",
+    "currency": "CLP",
+    "units": {
+      "money": "CLP millions",
+      "rate": "percent per year",
+      "growth": "percent per quarter",
+      "ratio": "decimal per quarter",
+      "dates": "ISO date"
+    },
+    "label": "chilean-calibration",
+    "scope": {
+      "en": "The Chilean banking system",
+      "es": "The Chilean banking system (es)"
+    },
+    "sample": {
+      "first_quarter": "2025-03-31",
+      "last_quarter": "2026-06-30",
+      "cmf_portfolio_first_quarter": "2025-03-31",
+      "jump_off_quarter": "2026-06-30",
+      "ifrs9_quarter": "2025-03-31",
+      "stock_break_quarter": "2025-03-31",
+      "unemployment_first_full_quarter": "2025-03-31"
+    },
+    "series": [
+      {
+        "role": "policy_rate",
+        "source": "bcch-bde",
+        "code": "F022.TPM.TIN.D001.NO.Z.D",
+        "frequency": "daily",
+        "unit": "percent per year",
+        "title": "Monetary policy rate",
+        "first_observation": "2025-03-31",
+        "last_observation": "2026-06-30",
+        "n_observations": 100,
+        "n_missing": 2
+      }
+    ],
+    "cmf_accounts": [
+      {
+        "item": "loans",
+        "portfolio": "commercial",
+        "file": "b1",
+        "spans": [
+          {
+            "first_month": "2008-01",
+            "last_month": "2026-09",
+            "account": "1302000"
+          }
+        ]
+      },
+      {
+        "item": "loans",
+        "portfolio": "consumer",
+        "file": "b1",
+        "spans": [
+          {
+            "first_month": "2008-01",
+            "last_month": "2026-09",
+            "account": "1302000"
+          }
+        ]
+      },
+      {
+        "item": "loans",
+        "portfolio": "housing",
+        "file": "b1",
+        "spans": [
+          {
+            "first_month": "2008-01",
+            "last_month": "2026-09",
+            "account": "1302000"
+          }
+        ]
+      },
+      {
+        "item": "stock",
+        "portfolio": "commercial",
+        "file": "b1",
+        "spans": [
+          {
+            "first_month": "2008-01",
+            "last_month": "2026-09",
+            "account": "1309000"
+          }
+        ]
+      },
+      {
+        "item": "stock",
+        "portfolio": "consumer",
+        "file": "b1",
+        "spans": [
+          {
+            "first_month": "2008-01",
+            "last_month": "2026-09",
+            "account": "1309000"
+          }
+        ]
+      },
+      {
+        "item": "stock",
+        "portfolio": "housing",
+        "file": "b1",
+        "spans": [
+          {
+            "first_month": "2008-01",
+            "last_month": "2026-09",
+            "account": "1309000"
+          }
+        ]
+      },
+      {
+        "item": "writeoffs",
+        "portfolio": "commercial",
+        "file": "c1",
+        "spans": [
+          {
+            "first_month": "2008-01",
+            "last_month": "2026-09",
+            "account": "8130000"
+          }
+        ]
+      },
+      {
+        "item": "writeoffs",
+        "portfolio": "consumer",
+        "file": "c1",
+        "spans": [
+          {
+            "first_month": "2008-01",
+            "last_month": "2026-09",
+            "account": "8130000"
+          }
+        ]
+      },
+      {
+        "item": "writeoffs",
+        "portfolio": "housing",
+        "file": "c1",
+        "spans": [
+          {
+            "first_month": "2008-01",
+            "last_month": "2026-09",
+            "account": "8130000"
+          }
+        ]
+      },
+      {
+        "item": "expense",
+        "portfolio": "commercial",
+        "file": "r1",
+        "spans": [
+          {
+            "first_month": "2008-01",
+            "last_month": "2026-09",
+            "account": "4500000"
+          }
+        ]
+      },
+      {
+        "item": "expense",
+        "portfolio": "consumer",
+        "file": "r1",
+        "spans": [
+          {
+            "first_month": "2008-01",
+            "last_month": "2026-09",
+            "account": "4500000"
+          }
+        ]
+      },
+      {
+        "item": "expense",
+        "portfolio": "housing",
+        "file": "r1",
+        "spans": [
+          {
+            "first_month": "2008-01",
+            "last_month": "2026-09",
+            "account": "4500000"
+          }
+        ]
+      }
+    ],
+    "cmf_banks": {
+      "first_month": "2001-12",
+      "last_month": "2026-09",
+      "banks": [
+        "001",
+        "012"
+      ]
+    },
+    "data_checks": {
+      "cpi_splice": {
+        "months": 45,
+        "ratio_spread": 0.01,
+        "ratio_mean": 2.3,
+        "reading": {
+          "en": "The ratio is constant to the rounding",
+          "es": "The ratio is constant to the rounding (es)"
+        }
+      }
+    },
+    "panel": {
+      "quarters": [
+        "2025-03-31",
+        "2025-06-30",
+        "2025-09-30",
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30"
+      ],
+      "macro": {
+        "stir": [
+          null,
+          0.25,
+          0.75,
+          0.5,
+          0.25,
+          0.5
+        ],
+        "mtir": [
+          null,
+          0.25,
+          0.75,
+          0.5,
+          0.25,
+          0.5
+        ],
+        "ltir": [
+          null,
+          0.25,
+          0.75,
+          0.5,
+          0.25,
+          0.5
+        ],
+        "d_imacec_a": [
+          null,
+          0.25,
+          0.75,
+          0.5,
+          0.25,
+          0.5
+        ],
+        "d_imacec_m": [
+          null,
+          0.25,
+          0.75,
+          0.5,
+          0.25,
+          0.5
+        ],
+        "d_fx_a": [
+          null,
+          0.25,
+          0.75,
+          0.5,
+          0.25,
+          0.5
+        ],
+        "unemployment": [
+          null,
+          0.25,
+          0.75,
+          0.5,
+          0.25,
+          0.5
+        ],
+        "d_unemployment_m": [
+          null,
+          0.25,
+          0.75,
+          0.5,
+          0.25,
+          0.5
+        ],
+        "d_ipv_a": [
+          null,
+          0.25,
+          0.75,
+          0.5,
+          0.25,
+          0.5
+        ],
+        "d_ipv_m": [
+          null,
+          0.25,
+          0.75,
+          0.5,
+          0.25,
+          0.5
+        ]
+      },
+      "system": {
+        "commercial": {
+          "loans": [
+            null,
+            1000.0,
+            1000.0,
+            1000.0,
+            1000.0,
+            1000.0
+          ],
+          "stock": [
+            null,
+            50.0,
+            51.0,
+            52.0,
+            53.0,
+            54.0
+          ],
+          "writeoffs": [
+            null,
+            25.0,
+            75.0,
+            50.0,
+            25.0,
+            50.0
+          ],
+          "expense": [
+            null,
+            25.0,
+            75.0,
+            50.0,
+            25.0,
+            50.0
+          ],
+          "lg": [
+            null,
+            25.0,
+            75.0,
+            50.0,
+            25.0,
+            50.0
+          ],
+          "prov": [
+            null,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001
+          ],
+          "wo": [
+            null,
+            25.0,
+            75.0,
+            50.0,
+            25.0,
+            50.0
+          ]
+        },
+        "consumer": {
+          "loans": [
+            null,
+            1000.0,
+            1000.0,
+            1000.0,
+            1000.0,
+            1000.0
+          ],
+          "stock": [
+            null,
+            50.0,
+            51.0,
+            52.0,
+            53.0,
+            54.0
+          ],
+          "writeoffs": [
+            null,
+            25.0,
+            75.0,
+            50.0,
+            25.0,
+            50.0
+          ],
+          "expense": [
+            null,
+            25.0,
+            75.0,
+            50.0,
+            25.0,
+            50.0
+          ],
+          "lg": [
+            null,
+            25.0,
+            75.0,
+            50.0,
+            25.0,
+            50.0
+          ],
+          "prov": [
+            null,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001
+          ],
+          "wo": [
+            null,
+            25.0,
+            75.0,
+            50.0,
+            25.0,
+            50.0
+          ]
+        },
+        "housing": {
+          "loans": [
+            null,
+            1000.0,
+            1000.0,
+            1000.0,
+            1000.0,
+            1000.0
+          ],
+          "stock": [
+            null,
+            50.0,
+            51.0,
+            52.0,
+            53.0,
+            54.0
+          ],
+          "writeoffs": [
+            null,
+            25.0,
+            75.0,
+            50.0,
+            25.0,
+            50.0
+          ],
+          "expense": [
+            null,
+            25.0,
+            75.0,
+            50.0,
+            25.0,
+            50.0
+          ],
+          "lg": [
+            null,
+            25.0,
+            75.0,
+            50.0,
+            25.0,
+            50.0
+          ],
+          "prov": [
+            null,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001
+          ],
+          "wo": [
+            null,
+            25.0,
+            75.0,
+            50.0,
+            25.0,
+            50.0
+          ]
+        }
+      }
+    },
+    "equations": [
+      {
+        "equation_id": "prov-commercial",
+        "variable": "prov",
+        "portfolio": "commercial",
+        "table": 5,
+        "dependent": {
+          "en": "Dependent variable",
+          "es": "Dependent variable (es)"
+        },
+        "regressors": [
+          "own",
+          "d_imacec_a"
+        ],
+        "omitted": [],
+        "sample": {
+          "first_quarter": "2025-03-31",
+          "last_quarter": "2026-06-30",
+          "n_obs": 6
+        },
+        "r_squared": 0.5,
+        "residual_sd": 0.25,
+        "coefficients": [
+          {
+            "name": "intercept",
+            "estimate": 0.5,
+            "std_error": 0.125,
+            "expected_sign": "none"
+          },
+          {
+            "name": "own",
+            "estimate": 0.25,
+            "std_error": 0.125,
+            "expected_sign": "positive"
+          },
+          {
+            "name": "d_imacec_a",
+            "estimate": -0.5,
+            "std_error": 0.125,
+            "expected_sign": "negative"
+          }
+        ],
+        "sign_check": {
+          "wrong_signs": 0,
+          "offending": [],
+          "light": "green"
+        },
+        "bic_by_own_lag": [
+          {
+            "own_lag": 1,
+            "bic": -9.5,
+            "n_obs": 4,
+            "lowest": false
+          },
+          {
+            "own_lag": 2,
+            "bic": -12.0,
+            "n_obs": 4,
+            "lowest": true
+          },
+          {
+            "own_lag": 3,
+            "bic": -8.5,
+            "n_obs": 4,
+            "lowest": false
+          },
+          {
+            "own_lag": 4,
+            "bic": -8.0,
+            "n_obs": 4,
+            "lowest": false
+          }
+        ],
+        "holdout": {
+          "equation": "prov-commercial",
+          "fit_end": "2025-06-30",
+          "n_fit": 2,
+          "quarters": [
+            {
+              "quarter_end": "2025-03-31",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 1.0
+            },
+            {
+              "quarter_end": "2025-06-30",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 0.25
+            },
+            {
+              "quarter_end": "2025-09-30",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 1.0
+            },
+            {
+              "quarter_end": "2025-12-31",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 0.25
+            }
+          ],
+          "rmse": 0.25,
+          "rmse_no_change": 0.39528470752104744,
+          "ratio_to_no_change": 0.6324555320336759,
+          "closer": "equation"
+        }
+      },
+      {
+        "equation_id": "prov-consumer",
+        "variable": "prov",
+        "portfolio": "consumer",
+        "table": 5,
+        "dependent": {
+          "en": "Dependent variable",
+          "es": "Dependent variable (es)"
+        },
+        "regressors": [
+          "own",
+          "d_imacec_a"
+        ],
+        "omitted": [],
+        "sample": {
+          "first_quarter": "2025-03-31",
+          "last_quarter": "2026-06-30",
+          "n_obs": 6
+        },
+        "r_squared": 0.5,
+        "residual_sd": 0.25,
+        "coefficients": [
+          {
+            "name": "intercept",
+            "estimate": 0.5,
+            "std_error": 0.125,
+            "expected_sign": "none"
+          },
+          {
+            "name": "own",
+            "estimate": 0.25,
+            "std_error": 0.125,
+            "expected_sign": "positive"
+          },
+          {
+            "name": "d_imacec_a",
+            "estimate": 0.5,
+            "std_error": 0.125,
+            "expected_sign": "negative"
+          }
+        ],
+        "sign_check": {
+          "wrong_signs": 1,
+          "offending": [
+            "d_imacec_a"
+          ],
+          "light": "red"
+        },
+        "bic_by_own_lag": [
+          {
+            "own_lag": 1,
+            "bic": -9.5,
+            "n_obs": 4,
+            "lowest": false
+          },
+          {
+            "own_lag": 2,
+            "bic": -12.0,
+            "n_obs": 4,
+            "lowest": true
+          },
+          {
+            "own_lag": 3,
+            "bic": -8.5,
+            "n_obs": 4,
+            "lowest": false
+          },
+          {
+            "own_lag": 4,
+            "bic": -8.0,
+            "n_obs": 4,
+            "lowest": false
+          }
+        ],
+        "holdout": {
+          "equation": "prov-consumer",
+          "fit_end": "2025-06-30",
+          "n_fit": 2,
+          "quarters": [
+            {
+              "quarter_end": "2025-03-31",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 1.0
+            },
+            {
+              "quarter_end": "2025-06-30",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 0.25
+            },
+            {
+              "quarter_end": "2025-09-30",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 1.0
+            },
+            {
+              "quarter_end": "2025-12-31",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 0.25
+            }
+          ],
+          "rmse": 0.25,
+          "rmse_no_change": 0.39528470752104744,
+          "ratio_to_no_change": 0.6324555320336759,
+          "closer": "equation"
+        }
+      },
+      {
+        "equation_id": "prov-housing",
+        "variable": "prov",
+        "portfolio": "housing",
+        "table": 5,
+        "dependent": {
+          "en": "Dependent variable",
+          "es": "Dependent variable (es)"
+        },
+        "regressors": [
+          "own",
+          "d_imacec_a"
+        ],
+        "omitted": [],
+        "sample": {
+          "first_quarter": "2025-03-31",
+          "last_quarter": "2026-06-30",
+          "n_obs": 6
+        },
+        "r_squared": 0.5,
+        "residual_sd": 0.25,
+        "coefficients": [
+          {
+            "name": "intercept",
+            "estimate": 0.5,
+            "std_error": 0.125,
+            "expected_sign": "none"
+          },
+          {
+            "name": "own",
+            "estimate": 0.25,
+            "std_error": 0.125,
+            "expected_sign": "positive"
+          },
+          {
+            "name": "d_imacec_a",
+            "estimate": -0.5,
+            "std_error": 0.125,
+            "expected_sign": "negative"
+          }
+        ],
+        "sign_check": {
+          "wrong_signs": 0,
+          "offending": [],
+          "light": "green"
+        },
+        "bic_by_own_lag": [
+          {
+            "own_lag": 1,
+            "bic": -9.5,
+            "n_obs": 4,
+            "lowest": false
+          },
+          {
+            "own_lag": 2,
+            "bic": -12.0,
+            "n_obs": 4,
+            "lowest": true
+          },
+          {
+            "own_lag": 3,
+            "bic": -8.5,
+            "n_obs": 4,
+            "lowest": false
+          },
+          {
+            "own_lag": 4,
+            "bic": -8.0,
+            "n_obs": 4,
+            "lowest": false
+          }
+        ],
+        "holdout": {
+          "equation": "prov-housing",
+          "fit_end": "2025-06-30",
+          "n_fit": 2,
+          "quarters": [
+            {
+              "quarter_end": "2025-03-31",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 1.0
+            },
+            {
+              "quarter_end": "2025-06-30",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 0.25
+            },
+            {
+              "quarter_end": "2025-09-30",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 1.0
+            },
+            {
+              "quarter_end": "2025-12-31",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 0.25
+            }
+          ],
+          "rmse": 0.25,
+          "rmse_no_change": 0.39528470752104744,
+          "ratio_to_no_change": 0.6324555320336759,
+          "closer": "equation"
+        }
+      },
+      {
+        "equation_id": "wo-commercial",
+        "variable": "wo",
+        "portfolio": "commercial",
+        "table": 6,
+        "dependent": {
+          "en": "Dependent variable",
+          "es": "Dependent variable (es)"
+        },
+        "regressors": [
+          "own",
+          "d_imacec_a"
+        ],
+        "omitted": [],
+        "sample": {
+          "first_quarter": "2025-03-31",
+          "last_quarter": "2026-06-30",
+          "n_obs": 6
+        },
+        "r_squared": 0.5,
+        "residual_sd": 0.25,
+        "coefficients": [
+          {
+            "name": "intercept",
+            "estimate": 0.5,
+            "std_error": 0.125,
+            "expected_sign": "none"
+          },
+          {
+            "name": "own",
+            "estimate": 0.25,
+            "std_error": 0.125,
+            "expected_sign": "positive"
+          },
+          {
+            "name": "d_imacec_a",
+            "estimate": -0.5,
+            "std_error": 0.125,
+            "expected_sign": "negative"
+          }
+        ],
+        "sign_check": {
+          "wrong_signs": 0,
+          "offending": [],
+          "light": "green"
+        },
+        "bic_by_own_lag": [
+          {
+            "own_lag": 1,
+            "bic": -9.5,
+            "n_obs": 4,
+            "lowest": false
+          },
+          {
+            "own_lag": 2,
+            "bic": -12.0,
+            "n_obs": 4,
+            "lowest": true
+          },
+          {
+            "own_lag": 3,
+            "bic": -8.5,
+            "n_obs": 4,
+            "lowest": false
+          },
+          {
+            "own_lag": 4,
+            "bic": -8.0,
+            "n_obs": 4,
+            "lowest": false
+          }
+        ],
+        "holdout": {
+          "equation": "wo-commercial",
+          "fit_end": "2025-06-30",
+          "n_fit": 2,
+          "quarters": [
+            {
+              "quarter_end": "2025-03-31",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 1.0
+            },
+            {
+              "quarter_end": "2025-06-30",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 0.25
+            },
+            {
+              "quarter_end": "2025-09-30",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 1.0
+            },
+            {
+              "quarter_end": "2025-12-31",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 0.25
+            }
+          ],
+          "rmse": 0.25,
+          "rmse_no_change": 0.39528470752104744,
+          "ratio_to_no_change": 0.6324555320336759,
+          "closer": "equation"
+        }
+      },
+      {
+        "equation_id": "wo-consumer",
+        "variable": "wo",
+        "portfolio": "consumer",
+        "table": 6,
+        "dependent": {
+          "en": "Dependent variable",
+          "es": "Dependent variable (es)"
+        },
+        "regressors": [
+          "own",
+          "d_imacec_a"
+        ],
+        "omitted": [],
+        "sample": {
+          "first_quarter": "2025-03-31",
+          "last_quarter": "2026-06-30",
+          "n_obs": 6
+        },
+        "r_squared": 0.5,
+        "residual_sd": 0.25,
+        "coefficients": [
+          {
+            "name": "intercept",
+            "estimate": 0.5,
+            "std_error": 0.125,
+            "expected_sign": "none"
+          },
+          {
+            "name": "own",
+            "estimate": 0.25,
+            "std_error": 0.125,
+            "expected_sign": "positive"
+          },
+          {
+            "name": "d_imacec_a",
+            "estimate": -0.5,
+            "std_error": 0.125,
+            "expected_sign": "negative"
+          }
+        ],
+        "sign_check": {
+          "wrong_signs": 0,
+          "offending": [],
+          "light": "green"
+        },
+        "bic_by_own_lag": [
+          {
+            "own_lag": 1,
+            "bic": -9.5,
+            "n_obs": 4,
+            "lowest": false
+          },
+          {
+            "own_lag": 2,
+            "bic": -12.0,
+            "n_obs": 4,
+            "lowest": true
+          },
+          {
+            "own_lag": 3,
+            "bic": -8.5,
+            "n_obs": 4,
+            "lowest": false
+          },
+          {
+            "own_lag": 4,
+            "bic": -8.0,
+            "n_obs": 4,
+            "lowest": false
+          }
+        ],
+        "holdout": {
+          "equation": "wo-consumer",
+          "fit_end": "2025-06-30",
+          "n_fit": 2,
+          "quarters": [
+            {
+              "quarter_end": "2025-03-31",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 1.0
+            },
+            {
+              "quarter_end": "2025-06-30",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 0.25
+            },
+            {
+              "quarter_end": "2025-09-30",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 1.0
+            },
+            {
+              "quarter_end": "2025-12-31",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 0.25
+            }
+          ],
+          "rmse": 0.25,
+          "rmse_no_change": 0.39528470752104744,
+          "ratio_to_no_change": 0.6324555320336759,
+          "closer": "equation"
+        }
+      },
+      {
+        "equation_id": "wo-housing",
+        "variable": "wo",
+        "portfolio": "housing",
+        "table": 6,
+        "dependent": {
+          "en": "Dependent variable",
+          "es": "Dependent variable (es)"
+        },
+        "regressors": [
+          "own",
+          "d_imacec_a"
+        ],
+        "omitted": [],
+        "sample": {
+          "first_quarter": "2025-03-31",
+          "last_quarter": "2026-06-30",
+          "n_obs": 6
+        },
+        "r_squared": 0.5,
+        "residual_sd": 0.25,
+        "coefficients": [
+          {
+            "name": "intercept",
+            "estimate": 0.5,
+            "std_error": 0.125,
+            "expected_sign": "none"
+          },
+          {
+            "name": "own",
+            "estimate": 0.25,
+            "std_error": 0.125,
+            "expected_sign": "positive"
+          },
+          {
+            "name": "d_imacec_a",
+            "estimate": -0.5,
+            "std_error": 0.125,
+            "expected_sign": "negative"
+          }
+        ],
+        "sign_check": {
+          "wrong_signs": 0,
+          "offending": [],
+          "light": "green"
+        },
+        "bic_by_own_lag": [
+          {
+            "own_lag": 1,
+            "bic": -9.5,
+            "n_obs": 4,
+            "lowest": false
+          },
+          {
+            "own_lag": 2,
+            "bic": -12.0,
+            "n_obs": 4,
+            "lowest": true
+          },
+          {
+            "own_lag": 3,
+            "bic": -8.5,
+            "n_obs": 4,
+            "lowest": false
+          },
+          {
+            "own_lag": 4,
+            "bic": -8.0,
+            "n_obs": 4,
+            "lowest": false
+          }
+        ],
+        "holdout": {
+          "equation": "wo-housing",
+          "fit_end": "2025-06-30",
+          "n_fit": 2,
+          "quarters": [
+            {
+              "quarter_end": "2025-03-31",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 1.0
+            },
+            {
+              "quarter_end": "2025-06-30",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 0.25
+            },
+            {
+              "quarter_end": "2025-09-30",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 1.0
+            },
+            {
+              "quarter_end": "2025-12-31",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 0.25
+            }
+          ],
+          "rmse": 0.25,
+          "rmse_no_change": 0.39528470752104744,
+          "ratio_to_no_change": 0.6324555320336759,
+          "closer": "equation"
+        }
+      },
+      {
+        "equation_id": "loans-commercial",
+        "variable": "loans",
+        "portfolio": "commercial",
+        "table": 7,
+        "dependent": {
+          "en": "Dependent variable",
+          "es": "Dependent variable (es)"
+        },
+        "regressors": [
+          "own",
+          "d_imacec_a"
+        ],
+        "omitted": [],
+        "sample": {
+          "first_quarter": "2025-03-31",
+          "last_quarter": "2026-06-30",
+          "n_obs": 6
+        },
+        "r_squared": 0.5,
+        "residual_sd": 0.25,
+        "coefficients": [
+          {
+            "name": "intercept",
+            "estimate": 0.5,
+            "std_error": 0.125,
+            "expected_sign": "none"
+          },
+          {
+            "name": "own",
+            "estimate": 0.25,
+            "std_error": 0.125,
+            "expected_sign": "positive"
+          },
+          {
+            "name": "d_imacec_a",
+            "estimate": -0.5,
+            "std_error": 0.125,
+            "expected_sign": "negative"
+          }
+        ],
+        "sign_check": {
+          "wrong_signs": 0,
+          "offending": [],
+          "light": "green"
+        },
+        "bic_by_own_lag": [
+          {
+            "own_lag": 1,
+            "bic": -9.5,
+            "n_obs": 4,
+            "lowest": false
+          },
+          {
+            "own_lag": 2,
+            "bic": -12.0,
+            "n_obs": 4,
+            "lowest": true
+          },
+          {
+            "own_lag": 3,
+            "bic": -8.5,
+            "n_obs": 4,
+            "lowest": false
+          },
+          {
+            "own_lag": 4,
+            "bic": -8.0,
+            "n_obs": 4,
+            "lowest": false
+          }
+        ],
+        "holdout": {
+          "equation": "loans-commercial",
+          "fit_end": "2025-06-30",
+          "n_fit": 2,
+          "quarters": [
+            {
+              "quarter_end": "2025-03-31",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 1.0
+            },
+            {
+              "quarter_end": "2025-06-30",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 0.25
+            },
+            {
+              "quarter_end": "2025-09-30",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 1.0
+            },
+            {
+              "quarter_end": "2025-12-31",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 0.25
+            }
+          ],
+          "rmse": 0.25,
+          "rmse_no_change": 0.39528470752104744,
+          "ratio_to_no_change": 0.6324555320336759,
+          "closer": "equation"
+        }
+      },
+      {
+        "equation_id": "loans-consumer",
+        "variable": "loans",
+        "portfolio": "consumer",
+        "table": 7,
+        "dependent": {
+          "en": "Dependent variable",
+          "es": "Dependent variable (es)"
+        },
+        "regressors": [
+          "own",
+          "d_imacec_a"
+        ],
+        "omitted": [],
+        "sample": {
+          "first_quarter": "2025-03-31",
+          "last_quarter": "2026-06-30",
+          "n_obs": 6
+        },
+        "r_squared": 0.5,
+        "residual_sd": 0.25,
+        "coefficients": [
+          {
+            "name": "intercept",
+            "estimate": 0.5,
+            "std_error": 0.125,
+            "expected_sign": "none"
+          },
+          {
+            "name": "own",
+            "estimate": 0.25,
+            "std_error": 0.125,
+            "expected_sign": "positive"
+          },
+          {
+            "name": "d_imacec_a",
+            "estimate": -0.5,
+            "std_error": 0.125,
+            "expected_sign": "negative"
+          }
+        ],
+        "sign_check": {
+          "wrong_signs": 0,
+          "offending": [],
+          "light": "green"
+        },
+        "bic_by_own_lag": [
+          {
+            "own_lag": 1,
+            "bic": -9.5,
+            "n_obs": 4,
+            "lowest": false
+          },
+          {
+            "own_lag": 2,
+            "bic": -12.0,
+            "n_obs": 4,
+            "lowest": true
+          },
+          {
+            "own_lag": 3,
+            "bic": -8.5,
+            "n_obs": 4,
+            "lowest": false
+          },
+          {
+            "own_lag": 4,
+            "bic": -8.0,
+            "n_obs": 4,
+            "lowest": false
+          }
+        ],
+        "holdout": {
+          "equation": "loans-consumer",
+          "fit_end": "2025-06-30",
+          "n_fit": 2,
+          "quarters": [
+            {
+              "quarter_end": "2025-03-31",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 1.0
+            },
+            {
+              "quarter_end": "2025-06-30",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 0.25
+            },
+            {
+              "quarter_end": "2025-09-30",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 1.0
+            },
+            {
+              "quarter_end": "2025-12-31",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 0.25
+            }
+          ],
+          "rmse": 0.25,
+          "rmse_no_change": 0.39528470752104744,
+          "ratio_to_no_change": 0.6324555320336759,
+          "closer": "equation"
+        }
+      },
+      {
+        "equation_id": "loans-housing",
+        "variable": "loans",
+        "portfolio": "housing",
+        "table": 7,
+        "dependent": {
+          "en": "Dependent variable",
+          "es": "Dependent variable (es)"
+        },
+        "regressors": [
+          "own",
+          "d_imacec_a"
+        ],
+        "omitted": [],
+        "sample": {
+          "first_quarter": "2025-03-31",
+          "last_quarter": "2026-06-30",
+          "n_obs": 6
+        },
+        "r_squared": 0.5,
+        "residual_sd": 0.25,
+        "coefficients": [
+          {
+            "name": "intercept",
+            "estimate": 0.5,
+            "std_error": 0.125,
+            "expected_sign": "none"
+          },
+          {
+            "name": "own",
+            "estimate": 0.25,
+            "std_error": 0.125,
+            "expected_sign": "positive"
+          },
+          {
+            "name": "d_imacec_a",
+            "estimate": -0.5,
+            "std_error": 0.125,
+            "expected_sign": "negative"
+          }
+        ],
+        "sign_check": {
+          "wrong_signs": 0,
+          "offending": [],
+          "light": "green"
+        },
+        "bic_by_own_lag": [
+          {
+            "own_lag": 1,
+            "bic": -9.5,
+            "n_obs": 4,
+            "lowest": false
+          },
+          {
+            "own_lag": 2,
+            "bic": -12.0,
+            "n_obs": 4,
+            "lowest": true
+          },
+          {
+            "own_lag": 3,
+            "bic": -8.5,
+            "n_obs": 4,
+            "lowest": false
+          },
+          {
+            "own_lag": 4,
+            "bic": -8.0,
+            "n_obs": 4,
+            "lowest": false
+          }
+        ],
+        "holdout": {
+          "equation": "loans-housing",
+          "fit_end": "2025-06-30",
+          "n_fit": 2,
+          "quarters": [
+            {
+              "quarter_end": "2025-03-31",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 1.0
+            },
+            {
+              "quarter_end": "2025-06-30",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 0.25
+            },
+            {
+              "quarter_end": "2025-09-30",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 1.0
+            },
+            {
+              "quarter_end": "2025-12-31",
+              "predicted": 0.5,
+              "realised": 0.75,
+              "no_change": 0.25
+            }
+          ],
+          "rmse": 0.25,
+          "rmse_no_change": 0.39528470752104744,
+          "ratio_to_no_change": 0.6324555320336759,
+          "closer": "equation"
+        }
+      }
+    ],
+    "conventions": [
+      {
+        "name": "own_lag",
+        "value": 1.0,
+        "unit": "quarters",
+        "label": "convention",
+        "basis": {
+          "en": "One quarter",
+          "es": "One quarter (es)"
+        }
+      },
+      {
+        "name": "short_rate_step",
+        "value": 3.0,
+        "unit": "percentage points",
+        "label": "convention",
+        "basis": {
+          "en": "300 basis points",
+          "es": "300 basis points (es)"
+        }
+      },
+      {
+        "name": "long_rate_step",
+        "value": 1.0,
+        "unit": "percentage points",
+        "label": "convention",
+        "basis": {
+          "en": "100 basis points",
+          "es": "100 basis points (es)"
+        }
+      }
+    ],
+    "divergences": [
+      {
+        "id": "fixture-divergence",
+        "statement": {
+          "en": "A divergence from the paper",
+          "es": "A divergence from the paper (es)"
+        }
+      }
+    ],
+    "scenario": {
+      "scenario_id": "ief-2008-09-transposed",
+      "title": {
+        "en": "Chilean stress",
+        "es": "Chilean stress (es)"
+      },
+      "statement": {
+        "en": "The stress paths",
+        "es": "The stress paths (es)"
+      },
+      "episode": {
+        "reference_quarter": "2025-03-31",
+        "first_quarter": "2025-06-30",
+        "quarters": [
+          "2025-06-30",
+          "2025-09-30",
+          "2025-12-31",
+          "2026-03-31"
+        ],
+        "gdp_growth_annual_deviation": [
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0
+        ],
+        "gdp_growth_quarterly_deviation": [
+          -0.5,
+          -0.5,
+          -0.5,
+          -0.5
+        ],
+        "unemployment_deviation": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "unemployment_series": {
+          "code": "F049.DES.TAS.UCH3.65.T",
+          "title": "Unemployment",
+          "reason": {
+            "en": "The only consistent series",
+            "es": "The only consistent series (es)"
+          }
+        }
+      },
+      "jump_off": {
+        "quarter_end": "2026-06-30",
+        "last_observed": [
+          {
+            "name": "stir",
+            "value": 5.0,
+            "observed": "2026-06-30"
+          }
+        ]
+      },
+      "quarters": [
+        "2026-09-30",
+        "2026-12-31",
+        "2027-03-31",
+        "2027-06-30",
+        "2027-09-30",
+        "2027-12-31",
+        "2028-03-31",
+        "2028-06-30"
+      ],
+      "paths": [
+        {
+          "regressor": "stir",
+          "unit": "percent",
+          "rule": {
+            "en": "Held",
+            "es": "Held (es)"
+          },
+          "base": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "stress": [
+            4.0,
+            4.0,
+            4.0,
+            4.0,
+            4.0,
+            4.0,
+            4.0,
+            4.0
+          ]
+        },
+        {
+          "regressor": "ltir",
+          "unit": "percent",
+          "rule": {
+            "en": "Held",
+            "es": "Held (es)"
+          },
+          "base": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "stress": [
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0
+          ]
+        },
+        {
+          "regressor": "d_fx_a",
+          "unit": "percent",
+          "rule": {
+            "en": "Held",
+            "es": "Held (es)"
+          },
+          "base": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "stress": [
+            3.0,
+            3.0,
+            3.0,
+            3.0,
+            3.0,
+            3.0,
+            3.0,
+            3.0
+          ]
+        }
+      ]
+    },
+    "projection": {
+      "horizon_quarters": 8,
+      "quarters": [
+        "2026-09-30",
+        "2026-12-31",
+        "2027-03-31",
+        "2027-06-30",
+        "2027-09-30",
+        "2027-12-31",
+        "2028-03-31",
+        "2028-06-30"
+      ],
+      "basis": {
+        "en": "The sum of the eight quarters",
+        "es": "The sum of the eight quarters (es)"
+      },
+      "portfolios": [
+        {
+          "portfolio": "commercial",
+          "loans_start_clp_m": 1000.0,
+          "provisions_stock_start_clp_m": 50.0,
+          "base": {
+            "net_provisions_rate": [
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25
+            ],
+            "write_off_rate": [
+              0.125,
+              0.125,
+              0.125,
+              0.125,
+              0.125,
+              0.125,
+              0.125,
+              0.125
+            ],
+            "loan_growth": [
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5
+            ],
+            "loans_clp_m": [
+              1000.0,
+              1000.0,
+              1000.0,
+              1000.0,
+              1000.0,
+              1000.0,
+              1000.0,
+              1000.0
+            ],
+            "provisions_stock_clp_m": [
+              50.0,
+              50.0,
+              50.0,
+              50.0,
+              50.0,
+              50.0,
+              50.0,
+              50.0
+            ],
+            "provisions_expense_clp_m": [
+              10.0,
+              10.0,
+              10.0,
+              10.0,
+              10.0,
+              10.0,
+              10.0,
+              10.0
+            ],
+            "cumulative_expense_clp_m": 80.0
+          },
+          "stress": {
+            "net_provisions_rate": [
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25
+            ],
+            "write_off_rate": [
+              0.125,
+              0.125,
+              0.125,
+              0.125,
+              0.125,
+              0.125,
+              0.125,
+              0.125
+            ],
+            "loan_growth": [
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5
+            ],
+            "loans_clp_m": [
+              2000.0,
+              2000.0,
+              2000.0,
+              2000.0,
+              2000.0,
+              2000.0,
+              2000.0,
+              2000.0
+            ],
+            "provisions_stock_clp_m": [
+              100.0,
+              100.0,
+              100.0,
+              100.0,
+              100.0,
+              100.0,
+              100.0,
+              100.0
+            ],
+            "provisions_expense_clp_m": [
+              20.0,
+              20.0,
+              20.0,
+              20.0,
+              20.0,
+              20.0,
+              20.0,
+              20.0
+            ],
+            "cumulative_expense_clp_m": 160.0
+          },
+          "cumulative": {
+            "base_clp_m": 80.0,
+            "stress_clp_m": 160.0,
+            "difference_clp_m": 80.0,
+            "stress_over_base": 2.0,
+            "base_over_loans": 0.08,
+            "stress_over_loans": 0.16
+          }
+        },
+        {
+          "portfolio": "consumer",
+          "loans_start_clp_m": 2000.0,
+          "provisions_stock_start_clp_m": 100.0,
+          "base": {
+            "net_provisions_rate": [
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25
+            ],
+            "write_off_rate": [
+              0.125,
+              0.125,
+              0.125,
+              0.125,
+              0.125,
+              0.125,
+              0.125,
+              0.125
+            ],
+            "loan_growth": [
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5
+            ],
+            "loans_clp_m": [
+              2000.0,
+              2000.0,
+              2000.0,
+              2000.0,
+              2000.0,
+              2000.0,
+              2000.0,
+              2000.0
+            ],
+            "provisions_stock_clp_m": [
+              100.0,
+              100.0,
+              100.0,
+              100.0,
+              100.0,
+              100.0,
+              100.0,
+              100.0
+            ],
+            "provisions_expense_clp_m": [
+              20.0,
+              20.0,
+              20.0,
+              20.0,
+              20.0,
+              20.0,
+              20.0,
+              20.0
+            ],
+            "cumulative_expense_clp_m": 160.0
+          },
+          "stress": {
+            "net_provisions_rate": [
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25
+            ],
+            "write_off_rate": [
+              0.125,
+              0.125,
+              0.125,
+              0.125,
+              0.125,
+              0.125,
+              0.125,
+              0.125
+            ],
+            "loan_growth": [
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5
+            ],
+            "loans_clp_m": [
+              4000.0,
+              4000.0,
+              4000.0,
+              4000.0,
+              4000.0,
+              4000.0,
+              4000.0,
+              4000.0
+            ],
+            "provisions_stock_clp_m": [
+              200.0,
+              200.0,
+              200.0,
+              200.0,
+              200.0,
+              200.0,
+              200.0,
+              200.0
+            ],
+            "provisions_expense_clp_m": [
+              40.0,
+              40.0,
+              40.0,
+              40.0,
+              40.0,
+              40.0,
+              40.0,
+              40.0
+            ],
+            "cumulative_expense_clp_m": 320.0
+          },
+          "cumulative": {
+            "base_clp_m": 160.0,
+            "stress_clp_m": 320.0,
+            "difference_clp_m": 160.0,
+            "stress_over_base": 2.0,
+            "base_over_loans": 0.08,
+            "stress_over_loans": 0.16
+          }
+        },
+        {
+          "portfolio": "housing",
+          "loans_start_clp_m": 3000.0,
+          "provisions_stock_start_clp_m": 150.0,
+          "base": {
+            "net_provisions_rate": [
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25
+            ],
+            "write_off_rate": [
+              0.125,
+              0.125,
+              0.125,
+              0.125,
+              0.125,
+              0.125,
+              0.125,
+              0.125
+            ],
+            "loan_growth": [
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5
+            ],
+            "loans_clp_m": [
+              3000.0,
+              3000.0,
+              3000.0,
+              3000.0,
+              3000.0,
+              3000.0,
+              3000.0,
+              3000.0
+            ],
+            "provisions_stock_clp_m": [
+              150.0,
+              150.0,
+              150.0,
+              150.0,
+              150.0,
+              150.0,
+              150.0,
+              150.0
+            ],
+            "provisions_expense_clp_m": [
+              30.0,
+              30.0,
+              30.0,
+              30.0,
+              30.0,
+              30.0,
+              30.0,
+              30.0
+            ],
+            "cumulative_expense_clp_m": 240.0
+          },
+          "stress": {
+            "net_provisions_rate": [
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25
+            ],
+            "write_off_rate": [
+              0.125,
+              0.125,
+              0.125,
+              0.125,
+              0.125,
+              0.125,
+              0.125,
+              0.125
+            ],
+            "loan_growth": [
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5
+            ],
+            "loans_clp_m": [
+              6000.0,
+              6000.0,
+              6000.0,
+              6000.0,
+              6000.0,
+              6000.0,
+              6000.0,
+              6000.0
+            ],
+            "provisions_stock_clp_m": [
+              300.0,
+              300.0,
+              300.0,
+              300.0,
+              300.0,
+              300.0,
+              300.0,
+              300.0
+            ],
+            "provisions_expense_clp_m": [
+              60.0,
+              60.0,
+              60.0,
+              60.0,
+              60.0,
+              60.0,
+              60.0,
+              60.0
+            ],
+            "cumulative_expense_clp_m": 480.0
+          },
+          "cumulative": {
+            "base_clp_m": 240.0,
+            "stress_clp_m": 480.0,
+            "difference_clp_m": 240.0,
+            "stress_over_base": 2.0,
+            "base_over_loans": 0.08,
+            "stress_over_loans": 0.16
+          }
+        }
+      ],
+      "total": {
+        "base_clp_m": 480.0,
+        "stress_clp_m": 960.0,
+        "difference_clp_m": 480.0,
+        "stress_over_base": 2.0,
+        "loans_start_clp_m": 6000.0,
+        "base_over_loans": 0.08,
+        "stress_over_loans": 0.16
+      }
+    },
+    "panel_quantile": [
+      {
+        "portfolio": "commercial",
+        "method": "two_step",
+        "taus": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "regressors": [
+          "d_imacec_a",
+          "stir"
+        ],
+        "n_banks": 2,
+        "n_obs": 12,
+        "mean_periods": 6.0,
+        "n_over_t": 0.25,
+        "wide_panel": false,
+        "converged": true,
+        "coefficients": [
+          {
+            "tau": 0.1,
+            "values": [
+              0.0,
+              0.5
+            ],
+            "lower": [
+              -0.25,
+              0.25
+            ],
+            "upper": [
+              0.25,
+              0.75
+            ]
+          },
+          {
+            "tau": 0.5,
+            "values": [
+              0.25,
+              0.5
+            ],
+            "lower": [
+              0.0,
+              0.25
+            ],
+            "upper": [
+              0.5,
+              0.75
+            ]
+          },
+          {
+            "tau": 0.9,
+            "values": [
+              0.5,
+              0.5
+            ],
+            "lower": [
+              0.25,
+              0.25
+            ],
+            "upper": [
+              0.75,
+              0.75
+            ]
+          }
+        ],
+        "bootstrap": {
+          "scheme": "entity",
+          "n_boot": 200,
+          "level": 0.95,
+          "seed": 1801,
+          "heuristic": false,
+          "label": "95% percentile entity bootstrap interval"
+        },
+        "exclusions": {
+          "below_size_floor": 3,
+          "reporting_breaks": [
+            {
+              "bank": "014",
+              "quarter_end": "2025-09-30",
+              "net_provisions_rate": 0.5
+            }
+          ]
+        },
+        "banks": [
+          {
+            "bank": "001",
+            "quarters": [
+              "2025-03-31",
+              "2025-06-30",
+              "2025-09-30",
+              "2025-12-31",
+              "2026-03-31",
+              "2026-06-30"
+            ],
+            "net_provisions_rate": [
+              0.5,
+              0.25,
+              0.75,
+              0.5,
+              0.25,
+              0.5
+            ]
+          },
+          {
+            "bank": "012",
+            "quarters": [
+              "2025-03-31",
+              "2025-06-30",
+              "2025-09-30",
+              "2025-12-31",
+              "2026-03-31",
+              "2026-06-30"
+            ],
+            "net_provisions_rate": [
+              0.5,
+              0.25,
+              0.75,
+              0.5,
+              0.25,
+              0.5
+            ]
+          }
+        ],
+        "weights": [
+          {
+            "bank": "001",
+            "weight": 0.75
+          },
+          {
+            "bank": "012",
+            "weight": 0.25
+          }
+        ],
+        "projection": {
+          "quarters": [
+            "2026-09-30",
+            "2026-12-31",
+            "2027-03-31",
+            "2027-06-30",
+            "2027-09-30",
+            "2027-12-31",
+            "2028-03-31",
+            "2028-06-30"
+          ],
+          "crossings": 0,
+          "label": {
+            "en": "Loan-weighted mean of the banks' quantiles: a heuristic aggregate",
+            "es": "Loan-weighted mean of the banks' quantiles: a heuristic aggregate (es)"
+          },
+          "quantiles": [
+            {
+              "tau": 0.1,
+              "base": [
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25
+              ],
+              "stress": [
+                0.5,
+                0.5,
+                0.5,
+                0.5,
+                0.5,
+                0.5,
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "tau": 0.5,
+              "base": [
+                0.5,
+                0.5,
+                0.5,
+                0.5,
+                0.5,
+                0.5,
+                0.5,
+                0.5
+              ],
+              "stress": [
+                0.75,
+                0.75,
+                0.75,
+                0.75,
+                0.75,
+                0.75,
+                0.75,
+                0.75
+              ]
+            },
+            {
+              "tau": 0.9,
+              "base": [
+                0.75,
+                0.75,
+                0.75,
+                0.75,
+                0.75,
+                0.75,
+                0.75,
+                0.75
+              ],
+              "stress": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "median_band": {
+            "base_lower": [
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25
+            ],
+            "base_upper": [
+              0.75,
+              0.75,
+              0.75,
+              0.75,
+              0.75,
+              0.75,
+              0.75,
+              0.75
+            ],
+            "stress_lower": [
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5
+            ],
+            "stress_upper": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "level": 0.95,
+            "heuristic": false
+          }
+        },
+        "baseline_rung": {
+          "model_id": "c18-chile-satellites-ols",
+          "cumulative_net_provisions_rate": {
+            "ols_base": 2.0,
+            "ols_stress": 4.0,
+            "panel_median_base": 2.0,
+            "panel_median_stress": 4.0
+          }
+        }
+      },
+      {
+        "portfolio": "consumer",
+        "method": "two_step",
+        "taus": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "regressors": [
+          "d_imacec_a",
+          "stir"
+        ],
+        "n_banks": 2,
+        "n_obs": 12,
+        "mean_periods": 6.0,
+        "n_over_t": 0.25,
+        "wide_panel": false,
+        "converged": true,
+        "coefficients": [
+          {
+            "tau": 0.1,
+            "values": [
+              0.0,
+              0.5
+            ],
+            "lower": [
+              -0.25,
+              0.25
+            ],
+            "upper": [
+              0.25,
+              0.75
+            ]
+          },
+          {
+            "tau": 0.5,
+            "values": [
+              0.25,
+              0.5
+            ],
+            "lower": [
+              0.0,
+              0.25
+            ],
+            "upper": [
+              0.5,
+              0.75
+            ]
+          },
+          {
+            "tau": 0.9,
+            "values": [
+              0.5,
+              0.5
+            ],
+            "lower": [
+              0.25,
+              0.25
+            ],
+            "upper": [
+              0.75,
+              0.75
+            ]
+          }
+        ],
+        "bootstrap": {
+          "scheme": "entity",
+          "n_boot": 200,
+          "level": 0.95,
+          "seed": 1801,
+          "heuristic": false,
+          "label": "95% percentile entity bootstrap interval"
+        },
+        "exclusions": {
+          "below_size_floor": 3,
+          "reporting_breaks": [
+            {
+              "bank": "014",
+              "quarter_end": "2025-09-30",
+              "net_provisions_rate": 0.5
+            }
+          ]
+        },
+        "banks": [
+          {
+            "bank": "001",
+            "quarters": [
+              "2025-03-31",
+              "2025-06-30",
+              "2025-09-30",
+              "2025-12-31",
+              "2026-03-31",
+              "2026-06-30"
+            ],
+            "net_provisions_rate": [
+              0.5,
+              0.25,
+              0.75,
+              0.5,
+              0.25,
+              0.5
+            ]
+          },
+          {
+            "bank": "012",
+            "quarters": [
+              "2025-03-31",
+              "2025-06-30",
+              "2025-09-30",
+              "2025-12-31",
+              "2026-03-31",
+              "2026-06-30"
+            ],
+            "net_provisions_rate": [
+              0.5,
+              0.25,
+              0.75,
+              0.5,
+              0.25,
+              0.5
+            ]
+          }
+        ],
+        "weights": [
+          {
+            "bank": "001",
+            "weight": 0.75
+          },
+          {
+            "bank": "012",
+            "weight": 0.25
+          }
+        ],
+        "projection": {
+          "quarters": [
+            "2026-09-30",
+            "2026-12-31",
+            "2027-03-31",
+            "2027-06-30",
+            "2027-09-30",
+            "2027-12-31",
+            "2028-03-31",
+            "2028-06-30"
+          ],
+          "crossings": 0,
+          "label": {
+            "en": "Loan-weighted mean of the banks' quantiles: a heuristic aggregate",
+            "es": "Loan-weighted mean of the banks' quantiles: a heuristic aggregate (es)"
+          },
+          "quantiles": [
+            {
+              "tau": 0.1,
+              "base": [
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25
+              ],
+              "stress": [
+                0.5,
+                0.5,
+                0.5,
+                0.5,
+                0.5,
+                0.5,
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "tau": 0.5,
+              "base": [
+                0.5,
+                0.5,
+                0.5,
+                0.5,
+                0.5,
+                0.5,
+                0.5,
+                0.5
+              ],
+              "stress": [
+                0.75,
+                0.75,
+                0.75,
+                0.75,
+                0.75,
+                0.75,
+                0.75,
+                0.75
+              ]
+            },
+            {
+              "tau": 0.9,
+              "base": [
+                0.75,
+                0.75,
+                0.75,
+                0.75,
+                0.75,
+                0.75,
+                0.75,
+                0.75
+              ],
+              "stress": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "median_band": {
+            "base_lower": [
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25
+            ],
+            "base_upper": [
+              0.75,
+              0.75,
+              0.75,
+              0.75,
+              0.75,
+              0.75,
+              0.75,
+              0.75
+            ],
+            "stress_lower": [
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5
+            ],
+            "stress_upper": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "level": 0.95,
+            "heuristic": false
+          }
+        },
+        "baseline_rung": {
+          "model_id": "c18-chile-satellites-ols",
+          "cumulative_net_provisions_rate": {
+            "ols_base": 2.0,
+            "ols_stress": 4.0,
+            "panel_median_base": 2.0,
+            "panel_median_stress": 4.0
+          }
+        }
+      },
+      {
+        "portfolio": "housing",
+        "method": "two_step",
+        "taus": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "regressors": [
+          "d_imacec_a",
+          "stir"
+        ],
+        "n_banks": 2,
+        "n_obs": 12,
+        "mean_periods": 6.0,
+        "n_over_t": 0.25,
+        "wide_panel": false,
+        "converged": true,
+        "coefficients": [
+          {
+            "tau": 0.1,
+            "values": [
+              0.0,
+              0.5
+            ],
+            "lower": [
+              -0.25,
+              0.25
+            ],
+            "upper": [
+              0.25,
+              0.75
+            ]
+          },
+          {
+            "tau": 0.5,
+            "values": [
+              0.25,
+              0.5
+            ],
+            "lower": [
+              0.0,
+              0.25
+            ],
+            "upper": [
+              0.5,
+              0.75
+            ]
+          },
+          {
+            "tau": 0.9,
+            "values": [
+              0.5,
+              0.5
+            ],
+            "lower": [
+              0.25,
+              0.25
+            ],
+            "upper": [
+              0.75,
+              0.75
+            ]
+          }
+        ],
+        "bootstrap": {
+          "scheme": "entity",
+          "n_boot": 200,
+          "level": 0.95,
+          "seed": 1801,
+          "heuristic": false,
+          "label": "95% percentile entity bootstrap interval"
+        },
+        "exclusions": {
+          "below_size_floor": 3,
+          "reporting_breaks": [
+            {
+              "bank": "014",
+              "quarter_end": "2025-09-30",
+              "net_provisions_rate": 0.5
+            }
+          ]
+        },
+        "banks": [
+          {
+            "bank": "001",
+            "quarters": [
+              "2025-03-31",
+              "2025-06-30",
+              "2025-09-30",
+              "2025-12-31",
+              "2026-03-31",
+              "2026-06-30"
+            ],
+            "net_provisions_rate": [
+              0.5,
+              0.25,
+              0.75,
+              0.5,
+              0.25,
+              0.5
+            ]
+          },
+          {
+            "bank": "012",
+            "quarters": [
+              "2025-03-31",
+              "2025-06-30",
+              "2025-09-30",
+              "2025-12-31",
+              "2026-03-31",
+              "2026-06-30"
+            ],
+            "net_provisions_rate": [
+              0.5,
+              0.25,
+              0.75,
+              0.5,
+              0.25,
+              0.5
+            ]
+          }
+        ],
+        "weights": [
+          {
+            "bank": "001",
+            "weight": 0.75
+          },
+          {
+            "bank": "012",
+            "weight": 0.25
+          }
+        ],
+        "projection": {
+          "quarters": [
+            "2026-09-30",
+            "2026-12-31",
+            "2027-03-31",
+            "2027-06-30",
+            "2027-09-30",
+            "2027-12-31",
+            "2028-03-31",
+            "2028-06-30"
+          ],
+          "crossings": 0,
+          "label": {
+            "en": "Loan-weighted mean of the banks' quantiles: a heuristic aggregate",
+            "es": "Loan-weighted mean of the banks' quantiles: a heuristic aggregate (es)"
+          },
+          "quantiles": [
+            {
+              "tau": 0.1,
+              "base": [
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25
+              ],
+              "stress": [
+                0.5,
+                0.5,
+                0.5,
+                0.5,
+                0.5,
+                0.5,
+                0.5,
+                0.5
+              ]
+            },
+            {
+              "tau": 0.5,
+              "base": [
+                0.5,
+                0.5,
+                0.5,
+                0.5,
+                0.5,
+                0.5,
+                0.5,
+                0.5
+              ],
+              "stress": [
+                0.75,
+                0.75,
+                0.75,
+                0.75,
+                0.75,
+                0.75,
+                0.75,
+                0.75
+              ]
+            },
+            {
+              "tau": 0.9,
+              "base": [
+                0.75,
+                0.75,
+                0.75,
+                0.75,
+                0.75,
+                0.75,
+                0.75,
+                0.75
+              ],
+              "stress": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "median_band": {
+            "base_lower": [
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25
+            ],
+            "base_upper": [
+              0.75,
+              0.75,
+              0.75,
+              0.75,
+              0.75,
+              0.75,
+              0.75,
+              0.75
+            ],
+            "stress_lower": [
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5
+            ],
+            "stress_upper": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "level": 0.95,
+            "heuristic": false
+          }
+        },
+        "baseline_rung": {
+          "model_id": "c18-chile-satellites-ols",
+          "cumulative_net_provisions_rate": {
+            "ols_base": 2.0,
+            "ols_stress": 4.0,
+            "panel_median_base": 2.0,
+            "panel_median_stress": 4.0
+          }
+        }
+      }
+    ],
+    "cross_check": [
+      {
+        "portfolio": "commercial",
+        "first_quarter": "2025-03-31",
+        "last_quarter": "2026-06-30",
+        "n_quarters": 6,
+        "quarters": [
+          "2025-03-31",
+          "2025-06-30",
+          "2025-09-30",
+          "2025-12-31",
+          "2026-03-31",
+          "2026-06-30"
+        ],
+        "identity_clp_m": [
+          0.5,
+          0.25,
+          0.75,
+          0.5,
+          0.25,
+          0.5
+        ],
+        "reported_clp_m": [
+          0.5,
+          0.25,
+          0.75,
+          0.5,
+          0.25,
+          0.5
+        ],
+        "correlation": 1.0,
+        "mean_ratio": 1.0,
+        "reading": {
+          "en": "The stock identity against the reported expense",
+          "es": "The stock identity against the reported expense (es)"
+        }
+      },
+      {
+        "portfolio": "consumer",
+        "first_quarter": "2025-03-31",
+        "last_quarter": "2026-06-30",
+        "n_quarters": 6,
+        "quarters": [
+          "2025-03-31",
+          "2025-06-30",
+          "2025-09-30",
+          "2025-12-31",
+          "2026-03-31",
+          "2026-06-30"
+        ],
+        "identity_clp_m": [
+          0.5,
+          0.25,
+          0.75,
+          0.5,
+          0.25,
+          0.5
+        ],
+        "reported_clp_m": [
+          0.5,
+          0.25,
+          0.75,
+          0.5,
+          0.25,
+          0.5
+        ],
+        "correlation": 1.0,
+        "mean_ratio": 1.0,
+        "reading": {
+          "en": "The stock identity against the reported expense",
+          "es": "The stock identity against the reported expense (es)"
+        }
+      },
+      {
+        "portfolio": "housing",
+        "first_quarter": "2025-03-31",
+        "last_quarter": "2026-06-30",
+        "n_quarters": 6,
+        "quarters": [
+          "2025-03-31",
+          "2025-06-30",
+          "2025-09-30",
+          "2025-12-31",
+          "2026-03-31",
+          "2026-06-30"
+        ],
+        "identity_clp_m": [
+          0.5,
+          0.25,
+          0.75,
+          0.5,
+          0.25,
+          0.5
+        ],
+        "reported_clp_m": [
+          0.5,
+          0.25,
+          0.75,
+          0.5,
+          0.25,
+          0.5
+        ],
+        "correlation": 1.0,
+        "mean_ratio": 1.0,
+        "reading": {
+          "en": "The stock identity against the reported expense",
+          "es": "The stock identity against the reported expense (es)"
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "test_id": "stress.sensitivity_monotonicity",
+      "model_id": "c18-chile-satellites-ols",
+      "segment": "prov-commercial",
+      "statistic": null,
+      "p_value": null,
+      "metric": null,
+      "h0": "fixture row",
+      "alternative": "fixture row",
+      "policy_version": "fixture",
+      "alpha_amber": null,
+      "alpha_red": null,
+      "light": "not_evaluated",
+      "n": null,
+      "n_events": null,
+      "inputs_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "reference": "fixture, not a result",
+      "notes": "fixture: the test did not run, no number stands in for it",
+      "extras": {}
+    },
+    {
+      "test_id": "stress.sensitivity_monotonicity",
+      "model_id": "c18-chile-satellites-ols",
+      "segment": "prov-consumer",
+      "statistic": null,
+      "p_value": null,
+      "metric": null,
+      "h0": "fixture row",
+      "alternative": "fixture row",
+      "policy_version": "fixture",
+      "alpha_amber": null,
+      "alpha_red": null,
+      "light": "not_evaluated",
+      "n": null,
+      "n_events": null,
+      "inputs_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "reference": "fixture, not a result",
+      "notes": "fixture: the test did not run, no number stands in for it",
+      "extras": {}
+    },
+    {
+      "test_id": "stress.sensitivity_monotonicity",
+      "model_id": "c18-chile-satellites-ols",
+      "segment": "prov-housing",
+      "statistic": null,
+      "p_value": null,
+      "metric": null,
+      "h0": "fixture row",
+      "alternative": "fixture row",
+      "policy_version": "fixture",
+      "alpha_amber": null,
+      "alpha_red": null,
+      "light": "not_evaluated",
+      "n": null,
+      "n_events": null,
+      "inputs_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "reference": "fixture, not a result",
+      "notes": "fixture: the test did not run, no number stands in for it",
+      "extras": {}
+    },
+    {
+      "test_id": "stress.sensitivity_monotonicity",
+      "model_id": "c18-chile-satellites-ols",
+      "segment": "wo-commercial",
+      "statistic": null,
+      "p_value": null,
+      "metric": null,
+      "h0": "fixture row",
+      "alternative": "fixture row",
+      "policy_version": "fixture",
+      "alpha_amber": null,
+      "alpha_red": null,
+      "light": "not_evaluated",
+      "n": null,
+      "n_events": null,
+      "inputs_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "reference": "fixture, not a result",
+      "notes": "fixture: the test did not run, no number stands in for it",
+      "extras": {}
+    },
+    {
+      "test_id": "stress.sensitivity_monotonicity",
+      "model_id": "c18-chile-satellites-ols",
+      "segment": "wo-consumer",
+      "statistic": null,
+      "p_value": null,
+      "metric": null,
+      "h0": "fixture row",
+      "alternative": "fixture row",
+      "policy_version": "fixture",
+      "alpha_amber": null,
+      "alpha_red": null,
+      "light": "not_evaluated",
+      "n": null,
+      "n_events": null,
+      "inputs_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "reference": "fixture, not a result",
+      "notes": "fixture: the test did not run, no number stands in for it",
+      "extras": {}
+    },
+    {
+      "test_id": "stress.sensitivity_monotonicity",
+      "model_id": "c18-chile-satellites-ols",
+      "segment": "wo-housing",
+      "statistic": null,
+      "p_value": null,
+      "metric": null,
+      "h0": "fixture row",
+      "alternative": "fixture row",
+      "policy_version": "fixture",
+      "alpha_amber": null,
+      "alpha_red": null,
+      "light": "not_evaluated",
+      "n": null,
+      "n_events": null,
+      "inputs_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "reference": "fixture, not a result",
+      "notes": "fixture: the test did not run, no number stands in for it",
+      "extras": {}
+    },
+    {
+      "test_id": "stress.sensitivity_monotonicity",
+      "model_id": "c18-chile-satellites-ols",
+      "segment": "loans-commercial",
+      "statistic": null,
+      "p_value": null,
+      "metric": null,
+      "h0": "fixture row",
+      "alternative": "fixture row",
+      "policy_version": "fixture",
+      "alpha_amber": null,
+      "alpha_red": null,
+      "light": "not_evaluated",
+      "n": null,
+      "n_events": null,
+      "inputs_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "reference": "fixture, not a result",
+      "notes": "fixture: the test did not run, no number stands in for it",
+      "extras": {}
+    },
+    {
+      "test_id": "stress.sensitivity_monotonicity",
+      "model_id": "c18-chile-satellites-ols",
+      "segment": "loans-consumer",
+      "statistic": null,
+      "p_value": null,
+      "metric": null,
+      "h0": "fixture row",
+      "alternative": "fixture row",
+      "policy_version": "fixture",
+      "alpha_amber": null,
+      "alpha_red": null,
+      "light": "not_evaluated",
+      "n": null,
+      "n_events": null,
+      "inputs_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "reference": "fixture, not a result",
+      "notes": "fixture: the test did not run, no number stands in for it",
+      "extras": {}
+    },
+    {
+      "test_id": "stress.sensitivity_monotonicity",
+      "model_id": "c18-chile-satellites-ols",
+      "segment": "loans-housing",
+      "statistic": null,
+      "p_value": null,
+      "metric": null,
+      "h0": "fixture row",
+      "alternative": "fixture row",
+      "policy_version": "fixture",
+      "alpha_amber": null,
+      "alpha_red": null,
+      "light": "not_evaluated",
+      "n": null,
+      "n_events": null,
+      "inputs_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "reference": "fixture, not a result",
+      "notes": "fixture: the test did not run, no number stands in for it",
+      "extras": {}
+    }
+  ],
+  "impact": {
+    "capital_simple_sum": {
+      "value": null,
+      "unit": "share of RWA",
+      "label": {
+        "en": "Not computed in this variant",
+        "es": "Not computed in this variant (es)"
+      }
+    },
+    "cet1_ratio_end_stress": {
+      "value": null,
+      "unit": "share of RWA",
+      "label": {
+        "en": "Not computed in this variant",
+        "es": "Not computed in this variant (es)"
+      }
+    },
+    "oi_headroom_min": {
+      "value": null,
+      "unit": "share of RWA",
+      "label": {
+        "en": "Not computed in this variant",
+        "es": "Not computed in this variant (es)"
+      }
+    },
+    "p2g_proxy": {
+      "value": null,
+      "unit": "share of RWA",
+      "label": {
+        "en": "Not computed in this variant",
+        "es": "Not computed in this variant (es)"
+      }
+    }
+  },
+  "findings": [
+    {
+      "id": "fixture-finding-1",
+      "severity": "S4",
+      "status": "open",
+      "evidence": [
+        "fixture"
+      ],
+      "title": {
+        "en": "Fixture finding, not a result",
+        "es": "Fixture finding, not a result (es)"
+      }
+    }
+  ],
+  "provenance": {
+    "truth_status": "synthetic-calibrated",
+    "inputs": [
+      {
+        "source": "fixture-not-a-result",
+        "class": "fixture",
+        "files": []
+      }
+    ],
+    "licence_classes": {
+      "fixture-not-a-result": "fixture"
+    },
+    "generators": [
+      "fixture:u13-s-contracts"
+    ],
+    "seed": 0,
+    "code_version": "fixture",
+    "riskvalidation_version": null
+  },
+  "lane": {
+    "lane": "precompute",
+    "reasons": [
+      "fixture"
+    ]
+  }
+}

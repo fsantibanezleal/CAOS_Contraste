@@ -669,7 +669,7 @@ export function IntervalsView({ sel }: { sel: C04Sel | null }) {
                 x={{ values: RHO_GRID, label: { en: 'Default correlation between every pair', es: 'Correlación de incumplimiento entre cada par' }, format: { percent: true, decimals: 2 } }}
                 y={{ label: { en: 'Interval width (log scale)', es: 'Ancho del intervalo (escala log.)' }, log: true, format: { percent: true, digits: 2 } }}
                 series={widths}
-                marks={[{ x: sel.rho, label: CORRELATION_PICKED }]}
+                marks={sel.rho <= top ? [{ x: sel.rho, label: CORRELATION_PICKED }] : []}
               />
             ) : (
               <ReasonTable reason={{ en: `${G} has no counts under this definition.`, es: `${G} no tiene conteos con esta definición.` }} />

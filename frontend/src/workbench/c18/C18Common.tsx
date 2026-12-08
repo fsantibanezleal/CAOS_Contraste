@@ -72,7 +72,7 @@ const asSentence = (s: string): string => `${s.charAt(0).toUpperCase()}${s.slice
 export const NOT_SCENARIO: BiText = { en: 'Not available: this document is not a scenario variant, so it has no capital plan, satellites or back-cast.', es: 'No disponible: este documento no es una variante de escenario, así que no tiene plan de capital, satélites ni prueba retrospectiva.' };
 export const NOT_AGGREGATION: BiText = { en: 'Not available: this document carries no aggregation block.', es: 'No disponible: este documento no trae un bloque de agregación.' };
 export const NOT_AGG_VARIANT: BiText = { en: 'Not available: this view reads the t-copula aggregation variant, which holds the stressed matrix, the copula sensitivity and the reference.', es: 'No disponible: esta vista lee la variante de agregación con cópula t, que trae la matriz bajo estrés, la sensibilidad a la cópula y la referencia.' };
-export const NOT_REVERSE: BiText = { en: 'Not available: this document is not the reverse-stress variant.', es: 'No disponible: este documento no es la variante de tensión inversa.' };
+export const NOT_REVERSE: BiText = { en: 'Not available: this document is not the reverse-stress variant.', es: 'No disponible: este documento no es la variante de estrés inverso.' };
 
 // --- the tests table -------------------------------------------------------------------------------------------------
 
@@ -95,7 +95,7 @@ export const scopeOf = (t: Pick<TestRow, 'segment'>, lang: Lang): string => (t.s
 const TESTS_TITLE: Record<string, BiText> = {
   scenario: { en: 'The tests of the aggregation and the stress', es: 'Las pruebas de la agregación y del estrés' },
   aggregation: { en: 'The tests of the aggregation', es: 'Las pruebas de la agregación' },
-  reverse: { en: 'The test of the reverse stress', es: 'La prueba de la tensión inversa' },
+  reverse: { en: 'The test of the reverse stress', es: 'La prueba del estrés inverso' },
 };
 
 /** The notes the engine writes for a test that did not run, in the page's language. */
@@ -187,7 +187,7 @@ export function C18VariantsTable({ variants, aggregation, reverse, onPick, curre
       {...card}
       note={{
         en: 'The scenario variants run the same bank under the Federal Reserve, EBA and ESRB, and NGFS paths; the bars give the CET1 over RWA at the end of the third year under the stress without mitigation. The aggregation and reverse-stress variants have their own measures. Pick a variant to load it.',
-        es: 'Las variantes de escenario corren el mismo banco bajo las trayectorias de la Reserva Federal, de la EBA y la ESRB, y de NGFS; las barras dan el CET1 sobre APR al final del tercer año bajo el estrés sin mitigación. Las variantes de agregación y de tensión inversa tienen sus propias medidas. Elija una variante para cargarla.',
+        es: 'Las variantes de escenario corren el mismo banco bajo las trayectorias de la Reserva Federal, de la EBA y la ESRB, y de NGFS; las barras dan el CET1 sobre APR al final del tercer año bajo el estrés sin mitigación. Las variantes de agregación y de estrés inverso tienen sus propias medidas. Elija una variante para cargarla.',
       }}
     >
       <ChartOverTable
@@ -197,7 +197,7 @@ export function C18VariantsTable({ variants, aggregation, reverse, onPick, curre
         foot={
           reverse ? (
             <p className="ct-note">
-              {pick({ en: 'For the reverse stress the CET1 column is the failure point: the legal minimum stack that the solved scenario takes the CET1 to.', es: 'En la tensión inversa la columna CET1 es el punto de falla: el mínimo legal apilado al que el escenario resuelto lleva el CET1.' }, lang)}
+              {pick({ en: 'For the reverse stress the CET1 column is the failure point: the legal minimum stack that the solved scenario takes the CET1 to.', es: 'En el estrés inverso la columna CET1 es el punto de falla: el mínimo legal apilado al que el escenario resuelto lleva el CET1.' }, lang)}
             </p>
           ) : null
         }
@@ -471,7 +471,7 @@ export function C18ContextView({ sel }: { sel: C18Sel | null }) {
   const agg = aggOf(sel);
   const fit = fitOf(sel);
   // a fact of the aggregation that the document has not: not available, with the reason (U16-R4 c23 m3: no reason was given)
-  const noAggregation = `${formatNumber(null, lang)}: ${pick(r ? { en: 'the reverse stress runs no aggregation band; its headline capital is the simple sum of the four marginals', es: 'la tensión inversa no corre una agregación por bandas; su capital principal es la suma simple de las cuatro marginales' } : { en: 'this document carries no aggregation', es: 'este documento no trae una agregación' }, lang)}`;
+  const noAggregation = `${formatNumber(null, lang)}: ${pick(r ? { en: 'the reverse stress runs no aggregation band; its headline capital is the simple sum of the four marginals', es: 'el estrés inverso no corre una agregación por bandas; su capital principal es la suma simple de las cuatro marginales' } : { en: 'this document carries no aggregation', es: 'este documento no trae una agregación' }, lang)}`;
   return (
     <div className="ct-context" data-case={m.case_id}>
       <PlotCard title={{ en: 'The case', es: 'El caso' }} {...card}>

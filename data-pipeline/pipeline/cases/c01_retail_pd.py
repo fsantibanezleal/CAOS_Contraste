@@ -28,6 +28,7 @@ from ..stages.export import write_artifact
 from ..stages.ingest import ingest
 from ..core.schemas import validate_document
 from . import c01_capital as cap
+from .c01_calibration import calibration_slope
 from . import c01_features as feat
 from . import c01_reject as reject
 from .c01_ladder import SHORT_TITLES, Rung, _t, _v, fit_ladder
@@ -413,6 +414,8 @@ class C01:
                                                          sums=sums)
                 # contract 2 has no optional keys: the loans have no transactor sensitivity
                 outputs["rungs"][rid]["cutoff"].setdefault("capital_per_lgd_transactors", None)
+                # K-5: the logistic recalibration of the held-out outcome on the logit of the rung's PD
+                outputs["rungs"][rid]["calibration_slope"] = calibration_slope(pds[rid], y)
             outputs["irb"] = _irb_facts(cls, full)
             # the parity points of the retail functions, once, for the live port (CT-215)
             outputs["irb"]["parity"] = cap.parity_points() if v["id"] == "holdout" else None
@@ -470,7 +473,7 @@ class C01:
 
 def _irb_facts(cls: str, full: np.ndarray | None) -> dict[str, Any]:
     """What the capital view states (CT-212, CT-214): the class, the regimes' floors, scaling and references, the
-    EAD convention, the Basel III LGD input floor, and for the cards the six-month full payers."""
+    EAD convention, the LGD input floor of each regime (the engine's), the rail's default LGD, and for the cards the six-month full payers."""
     cards = cls == "qrre"
     return {
         "asset_class": cls,
@@ -478,8 +481,8 @@ def _irb_facts(cls: str, full: np.ndarray | None) -> dict[str, Any]:
         "by_regime": cap.regime_facts(cls),
         "revolvers_only": cards,
         "six_month_full_payers": int(full.sum()) if full is not None else None,
-        "lgd_floor_basel3": cap.LGD_FLOOR_BASEL3[cls],
-        "lgd_floor_source": "BCBS d424, IRB paragraph 121 and its table (CRE32.58 to CRE32.59)",
+        "lgd_floors": cap.lgd_floors(cls),
+        "rail_lgd_default": cap.rail_lgd_default(),
         "transactor_source": "BCBS d424, standardised paragraph 56 and IRB paragraph 25; CRR3 Article 4(1)(152)",
         "ead": _t("the current bill (BILL_AMT1, floored at 0), the drawn balance only",
                   "el saldo facturado actual (BILL_AMT1, con piso 0), solo el saldo utilizado") if cards else

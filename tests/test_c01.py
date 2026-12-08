@@ -151,7 +151,7 @@ def test_irb_capital_states_its_assumptions(manifest):
             assert facts["pd_floor"] == (0.0003 if regime == "basel2" else 0.0005)
             if cards:
                 assert facts["pd_floor_revolver"] == (0.0003 if regime == "basel2" else 0.001)
-        assert irb["lgd_floor_basel3"] == (0.5 if cards else 0.3) and "d424" in irb["lgd_floor_source"]
+        assert "lgd_floor_basel3" not in irb and "lgd_floor_source" not in irb, "the product keeps no floor of its own"
         assert irb["ead"]["en"] and irb["ead"]["es"]
         for rid, rung in v["outputs"]["rungs"].items():
             cut = rung["cutoff"]
@@ -162,6 +162,65 @@ def test_irb_capital_states_its_assumptions(manifest):
                 assert 0.0 < curve[-1] <= cut["ead"][-1], "capital at unit LGD is a fraction of the EAD"
         for key in ("capital_champion", "capital_challenger"):
             assert v["impact"][key]["value"] > 0 and "Basel III" in v["impact"][key]["label"]["en"]
+
+
+def _engine_floor(cls: str, regime: str) -> dict:
+    """What the engine says of the LGD input floor of a class under a regime: its own `lgd_floor_applied`."""
+    from riskvalidation.lgd_ead.floors import LGDFloorInput
+    from riskvalidation.regulatory import capital_requirement
+
+    try:
+        got = capital_requirement(cls, 0.01, 0.0, revolver=cls == "qrre", regime=regime,
+                                  lgd_floor=LGDFloorInput()).lgd_floor_applied
+    except ValueError as exc:
+        return {"floor": None, "source": None, "portfolio": None, "collateral": None, "reason": str(exc)}
+    return {"floor": got.floor, "source": got.source, "portfolio": got.portfolio, "collateral": got.collateral,
+            "reason": None}
+
+
+def test_lgd_floors_are_the_engines_answer_per_regime(manifest):
+    """CT-216: the variant carries, per regime, the LGD input floor of its class, its source and, where the regime has
+    none, the engine's reason; the block equals the engine's own answer, and nothing in it is typed in the product."""
+    for a, v, _ in _variants(manifest):
+        irb = v["outputs"]["irb"]
+        cls = irb["asset_class"]
+        assert set(irb["lgd_floors"]) == set(irb["regimes"]) == {"basel3", "crr3", "basel2"}
+        for regime in irb["regimes"]:
+            assert irb["lgd_floors"][regime] == _engine_floor(cls, regime), (a["variant_id"], regime)
+        assert irb["lgd_floors"]["basel3"]["floor"] == (0.5 if cls == "qrre" else 0.3)
+        assert irb["lgd_floors"]["crr3"]["floor"] == (0.5 if cls == "qrre" else 0.3)
+        assert irb["lgd_floors"]["basel2"]["floor"] is None and irb["lgd_floors"]["basel2"]["reason"]
+        assert "CRE32.58" in irb["lgd_floors"]["basel3"]["source"] and "164(4)" in irb["lgd_floors"]["crr3"]["source"]
+
+
+def test_the_rails_default_lgd_is_the_engines_qrre_floor_for_both_books(manifest):
+    """The rail's default LGD keeps today's value, the Basel III QRRE floor, read from the engine through the document."""
+    from riskvalidation.lgd_ead.floors import lgd_floor
+
+    for a, v, _ in _variants(manifest):
+        assert v["outputs"]["irb"]["rail_lgd_default"] == lgd_floor("retail", "qrre", "basel3") == 0.5, a["variant_id"]
+
+
+def test_the_parity_points_carry_floored_numbers_from_the_engine(manifest):
+    """CT-215 and CT-216: the parity grid holds points the engine computed with `lgd_floor`; each records the floor it
+    applied and the LGD it used, and the risk weight is the engine's at that LGD."""
+    from riskvalidation.lgd_ead.floors import LGDFloorInput
+    from riskvalidation.regulatory import capital_requirement
+
+    pts = _read("C01/holdout.json")["outputs"]["irb"]["parity"]
+    floored = [p for p in pts if p["floor"] is not None]
+    assert floored, "the grid has floored points"
+    assert {p["regime"] for p in floored} == {"basel3", "crr3"}, "basel2 has no floor to apply"
+    assert any(p["lgd_used"] > p["lgd"] for p in floored) and any(p["lgd_used"] == p["lgd"] for p in floored)
+    assert any(p["lgd"] == p["floor"] for p in floored), "a point exactly at the floor"
+    for p in pts:
+        if p["floor"] is None:
+            assert p["lgd_used"] == p["lgd"]
+            continue
+        want = capital_requirement(p["asset_class"], p["pd"], p["lgd"], revolver=p["revolver"], regime=p["regime"],
+                                   lgd_floor=LGDFloorInput())
+        assert p["floor"] == want.lgd_floor_applied.floor and p["lgd_used"] == want.lgd_floor_applied.lgd_used
+        assert p["risk_weight"] == pytest.approx(want.risk_weight, rel=1e-12)
 
 
 def test_transactor_sensitivity_reported(manifest):

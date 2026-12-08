@@ -13,7 +13,7 @@ import { Marked } from '../c21/Marked';
 import { Defs, NOT_SCENARIO, PCT, UnavailableCard, cell } from './C18Common';
 import { stackBars } from './Waterfall';
 import {
-  ANNEX3_EN, ANNEX3_ES, CELL_TEXT, LABEL_TEXT, MONEY_UNIT, P2G_LABEL, PLAN_LONG, PLAN_ORDER, PLAN_TEXT, REQUIREMENT_TEXT, axisOf, fitOf, outputsOf, planOf, text,
+  ANNEX3_AS_PUBLISHED, ANNEX3_EN, ANNEX3_ES, CELL_TEXT, LABEL_TEXT, MONEY_UNIT, P2G_LABEL, PLAN_LONG, PLAN_ORDER, PLAN_TEXT, REQUIREMENT_TEXT, axisOf, fitOf, outputsOf, planOf, text,
   type C18Cell, type C18Sel,
 } from './selection';
 import { phraseEs } from './localise';
@@ -512,7 +512,7 @@ export function Annex3View({ sel }: { sel: C18Sel | null }) {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.row_id} data-annex-row={r.row_id}>
-                  <td className="ct-text" title={r.label_cmf}><span translate="no">{r.row_id}</span> <Marked>{label(r)}</Marked></td>
+                  <td className="ct-text" title={r.label_cmf}><span translate="no">{r.row_id}</span>{' '}{lang === 'es' && ANNEX3_AS_PUBLISHED.has(r.row_id) ? <span translate="no" lang="es" data-published-name="cmf">{label(r)}</span> : <Marked>{label(r)}</Marked>}</td>
                   <td><CellText c={r.a} kind="pct" lang={lang} /></td>
                   <td><CellText c={r.b} kind="money" lang={lang} /></td>
                   <td><CellText c={r.c} kind="money" lang={lang} /></td>
