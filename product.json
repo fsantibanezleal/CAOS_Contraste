@@ -1006,7 +1006,7 @@
       "kind": "technical-report",
       "concept_doi": "10.5281/zenodo.24053151",
       "title": "Contraste: validating bank risk models on twenty-one public and synthetic cases, with the size of the validation tests measured under the null and their power on planted defects",
-      "version": "1.03.000",
+      "version": "1.03.001",
       "covers": []
     },
     {
