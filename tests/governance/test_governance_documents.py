@@ -20,7 +20,7 @@ MOVED_ATTRIBUTES = {
     "A19": "the fixture counts the C18 named parameters in its own shape; the bake counts the same list",
     "A31": "the fixture names the engine version that built the case document; the bake names the validator at the pinned release (the riskvalidation pin of data-pipeline/requirements.txt)",
     "A16": "the fixture holds two edges; the full edge table (the depends_on of the manifests, since U16-P1b) gives C18 four feeders and C01/german its downstream cases",
-    "A36": "the fixture counts the lights of the C18 test rows the case held at 0.15; release 1.03.000 adds the chile-satellites variant and its test rows, and the bake counts the lights of every variant the entry holds today",
+    "A36": "the fixture counts the lights of the C18 test rows the case held at 0.15; the chile-satellites variant and its test rows came after the fixture, and the bake counts the lights of every variant the entry holds today",
     "A38": "the fixture register holds the four fixture entries' findings under the fixture deadlines; the full register is the same rows, so the value agrees unless an entry gains a variant",
 }
 

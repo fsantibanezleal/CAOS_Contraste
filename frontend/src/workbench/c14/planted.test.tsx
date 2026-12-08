@@ -54,7 +54,7 @@ describe('E10-W C14: the planted-histories document', () => {
     it(`the context shows the statement and the design of the document (${lang})`, () => {
       const text = view(<PlantedContextView sel={sel()} />, lang);
       expect(text).toContain(o.statement[lang]);
-      for (const r of o.rules) expect(text).toContain(r.label[lang]);
+      for (const r of o.rules) expect(text).toContain(fold(r.label[lang]));
       expect(text).toContain(String(o.design.seed));
       expect(text).toContain(num(o.design.histories_per_arm, lang, 0));
     });
@@ -68,7 +68,7 @@ describe('E10-W C14: the planted-histories document', () => {
           for (const r of o.rules) {
             const rate = c.rates[arm][r.id];
             const row = visibleText(rows.find((x) => x.startsWith(r.id))!);
-            expect(row).toContain(r.label[lang]);
+            expect(row).toContain(fold(r.label[lang]));
             expect(row).toContain(pc(rate.rate, lang));
             expect(row).toContain(pc(rate.lo, lang));
             expect(row).toContain(pc(rate.hi, lang));
